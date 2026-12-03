@@ -2602,6 +2602,12 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                         (fragment, writer) -> writer.write(toDartDocLines(fragment.execute())));
     }
 
+    /** The dartdoc continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return "/// ";
+    }
+
     /**
      * Continues a multi-line description inside a {@code ///} doc comment: every
      * line break is followed by the {@code ///} prefix, so the second line of a

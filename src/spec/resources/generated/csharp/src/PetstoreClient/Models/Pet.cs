@@ -1,5 +1,7 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// <![CDATA[A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.]]>
+// # A line that starts with a hash mark, which a comment reads as a marker.
+// A line that closes */ early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -10,6 +12,9 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
+/// <summary>
+/// A pet in the store. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+/// </summary>
 /// <seealso href="https://example.com/docs/pet">Learn more about the Pet model</seealso>
 public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
 {
@@ -105,6 +110,9 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
     [JsonPropertyName("id")]
     public long? Id { get; init; }
 
+    /// <summary>
+    /// The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+    /// </summary>
     /// <example>doggie</example>
     [JsonRequired]
     [JsonPropertyName("name")]

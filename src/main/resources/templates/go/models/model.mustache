@@ -99,14 +99,14 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 {{/vendorExtensions.goTupleStruct}}
 {{^vendorExtensions.isTuple}}
 {{#isEnum}}
-// {{classname}} {{#description}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/description}}{{^description}}is an enumeration of allowed values.{{/description}}
+// {{classname}} {{#description}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/description}}{{^description}}is an enumeration of allowed values.{{/description}}
 type {{classname}} {{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}
 
 const (
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-	// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+	// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 {{^enumDescription}}
 	/* {{classname}}{{name}} represents the value {{{value}}}. */
@@ -182,7 +182,7 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 {{^oneOf}}
 {{^anyOf}}
 {{#description}}
-// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 // {{classname}} is a model class generated from the OpenAPI schema.
@@ -192,7 +192,7 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 // Deprecated: This schema is deprecated.
 {{/isDeprecated}}
 {{#externalDocumentation}}
-// See {{url}} {{{description}}}
+// See {{url}} {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocumentation}}
 {{#vars}}
 {{#vendorExtensions.enumClass}}
@@ -203,7 +203,7 @@ const (
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-	// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+	// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
 	{{classname}}{{enumName}}{{name}} {{classname}}{{enumName}} = {{{value}}}
 {{/enumVars}}
@@ -275,7 +275,7 @@ type {{classname}} struct {
 	/* {{name}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}} */
 {{/description}}
 {{#example}}
-	// Example: {{{.}}}
+	// Example: {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
 	// {{{summary}}} — {{{value}}}
@@ -597,7 +597,7 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 {{#oneOf}}
 {{#-first}}
 {{#description}}
-// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 // {{classname}} is a union type (oneOf).
@@ -627,18 +627,18 @@ func New{{classname}}(actualInstance any) {{classname}} {
 }
 
 {{#oneOf}}
-// New{{#goVariantName}}{{{.}}}{{/goVariantName}}{{classname}} builds the union from a {{{.}}} variant.
+// New{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}}{{classname}} builds the union from a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
 func New{{#goVariantName}}{{{.}}}{{/goVariantName}}{{classname}}(value {{{.}}}) {{classname}} {
 	return {{classname}}{value: value}
 }
 
-// As{{#goVariantName}}{{{.}}}{{/goVariantName}} returns the {{{.}}} variant, and false when the union holds another one.
+// As{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} returns the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant, and false when the union holds another one.
 func (o {{classname}}) As{{#goVariantName}}{{{.}}}{{/goVariantName}}() ({{{.}}}, bool) {
 	value, ok := o.value.({{{.}}})
 	return value, ok
 }
 
-// Is{{#goVariantName}}{{{.}}}{{/goVariantName}} reports whether the union holds a {{{.}}} variant.
+// Is{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} reports whether the union holds a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
 func (o {{classname}}) Is{{#goVariantName}}{{{.}}}{{/goVariantName}}() bool {
 	_, ok := o.value.({{{.}}})
 	return ok
@@ -733,7 +733,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 {{#anyOf}}
 {{#-first}}
 {{#description}}
-// {{classname}} {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/description}}
 {{^description}}
 // {{classname}} is a union type (anyOf).
@@ -760,12 +760,12 @@ func New{{classname}}(matchedInstances ...any) {{classname}} {
 }
 
 {{#anyOf}}
-// New{{#goVariantName}}{{{.}}}{{/goVariantName}}{{classname}} builds the union from a {{{.}}} variant.
+// New{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}}{{classname}} builds the union from a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
 func New{{#goVariantName}}{{{.}}}{{/goVariantName}}{{classname}}(value {{{.}}}) {{classname}} {
 	return {{classname}}{matchedInstances: []any{value}}
 }
 
-// As{{#goVariantName}}{{{.}}}{{/goVariantName}} returns the first retained {{{.}}} variant, and false when the union holds none.
+// As{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} returns the first retained {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant, and false when the union holds none.
 func (o {{classname}}) As{{#goVariantName}}{{{.}}}{{/goVariantName}}() ({{{.}}}, bool) {
 	for _, instance := range o.matchedInstances {
 		if value, ok := instance.({{{.}}}); ok {
@@ -776,7 +776,7 @@ func (o {{classname}}) As{{#goVariantName}}{{{.}}}{{/goVariantName}}() ({{{.}}},
 	return none, false
 }
 
-// Is{{#goVariantName}}{{{.}}}{{/goVariantName}} reports whether the union holds a {{{.}}} variant.
+// Is{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} reports whether the union holds a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
 func (o {{classname}}) Is{{#goVariantName}}{{{.}}}{{/goVariantName}}() bool {
 	_, ok := o.As{{#goVariantName}}{{{.}}}{{/goVariantName}}()
 	return ok

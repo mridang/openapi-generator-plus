@@ -1,5 +1,7 @@
 // Swagger Petstore - OpenAPI 3.0
 // A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// # A line that starts with a hash mark, which a comment reads as a marker.
+// A line that closes *\/ early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -18,6 +20,11 @@ import { Email } from "../brand.js";
 import { Decimal } from "../brand.js";
 
 /**
+ * class ExternalDocumentation {
+ *     description: Learn more about the Pet model
+ *     url: https://example.com/docs/pet
+ * }
+ *
  * @see {@link https://example.com/docs/pet} Learn more about the Pet model
  */
 export class Pet {
@@ -76,7 +83,10 @@ export class Pet {
   /** @example 10 */
   @Expose({ name: "id" })
   readonly id?: number;
-  /** @example doggie */
+  /**
+   * The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+   * @example doggie
+   */
   @Expose({ name: "name" })
   readonly name!: string;
   @Expose({ name: "category" })

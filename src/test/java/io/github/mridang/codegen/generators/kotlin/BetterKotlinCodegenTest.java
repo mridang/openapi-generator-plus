@@ -5,15 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.security.OAuthFlow;
 import io.swagger.v3.oas.models.security.OAuthFlows;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
@@ -337,4 +341,46 @@ class BetterKotlinCodegenTest {
     org.junit.jupiter.api.Assertions.assertNull(
         new BetterKotlinCodegen().formatUnionDefault("ReadingLevel", 0, "List<String>", "x"));
   }
+
+    private static final String QUOTED_PARAM_SPEC =
+            String.join(
+                    "\n",
+                    "openapi: 3.0.3",
+                    "info: {title: Quotes, version: '1'}",
+                    "paths:",
+                    "  /pets/{name}:",
+                    "    get:",
+                    "      operationId: getPet",
+                    "      parameters:",
+                    "        - {name: name, in: path, required: true, description: 'Holds \"\"\" triple quotes', schema: {type: string}}",
+                    "      responses:",
+                    "        '200': {description: ok}",
+                    "");
+
+    /** Kotlin KDoc reads a parameter description with the triple quotes raw. */
+    @Test
+    void kotlinParamDocKeepsRawTripleQuotes(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(spec, QUOTED_PARAM_SPEC);
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate(
+                "kotlin-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        final String doc = lineHolding(out, "triple quotes");
+        assertTrue(doc.contains("Holds \"\"\" triple quotes"), doc);
+        assertFalse(doc.contains("Holds \\\"\\\"\\\""), doc);
+    }
+
+    private static String lineHolding(Path out, String marker) throws IOException {
+        try (Stream<Path> files = Files.walk(out)) {
+            for (final Path file : files.filter(Files::isRegularFile).collect(java.util.stream.Collectors.toList())) {
+                for (final String line : Files.readAllLines(file)) {
+                    if (line.contains(marker)) {
+                        return line;
+                    }
+                }
+            }
+        }
+        throw new AssertionError("no line holds " + marker);
+    }
 }

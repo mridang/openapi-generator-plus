@@ -76,7 +76,7 @@ impl {{serverTypeName}}{{enumTypeName}} {
 {{/variants}}
 {{#variants}}
 
-/// {{#hasDescription}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
+/// {{#hasDescription}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}{{^hasDescription}}Server variant for {{serverTypeName}}.{{/hasDescription}}
 #[derive(Debug, Clone)]
 pub struct {{serverTypeName}}{{variantName}} {
 {{#serverVariables}}
@@ -108,16 +108,16 @@ impl {{serverTypeName}} for {{serverTypeName}}{{variantName}} {
 
 /// {{classname}} provides methods for the {{baseName}} API group.
 {{#tagSummary}}
-/// {{#lambda.docLines}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docLines}}
+/// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/tagSummary}}
 {{#tagDescription}}
-/// {{#lambda.docLines}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docLines}}
+/// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/tagDescription}}
 {{#tagParent}}
-/// {{#lambda.docLines}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}It belongs to the {{{.}}} API group.{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docLines}}
+/// It belongs to the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} API group.
 {{/tagParent}}
 {{#tagExternalDocs}}
-/// See <{{url}}> {{#lambda.docLines}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docLines}}
+/// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/tagExternalDocs}}
 #[derive(Clone)]
 pub struct {{classname}} {
@@ -166,10 +166,10 @@ impl {{classname}} {
     /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
 {{/summary}}
 {{#notes}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.op.responseSummaries}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/vendorExtensions.op.responseSummaries}}
     ///
     /// The response is returned as a stream that is read as it arrives; the call
@@ -180,11 +180,11 @@ impl {{classname}} {
     #[deprecated]
 {{/isDeprecated}}
 {{#externalDocs}}
-    /// See <{{url}}> {{#lambda.docLines}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docLines}}
+    /// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
 {{#allParams}}
 {{#description}}
-    /// * `{{paramName}}`: {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// * `{{paramName}}`: {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{/allParams}}
 {{#vendorExtensions.op.signatureArgs}}
@@ -198,7 +198,7 @@ impl {{classname}} {
 {{#vendorExtensions.op.operationExamples}}
     /// {{heading}} example: {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
 {{#hasDescription}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
     /// ```json
     /// {{{value}}}
@@ -248,20 +248,20 @@ impl {{classname}} {
     /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
 {{/summary}}
 {{#notes}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
 {{#vendorExtensions.op.responseSummaries}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/vendorExtensions.op.responseSummaries}}
 {{#isDeprecated}}
     #[deprecated]
 {{/isDeprecated}}
 {{#externalDocs}}
-    /// See <{{url}}> {{#lambda.docLines}}{{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}{{/lambda.docLines}}
+    /// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
 {{/externalDocs}}
 {{#allParams}}
 {{#description}}
-    /// * `{{paramName}}`: {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// * `{{paramName}}`: {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
 {{/allParams}}
 {{#vendorExtensions.op.hasMultipleConsumes}}
@@ -282,7 +282,7 @@ impl {{classname}} {
 {{/vendorExtensions.op.errorResponses}}
 {{/vendorExtensions.op.hasErrorResponses}}
 {{#allParams}}{{#vendorExtensions.pluralExamples}}    /// ### `{{paramName}}` — {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     /// ```json
     /// {{{value}}}
     /// ```
@@ -294,7 +294,7 @@ impl {{classname}} {
 {{#vendorExtensions.op.operationExamples}}
     /// {{heading}} example: {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{summary}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
 {{#hasDescription}}
-    /// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
     /// ```json
     /// {{{value}}}

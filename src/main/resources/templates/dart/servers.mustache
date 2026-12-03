@@ -24,7 +24,7 @@ import 'server_configuration.dart';
 
 /// Server {{serverIndex}}: `{{{serverUrl}}}`{{#serverDescription}}
 ///
-/// {{#lambda.unescapeDocComment}}{{{serverDescription}}}{{/lambda.unescapeDocComment}}{{/serverDescription}}
+/// {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}{{/serverDescription}}
 const server{{serverIndex}} = ServerConfiguration(
   urlTemplate: '{{#lambda.dartString}}{{{serverUrl}}}{{/lambda.dartString}}',
   description: '{{#serverDescription}}{{#lambda.dartString}}{{{serverDescription}}}{{/lambda.dartString}}{{/serverDescription}}',

@@ -55,7 +55,8 @@ public final class PatchMemoResponseHeaders {
   /**
    * Returns the {@code X-Revision} header.
    *
-   * <p>The revision of the memo.
+   * <p>The revision of the memo # A line that starts with a hash mark, which a comment reads as a
+   * marker. A line that closes *{@literal /} early, and one that holds """ triple quotes.
    *
    * @return the value, or {@code null} when the response does not carry the header
    */

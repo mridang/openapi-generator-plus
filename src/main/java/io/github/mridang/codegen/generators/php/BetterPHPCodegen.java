@@ -556,37 +556,23 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return super.addMustacheLambdas()
                 .put(
                         "phpdocDescription",
-                        (fragment, writer) ->
-                                writer.write(escapeForPhpdoc(fragment.execute())))
+                        (fragment, writer) -> writer.write(docComment(fragment.execute())))
                 .put(
                         "phpSingleQuoted",
                         (fragment, writer) ->
                                 writer.write(escapePhpSingleQuoted(fragment.execute())));
     }
 
-    /**
-     * Makes doc-comment prose safe inside a PHP docblock line that starts with
-     * {@code " * "}.
-     *
-     * @param text the prose to escape
-     * @return the prose with comment delimiters broken and continuation lines prefixed
-     */
-    private static String escapeForPhpdoc(@Nullable String text) {
-        if (text == null) {
-            return "";
-        }
-        final String safe =
-                text.replace("*/", "*_/").replace("\r\n", "\n").strip();
-        final StringBuilder sb = new StringBuilder(safe.length());
-        final String[] lines = safe.split("\n", -1);
-        for (int i = 0; i < lines.length; i++) {
-            final String line = lines[i].stripTrailing();
-            if (i > 0) {
-                sb.append(line.isEmpty() ? "\n *" : "\n * ");
-            }
-            sb.append(line);
-        }
-        return sb.toString();
+    /** The docblock continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return " * ";
+    }
+
+    /** Breaks a comment terminator in one line of docblock prose. */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return line.replace("*/", "*_/");
     }
 
     /**
@@ -1983,7 +1969,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 final Map<?, ?> entry = (Map<?, ?>) example;
                 final Object value = entry.get("value");
                 final Object summary = entry.get("summary");
-                lines.add(escapeForPhpdoc(value + " " + summary));
+                lines.add((value + " " + summary).replace("*/", "*_/"));
             }
         }
         return lines;

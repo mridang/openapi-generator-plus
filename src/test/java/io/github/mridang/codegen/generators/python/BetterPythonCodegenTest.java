@@ -1,8 +1,10 @@
 package io.github.mridang.codegen.generators.python;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
@@ -20,7 +22,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.ResourceAccessMode;
 import org.junit.jupiter.api.parallel.ResourceLock;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Validates the string-literal rendering the Python authenticator wrapper uses
@@ -304,4 +305,46 @@ class BetterPythonCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(
         "ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
   }
+
+    private static final String QUOTED_PARAM_SPEC =
+            String.join(
+                    "\n",
+                    "openapi: 3.0.3",
+                    "info: {title: Quotes, version: '1'}",
+                    "paths:",
+                    "  /pets/{name}:",
+                    "    get:",
+                    "      operationId: getPet",
+                    "      parameters:",
+                    "        - {name: name, in: path, required: true, description: 'Holds \"\"\" triple quotes', schema: {type: string}}",
+                    "      responses:",
+                    "        '200': {description: ok}",
+                    "");
+
+    /** A Python docstring escapes the triple quotes so it does not end early. */
+    @Test
+    void pythonParamDocEscapesTripleQuotes(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(spec, QUOTED_PARAM_SPEC);
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate(
+                "python-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        final String doc = lineHolding(out, "triple quotes");
+        assertTrue(doc.contains("Holds \\\"\\\"\\\" triple quotes"), doc);
+        assertFalse(doc.contains("Holds \"\"\" triple quotes"), doc);
+    }
+
+    private static String lineHolding(Path out, String marker) throws IOException {
+        try (Stream<Path> files = Files.walk(out)) {
+            for (final Path file : files.filter(Files::isRegularFile).collect(java.util.stream.Collectors.toList())) {
+                for (final String line : Files.readAllLines(file)) {
+                    if (line.contains(marker)) {
+                        return line;
+                    }
+                }
+            }
+        }
+        throw new AssertionError("no line holds " + marker);
+    }
 }

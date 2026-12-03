@@ -11,13 +11,13 @@ from enum import Enum
     quoted `"1"` that `str, Enum` would produce. String enums keep `str`. }}
 class {{classname}}({{#isInteger}}int{{/isInteger}}{{#isLong}}int{{/isLong}}{{^isInteger}}{{^isLong}}str{{/isLong}}{{/isInteger}}, Enum):
     """
-    {{#description}}{{{description}}}{{/description}}{{^description}}{{{classname}}}{{/description}}
+    {{#description}}{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{/description}}{{^description}}{{{classname}}}{{/description}}
     """
 
     {{#allowableValues}}
     {{#enumVars}}
     {{#enumDescription}}
-    #: {{#lambda.singleLine}}{{#lambda.rstText}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rstText}}{{/lambda.singleLine}}
+    #: {{#lambda.docCommentLine}}{{#lambda.rstText}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rstText}}{{/lambda.docCommentLine}}
     {{/enumDescription}}
     {{{name}}} = {{{value}}}
     {{/enumVars}}
@@ -52,7 +52,7 @@ from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set, Tuple, U
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
     """
-    {{{description}}}{{^description}}{{{classname}}}{{/description}}
+    {{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{^description}}{{{classname}}}{{/description}}
 {{#isDeprecated}}
 
     .. deprecated::
@@ -61,7 +61,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{#externalDocumentation}}
 
     .. seealso::
-        `{{{description}}} <{{{url}}}>`_
+        `{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}} <{{{url}}}>`_
 {{/externalDocumentation}}
     """
 
@@ -249,7 +249,7 @@ from {{packageName}}._types import ApiModel, hash_model, lenient_init
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
     """
-    {{{description}}}{{^description}}{{{classname}}}{{/description}}
+    {{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{^description}}{{{classname}}}{{/description}}
 {{#isDeprecated}}
 
     .. deprecated::
@@ -258,7 +258,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{#externalDocumentation}}
 
     .. seealso::
-        `{{{description}}} <{{{url}}}>`_
+        `{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}} <{{{url}}}>`_
 {{/externalDocumentation}}
     """
 
@@ -441,7 +441,7 @@ class {{classname}}{{enumName}}(str, Enum):
     {{#allowableValues}}
     {{#enumVars}}
     {{#enumDescription}}
-    #: {{#lambda.singleLine}}{{#lambda.rstText}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rstText}}{{/lambda.singleLine}}
+    #: {{#lambda.docCommentLine}}{{#lambda.rstText}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rstText}}{{/lambda.docCommentLine}}
     {{/enumDescription}}
     {{{name}}} = {{{value}}}
     {{/enumVars}}
@@ -457,7 +457,7 @@ class {{classname}}{{enumName}}(str, Enum):
 
 class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}}):
     """
-    {{#description}}{{{description}}}{{/description}}{{^description}}{{{classname}}}{{/description}}
+    {{#description}}{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{/description}}{{^description}}{{{classname}}}{{/description}}
 {{#isDeprecated}}
 
     .. deprecated::
@@ -466,17 +466,17 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{#externalDocumentation}}
 
     .. seealso::
-        `{{{description}}} <{{{url}}}>`_
+        `{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}} <{{{url}}}>`_
 {{/externalDocumentation}}
     """
 
 {{#vars}}
 {{#example}}
-    # Example: {{{.}}}
+    # Example: {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
     # {{{summary}}}
-    # {{{description}}}
+    # {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
     # >>> {{{value}}}
 {{/vendorExtensions.pluralExamples}}
 {{#deprecated}}

@@ -35,7 +35,7 @@ use crate::server_configuration::{ServerConfiguration, ServerVariable};
 /// Server {{serverIndex}}: `{{{serverUrl}}}`
 {{#serverDescription}}
 ///
-/// {{#lambda.rustdoc}}{{#lambda.unescapeDocComment}}{{{serverDescription}}}{{/lambda.unescapeDocComment}}{{/lambda.rustdoc}}
+/// {{#lambda.docComment}}{{{serverDescription}}}{{/lambda.docComment}}
 {{/serverDescription}}
 pub fn server_{{serverIndex}}() -> ServerConfiguration {
     ServerConfiguration::new(

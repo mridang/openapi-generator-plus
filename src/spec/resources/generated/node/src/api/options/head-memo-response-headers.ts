@@ -7,7 +7,9 @@ import type { ResponseHeaders } from "../../response-headers.js";
  * read in their declared types. An absent header leaves its field undefined.
  */
 export class HeadMemoResponseHeaders {
-  /** The revision of the memo */
+  /** The revision of the memo
+   * # A line that starts with a hash mark, which a comment reads as a marker.
+   * A line that closes *\/ early, and one that holds """ triple quotes. */
   readonly xRevision: number | undefined;
 
   private constructor(headers: ResponseHeaders) {

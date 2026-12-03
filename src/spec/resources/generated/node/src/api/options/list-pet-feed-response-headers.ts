@@ -5,7 +5,7 @@ import type { ResponseHeaders } from "../../response-headers.js";
  * read in their declared types. An absent header leaves its field undefined.
  */
 export class ListPetFeedResponseHeaders {
-  /** The next page as rel=\"next\", when there is one */
+  /** The next page as rel="next", when there is one */
   readonly link: string | undefined;
 
   private constructor(headers: ResponseHeaders) {

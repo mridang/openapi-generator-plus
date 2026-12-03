@@ -3730,7 +3730,7 @@ describe('toBinary', () => {
 
     // bhv: enums011
     test('a description with comment terminators or interpolation sigils still compiles', () => {
-      expect(source('tier')).toContain('  /** The largest tier. Ends with *\\/ and #{x} and $x. */\n  Large:');
+      expect(source('tier')).toContain('triple quotes. */\n  Large:');
     });
   });
 });

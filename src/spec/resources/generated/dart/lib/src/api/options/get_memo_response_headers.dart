@@ -7,6 +7,8 @@ import '../../object_serializer.dart' show parseDateTime;
 /// `...WithHttpInfo` call returns in `ApiResult.headers`.
 class GetMemoResponseHeaders {
   /// The revision of the memo
+  /// # A line that starts with a hash mark, which a comment reads as a marker.
+  /// A line that closes */ early, and one that holds """ triple quotes.
   final int? xRevision;
 
   /// The labels of the memo

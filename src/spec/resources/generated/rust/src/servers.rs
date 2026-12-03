@@ -1,6 +1,8 @@
 /*
  * Swagger Petstore - OpenAPI 3.0
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+ * # A line that starts with a hash mark, which a comment reads as a marker.
+ * A line that closes *\/ early, and one that holds """ triple quotes.
  *
  * The version of the OpenAPI document: 1.0.0
  *
@@ -51,22 +53,20 @@ pub fn server_0() -> ServerConfiguration {
 /// Server 1: `https://{environment}.example.com/api/{version}`
 ///
 /// Main API server with variables
+/// # A line that starts with a hash mark, which a comment reads as a marker.
+/// A line that closes */ early, and one that holds """ triple quotes.
 pub fn server_1() -> ServerConfiguration {
     ServerConfiguration::new(
         "https://{environment}.example.com/api/{version}".to_string(),
-        "Main API server with variables".to_string(),
+        "Main API server with variables\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds \"\"\" triple quotes.".to_string(),
         {
             let mut vars = HashMap::new();
             vars.insert(
                 "environment".to_string(),
                 ServerVariable::new(
                     "api".to_string(),
-                    "API environment".to_string(),
-                    vec![
-                        "api".to_string(),
-                        "staging".to_string(),
-                        "sandbox".to_string(),
-                    ],
+                    "API environment\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds \"\"\" triple quotes.".to_string(),
+                    vec!["api".to_string(), "staging".to_string(), "sandbox".to_string()],
                 ),
             );
             vars.insert(

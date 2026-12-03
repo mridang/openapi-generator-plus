@@ -2,7 +2,10 @@ openapi: 3.1.0
 info:
   title: Swagger Petstore - OpenAPI 3.0
   summary: Pets, owners and orders for integration tests
-  description: "A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, \"quoted\" text, it's $USD and #{x}."
+  description: |-
+    A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+    # A line that starts with a hash mark, which a comment reads as a marker.
+    A line that closes */ early, and one that holds """ triple quotes.
   termsOfService: https://example.com/terms
   contact:
     name: Petstore API support
@@ -17,6 +20,8 @@ tags:
     description: |
       Everything about your Pets
       (globs like /pets/* and /pets/**/ and an id of #{petId})
+      # A line that starts with a hash mark, which a comment reads as a marker.
+      A line that closes */ early, and one that holds """ triple quotes.
     externalDocs:
       description: "Find out more about pets (it's */ here)\non two lines"
       url: https://example.com/docs/pets
@@ -30,11 +35,17 @@ servers:
   - url: /api/v3
     description: Relative URL (no variables)
   - url: https://{environment}.example.com/api/{version}
-    description: Main API server with variables
+    description: |-
+      Main API server with variables
+      # A line that starts with a hash mark, which a comment reads as a marker.
+      A line that closes */ early, and one that holds """ triple quotes.
     variables:
       environment:
         default: api
-        description: API environment
+        description: |-
+          API environment
+          # A line that starts with a hash mark, which a comment reads as a marker.
+          A line that closes */ early, and one that holds """ triple quotes.
         enum:
           - api
           - staging
@@ -209,7 +220,10 @@ paths:
       parameters:
         - name: petId
           in: path
-          description: ID of pet to return
+          description: |-
+            ID of pet to return
+            # A line that starts with a hash mark, which a comment reads as a marker.
+            A line that closes */ early, and one that holds """ triple quotes.
           required: true
           schema:
             type: integer
@@ -304,10 +318,12 @@ paths:
       tags:
         - pet
       summary: Set the pet's profile photo
-      description: >-
+      description: |-
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON
         envelope carrying a base64-encoded image for clients that prefer a
         JSON-only workflow.
+        # A line that starts with a hash mark, which a comment reads as a marker.
+        A line that closes */ early, and one that holds """ triple quotes.
       operationId: setPetAvatar
       parameters:
         - name: petId
@@ -2684,7 +2700,10 @@ components:
     petStoreBearer:
       type: http
       scheme: bearer
-      description: A bearer token from the sign-in flow, sent in the Authorization header.
+      description: |-
+        A bearer token from the sign-in flow, sent in the Authorization header.
+        # A line that starts with a hash mark, which a comment reads as a marker.
+        A line that closes */ early, and one that holds """ triple quotes.
       bearerFormat: JWT
     serviceToken:
       type: http
@@ -2876,6 +2895,10 @@ components:
         - name
         - photoUrls
       type: object
+      description: |-
+        A pet in the store.
+        # A line that starts with a hash mark, which a comment reads as a marker.
+        A line that closes */ early, and one that holds """ triple quotes.
       externalDocs:
         description: Learn more about the Pet model
         url: https://example.com/docs/pet
@@ -2886,6 +2909,10 @@ components:
           example: 10
         name:
           type: string
+          description: |-
+            The pet's name.
+            # A line that starts with a hash mark, which a comment reads as a marker.
+            A line that closes */ early, and one that holds """ triple quotes.
           example: doggie
         category:
           $ref: '#/components/schemas/Category'
@@ -4000,7 +4027,10 @@ components:
       x-enumDescriptions:
         - The smallest tier.
         - The medium tier.
-        - 'The largest tier. Ends with */ and #{x} and $x.'
+        - |-
+          The largest tier. Ends with */ and #{x} and $x.
+          # A line that starts with a hash mark, which a comment reads as a marker.
+          A line that closes */ early, and one that holds """ triple quotes.
 
     Rank:
       type: integer
@@ -4395,7 +4425,10 @@ components:
 
   headers:
     Revision:
-      description: The revision of the memo
+      description: |-
+        The revision of the memo
+        # A line that starts with a hash mark, which a comment reads as a marker.
+        A line that closes */ early, and one that holds """ triple quotes.
       schema:
         type: integer
         format: int32

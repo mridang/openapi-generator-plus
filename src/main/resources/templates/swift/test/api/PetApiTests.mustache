@@ -82,7 +82,7 @@ final class PetApiTests {
     @Test("deprecation markers sit on every variant of a deprecated operation")
     func testDeprecationMarkersSitOnEveryVariantOfADeprecatedOperation() throws {
         let block = try leadingDocBlock(before: "public func getPetById(", in: "PetApi.swift")
-        #expect(block.contains("///   - petId: ID of pet to return"))
+        #expect(block.contains(where: { $0.hasPrefix("///   - petId: ID of pet to return") }))
         #expect(block.contains("///   - server: Optional per-operation server override."))
         #expect(block.last == "@available(*, deprecated, message: \"This operation is deprecated.\")")
     }

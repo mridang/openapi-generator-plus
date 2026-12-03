@@ -6,6 +6,8 @@ use crate::errors::SerializationError;
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct HeadMemoResponseHeaders {
     /// The revision of the memo
+    /// # A line that starts with a hash mark, which a comment reads as a marker.
+    /// A line that closes */ early, and one that holds """ triple quotes.
     x_revision: Option<i32>,
 }
 
@@ -40,6 +42,8 @@ impl HeadMemoResponseHeaders {
     }
 
     /// The revision of the memo
+    /// # A line that starts with a hash mark, which a comment reads as a marker.
+    /// A line that closes */ early, and one that holds """ triple quotes.
     pub fn x_revision(&self) -> Option<i32> {
         self.x_revision
     }

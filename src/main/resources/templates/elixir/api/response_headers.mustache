@@ -12,7 +12,7 @@ defmodule {{moduleName}}.Api.ResponseHeaders.{{className}} do
 
   @typedoc """
 {{#headers}}
-  * `{{name}}` - The `{{wireName}}` header.{{#hasDescription}} {{{description}}}{{/hasDescription}}
+  * `{{name}}` - The `{{wireName}}` header.{{#hasDescription}} {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/hasDescription}}
 {{#hasExample}}
 
     Example:

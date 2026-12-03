@@ -31,7 +31,7 @@ type {{className}} struct {
 // {{goGetterName}} returns the {{wireName}} response header, or nil when the response did not carry it.
 {{#hasDescription}}
 //
-// {{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}
+// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/hasDescription}}
 {{#hasExample}}
 //

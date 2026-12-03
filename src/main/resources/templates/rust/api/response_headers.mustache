@@ -7,7 +7,7 @@ use crate::errors::SerializationError;
 pub struct {{className}} {
 {{#responseHeaders}}
 {{#hasDescription}}
-    /// {{{description}}}
+    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
 {{^hasDescription}}
     /// The `{{wireName}}` response header.
@@ -129,7 +129,7 @@ impl {{className}} {
 {{#responseHeaders}}
 
 {{#hasDescription}}
-    /// {{{description}}}
+    /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
 {{^hasDescription}}
     /// The `{{wireName}}` response header.

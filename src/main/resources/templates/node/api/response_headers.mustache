@@ -13,7 +13,7 @@ export class {{className}} {
 {{#hasExample}}
   /**
 {{#hasDescription}}
-   * {{{description}}}
+   * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/hasDescription}}
 {{^hasDescription}}
    * The `{{{wireName}}}` response header.
@@ -23,7 +23,7 @@ export class {{className}} {
 {{/hasExample}}
 {{^hasExample}}
 {{#hasDescription}}
-  /** {{{description}}} */
+  /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
 {{/hasDescription}}
 {{^hasDescription}}
   /** The `{{{wireName}}}` response header. */

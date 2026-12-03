@@ -371,6 +371,18 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                         (fragment, writer) -> writer.write(escapeStringLiteralBody(fragment.execute())));
     }
 
+    /** The XML doc continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return "/// ";
+    }
+
+    /** Wraps one line of XML doc prose that carries a markup character (see {@link #wrapDocCommentXml}). */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return wrapDocCommentXml(line);
+    }
+
     /**
      * Escapes text for the body of a C# regular string literal so the
      * literal evaluates to exactly the spec's characters: backslash and

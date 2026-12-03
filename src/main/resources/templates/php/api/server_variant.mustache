@@ -4,7 +4,7 @@ namespace {{apiPackage}};
 
 {{#hasDescription}}
 /**
- * {{{description}}}
+ * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
 {{/hasDescription}}
 final class {{serverTypeName}}{{variantName}} extends {{serverTypeName}}

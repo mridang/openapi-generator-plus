@@ -2,6 +2,8 @@
 
 // Swagger Petstore - OpenAPI 3.0
 // A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
+// # A line that starts with a hash mark, which a comment reads as a marker.
+// A line that closes */ early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -5503,7 +5505,7 @@ func TestObjectSerializer_AMemberWithoutADescriptionKeepsTheCommentItHasToday(t 
 // bhv: enums011
 func TestObjectSerializer_ADescriptionWithCommentTerminatorsOrInterpolationSigilsStillCompiles(t *testing.T) {
 	t.Parallel()
-	if !strings.Contains(enumModelSource(t, "tier"), "\t// The largest tier. Ends with */ and #{x} and $x.\n\tTierLarge ") {
+	if !strings.Contains(enumModelSource(t, "tier"), "\t// The largest tier. Ends with */ and #{x} and $x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes.\n\tTierLarge ") {
 		t.Errorf("expected the hostile description as one line comment")
 	}
 }

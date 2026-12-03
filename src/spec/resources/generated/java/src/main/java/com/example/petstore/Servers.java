@@ -1,6 +1,8 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted"
-// text, it's $USD and #{x}.
+// A simplified Pet Store API for integration testing. Covers pets {@literal &} owners, {@literal
+// <}admin{@literal >} notes, "quoted" text, it's $USD and #{x}.
+// # A line that starts with a hash mark, which a comment reads as a marker.
+// A line that closes *{@literal /} early, and one that holds """ triple quotes.
 //
 // The version of the OpenAPI document: 1.0.0
 //
@@ -43,16 +45,24 @@ public final class Servers {
   /**
    * Server 1: {@code https://{environment}.example.com/api/{version}}
    *
-   * <p>Main API server with variables
+   * <p>Main API server with variables # A line that starts with a hash mark, which a comment reads
+   * as a marker. A line that closes *{@literal /} early, and one that holds """ triple quotes.
    */
   public static final ServerConfiguration SERVER_1 =
       new ServerConfiguration(
           "https://{environment}.example.com/api/{version}",
-          "Main API server with variables",
+          "Main API server with variables\n"
+              + "# A line that starts with a hash mark, which a comment reads as a marker.\n"
+              + "A line that closes */ early, and one that holds \"\"\" triple quotes.",
           Map.of(
               "environment",
                   new ServerVariable(
-                      "api", "API environment", List.of("api", "staging", "sandbox")),
+                      "api",
+                      "API environment\n"
+                          + "# A line that starts with a hash mark, which a comment reads as a"
+                          + " marker.\n"
+                          + "A line that closes */ early, and one that holds \"\"\" triple quotes.",
+                      List.of("api", "staging", "sandbox")),
               "version", new ServerVariable("v3", "API version", List.of("v2", "v3"))),
           null);
 

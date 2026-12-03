@@ -965,6 +965,18 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                                                 .replaceAll("\\s*(\\r\\n|\\r|\\n)\\s*", " ")));
     }
 
+    /** The JSDoc continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return " * ";
+    }
+
+    /** Neutralises a block-comment terminator in one line of JSDoc prose. */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return line.replace("*/", "*\\/");
+    }
+
     /** {@inheritDoc} */
     @Override
     protected boolean hasOpenTelemetryAdapter() {

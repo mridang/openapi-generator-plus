@@ -2,7 +2,7 @@
     <PropertyGroup>
         <Version>1.0.0</Version>
         <Description>
-            <![CDATA[A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.]]>
+            <![CDATA[A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.]]>
         </Description>
         <TargetFramework>net10.0</TargetFramework>
         <LangVersion>14</LangVersion>

@@ -9,7 +9,7 @@ namespace {{modelPackage}};
 {{#isInteger}}
 {{#description}}
 /**
- * {{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
 {{/description}}
 {{^description}}
@@ -22,7 +22,7 @@ enum {{classname}}: int
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /** {{#lambda.singleLine}}{{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}}{{/lambda.singleLine}} */
+    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
 {{/enumDescription}}
     case {{{name}}} = {{{value}}};
 {{/enumVars}}
@@ -33,7 +33,7 @@ enum {{classname}}: int
 {{#isLong}}
 {{#description}}
 /**
- * {{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
 {{/description}}
 {{^description}}
@@ -46,7 +46,7 @@ enum {{classname}}: int
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /** {{#lambda.singleLine}}{{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}}{{/lambda.singleLine}} */
+    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
 {{/enumDescription}}
     case {{{name}}} = {{{value}}};
 {{/enumVars}}
@@ -56,7 +56,7 @@ enum {{classname}}: int
 {{^isLong}}
 {{#description}}
 /**
- * {{#lambda.unescapeDocComment}}{{{description}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
  */
 {{/description}}
 {{^description}}
@@ -69,7 +69,7 @@ enum {{classname}}: string
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
-    /** {{#lambda.singleLine}}{{#lambda.phpdocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.phpdocDescription}}{{/lambda.singleLine}} */
+    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
 {{/enumDescription}}
     case {{{name}}} = {{{value}}};
 {{/enumVars}}
@@ -82,7 +82,7 @@ enum {{classname}}: string
 {{#vendorExtensions.isTuple}}
 {{#description}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/description}}
 {{^description}}
@@ -152,7 +152,7 @@ final readonly class {{classname}} implements \Ds\Hashable
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
@@ -165,14 +165,14 @@ final readonly class {{classname}} implements \Ds\Hashable
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -351,7 +351,7 @@ class {{classname}} implements \Ds\Hashable
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
@@ -364,14 +364,14 @@ class {{classname}} implements \Ds\Hashable
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -496,7 +496,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
@@ -509,14 +509,14 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @see {{#lambda.phpdocDescription}}{{{url}}}{{/lambda.phpdocDescription}} {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -723,11 +723,11 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      * Raw bytes; base64-encoded only on the wire.
 {{/items.isByteArray}}
 {{^items.isByteArray}}
-     * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/items.isByteArray}}
 {{/isContainer}}
 {{^isContainer}}
-     * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+     * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/isContainer}}
 {{/isByteArray}}
 {{#isContainer}}
@@ -751,7 +751,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{^isByteArray}}
 {{^items.isByteArray}}
 {{#example}}
-     * @example {{{.}}}
+     * @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
 {{/items.isByteArray}}
 {{/isByteArray}}
@@ -864,7 +864,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{/deprecated}}
 {{^deprecated}}
 {{#example}}
-    /** @example {{{.}}} */
+    /** @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
     /** @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}} */

@@ -173,7 +173,7 @@ async function {{nickname}}WithinTwoSeconds(client: {{clientClassName}}): Promis
 ### Security schemes
 
 {{#securitySchemeDescriptions}}
-- `{{schemeId}}`: {{{description}}}
+- `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
 {{/securitySchemeDescriptions}}
 
 {{/hasSecuritySchemeDescriptions}}

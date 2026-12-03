@@ -127,7 +127,7 @@ function {{operationId}}WithinTwoSeconds({{clientClassName}} $client): void
 ### Security schemes
 
 {{#securitySchemeDescriptions}}
-- `{{schemeId}}`: {{{description}}}
+- `{{schemeId}}`: {{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}
 {{/securitySchemeDescriptions}}
 
 {{/hasSecuritySchemeDescriptions}}

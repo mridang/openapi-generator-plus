@@ -66,7 +66,7 @@ public class PythonFormattingSpec extends AbstractFormattingSpec implements Pyth
     assertThat(src)
         .as("python pet_api.py should list plural examples under their parameter")
         .contains(
-            ":param pet_id: ID of pet to return (required)\n"
+            ":param pet_id: ID of pet to return # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\\\*/ early, and one that holds \\\"\\\"\\\" triple quotes. (required)\n"
                 + "        # Small breed ID\n"
                 + "        # A common small-breed pet identifier\n"
                 + "        # >>> 1\n"

@@ -9,7 +9,7 @@ import com.example.petstore.errors.SerializationException
  * declared types. Build one from the headers of an `ApiResult` with [from].
  */
 class HeadMemoResponseHeaders(
-    /** The revision of the memo */
+    /** The revision of the memo # A line that starts with a hash mark, which a comment reads as a marker. A line that closes * / early, and one that holds """ triple quotes. */
     val xRevision: Int? = null,
 ) {
     companion object {

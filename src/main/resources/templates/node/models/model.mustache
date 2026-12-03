@@ -12,7 +12,7 @@ import { {{classname}} } from './{{filename}}{{importFileExtension}}';
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
@@ -21,7 +21,7 @@ import { {{classname}} } from './{{filename}}{{importFileExtension}}';
 {{^isDeprecated}}
 {{#description}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/description}}
 {{/isDeprecated}}
@@ -44,7 +44,7 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
@@ -57,14 +57,14 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -103,12 +103,12 @@ export class {{classname}} {
   }
 {{#oneOf}}
 
-  /** Whether this union holds a {@link {{{.}}}}. */
+  /** Whether this union holds a {@link {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}}. */
   is{{{.}}}(): boolean {
     return this.actualInstance instanceof {{{.}}};
   }
 
-  /** The held {@link {{{.}}}}, or null when this union holds another variant. */
+  /** The held {@link {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}}, or null when this union holds another variant. */
   as{{{.}}}(): {{{.}}} | null {
     return this.actualInstance instanceof {{{.}}} ? this.actualInstance : null;
   }
@@ -184,7 +184,7 @@ export type {{classname}} = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
@@ -197,14 +197,14 @@ export type {{classname}} = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -390,7 +390,7 @@ import { Decimal } from '../brand{{importFileExtension}}';
 
 {{#description}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/description}}
 export type {{classname}} = [{{#vars}}{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}} | null{{/isNullable}}{{^-last}}, {{/-last}}{{/vars}}];
@@ -437,7 +437,7 @@ import { Decimal } from '../brand{{importFileExtension}}';
 {{#isDeprecated}}
 /**
 {{#description}}
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
 {{/description}}
  * @deprecated This schema is deprecated.
@@ -450,14 +450,14 @@ import { Decimal } from '../brand{{importFileExtension}}';
 {{#description}}
 {{#externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  *
  * @see {@link {{url}}} {{#lambda.tsComment}}{{{description}}}{{/lambda.tsComment}}
  */
 {{/externalDocumentation}}
 {{^externalDocumentation}}
 /**
- * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+ * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
  */
 {{/externalDocumentation}}
 {{/description}}
@@ -577,9 +577,9 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{^vendorExtensions.x-skip-redeclare}}
 {{#description}}
   /**
-   * {{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}
+   * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{#example}}
-   * @example {{{.}}}
+   * @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
    * @example {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
@@ -588,25 +588,25 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * @pattern {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
 {{/pattern}}
 {{#minLength}}
-   * @minLength {{{.}}}
+   * @minLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/minLength}}
 {{#maxLength}}
-   * @maxLength {{{.}}}
+   * @maxLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/maxLength}}
 {{#minimum}}
-   * @minimum {{{.}}}
+   * @minimum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/minimum}}
 {{#maximum}}
-   * @maximum {{{.}}}
+   * @maximum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/maximum}}
 {{#multipleOf}}
-   * @multipleOf {{{.}}}
+   * @multipleOf {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/multipleOf}}
 {{#minItems}}
-   * @minItems {{{.}}}
+   * @minItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/minItems}}
 {{#maxItems}}
-   * @maxItems {{{.}}}
+   * @maxItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/maxItems}}
 {{#isReadOnly}}
    * @readonly
@@ -628,28 +628,28 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   /** @pattern {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}} */
 {{/pattern}}
 {{#minLength}}
-  /** @minLength {{{.}}} */
+  /** @minLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/minLength}}
 {{#maxLength}}
-  /** @maxLength {{{.}}} */
+  /** @maxLength {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/maxLength}}
 {{#minimum}}
-  /** @minimum {{{.}}} */
+  /** @minimum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/minimum}}
 {{#maximum}}
-  /** @maximum {{{.}}} */
+  /** @maximum {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/maximum}}
 {{#multipleOf}}
-  /** @multipleOf {{{.}}} */
+  /** @multipleOf {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/multipleOf}}
 {{#minItems}}
-  /** @minItems {{{.}}} */
+  /** @minItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/minItems}}
 {{#maxItems}}
-  /** @maxItems {{{.}}} */
+  /** @maxItems {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/maxItems}}
 {{#example}}
-  /** @example {{{.}}} */
+  /** @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
   /** @example {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}} */
