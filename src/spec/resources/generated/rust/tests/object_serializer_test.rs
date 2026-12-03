@@ -1671,9 +1671,8 @@ fn a_member_without_a_description_keeps_the_comment_it_has_today() {
 #[test]
 /* bhv: enums011 */
 fn a_description_with_comment_terminators_or_interpolation_sigils_still_compiles() {
-    assert!(enum_model_source("tier").contains(
-        "    /// The largest tier. Ends with */ and #{x} and $x.\n    #[serde(rename = \"l\")]"
-    ));
+    assert!(enum_model_source("tier")
+        .contains("    /// The largest tier. Ends with */ and #{x} and $x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes.\n    #[serde(rename = \"l\")]"));
 }
 
 #[test]

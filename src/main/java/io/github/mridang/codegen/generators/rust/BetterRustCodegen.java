@@ -2080,11 +2080,11 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             // is left untouched (e.g. an allowEmptyValue string stays a string).
             param.put("deprecated", p.isDeprecated);
             if (p.description != null && !p.description.isEmpty()) {
-                // The options template renders without HTML escaping, so the
-                // raw spec prose only needs the rustdoc markdown escape.
+                // The options template renders the prose through docComment, which
+                // applies the rustdoc escape once, so the raw spec prose is passed on.
                 final String prose =
                         p.unescapedDescription != null ? p.unescapedDescription : p.description;
-                param.put("description", escapeRustdoc(prose));
+                param.put("description", prose);
             }
             params.add(param);
         }
