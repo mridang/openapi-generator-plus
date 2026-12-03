@@ -28,6 +28,7 @@ class GetOrderByTrackingIdOptions
      * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
     public function __construct(
+        public readonly \Symfony\Component\Uid\Uuid $sessionId,
         public readonly ?int $timeout = null,
         public readonly ?array $headers = null,
         public readonly ?int $maxRetries = null,

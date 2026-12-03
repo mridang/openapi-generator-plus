@@ -1142,7 +1142,7 @@ class TestEveryOperationTakesOptions:
             "StoreApi",
             "get_order_by_tracking_id",
             "GetOrderByTrackingIdOptions",
-            True,
+            False,
         ),
         (
             "petstore_client.api.store_api",

@@ -1414,13 +1414,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// Find purchase order by tracking id
     /// </summary>
     /// <param name="trackingId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async Task<Order> GetOrderByTrackingIdAsync(
         Guid trackingId,
-        GetOrderByTrackingIdOptions? options = null,
+        GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     )
     {
@@ -1458,16 +1458,39 @@ public class StoreApi : BaseApi, IStoreApi
     /// Find purchase order by tracking id (with HTTP info)
     /// </summary>
     /// <param name="trackingId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async Task<ApiResult<Order>> GetOrderByTrackingIdWithHttpInfoAsync(
         Guid trackingId,
-        GetOrderByTrackingIdOptions? options = null,
+        GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     )
     {
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+            RequireOption(
+                null,
+                nameof(options) + ".SessionId",
+                "Missing the required parameter 'sessionId' when calling StoreApi.GetOrderByTrackingId"
+            );
+        }
+        ArgumentNullException.ThrowIfNull(options);
+        RequireOption(
+            options.SessionId,
+            nameof(options) + "." + nameof(options.SessionId),
+            "Missing the required parameter 'sessionId' when calling StoreApi.GetOrderByTrackingId"
+        );
+        if (options.SessionId.Length == 0)
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'sessionId' when calling StoreApi.GetOrderByTrackingId",
+                nameof(options) + "." + nameof(options.SessionId)
+            );
+        }
         string path = "/store/order/by-tracking/{trackingId}";
         path = path.Replace(
             "{" + nameof(trackingId) + "}",
@@ -1485,6 +1508,21 @@ public class StoreApi : BaseApi, IStoreApi
         );
 
         Dictionary<string, object?> queryParams = [];
+        if (options != null && options.SessionId != null)
+        {
+            queryParams["sessionId"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "sessionId",
+                    options.SessionId,
+                    "query",
+                    "Guid",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
         Dictionary<string, string> headerParams = [];
         return await InvokeApiForResultAsync<Order>(
                 "GET",

@@ -890,13 +890,13 @@ class StoreApi :
     /**
      * Find purchase order by tracking id
      * @param trackingId  (required)
-     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
      * @return Order
      * @throws ApiException if fails to make API call
      */
     override suspend fun getOrderByTrackingId(
         trackingId: Uuid,
-        options: GetOrderByTrackingIdOptions?,
+        options: GetOrderByTrackingIdOptions,
     ): Order =
         getOrderByTrackingIdWithHttpInfo(trackingId, options).let { result ->
             result.data ?: throw ApiException(
@@ -910,14 +910,17 @@ class StoreApi :
     /** Same as [getOrderByTrackingId] but returns the full [ApiResult] (status code, headers and body). */
     override suspend fun getOrderByTrackingIdWithHttpInfo(
         trackingId: Uuid,
-        options: GetOrderByTrackingIdOptions?,
+        options: GetOrderByTrackingIdOptions,
     ): ApiResult<Order> {
-        val callTimeout: Long? = options?.timeout
-        val callHeaders: Map<String, String>? = options?.headers
-        val callMaxRetries: Int? = options?.maxRetries
-        val callRawQuery: String? = options?.rawQuery
+        val callTimeout: Long? = options.timeout
+        val callHeaders: Map<String, String>? = options.headers
+        val callMaxRetries: Int? = options.maxRetries
+        val callRawQuery: String? = options.rawQuery
         requireNotNull(trackingId) {
             "Missing the required parameter 'trackingId' when calling StoreApi.getOrderByTrackingId"
+        }
+        requireNotNull(options.sessionId) {
+            "Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId"
         }
         var path =
             "/store/order/by-tracking/{trackingId}"
@@ -926,6 +929,12 @@ class StoreApi :
                     ValueSerializer.serializeStyled("trackingId", trackingId, "path", "Uuid", null, "simple", false) as String,
                 )
         val queryParams = mutableMapOf<String, Any?>()
+        ValueSerializer.putQuery(
+            queryParams,
+            "sessionId",
+            ValueSerializer.serializeStyled("sessionId", options.sessionId, "query", "Uuid", null, "form", true),
+            false,
+        )
         val headerParams = mutableMapOf<String, String>()
         return invokeApiForResult<Order>(
             "GET",

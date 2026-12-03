@@ -3196,26 +3196,26 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions?)
+  public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> Order
   {
     let parts: [String] = [
       String(describing: trackingId)
     ]
     var call = "getOrderByTrackingId(" + parts.joined(separator: ",") + ")"
-    call += options == nil ? " options=none" : " options=set"
+    call += " options=set"
     record(call)
     throw NotFoundError(message: "missing")
   }
 
   public func getOrderByTrackingIdWithHTTPInfo(
-    trackingId: UUID, options: GetOrderByTrackingIdOptions?
+    trackingId: UUID, options: GetOrderByTrackingIdOptions
   ) async throws -> ApiResult<Order> {
     let parts: [String] = [
       String(describing: trackingId)
     ]
     var call = "getOrderByTrackingIdWithHTTPInfo(" + parts.joined(separator: ",") + ")"
-    call += options == nil ? " options=none" : " options=set"
+    call += " options=set"
     record(call)
     throw NotFoundError(message: "missing")
   }

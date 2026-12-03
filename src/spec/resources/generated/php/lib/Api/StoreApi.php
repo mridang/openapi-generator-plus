@@ -1311,12 +1311,12 @@ class StoreApi extends BaseApi implements StoreApiInterface
 
     /**
      * Find purchase order by tracking id
-     * @param GetOrderByTrackingIdOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param GetOrderByTrackingIdOptions $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    public function getOrderByTrackingId(\Symfony\Component\Uid\Uuid $trackingId, ?GetOrderByTrackingIdOptions $options = null): \PetstoreClient\Models\Order
+    public function getOrderByTrackingId(\Symfony\Component\Uid\Uuid $trackingId, GetOrderByTrackingIdOptions $options): \PetstoreClient\Models\Order
     {
         $apiResult = $this->getOrderByTrackingIdWithHttpInfo($trackingId, $options);
         if ($apiResult->data === null) {
@@ -1338,14 +1338,17 @@ class StoreApi extends BaseApi implements StoreApiInterface
     }
 
     /**
-     * @param GetOrderByTrackingIdOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param GetOrderByTrackingIdOptions $options Options for query, header, form, and cookie parameters
      * @return ApiResult<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    public function getOrderByTrackingIdWithHttpInfo(\Symfony\Component\Uid\Uuid $trackingId, ?GetOrderByTrackingIdOptions $options = null): ApiResult
+    public function getOrderByTrackingIdWithHttpInfo(\Symfony\Component\Uid\Uuid $trackingId, GetOrderByTrackingIdOptions $options): ApiResult
     {
+        if ($options->sessionId === '') {
+            throw new \InvalidArgumentException("Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId");
+        }
         $path = '/store/order/by-tracking/{trackingId}';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -1374,6 +1377,10 @@ class StoreApi extends BaseApi implements StoreApiInterface
          * The set is empty for every other operation, so encoding is
          * unchanged. */
         $allowReservedKeys = [];
+        /* Required query param: always present (non-nullable on the Options
+         * object), so it is emitted unconditionally. An empty string is a
+         * legitimate value and is sent as-is. */
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'sessionId', ValueSerializer::serializeStyled('sessionId', $options->sessionId, 'query', \Symfony\Component\Uid\Uuid::class, null, 'form', true));
         $headerParams = [];
         $requestBody = null;
 
@@ -1392,14 +1399,14 @@ class StoreApi extends BaseApi implements StoreApiInterface
              * of falling back to it. */
             NoAuth::instance(),
             $allowReservedKeys,
-            timeout: $options?->timeout,
-            headers: $options?->headers,
-            maxRetries: $options?->maxRetries,
-            rawQuery: $options?->rawQuery,
+            timeout: $options->timeout,
+            headers: $options->headers,
+            maxRetries: $options->maxRetries,
+            rawQuery: $options->rawQuery,
             securityRequirements: [],
             operationId: 'getOrderByTrackingId',
             urlTemplate: '/store/order/by-tracking/{trackingId}',
-            cancellationToken: $options?->cancellationToken,
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }

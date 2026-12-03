@@ -61,9 +61,9 @@ public protocol StoreApiProtocol: Sendable {
   func getOrderById(orderId: Int64, options: GetOrderByIdOptions?) async throws -> Order
   func getOrderByIdWithHTTPInfo(orderId: Int64, options: GetOrderByIdOptions?) async throws
     -> ApiResult<Order>
-  func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions?) async throws
+  func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions) async throws
     -> Order
-  func getOrderByTrackingIdWithHTTPInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions?)
+  func getOrderByTrackingIdWithHTTPInfo(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> ApiResult<Order>
   func getStockItem(options: GetStockItemOptions?) async throws -> StockItem
   func getStockItemWithHTTPInfo(options: GetStockItemOptions?) async throws -> ApiResult<StockItem>
@@ -258,13 +258,17 @@ extension StoreApiProtocol {
   }
 
   /// The `getOrderByTrackingId` operation with every optional parameter left out.
-  public func getOrderByTrackingId(trackingId: UUID) async throws -> Order {
-    try await getOrderByTrackingId(trackingId: trackingId, options: nil)
+  public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions)
+    async throws -> Order
+  {
+    try await getOrderByTrackingId(trackingId: trackingId, options: options)
   }
 
   /// The `getOrderByTrackingIdWithHTTPInfo` operation with every optional parameter left out.
-  public func getOrderByTrackingIdWithHTTPInfo(trackingId: UUID) async throws -> ApiResult<Order> {
-    try await getOrderByTrackingIdWithHTTPInfo(trackingId: trackingId, options: nil)
+  public func getOrderByTrackingIdWithHTTPInfo(
+    trackingId: UUID, options: GetOrderByTrackingIdOptions
+  ) async throws -> ApiResult<Order> {
+    try await getOrderByTrackingIdWithHTTPInfo(trackingId: trackingId, options: options)
   }
 
   /// The `getStockItem` operation with every optional parameter left out.

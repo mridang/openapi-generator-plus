@@ -203,14 +203,14 @@ public interface IStoreApi
     /// <summary>The <c>GetOrderByTrackingId</c> operation.</summary>
     Task<Order> GetOrderByTrackingIdAsync(
         Guid trackingId,
-        GetOrderByTrackingIdOptions? options = null,
+        GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetOrderByTrackingId</c> operation with its status code, headers and body.</summary>
     Task<ApiResult<Order>> GetOrderByTrackingIdWithHttpInfoAsync(
         Guid trackingId,
-        GetOrderByTrackingIdOptions? options = null,
+        GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     );
 

@@ -311,7 +311,7 @@ class StoreApiProtocol(Protocol):
     async def get_order_by_tracking_id(
         self,
         tracking_id: uuid.UUID,
-        options: Optional[GetOrderByTrackingIdOptions] = None,
+        options: GetOrderByTrackingIdOptions,
     ) -> Order:
         """The ``get_order_by_tracking_id`` operation."""
         ...
@@ -319,7 +319,7 @@ class StoreApiProtocol(Protocol):
     async def get_order_by_tracking_id_with_http_info(
         self,
         tracking_id: uuid.UUID,
-        options: Optional[GetOrderByTrackingIdOptions] = None,
+        options: GetOrderByTrackingIdOptions,
     ) -> "ApiResult[Order]":
         """The ``get_order_by_tracking_id`` operation with its status code, headers and body."""
         ...
@@ -1544,7 +1544,7 @@ class StoreApi(BaseApi):
     async def get_order_by_tracking_id(
         self,
         tracking_id: uuid.UUID,
-        options: Optional[GetOrderByTrackingIdOptions] = None,
+        options: GetOrderByTrackingIdOptions,
     ) -> Order:
         """Find purchase order by tracking id
         :param tracking_id:  (required)
@@ -1573,7 +1573,7 @@ class StoreApi(BaseApi):
     async def get_order_by_tracking_id_with_http_info(
         self,
         tracking_id: uuid.UUID,
-        options: Optional[GetOrderByTrackingIdOptions] = None,
+        options: GetOrderByTrackingIdOptions,
     ) -> "ApiResult[Order]":
         """Find purchase order by tracking id (with HTTP info)
         :param tracking_id:  (required)
@@ -1584,6 +1584,11 @@ class StoreApi(BaseApi):
         if tracking_id is None or tracking_id == "":
             raise ValueError(
                 "Missing the required parameter 'tracking_id' when calling StoreApi.get_order_by_tracking_id"
+            )
+
+        if options is None or options.session_id is None or options.session_id == "":
+            raise ValueError(
+                "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
             )
 
         path = "/store/order/by-tracking/{trackingId}"
@@ -1602,6 +1607,24 @@ class StoreApi(BaseApi):
             ),
         )
         query_params: Dict[str, Any] = {}
+        if options is not None and options.session_id is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "sessionId",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "sessionId",
+                            options.session_id,
+                            "query",
+                            "uuid.UUID",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
         header_params: Dict[str, str] = {}
         body = None
         return await self._invoke_api_for_result(

@@ -1,7 +1,10 @@
 import '../../cancellation_token.dart';
+import '../../object_serializer.dart';
 
 /// Options for the getOrderByTrackingId operation.
 class GetOrderByTrackingIdOptions {
+  final UuidValue sessionId;
+
   /// End-to-end timeout in milliseconds for this call only. When non-null it
   /// replaces the transport's timeout; null keeps it. Must not be negative.
   final int? timeout;
@@ -28,6 +31,7 @@ class GetOrderByTrackingIdOptions {
   final CancellationToken? cancellationToken;
 
   const GetOrderByTrackingIdOptions({
+    required this.sessionId,
     this.timeout,
     this.headers,
     this.maxRetries,

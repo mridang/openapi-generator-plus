@@ -1,17 +1,34 @@
 package com.example.petstore.api.options;
 
 import java.util.Map;
+import java.util.UUID;
 import javax.annotation.Nullable;
 
 /** Options for the getOrderByTrackingId operation. */
 public final class GetOrderByTrackingIdOptions {
+  private final UUID sessionId;
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
   @Nullable private Map<String, String> headers;
   @Nullable private String rawQuery;
 
-  /** Creates an options instance with the required parameters. */
-  public GetOrderByTrackingIdOptions() {}
+  /**
+   * Creates an options instance with the required parameters.
+   *
+   * @param sessionId the {@code sessionId} parameter
+   */
+  public GetOrderByTrackingIdOptions(UUID sessionId) {
+    this.sessionId = sessionId;
+  }
+
+  /**
+   * Returns the {@code sessionId} parameter.
+   *
+   * @return the {@code sessionId} parameter
+   */
+  public UUID sessionId() {
+    return sessionId;
+  }
 
   /**
    * Sets the end-to-end timeout for this call only, in milliseconds. It replaces the transport's

@@ -474,6 +474,7 @@ func (a *PetApi) AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, opti
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.AddPetPhotos", ErrMissingRequiredParameter)
 	}
+
 	if options.Files == nil {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.AddPetPhotos", ErrMissingRequiredParameter, "files")
 	}
@@ -782,6 +783,7 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.AttachPetFiles", ErrMissingRequiredParameter)
 	}
+
 	if options.File == nil {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.AttachPetFiles", ErrMissingRequiredParameter, "file")
 	}
@@ -2349,9 +2351,11 @@ func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, opti
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.GetPetByName", ErrMissingRequiredParameter)
 	}
+
 	if options.Category == "" {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetByName", ErrMissingRequiredParameter, "category")
 	}
+
 	if options.XCorrelationId == "" {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetByName", ErrMissingRequiredParameter, "xCorrelationId")
 	}
@@ -2520,6 +2524,7 @@ func (a *PetApi) GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.Get
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.GetPetByNote", ErrMissingRequiredParameter)
 	}
+
 	if options.Note != nil && *options.Note == "" {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetByNote", ErrMissingRequiredParameter, "note")
 	}
@@ -2962,6 +2967,7 @@ func (a *PetApi) GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asO
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.GetPetSummary", ErrMissingRequiredParameter)
 	}
+
 	if options.Session == "" {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetSummary", ErrMissingRequiredParameter, "session")
 	}
@@ -5514,6 +5520,7 @@ func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64,
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.SetPetPreferences", ErrMissingRequiredParameter)
 	}
+
 	if options.Nickname == "" {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.SetPetPreferences", ErrMissingRequiredParameter, "nickname")
 	}
@@ -5868,6 +5875,7 @@ func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.UploadPetCertificate", ErrMissingRequiredParameter)
 	}
+
 	if options.File == nil {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.UploadPetCertificate", ErrMissingRequiredParameter, "file")
 	}
@@ -6030,6 +6038,7 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.UploadPetDocument", ErrMissingRequiredParameter)
 	}
+
 	if options.File == nil {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.UploadPetDocument", ErrMissingRequiredParameter, "file")
 	}

@@ -208,13 +208,13 @@ interface StoreApiInterface {
     /** The `getOrderByTrackingId` operation. */
     suspend fun getOrderByTrackingId(
         trackingId: Uuid,
-        options: GetOrderByTrackingIdOptions? = null,
+        options: GetOrderByTrackingIdOptions,
     ): Order
 
     /** The `getOrderByTrackingId` operation with its status code, headers and body. */
     suspend fun getOrderByTrackingIdWithHttpInfo(
         trackingId: Uuid,
-        options: GetOrderByTrackingIdOptions? = null,
+        options: GetOrderByTrackingIdOptions,
     ): ApiResult<Order>
 
     /** The `getStockItem` operation. */

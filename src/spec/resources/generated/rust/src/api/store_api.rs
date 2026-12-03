@@ -1736,6 +1736,49 @@ impl StoreApi {
         }
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
+        /* Required query parameter: the caller must supply it via Options. A
+         * missing Options is a programming error and is rejected up front,
+         * matching the required-param validation the other SDKs perform. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "sessionId")))
+        })?;
+        /* A required string must not be empty: an empty string is not a present
+         * value for a required parameter, so reject it like the other SDKs. */
+        if opts.session_id.is_empty() {
+            return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling StoreApi.get_order_by_tracking_id", "sessionId"))));
+        }
+        /* An object-valued parameter in form style with explode=true becomes one
+         * `name=value` pair per property, in declaration order (D47). */
+        let object_pairs = object_serializer::object_query_pairs(&opts.session_id, "form", true)?;
+        if let Some(pairs) = object_pairs {
+            for (k, v) in pairs {
+                query_params.push((k, v, false));
+            }
+        } else if let Some(serialized) = value_serializer::serialize_styled(
+            "sessionId",
+            Some(&object_serializer::stringify_param(
+                &opts.session_id,
+                "form",
+                true,
+            )?),
+            None,
+            "query",
+            "uuid::Uuid",
+            "",
+            "form",
+            true,
+        ) {
+            match serialized {
+                SerializedValue::Single(v) => {
+                    query_params.push(("sessionId".to_string(), v, false));
+                }
+                SerializedValue::Multi(values) => {
+                    for v in values {
+                        query_params.push(("sessionId".to_string(), v, false));
+                    }
+                }
+            }
+        }
 
         let mut header_params: HashMap<String, String> = HashMap::new();
 

@@ -5,6 +5,7 @@ package com.example.petstore.api.options
  * Options for the getOrderByTrackingId operation.
  */
 class GetOrderByTrackingIdOptions(
+    val sessionId: Uuid,
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's
      * `TransportOptions.timeout`; null keeps the client's setting.

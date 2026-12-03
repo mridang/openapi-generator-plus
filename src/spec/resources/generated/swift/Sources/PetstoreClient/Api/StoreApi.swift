@@ -888,7 +888,7 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - trackingId: The trackingId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-  public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions? = nil)
+  public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> Order
   {
     let result = try await getOrderByTrackingIdWithHTTPInfo(
@@ -906,10 +906,14 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
 
   /// Performs the getOrderByTrackingId operation and returns the full API result.
   public func getOrderByTrackingIdWithHTTPInfo(
-    trackingId: UUID, options: GetOrderByTrackingIdOptions? = nil
+    trackingId: UUID, options: GetOrderByTrackingIdOptions
   ) async throws -> ApiResult<Order> {
     try ValueSerializer.requirePathParam(
       "trackingId", trackingId, style: "simple", operation: "StoreApi.getOrderByTrackingId")
+    guard !options.sessionId.isEmpty else {
+      throw ConfigurationError.invalidArgument(
+        "Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId")
+    }
 
     var path = "/store/order/by-tracking/{trackingId}"
     path = path.replacingOccurrences(
@@ -918,7 +922,14 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
         "\(ValueSerializer.serializeStyled("trackingId", value: trackingId, location: "path", schemaType: "UUID", collectionFormat: "", style: "simple", explode: false) ?? "")"
     )
 
-    let queryParams: OrderedParams<Any?> = [:]
+    var queryParams: OrderedParams<Any?> = [:]
+    do {
+      let val = options.sessionId
+      queryParams["sessionId"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "sessionId", value: val, location: "query", schemaType: "UUID", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
 
     let headerParams: [String: String] = [:]
 
@@ -936,10 +947,10 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
       operation: "StoreApi.getOrderByTrackingId",
       operationId: "getOrderByTrackingId",
       urlTemplate: "/store/order/by-tracking/{trackingId}",
-      timeout: options?.timeout,
-      requestHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: Order.self)

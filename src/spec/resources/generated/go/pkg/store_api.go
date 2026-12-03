@@ -89,8 +89,8 @@ type StoreApiInterface interface {
 	GetNativeValuesWithHTTPInfo(ctx context.Context, options *opts.GetNativeValuesOptions, callOptions ...RequestOption) (*ApiResult[NativeValues], error)
 	GetOrderById(ctx context.Context, orderId int64, callOptions ...RequestOption) (*Order, error)
 	GetOrderByIdWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (*ApiResult[Order], error)
-	GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUID, callOptions ...RequestOption) (*Order, error)
-	GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackingId uuid.UUID, callOptions ...RequestOption) (*ApiResult[Order], error)
+	GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*Order, error)
+	GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*ApiResult[Order], error)
 	GetStockItem(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*StockItem, error)
 	GetStockItemWithHTTPInfo(ctx context.Context, options *opts.GetStockItemOptions, callOptions ...RequestOption) (*ApiResult[StockItem], error)
 	GetSwatch(ctx context.Context, callOptions ...RequestOption) (*Swatch, error)
@@ -2025,11 +2025,12 @@ func (a *StoreApi) GetOrderByIdWithHTTPInfo(ctx context.Context, orderId int64, 
 // GetOrderByTrackingId Find purchase order by tracking id
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: Options for query, header, form, and cookie parameters.
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 //
 // GET /store/order/by-tracking/{trackingId}
-func (a *StoreApi) GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUID, callOptions ...RequestOption) (*Order, error) {
-	result, err := a.GetOrderByTrackingIdWithHTTPInfo(ctx, trackingId, callOptions...)
+func (a *StoreApi) GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (*Order, error) {
+	result, err := a.GetOrderByTrackingIdWithHTTPInfo(ctx, trackingId, options, callOptions...)
 	if err != nil {
 		return nil, err
 	}
@@ -2043,7 +2044,7 @@ func (a *StoreApi) GetOrderByTrackingId(ctx context.Context, trackingId uuid.UUI
 }
 
 // GetOrderByTrackingIdWithHTTPInfo performs the GetOrderByTrackingId operation and returns the full API result.
-func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackingId uuid.UUID, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
+func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackingId uuid.UUID, options *opts.GetOrderByTrackingIdOptions, callOptions ...RequestOption) (_ *ApiResult[Order], callErr error) {
 	/* The call hook follows the call to its end, the decoding of the response
 	 * included: it is told how the call ended when this method returns. */
 	call := &callState{}
@@ -2054,6 +2055,9 @@ func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackin
 	}
 	if err := requirePathParam("trackingId", trackingId); err != nil {
 		return nil, fmt.Errorf("%w when calling StoreApi.GetOrderByTrackingId", err)
+	}
+	if options == nil {
+		return nil, fmt.Errorf("%w: options are required when calling StoreApi.GetOrderByTrackingId", ErrMissingRequiredParameter)
 	}
 
 	path := "/store/order/by-tracking/{trackingId}"
@@ -2070,6 +2074,15 @@ func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackin
 	}
 
 	queryParams := make(map[string]any)
+	/* Required query param: the Options field is a non-pointer value, so it is
+	 * always present (validated above) and serialized directly. */
+	{
+		styledValue, styledErr := serializeStyledChecked("sessionId", options.SessionId, "query", "uuid.UUID", "", "form", true)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		queryParams["sessionId"] = maybeAllowReserved(styledValue, false)
+	}
 
 	headerParams := make(map[string]string)
 
@@ -2081,7 +2094,7 @@ func (a *StoreApi) GetOrderByTrackingIdWithHTTPInfo(ctx context.Context, trackin
 		operationID:  "getOrderByTrackingId",
 		urlTemplate:  "/store/order/by-tracking/{trackingId}",
 		call:         call,
-		order:        []string{},
+		order:        []string{"sessionId"},
 		method:       "GET",
 		path:         path,
 		queryParams:  queryParams,

@@ -38,6 +38,7 @@ import {
 } from "../models/index.js";
 import type { GetBySwatchOptions } from "./options/get-by-swatch-options.js";
 import type { GetNativeValuesOptions } from "./options/get-native-values-options.js";
+import type { GetOrderByTrackingIdOptions } from "./options/get-order-by-tracking-id-options.js";
 import type { GetStockItemOptions } from "./options/get-stock-item-options.js";
 import type { SearchStoreOptions } from "./options/search-store-options.js";
 import type { WatchOrdersOptions } from "./options/watch-orders-options.js";
@@ -151,10 +152,12 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Order>>;
   getOrderByTrackingId(
     trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<Order>;
   getOrderByTrackingIdWithHttpInfo(
     trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
   getStockItem(
@@ -1276,16 +1279,23 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Find purchase order by tracking id
    * @param trackingId  (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.sessionId  (required)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Order
    * @throws {ApiError} if fails to make API call
    */
   async getOrderByTrackingId(
     trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<Order> {
     const getOrderByTrackingIdResult =
-      await this.getOrderByTrackingIdWithHttpInfo(trackingId, requestOptions);
+      await this.getOrderByTrackingIdWithHttpInfo(
+        trackingId,
+        options,
+        requestOptions,
+      );
     /* convenience-empty-body-handling: a body-returning operation that
      * receives no decodable body (204 / empty / null) must surface a
      * typed ApiError, never a silently-cast `undefined`. */
@@ -1308,11 +1318,17 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    */
   async getOrderByTrackingIdWithHttpInfo(
     trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>> {
     if (trackingId == null || trackingId === "") {
       throw new TypeError(
         "Missing the required parameter 'trackingId' when calling StoreApi.getOrderByTrackingId",
+      );
+    }
+    if (options?.sessionId == null || options.sessionId === "") {
+      throw new TypeError(
+        "Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId",
       );
     }
     let path = `/store/order/by-tracking/{trackingId}`;
@@ -1330,6 +1346,20 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         ) as string,
     );
     const queryParams: Record<string, unknown> = {};
+    if (options?.sessionId != null) {
+      queryParams["sessionId"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "sessionId",
+          options.sessionId,
+          "query",
+          "UUID",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
       "GET",

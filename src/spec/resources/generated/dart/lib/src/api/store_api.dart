@@ -171,12 +171,12 @@ abstract interface class StoreApiInterface {
   );
   Future<Order> getOrderByTrackingId(
     UuidValue trackingId,
-    GetOrderByTrackingIdOptions? options,
+    GetOrderByTrackingIdOptions options,
   );
 
   Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(
     UuidValue trackingId,
-    GetOrderByTrackingIdOptions? options,
+    GetOrderByTrackingIdOptions options,
   );
   Future<StockItem> getStockItem(GetStockItemOptions? options);
 
@@ -1316,11 +1316,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   }
 
   /// Find purchase order by tracking id
-  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `options` options for query, header, form, and cookie parameters
   @override
   Future<Order> getOrderByTrackingId(
     UuidValue trackingId,
-    GetOrderByTrackingIdOptions? options,
+    GetOrderByTrackingIdOptions options,
   ) async {
     final result = await getOrderByTrackingIdWithHttpInfo(trackingId, options);
     final data = result.data;
@@ -1345,8 +1345,10 @@ class StoreApi extends BaseApi implements StoreApiInterface {
   @override
   Future<ApiResult<Order>> getOrderByTrackingIdWithHttpInfo(
     UuidValue trackingId,
-    GetOrderByTrackingIdOptions? options,
+    GetOrderByTrackingIdOptions options,
   ) async {
+    ArgumentError.checkNotNull(options.sessionId, 'sessionId');
+
     var path = '/store/order/by-tracking/{trackingId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1372,6 +1374,19 @@ class StoreApi extends BaseApi implements StoreApiInterface {
 
     final queryParams = <String, Object?>{};
 
+    queryParams['sessionId'] = maybeAllowReserved(
+      serializeStyled(
+        'sessionId',
+        options.sessionId,
+        'query',
+        'UuidValue',
+        '',
+        'form',
+        true,
+      ),
+      false,
+    );
+
     final headerParams = <String, String>{};
 
     final Object? requestBody = null;
@@ -1389,11 +1404,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       contentType: 'application/json',
       returnType: 'Order',
       auth: noAuth,
-      timeout: options?.timeout,
-      callHeaders: options?.headers,
-      maxRetries: options?.maxRetries,
-      rawQuery: options?.rawQuery,
-      cancellationToken: options?.cancellationToken,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      cancellationToken: options.cancellationToken,
 
       deserialize: (body) => deserialize(body, Order.fromJson) as Order,
     );

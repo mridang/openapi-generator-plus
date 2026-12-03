@@ -1550,46 +1550,13 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Find purchase order by tracking id
    *
-   * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
-   *
    * @param trackingId (required)
+   * @param options options for query, header, form, and cookie parameters
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
   @Override
-  public Order getOrderByTrackingId(UUID trackingId) {
-    return getOrderByTrackingId(trackingId, null);
-  }
-
-  /**
-   * Find purchase order by tracking id
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
-   *
-   * @param trackingId (required)
-   * @return the API result wrapping {@code Order}
-   * @throws ApiException if fails to make API call
-   */
-  @Override
-  public ApiResult<Order> getOrderByTrackingIdWithHttpInfo(UUID trackingId) {
-    return getOrderByTrackingIdWithHttpInfo(trackingId, null);
-  }
-
-  /**
-   * Find purchase order by tracking id
-   *
-   * @param trackingId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return {@code Order}
-   * @throws ApiException if fails to make API call
-   */
-  @Override
-  public Order getOrderByTrackingId(
-      UUID trackingId, @Nullable GetOrderByTrackingIdOptions options) {
+  public Order getOrderByTrackingId(UUID trackingId, GetOrderByTrackingIdOptions options) {
     return requireBody(
         getOrderByTrackingIdWithHttpInfo(trackingId, options), "getOrderByTrackingId");
   }
@@ -1598,16 +1565,20 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
    * Find purchase order by tracking id
    *
    * @param trackingId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options options for query, header, form, and cookie parameters
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
   @Override
   public ApiResult<Order> getOrderByTrackingIdWithHttpInfo(
-      UUID trackingId, @Nullable GetOrderByTrackingIdOptions options) {
+      UUID trackingId, GetOrderByTrackingIdOptions options) {
     if (trackingId == null) {
       throw new IllegalArgumentException(
           "Missing the required parameter 'trackingId' when calling StoreApi.getOrderByTrackingId");
+    }
+    if (java.util.Objects.isNull(options) || options.sessionId() == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId");
     }
     String path =
         "/store/order/by-tracking/{trackingId}"
@@ -1617,11 +1588,19 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
                     ValueSerializer.serializeStyled(
                         "trackingId", trackingId, "path", "UUID", null, "simple", false));
     Map<String, Object> queryParams = new LinkedHashMap<>();
+    if (options.sessionId() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "sessionId",
+          ValueSerializer.serializeStyled(
+              "sessionId", options.sessionId(), "query", "UUID", null, "form", true),
+          false);
+    }
     Map<String, String> headerParams = new HashMap<>();
-    Integer callTimeout = options != null ? options.timeout() : null;
-    Integer callMaxRetries = options != null ? options.maxRetries() : null;
-    Map<String, String> callHeaders = options != null ? options.headers() : null;
-    String callRawQuery = options != null ? options.rawQuery() : null;
+    Integer callTimeout = options.timeout();
+    Integer callMaxRetries = options.maxRetries();
+    Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
     if (callHeaders != null) {
       headerParams.putAll(callHeaders);
     }
