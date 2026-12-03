@@ -1528,6 +1528,24 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                                                 unescapeSingleQuoted(fragment.execute()))));
     }
 
+    /** The YARD continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return "# ";
+    }
+
+    /** Sets a brace-named word of one line of YARD prose in code font. */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return escapeYardLinkBraces(line);
+    }
+
+    /** Reverses the single-quote escaping of a Ruby literal (see {@link #unescapeSingleQuoted}). */
+    @Override
+    protected String unescapeDocCommentProse(String text) {
+        return unescapeSingleQuoted(text);
+    }
+
     /**
      * Sets every word of a doc comment that contains a brace in code font. YARD reads {@code {name}}
      * as a link and fails {@code --fail-on-warning} when it cannot resolve the name, which happens for

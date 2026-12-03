@@ -1683,6 +1683,18 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 .replace("\n * \n", "\n *\n");
     }
 
+    /** The rustdoc continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return "/// ";
+    }
+
+    /** Escapes the markup rustdoc reads in one line of spec prose. */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return escapeRustdoc(line);
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String getOAuthDir() {

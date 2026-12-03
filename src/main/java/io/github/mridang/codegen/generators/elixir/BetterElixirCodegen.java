@@ -1511,6 +1511,18 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return List.of();
     }
 
+    /** Heredoc content lines are indented to the closing delimiter (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return "  ";
+    }
+
+    /** Escapes one line of prose for a heredoc: backslash, interpolation and the closing delimiter. */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return toHeredocText(line).replace("\"\"\"", "\\\"\\\"\\\"");
+    }
+
     /**
      * Registers the {@code elixirTypespec} Mustache lambda. The shared codegen
      * emits a model/operation data type as a bare module ALIAS in typespec

@@ -3503,7 +3503,94 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 writer.write(
                                         fragment.execute()
                                                 .replaceAll("\\s*[\\r\\n]+\\s*", " ")
-                                                .trim()));
+                                                .trim()))
+                .put("docComment", (fragment, writer) -> writer.write(docComment(fragment.execute())))
+                .put(
+                        "doubleQuotedBody",
+                        (fragment, writer) -> {
+                            final String literal = toDoubleQuotedLiteral(fragment.execute());
+                            writer.write(literal.substring(1, literal.length() - 1));
+                        });
+    }
+
+    /**
+     * The marker written before every continuation line of a doc comment. The
+     * template writes the marker of the first line; {@link #docComment} adds it
+     * to each following line, so a multi-line description stays inside its
+     * comment. Overridden per language.
+     *
+     * @return the comment marker, including its trailing space
+     */
+    protected String docCommentPrefix() {
+        return "// ";
+    }
+
+    /**
+     * Makes one line of doc-comment prose safe for this language's comment
+     * syntax (a terminator, markup). Overridden where the language needs it.
+     *
+     * @param line one line, already unescaped and stripped of trailing space
+     * @return the line as it is written in the comment
+     */
+    protected String escapeDocCommentLine(String line) {
+        return line;
+    }
+
+    /**
+     * Reverses the string-literal escaping of description prose before it is
+     * commented. Overridden where a language's comment prose is not escaped the
+     * same way (Ruby reads only single quotes and backslashes).
+     *
+     * @param text the normalised description
+     * @return the prose as it reads in a comment
+     */
+    protected String unescapeDocCommentProse(String text) {
+        final String unescaped = unescapeDocComment(text);
+        return unescaped == null ? "" : unescaped;
+    }
+
+    /**
+     * Renders free prose as a doc comment body. The text is normalised to LF,
+     * unescaped, stripped of surrounding blank lines and trailing space per
+     * line, and every line after the first is prefixed with
+     * {@link #docCommentPrefix()}, so the comment cannot end early and a
+     * description with a line break stays inside the comment. A single line
+     * comes out unchanged, apart from the escaping of {@link #escapeDocCommentLine}.
+     *
+     * @param text the raw description, or {@code null}
+     * @return the comment body, without the marker of the first line
+     */
+    protected String docComment(@Nullable String text) {
+        return docComment(text, docCommentPrefix());
+    }
+
+    /**
+     * Renders free prose as a doc comment body with an explicit continuation
+     * prefix, for a comment style whose continuation lines differ from its
+     * marker (Python docstrings have no marker at all).
+     *
+     * @param text   the raw description, or {@code null}
+     * @param prefix the marker written before every line after the first
+     * @return the comment body, without the marker of the first line
+     */
+    protected String docComment(@Nullable String text, String prefix) {
+        if (text == null) {
+            return "";
+        }
+        final String prose =
+                unescapeDocCommentProse(text.replace("\r\n", "\n").replace("\r", "\n")).strip();
+        final String[] lines = prose.split("\n", -1);
+        final StringBuilder out = new StringBuilder(prose.length() + lines.length * prefix.length());
+        for (int i = 0; i < lines.length; i++) {
+            final String line = escapeDocCommentLine(lines[i].stripTrailing());
+            if (i > 0) {
+                out.append('\n');
+                out.append(line.isEmpty() ? prefix.stripTrailing() : prefix + line);
+            } else {
+                out.append(line);
+            }
+        }
+        return out.toString();
     }
 
     /**

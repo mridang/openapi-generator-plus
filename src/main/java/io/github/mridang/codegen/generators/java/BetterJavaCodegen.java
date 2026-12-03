@@ -957,12 +957,23 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return super.addMustacheLambdas()
                 .put(
                         "javadocDescription",
-                        (fragment, writer) ->
-                                writer.write(escapeForJavadoc(fragment.execute())))
+                        (fragment, writer) -> writer.write(docComment(fragment.execute())))
                 .put(
                         "javaString",
                         (fragment, writer) ->
                                 writer.write(escapeForJavaString(fragment.execute())));
+    }
+
+    /** The javadoc continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return " * ";
+    }
+
+    /** Neutralises the comment terminator and HTML in one line of javadoc prose. */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return escapeForJavadoc(line);
     }
 
     /**

@@ -332,6 +332,18 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return raw.replace("*/", "* /").replace("/*", "/ *");
     }
 
+    /** The KDoc continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return " * ";
+    }
+
+    /** Breaks a comment terminator in one line of KDoc prose. */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return line.replace("*/", "*_/");
+    }
+
     /**
      * Registers the Kotlin escaping lambdas: {@code kotlinString} escapes raw
      * text for a string literal body, {@code kotlinDollar} escapes only the

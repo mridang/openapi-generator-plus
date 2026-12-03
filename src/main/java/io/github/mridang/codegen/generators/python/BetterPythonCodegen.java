@@ -1382,6 +1382,18 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return input;
     }
 
+    /** The comment marker (see {@link #docComment}); docstrings use none, see {@code pyDocstring}. */
+    @Override
+    protected String docCommentPrefix() {
+        return "# ";
+    }
+
+    /** Escapes a triple quote, which would end a docstring early, in one line of prose. */
+    @Override
+    protected String escapeDocCommentLine(String line) {
+        return line.replace("\"\"\"", "\\\"\\\"\\\"");
+    }
+
     /**
      * Registers the {@code rstText} Mustache lambda, which escapes reStructuredText
      * inline markup in spec prose so that Sphinx, run with warnings as errors by
@@ -1392,6 +1404,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected ImmutableMap.Builder<String, Mustache.Lambda> addMustacheLambdas() {
         return super.addMustacheLambdas()
+                .put(
+                        "pyDocstring",
+                        (fragment, writer) -> writer.write(docComment(fragment.execute(), "")))
                 .put("rstText", (fragment, writer) -> writer.write(toRstText(fragment.execute())));
     }
 

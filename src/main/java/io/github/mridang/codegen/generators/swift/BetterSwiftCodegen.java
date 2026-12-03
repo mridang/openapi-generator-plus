@@ -1732,6 +1732,12 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 + "\"]";
     }
 
+    /** The Swift doc comment continuation marker (see {@link #docComment}). */
+    @Override
+    protected String docCommentPrefix() {
+        return "/// ";
+    }
+
     /**
      * Registers the {@code swiftString} lambda, which escapes raw text for the
      * body of a Swift string literal (an apiKey header name such as
