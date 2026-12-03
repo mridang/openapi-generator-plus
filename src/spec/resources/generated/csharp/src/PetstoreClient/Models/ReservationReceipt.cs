@@ -56,6 +56,9 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
     [JsonPropertyName("expiresAt")]
     public required DateTimeOffset ExpiresAt { get; init; }
 
+    [JsonPropertyName("treatment")]
+    public TreatmentChoice? Treatment { get; init; }
+
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -85,6 +88,10 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
                         this.ExpiresAt,
                         other.ExpiresAt
                     )
+                    && EqualityComparer<TreatmentChoice?>.Default.Equals(
+                        this.Treatment,
+                        other.Treatment
+                    )
             );
     }
 
@@ -93,6 +100,7 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
         HashCode hash = default;
         hash.Add(this.ReceiptCode);
         hash.Add(this.ExpiresAt);
+        hash.Add(this.Treatment);
         return hash.ToHashCode();
     }
 
@@ -105,6 +113,8 @@ public record ReservationReceipt : global::System.Text.Json.Serialization.IJsonO
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ReceiptCode));
         sb.Append(", ExpiresAt=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ExpiresAt));
+        sb.Append(", Treatment=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Treatment));
         sb.Append('}');
         return sb.ToString();
     }

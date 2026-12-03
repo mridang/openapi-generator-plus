@@ -36,4 +36,9 @@ data class ReservationReceipt(
     @SerialName("expiresAt")
     @Contextual
     val expiresAt: OffsetDateTime,
+    /**
+     * The `treatment` property.
+     */
+    @SerialName("treatment")
+    val treatment: TreatmentChoice? = null,
 )

@@ -1847,6 +1847,7 @@ Petstore::Client::Models::Reservation::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Reservation::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::ReservationReceipt#attribute expires_at: Time
 Petstore::Client::Models::ReservationReceipt#attribute receipt_code: String
+Petstore::Client::Models::ReservationReceipt#attribute treatment?: TreatmentChoice
 Petstore::Client::Models::ReservationReceipt#inspect() [doc return: String]
 Petstore::Client::Models::ReservationReceipt#to_s()
 Petstore::Client::Models::ReservationReceipt#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ReservationReceipt]
@@ -2062,6 +2063,15 @@ Petstore::Client::Models::Tier::LARGE = "l"
 Petstore::Client::Models::Tier::MEDIUM = "m"
 Petstore::Client::Models::Tier::SMALL = "s"
 Petstore::Client::Models::Tier::VALUES = ["s", "m", "l"]
+Petstore::Client::Models::TreatmentChoice.as_medication(value) [doc param value: Object; return: Medication, nil]
+Petstore::Client::Models::TreatmentChoice.as_surgery(value) [doc param value: Object; return: Surgery, nil]
+Petstore::Client::Models::TreatmentChoice.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::TreatmentChoice.from_medication(variant) [doc param variant: Medication; raise: ArgumentError; return: Medication]
+Petstore::Client::Models::TreatmentChoice.from_surgery(variant) [doc param variant: Surgery; raise: ArgumentError; return: Surgery]
+Petstore::Client::Models::TreatmentChoice.medication_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::TreatmentChoice.openapi_one_of()
+Petstore::Client::Models::TreatmentChoice.serialize_oneof(value)
+Petstore::Client::Models::TreatmentChoice.surgery_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::TreatmentRecord.actual_instance(value) [doc param value: Object; return: Object, nil]
 Petstore::Client::Models::TreatmentRecord.as_medication(value) [doc param value: Object; return: Medication, nil]
 Petstore::Client::Models::TreatmentRecord.as_surgery(value) [doc param value: Object; return: Surgery, nil]
@@ -2574,6 +2584,7 @@ module Petstore::Client::Models::ReadingLevel
 module Petstore::Client::Models::ReadingShape
 module Petstore::Client::Models::ReserveStockResponse
 module Petstore::Client::Models::SetPetAvatarThumbnailRequest
+module Petstore::Client::Models::TreatmentChoice
 module Petstore::Client::Models::TreatmentRecord
 module Petstore::Client::Servers
 module Petstore::Client::Types include Petstore::Client::Types::Builder

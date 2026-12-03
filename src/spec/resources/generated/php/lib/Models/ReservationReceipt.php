@@ -27,14 +27,19 @@ class ReservationReceipt implements \Ds\Hashable, \Stringable
     #[SerializedName('expiresAt')]
     public readonly \DateTime $expiresAt;
 
+    #[SerializedName('treatment')]
+    public readonly ?\PetstoreClient\Models\TreatmentChoice $treatment;
+
     /**
      */
     public function __construct(
         string $receiptCode,
         \DateTime $expiresAt,
+        ?\PetstoreClient\Models\TreatmentChoice $treatment = null,
     ) {
         $this->receiptCode = $receiptCode;
         $this->expiresAt = $expiresAt;
+        $this->treatment = $treatment;
     }
 
     /**
@@ -45,6 +50,7 @@ class ReservationReceipt implements \Ds\Hashable, \Stringable
         return new self(
             receiptCode: $receiptCode,
             expiresAt: $this->expiresAt,
+            treatment: $this->treatment,
         );
     }
 
@@ -56,6 +62,19 @@ class ReservationReceipt implements \Ds\Hashable, \Stringable
         return new self(
             receiptCode: $this->receiptCode,
             expiresAt: $expiresAt,
+            treatment: $this->treatment,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with treatment replaced. This model is not changed.
+     */
+    public function withTreatment(?\PetstoreClient\Models\TreatmentChoice $treatment): self
+    {
+        return new self(
+            receiptCode: $this->receiptCode,
+            expiresAt: $this->expiresAt,
+            treatment: $treatment,
         );
     }
 

@@ -24,7 +24,8 @@ module Petstore::Client
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         receipt_code: 'receiptCode',
-        expires_at: 'expiresAt'
+        expires_at: 'expiresAt',
+        treatment: 'treatment'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -35,7 +36,8 @@ module Petstore::Client
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
         receipt_code: 'String',
-        expires_at: 'Time'
+        expires_at: 'Time',
+        treatment: 'TreatmentChoice'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -111,6 +113,7 @@ module Petstore::Client
       attribute :receipt_code, Types::Required
       # @example 2030-01-01T00:00:00Z
       attribute :expires_at, Types::Required
+      attribute :treatment, Types::Any.optional.meta(omittable: true)
     end
   end
 end

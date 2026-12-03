@@ -103,6 +103,7 @@
         <type fullname="PetstoreClient.Models.Swatch" preserve="all" />
         <type fullname="PetstoreClient.Models.Tag" preserve="all" />
         <type fullname="PetstoreClient.Models.Tier" preserve="all" />
+        <type fullname="PetstoreClient.Models.TreatmentChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.TreatmentRecord" preserve="all" />
         <type fullname="PetstoreClient.Models.TreeNode" preserve="all" />
         <type fullname="PetstoreClient.Models.Truck" preserve="all" />

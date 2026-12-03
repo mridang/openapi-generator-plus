@@ -2873,6 +2873,17 @@ components:
           type: string
           format: date-time
           example: '2030-01-01T00:00:00Z'
+        # A oneOf with no discriminator, held as a property of a response. A bare union alias
+        # used as a value failed to compile in node (TS2693). Medication and Surgery have
+        # disjoint required fields, so exactly one variant matches a payload.
+        treatment:
+          $ref: '#/components/schemas/TreatmentChoice'
+
+    TreatmentChoice:
+      description: A medication or a surgery, without a discriminator
+      oneOf:
+        - $ref: '#/components/schemas/Medication'
+        - $ref: '#/components/schemas/Surgery'
 
     Order:
       type: object

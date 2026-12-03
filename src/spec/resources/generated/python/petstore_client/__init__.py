@@ -164,6 +164,7 @@ __all__ = [
     "Swatch",
     "Tag",
     "Tier",
+    "TreatmentChoice",
     "TreatmentRecord",
     "TreeNode",
     "Truck",
@@ -533,6 +534,9 @@ from petstore_client.models.tag import (
 )
 from petstore_client.models.tier import (
     Tier as Tier,
+)
+from petstore_client.models.treatment_choice import (
+    TreatmentChoice as TreatmentChoice,
 )
 from petstore_client.models.treatment_record import (
     TreatmentRecord as TreatmentRecord,

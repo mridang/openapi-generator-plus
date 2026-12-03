@@ -2504,10 +2504,30 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         markTupleReferences(result);
+        final Set<String> modelNames = new HashSet<>();
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                if (modelMap.getModel() != null) {
+                    modelNames.add(modelMap.getModel().classname);
+                }
+            }
+        }
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                if (model == null || model.vars == null) {
+                if (model == null) {
+                    continue;
+                }
+                /* A oneOf is a wrapper class when it has a discriminator, or when every variant is a
+                 * generated model. Any other union (a union of primitives or arrays) stays a type alias:
+                 * the wrapper's per-variant accessors need a class to test with instanceof. */
+                modelMap.put(
+                        "wrapsOneOf",
+                        model.discriminator != null
+                                || (model.oneOf != null
+                                        && !model.oneOf.isEmpty()
+                                        && modelNames.containsAll(model.oneOf)));
+                if (model.vars == null) {
                     continue;
                 }
                 final boolean nestsModel = model.vars.stream().anyMatch(BetterNodeCodegen::nestsModel);

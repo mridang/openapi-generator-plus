@@ -186,6 +186,8 @@ mod tag;
 pub use tag::*;
 mod tier;
 pub use tier::*;
+mod treatment_choice;
+pub use treatment_choice::*;
 mod treatment_record;
 pub use treatment_record::*;
 mod tree_node;

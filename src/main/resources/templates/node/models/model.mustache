@@ -76,11 +76,17 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{/externalDocumentation}}
 {{/description}}
 {{/isDeprecated}}
-{{#discriminator}}
+{{^wrapsOneOf}}
+export type {{classname}} = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
+{{/wrapsOneOf}}
+{{#wrapsOneOf}}
 export type {{classname}}Type = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
 
+{{! A oneOf of models is a wrapper class, discriminated or not, so the serializer can decode into it with
+    ObjectSerializer.deserialize. A bare type alias has no value to pass there (TS2693). }}
 export class {{classname}} {
   static readonly ONE_OF_SCHEMAS: string[] = [{{#oneOf}}'{{{.}}}'{{^-last}}, {{/-last}}{{/oneOf}}];
+{{#discriminator}}
   static readonly DISCRIMINATOR_PROPERTY = '{{discriminator.propertyBaseName}}';
 {{#vendorExtensions.discriminatorDefault}}
   /** The variant a missing or unlisted discriminator value decodes as (defaultMapping, D187). */
@@ -91,6 +97,7 @@ export class {{classname}} {
     {{mappingName}}: '{{modelName}}'{{^-last}},{{/-last}}
 {{/mappedModels}}
   };
+{{/discriminator}}
 
   private actualInstance: {{classname}}Type;
 
@@ -171,10 +178,7 @@ export class {{classname}} {
     );
   }
 }
-{{/discriminator}}
-{{^discriminator}}
-export type {{classname}} = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
-{{/discriminator}}
+{{/wrapsOneOf}}
 
 {{/-first}}
 {{/oneOf}}

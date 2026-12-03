@@ -1537,12 +1537,21 @@ ReservationReceipt.equals(other: unknown): boolean
 ReservationReceipt.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 ReservationReceipt.readonly expiresAt: Date
 ReservationReceipt.readonly receiptCode: string
+ReservationReceipt.readonly treatment?: TreatmentChoice | undefined
 ReservationReceipt.static readonly __decimalFields: ReadonlySet<string>
 ReservationReceipt.static readonly __propertyNames: ReadonlySet<string>
 ReservationReceipt.static readonly __requiredNullableFields: ReadonlySet<string>
 ReservationReceipt.static readonly __stringDecimalFields: ReadonlySet<string>
 ReservationReceipt.static readonly __uuidFields: ReadonlySet<string>
 ReservationReceipt.with(patch: Partial<ReservationReceipt>): ReservationReceipt
+ReserveStockResponse.asReservation(): Reservation | null
+ReserveStockResponse.asReservationReceipt(): ReservationReceipt | null
+ReserveStockResponse.constructor(instance: ReserveStockResponseType)
+ReserveStockResponse.equals(other: unknown): boolean
+ReserveStockResponse.getActualInstance(): ReserveStockResponseType
+ReserveStockResponse.isReservation(): boolean
+ReserveStockResponse.isReservationReceipt(): boolean
+ReserveStockResponse.static readonly ONE_OF_SCHEMAS: string[]
 ReservedWordRequired.__validate(): void
 ReservedWordRequired.constructor(data?: Partial<ReservedWordRequired>)
 ReservedWordRequired.equals(other: unknown): boolean
@@ -1994,6 +2003,14 @@ TransportOptionsBuilder.proxy(proxy: string | null): this
 TransportOptionsBuilder.timeout(timeout: number | null): this
 TransportOptionsBuilder.userAgent(userAgent: string | null): this
 TransportOptionsBuilder.verifySsl(verifySsl: boolean): this
+TreatmentChoice.asMedication(): Medication | null
+TreatmentChoice.asSurgery(): Surgery | null
+TreatmentChoice.constructor(instance: TreatmentChoiceType)
+TreatmentChoice.equals(other: unknown): boolean
+TreatmentChoice.getActualInstance(): TreatmentChoiceType
+TreatmentChoice.isMedication(): boolean
+TreatmentChoice.isSurgery(): boolean
+TreatmentChoice.static readonly ONE_OF_SCHEMAS: string[]
 TreatmentRecord.asMedication(): Medication | null
 TreatmentRecord.asSurgery(): Surgery | null
 TreatmentRecord.constructor(instance: TreatmentRecordType | TreatmentRecordType[])
@@ -2241,6 +2258,7 @@ class RequestTimeoutError<T = unknown> extends ClientError<T>
 class RequiredNullable
 class Reservation
 class ReservationReceipt
+class ReserveStockResponse
 class ReservedWordRequired
 class ResponseHeaders
 class ResponseTooLargeError extends ApiError
@@ -2273,6 +2291,7 @@ class Tag
 class TooManyRequestsError<T = unknown> extends ClientError<T>
 class TransportOptions
 class TransportOptionsBuilder
+class TreatmentChoice
 class TreatmentRecord
 class TreeNode
 class Truck extends Vehicle
@@ -2414,7 +2433,7 @@ type Rank = (typeof Rank)[keyof typeof Rank]
 type ReadingInlineLevelType = number | string
 type ReadingLevelType = number | string
 type ReadingShapeType = Array<string> | { [key: string]: string }
-type ReserveStockResponse = Reservation | ReservationReceipt
+type ReserveStockResponseType = Reservation | ReservationReceipt
 type Separator = (typeof Separator)[keyof typeof Separator]
 type SetPetAvatarThumbnailRequest = Array<Uint8Array> | Uint8Array
 type Stage = (typeof Stage)[keyof typeof Stage]
@@ -2422,6 +2441,7 @@ type StatusErrorFactory = (statusCode: number, message: string, responseHeaders:
 type SubscriptionIntervalEnum = (typeof SubscriptionIntervalEnum)[keyof typeof SubscriptionIntervalEnum]
 type Swatch = (typeof Swatch)[keyof typeof Swatch]
 type Tier = (typeof Tier)[keyof typeof Tier]
+type TreatmentChoiceType = Medication | Surgery
 type TreatmentRecordType = Medication | Surgery
 type URI = string & { readonly __brand: "URI" }
 type UUID = string & { readonly __brand: "UUID" }
