@@ -777,11 +777,7 @@ describe Petstore::Client::Api::PetApi do
       api, server, thread, captured_body, captured_content_type = capture_document_request
       begin
         raw = "\x00\x01\x02PDFBYTES\xFF".b
-        api.upload_pet_document(
-          1,
-          Petstore::Client::Api::Options::UploadPetDocumentOptions.new(file: Petstore::Client::BodySource.once(StringIO.new(raw))),
-          request_content_type: 'application/octet-stream'
-        )
+        api.upload_pet_document_octet(1, Petstore::Client::BodySource.once(StringIO.new(raw)))
 
         request_content_type = captured_content_type.pop
         sent = captured_body.pop.b
@@ -847,31 +843,28 @@ describe Petstore::Client::Api::PetApi do
 
     # bhv: operations094
     it 'upload Pet Document default selection still sends a multipart body' do
-      # Guards against over-correction: the default (and explicit multipart)
-      # selection must keep shipping a multipart/form-data envelope.
-      [nil, 'multipart/form-data'].each do |selected|
-        api, server, thread, captured_body, captured_content_type = capture_document_request
-        begin
-          api.upload_pet_document(
-            1,
-            Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
-              file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
-              document_type: 'vaccination_record'
-            ),
-            request_content_type: selected
+      # Guards against over-correction: the plain method (the first declared
+      # type) must keep shipping a multipart/form-data envelope.
+      api, server, thread, captured_body, captured_content_type = capture_document_request
+      begin
+        api.upload_pet_document(
+          1,
+          Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
+            file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
+            document_type: 'vaccination_record'
           )
+        )
 
-          request_content_type = captured_content_type.pop
-          sent = captured_body.pop.b
+        request_content_type = captured_content_type.pop
+        sent = captured_body.pop.b
 
-          _(request_content_type).must_match(%r{\Amultipart/form-data})
-          _(request_content_type).must_match(/boundary=/)
-          _(sent).must_include 'Content-Disposition'
-          _(sent).must_include 'doc-data'
-        ensure
-          server.close
-          thread.join(2)
-        end
+        _(request_content_type).must_match(%r{\Amultipart/form-data})
+        _(request_content_type).must_match(/boundary=/)
+        _(sent).must_include 'Content-Disposition'
+        _(sent).must_include 'doc-data'
+      ensure
+        server.close
+        thread.join(2)
       end
     end
   end

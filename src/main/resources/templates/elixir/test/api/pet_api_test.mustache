@@ -1802,21 +1802,14 @@ defmodule {{moduleName}}.Api.PetApiTest do
     raw_config = {{moduleName}}.Configuration.new(base_url: "http://localhost")
     raw_api = {{moduleName}}.Api.PetApi.new(BodyCapturingApiClient, raw_config)
 
-    options = %{{moduleName}}.Api.Options.UploadPetDocumentOptions{
-      file: {{moduleName}}.BodySource.of(payload),
-      document_type: "vaccination_record",
-      notes: "Annual checkup"
-    }
-
     # The capturing client records the outbound request at send_request time
     # (before the response is processed), so the body assertion holds regardless
     # of the operation's return — the empty mock body would otherwise trip
-    # upload_pet_document's "expected a response body" check, which is not what
-    # this test exercises.
+    # upload_pet_document_octet's "expected a response body" check, which is not
+    # what this test exercises.
     _result =
-      {{moduleName}}.Api.PetApi.upload_pet_document(
-        raw_api, 5, options,
-        content_type: "application/octet-stream"
+      {{moduleName}}.Api.PetApi.upload_pet_document_octet(
+        raw_api, 5, {{moduleName}}.BodySource.of(payload)
       )
 
     raw_captured = BodyCapturingApiClient.captured(raw_name)
@@ -1841,6 +1834,12 @@ defmodule {{moduleName}}.Api.PetApiTest do
     {:ok, mp_name} = BodyCapturingApiClient.start()
     mp_config = {{moduleName}}.Configuration.new(base_url: "http://localhost")
     mp_api = {{moduleName}}.Api.PetApi.new(BodyCapturingApiClient, mp_config)
+
+    options = %{{moduleName}}.Api.Options.UploadPetDocumentOptions{
+      file: {{moduleName}}.BodySource.of(payload),
+      document_type: "vaccination_record",
+      notes: "Annual checkup"
+    }
 
     _result =
       {{moduleName}}.Api.PetApi.upload_pet_document(mp_api, 5, options)

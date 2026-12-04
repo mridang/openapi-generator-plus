@@ -476,11 +476,7 @@ final class PetApiTests {
     let rawConfig = ConfigurationBuilder().baseURL("https://example.com").build()
     let rawApi = PetApi(apiClient: rawClient, config: rawConfig)
 
-    _ = try await rawApi.uploadPetDocument(
-      petId: 1,
-      options: UploadPetDocumentOptions(file: BodySource.of(docData)),
-      requestContentType: "application/octet-stream"
-    )
+    _ = try await rawApi.uploadPetDocumentOctet(petId: 1, body: BodySource.of(docData))
 
     #expect(
       rawClient.lastBody == docData,

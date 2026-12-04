@@ -1213,11 +1213,7 @@ describe('BaseApi', () => {
       rawClient,
       new Configuration({ baseUrl: 'http://localhost' }),
     );
-    await rawApi.uploadPetDocument(
-      1n,
-      { file: BodySource.of(payload) },
-      'application/octet-stream',
-    );
+    await rawApi.uploadPetDocumentOctet(1n, BodySource.of(payload));
     // The wire body is the caller's BodySource, whose bytes are the raw
     // payload byte-for-byte — not a Record, not multipart, not base64.
     const capturedBody: unknown = rawClient.capturedBody;
@@ -1238,21 +1234,20 @@ describe('BaseApi', () => {
     expect(rawAsText).not.toContain('boundary');
     expect(rawAsText).not.toContain('form-data');
 
-    // (2) Over-correction guard: selecting multipart/form-data (and omitting
-    // the selector, which defaults to the first declared type) must still
-    // build a multipart body. At the BaseApi boundary that is a plain Record
-    // of the form fields; the transport encodes it into a multipart envelope
-    // with a generated boundary downstream.
+    // (2) Over-correction guard: the plain uploadPetDocument (multipart/form-data,
+    // the first declared type) must still build a multipart body. At the BaseApi
+    // boundary that is a plain Record of the form fields; the transport encodes
+    // it into a multipart envelope with a generated boundary downstream.
     const multipartClient = new CapturingApiClient();
     const multipartApi = new PetApi(
       multipartClient,
       new Configuration({ baseUrl: 'http://localhost' }),
     );
-    await multipartApi.uploadPetDocument(
-      1n,
-      { file: BodySource.of(payload), documentType: 'health_certificate', notes: 'annual' },
-      'multipart/form-data',
-    );
+    await multipartApi.uploadPetDocument(1n, {
+      file: BodySource.of(payload),
+      documentType: 'health_certificate',
+      notes: 'annual',
+    });
     expect(multipartClient.capturedBody instanceof Uint8Array).toBe(false);
     expect(typeof multipartClient.capturedBody).toBe('object');
     const multipartBody = multipartClient.capturedBody as Record<

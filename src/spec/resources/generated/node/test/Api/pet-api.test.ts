@@ -1496,12 +1496,9 @@ describe("PetApi request content-type selector", () => {
       const fileBytes = Buffer.from([
         0x25, 0x50, 0x44, 0x46, 0x00, 0x01, 0x02, 0xff,
       ]);
-      const options: UploadPetDocumentOptions = {
-        file: BodySource.of(fileBytes),
-      };
 
       try {
-        await api.uploadPetDocument(1n, options, "application/octet-stream");
+        await api.uploadPetDocumentOctet(1n, BodySource.of(fileBytes));
       } catch {
         // The canned JSON response is irrelevant; the assertions below inspect
         // the OUTGOING request framing only.
@@ -1546,7 +1543,7 @@ describe("PetApi request content-type selector", () => {
       };
 
       try {
-        await api.uploadPetDocument(1n, options, "multipart/form-data");
+        await api.uploadPetDocument(1n, options);
       } catch {
         // Canned response irrelevant; inspecting the OUTGOING framing only.
       }
@@ -1574,9 +1571,7 @@ describe("PetApi request content-type selector", () => {
         file: BodySource.of(Buffer.from([0x25, 0x50, 0x44, 0x46])),
       };
 
-      await api
-        .uploadPetDocument(1n, options, "multipart/form-data")
-        .catch(() => undefined);
+      await api.uploadPetDocument(1n, options).catch(() => undefined);
 
       const bodyText = getCapture().body.toString("latin1");
       const positions = ["file", "documentType", "notes"].map((name) =>

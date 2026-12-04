@@ -941,8 +941,7 @@ class PetApiTest {
 
         byte[] payload = new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, (byte) 0xFF, 0x00, 0x01};
 
-        petApi.uploadPetDocument(
-            1L, new UploadPetDocumentOptions(BodySource.of(payload)), "application/octet-stream");
+        petApi.uploadPetDocumentOctet(1L, BodySource.of(payload));
 
         // The wire body is exactly the raw payload — no boundary, no part
         // headers, no base64.
@@ -1628,8 +1627,7 @@ class PetApiTest {
 
     byte[] payload = new byte[] {(byte) 0x89, 0x50, 0x4E, 0x47, (byte) 0xFF, 0x00, 0x01};
 
-    petApi.uploadPetDocument(
-        1L, new UploadPetDocumentOptions(BodySource.of(payload)), "application/octet-stream");
+    petApi.uploadPetDocumentOctet(1L, BodySource.of(payload));
 
     // The transport receives the RAW binary part, not a multipart Map.
     assertNotNull(capturing.capturedBody);
