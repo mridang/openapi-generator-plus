@@ -3455,6 +3455,21 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/catalog";
 
         Dictionary<string, object?> queryParams = [];
+        if (options != null && options.Bucket is not null)
+        {
+            queryParams["bucket"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "bucket",
+                    options.Bucket,
+                    "query",
+                    "Bucket",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
         if (options != null && options.Limit is not null)
         {
             queryParams["limit"] = ValueSerializer.MaybeAllowReserved(

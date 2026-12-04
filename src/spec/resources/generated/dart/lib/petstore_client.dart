@@ -123,6 +123,7 @@ export 'src/models/audit.dart';
 export 'src/models/availability.dart';
 export 'src/models/binary_vault.dart';
 export 'src/models/blobs.dart';
+export 'src/models/bucket.dart';
 export 'src/models/car.dart';
 export 'src/models/category.dart';
 export 'src/models/circle.dart';

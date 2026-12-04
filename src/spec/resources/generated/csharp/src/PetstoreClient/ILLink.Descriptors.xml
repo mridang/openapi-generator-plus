@@ -25,6 +25,7 @@
         <type fullname="PetstoreClient.Models.Availability" preserve="all" />
         <type fullname="PetstoreClient.Models.BinaryVault" preserve="all" />
         <type fullname="PetstoreClient.Models.Blobs" preserve="all" />
+        <type fullname="PetstoreClient.Models.Bucket" preserve="all" />
         <type fullname="PetstoreClient.Models.Car" preserve="all" />
         <type fullname="PetstoreClient.Models.Category" preserve="all" />
         <type fullname="PetstoreClient.Models.Circle" preserve="all" />

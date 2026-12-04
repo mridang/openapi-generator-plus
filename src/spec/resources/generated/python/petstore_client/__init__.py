@@ -86,6 +86,7 @@ __all__ = [
     "Availability",
     "BinaryVault",
     "Blobs",
+    "Bucket",
     "Car",
     "Category",
     "Circle",
@@ -302,6 +303,9 @@ from petstore_client.models.binary_vault import (
 )
 from petstore_client.models.blobs import (
     Blobs as Blobs,
+)
+from petstore_client.models.bucket import (
+    Bucket as Bucket,
 )
 from petstore_client.models.car import (
     Car as Car,

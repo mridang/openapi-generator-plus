@@ -3937,6 +3937,15 @@ func (a *PetApi) ListPetCatalogWithHTTPInfo(ctx context.Context, options *opts.L
 	path := "/pet/catalog"
 
 	queryParams := make(map[string]any)
+	if options != nil && options.Bucket != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("bucket", options.Bucket, "query", "Bucket", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["bucket"] = maybeAllowReserved(styledValue, false)
+		}
+	}
 	if options != nil && options.Limit != nil {
 		{
 			styledValue, styledErr := serializeStyledChecked("limit", options.Limit, "query", "int32", "", "form", true)
@@ -3966,7 +3975,7 @@ func (a *PetApi) ListPetCatalogWithHTTPInfo(ctx context.Context, options *opts.L
 		operationID:  "listPetCatalog",
 		urlTemplate:  "/pet/catalog",
 		call:         call,
-		order:        []string{"limit", "cursor"},
+		order:        []string{"bucket", "limit", "cursor"},
 		method:       "GET",
 		path:         path,
 		queryParams:  queryParams,

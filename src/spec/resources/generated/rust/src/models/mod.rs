@@ -26,6 +26,8 @@ mod binary_vault;
 pub use binary_vault::*;
 mod blobs;
 pub use blobs::*;
+mod bucket;
+pub use bucket::*;
 mod car;
 pub use car::*;
 mod category;

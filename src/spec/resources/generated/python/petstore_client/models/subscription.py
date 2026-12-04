@@ -36,6 +36,7 @@ class Subscription(ApiModel):
     tier: Optional[Tier] = Field(default_factory=lambda: Tier("m"), alias="tier")
     rank: Rank = Field(alias="rank")
     stage: Optional[Stage] = Field(default=None, alias="stage")
+    bucket: Optional[Bucket] = Field(default=None, alias="bucket")
     interval: Optional[SubscriptionIntervalEnum] = Field(default=None, alias="interval")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
@@ -52,6 +53,7 @@ class Subscription(ApiModel):
         return hash_model(self)
 
 
+from petstore_client.models.bucket import Bucket
 from petstore_client.models.rank import Rank
 from petstore_client.models.stage import Stage
 from petstore_client.models.tier import Tier

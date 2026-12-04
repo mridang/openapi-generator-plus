@@ -3904,6 +3904,7 @@ impl PetApi {
     }
 
     /// Lists the pet catalog one page at a time with a next-cursor token
+    /// * `bucket`: Bucket to filter the catalog by, an integer enum with non-contiguous values
     /// * `limit`: The number of pets on a page
     /// * `cursor`: Where to continue, as returned in next_cursor of the previous page
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -3966,6 +3967,36 @@ impl PetApi {
         let mut path = "/pet/catalog".to_string();
 
         let mut query_params: Vec<(String, String, bool)> = Vec::new();
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.bucket {
+                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, false));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "bucket",
+                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    None,
+                    "query",
+                    "Bucket",
+                    "",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("bucket".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("bucket".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
         if let Some(opts) = options {
             if let Some(ref val) = opts.limit {
                 let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;

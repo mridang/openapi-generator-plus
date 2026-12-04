@@ -6019,6 +6019,28 @@ defmodule PetstoreClient.Api.PetApi do
     query_params = []
 
     query_params =
+      if not is_nil(options) and not is_nil(options.bucket) and options.bucket != [] do
+        query_params ++
+          [
+            {"bucket",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "bucket",
+                 options.bucket,
+                 :query,
+                 "Bucket",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
       if not is_nil(options) and not is_nil(options.limit) and options.limit != [] do
         query_params ++
           [

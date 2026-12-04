@@ -19,6 +19,7 @@ module Petstore::Client::Models
     attr_reader tier: Tier?
     attr_reader rank: Rank
     attr_reader stage: Stage?
+    attr_reader bucket: Bucket?
     attr_reader interval: String?
   end
 end
