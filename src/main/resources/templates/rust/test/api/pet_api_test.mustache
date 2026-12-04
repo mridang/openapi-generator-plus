@@ -443,7 +443,7 @@ async fn uploading_a_pet_document_sends_the_document_and_returns_the_result() {
     let opts = UploadPetDocumentOptions::new(b"document-content".to_vec().into())
         .document_type("vaccination_record".to_string())
         .notes("Annual checkup".to_string());
-    let result = api.upload_pet_document(1, Some(&opts), None).await;
+    let result = api.upload_pet_document(1, Some(&opts)).await;
     assert!(result.is_ok(), "upload_pet_document failed: {:?}", result.err());
 }
 
@@ -1368,7 +1368,7 @@ async fn a_null_required_nullable_query_parameter_is_sent_as_the_key_with_an_emp
 
     let (byte_api, byte_rx, _) = new_pet_api_for_byte_capture();
     let image_bytes: Vec<u8> = vec![0x00, 0xFF, 0xD8, 0x0D, 0x0A, 0x2D, 0x2D];
-    let _ = byte_api.set_pet_avatar_jpeg(1, BodySource::from(image_bytes.clone()), None, Some("image/jpeg")).await;
+    let _ = byte_api.set_pet_avatar_jpeg(1, BodySource::from(image_bytes.clone()), None).await;
     let raw = byte_rx.recv().expect("expected a captured request");
     let (headers, body) = split_http_request(&raw);
     assert_eq!(body, image_bytes.as_slice(), "the body must be the exact bytes");
@@ -1808,7 +1808,7 @@ async fn uploading_a_multipart_mock_sends_the_parts_and_returns_the_result() {
 async fn upload_pet_document_default_selection_still_sends_a_multipart_body() {
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let opts = UploadPetDocumentOptions::new(b"document-content".to_vec().into());
-    let _ = api.upload_pet_document(1, Some(&opts), None).await;
+    let _ = api.upload_pet_document(1, Some(&opts)).await;
     let raw = rx.recv().expect("expected a captured request");
     let (headers, body) = split_http_request(&raw);
     let header_text = String::from_utf8_lossy(headers).to_ascii_lowercase();
@@ -1837,7 +1837,7 @@ async fn upload_pet_document_default_selection_still_sends_a_multipart_body() {
 ///
 /// This asserts BOTH selections with the SAME bytes to guard against
 /// over-correction:
-///   (1) selector "application/octet-stream" -> raw bytes, octet-stream CT, NO multipart;
+///   (1) the upload_pet_document_octet variant (application/octet-stream) -> raw bytes, octet-stream CT, NO multipart;
 ///   (2) the default entry point (multipart/form-data) -> a multipart envelope
 ///       (boundary present, the raw bytes embedded inside a part).
 #[tokio::test]
@@ -1847,11 +1847,10 @@ async fn upload_pet_document_octet_stream_selection_sends_raw_bytes_not_multipar
     // JSON re-encoding (or a multipart wrapper) would be detectable on the wire.
     let doc_bytes: Vec<u8> = vec![0x00, 0x01, 0xFF, 0xFE, 0xD8, 0x0A];
 
-    // (1) Selecting application/octet-stream -> raw bytes, no multipart envelope.
+    // (1) Calling the upload_pet_document_octet variant (application/octet-stream) -> raw bytes, no multipart envelope.
     let (api, rx, _) = new_pet_api_for_byte_capture();
-    let opts = UploadPetDocumentOptions::new(doc_bytes.clone().into());
     let _ = api
-        .upload_pet_document(1, Some(&opts), Some("application/octet-stream"))
+        .upload_pet_document_octet(1, BodySource::from(doc_bytes.clone()), None)
         .await;
     let raw = rx.recv().expect("expected a captured request");
     let (headers, body) = split_http_request(&raw);
@@ -1895,7 +1894,7 @@ async fn upload_pet_document_octet_stream_selection_sends_raw_bytes_not_multipar
     // declared content-type, multipart/form-data) — guards against over-correction.
     let (api, rx, _) = new_pet_api_for_byte_capture();
     let opts = UploadPetDocumentOptions::new(doc_bytes.clone().into());
-    let _ = api.upload_pet_document(1, Some(&opts), None).await;
+    let _ = api.upload_pet_document(1, Some(&opts)).await;
     let raw = rx.recv().expect("expected a captured request");
     let (headers, body) = split_http_request(&raw);
     let header_text = String::from_utf8_lossy(headers).to_ascii_lowercase();
@@ -1927,7 +1926,7 @@ async fn upload_pet_document_sends_primitive_fields_as_plain_text_parts() {
         .taken_at(taken_at)
         .swatch(Swatch::Red);
 
-    let _ = api.upload_pet_document(1, Some(&opts), None).await;
+    let _ = api.upload_pet_document(1, Some(&opts)).await;
 
     let raw = rx.recv().expect("expected a captured request");
     let (_, body) = split_http_request(&raw);
