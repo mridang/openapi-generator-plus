@@ -19,6 +19,8 @@ use PetstoreClient\ApiResult;
 use PetstoreClient\ByteStream;
 use PetstoreClient\Paginator;
 use PetstoreClient\Api\Options\AddPetOptions;
+use PetstoreClient\Api\Options\AddPetLabelOptions;
+use PetstoreClient\Api\Options\AddPetLabelFormOptions;
 use PetstoreClient\Api\Options\AddPetPhotosOptions;
 use PetstoreClient\Api\Options\AddPetTreatmentOptions;
 use PetstoreClient\Api\Options\AttachPetFilesOptions;
@@ -50,12 +52,17 @@ use PetstoreClient\Api\Options\ListPetOffsetsOptions;
 use PetstoreClient\Api\Options\ListPetPageNumbersOptions;
 use PetstoreClient\Api\Options\ListPetsAfterOptions;
 use PetstoreClient\Api\Options\PostNoteOptions;
+use PetstoreClient\Api\Options\PostNoteXmlOptions;
+use PetstoreClient\Api\Options\ReadPetAsMachineOptions;
 use PetstoreClient\Api\Options\SetPetAvatarOptions;
+use PetstoreClient\Api\Options\SetPetAvatarJpegOptions;
+use PetstoreClient\Api\Options\SetPetAvatarPngOptions;
 use PetstoreClient\Api\Options\SetPetAvatarThumbnailOptions;
 use PetstoreClient\Api\Options\SetPetPreferencesOptions;
 use PetstoreClient\Api\Options\UpdatePetOptions;
 use PetstoreClient\Api\Options\UploadPetCertificateOptions;
 use PetstoreClient\Api\Options\UploadPetDocumentOptions;
+use PetstoreClient\Api\Options\UploadPetDocumentOctetOptions;
 use PetstoreClient\Api\Options\UploadPetScanOptions;
 
 /**
@@ -84,6 +91,44 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\BadRequestException on HTTP 400
      */
     public function addPetWithHttpInfo(\PetstoreClient\Models\Pet $pet, ?AddPetOptions $options = null): ApiResult;
+
+    /**
+     * Add a label to a pet
+     * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+     * @param AddPetLabelOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function addPetLabel(int $petId, \PetstoreClient\Models\PetLabel $petLabel, ?AddPetLabelOptions $options = null): void;
+
+    /**
+     * @param AddPetLabelOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function addPetLabelWithHttpInfo(int $petId, \PetstoreClient\Models\PetLabel $petLabel, ?AddPetLabelOptions $options = null): ApiResult;
+
+    /**
+     * Add a label to a pet
+     * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+     * @param AddPetLabelFormOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function addPetLabelForm(int $petId, AddPetLabelFormOptions $options): void;
+
+    /**
+     * @param AddPetLabelFormOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function addPetLabelFormWithHttpInfo(int $petId, AddPetLabelFormOptions $options): ApiResult;
 
     /**
      * Add photos to the pet's gallery
@@ -140,6 +185,7 @@ interface PetApiInterface
 
     /**
      * Create an adoption request
+     * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
@@ -156,6 +202,7 @@ interface PetApiInterface
 
     /**
      * Deletes a pet
+     * Requires the OAuth scopes `pets:write` of `machineAuth`.
      * @param int $petId Pet id to delete
      * @param DeletePetOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
@@ -771,41 +818,111 @@ interface PetApiInterface
     /**
      * Post a note in either JSON or XML
      * @param PostNoteOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/json)
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    public function postNote(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null, ?string $requestContentType = null): void;
+    public function postNote(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null): void;
 
     /**
      * @param PostNoteOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/json)
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    public function postNoteWithHttpInfo(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null, ?string $requestContentType = null): ApiResult;
+    public function postNoteWithHttpInfo(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null): ApiResult;
+
+    /**
+     * Post a note in either JSON or XML
+     * @param PostNoteXmlOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function postNoteXml(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteXmlOptions $options = null): void;
+
+    /**
+     * @param PostNoteXmlOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function postNoteXmlWithHttpInfo(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteXmlOptions $options = null): ApiResult;
+
+    /**
+     * Reads a pet as a machine client
+     * Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+     * Requires the OAuth scopes `pets:read` of `machineAuth`.
+     * @param ReadPetAsMachineOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function readPetAsMachine(int $petId, ?ReadPetAsMachineOptions $options = null): \PetstoreClient\Models\Pet;
+
+    /**
+     * @param ReadPetAsMachineOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<\PetstoreClient\Models\Pet>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function readPetAsMachineWithHttpInfo(int $petId, ?ReadPetAsMachineOptions $options = null): ApiResult;
 
     /**
      * Set the pet's profile photo
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param SetPetAvatarOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (image/jpeg)
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    public function setPetAvatar(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarOptions $options = null, ?string $requestContentType = null): void;
+    public function setPetAvatar(int $petId, \PetstoreClient\Models\SetPetAvatarRequest $setPetAvatarRequest, ?SetPetAvatarOptions $options = null): void;
 
     /**
      * @param SetPetAvatarOptions|null $options Options carrying the per-call timeout, headers and retry count
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (image/jpeg)
      * @return ApiResult<null>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    public function setPetAvatarWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarOptions $options = null, ?string $requestContentType = null): ApiResult;
+    public function setPetAvatarWithHttpInfo(int $petId, \PetstoreClient\Models\SetPetAvatarRequest $setPetAvatarRequest, ?SetPetAvatarOptions $options = null): ApiResult;
+
+    /**
+     * Set the pet's profile photo
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * @param SetPetAvatarJpegOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function setPetAvatarJpeg(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarJpegOptions $options = null): void;
+
+    /**
+     * @param SetPetAvatarJpegOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function setPetAvatarJpegWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarJpegOptions $options = null): ApiResult;
+
+    /**
+     * Set the pet's profile photo
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * @param SetPetAvatarPngOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function setPetAvatarPng(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarPngOptions $options = null): void;
+
+    /**
+     * @param SetPetAvatarPngOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function setPetAvatarPngWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?SetPetAvatarPngOptions $options = null): ApiResult;
 
     /**
      * Set the pet's avatar thumbnail as base64
@@ -892,22 +1009,39 @@ interface PetApiInterface
      * Attach a vet document or health record
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param UploadPetDocumentOptions $options Options for query, header, form, and cookie parameters
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (multipart/form-data)
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    public function uploadPetDocument(int $petId, UploadPetDocumentOptions $options, ?string $requestContentType = null): \PetstoreClient\Models\ApiResponse;
+    public function uploadPetDocument(int $petId, UploadPetDocumentOptions $options): \PetstoreClient\Models\ApiResponse;
 
     /**
      * @param UploadPetDocumentOptions $options Options for query, header, form, and cookie parameters
-     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (multipart/form-data)
      * @return ApiResult<\PetstoreClient\Models\ApiResponse>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
-    public function uploadPetDocumentWithHttpInfo(int $petId, UploadPetDocumentOptions $options, ?string $requestContentType = null): ApiResult;
+    public function uploadPetDocumentWithHttpInfo(int $petId, UploadPetDocumentOptions $options): ApiResult;
+
+    /**
+     * Attach a vet document or health record
+     * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+     * @param UploadPetDocumentOctetOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function uploadPetDocumentOctet(int $petId, \PetstoreClient\BodySource $body, ?UploadPetDocumentOctetOptions $options = null): \PetstoreClient\Models\ApiResponse;
+
+    /**
+     * @param UploadPetDocumentOctetOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<\PetstoreClient\Models\ApiResponse>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    public function uploadPetDocumentOctetWithHttpInfo(int $petId, \PetstoreClient\BodySource $body, ?UploadPetDocumentOctetOptions $options = null): ApiResult;
 
     /**
      * Upload a scan of the pet's paperwork

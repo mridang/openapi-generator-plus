@@ -366,11 +366,11 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 
 ```php file
 use PetstoreClient\Client;
-use PetstoreClient\Api\Options\ExportOrdersOptions;
+use PetstoreClient\Api\Options\ExportOrderLinesOptions;
 
-function readFeed(Client $client, ?ExportOrdersOptions $options): void
+function readFeed(Client $client, ?ExportOrderLinesOptions $options): void
 {
-    foreach ($client->store->exportOrdersStream($options) as $item) {
+    foreach ($client->store->exportOrderLinesStream($options) as $item) {
         print_r($item);
     }
 }

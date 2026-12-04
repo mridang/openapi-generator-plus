@@ -750,9 +750,9 @@ class BaseApiTest {
     fun aBinaryUploadAcceptsInMemoryBytesAndAStreamWithoutWritingATemporaryFile() = runBlocking<Unit> {
         val client = CapturingApiClient()
         val api = PetApi(client, Configuration.builder().baseUrl("http://localhost").build())
-        api.setPetAvatar(1L, BodySource.of(byteArrayOf(1, 2, 3)))
+        api.setPetAvatarJpeg(1L, BodySource.of(byteArrayOf(1, 2, 3)))
         assertArrayEquals(byteArrayOf(1, 2, 3), (client.capturedBody as BodySource).chunks().toList().fold(ByteArray(0)) { all, chunk -> all + chunk })
-        api.setPetAvatar(1L, BodySource.once(java.io.ByteArrayInputStream(byteArrayOf(4, 5, 6))))
+        api.setPetAvatarJpeg(1L, BodySource.once(java.io.ByteArrayInputStream(byteArrayOf(4, 5, 6))))
         assertArrayEquals(byteArrayOf(4, 5, 6), (client.capturedBody as BodySource).chunks().toList().fold(ByteArray(0)) { all, chunk -> all + chunk })
     }
 

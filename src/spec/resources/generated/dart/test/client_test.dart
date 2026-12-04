@@ -933,6 +933,10 @@ void main() {
         );
         expect(petInterface, contains(' addPet('));
         expect(petInterface, contains(' addPetWithHttpInfo('));
+        expect(petInterface, contains(' addPetLabel('));
+        expect(petInterface, contains(' addPetLabelWithHttpInfo('));
+        expect(petInterface, contains(' addPetLabelForm('));
+        expect(petInterface, contains(' addPetLabelFormWithHttpInfo('));
         expect(petInterface, contains(' addPetPhotos('));
         expect(petInterface, contains(' addPetPhotosWithHttpInfo('));
         expect(petInterface, contains(' addPetTreatment('));
@@ -995,8 +999,16 @@ void main() {
         expect(petInterface, contains(' listPetsAfterWithHttpInfo('));
         expect(petInterface, contains(' postNote('));
         expect(petInterface, contains(' postNoteWithHttpInfo('));
+        expect(petInterface, contains(' postNoteXml('));
+        expect(petInterface, contains(' postNoteXmlWithHttpInfo('));
+        expect(petInterface, contains(' readPetAsMachine('));
+        expect(petInterface, contains(' readPetAsMachineWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatar('));
         expect(petInterface, contains(' setPetAvatarWithHttpInfo('));
+        expect(petInterface, contains(' setPetAvatarJpeg('));
+        expect(petInterface, contains(' setPetAvatarJpegWithHttpInfo('));
+        expect(petInterface, contains(' setPetAvatarPng('));
+        expect(petInterface, contains(' setPetAvatarPngWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatarThumbnail('));
         expect(petInterface, contains(' setPetAvatarThumbnailWithHttpInfo('));
         expect(petInterface, contains(' setPetPreferences('));
@@ -1007,6 +1019,8 @@ void main() {
         expect(petInterface, contains(' uploadPetCertificateWithHttpInfo('));
         expect(petInterface, contains(' uploadPetDocument('));
         expect(petInterface, contains(' uploadPetDocumentWithHttpInfo('));
+        expect(petInterface, contains(' uploadPetDocumentOctet('));
+        expect(petInterface, contains(' uploadPetDocumentOctetWithHttpInfo('));
         expect(petInterface, contains(' uploadPetScan('));
         expect(petInterface, contains(' uploadPetScanWithHttpInfo('));
         final problemsGroup = client.problems as ProblemsApiInterface;
@@ -1045,6 +1059,7 @@ void main() {
         expect(storeInterface, contains(' createAccountWithHttpInfo('));
         expect(storeInterface, contains(' deleteOrder('));
         expect(storeInterface, contains(' deleteOrderWithHttpInfo('));
+        expect(storeInterface, contains(' exportOrderLinesStream('));
         expect(storeInterface, contains(' exportOrdersStream('));
         expect(storeInterface, contains(' exportOrdersSequenceStream('));
         expect(storeInterface, contains(' getAuditTrail('));
@@ -1100,6 +1115,7 @@ void main() {
         expect(storeInterface, contains(' traceMemo('));
         expect(storeInterface, contains(' traceMemoWithHttpInfo('));
         expect(storeInterface, contains(' watchNoticesStream('));
+        expect(storeInterface, contains(' watchOrderEnvelopesStream('));
         expect(storeInterface, contains(' watchOrdersStream('));
       },
     );

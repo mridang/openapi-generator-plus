@@ -66,6 +66,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   });
 
   /// Create an adoption request
+  /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
   Future<Adoption> createAdoption(
@@ -131,6 +132,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /// Fetch the decision on an adoption
+  /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
   /// `maxFee` Highest fee in USD the caller will pay
   /// `options` options for query, header, form, and cookie parameters
   /// Throws `NotFoundException` on HTTP 404.

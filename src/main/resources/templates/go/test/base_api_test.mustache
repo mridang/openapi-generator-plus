@@ -2543,7 +2543,7 @@ func TestBaseApi_AStreamedRequestBodyIsSentOnceSoAfterA401ThatInvalidatesTheToke
 	srv := newOAuthReplayServer(t, "tok2", 0)
 	client := replayClient(t, srv)
 
-	err := client.Pet.SetPetAvatar(context.Background(), 1, {{packageName}}.BodyFromReader(io.MultiReader(strings.NewReader("payload"))))
+	err := client.Pet.SetPetAvatarJpeg(context.Background(), 1, {{packageName}}.BodyFromReader(io.MultiReader(strings.NewReader("payload"))))
 	var unauthorized *apierrors.UnauthorizedError
 	if !errors.As(err, &unauthorized) || unauthorized.StatusCode() != 401 {
 		t.Fatalf("expected the API error of status 401, got %T: %v", err, err)
@@ -5127,10 +5127,10 @@ func TestBaseApi_ABinaryUploadAcceptsInMemoryBytesAndAStreamWithoutWritingATempo
 	t.Cleanup(server.Close)
 	api := retryApi(t, &scriptedServer{Server: server}, nil, nil)
 
-	if err := api.SetPetAvatar(context.Background(), int64(1), {{packageName}}.BodyFromBytes([]byte{1, 2, 3})); err != nil {
+	if err := api.SetPetAvatarJpeg(context.Background(), int64(1), {{packageName}}.BodyFromBytes([]byte{1, 2, 3})); err != nil {
 		t.Fatalf("expected the in-memory bytes to be sent, got %v", err)
 	}
-	if err := api.SetPetAvatar(context.Background(), int64(1), {{packageName}}.BodyFromReader(io.MultiReader(bytes.NewReader([]byte{4, 5, 6})))); err != nil {
+	if err := api.SetPetAvatarJpeg(context.Background(), int64(1), {{packageName}}.BodyFromReader(io.MultiReader(bytes.NewReader([]byte{4, 5, 6})))); err != nil {
 		t.Fatalf("expected the stream to be sent, got %v", err)
 	}
 	mu.Lock()

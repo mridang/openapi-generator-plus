@@ -957,9 +957,49 @@ paths:
         '200':
           description: Successful operation
           content:
+            # D261 — a response that declares two media types with one schema: the
+            # SDKs decode either one as the same PetPassport.
             application/json:
               schema:
                 $ref: '#/components/schemas/PetPassport'
+            application/vnd.petstore.passport+json:
+              schema:
+                $ref: '#/components/schemas/PetPassport'
+        '404':
+          description: Pet not found
+
+  # ─── Pet label ───────────────────────────────────────────────────────────────
+  # D261 — a request body that declares JSON and a form: one method per media
+  # type, the JSON variant under the plain name and the form under ...Form.
+
+  /pet/{petId}/label:
+    post:
+      tags:
+        - pet
+      summary: Add a label to a pet
+      description: >-
+        Adds one label to the pet. The same body is accepted as JSON or as an
+        application/x-www-form-urlencoded form.
+      operationId: addPetLabel
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetLabel'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PetLabel'
+      responses:
+        '204':
+          description: Label added
         '404':
           description: Pet not found
 
@@ -1555,6 +1595,32 @@ paths:
 
   # ─── Store ───────────────────────────────────────────────────────────────────
 
+  /pet/{petId}/machine-read:
+    get:
+      tags:
+        - pet
+      summary: Reads a pet as a machine client
+      description: Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+      operationId: readPetAsMachine
+      security:
+        - machineAuth:
+            - pets:read
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: The pet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+        '404':
+          description: Pet not found
   /store/inventory:
     get:
       tags:
@@ -2647,6 +2713,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/Order'
 
+  /store/orders/lines:
+    get:
+      tags:
+        - store
+      summary: Exports every order as JSON Lines, with an item schema beside the array schema
+      operationId: exportOrderLines
+      security: []
+      responses:
+        '200':
+          description: One order per line, typed by x-oai-itemSchema
+          content:
+            application/x-ndjson:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+              x-oai-itemSchema:
+                $ref: '#/components/schemas/Order'
+
+  /store/orders/envelopes:
+    get:
+      tags:
+        - store
+      summary: Streams order changes as server-sent events whose data is JSON
+      operationId: watchOrderEnvelopes
+      security: []
+      responses:
+        '200':
+          description: One event per order change, the data decoded from its contentSchema
+          content:
+            text/event-stream:
+              schema:
+                type: object
+                properties:
+                  event:
+                    type: string
+                  id:
+                    type: string
+                  data:
+                    type: string
+                    contentMediaType: application/json
+                    contentSchema:
+                      $ref: '#/components/schemas/Order'
+
   /store/orders/events:
     get:
       tags:
@@ -3368,6 +3478,17 @@ components:
         min_age:
           type: integer
           format: int32
+
+    PetLabel:
+      type: object
+      description: One label to add to a pet.
+      required:
+        - label
+      properties:
+        label:
+          type: string
+          description: The label text.
+          example: vaccinated
 
     PetPassport:
       type: object

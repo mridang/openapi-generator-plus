@@ -127,6 +127,9 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#notes}}
      * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+     * {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
      * {{#lambda.kdoc}}{{{.}}}{{/lambda.kdoc}}
 {{/vendorExtensions.op.responseSummaries}}
@@ -208,6 +211,9 @@ class {{classname}} : BaseApi, {{classname}}Interface {
 {{#notes}}
      * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+     * {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
      * {{#lambda.kdoc}}{{{.}}}{{/lambda.kdoc}}
 {{/vendorExtensions.op.responseSummaries}}

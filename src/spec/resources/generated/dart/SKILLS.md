@@ -444,8 +444,8 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> readJsonLinesFeed(Client client, ExportOrdersOptions? options) async {
-  final feed = await client.store.exportOrdersStream(options);
+Future<void> readJsonLinesFeed(Client client, ExportOrderLinesOptions? options) async {
+  final feed = await client.store.exportOrderLinesStream(options);
   try {
     await for (final item in feed) {
       print(item);

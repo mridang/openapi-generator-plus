@@ -4,6 +4,8 @@ from .upload_adoption_contract_options import (
     UploadAdoptionContractOptions as UploadAdoptionContractOptions,
 )
 from .add_pet_options import AddPetOptions as AddPetOptions
+from .add_pet_label_options import AddPetLabelOptions as AddPetLabelOptions
+from .add_pet_label_form_options import AddPetLabelFormOptions as AddPetLabelFormOptions
 from .add_pet_photos_options import AddPetPhotosOptions as AddPetPhotosOptions
 from .add_pet_treatment_options import AddPetTreatmentOptions as AddPetTreatmentOptions
 from .attach_pet_files_options import AttachPetFilesOptions as AttachPetFilesOptions
@@ -48,7 +50,15 @@ from .list_pet_page_numbers_options import (
 )
 from .list_pets_after_options import ListPetsAfterOptions as ListPetsAfterOptions
 from .post_note_options import PostNoteOptions as PostNoteOptions
+from .post_note_xml_options import PostNoteXmlOptions as PostNoteXmlOptions
+from .read_pet_as_machine_options import (
+    ReadPetAsMachineOptions as ReadPetAsMachineOptions,
+)
 from .set_pet_avatar_options import SetPetAvatarOptions as SetPetAvatarOptions
+from .set_pet_avatar_jpeg_options import (
+    SetPetAvatarJpegOptions as SetPetAvatarJpegOptions,
+)
+from .set_pet_avatar_png_options import SetPetAvatarPngOptions as SetPetAvatarPngOptions
 from .set_pet_avatar_thumbnail_options import (
     SetPetAvatarThumbnailOptions as SetPetAvatarThumbnailOptions,
 )
@@ -62,6 +72,9 @@ from .upload_pet_certificate_options import (
 from .upload_pet_document_options import (
     UploadPetDocumentOptions as UploadPetDocumentOptions,
 )
+from .upload_pet_document_octet_options import (
+    UploadPetDocumentOctetOptions as UploadPetDocumentOctetOptions,
+)
 from .upload_pet_scan_options import UploadPetScanOptions as UploadPetScanOptions
 from .get_fallback_options import GetFallbackOptions as GetFallbackOptions
 from .get_member_options import GetMemberOptions as GetMemberOptions
@@ -71,6 +84,9 @@ from .get_upstream_options import GetUpstreamOptions as GetUpstreamOptions
 from .take_lock_options import TakeLockOptions as TakeLockOptions
 from .create_account_options import CreateAccountOptions as CreateAccountOptions
 from .delete_order_options import DeleteOrderOptions as DeleteOrderOptions
+from .export_order_lines_options import (
+    ExportOrderLinesOptions as ExportOrderLinesOptions,
+)
 from .export_orders_options import ExportOrdersOptions as ExportOrdersOptions
 from .export_orders_sequence_options import (
     ExportOrdersSequenceOptions as ExportOrdersSequenceOptions,
@@ -110,6 +126,9 @@ from .search_store_options import SearchStoreOptions as SearchStoreOptions
 from .submit_allowance_options import SubmitAllowanceOptions as SubmitAllowanceOptions
 from .trace_memo_options import TraceMemoOptions as TraceMemoOptions
 from .watch_notices_options import WatchNoticesOptions as WatchNoticesOptions
+from .watch_order_envelopes_options import (
+    WatchOrderEnvelopesOptions as WatchOrderEnvelopesOptions,
+)
 from .watch_orders_options import WatchOrdersOptions as WatchOrdersOptions
 from .get_memo_response_headers import GetMemoResponseHeaders as GetMemoResponseHeaders
 from .head_memo_response_headers import (

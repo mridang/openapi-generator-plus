@@ -118,6 +118,7 @@ __all__ = [
     "PetCriteria",
     "PetEventPage",
     "PetFood",
+    "PetLabel",
     "PetMatchPage",
     "PetNextUrlPage",
     "PetNotePage",
@@ -396,6 +397,9 @@ from petstore_client.models.pet_event_page import (
 )
 from petstore_client.models.pet_food import (
     PetFood as PetFood,
+)
+from petstore_client.models.pet_label import (
+    PetLabel as PetLabel,
 )
 from petstore_client.models.pet_match_page import (
     PetMatchPage as PetMatchPage,

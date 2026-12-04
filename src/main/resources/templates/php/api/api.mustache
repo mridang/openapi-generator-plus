@@ -55,6 +55,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{#notes}}
      * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+     * {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
      * {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
 {{/vendorExtensions.op.responseSummaries}}

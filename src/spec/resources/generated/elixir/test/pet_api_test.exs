@@ -113,7 +113,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     pet_id = :rand.uniform(1_000_000_000)
 
     assert {:ok, _result} =
-             PetstoreClient.Api.PetApi.set_pet_avatar(
+             PetstoreClient.Api.PetApi.set_pet_avatar_jpeg(
                api,
                pet_id,
                PetstoreClient.BodySource.of(<<0xFF, 0xD8, 0xFF>>)
@@ -360,9 +360,9 @@ defmodule PetstoreClient.Api.PetApiTest do
   @tag bhv: "langelixir082"
   test "a misspelt content type option is rejected rather than ignored", %{api: api} do
     assert_raise ArgumentError,
-                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :cancellation_token, :content_type\]/,
+                 ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :cancellation_token\]/,
                  fn ->
-                   PetstoreClient.Api.PetApi.set_pet_avatar(
+                   PetstoreClient.Api.PetApi.set_pet_avatar_jpeg(
                      api,
                      5,
                      PetstoreClient.BodySource.of(<<1, 2, 3>>),
@@ -1032,14 +1032,14 @@ defmodule PetstoreClient.Api.PetApiTest do
     api = PetstoreClient.Api.PetApi.new(UploadRecordingApiClient, config)
 
     assert {:ok, _result} =
-             PetstoreClient.Api.PetApi.set_pet_avatar(
+             PetstoreClient.Api.PetApi.set_pet_avatar_jpeg(
                api,
                1,
                PetstoreClient.BodySource.of(<<1, 2, 3>>)
              )
 
     assert {:ok, _result} =
-             PetstoreClient.Api.PetApi.set_pet_avatar(
+             PetstoreClient.Api.PetApi.set_pet_avatar_jpeg(
                api,
                1,
                PetstoreClient.BodySource.once([<<4, 5, 6>>])
@@ -1671,49 +1671,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     Agent.stop(name)
   end
 
-  @tag bhv: "operations076"
-  test "set Pet Avatar rejects an unrecognised request content type" do
-    {name, api} = stub_pet_api("")
-
-    assert_raise ArgumentError,
-                 ~s(Unsupported request content-type 'application/unknown-type' for set_pet_avatar; ) <>
-                   ~s(declared types are [image/jpeg, image/png, application/json]),
-                 fn ->
-                   PetstoreClient.Api.PetApi.set_pet_avatar(
-                     api,
-                     5,
-                     PetstoreClient.BodySource.of(<<1, 2, 3>>),
-                     nil,
-                     content_type: "application/unknown-type"
-                   )
-                 end
-
-    assert StubResponseApiClient.captured(name) == nil
-    Agent.stop(name)
-  end
-
-  @tag bhv: "operations093"
-  test "upload pet document rejects an undeclared request content type" do
-    {name, api} = stub_pet_api("")
-
-    assert_raise ArgumentError,
-                 ~s(Unsupported request content-type 'application/unknown-type' for upload_pet_document; ) <>
-                   ~s(declared types are [multipart/form-data, application/octet-stream]),
-                 fn ->
-                   PetstoreClient.Api.PetApi.upload_pet_document(
-                     api,
-                     5,
-                     %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-                       file: PetstoreClient.BodySource.of(<<1>>)
-                     },
-                     content_type: "application/unknown-type"
-                   )
-                 end
-
-    assert StubResponseApiClient.captured(name) == nil
-    Agent.stop(name)
-  end
-
   # getPetAvatarThumbnail returns a top-level `format: byte` value as
   # application/json, so the wire body is a JSON string literal of base64
   # (quotes included). It must be JSON-parsed first (stripping the quotes) and
@@ -1897,7 +1854,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     payload = <<0xFF, 0xD8, 0xFF, 0xE0>>
 
     {:ok, _result} =
-      PetstoreClient.Api.PetApi.set_pet_avatar(api, 5, PetstoreClient.BodySource.of(payload))
+      PetstoreClient.Api.PetApi.set_pet_avatar_jpeg(api, 5, PetstoreClient.BodySource.of(payload))
 
     captured = BodyCapturingApiClient.captured(name)
 
@@ -1924,47 +1881,37 @@ defmodule PetstoreClient.Api.PetApiTest do
   # existing call sites keep sending image/jpeg unchanged. With image/jpeg and
   # image/png both being raw binary bodies, switching the selector only changes
   # the outgoing Content-Type header — the same raw bytes are sent either way.
-  @tag bhv: "operations071"
-  test "set pet avatar honours the selected request content type" do
-    payload = <<0xFF, 0xD8, 0xFF, 0xE0>>
+  @tag bhv: "operations150"
+  test "set pet avatar as png sends the image/png variant" do
+    payload = <<0x89, 0x50, 0x4E, 0x47>>
 
-    # (1) No selector -> the first declared content-type (image/jpeg).
-    {:ok, default_name} = BodyCapturingApiClient.start()
-    default_config = PetstoreClient.Configuration.new(base_url: "http://localhost")
-    default_api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, default_config)
-
-    {:ok, _result} =
-      PetstoreClient.Api.PetApi.set_pet_avatar(
-        default_api,
-        5,
-        PetstoreClient.BodySource.of(payload)
-      )
-
-    default_captured = BodyCapturingApiClient.captured(default_name)
-    assert default_captured.headers["Content-Type"] == "image/jpeg"
-    assert {^payload, 4} = PetstoreClient.BodySource.open(default_captured.body)
-    Agent.stop(default_name)
-
-    # (2) Selector set to image/png with the SAME raw bytes -> image/png.
     {:ok, png_name} = BodyCapturingApiClient.start()
     png_config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     png_api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, png_config)
 
     {:ok, _result} =
-      PetstoreClient.Api.PetApi.set_pet_avatar(
+      PetstoreClient.Api.PetApi.set_pet_avatar_png(
         png_api,
         5,
-        PetstoreClient.BodySource.of(payload),
-        nil,
-        content_type: "image/png"
+        PetstoreClient.BodySource.of(payload)
       )
 
     png_captured = BodyCapturingApiClient.captured(png_name)
     assert png_captured.headers["Content-Type"] == "image/png"
-    refute png_captured.headers["Content-Type"] == "image/jpeg"
-    # The selector only swaps the header; the raw bytes are unchanged.
     assert {^payload, 4} = PetstoreClient.BodySource.open(png_captured.body)
     Agent.stop(png_name)
+  end
+
+  @tag bhv: "operations151"
+  test "a passport in a second media type with the same schema decodes to the same model" do
+    body = ~s({"thumbnail": "dGVzdC10aHVtYm5haWw="})
+    {:ok, name} = StubResponseApiClient.start(200, body, "application/vnd.petstore.passport+json")
+    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
+    api = PetstoreClient.Api.PetApi.new(StubResponseApiClient, config)
+
+    {:ok, result} = PetstoreClient.Api.PetApi.get_pet_passport(api, 1)
+    assert %{__struct__: PetstoreClient.Models.PetPassport} = result
+    Agent.stop(name)
   end
 
   # A module-style api_client for upload_pet_scan: it records the headers and
@@ -2053,33 +2000,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     Agent.stop(name)
   end
 
-  # A format:binary body is never re-encoded, even under the JSON selector,
-  # while a format:byte JSON body is still a base64 JSON string.
-  @tag bhv: "operations072"
-  test "set pet avatar sends the bytes verbatim under the json selector" do
-    payload = <<0xFF, 0xD8, 0xFF, 0xE0>>
-
-    {:ok, name} = BodyCapturingApiClient.start()
-    config = PetstoreClient.Configuration.new(base_url: "http://localhost")
-    api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, config)
-
-    {:ok, _result} =
-      PetstoreClient.Api.PetApi.set_pet_avatar(api, 5, PetstoreClient.BodySource.of(payload), nil,
-        content_type: "application/json"
-      )
-
-    captured = BodyCapturingApiClient.captured(name)
-    assert {^payload, 4} = PetstoreClient.BodySource.open(captured.body)
-    assert captured.headers["Content-Type"] == "application/json"
-    Agent.stop(name)
-
-    {:ok, thumb_name} = BodyCapturingApiClient.start()
-    {:ok, _result} = PetstoreClient.Api.PetApi.set_pet_avatar_thumbnail(api, 5, "hi")
-
-    assert BodyCapturingApiClient.captured(thumb_name).body == ~s("aGk=")
-    Agent.stop(thumb_name)
-  end
-
   # octet-stream-raw-body: uploadPetDocument declares TWO request content-types
   # (multipart/form-data, application/octet-stream). When the caller selects
   # application/octet-stream the wire body MUST be the RAW bytes of the single
@@ -2103,23 +2023,16 @@ defmodule PetstoreClient.Api.PetApiTest do
     raw_config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     raw_api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, raw_config)
 
-    options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-      file: PetstoreClient.BodySource.of(payload),
-      document_type: "vaccination_record",
-      notes: "Annual checkup"
-    }
-
     # The capturing client records the outbound request at send_request time
     # (before the response is processed), so the body assertion holds regardless
     # of the operation's return — the empty mock body would otherwise trip
-    # upload_pet_document's "expected a response body" check, which is not what
-    # this test exercises.
+    # upload_pet_document_octet's "expected a response body" check, which is not
+    # what this test exercises.
     _result =
-      PetstoreClient.Api.PetApi.upload_pet_document(
+      PetstoreClient.Api.PetApi.upload_pet_document_octet(
         raw_api,
         5,
-        options,
-        content_type: "application/octet-stream"
+        PetstoreClient.BodySource.of(payload)
       )
 
     raw_captured = BodyCapturingApiClient.captured(raw_name)
@@ -2144,6 +2057,12 @@ defmodule PetstoreClient.Api.PetApiTest do
     {:ok, mp_name} = BodyCapturingApiClient.start()
     mp_config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     mp_api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, mp_config)
+
+    options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
+      file: PetstoreClient.BodySource.of(payload),
+      document_type: "vaccination_record",
+      notes: "Annual checkup"
+    }
 
     _result =
       PetstoreClient.Api.PetApi.upload_pet_document(mp_api, 5, options)
@@ -2592,6 +2511,42 @@ defmodule PetstoreClient.Api.PetApiTest do
     @impl true
     def add_pet_with_http_info(_api, _pet, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :add_pet_with_http_info, []})
+      {:error, failure()}
+    end
+
+    @impl true
+    def add_pet_label(_api, pet_id, _pet_label, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :add_pet_label, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def add_pet_label!(_api, pet_id, _pet_label, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :add_pet_label!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def add_pet_label_with_http_info(_api, pet_id, _pet_label, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :add_pet_label_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def add_pet_label_form(_api, pet_id, _options, _opts \\ []) do
+      send(self(), {:called, :add_pet_label_form, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def add_pet_label_form!(_api, pet_id, _options, _opts \\ []) do
+      send(self(), {:called, :add_pet_label_form!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def add_pet_label_form_with_http_info(_api, pet_id, _options, _opts \\ []) do
+      send(self(), {:called, :add_pet_label_form_with_http_info, [pet_id]})
       {:error, failure()}
     end
 
@@ -3270,20 +3225,98 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
-    def set_pet_avatar(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+    def post_note_xml(_api, _post_note_request, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :post_note_xml, []})
+      {:error, failure()}
+    end
+
+    @impl true
+    def post_note_xml!(_api, _post_note_request, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :post_note_xml!, []})
+      raise failure()
+    end
+
+    @impl true
+    def post_note_xml_with_http_info(_api, _post_note_request, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :post_note_xml_with_http_info, []})
+      {:error, failure()}
+    end
+
+    @impl true
+    def read_pet_as_machine(_api, pet_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :read_pet_as_machine, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def read_pet_as_machine!(_api, pet_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :read_pet_as_machine!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def read_pet_as_machine_with_http_info(_api, pet_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :read_pet_as_machine_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def set_pet_avatar(_api, pet_id, _set_pet_avatar_request, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :set_pet_avatar, [pet_id]})
       {:error, failure()}
     end
 
     @impl true
-    def set_pet_avatar!(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+    def set_pet_avatar!(_api, pet_id, _set_pet_avatar_request, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :set_pet_avatar!, [pet_id]})
       raise failure()
     end
 
     @impl true
-    def set_pet_avatar_with_http_info(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+    def set_pet_avatar_with_http_info(
+          _api,
+          pet_id,
+          _set_pet_avatar_request,
+          _options \\ nil,
+          _opts \\ []
+        ) do
       send(self(), {:called, :set_pet_avatar_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def set_pet_avatar_jpeg(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :set_pet_avatar_jpeg, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def set_pet_avatar_jpeg!(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :set_pet_avatar_jpeg!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def set_pet_avatar_jpeg_with_http_info(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :set_pet_avatar_jpeg_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def set_pet_avatar_png(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :set_pet_avatar_png, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def set_pet_avatar_png!(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :set_pet_avatar_png!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def set_pet_avatar_png_with_http_info(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :set_pet_avatar_png_with_http_info, [pet_id]})
       {:error, failure()}
     end
 
@@ -3392,6 +3425,30 @@ defmodule PetstoreClient.Api.PetApiTest do
     @impl true
     def upload_pet_document_with_http_info(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :upload_pet_document_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def upload_pet_document_octet(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :upload_pet_document_octet, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def upload_pet_document_octet!(_api, pet_id, _body, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :upload_pet_document_octet!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def upload_pet_document_octet_with_http_info(
+          _api,
+          pet_id,
+          _body,
+          _options \\ nil,
+          _opts \\ []
+        ) do
+      send(self(), {:called, :upload_pet_document_octet_with_http_info, [pet_id]})
       {:error, failure()}
     end
 

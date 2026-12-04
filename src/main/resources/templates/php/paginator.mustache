@@ -38,7 +38,7 @@ final class Paginator implements \IteratorAggregate
      * Creates a paginator that follows a token cursor. Used by the generated `...Pages` methods.
      *
      * @template TItem
-     * @template TCursor of int|string
+     * @template TCursor
      * @template TBody
      *
      * @param TCursor|null                             $start       the cursor of the first request, or null to start at the beginning
@@ -259,7 +259,7 @@ final class Paginator implements \IteratorAggregate
      * The pages of a cursor list: each request sends the cursor that the page before it named, and the
      * cursor after a page is what $next returns for the request that was sent and the page it returned.
      *
-     * @template TCursor of int|string
+     * @template TCursor
      * @template TBody
      *
      * @param TCursor|null                                              $start

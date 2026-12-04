@@ -221,6 +221,22 @@ A request is retried after a network error that happened before a response arriv
 The `clock` argument of the client's constructor injects the clock the SDK reads time from and waits on: an object with `now()`, `monotonic()`, `sleep(seconds)` and `asleep(seconds)` (by default `SystemClock`). It supplies the time for token expiry, `Retry-After` dates and call deadlines, and the waits for retries and reconnects. A test passes a clock it moves forward itself, so nothing waits in real time. `TransportOptions.builder().jitter(False)` turns off the random jitter on retry waits, which is on by default, so each wait is exactly the computed delay.
 
 {{#hasSecuritySchemeDescriptions}}
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+{{#operation}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.op.hasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.op.hasScopeSummary}}{{^vendorExtensions.op.hasScopeSummary}}none{{/vendorExtensions.op.hasScopeSummary}} |
+{{/operation}}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+
 ### Security schemes
 
 {{#securitySchemeDescriptions}}

@@ -16,6 +16,7 @@ import com.example.petstore.SseStream;
 import com.example.petstore.StreamOptions;
 import com.example.petstore.api.options.CreateAccountOptions;
 import com.example.petstore.api.options.DeleteOrderOptions;
+import com.example.petstore.api.options.ExportOrderLinesOptions;
 import com.example.petstore.api.options.ExportOrdersOptions;
 import com.example.petstore.api.options.ExportOrdersSequenceOptions;
 import com.example.petstore.api.options.GetAuditTrailOptions;
@@ -45,6 +46,7 @@ import com.example.petstore.api.options.SearchStoreOptions;
 import com.example.petstore.api.options.SubmitAllowanceOptions;
 import com.example.petstore.api.options.TraceMemoOptions;
 import com.example.petstore.api.options.WatchNoticesOptions;
+import com.example.petstore.api.options.WatchOrderEnvelopesOptions;
 import com.example.petstore.api.options.WatchOrdersOptions;
 import com.example.petstore.errors.ApiException;
 import com.example.petstore.models.Account;
@@ -181,6 +183,30 @@ public interface StoreApiInterface {
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   ApiResult<Void> deleteOrderWithHttpInfo(Long orderId, @Nullable DeleteOrderOptions options);
+
+  /**
+   * Exports every order as JSON Lines, with an item schema beside the array schema
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  JsonLinesStream<Order> exportOrderLinesStream(
+      @Nullable ExportOrderLinesOptions options, @Nullable StreamOptions streamOptions);
+
+  /**
+   * Exports every order as JSON Lines, with an item schema beside the array schema
+   *
+   * <p>Convenience overload that keeps every stream setting at its default.
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  default JsonLinesStream<Order> exportOrderLinesStream(@Nullable ExportOrderLinesOptions options) {
+    return exportOrderLinesStream(options, null);
+  }
 
   /**
    * Exports every order as JSON Lines
@@ -1588,6 +1614,30 @@ public interface StoreApiInterface {
    */
   default SseStream<String> watchNoticesStream(@Nullable WatchNoticesOptions options) {
     return watchNoticesStream(options, null);
+  }
+
+  /**
+   * Streams order changes as server-sent events whose data is JSON
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  SseStream<Order> watchOrderEnvelopesStream(
+      @Nullable WatchOrderEnvelopesOptions options, @Nullable StreamOptions streamOptions);
+
+  /**
+   * Streams order changes as server-sent events whose data is JSON
+   *
+   * <p>Convenience overload that keeps every stream setting at its default.
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  default SseStream<Order> watchOrderEnvelopesStream(@Nullable WatchOrderEnvelopesOptions options) {
+    return watchOrderEnvelopesStream(options, null);
   }
 
   /**

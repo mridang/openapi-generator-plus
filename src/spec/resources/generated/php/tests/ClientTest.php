@@ -554,6 +554,8 @@ test('every API group has an interface listing its operations and the with http 
     expect((new \ReflectionClass(\PetstoreClient\Api\PetApi::class))->implementsInterface(\PetstoreClient\Api\PetApiInterface::class))->toBeTrue();
     $petListed = get_class_methods(\PetstoreClient\Api\PetApiInterface::class);
     expect($petListed)->toContain('addPet')->toContain('addPetWithHttpInfo');
+    expect($petListed)->toContain('addPetLabel')->toContain('addPetLabelWithHttpInfo');
+    expect($petListed)->toContain('addPetLabelForm')->toContain('addPetLabelFormWithHttpInfo');
     expect($petListed)->toContain('addPetPhotos')->toContain('addPetPhotosWithHttpInfo');
     expect($petListed)->toContain('addPetTreatment')->toContain('addPetTreatmentWithHttpInfo');
     expect($petListed)->toContain('attachPetFiles')->toContain('attachPetFilesWithHttpInfo');
@@ -585,12 +587,17 @@ test('every API group has an interface listing its operations and the with http 
     expect($petListed)->toContain('listPetPageNumbers')->toContain('listPetPageNumbersWithHttpInfo');
     expect($petListed)->toContain('listPetsAfter')->toContain('listPetsAfterWithHttpInfo');
     expect($petListed)->toContain('postNote')->toContain('postNoteWithHttpInfo');
+    expect($petListed)->toContain('postNoteXml')->toContain('postNoteXmlWithHttpInfo');
+    expect($petListed)->toContain('readPetAsMachine')->toContain('readPetAsMachineWithHttpInfo');
     expect($petListed)->toContain('setPetAvatar')->toContain('setPetAvatarWithHttpInfo');
+    expect($petListed)->toContain('setPetAvatarJpeg')->toContain('setPetAvatarJpegWithHttpInfo');
+    expect($petListed)->toContain('setPetAvatarPng')->toContain('setPetAvatarPngWithHttpInfo');
     expect($petListed)->toContain('setPetAvatarThumbnail')->toContain('setPetAvatarThumbnailWithHttpInfo');
     expect($petListed)->toContain('setPetPreferences')->toContain('setPetPreferencesWithHttpInfo');
     expect($petListed)->toContain('updatePet')->toContain('updatePetWithHttpInfo');
     expect($petListed)->toContain('uploadPetCertificate')->toContain('uploadPetCertificateWithHttpInfo');
     expect($petListed)->toContain('uploadPetDocument')->toContain('uploadPetDocumentWithHttpInfo');
+    expect($petListed)->toContain('uploadPetDocumentOctet')->toContain('uploadPetDocumentOctetWithHttpInfo');
     expect($petListed)->toContain('uploadPetScan')->toContain('uploadPetScanWithHttpInfo');
     expect((new \ReflectionClass(\PetstoreClient\Api\ProblemsApi::class))->implementsInterface(\PetstoreClient\Api\ProblemsApiInterface::class))->toBeTrue();
     $problemsListed = get_class_methods(\PetstoreClient\Api\ProblemsApiInterface::class);
@@ -604,6 +611,7 @@ test('every API group has an interface listing its operations and the with http 
     $storeListed = get_class_methods(\PetstoreClient\Api\StoreApiInterface::class);
     expect($storeListed)->toContain('createAccount')->toContain('createAccountWithHttpInfo');
     expect($storeListed)->toContain('deleteOrder')->toContain('deleteOrderWithHttpInfo');
+    expect($storeListed)->toContain('exportOrderLinesStream');
     expect($storeListed)->toContain('exportOrdersStream');
     expect($storeListed)->toContain('exportOrdersSequenceStream');
     expect($storeListed)->toContain('getAuditTrail')->toContain('getAuditTrailWithHttpInfo');
@@ -633,6 +641,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($storeListed)->toContain('submitAllowance')->toContain('submitAllowanceWithHttpInfo');
     expect($storeListed)->toContain('traceMemo')->toContain('traceMemoWithHttpInfo');
     expect($storeListed)->toContain('watchNoticesStream');
+    expect($storeListed)->toContain('watchOrderEnvelopesStream');
     expect($storeListed)->toContain('watchOrdersStream');
 })->group('mocking001');
 

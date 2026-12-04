@@ -160,11 +160,11 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 import com.example.petstore.JsonLinesStream;
 import com.example.petstore.Client;
 import com.example.petstore.models.Order;
-import com.example.petstore.api.options.ExportOrdersOptions;
+import com.example.petstore.api.options.ExportOrderLinesOptions;
 
 class JsonLinesFeed {
-    static void read(Client client, ExportOrdersOptions options) {
-        try (JsonLinesStream<Order> feed = client.store.exportOrdersStream(options)) {
+    static void read(Client client, ExportOrderLinesOptions options) {
+        try (JsonLinesStream<Order> feed = client.store.exportOrderLinesStream(options)) {
             while (feed.hasNext()) {
                 System.out.println(feed.next());
             }
@@ -343,6 +343,102 @@ Client client = Client.builder("https://api.example.com")
 ```
 
 The span is named with the operation id, has kind client and carries `http.request.method`, `url.template`, `server.address`, `http.response.status_code` (only when a response arrived) and `error.type` (only on failure: the status code for a status of 400 or more, otherwise `timeout`, `network_error`, `serialization_error`, `cancelled` or `_OTHER`). The counter `http.client.request.count` (unit `{request}`) and the histogram `http.client.request.duration` (unit `s`) carry the same attributes; the histogram's own count equals the request count, and its value is the outcome's `duration` in seconds. The instrumentation scope is the published package name and the SDK version. The hook writes `traceparent` itself, so it names the client span as its parent. No attribute carries a query string, a header value or a credential.
+
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+| `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
+| `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `addPet` | `POST /pet` | none |
+| `addPetLabel` | `POST /pet/{petId}/label` | none |
+| `addPetLabelForm` | `POST /pet/{petId}/label` | none |
+| `addPetPhotos` | `POST /pet/{petId}/photos` | none |
+| `addPetTreatment` | `POST /pet/{petId}/treatment` | none |
+| `attachPetFiles` | `POST /pet/{petId}/attachments` | none |
+| `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `deletePet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
+| `downloadPetDocument` | `GET /pet/{petId}/documents/{documentId}` | none |
+| `findPetsBornOn` | `GET /pet/born-on/{bornOn}` | none |
+| `findPetsByStatus` | `GET /pet/findByStatus` | none |
+| `getExternalPetInfo` | `GET /pet/{petId}/external` | none |
+| `getMultiServerPetInfo` | `GET /pet/{petId}/multi` | none |
+| `getPetAvatar` | `GET /pet/{petId}/avatar` | none |
+| `getPetAvatarThumbnail` | `GET /pet/{petId}/avatar/thumbnail` | none |
+| `getPetById` | `GET /pet/{petId}` | none |
+| `getPetByName` | `GET /pet/byName/{name}` | none |
+| `getPetByNote` | `GET /pet/byNote` | none |
+| `getPetPassport` | `GET /pet/{petId}/passport` | none |
+| `getPetPhoto` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `getPetSummary` | `GET /pet/{petId}/summary/{asOf}` | none |
+| `getPetTag` | `GET /pet/{petId}/tag/{tagName}` | none |
+| `getStagingPetInfo` | `GET /pet/{petId}/staging` | none |
+| `listPetArchive` | `GET /pet/archive` | none |
+| `listPetCatalog` | `GET /pet/catalog` | none |
+| `listPetEvents` | `GET /pet/events` | none |
+| `listPetFeed` | `GET /pet/feed` | none |
+| `listPetMatches` | `GET /pet/matches` | none |
+| `listPetNextUrl` | `GET /pet/next` | none |
+| `listPetNotes` | `GET /pet/notes` | none |
+| `listPetOffsets` | `GET /pet/offsets` | none |
+| `listPetPageNumbers` | `GET /pet/pages` | none |
+| `listPetsAfter` | `GET /pet/after` | none |
+| `postNote` | `POST /notes` | none |
+| `postNoteXml` | `POST /notes` | none |
+| `readPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
+| `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
+| `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
+| `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
+| `setPetAvatarThumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
+| `setPetPreferences` | `POST /pet/{petId}/preferences` | none |
+| `updatePet` | `PUT /pet/{petId}` | none |
+| `uploadPetCertificate` | `POST /pet/{petId}/certificate` | none |
+| `uploadPetDocument` | `POST /pet/{petId}/documents` | none |
+| `uploadPetDocumentOctet` | `POST /pet/{petId}/documents` | none |
+| `uploadPetScan` | `PUT /pet/{petId}/scan` | none |
+| `getFallback` | `GET /fallbacks/{fallbackId}` | none |
+| `getMember` | `GET /members/{memberId}` | none |
+| `getProject` | `GET /projects/{projectId}` | none |
+| `getRange` | `GET /ranges/{rangeId}` | none |
+| `getUpstream` | `GET /upstreams/{upstreamId}` | none |
+| `takeLock` | `PUT /locks/{lockId}` | none |
+| `createAccount` | `POST /store/account` | none |
+| `deleteOrder` | `DELETE /store/order/{orderId}` | none |
+| `exportOrderLines` | `GET /store/orders/lines` | none |
+| `exportOrders` | `GET /store/orders/export` | none |
+| `exportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `getAuditTrail` | `GET /store/audit` | none |
+| `getBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
+| `getDefaults` | `GET /store/defaults` | none |
+| `getDepartment` | `GET /store/department` | none |
+| `getGroupedCategories` | `GET /store/grouped-categories` | none |
+| `getInventory` | `GET /store/inventory` | none |
+| `getMatrix` | `GET /store/matrix` | none |
+| `getMemo` | `GET /store/memos/{memoId}` | none |
+| `getNativeAmount` | `GET /store/native-values/amount` | none |
+| `getNativeValues` | `GET /store/native-values` | none |
+| `getOrderById` | `GET /store/order/{orderId}` | none |
+| `getOrderByTrackingId` | `GET /store/order/by-tracking/{trackingId}` | none |
+| `getStockItem` | `GET /store/stock-item` | none |
+| `getSwatch` | `GET /store/swatch` | none |
+| `getSwatchGroups` | `GET /store/swatch-groups` | none |
+| `getTimestampGroups` | `GET /store/timestamp-groups` | none |
+| `getTree` | `GET /store/tree` | none |
+| `headMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
+| `listNativeAmounts` | `GET /store/native-values/amounts` | none |
+| `optionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
+| `patchMemo` | `PATCH /store/memos/{memoId}/revisions` | none |
+| `placeOrder` | `POST /store/order` | none |
+| `reserveStock` | `POST /store/reservation` | none |
+| `searchStore` | `GET /store/search` | none |
+| `submitAllowance` | `POST /store/allowance` | none |
+| `traceMemo` | `TRACE /store/memos/{memoId}/revisions` | none |
+| `watchNotices` | `GET /store/notices` | none |
+| `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
+| `watchOrders` | `GET /store/orders/events` | none |
 
 ### Security schemes
 

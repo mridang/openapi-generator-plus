@@ -735,6 +735,62 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn add_pet_label(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "add_pet_label({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn add_pet_label_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "add_pet_label_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn add_pet_label_form(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "add_pet_label_form({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn add_pet_label_form_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "add_pet_label_form_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn add_pet_photos(
         &self,
         pet_id: i64,
@@ -1633,8 +1689,6 @@ impl PetApiTrait for FakePetApi {
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<(), petstore::Error>> {
         self.calls
             .lock()
@@ -1648,8 +1702,6 @@ impl PetApiTrait for FakePetApi {
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "post_note_with_http_info( options={})",
@@ -1658,13 +1710,63 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn post_note_xml(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("post_note_xml( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn post_note_xml_with_http_info(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "post_note_xml_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn read_pet_as_machine(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> impl Future<Output = Result<Pet, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "read_pet_as_machine({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn read_pet_as_machine_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "read_pet_as_machine_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn set_pet_avatar(
         &self,
         pet_id: i64,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<(), petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "set_pet_avatar({:?}, options={})",
@@ -1678,13 +1780,69 @@ impl PetApiTrait for FakePetApi {
     fn set_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "set_pet_avatar_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn set_pet_avatar_jpeg(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "set_pet_avatar_jpeg({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn set_pet_avatar_jpeg_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "set_pet_avatar_jpeg_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn set_pet_avatar_png(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "set_pet_avatar_png({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn set_pet_avatar_png_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "set_pet_avatar_png_with_http_info({:?}, options={})",
             pet_id,
             options.is_some()
         ));
@@ -1807,8 +1965,6 @@ impl PetApiTrait for FakePetApi {
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResponse, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "upload_pet_document({:?}, options={})",
@@ -1823,11 +1979,38 @@ impl PetApiTrait for FakePetApi {
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "upload_pet_document_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn upload_pet_document_octet(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_document_octet({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn upload_pet_document_octet_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "upload_pet_document_octet_with_http_info({:?}, options={})",
             pet_id,
             options.is_some()
         ));
@@ -2142,6 +2325,19 @@ impl StoreApiTrait for FakeStoreApi {
         self.calls.lock().expect("calls lock").push(format!(
             "delete_order_with_http_info({:?}, options={})",
             order_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn export_order_lines_stream(
+        &self,
+        options: Option<&ExportOrderLinesOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<JsonLinesStream<Order>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "export_order_lines_stream( options={})",
             options.is_some()
         ));
         let failure = self.failure();
@@ -2844,6 +3040,19 @@ impl StoreApiTrait for FakeStoreApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn watch_order_envelopes_stream(
+        &self,
+        options: Option<&WatchOrderEnvelopesOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<SseStream<Order>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "watch_order_envelopes_stream( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn watch_orders_stream(
         &self,
         options: Option<&WatchOrdersOptions>,
@@ -2911,6 +3120,10 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     let (pet_listed, _) = read_group("src/api/pet_api.rs", "PetApiTrait");
     assert!(pet_listed.contains(&"add_pet".to_string()));
     assert!(pet_listed.contains(&"add_pet_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"add_pet_label".to_string()));
+    assert!(pet_listed.contains(&"add_pet_label_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"add_pet_label_form".to_string()));
+    assert!(pet_listed.contains(&"add_pet_label_form_with_http_info".to_string()));
     assert!(pet_listed.contains(&"add_pet_photos".to_string()));
     assert!(pet_listed.contains(&"add_pet_photos_with_http_info".to_string()));
     assert!(pet_listed.contains(&"add_pet_treatment".to_string()));
@@ -2973,8 +3186,16 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"list_pets_after_with_http_info".to_string()));
     assert!(pet_listed.contains(&"post_note".to_string()));
     assert!(pet_listed.contains(&"post_note_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"post_note_xml".to_string()));
+    assert!(pet_listed.contains(&"post_note_xml_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"read_pet_as_machine".to_string()));
+    assert!(pet_listed.contains(&"read_pet_as_machine_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"set_pet_avatar_jpeg".to_string()));
+    assert!(pet_listed.contains(&"set_pet_avatar_jpeg_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"set_pet_avatar_png".to_string()));
+    assert!(pet_listed.contains(&"set_pet_avatar_png_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_thumbnail".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_thumbnail_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_preferences".to_string()));
@@ -2985,6 +3206,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"upload_pet_certificate_with_http_info".to_string()));
     assert!(pet_listed.contains(&"upload_pet_document".to_string()));
     assert!(pet_listed.contains(&"upload_pet_document_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"upload_pet_document_octet".to_string()));
+    assert!(pet_listed.contains(&"upload_pet_document_octet_with_http_info".to_string()));
     assert!(pet_listed.contains(&"upload_pet_scan".to_string()));
     assert!(pet_listed.contains(&"upload_pet_scan_with_http_info".to_string()));
     fn is_problems_group<T: ProblemsApiTrait>(_: &T) {}
@@ -3009,6 +3232,7 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"create_account_with_http_info".to_string()));
     assert!(store_listed.contains(&"delete_order".to_string()));
     assert!(store_listed.contains(&"delete_order_with_http_info".to_string()));
+    assert!(store_listed.contains(&"export_order_lines_stream".to_string()));
     assert!(store_listed.contains(&"export_orders_stream".to_string()));
     assert!(store_listed.contains(&"export_orders_sequence_stream".to_string()));
     assert!(store_listed.contains(&"get_audit_trail".to_string()));
@@ -3064,6 +3288,7 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"trace_memo".to_string()));
     assert!(store_listed.contains(&"trace_memo_with_http_info".to_string()));
     assert!(store_listed.contains(&"watch_notices_stream".to_string()));
+    assert!(store_listed.contains(&"watch_order_envelopes_stream".to_string()));
     assert!(store_listed.contains(&"watch_orders_stream".to_string()));
 }
 

@@ -20,6 +20,7 @@ use PetstoreClient\SseStream;
 use PetstoreClient\StreamOptions;
 use PetstoreClient\Api\Options\CreateAccountOptions;
 use PetstoreClient\Api\Options\DeleteOrderOptions;
+use PetstoreClient\Api\Options\ExportOrderLinesOptions;
 use PetstoreClient\Api\Options\ExportOrdersOptions;
 use PetstoreClient\Api\Options\ExportOrdersSequenceOptions;
 use PetstoreClient\Api\Options\GetAuditTrailOptions;
@@ -49,6 +50,7 @@ use PetstoreClient\Api\Options\SearchStoreOptions;
 use PetstoreClient\Api\Options\SubmitAllowanceOptions;
 use PetstoreClient\Api\Options\TraceMemoOptions;
 use PetstoreClient\Api\Options\WatchNoticesOptions;
+use PetstoreClient\Api\Options\WatchOrderEnvelopesOptions;
 use PetstoreClient\Api\Options\WatchOrdersOptions;
 use PetstoreClient\Models\Swatch;
 
@@ -96,6 +98,16 @@ interface StoreApiInterface
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function deleteOrderWithHttpInfo(int $orderId, ?DeleteOrderOptions $options = null): ApiResult;
+
+    /**
+     * Exports every order as JSON Lines, with an item schema beside the array schema
+     * @param ExportOrderLinesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
+     * @return \Generator<int, \PetstoreClient\Models\Order>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function exportOrderLinesStream(?ExportOrderLinesOptions $options = null, ?StreamOptions $streamOptions = null): \Generator;
 
     /**
      * Exports every order as JSON Lines
@@ -594,6 +606,16 @@ interface StoreApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function watchNoticesStream(?WatchNoticesOptions $options = null, ?StreamOptions $streamOptions = null): SseStream;
+
+    /**
+     * Streams order changes as server-sent events whose data is JSON
+     * @param WatchOrderEnvelopesOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param StreamOptions|null $streamOptions The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults
+     * @return SseStream<\PetstoreClient\Models\Order>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function watchOrderEnvelopesStream(?WatchOrderEnvelopesOptions $options = null, ?StreamOptions $streamOptions = null): SseStream;
 
     /**
      * Streams order changes as server-sent events

@@ -734,6 +734,20 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.pet_api",
             "PetApi",
+            "add_pet_label",
+            "AddPetLabelOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "add_pet_label_form",
+            "AddPetLabelFormOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
             "add_pet_photos",
             "AddPetPhotosOptions",
             False,
@@ -951,8 +965,36 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.pet_api",
             "PetApi",
+            "post_note_xml",
+            "PostNoteXmlOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "read_pet_as_machine",
+            "ReadPetAsMachineOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
             "set_pet_avatar",
             "SetPetAvatarOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "set_pet_avatar_jpeg",
+            "SetPetAvatarJpegOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "set_pet_avatar_png",
+            "SetPetAvatarPngOptions",
             True,
         ),
         (
@@ -989,6 +1031,13 @@ class TestEveryOperationTakesOptions:
             "upload_pet_document",
             "UploadPetDocumentOptions",
             False,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "upload_pet_document_octet",
+            "UploadPetDocumentOctetOptions",
+            True,
         ),
         (
             "petstore_client.api.pet_api",
@@ -1051,6 +1100,13 @@ class TestEveryOperationTakesOptions:
             "StoreApi",
             "delete_order",
             "DeleteOrderOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
+            "export_order_lines_stream",
+            "ExportOrderLinesOptions",
             True,
         ),
         (
@@ -1254,6 +1310,13 @@ class TestEveryOperationTakesOptions:
             "StoreApi",
             "watch_notices_stream",
             "WatchNoticesOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.store_api",
+            "StoreApi",
+            "watch_order_envelopes_stream",
+            "WatchOrderEnvelopesOptions",
             True,
         ),
         (

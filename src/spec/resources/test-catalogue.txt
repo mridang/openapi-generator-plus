@@ -1123,6 +1123,8 @@ operations139 | A time query parameter keeps its fractional seconds when non-zer
 skills001 | The skills guide names the root error and the error types that are siblings of the API error
 operations147 | Multipart parts are built and sent in declaration order | multi
 operations148 | An operation uses the first scheme of its security requirement that the client holds
+operations150 | Set pet avatar as PNG sends the image/png variant
+operations151 | A passport in a second media type with the same schema decodes to the same model
 skills002 | The skills guide documents the retries in its configuration section
 operations153 | An operation with no chosen server is sent to the client base URL
 serializationobject189 | Mutually recursive models decode from nested JSON

@@ -59,6 +59,7 @@ from petstore_client.models.pet_catalog_page import PetCatalogPage as PetCatalog
 from petstore_client.models.pet_criteria import PetCriteria as PetCriteria
 from petstore_client.models.pet_event_page import PetEventPage as PetEventPage
 from petstore_client.models.pet_food import PetFood as PetFood
+from petstore_client.models.pet_label import PetLabel as PetLabel
 from petstore_client.models.pet_match_page import PetMatchPage as PetMatchPage
 from petstore_client.models.pet_next_url_page import PetNextUrlPage as PetNextUrlPage
 from petstore_client.models.pet_note_page import PetNotePage as PetNotePage

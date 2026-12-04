@@ -4797,11 +4797,11 @@ public class BaseApiTest {
   void binaryUploadAcceptsInMemoryBytesAndAStreamWithoutWritingATemporaryFile() throws Exception {
     var client = new CapturingApiClient();
     var petApi = new PetApi(client, new Configuration("http://localhost", Map.of()));
-    petApi.setPetAvatar(1L, BodySource.of(new byte[] {1, 2, 3}));
+    petApi.setPetAvatarJpeg(1L, BodySource.of(new byte[] {1, 2, 3}));
     try (java.io.InputStream sent = ((BodySource) client.capturedBody).open()) {
       assertArrayEquals(new byte[] {1, 2, 3}, sent.readAllBytes());
     }
-    petApi.setPetAvatar(
+    petApi.setPetAvatarJpeg(
         1L, BodySource.once(new java.io.ByteArrayInputStream(new byte[] {4, 5, 6})));
     try (java.io.InputStream sent = ((BodySource) client.capturedBody).open()) {
       assertArrayEquals(new byte[] {4, 5, 6}, sent.readAllBytes());

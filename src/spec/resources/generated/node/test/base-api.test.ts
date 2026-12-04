@@ -2030,44 +2030,21 @@ describe("BaseApi", () => {
     expect(client.capturedBody).toBeDefined();
   });
 
-  // Optional request-content-type selector. setPetAvatar declares THREE
-  // request content-types (image/jpeg, image/png, application/json). Without a
-  // selector the operation collapses to the first declared type and the others
-  // are unreachable. The new OPTIONAL trailing `contentType` parameter lets the
-  // caller pick among the declared types; omitting it keeps the first declared
-  // type (image/jpeg) for backward compatibility. image/jpeg and image/png
-  // share the same raw-binary body, so the same payload is reused for both.
-  // bhv: operations071
-  test("set pet avatar honours the selected request content type", async () => {
-    const payload = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
-
-    // (1) No selector -> first declared content-type (image/jpeg), unchanged.
-    const defaultClient = new CapturingApiClient();
-    const defaultApi = new PetApi(
-      defaultClient,
-      new Configuration({ baseUrl: "http://localhost" }),
-    );
-    try {
-      await defaultApi.setPetAvatar(1n, BodySource.of(payload));
-    } catch {
-      // setPetAvatar returns void; the capturing client returns '{}' so nothing
-      // should throw, but stay capture-only regardless.
-    }
-    expect(defaultClient.capturedHeaders["Content-Type"]).toBe("image/jpeg");
-
-    // (2) Selector set to image/png with the same bytes -> image/png header.
+  // The image/png variant of setPetAvatar (D261) sends its own declared type.
+  // bhv: operations150
+  test("set pet avatar as png sends the image/png variant", async () => {
+    const payload = Buffer.from([0x89, 0x50, 0x4e, 0x47]);
     const pngClient = new CapturingApiClient();
     const pngApi = new PetApi(
       pngClient,
       new Configuration({ baseUrl: "http://localhost" }),
     );
     try {
-      await pngApi.setPetAvatar(1n, BodySource.of(payload), "image/png");
+      await pngApi.setPetAvatarPng(1n, BodySource.of(payload));
     } catch {
       // capture-only, as above.
     }
     expect(pngClient.capturedHeaders["Content-Type"]).toBe("image/png");
-    expect(pngClient.capturedHeaders["Content-Type"]).not.toBe("image/jpeg");
   });
 
   // Octet-stream raw-body parity. uploadPetDocument declares TWO request
@@ -2092,11 +2069,7 @@ describe("BaseApi", () => {
       rawClient,
       new Configuration({ baseUrl: "http://localhost" }),
     );
-    await rawApi.uploadPetDocument(
-      1n,
-      { file: BodySource.of(payload) },
-      "application/octet-stream",
-    );
+    await rawApi.uploadPetDocumentOctet(1n, BodySource.of(payload));
     // The wire body is the caller's BodySource, whose bytes are the raw
     // payload byte-for-byte — not a Record, not multipart, not base64.
     const capturedBody: unknown = rawClient.capturedBody;
@@ -2117,25 +2090,20 @@ describe("BaseApi", () => {
     expect(rawAsText).not.toContain("boundary");
     expect(rawAsText).not.toContain("form-data");
 
-    // (2) Over-correction guard: selecting multipart/form-data (and omitting
-    // the selector, which defaults to the first declared type) must still
-    // build a multipart body. At the BaseApi boundary that is a plain Record
-    // of the form fields; the transport encodes it into a multipart envelope
-    // with a generated boundary downstream.
+    // (2) Over-correction guard: the plain uploadPetDocument (multipart/form-data,
+    // the first declared type) must still build a multipart body. At the BaseApi
+    // boundary that is a plain Record of the form fields; the transport encodes
+    // it into a multipart envelope with a generated boundary downstream.
     const multipartClient = new CapturingApiClient();
     const multipartApi = new PetApi(
       multipartClient,
       new Configuration({ baseUrl: "http://localhost" }),
     );
-    await multipartApi.uploadPetDocument(
-      1n,
-      {
-        file: BodySource.of(payload),
-        documentType: "health_certificate",
-        notes: "annual",
-      },
-      "multipart/form-data",
-    );
+    await multipartApi.uploadPetDocument(1n, {
+      file: BodySource.of(payload),
+      documentType: "health_certificate",
+      notes: "annual",
+    });
     expect(multipartClient.capturedBody instanceof Uint8Array).toBe(false);
     expect(typeof multipartClient.capturedBody).toBe("object");
     const multipartBody = multipartClient.capturedBody as Record<

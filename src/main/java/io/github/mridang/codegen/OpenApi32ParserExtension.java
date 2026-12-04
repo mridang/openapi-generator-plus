@@ -242,9 +242,6 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         relocateOperations(root, warnings);
         rewriteQueryStrings(root, warnings);
         rewritePrefixItems(root);
-        if (!warnings.isEmpty()) {
-            root.set(LOADER_WARNINGS, warnings);
-        }
         if (base != null) {
             localiseSelfReferences(root, locationUri(base));
         }
@@ -255,7 +252,10 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
         if (components instanceof ObjectNode) {
             ((ObjectNode) components).remove("mediaTypes");
         }
-        rewriteMediaTypes(root, false);
+        rewriteMediaTypes(root, false, "#", warnings);
+        if (!warnings.isEmpty()) {
+            root.set(LOADER_WARNINGS, warnings);
+        }
         carryServerNames(root);
         final JsonNode tags = root.get("tags");
         if (tags instanceof ArrayNode) {
@@ -735,7 +735,9 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
      * Visits every Media Type Object (the values of a {@code content} map) and every Example
      * Object under it, and rewrites their 3.2 fields.
      */
-    private static void rewriteMediaTypes(final JsonNode node, final boolean nameKeyed) {
+    private static void rewriteMediaTypes(
+            final JsonNode node, final boolean nameKeyed, final String pointer,
+            final ArrayNode warnings) {
         if (node instanceof ObjectNode) {
             final ObjectNode object = (ObjectNode) node;
             if (!nameKeyed) {
@@ -745,7 +747,8 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                     while (media.hasNext()) {
                         final Map.Entry<String, JsonNode> entry = media.next();
                         if (entry.getValue() instanceof ObjectNode) {
-                            rewriteMediaType(entry.getKey(), (ObjectNode) entry.getValue());
+                            rewriteMediaType(entry.getKey(), (ObjectNode) entry.getValue(),
+                                    pointer + "/content/" + escape(entry.getKey()), warnings);
                         }
                     }
                 }
@@ -757,11 +760,12 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
             final Iterator<Map.Entry<String, JsonNode>> fields = object.properties().iterator();
             while (fields.hasNext()) {
                 final Map.Entry<String, JsonNode> field = fields.next();
-                rewriteMediaTypes(field.getValue(), !nameKeyed && isNameKeyed(field.getKey()));
+                rewriteMediaTypes(field.getValue(), !nameKeyed && isNameKeyed(field.getKey()),
+                        pointer + "/" + escape(field.getKey()), warnings);
             }
         } else if (node instanceof ArrayNode) {
             for (final JsonNode child : node) {
-                rewriteMediaTypes(child, false);
+                rewriteMediaTypes(child, false, pointer, warnings);
             }
         }
     }
@@ -771,17 +775,30 @@ public final class OpenApi32ParserExtension implements SwaggerParserExtension {
                 || "patternProperties".equals(key) || "$defs".equals(key);
     }
 
-    private static void rewriteMediaType(final String mediaType, final ObjectNode object) {
+    private static void rewriteMediaType(
+            final String mediaType, final ObjectNode object, final String pointer,
+            final ArrayNode warnings) {
         if (object.has("itemSchema")) {
             final JsonNode itemSchema = object.remove("itemSchema");
             if (!object.has("schema")) {
                 object.set("schema", itemSchema);
+            } else if (isStreamed(mediaType)) {
+                object.set("schema", itemSchema);
+                warn(warnings, pointer, "the schema is ignored for streaming; the itemSchema is"
+                        + " the schema of each item");
             }
         }
         final JsonNode examples = object.get("examples");
         if (examples instanceof ObjectNode) {
             rewriteExamples((ObjectNode) examples, isJson(mediaType));
         }
+    }
+
+    private static boolean isStreamed(final String mediaType) {
+        final String base = mediaType.toLowerCase(Locale.ROOT).split(";", 2)[0].trim();
+        return base.equals("text/event-stream") || base.equals("application/x-ndjson")
+                || base.equals("application/jsonl") || base.equals("application/jsonlines")
+                || base.equals("application/json-seq") || base.endsWith("+json-seq");
     }
 
     private static boolean isJson(final String mediaType) {

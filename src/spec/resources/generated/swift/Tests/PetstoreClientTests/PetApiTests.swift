@@ -293,43 +293,7 @@ final class PetApiTests {
     let api = petApiForIntegration()
     let imageData = Data([0xFF, 0xD8, 0xFF, 0xE0])
 
-    try await api.setPetAvatar(petId: 1, body: BodySource.of(imageData))
-  }
-
-  // bhv: operations076
-  @Test("set pet avatar rejects an unrecognised request content type")
-  func testSetPetAvatarRejectsAnUnrecognisedRequestContentType() async throws {
-    let api = petApiForIntegration()
-    let imageData = Data([0xFF, 0xD8, 0xFF])
-    // An unknown requestContentType must be rejected client-side, not passed
-    // onto the wire as an undeclared Content-Type.
-    await #expect(throws: ConfigurationError.self) {
-      try await api.setPetAvatar(
-        petId: 1, body: BodySource.of(imageData), requestContentType: "application/unknown-type")
-    }
-  }
-
-  /* D20: the refusal names the value, the operation and the declared types. */
-  // bhv: operations093
-  @Test("upload pet document rejects an undeclared request content type")
-  func testUploadPetDocumentRejectsAnUndeclaredRequestContentType() async throws {
-    let mockClient = MockApiClient()
-    let config = ConfigurationBuilder().baseURL("https://example.com").build()
-    let api = PetApi(apiClient: mockClient, config: config)
-
-    let error = await #expect(throws: ConfigurationError.self) {
-      try await api.setPetAvatar(
-        petId: 1, body: BodySource.of(Data([0xFF])), requestContentType: "application/unknown-type")
-    }
-    guard case .invalidArgument(let message)? = error else {
-      Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
-      return
-    }
-    #expect(
-      message
-        == "Unsupported request content-type 'application/unknown-type' for setPetAvatar; "
-        + "declared types are [image/jpeg, image/png, application/json]")
-    #expect(mockClient.lastURL.isEmpty)
+    try await api.setPetAvatarJpeg(petId: 1, body: BodySource.of(imageData))
   }
 
   // binary-body-raw-bytes: a request body declared type:string format:binary
@@ -354,7 +318,7 @@ final class PetApiTests {
 
     // setPetAvatar is a convenience method that parses the (empty) response;
     // capture-only, mirroring the neighbouring request-capture tests.
-    try? await api.setPetAvatar(petId: 1, body: BodySource.of(imageData))
+    try? await api.setPetAvatarJpeg(petId: 1, body: BodySource.of(imageData))
 
     #expect(
       mockClient.lastBody == imageData,
@@ -366,51 +330,31 @@ final class PetApiTests {
     )
   }
 
-  /* setPetAvatar (PUT /pet/{petId}/avatar) declares request content-types
-   * image/jpeg, image/png and application/json. The optional
-   * requestContentType selector must:
-   *   (1) default to the first declared type (image/jpeg) when omitted, and
-   *   (2) override the Content-Type header to the selected declared type
-   *       (image/png) when supplied, for the same raw bytes. */
-  // bhv: operations071
-  @Test("set pet avatar honours the selected request content type")
-  func testSetPetAvatarHonoursTheSelectedRequestContentType() async throws {
-    let imageData = Data([0xFF, 0xD8, 0xFF, 0xE0])
-
-    /* Case (1): no selector — backward compatible, first declared type. */
-    let defaultClient = MockApiClient()
-    defaultClient.responseStatusCode = 200
-    defaultClient.responseBody = ""
-    defaultClient.responseHeaders = ["Content-Type": "image/jpeg"]
-    let defaultConfig = ConfigurationBuilder().baseURL("https://example.com").build()
-    let defaultApi = PetApi(apiClient: defaultClient, config: defaultConfig)
-
-    try? await defaultApi.setPetAvatar(petId: 1, body: BodySource.of(imageData))
-
-    #expect(
-      defaultClient.lastHeaders["Content-Type"] == "image/jpeg",
-      "omitting the selector must send the first declared content-type, got: \(defaultClient.lastHeaders["Content-Type"] ?? "nil")"
-    )
-
-    /* Case (2): selector set to image/png — header switches, bytes unchanged. */
+  // The image/png variant of setPetAvatar (D261) sends its own declared type.
+  // bhv: operations150
+  @Test("set pet avatar as png sends the image/png variant")
+  func testSetPetAvatarAsPngSendsTheImagePngVariant() async throws {
+    let imageData = Data([0x89, 0x50, 0x4E, 0x47])
     let pngClient = MockApiClient()
-    pngClient.responseStatusCode = 200
+    pngClient.responseStatusCode = 204
     pngClient.responseBody = ""
     pngClient.responseHeaders = ["Content-Type": "image/png"]
     let pngConfig = ConfigurationBuilder().baseURL("https://example.com").build()
     let pngApi = PetApi(apiClient: pngClient, config: pngConfig)
 
-    try? await pngApi.setPetAvatar(
-      petId: 1, body: BodySource.of(imageData), requestContentType: "image/png")
+    try? await pngApi.setPetAvatarPng(petId: 1, body: BodySource.of(imageData))
 
     #expect(
-      pngClient.lastBody == imageData,
-      "the raw bytes must be unchanged by the selector, got: \(pngClient.lastBody.map { Array($0) } ?? [])"
-    )
-    #expect(
       pngClient.lastHeaders["Content-Type"] == "image/png",
-      "the selected content-type must override the header, got: \(pngClient.lastHeaders["Content-Type"] ?? "nil")"
-    )
+      "the png variant must send image/png, got: \(pngClient.lastHeaders["Content-Type"] ?? "nil")")
+  }
+
+  // bhv: operations151
+  @Test("a passport in a second media type with the same schema decodes to the same model")
+  func testAPassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel() async throws {
+    let api = petApiForIntegration()
+    let result = try await api.getPetPassport(petId: 1)
+    #expect(result.pet != nil)
   }
 
   // uploadPetScan declares its request body under image/* and its response
@@ -465,22 +409,6 @@ final class PetApiTests {
 
   /* A format: binary body is sent verbatim under the JSON selector too:
    * the selector only changes the header, never the bytes. */
-  // bhv: operations072
-  @Test("set pet avatar sends the bytes verbatim under the json selector")
-  func testSetPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector() async throws {
-    let imageData = Data([0xFF, 0xD8, 0xFF, 0xE0])
-    let client = MockApiClient()
-    client.responseStatusCode = 200
-    client.responseBody = ""
-    let config = ConfigurationBuilder().baseURL("https://example.com").build()
-    let api = PetApi(apiClient: client, config: config)
-
-    try? await api.setPetAvatar(
-      petId: 1, body: BodySource.of(imageData), requestContentType: "application/json")
-
-    #expect(client.lastBody == imageData)
-    #expect(client.lastHeaders["Content-Type"] == "application/json")
-  }
 
   /* A format: byte JSON body is still base64 encoded: the raw-body rule
    * applies to format: binary only. */
@@ -548,11 +476,7 @@ final class PetApiTests {
     let rawConfig = ConfigurationBuilder().baseURL("https://example.com").build()
     let rawApi = PetApi(apiClient: rawClient, config: rawConfig)
 
-    _ = try await rawApi.uploadPetDocument(
-      petId: 1,
-      options: UploadPetDocumentOptions(file: BodySource.of(docData)),
-      requestContentType: "application/octet-stream"
-    )
+    _ = try await rawApi.uploadPetDocumentOctet(petId: 1, body: BodySource.of(docData))
 
     #expect(
       rawClient.lastBody == docData,
@@ -2498,10 +2422,11 @@ final class PetApiTests {
     let config = ConfigurationBuilder().baseURL("http://localhost").build()
     let api = PetApi(apiClient: mockClient, config: config)
 
-    try await api.setPetAvatar(petId: 1, body: BodySource.of(Data([1, 2, 3])))
+    try await api.setPetAvatarJpeg(petId: 1, body: BodySource.of(Data([1, 2, 3])))
     #expect(mockClient.lastBody == Data([1, 2, 3]))
 
-    try await api.setPetAvatar(petId: 1, body: BodySource.once(InputStream(data: Data([4, 5, 6]))))
+    try await api.setPetAvatarJpeg(
+      petId: 1, body: BodySource.once(InputStream(data: Data([4, 5, 6]))))
     #expect(mockClient.lastBody == Data([4, 5, 6]))
   }
 
@@ -2536,7 +2461,7 @@ final class PetApiTests {
       apiClient: try DefaultApiClient(transportOptions: transport),
       config: ConfigurationBuilder().baseURL(server.origin).build())
     let error = await #expect(throws: ApiError.self) {
-      try await api.setPetAvatar(
+      try await api.setPetAvatarJpeg(
         petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
     }
     #expect(error?.statusCode == 503)
@@ -2559,7 +2484,7 @@ final class PetApiTests {
       config: ConfigurationBuilder().baseURL(server.origin).build(),
       authenticator: TokenDroppingAuth())
     let error = await #expect(throws: ApiError.self) {
-      try await api.setPetAvatar(
+      try await api.setPetAvatarJpeg(
         petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
     }
     #expect(error?.statusCode == 401)
@@ -2890,6 +2815,52 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     let parts: [String] = []
     var call = "addPetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func addPetLabel(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?)
+    async throws
+  {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "addPetLabel(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func addPetLabelWithHTTPInfo(
+    petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "addPetLabelWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func addPetLabelForm(petId: Int64, options: AddPetLabelFormOptions) async throws {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "addPetLabelForm(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions)
+    async throws -> ApiResult<Void>
+  {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "addPetLabelFormWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
     record(call)
     throw NotFoundError(message: "missing")
   }
@@ -3622,9 +3593,7 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil }, hasMore: { _ in nil })
   }
 
-  public func postNote(
-    postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?
-  ) async throws {
+  public func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions?) async throws {
     let parts: [String] = []
     var call = "postNote(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
@@ -3632,9 +3601,9 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func postNoteWithHTTPInfo(
-    postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?
-  ) async throws -> ApiResult<Void> {
+  public func postNoteWithHTTPInfo(postNoteRequest: PostNoteRequest, options: PostNoteOptions?)
+    async throws -> ApiResult<Void>
+  {
     let parts: [String] = []
     var call = "postNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
@@ -3642,8 +3611,51 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
+  public func postNoteXml(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions?)
+    async throws
+  {
+    let parts: [String] = []
+    var call = "postNoteXml(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func postNoteXmlWithHTTPInfo(
+    postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = []
+    var call = "postNoteXmlWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func readPetAsMachine(petId: Int64, options: ReadPetAsMachineOptions?) async throws -> Pet
+  {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "readPetAsMachine(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func readPetAsMachineWithHTTPInfo(petId: Int64, options: ReadPetAsMachineOptions?)
+    async throws -> ApiResult<Pet>
+  {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "readPetAsMachineWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
   public func setPetAvatar(
-    petId: Int64, body: BodySource, options: SetPetAvatarOptions?, requestContentType: String?
+    petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
   ) async throws {
     let parts: [String] = [
       String(describing: petId)
@@ -3655,12 +3667,60 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
   }
 
   public func setPetAvatarWithHTTPInfo(
-    petId: Int64, body: BodySource, options: SetPetAvatarOptions?, requestContentType: String?
+    petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
   ) async throws -> ApiResult<Void> {
     let parts: [String] = [
       String(describing: petId)
     ]
     var call = "setPetAvatarWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func setPetAvatarJpeg(petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions?)
+    async throws
+  {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "setPetAvatarJpeg(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func setPetAvatarJpegWithHTTPInfo(
+    petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "setPetAvatarJpegWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func setPetAvatarPng(petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?)
+    async throws
+  {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "setPetAvatarPng(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func setPetAvatarPngWithHTTPInfo(
+    petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "setPetAvatarPngWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundError(message: "missing")
@@ -3762,9 +3822,9 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func uploadPetDocument(
-    petId: Int64, options: UploadPetDocumentOptions, requestContentType: String?
-  ) async throws -> ApiResponse {
+  public func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions) async throws
+    -> ApiResponse
+  {
     let parts: [String] = [
       String(describing: petId)
     ]
@@ -3774,14 +3834,38 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func uploadPetDocumentWithHTTPInfo(
-    petId: Int64, options: UploadPetDocumentOptions, requestContentType: String?
-  ) async throws -> ApiResult<ApiResponse> {
+  public func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions)
+    async throws -> ApiResult<ApiResponse>
+  {
     let parts: [String] = [
       String(describing: petId)
     ]
     var call = "uploadPetDocumentWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func uploadPetDocumentOctet(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
+  ) async throws -> ApiResponse {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "uploadPetDocumentOctet(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func uploadPetDocumentOctetWithHTTPInfo(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
+  ) async throws -> ApiResult<ApiResponse> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "uploadPetDocumentOctetWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundError(message: "missing")
   }

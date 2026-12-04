@@ -20,6 +20,8 @@ public protocol StoreApiProtocol: Sendable {
   func deleteOrder(orderId: Int64, options: DeleteOrderOptions?) async throws
   func deleteOrderWithHTTPInfo(orderId: Int64, options: DeleteOrderOptions?) async throws
     -> ApiResult<Void>
+  func exportOrderLinesStream(options: ExportOrderLinesOptions?, streamOptions: StreamOptions?)
+    async throws -> JsonLinesStream<Order>
   func exportOrdersStream(options: ExportOrdersOptions?, streamOptions: StreamOptions?) async throws
     -> JsonLinesStream<Order>
   func exportOrdersSequenceStream(
@@ -113,6 +115,9 @@ public protocol StoreApiProtocol: Sendable {
   >
   func watchNoticesStream(options: WatchNoticesOptions?, streamOptions: StreamOptions?) async throws
     -> SseStream<String>
+  func watchOrderEnvelopesStream(
+    options: WatchOrderEnvelopesOptions?, streamOptions: StreamOptions?
+  ) async throws -> SseStream<Order>
   func watchOrdersStream(options: WatchOrdersOptions?, streamOptions: StreamOptions?) async throws
     -> SseStream<Order>
 }
@@ -137,6 +142,11 @@ extension StoreApiProtocol {
   /// The `deleteOrderWithHTTPInfo` operation with every optional parameter left out.
   public func deleteOrderWithHTTPInfo(orderId: Int64) async throws -> ApiResult<Void> {
     try await deleteOrderWithHTTPInfo(orderId: orderId, options: nil)
+  }
+
+  /// The `exportOrderLinesStream` operation with every optional parameter left out.
+  public func exportOrderLinesStream() async throws -> JsonLinesStream<Order> {
+    try await exportOrderLinesStream(options: nil, streamOptions: nil)
   }
 
   /// The `exportOrdersStream` operation with every optional parameter left out.
@@ -416,6 +426,11 @@ extension StoreApiProtocol {
   /// The `watchNoticesStream` operation with every optional parameter left out.
   public func watchNoticesStream() async throws -> SseStream<String> {
     try await watchNoticesStream(options: nil, streamOptions: nil)
+  }
+
+  /// The `watchOrderEnvelopesStream` operation with every optional parameter left out.
+  public func watchOrderEnvelopesStream() async throws -> SseStream<Order> {
+    try await watchOrderEnvelopesStream(options: nil, streamOptions: nil)
   }
 
   /// The `watchOrdersStream` operation with every optional parameter left out.

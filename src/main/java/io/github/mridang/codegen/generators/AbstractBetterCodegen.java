@@ -6,6 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
+import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
@@ -121,6 +122,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     static final String DEFAULT_ERROR_PREFIX = "OpenAPI";
 
     private final Set<String> globalAuthOperationIds = new HashSet<>();
+
+    /**
+     * The method variants of an operation with several request media types (D261), keyed by the
+     * plain variant that {@code fromOperation} returned, until {@code addOperationToGroup} adds them.
+     */
+    private final java.util.IdentityHashMap<CodegenOperation, List<MediaVariant>>
+            pendingMediaVariants = new java.util.IdentityHashMap<>();
+
+    /** Each method variant (D261) mapped to the plain variant it belongs to, until its fields are copied. */
+    private final java.util.IdentityHashMap<CodegenOperation, CodegenOperation>
+            mediaVariantPlains = new java.util.IdentityHashMap<>();
 
     /** Accumulates Options file metadata across per-tag postProcessOperationsWithModels calls. */
     private final List<Map<String, String>> accumulatedOptionsFiles = new ArrayList<>();
@@ -8457,6 +8469,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public OperationsMap postProcessOperationsWithModels(
             OperationsMap objs, List<ModelMap> allModels) {
         objs = super.postProcessOperationsWithModels(objs, allModels);
+        copyMediaVariantFields();
         capturePaginationModels(allModels);
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
         if (operations != null) {
@@ -9152,14 +9165,188 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Builds a response, typing it from its primary media type (D261). Upstream takes the schema of
+     * the first declared media type; here the exact {@code application/json}, else the first
+     * {@code +json} type, else the first declared type supplies the schema. The copy only reorders the
+     * content for this lookup, so the declared media types and the Accept header keep their order.
+     */
+    @Override
+    public CodegenResponse fromResponse(String responseCode, ApiResponse response) {
+        final ApiResponse resolved =
+                org.openapitools.codegen.utils.ModelUtils.getReferencedApiResponse(openAPI, response);
+        if (resolved == null || resolved.getContent() == null || resolved.getContent().size() <= 1) {
+            return super.fromResponse(responseCode, response);
+        }
+        final List<String> types = new ArrayList<>(resolved.getContent().keySet());
+        final int primary = MediaTypeVariants.primaryIndex(types);
+        if (primary == 0) {
+            return super.fromResponse(responseCode, response);
+        }
+        final io.swagger.v3.oas.models.media.Content content =
+                new io.swagger.v3.oas.models.media.Content();
+        content.addMediaType(types.get(primary), resolved.getContent().get(types.get(primary)));
+        for (final String type : types) {
+            if (!type.equals(types.get(primary))) {
+                content.addMediaType(type, resolved.getContent().get(type));
+            }
+        }
+        final ApiResponse copy = new ApiResponse();
+        copy.setDescription(resolved.getDescription());
+        copy.setHeaders(resolved.getHeaders());
+        copy.setLinks(resolved.getLinks());
+        copy.setExtensions(resolved.getExtensions());
+        copy.setContent(content);
+        return super.fromResponse(responseCode, copy);
+    }
+
+    /**
+     * Creates the plain {@link CodegenOperation} of an OpenAPI operation (D261 for the rest). An
+     * operation whose request body declares several media types returns the variant that keeps the
+     * plain name, and builds one variant for each other type through this method again, so every
+     * subclass override applies to each of them; {@link #addOperationToGroup} then adds them next to
+     * the plain variant.
+     */
+    @Override
+    public CodegenOperation fromOperation(
+            String path, String httpMethod, Operation operation, List<Server> servers) {
+        final List<String> types = requestMediaTypes(operation);
+        if (types.size() <= 1) {
+            return fromSingleOperation(path, httpMethod, operation, servers);
+        }
+        final List<String> suffixes = MediaTypeVariants.suffixes(types);
+        final int plainIndex = MediaTypeVariants.primaryIndex(types);
+        final CodegenOperation plain =
+                fromSingleOperation(
+                        path,
+                        httpMethod,
+                        restrictToMediaType(operation, types.get(plainIndex), ""),
+                        servers);
+        final List<MediaVariant> variants = new ArrayList<>();
+        for (int i = 0; i < types.size(); i++) {
+            if (i == plainIndex) {
+                continue;
+            }
+            final Operation restricted =
+                    restrictToMediaType(
+                            operation,
+                            types.get(i),
+                            MediaTypeVariants.rawSuffix(suffixes.get(i)));
+            variants.add(new MediaVariant(restricted, this.fromOperation(path, httpMethod, restricted, servers)));
+        }
+        pendingMediaVariants.put(plain, variants);
+        return plain;
+    }
+
+    /**
+     * Adds the plain variant of an operation to its group, then each of its other media-type variants
+     * (D261), which {@link #fromOperation} recorded.
+     */
+    @Override
+    public void addOperationToGroup(
+            String tag,
+            String resourcePath,
+            Operation operation,
+            CodegenOperation co,
+            Map<String, List<CodegenOperation>> operations) {
+        super.addOperationToGroup(tag, resourcePath, operation, co, operations);
+        final List<MediaVariant> variants = pendingMediaVariants.remove(co);
+        if (variants == null) {
+            return;
+        }
+        for (final MediaVariant variant : variants) {
+            super.addOperationToGroup(
+                    tag, resourcePath, variant.operation, variant.codegen, operations);
+            mediaVariantPlains.put(variant.codegen, co);
+        }
+    }
+
+    /**
+     * Gives each method variant the authentication and tags of its plain variant. The caller sets
+     * those on the plain variant after {@link #addOperationToGroup}, so they are copied here.
+     */
+    private void copyMediaVariantFields() {
+        for (final Map.Entry<CodegenOperation, CodegenOperation> entry
+                : mediaVariantPlains.entrySet()) {
+            final CodegenOperation variant = entry.getKey();
+            final CodegenOperation plain = entry.getValue();
+            variant.authMethods = plain.authMethods;
+            variant.hasAuthMethods = plain.hasAuthMethods;
+            variant.tags = plain.tags;
+        }
+        mediaVariantPlains.clear();
+    }
+
+    /** The declared request media types of an operation in declaration order, none when it has no body. */
+    private List<String> requestMediaTypes(Operation operation) {
+        final List<String> types = new ArrayList<>();
+        final io.swagger.v3.oas.models.parameters.RequestBody body = resolvedRequestBody(operation);
+        if (body != null && body.getContent() != null) {
+            types.addAll(body.getContent().keySet());
+        }
+        return types;
+    }
+
+    @Nullable
+    private io.swagger.v3.oas.models.parameters.RequestBody resolvedRequestBody(Operation operation) {
+        if (operation.getRequestBody() == null) {
+            return null;
+        }
+        return org.openapitools.codegen.utils.ModelUtils.getReferencedRequestBody(
+                openAPI, operation.getRequestBody());
+    }
+
+    /**
+     * A copy of the operation whose request body declares only {@code mediaType}, with the operation
+     * identifier extended by {@code rawSuffix} (empty for the plain variant).
+     */
+    private Operation restrictToMediaType(Operation operation, String mediaType, String rawSuffix) {
+        final io.swagger.v3.oas.models.parameters.RequestBody body =
+                Objects.requireNonNull(resolvedRequestBody(operation));
+        final io.swagger.v3.oas.models.parameters.RequestBody single =
+                new io.swagger.v3.oas.models.parameters.RequestBody();
+        single.setDescription(body.getDescription());
+        single.setRequired(body.getRequired());
+        single.setExtensions(body.getExtensions());
+        final io.swagger.v3.oas.models.media.Content content =
+                new io.swagger.v3.oas.models.media.Content();
+        content.addMediaType(mediaType, body.getContent().get(mediaType));
+        single.setContent(content);
+        final Operation copy = new Operation();
+        copy.setTags(operation.getTags());
+        copy.setSummary(operation.getSummary());
+        copy.setDescription(operation.getDescription());
+        copy.setExternalDocs(operation.getExternalDocs());
+        copy.setOperationId(operation.getOperationId() + rawSuffix);
+        copy.setParameters(operation.getParameters());
+        copy.setRequestBody(single);
+        copy.setCallbacks(operation.getCallbacks());
+        copy.setResponses(operation.getResponses());
+        copy.setDeprecated(operation.getDeprecated());
+        copy.setSecurity(operation.getSecurity());
+        copy.setServers(operation.getServers());
+        copy.setExtensions(operation.getExtensions());
+        return copy;
+    }
+
+    /** One method variant of an operation with several request media types (D261). */
+    private static final class MediaVariant {
+        final Operation operation;
+        final CodegenOperation codegen;
+
+        MediaVariant(Operation operation, CodegenOperation codegen) {
+            this.operation = operation;
+            this.codegen = codegen;
+        }
+    }
+
+    /**
      * Creates a {@link CodegenOperation} from an OpenAPI path
      * operation and tracks whether the operation inherits
      * global security. Operations without explicit security
      * blocks inherit global auth and are recorded so their
      * auth methods can be stripped during post-processing.
      */
-    @Override
-    public CodegenOperation fromOperation(
+    private CodegenOperation fromSingleOperation(
             String path, String httpMethod, Operation operation, List<Server> servers) {
         // D159, D160: a QUERY operation or one of additionalOperations sits in a path item of its
         // own, keyed "<path> <METHOD>", with its method carried on the operation.
@@ -9208,6 +9395,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<Map<String, Object>> alternatives = securityAlternatives(operation, openAPI);
         opDecorator.put("securityAlternatives", alternatives);
         opDecorator.put("hasSecurityAlternatives", !alternatives.isEmpty());
+        // #271: the OAuth scopes each accepted scheme requires, for the doc comments and the README.
+        final String scopeSummary = scopeSummary(alternatives);
+        opDecorator.put("scopeSummary", scopeSummary);
+        opDecorator.put("hasScopeSummary", !scopeSummary.isEmpty());
+        opDecorator.put("scopesNote", scopeSummary.isEmpty()
+                ? "" : "Requires the OAuth scopes " + scopeSummary + ".");
         final List<Map<String, Object>> groups = securityGroups(operation, openAPI);
         opDecorator.put("securityGroups", groups);
         boolean allOf = false;
@@ -9429,6 +9622,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (held.contains(schemeId)) {
                     final Map<String, Object> entry = new LinkedHashMap<>();
                     entry.put("schemeId", schemeId);
+                    entry.put("scopes", requirementScopes(requirement, schemeId));
                     schemes.add(entry);
                 }
             }
@@ -9441,6 +9635,61 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         return alternatives;
+    }
+
+    /**
+     * The OAuth scopes of the accepted schemes as text, each scheme's scopes in declaration order
+     * ({@code `pets:read`, `pets:write` of `machineAuth`}), schemes joined by a semicolon. Empty
+     * when no accepted scheme names a scope (#271).
+     *
+     * @param alternatives the security alternatives of one operation
+     * @return the scopes as text, or an empty string
+     */
+    static String scopeSummary(List<Map<String, Object>> alternatives) {
+        final Map<String, List<String>> byScheme = new LinkedHashMap<>();
+        for (final Map<String, Object> alternative : alternatives) {
+            final Object schemes = alternative.get("schemes");
+            for (final Object item : schemes instanceof List ? (List<?>) schemes : List.of()) {
+                final Map<?, ?> scheme = (Map<?, ?>) item;
+                final List<String> scopes =
+                        byScheme.computeIfAbsent((String) scheme.get("schemeId"), k -> new ArrayList<>());
+                final Object declared = scheme.get("scopes");
+                for (final Object scope : declared instanceof List ? (List<?>) declared : List.of()) {
+                    if (!scopes.contains((String) scope)) {
+                        scopes.add((String) scope);
+                    }
+                }
+            }
+        }
+        final List<String> parts = new ArrayList<>();
+        for (final Map.Entry<String, List<String>> entry : byScheme.entrySet()) {
+            if (!entry.getValue().isEmpty()) {
+                parts.add(String.join(", ", entry.getValue().stream().map(v -> "`" + v + "`").collect(java.util.stream.Collectors.toList()))
+                        + " of `" + entry.getKey() + "`");
+            }
+        }
+        return String.join("; ", parts);
+    }
+
+    /**
+     * The OAuth scopes a Security Requirement Object declares for one of its schemes, in the
+     * order the document lists them (#271). A scheme that declares none (an API key, an
+     * HTTP scheme, or an OAuth scheme named with an empty list) yields an empty list, which the
+     * authenticator answers with its configured scopes.
+     *
+     * @param requirement the requirement object that names the scheme
+     * @param schemeId the scheme the requirement names
+     * @return a new list of scope names; empty when the requirement declares none
+     */
+    static List<String> requirementScopes(
+            final io.swagger.v3.oas.models.security.SecurityRequirement requirement,
+            final String schemeId) {
+        final List<String> scopes = new ArrayList<>();
+        final List<String> declared = requirement.get(schemeId);
+        if (declared != null) {
+            scopes.addAll(declared);
+        }
+        return scopes;
     }
 
     /**
@@ -9487,6 +9736,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final Map<String, Object> entry = new LinkedHashMap<>();
                     entry.put("schemeId", schemeId);
                     entry.put("paramName", NamingConvention.CAMEL_CASE.apply(schemeId));
+                    entry.put("scopes", requirementScopes(requirement, schemeId));
                     order.add(entry);
                 }
             }
@@ -9529,6 +9779,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 if (held.contains(schemeId)) {
                     final Map<String, Object> entry = new LinkedHashMap<>();
                     entry.put("name", schemeId);
+                    entry.put("scopes", requirementScopes(requirement, schemeId));
                     names.add(entry);
                 }
             }

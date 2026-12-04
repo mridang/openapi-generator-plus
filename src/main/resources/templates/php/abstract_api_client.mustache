@@ -1021,7 +1021,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             } finally {
                 $this->retryDeadline = null;
             }
-            if ($failure === null && $response !== null && !self::isRetryableStatus($response->statusCode)) {
+            if ($failure === null && !self::isRetryableStatus($response->statusCode)) {
                 return $response;
             }
             if ($attempt >= $maxRetries) {
@@ -1044,8 +1044,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         if ($failure !== null) {
             throw $failure;
         }
-        /* The loop only leaves with a response or a failure. */
-        assert($response !== null);
+
         return $response;
     }
 

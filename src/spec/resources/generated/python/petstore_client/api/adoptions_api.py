@@ -105,6 +105,7 @@ class AdoptionsApi(BaseApi):
         options: Optional[CreateAdoptionOptions] = None,
     ) -> Adoption:
         """Create an adoption request
+        Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: Adoption
@@ -134,6 +135,7 @@ class AdoptionsApi(BaseApi):
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
         """Create an adoption request (with HTTP info)
+        Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -170,6 +172,7 @@ class AdoptionsApi(BaseApi):
         options: Optional[GetAdoptionOptions] = None,
     ) -> AdoptionResult:
         """Fetch the decision on an adoption
+        Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
         :param adoption_id:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: AdoptionResult
@@ -200,6 +203,7 @@ class AdoptionsApi(BaseApi):
         options: Optional[GetAdoptionOptions] = None,
     ) -> "ApiResult[AdoptionResult]":
         """Fetch the decision on an adoption (with HTTP info)
+        Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
         :param adoption_id:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers

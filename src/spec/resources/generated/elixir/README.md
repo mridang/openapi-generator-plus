@@ -114,7 +114,7 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 ```elixir file
 defmodule ExportLines do
   def run(client, options) do
-    {:ok, stream} = PetstoreClient.Api.StoreApi.export_orders_stream(client.store, options)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.export_order_lines_stream(client.store, options)
 
     try do
       Enum.each(stream, fn item -> IO.inspect(item) end)
@@ -225,6 +225,102 @@ defmodule PerCall do
   end
 end
 ```
+
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+| `create_adoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `get_adoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
+| `upload_adoption_contract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `add_pet` | `POST /pet` | none |
+| `add_pet_label` | `POST /pet/{petId}/label` | none |
+| `add_pet_label_form` | `POST /pet/{petId}/label` | none |
+| `add_pet_photos` | `POST /pet/{petId}/photos` | none |
+| `add_pet_treatment` | `POST /pet/{petId}/treatment` | none |
+| `attach_pet_files` | `POST /pet/{petId}/attachments` | none |
+| `create_adoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `delete_pet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
+| `download_pet_document` | `GET /pet/{petId}/documents/{documentId}` | none |
+| `find_pets_born_on` | `GET /pet/born-on/{bornOn}` | none |
+| `find_pets_by_status` | `GET /pet/findByStatus` | none |
+| `get_external_pet_info` | `GET /pet/{petId}/external` | none |
+| `get_multi_server_pet_info` | `GET /pet/{petId}/multi` | none |
+| `get_pet_avatar` | `GET /pet/{petId}/avatar` | none |
+| `get_pet_avatar_thumbnail` | `GET /pet/{petId}/avatar/thumbnail` | none |
+| `get_pet_by_id` | `GET /pet/{petId}` | none |
+| `get_pet_by_name` | `GET /pet/byName/{name}` | none |
+| `get_pet_by_note` | `GET /pet/byNote` | none |
+| `get_pet_passport` | `GET /pet/{petId}/passport` | none |
+| `get_pet_photo` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `get_pet_summary` | `GET /pet/{petId}/summary/{asOf}` | none |
+| `get_pet_tag` | `GET /pet/{petId}/tag/{tagName}` | none |
+| `get_staging_pet_info` | `GET /pet/{petId}/staging` | none |
+| `list_pet_archive` | `GET /pet/archive` | none |
+| `list_pet_catalog` | `GET /pet/catalog` | none |
+| `list_pet_events` | `GET /pet/events` | none |
+| `list_pet_feed` | `GET /pet/feed` | none |
+| `list_pet_matches` | `GET /pet/matches` | none |
+| `list_pet_next_url` | `GET /pet/next` | none |
+| `list_pet_notes` | `GET /pet/notes` | none |
+| `list_pet_offsets` | `GET /pet/offsets` | none |
+| `list_pet_page_numbers` | `GET /pet/pages` | none |
+| `list_pets_after` | `GET /pet/after` | none |
+| `post_note` | `POST /notes` | none |
+| `post_note_xml` | `POST /notes` | none |
+| `read_pet_as_machine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
+| `set_pet_avatar` | `PUT /pet/{petId}/avatar` | none |
+| `set_pet_avatar_jpeg` | `PUT /pet/{petId}/avatar` | none |
+| `set_pet_avatar_png` | `PUT /pet/{petId}/avatar` | none |
+| `set_pet_avatar_thumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
+| `set_pet_preferences` | `POST /pet/{petId}/preferences` | none |
+| `update_pet` | `PUT /pet/{petId}` | none |
+| `upload_pet_certificate` | `POST /pet/{petId}/certificate` | none |
+| `upload_pet_document` | `POST /pet/{petId}/documents` | none |
+| `upload_pet_document_octet` | `POST /pet/{petId}/documents` | none |
+| `upload_pet_scan` | `PUT /pet/{petId}/scan` | none |
+| `get_fallback` | `GET /fallbacks/{fallbackId}` | none |
+| `get_member` | `GET /members/{memberId}` | none |
+| `get_project` | `GET /projects/{projectId}` | none |
+| `get_range` | `GET /ranges/{rangeId}` | none |
+| `get_upstream` | `GET /upstreams/{upstreamId}` | none |
+| `take_lock` | `PUT /locks/{lockId}` | none |
+| `create_account` | `POST /store/account` | none |
+| `delete_order` | `DELETE /store/order/{orderId}` | none |
+| `export_order_lines` | `GET /store/orders/lines` | none |
+| `export_orders` | `GET /store/orders/export` | none |
+| `export_orders_sequence` | `GET /store/orders/sequence` | none |
+| `get_audit_trail` | `GET /store/audit` | none |
+| `get_by_swatch` | `GET /store/by-swatch/{pathSwatch}` | none |
+| `get_defaults` | `GET /store/defaults` | none |
+| `get_department` | `GET /store/department` | none |
+| `get_grouped_categories` | `GET /store/grouped-categories` | none |
+| `get_inventory` | `GET /store/inventory` | none |
+| `get_matrix` | `GET /store/matrix` | none |
+| `get_memo` | `GET /store/memos/{memoId}` | none |
+| `get_native_amount` | `GET /store/native-values/amount` | none |
+| `get_native_values` | `GET /store/native-values` | none |
+| `get_order_by_id` | `GET /store/order/{orderId}` | none |
+| `get_order_by_tracking_id` | `GET /store/order/by-tracking/{trackingId}` | none |
+| `get_stock_item` | `GET /store/stock-item` | none |
+| `get_swatch` | `GET /store/swatch` | none |
+| `get_swatch_groups` | `GET /store/swatch-groups` | none |
+| `get_timestamp_groups` | `GET /store/timestamp-groups` | none |
+| `get_tree` | `GET /store/tree` | none |
+| `head_memo` | `HEAD /store/memos/{memoId}/revisions` | none |
+| `list_native_amounts` | `GET /store/native-values/amounts` | none |
+| `options_memo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
+| `patch_memo` | `PATCH /store/memos/{memoId}/revisions` | none |
+| `place_order` | `POST /store/order` | none |
+| `reserve_stock` | `POST /store/reservation` | none |
+| `search_store` | `GET /store/search` | none |
+| `submit_allowance` | `POST /store/allowance` | none |
+| `trace_memo` | `TRACE /store/memos/{memoId}/revisions` | none |
+| `watch_notices` | `GET /store/notices` | none |
+| `watch_order_envelopes` | `GET /store/orders/envelopes` | none |
+| `watch_orders` | `GET /store/orders/events` | none |
 
 ### Security schemes
 

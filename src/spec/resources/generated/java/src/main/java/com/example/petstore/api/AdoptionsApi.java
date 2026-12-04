@@ -118,7 +118,7 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /**
-   * Create an adoption request
+   * Create an adoption request Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    *
    * @param adoption (required)
    * @param options options carrying the per-call timeout, retry count, headers and raw query
@@ -210,7 +210,8 @@ public class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
   }
 
   /**
-   * Fetch the decision on an adoption
+   * Fetch the decision on an adoption Requires the OAuth scopes `adoptions:read` of
+   * `adoptionClientAuth`.
    *
    * @param adoptionId (required)
    * @param options options for query, header, form, and cookie parameters

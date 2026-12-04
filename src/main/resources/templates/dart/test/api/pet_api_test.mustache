@@ -373,32 +373,7 @@ void main() {
     test('setting a pet avatar uploads the avatar bytes', tags: ['operations070'], () async {
       final api = _newPetApiForIntegration();
 
-      await api.setPetAvatar(1, BodySource.of([0xFF, 0xD8, 0xFF, 0xE0]), null);
-    });
-
-    test('set Pet Avatar rejects an unrecognised request content type', tags: ['operations076'], () async {
-      final api = _newPetApiForIntegration();
-      // An unknown requestContentType must be rejected client-side (ArgumentError),
-      // not passed onto the wire as an undeclared Content-Type.
-      await expectLater(
-        api.setPetAvatar(
-            1, BodySource.of([0xFF, 0xD8, 0xFF]), null, 'application/unknown-type'),
-        throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
-            startsWith("Unsupported request content-type 'application/unknown-type' for setPetAvatar; declared types are ["))),
-      );
-    });
-
-    test('upload pet document rejects an undeclared request content type', tags: ['operations093'], () async {
-      final api = _newPetApiForIntegration();
-      await expectLater(
-        api.uploadPetDocument(
-          1,
-          UploadPetDocumentOptions(file: BodySource.of(<int>[0xFF, 0xD8, 0xFF])),
-          'application/unknown-type',
-        ),
-        throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
-            startsWith("Unsupported request content-type 'application/unknown-type' for uploadPetDocument; declared types are ["))),
-      );
+      await api.setPetAvatarJpeg(1, BodySource.of([0xFF, 0xD8, 0xFF, 0xE0]), null);
     });
 
     test('set Pet Avatar Thumbnail still sends a byte body as a base64 json string', tags: ['operations077'], () async {
@@ -462,7 +437,7 @@ void main() {
 
         // A non-trivial JPEG SOI marker (0xFF 0xD8 0xFF 0xE0).
         final payload = BodySource.of([0xFF, 0xD8, 0xFF, 0xE0]);
-        await api.setPetAvatar(1, payload, null);
+        await api.setPetAvatarJpeg(1, payload, null);
 
         // (1) The body bytes are EXACTLY the raw payload — not a JSON
         // int-array, not "{}", not base64, not JSON-marshaled.
@@ -485,7 +460,7 @@ void main() {
      *       (image/jpeg) — backward compatible; and
      *   (2) passing 'image/png' with the same raw bytes sends Content-Type
      *       image/png, NOT image/jpeg. */
-    test('set pet avatar honours the selected request content type', tags: ['operations071'], () async {
+    test('set pet avatar as png sends the image/png variant', tags: ['operations150'], () async {
       final captured = <String?>[];
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -502,16 +477,34 @@ void main() {
             .build();
         final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
-        final payload = BodySource.of([0xFF, 0xD8, 0xFF, 0xE0]);
+        await api.setPetAvatarPng(1, BodySource.of([0x89, 0x50, 0x4E, 0x47]), null);
 
-        // (1) No selector — defaults to the first declared type (image/jpeg).
-        await api.setPetAvatar(1, payload, null);
-        // (2) Selector set to image/png — overrides the Content-Type header.
-        await api.setPetAvatar(1, payload, null, 'image/png');
+        expect(captured.length, equals(1));
+        expect(captured[0], equals('image/png'));
+      } finally {
+        await server.close();
+      }
+    });
 
-        expect(captured.length, equals(2));
-        expect(captured[0], equals('image/jpeg'));
-        expect(captured[1], equals('image/png'));
+    test('a passport in a second media type with the same schema decodes to the same model', tags: ['operations151'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        await request.drain<void>();
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.parse('application/vnd.petstore.passport+json')
+          ..write('{"thumbnail": "dGVzdC10aHVtYm5haWw="}')
+          ..close();
+      });
+
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = PetApi(apiClient: DefaultApiClient(), config: config);
+
+        final result = await api.getPetPassport(1, null);
+        expect(result, isA<PetPassport>());
       } finally {
         await server.close();
       }
@@ -622,48 +615,6 @@ void main() {
 
     /* A format:binary body goes out verbatim under any selected content type,
      * including application/json; a format:byte JSON body stays base64. */
-    test('set pet avatar sends the bytes verbatim under the json selector', tags: ['operations072'], () async {
-      final bodies = <List<int>>[];
-      final types = <String?>[];
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      server.listen((request) async {
-        types.add(request.headers.contentType?.mimeType);
-        final builder = BytesBuilder();
-        await for (final chunk in request) {
-          builder.add(chunk);
-        }
-        bodies.add(builder.takeBytes());
-        request.response
-          ..statusCode = 204
-          ..close();
-      });
-
-      try {
-        final config = ConfigurationBuilder()
-            .baseUrl('http://localhost:${server.port}')
-            .build();
-        final api = PetApi(apiClient: DefaultApiClient(), config: config);
-
-        await api.setPetAvatar(
-          1,
-          BodySource.of([0xFF, 0xD8, 0xFF, 0xE0]),
-          null,
-          'application/json',
-        );
-        await api.setPetAvatarThumbnail(
-          1,
-          SetPetAvatarThumbnailRequest(Uint8List.fromList(<int>[1, 2, 3])),
-          null,
-        );
-
-        expect(bodies[0], equals([0xFF, 0xD8, 0xFF, 0xE0]));
-        expect(types[0], equals('application/json'));
-        expect(String.fromCharCodes(bodies[1]), equals('"AQID"'));
-      } finally {
-        await server.close();
-      }
-    });
-
     test('getting a pet avatar returns the avatar bytes', tags: ['operations045'], () async {
       final api = _newPetApiForIntegration();
 
@@ -872,11 +823,7 @@ void main() {
         final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
         final payload = BodySource.of([0x66, 0x61, 0x6B, 0x65]);
-        await api.uploadPetDocument(
-          1,
-          UploadPetDocumentOptions(file: payload),
-          'application/octet-stream',
-        );
+        await api.uploadPetDocumentOctet(1, payload, null);
 
         // (1) The body is EXACTLY the raw file bytes — not a multipart
         // envelope, not base64, not a JSON int-array.
@@ -3020,8 +2967,8 @@ void main() {
           apiClient: client,
           config: ConfigurationBuilder().baseUrl('http://localhost').build());
 
-      await api.setPetAvatar(1, BodySource.of([1, 2, 3]), null);
-      await api.setPetAvatar(1, BodySource.once(Stream<List<int>>.value([4, 5, 6])), null);
+      await api.setPetAvatarJpeg(1, BodySource.of([1, 2, 3]), null);
+      await api.setPetAvatarJpeg(1, BodySource.once(Stream<List<int>>.value([4, 5, 6])), null);
 
       final sent = [
         for (final body in client.bodies)

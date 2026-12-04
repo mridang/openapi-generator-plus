@@ -2,6 +2,7 @@ package io.github.mridang.codegen;
 
 import io.github.mridang.codegen.rules.HoistDefsRule;
 import io.github.mridang.codegen.rules.MergeConditionalPropertiesRule;
+import io.github.mridang.codegen.rules.StreamedMediaTypeRule;
 import io.github.mridang.codegen.rules.WarnUnsupportedKeywordsRule;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.util.Collections;
@@ -30,6 +31,7 @@ public final class SpecPreChecks {
         }
         new HoistDefsRule().apply(openAPI, Collections.emptyMap(), logger);
         new MergeConditionalPropertiesRule().apply(openAPI, Collections.emptyMap(), logger);
+        StreamedMediaTypeRule.check(openAPI, logger);
         WarnUnsupportedKeywordsRule.check(openAPI, logger);
         openAPI.addExtension(DONE, true);
     }

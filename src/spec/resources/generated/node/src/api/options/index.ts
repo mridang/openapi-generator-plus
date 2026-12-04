@@ -1,4 +1,5 @@
 export * from "./get-adoption-options.js";
+export * from "./add-pet-label-form-options.js";
 export * from "./add-pet-photos-options.js";
 export * from "./attach-pet-files-options.js";
 export * from "./delete-pet-options.js";

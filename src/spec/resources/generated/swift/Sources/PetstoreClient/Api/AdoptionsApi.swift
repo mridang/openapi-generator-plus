@@ -23,6 +23,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   }
 
   /// Create an adoption request
+  /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
   ///
   /// - Parameters:
   ///   - adoption: The request body.
@@ -77,6 +78,7 @@ public final class AdoptionsApi: BaseApi, AdoptionsApiProtocol, @unchecked Senda
   }
 
   /// Fetch the decision on an adoption
+  /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
   ///
   /// - Parameters:
   ///   - adoptionId: The adoptionId path parameter.

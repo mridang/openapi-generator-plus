@@ -224,6 +224,135 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await invokeAPIForResult(params, as: Pet.self)
   }
 
+  /// Add a label to a pet
+  /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - petLabel: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func addPetLabel(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions? = nil)
+    async throws
+  {
+    let result = try await addPetLabelWithHTTPInfo(
+      petId: petId, petLabel: petLabel, options: options)
+    _ = result
+  }
+
+  /// Performs the addPetLabel operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func addPetLabelWithHTTPInfo(
+    petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions? = nil
+  ) async throws -> ApiResult<Void> {
+
+    var path = "/pet/{petId}/label"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = petLabel
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.addPetLabel",
+      operationId: "addPetLabel",
+      urlTemplate: "/pet/{petId}/label",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /// Add a label to a pet
+  /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func addPetLabelForm(petId: Int64, options: AddPetLabelFormOptions) async throws {
+    let result = try await addPetLabelFormWithHTTPInfo(petId: petId, options: options)
+    _ = result
+  }
+
+  /// Performs the addPetLabelForm operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions)
+    async throws -> ApiResult<Void>
+  {
+
+    guard !options.label.isEmpty else {
+      throw ConfigurationError.invalidArgument(
+        "Missing the required parameter 'label' when calling PetApi.addPetLabelForm")
+    }
+
+    var path = "/pet/{petId}/label"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    /* Form fields are stored as `Any` so array values survive as arrays
+     * (rather than being stringified to a Swift "[a, b]" description) and
+     * can be emitted as repeated keys by the form/multipart encoder.
+     * Optional nil fields are omitted entirely — never sent as an empty
+     * `name=` pair. */
+    var formBody: OrderedParams<Any> = [:]
+    formBody["label"] = options.label
+
+    let requestBody: Any? = formBody
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/x-www-form-urlencoded",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.addPetLabelForm",
+      operationId: "addPetLabel_form",
+      urlTemplate: "/pet/{petId}/label",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
   /// Add photos to the pet's gallery
   /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
   ///
@@ -433,6 +562,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Create an adoption request
+  /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
   ///
   /// - Parameters:
   ///   - adoption: The request body.
@@ -487,6 +617,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   }
 
   /// Deletes a pet
+  /// Requires the OAuth scopes `pets:write` of `machineAuth`.
   ///
   /// - Parameters:
   ///   - petId: Pet id to delete
@@ -1358,7 +1489,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       queryParams: queryParams,
       headerParams: headerParams,
       body: requestBody,
-      accepts: ["application/json"],
+      accepts: ["application/json", "application/vnd.petstore.passport+json"],
       contentType: "application/json",
       returnType: "PetPassport",
       auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
@@ -2528,20 +2659,16 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - postNoteRequest: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-  ///   - requestContentType: Optional request Content-Type, chosen from the declared types (application/json, application/xml). Defaults to the first declared type (application/json) when nil; an unrecognized value throws `ConfigurationError.invalidArgument`.
-  public func postNote(
-    postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil,
-    requestContentType: String? = nil
-  ) async throws {
-    let result = try await postNoteWithHTTPInfo(
-      postNoteRequest: postNoteRequest, options: options, requestContentType: requestContentType)
+  public func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil)
+    async throws
+  {
+    let result = try await postNoteWithHTTPInfo(postNoteRequest: postNoteRequest, options: options)
     _ = result
   }
 
   /// Performs the postNote operation and returns the full API result.
   public func postNoteWithHTTPInfo(
-    postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil,
-    requestContentType: String? = nil
+    postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil
   ) async throws -> ApiResult<Void> {
 
     let path = "/notes"
@@ -2550,24 +2677,6 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
     let headerParams: [String: String] = [:]
 
-    /* This operation declares more than one request content-type. The
-     * optional `requestContentType` selector lets the caller pick one of
-     * the declared types; a nil value defaults to the first declared type.
-     * An unrecognized value is rejected client-side so a typo never rides
-     * the wire as an undeclared Content-Type (matching java/elixir and the
-     * other SDKs), rather than being silently dropped. */
-    let declaredRequestContentTypes = ["application/json", "application/xml"]
-    let effectiveRequestContentType: String
-    if let requestContentType {
-      guard declaredRequestContentTypes.contains(requestContentType) else {
-        throw ConfigurationError.invalidArgument(
-          "Unsupported request content-type '\(requestContentType)' for postNote; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]"
-        )
-      }
-      effectiveRequestContentType = requestContentType
-    } else {
-      effectiveRequestContentType = "application/json"
-    }
     let requestBody: Any? = postNoteRequest
     let params = InvokeAPIParams(
       method: "POST",
@@ -2576,12 +2685,186 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       headerParams: headerParams,
       body: requestBody,
       accepts: [],
-      contentType: effectiveRequestContentType,
+      contentType: "application/json",
       returnType: "",
       auth: BaseApi.noAuthSentinel,
       operation: "PetApi.postNote",
       operationId: "postNote",
       urlTemplate: "/notes",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /// Post a note in either JSON or XML
+  ///
+  /// - Parameters:
+  ///   - postNoteRequest: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func postNoteXml(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil)
+    async throws
+  {
+    let result = try await postNoteXmlWithHTTPInfo(
+      postNoteRequest: postNoteRequest, options: options)
+    _ = result
+  }
+
+  /// Performs the postNoteXml operation and returns the full API result.
+  public func postNoteXmlWithHTTPInfo(
+    postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions? = nil
+  ) async throws -> ApiResult<Void> {
+
+    let path = "/notes"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = postNoteRequest
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/xml",
+      returnType: "",
+      auth: BaseApi.noAuthSentinel,
+      operation: "PetApi.postNoteXml",
+      operationId: "postNote_xml",
+      urlTemplate: "/notes",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /// Reads a pet as a machine client
+  /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+  /// Requires the OAuth scopes `pets:read` of `machineAuth`.
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func readPetAsMachine(petId: Int64, options: ReadPetAsMachineOptions? = nil) async throws
+    -> Pet
+  {
+    let result = try await readPetAsMachineWithHTTPInfo(petId: petId, options: options)
+    guard let data = result.data else {
+      throw ApiError(
+        statusCode: result.statusCode,
+        message: "Expected a response body for readPetAsMachine but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the readPetAsMachine operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func readPetAsMachineWithHTTPInfo(petId: Int64, options: ReadPetAsMachineOptions? = nil)
+    async throws -> ApiResult<Pet>
+  {
+
+    var path = "/pet/{petId}/machine-read"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "Pet",
+      auth: schemeAuthenticator(["machineAuth"]),
+      operation: "PetApi.readPetAsMachine",
+      operationId: "readPetAsMachine",
+      urlTemplate: "/pet/{petId}/machine-read",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /// Set the pet's profile photo
+  /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - setPetAvatarRequest: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func setPetAvatar(
+    petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil
+  ) async throws {
+    let result = try await setPetAvatarWithHTTPInfo(
+      petId: petId, setPetAvatarRequest: setPetAvatarRequest, options: options)
+    _ = result
+  }
+
+  /// Performs the setPetAvatar operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func setPetAvatarWithHTTPInfo(
+    petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil
+  ) async throws -> ApiResult<Void> {
+
+    var path = "/pet/{petId}/avatar"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = setPetAvatarRequest
+    let params = InvokeAPIParams(
+      method: "PUT",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.setPetAvatar",
+      operationId: "setPetAvatar",
+      urlTemplate: "/pet/{petId}/avatar",
       timeout: options?.timeout,
       requestHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -2598,26 +2881,22 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///   - petId: The petId path parameter.
   ///   - body: The request body.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-  ///   - requestContentType: Optional request Content-Type, chosen from the declared types (image/jpeg, image/png, application/json). Defaults to the first declared type (image/jpeg) when nil; an unrecognized value throws `ConfigurationError.invalidArgument`.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundError`` on HTTP 404
-  public func setPetAvatar(
-    petId: Int64, body: BodySource, options: SetPetAvatarOptions? = nil,
-    requestContentType: String? = nil
+  public func setPetAvatarJpeg(
+    petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil
   ) async throws {
-    let result = try await setPetAvatarWithHTTPInfo(
-      petId: petId, body: body, options: options, requestContentType: requestContentType)
+    let result = try await setPetAvatarJpegWithHTTPInfo(petId: petId, body: body, options: options)
     _ = result
   }
 
-  /// Performs the setPetAvatar operation and returns the full API result.
+  /// Performs the setPetAvatarJpeg operation and returns the full API result.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundError`` on HTTP 404
-  public func setPetAvatarWithHTTPInfo(
-    petId: Int64, body: BodySource, options: SetPetAvatarOptions? = nil,
-    requestContentType: String? = nil
+  public func setPetAvatarJpegWithHTTPInfo(
+    petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil
   ) async throws -> ApiResult<Void> {
 
     var path = "/pet/{petId}/avatar"
@@ -2631,24 +2910,6 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
 
     let headerParams: [String: String] = [:]
 
-    /* This operation declares more than one request content-type. The
-     * optional `requestContentType` selector lets the caller pick one of
-     * the declared types; a nil value defaults to the first declared type.
-     * An unrecognized value is rejected client-side so a typo never rides
-     * the wire as an undeclared Content-Type (matching java/elixir and the
-     * other SDKs), rather than being silently dropped. */
-    let declaredRequestContentTypes = ["image/jpeg", "image/png", "application/json"]
-    let effectiveRequestContentType: String
-    if let requestContentType {
-      guard declaredRequestContentTypes.contains(requestContentType) else {
-        throw ConfigurationError.invalidArgument(
-          "Unsupported request content-type '\(requestContentType)' for setPetAvatar; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]"
-        )
-      }
-      effectiveRequestContentType = requestContentType
-    } else {
-      effectiveRequestContentType = "image/jpeg"
-    }
     let requestBody: Any? = body
     let params = InvokeAPIParams(
       method: "PUT",
@@ -2657,11 +2918,71 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       headerParams: headerParams,
       body: requestBody,
       accepts: [],
-      contentType: effectiveRequestContentType,
+      contentType: "image/jpeg",
       returnType: "",
       auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
-      operation: "PetApi.setPetAvatar",
-      operationId: "setPetAvatar",
+      operation: "PetApi.setPetAvatarJpeg",
+      operationId: "setPetAvatar_jpeg",
+      urlTemplate: "/pet/{petId}/avatar",
+      rawBody: true,
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /// Set the pet's profile photo
+  /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - body: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func setPetAvatarPng(
+    petId: Int64, body: BodySource, options: SetPetAvatarPngOptions? = nil
+  ) async throws {
+    let result = try await setPetAvatarPngWithHTTPInfo(petId: petId, body: body, options: options)
+    _ = result
+  }
+
+  /// Performs the setPetAvatarPng operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func setPetAvatarPngWithHTTPInfo(
+    petId: Int64, body: BodySource, options: SetPetAvatarPngOptions? = nil
+  ) async throws -> ApiResult<Void> {
+
+    var path = "/pet/{petId}/avatar"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = body
+    let params = InvokeAPIParams(
+      method: "PUT",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "image/png",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.setPetAvatarPng",
+      operationId: "setPetAvatar_png",
       urlTemplate: "/pet/{petId}/avatar",
       rawBody: true,
       timeout: options?.timeout,
@@ -2994,15 +3315,13 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// - Parameters:
   ///   - petId: The petId path parameter.
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
-  ///   - requestContentType: Optional request Content-Type, chosen from the declared types (multipart/form-data, application/octet-stream). Defaults to the first declared type (multipart/form-data) when nil; an unrecognized value throws `ConfigurationError.invalidArgument`.
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundError`` on HTTP 404
-  public func uploadPetDocument(
-    petId: Int64, options: UploadPetDocumentOptions, requestContentType: String? = nil
-  ) async throws -> ApiResponse {
-    let result = try await uploadPetDocumentWithHTTPInfo(
-      petId: petId, options: options, requestContentType: requestContentType)
+  public func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions) async throws
+    -> ApiResponse
+  {
+    let result = try await uploadPetDocumentWithHTTPInfo(petId: petId, options: options)
     guard let data = result.data else {
       throw ApiError(
         statusCode: result.statusCode,
@@ -3018,9 +3337,9 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   ///
   /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
   ///   - ``NotFoundError`` on HTTP 404
-  public func uploadPetDocumentWithHTTPInfo(
-    petId: Int64, options: UploadPetDocumentOptions, requestContentType: String? = nil
-  ) async throws -> ApiResult<ApiResponse> {
+  public func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions)
+    async throws -> ApiResult<ApiResponse>
+  {
 
     var path = "/pet/{petId}/documents"
     path = path.replacingOccurrences(
@@ -3059,35 +3378,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       formBody["swatch"] = val
     }
 
-    /* This operation declares more than one request content-type. The
-     * optional `requestContentType` selector lets the caller pick one of
-     * the declared types; a nil value defaults to the first declared type.
-     * An unrecognized value is rejected client-side so a typo never rides
-     * the wire as an undeclared Content-Type (matching java/elixir and the
-     * other SDKs), rather than being silently dropped. */
-    let declaredRequestContentTypes = ["multipart/form-data", "application/octet-stream"]
-    let effectiveRequestContentType: String
-    if let requestContentType {
-      guard declaredRequestContentTypes.contains(requestContentType) else {
-        throw ConfigurationError.invalidArgument(
-          "Unsupported request content-type '\(requestContentType)' for uploadPetDocument; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]"
-        )
-      }
-      effectiveRequestContentType = requestContentType
-    } else {
-      effectiveRequestContentType = "multipart/form-data"
-    }
-    /* This operation accepts multipart/form-data alongside a raw binary
-     * content-type (e.g. application/octet-stream). When the caller
-     * selects multipart, send the assembled form fields as a multipart
-     * envelope; otherwise the selected content-type carries the single
-     * binary part's bytes directly, with no multipart framing. */
-    let requestBody: Any?
-    if effectiveRequestContentType == "multipart/form-data" {
-      requestBody = formBody
-    } else {
-      requestBody = options.file
-    }
+    let requestBody: Any? = formBody
     let params = InvokeAPIParams(
       method: "POST",
       path: path,
@@ -3095,7 +3386,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       headerParams: headerParams,
       body: requestBody,
       accepts: ["application/json"],
-      contentType: effectiveRequestContentType,
+      contentType: "multipart/form-data",
       returnType: "ApiResponse",
       auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
       operation: "PetApi.uploadPetDocument",
@@ -3105,6 +3396,75 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       requestHeaders: options.headers,
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: ApiResponse.self)
+  }
+
+  /// Attach a vet document or health record
+  /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - body: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func uploadPetDocumentOctet(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
+  ) async throws -> ApiResponse {
+    let result = try await uploadPetDocumentOctetWithHTTPInfo(
+      petId: petId, body: body, options: options)
+    guard let data = result.data else {
+      throw ApiError(
+        statusCode: result.statusCode,
+        message: "Expected a response body for uploadPetDocumentOctet but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the uploadPetDocumentOctet operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func uploadPetDocumentOctetWithHTTPInfo(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions? = nil
+  ) async throws -> ApiResult<ApiResponse> {
+
+    var path = "/pet/{petId}/documents"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = body
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/octet-stream",
+      returnType: "ApiResponse",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.uploadPetDocumentOctet",
+      operationId: "uploadPetDocument_octet",
+      urlTemplate: "/pet/{petId}/documents",
+      rawBody: true,
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
     )
 
     return try await invokeAPIForResult(params, as: ApiResponse.self)

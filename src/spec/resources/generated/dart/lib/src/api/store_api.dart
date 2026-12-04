@@ -33,6 +33,7 @@ import '../models/reservation.dart';
 import '../models/reservation_receipt.dart';
 import 'options/create_account_options.dart';
 import 'options/delete_order_options.dart';
+import 'options/export_order_lines_options.dart';
 import 'options/export_orders_options.dart';
 import 'options/export_orders_sequence_options.dart';
 import 'options/get_audit_trail_options.dart';
@@ -62,6 +63,7 @@ import 'options/search_store_options.dart';
 import 'options/submit_allowance_options.dart';
 import 'options/trace_memo_options.dart';
 import 'options/watch_notices_options.dart';
+import 'options/watch_order_envelopes_options.dart';
 import 'options/watch_orders_options.dart';
 
 /// Abstract base class for per-operation server URLs for getMemo.
@@ -99,6 +101,10 @@ abstract interface class StoreApiInterface {
     int orderId,
     DeleteOrderOptions? options,
   );
+  Future<JsonLinesStream<Order>> exportOrderLinesStream(
+    ExportOrderLinesOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
   Future<JsonLinesStream<Order>> exportOrdersStream(
     ExportOrdersOptions? options, [
     StreamOptions? streamOptions,
@@ -264,6 +270,10 @@ abstract interface class StoreApiInterface {
     WatchNoticesOptions? options, [
     StreamOptions? streamOptions,
   ]);
+  Future<SseStream<Order>> watchOrderEnvelopesStream(
+    WatchOrderEnvelopesOptions? options, [
+    StreamOptions? streamOptions,
+  ]);
   Future<SseStream<Order>> watchOrdersStream(
     WatchOrdersOptions? options, [
     StreamOptions? streamOptions,
@@ -405,6 +415,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
+    );
+  }
+
+  /// Exports every order as JSON Lines, with an item schema beside the array schema
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `streamOptions` the stream settings, or null for the defaults
+  /// Returns the open stream once the response headers arrive; close it when you stop early.
+  @override
+  Future<JsonLinesStream<Order>> exportOrderLinesStream(
+    ExportOrderLinesOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    var path = '/store/orders/lines';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+    return invokeApiForJsonLines<Order>(
+      method: 'GET',
+      operation: 'StoreApi.exportOrderLines',
+      operationId: 'exportOrderLines',
+      urlTemplate: '/store/orders/lines',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/x-ndjson'],
+      contentType: 'application/json',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
+      streamOptions: streamOptions,
     );
   }
 
@@ -2477,6 +2525,44 @@ class StoreApi extends BaseApi implements StoreApiInterface {
       maxRetries: options?.maxRetries,
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
+      streamOptions: streamOptions,
+    );
+  }
+
+  /// Streams order changes as server-sent events whose data is JSON
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// `streamOptions` the stream settings, or null for the defaults
+  /// Returns the open stream once the response headers arrive; close it when you stop early.
+  @override
+  Future<SseStream<Order>> watchOrderEnvelopesStream(
+    WatchOrderEnvelopesOptions? options, [
+    StreamOptions? streamOptions,
+  ]) async {
+    var path = '/store/orders/envelopes';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+    return invokeApiForSse<Order>(
+      method: 'GET',
+      operation: 'StoreApi.watchOrderEnvelopes',
+      operationId: 'watchOrderEnvelopes',
+      urlTemplate: '/store/orders/envelopes',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['text/event-stream'],
+      contentType: 'application/json',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+      decoder: (data) => deserialize(data, Order.fromJson) as Order,
       streamOptions: streamOptions,
     );
   }

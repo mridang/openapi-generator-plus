@@ -21,6 +21,7 @@ module Petstore::Client
       end
 
       # Create an adoption request
+      # Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
       # @param adoption [Adoption]
       # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Adoption]
@@ -77,6 +78,7 @@ module Petstore::Client
       end
 
       # Fetch the decision on an adoption
+      # Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
       # @param adoption_id [String]
       # @param options [GetAdoptionOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [AdoptionResult]

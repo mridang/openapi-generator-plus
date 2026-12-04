@@ -1480,9 +1480,9 @@ describe Petstore::Client::Api::BaseApi do
     config = Petstore::Client::Configuration.builder.base_url('http://localhost').build
     api = Petstore::Client::Api::PetApi.new(client, config)
 
-    api.set_pet_avatar(1, Petstore::Client::BodySource.of([1, 2, 3].pack('C*')))
+    api.set_pet_avatar_jpeg(1, Petstore::Client::BodySource.of([1, 2, 3].pack('C*')))
     first = client.captured_body.open.read
-    api.set_pet_avatar(1, Petstore::Client::BodySource.once(StringIO.new([4, 5, 6].pack('C*'))))
+    api.set_pet_avatar_jpeg(1, Petstore::Client::BodySource.once(StringIO.new([4, 5, 6].pack('C*'))))
     second = client.captured_body.open.read
 
     _([first, second]).must_equal [[1, 2, 3].pack('C*'), [4, 5, 6].pack('C*')]

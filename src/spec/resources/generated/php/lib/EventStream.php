@@ -151,7 +151,7 @@ final class EventStream
             if (!$sawSeparator) {
                 throw self::missingSeparator($source, $method, $path);
             }
-            if ($record !== null && trim($record) !== '') {
+            if (trim($record) !== '') {
                 yield self::decodeRecord($record, $number, $decoder, $source, $method, $path);
             }
         } catch (\LengthException $tooLong) {

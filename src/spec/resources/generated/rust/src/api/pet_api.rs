@@ -374,6 +374,226 @@ impl PetApi {
         self.base.invoke_api_for_result::<Pet>(params).await
     }
 
+    /// Add a label to a pet
+    /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    pub async fn add_pet_label(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> Result<(), crate::Error> {
+        let result = self
+            .add_pet_label_with_http_info(pet_id, pet_label, options)
+            .await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the add_pet_label operation and returns the full API result.
+    pub async fn add_pet_label_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.add_pet_label_invoke(pet_id, pet_label, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the add_pet_label operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn add_pet_label_invoke(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/pet/{petId}/label".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        self.base.validate_request_body(&pet_label)?;
+        let request_body = Some(object_serializer::serialize(&pet_label)?.into_bytes());
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.add_pet_label",
+            method: "POST",
+            path: &path,
+            operation_id: "addPetLabel",
+            url_template: "/pet/{petId}/label",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
+    /// Add a label to a pet
+    /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+    /// * `label`: The label text.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    pub async fn add_pet_label_form(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> Result<(), crate::Error> {
+        let result = self
+            .add_pet_label_form_with_http_info(pet_id, options)
+            .await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the add_pet_label_form operation and returns the full API result.
+    pub async fn add_pet_label_form_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/x-www-form-urlencoded, is the default
+         * and this operation declares no alternative to select. */
+        self.add_pet_label_form_invoke(pet_id, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the add_pet_label_form operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn add_pet_label_form_invoke(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type =
+            request_content_type.unwrap_or("application/x-www-form-urlencoded");
+
+        let mut path = "/pet/{petId}/label".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        /* application/x-www-form-urlencoded. The body is an ordered list of
+         * [key, value] pairs (spec-declaration order). Array values are emitted
+         * as repeated keys by serialize_body; null/absent optional fields are
+         * omitted entirely; spaces are encoded as `+`. The third element marks
+         * a field whose Encoding Object sets allowReserved: its value keeps the
+         * reserved characters literal. */
+        let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
+        if let Some(opts) = options {
+            if opts.label.is_empty() {
+                return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.add_pet_label_form", "label"))));
+            }
+
+            form_pairs.push((
+                "label".to_string(),
+                serde_json::to_value(&opts.label)?,
+                false,
+            ));
+        }
+        let request_body = Some(serde_json::to_vec(&form_pairs)?);
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.add_pet_label_form",
+            method: "POST",
+            path: &path,
+            operation_id: "addPetLabel_form",
+            url_template: "/pet/{petId}/label",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
     /// Add photos to the pet's gallery
     /// Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -790,6 +1010,7 @@ impl PetApi {
     }
 
     /// Create an adoption request
+    /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
     /// * `options`: Options for query, header, form, and cookie parameters.
     pub async fn create_adoption(
         &self,
@@ -888,6 +1109,7 @@ impl PetApi {
     }
 
     /// Deletes a pet
+    /// Requires the OAuth scopes `pets:write` of `machineAuth`.
     /// * `pet_id`: Pet id to delete
     /// * `api_key`: Session cookie used for authentication
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -2561,7 +2783,7 @@ impl PetApi {
             body: request_body,
             source: None,
             multipart,
-            accepts: vec!["application/json"],
+            accepts: vec!["application/json", "application/vnd.petstore.passport+json"],
             content_type: request_content_type,
             return_type: "PetPassport",
             call: options.map(|o| o.call_options()).unwrap_or_default(),
@@ -5136,19 +5358,14 @@ impl PetApi {
     }
 
     /// Post a note in either JSON or XML
-    /// * `request_content_type`: the request Content-Type to send, one of
-    ///   `application/json`, `application/xml`; `None` sends the first declared one. Only the header changes:
-    ///   the caller supplies a body the server accepts for the chosen type.
     /// * `options`: Options for query, header, form, and cookie parameters.
     pub async fn post_note(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
-
-        request_content_type: Option<&str>,
     ) -> Result<(), crate::Error> {
         let result = self
-            .post_note_with_http_info(post_note_request, options, request_content_type)
+            .post_note_with_http_info(post_note_request, options)
             .await?;
         let _ = result;
         Ok(())
@@ -5159,14 +5376,12 @@ impl PetApi {
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
-
-        request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, crate::Error> {
         /* The shared implementation below checks a chosen Content-Type and
          * otherwise sends the default. The default request content-type,
          * application/json, is the default
-         * when the caller passes no `request_content_type`. */
-        self.post_note_invoke(post_note_request, options, request_content_type)
+         * and this operation declares no alternative to select. */
+        self.post_note_invoke(post_note_request, options, None)
             .await
             .map_err(crate::Error::from)
     }
@@ -5182,24 +5397,6 @@ impl PetApi {
 
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
-        /* Reject an unrecognised request content-type client-side so a typo
-         * never rides the wire as an undeclared Content-Type (matching
-         * java/elixir and the other SDKs). Only an explicit selection is
-         * checked; without one the default below is sent. */
-        if let Some(request_content_type) = request_content_type {
-            const DECLARED_CONSUMES: &[&str] = &["application/json", "application/xml"];
-            if !DECLARED_CONSUMES.contains(&request_content_type) {
-                return Err(Box::new(
-                    crate::errors::configuration_error::ConfigurationError::InvalidArgument(
-                        format!(
-                    "Unsupported request content-type '{}' for post_note; declared types are [{}]",
-                    request_content_type,
-                    DECLARED_CONSUMES.join(", ")
-                ),
-                    ),
-                ));
-            }
-        }
         let request_content_type = request_content_type.unwrap_or("application/json");
 
         let mut path = "/notes".to_string();
@@ -5239,11 +5436,208 @@ impl PetApi {
         self.base.invoke_api_for_empty_result(params).await
     }
 
+    /// Post a note in either JSON or XML
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn post_note_xml(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> Result<(), crate::Error> {
+        let result = self
+            .post_note_xml_with_http_info(post_note_request, options)
+            .await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the post_note_xml operation and returns the full API result.
+    pub async fn post_note_xml_with_http_info(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/xml, is the default
+         * and this operation declares no alternative to select. */
+        self.post_note_xml_invoke(post_note_request, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the post_note_xml operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn post_note_xml_invoke(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/xml");
+
+        let mut path = "/notes".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        self.base.validate_request_body(&post_note_request)?;
+        let request_body = Some(object_serializer::serialize(&post_note_request)?.into_bytes());
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.post_note_xml",
+            method: "POST",
+            path: &path,
+            operation_id: "postNote_xml",
+            url_template: "/notes",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
+    /// Reads a pet as a machine client
+    /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+    /// Requires the OAuth scopes `pets:read` of `machineAuth`.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    pub async fn read_pet_as_machine(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> Result<Pet, crate::Error> {
+        let result = self
+            .read_pet_as_machine_with_http_info(pet_id, options)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiError
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiError::new(
+                status_code,
+                "Expected a response body for read_pet_as_machine but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the read_pet_as_machine operation and returns the full API result.
+    pub async fn read_pet_as_machine_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> Result<ApiResult<Pet>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.read_pet_as_machine_invoke(pet_id, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the read_pet_as_machine operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn read_pet_as_machine_invoke(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<Pet>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["machineAuth"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
+
+        let mut path = "/pet/{petId}/machine-read".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.read_pet_as_machine",
+            method: "GET",
+            path: &path,
+            operation_id: "readPetAsMachine",
+            url_template: "/pet/{petId}/machine-read",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "Pet",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
+        };
+
+        self.base.invoke_api_for_result::<Pet>(params).await
+    }
+
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
-    /// * `request_content_type`: the request Content-Type to send, one of
-    ///   `image/jpeg`, `image/png`, `application/json`; `None` sends the first declared one. Only the header changes:
-    ///   the caller supplies a body the server accepts for the chosen type.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// # Errors
     ///
@@ -5252,13 +5646,11 @@ impl PetApi {
     pub async fn set_pet_avatar(
         &self,
         pet_id: i64,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
-
-        request_content_type: Option<&str>,
     ) -> Result<(), crate::Error> {
         let result = self
-            .set_pet_avatar_with_http_info(pet_id, body, options, request_content_type)
+            .set_pet_avatar_with_http_info(pet_id, set_pet_avatar_request, options)
             .await?;
         let _ = result;
         Ok(())
@@ -5268,16 +5660,14 @@ impl PetApi {
     pub async fn set_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
-
-        request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, crate::Error> {
         /* The shared implementation below checks a chosen Content-Type and
          * otherwise sends the default. The default request content-type,
-         * image/jpeg, is the default
-         * when the caller passes no `request_content_type`. */
-        self.set_pet_avatar_invoke(pet_id, body, options, request_content_type)
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.set_pet_avatar_invoke(pet_id, set_pet_avatar_request, options, None)
             .await
             .map_err(crate::Error::from)
     }
@@ -5289,27 +5679,114 @@ impl PetApi {
     async fn set_pet_avatar_invoke(
         &self,
         pet_id: i64,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
 
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
-        /* Reject an unrecognised request content-type client-side so a typo
-         * never rides the wire as an undeclared Content-Type (matching
-         * java/elixir and the other SDKs). Only an explicit selection is
-         * checked; without one the default below is sent. */
-        if let Some(request_content_type) = request_content_type {
-            const DECLARED_CONSUMES: &[&str] = &["image/jpeg", "image/png", "application/json"];
-            if !DECLARED_CONSUMES.contains(&request_content_type) {
-                return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Unsupported request content-type '{}' for set_pet_avatar; declared types are [{}]",
-                    request_content_type,
-                    DECLARED_CONSUMES.join(", ")
-                )),
-            ));
-            }
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/pet/{petId}/avatar".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
         }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        self.base.validate_request_body(&set_pet_avatar_request)?;
+        let request_body =
+            Some(object_serializer::serialize(&set_pet_avatar_request)?.into_bytes());
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.set_pet_avatar",
+            method: "PUT",
+            path: &path,
+            operation_id: "setPetAvatar",
+            url_template: "/pet/{petId}/avatar",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
+    /// Set the pet's profile photo
+    /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    pub async fn set_pet_avatar_jpeg(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> Result<(), crate::Error> {
+        let result = self
+            .set_pet_avatar_jpeg_with_http_info(pet_id, body, options)
+            .await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the set_pet_avatar_jpeg operation and returns the full API result.
+    pub async fn set_pet_avatar_jpeg_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * image/jpeg, is the default
+         * and this operation declares no alternative to select. */
+        self.set_pet_avatar_jpeg_invoke(pet_id, body, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the set_pet_avatar_jpeg operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn set_pet_avatar_jpeg_invoke(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
         let request_content_type = request_content_type.unwrap_or("image/jpeg");
 
         let mut path = "/pet/{petId}/avatar".to_string();
@@ -5348,10 +5825,119 @@ impl PetApi {
         let multipart: Option<Vec<(String, MultipartValue)>> = None;
 
         let params = InvokeApiParams {
-            operation: "PetApi.set_pet_avatar",
+            operation: "PetApi.set_pet_avatar_jpeg",
             method: "PUT",
             path: &path,
-            operation_id: "setPetAvatar",
+            operation_id: "setPetAvatar_jpeg",
+            url_template: "/pet/{petId}/avatar",
+            query_params,
+            header_params,
+            body: request_body,
+            source: request_source,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
+    /// Set the pet's profile photo
+    /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    pub async fn set_pet_avatar_png(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+    ) -> Result<(), crate::Error> {
+        let result = self
+            .set_pet_avatar_png_with_http_info(pet_id, body, options)
+            .await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the set_pet_avatar_png operation and returns the full API result.
+    pub async fn set_pet_avatar_png_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * image/png, is the default
+         * and this operation declares no alternative to select. */
+        self.set_pet_avatar_png_invoke(pet_id, body, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the set_pet_avatar_png operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn set_pet_avatar_png_invoke(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("image/png");
+
+        let mut path = "/pet/{petId}/avatar".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        /* Binary (`type: string, format: binary`) request body. The parameter is
+         * a `BodySource`: a body of bytes, a file or a stream that is sent as it
+         * is read and must reach the wire UNCHANGED — JSON-serializing it would
+         * emit a byte array like `[255,216,...]` and base64 would re-encode it,
+         * either of which corrupts the payload. It goes straight to invoke_api
+         * with the declared Content-Type
+         * (image/png) preserved. */
+        let request_source: Option<BodySource> = Some(body);
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.set_pet_avatar_png",
+            method: "PUT",
+            path: &path,
+            operation_id: "setPetAvatar_png",
             url_template: "/pet/{petId}/avatar",
             query_params,
             header_params,
@@ -5908,9 +6494,6 @@ impl PetApi {
 
     /// Attach a vet document or health record
     /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
-    /// * `request_content_type`: the request Content-Type to send, one of
-    ///   `multipart/form-data`, `application/octet-stream`; `None` sends the first declared one. Only the header changes:
-    ///   the caller supplies a body the server accepts for the chosen type.
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// # Errors
     ///
@@ -5920,11 +6503,9 @@ impl PetApi {
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
-
-        request_content_type: Option<&str>,
     ) -> Result<ApiResponse, crate::Error> {
         let result = self
-            .upload_pet_document_with_http_info(pet_id, options, request_content_type)
+            .upload_pet_document_with_http_info(pet_id, options)
             .await?;
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body must surface the SDK's typed ApiError
@@ -5948,14 +6529,12 @@ impl PetApi {
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
-
-        request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, crate::Error> {
         /* The shared implementation below checks a chosen Content-Type and
          * otherwise sends the default. The default request content-type,
          * multipart/form-data, is the default
-         * when the caller passes no `request_content_type`. */
-        self.upload_pet_document_invoke(pet_id, options, request_content_type)
+         * and this operation declares no alternative to select. */
+        self.upload_pet_document_invoke(pet_id, options, None)
             .await
             .map_err(crate::Error::from)
     }
@@ -5971,22 +6550,6 @@ impl PetApi {
 
         request_content_type: Option<&str>,
     ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
-        /* Reject an unrecognised request content-type client-side so a typo
-         * never rides the wire as an undeclared Content-Type (matching
-         * java/elixir and the other SDKs). Only an explicit selection is
-         * checked; without one the default below is sent. */
-        if let Some(request_content_type) = request_content_type {
-            const DECLARED_CONSUMES: &[&str] = &["multipart/form-data", "application/octet-stream"];
-            if !DECLARED_CONSUMES.contains(&request_content_type) {
-                return Err(Box::new(
-                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
-                    "Unsupported request content-type '{}' for upload_pet_document; declared types are [{}]",
-                    request_content_type,
-                    DECLARED_CONSUMES.join(", ")
-                )),
-            ));
-            }
-        }
         let request_content_type = request_content_type.unwrap_or("multipart/form-data");
 
         let mut path = "/pet/{petId}/documents".to_string();
@@ -6076,31 +6639,137 @@ impl PetApi {
                 MultipartValue::Text(object_serializer::stringify(val)),
             ));
         }
-        /* multi-content-type-multipart-or-raw: this operation also declares a
-         * non-multipart binary request content-type (e.g.
-         * application/octet-stream). When the caller selected that type the
-         * multipart envelope built above is wrong — the server expects the raw
-         * bytes of the single binary part with the chosen Content-Type, exactly
-         * as the dedicated set_*-style raw-binary path sends them. Only forward
-         * the multipart map when multipart/form-data is the resolved type;
-         * otherwise discard it and stream the file part's raw octets so the
-         * request body is NOT wrapped in a multipart boundary. */
-        let mut request_body: Option<Vec<u8>> = None;
-        let mut request_source: Option<BodySource> = None;
-        let mut multipart: Option<Vec<(String, MultipartValue)>> = Some(multipart);
-        if request_content_type != "multipart/form-data" {
-            /* A non-multipart binary content-type was selected: stream the single
-             * required file part as the raw body and drop the multipart map so the
-             * bytes are sent verbatim with the chosen Content-Type. */
-            request_source = Some(opts.file.clone());
-            multipart = None;
-        }
+        let request_body: Option<Vec<u8>> = None;
+        let multipart = Some(multipart);
 
         let params = InvokeApiParams {
             operation: "PetApi.upload_pet_document",
             method: "POST",
             path: &path,
             operation_id: "uploadPetDocument",
+            url_template: "/pet/{petId}/documents",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "ApiResponse",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_result::<ApiResponse>(params).await
+    }
+
+    /// Attach a vet document or health record
+    /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    pub async fn upload_pet_document_octet(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> Result<ApiResponse, crate::Error> {
+        let result = self
+            .upload_pet_document_octet_with_http_info(pet_id, body, options)
+            .await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiError
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiError::new(
+                status_code,
+                "Expected a response body for upload_pet_document_octet but received none"
+                    .to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the upload_pet_document_octet operation and returns the full API result.
+    pub async fn upload_pet_document_octet_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> Result<ApiResult<ApiResponse>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/octet-stream, is the default
+         * and this operation declares no alternative to select. */
+        self.upload_pet_document_octet_invoke(pet_id, body, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the upload_pet_document_octet operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn upload_pet_document_octet_invoke(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<ApiResponse>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/octet-stream");
+
+        let mut path = "/pet/{petId}/documents".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        /* Binary (`type: string, format: binary`) request body. The parameter is
+         * a `BodySource`: a body of bytes, a file or a stream that is sent as it
+         * is read and must reach the wire UNCHANGED — JSON-serializing it would
+         * emit a byte array like `[255,216,...]` and base64 would re-encode it,
+         * either of which corrupts the payload. It goes straight to invoke_api
+         * with the declared Content-Type
+         * (application/octet-stream) preserved. */
+        let request_source: Option<BodySource> = Some(body);
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.upload_pet_document_octet",
+            method: "POST",
+            path: &path,
+            operation_id: "uploadPetDocument_octet",
             url_template: "/pet/{petId}/documents",
             query_params,
             header_params,
@@ -6300,6 +6969,28 @@ pub trait PetApiTrait {
         pet: Pet,
         options: Option<&AddPetOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    fn add_pet_label(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn add_pet_label_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn add_pet_label_form(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn add_pet_label_form_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     fn add_pet_photos(
         &self,
         pet_id: i64,
@@ -6634,31 +7325,67 @@ pub trait PetApiTrait {
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     fn post_note_with_http_info(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn post_note_xml(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn post_note_xml_with_http_info(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn read_pet_as_machine(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> impl Future<Output = Result<Pet, crate::Error>>;
+    fn read_pet_as_machine_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
     fn set_pet_avatar(
         &self,
         pet_id: i64,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<(), crate::Error>>;
     fn set_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
-
-        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn set_pet_avatar_jpeg(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn set_pet_avatar_jpeg_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn set_pet_avatar_png(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn set_pet_avatar_png_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     fn set_pet_avatar_thumbnail(
         &self,
@@ -6708,15 +7435,23 @@ pub trait PetApiTrait {
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
     fn upload_pet_document_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
-
-        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
+    fn upload_pet_document_octet(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, crate::Error>>;
+    fn upload_pet_document_octet_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>>;
     fn upload_pet_scan(
         &self,
@@ -6751,6 +7486,38 @@ impl PetApiTrait for PetApi {
         options: Option<&AddPetOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::add_pet_with_http_info(self, pet, options)
+    }
+    fn add_pet_label(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::add_pet_label(self, pet_id, pet_label, options)
+    }
+
+    fn add_pet_label_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_label: PetLabel,
+        options: Option<&AddPetLabelOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::add_pet_label_with_http_info(self, pet_id, pet_label, options)
+    }
+    fn add_pet_label_form(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::add_pet_label_form(self, pet_id, options)
+    }
+
+    fn add_pet_label_form_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AddPetLabelFormOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::add_pet_label_form_with_http_info(self, pet_id, options)
     }
     fn add_pet_photos(
         &self,
@@ -7260,41 +8027,97 @@ impl PetApiTrait for PetApi {
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<(), crate::Error>> {
-        PetApi::post_note(self, post_note_request, options, request_content_type)
+        PetApi::post_note(self, post_note_request, options)
     }
 
     fn post_note_with_http_info(
         &self,
         post_note_request: PostNoteRequest,
         options: Option<&PostNoteOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
-        PetApi::post_note_with_http_info(self, post_note_request, options, request_content_type)
+        PetApi::post_note_with_http_info(self, post_note_request, options)
+    }
+    fn post_note_xml(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::post_note_xml(self, post_note_request, options)
+    }
+
+    fn post_note_xml_with_http_info(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteXmlOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::post_note_xml_with_http_info(self, post_note_request, options)
+    }
+    fn read_pet_as_machine(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> impl Future<Output = Result<Pet, crate::Error>> {
+        PetApi::read_pet_as_machine(self, pet_id, options)
+    }
+
+    fn read_pet_as_machine_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&ReadPetAsMachineOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
+        PetApi::read_pet_as_machine_with_http_info(self, pet_id, options)
     }
     fn set_pet_avatar(
         &self,
         pet_id: i64,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<(), crate::Error>> {
-        PetApi::set_pet_avatar(self, pet_id, body, options, request_content_type)
+        PetApi::set_pet_avatar(self, pet_id, set_pet_avatar_request, options)
     }
 
     fn set_pet_avatar_with_http_info(
         &self,
         pet_id: i64,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Option<&SetPetAvatarOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
-        PetApi::set_pet_avatar_with_http_info(self, pet_id, body, options, request_content_type)
+        PetApi::set_pet_avatar_with_http_info(self, pet_id, set_pet_avatar_request, options)
+    }
+    fn set_pet_avatar_jpeg(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::set_pet_avatar_jpeg(self, pet_id, body, options)
+    }
+
+    fn set_pet_avatar_jpeg_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarJpegOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::set_pet_avatar_jpeg_with_http_info(self, pet_id, body, options)
+    }
+    fn set_pet_avatar_png(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::set_pet_avatar_png(self, pet_id, body, options)
+    }
+
+    fn set_pet_avatar_png_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&SetPetAvatarPngOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::set_pet_avatar_png_with_http_info(self, pet_id, body, options)
     }
     fn set_pet_avatar_thumbnail(
         &self,
@@ -7369,20 +8192,33 @@ impl PetApiTrait for PetApi {
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResponse, crate::Error>> {
-        PetApi::upload_pet_document(self, pet_id, options, request_content_type)
+        PetApi::upload_pet_document(self, pet_id, options)
     }
 
     fn upload_pet_document_with_http_info(
         &self,
         pet_id: i64,
         options: Option<&UploadPetDocumentOptions>,
-
-        request_content_type: Option<&str>,
     ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
-        PetApi::upload_pet_document_with_http_info(self, pet_id, options, request_content_type)
+        PetApi::upload_pet_document_with_http_info(self, pet_id, options)
+    }
+    fn upload_pet_document_octet(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> impl Future<Output = Result<ApiResponse, crate::Error>> {
+        PetApi::upload_pet_document_octet(self, pet_id, body, options)
+    }
+
+    fn upload_pet_document_octet_with_http_info(
+        &self,
+        pet_id: i64,
+        body: BodySource,
+        options: Option<&UploadPetDocumentOctetOptions>,
+    ) -> impl Future<Output = Result<ApiResult<ApiResponse>, crate::Error>> {
+        PetApi::upload_pet_document_octet_with_http_info(self, pet_id, body, options)
     }
     fn upload_pet_scan(
         &self,

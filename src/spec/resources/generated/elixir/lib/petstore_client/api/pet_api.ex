@@ -260,6 +260,57 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback add_pet_label(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Models.PetLabel.t(),
+              PetstoreClient.Api.Options.AddPetLabelOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback add_pet_label!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Models.PetLabel.t(),
+              PetstoreClient.Api.Options.AddPetLabelOptions.t() | nil,
+              keyword()
+            ) ::
+              nil
+
+  @callback add_pet_label_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Models.PetLabel.t(),
+              PetstoreClient.Api.Options.AddPetLabelOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback add_pet_label_form(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.AddPetLabelFormOptions.t(),
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback add_pet_label_form!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.AddPetLabelFormOptions.t(),
+              keyword()
+            ) ::
+              nil
+
+  @callback add_pet_label_form_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.AddPetLabelFormOptions.t(),
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback add_pet_photos(
               PetstoreClient.Api.PetApi.t(),
               integer(),
@@ -1039,10 +1090,58 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback post_note_xml(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Models.PostNoteRequest.t(),
+              PetstoreClient.Api.Options.PostNoteXmlOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback post_note_xml!(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Models.PostNoteRequest.t(),
+              PetstoreClient.Api.Options.PostNoteXmlOptions.t() | nil,
+              keyword()
+            ) ::
+              nil
+
+  @callback post_note_xml_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Models.PostNoteRequest.t(),
+              PetstoreClient.Api.Options.PostNoteXmlOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback read_pet_as_machine(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.ReadPetAsMachineOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.Pet.t()} | {:error, Exception.t()}
+
+  @callback read_pet_as_machine!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.ReadPetAsMachineOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.Models.Pet.t()
+
+  @callback read_pet_as_machine_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.ReadPetAsMachineOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback set_pet_avatar(
               PetstoreClient.Api.PetApi.t(),
               integer(),
-              PetstoreClient.BodySource.t(),
+              PetstoreClient.Models.SetPetAvatarRequest.t(),
               PetstoreClient.Api.Options.SetPetAvatarOptions.t() | nil,
               keyword()
             ) ::
@@ -1051,7 +1150,7 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
   @callback set_pet_avatar!(
               PetstoreClient.Api.PetApi.t(),
               integer(),
-              PetstoreClient.BodySource.t(),
+              PetstoreClient.Models.SetPetAvatarRequest.t(),
               PetstoreClient.Api.Options.SetPetAvatarOptions.t() | nil,
               keyword()
             ) ::
@@ -1060,8 +1159,62 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
   @callback set_pet_avatar_with_http_info(
               PetstoreClient.Api.PetApi.t(),
               integer(),
-              PetstoreClient.BodySource.t(),
+              PetstoreClient.Models.SetPetAvatarRequest.t(),
               PetstoreClient.Api.Options.SetPetAvatarOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback set_pet_avatar_jpeg(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.SetPetAvatarJpegOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback set_pet_avatar_jpeg!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.SetPetAvatarJpegOptions.t() | nil,
+              keyword()
+            ) ::
+              nil
+
+  @callback set_pet_avatar_jpeg_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.SetPetAvatarJpegOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback set_pet_avatar_png(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.SetPetAvatarPngOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback set_pet_avatar_png!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.SetPetAvatarPngOptions.t() | nil,
+              keyword()
+            ) ::
+              nil
+
+  @callback set_pet_avatar_png_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.SetPetAvatarPngOptions.t() | nil,
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
@@ -1188,6 +1341,33 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
               PetstoreClient.Api.PetApi.t(),
               integer(),
               PetstoreClient.Api.Options.UploadPetDocumentOptions.t(),
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback upload_pet_document_octet(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.UploadPetDocumentOctetOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.ApiResponse.t()} | {:error, Exception.t()}
+
+  @callback upload_pet_document_octet!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.UploadPetDocumentOctetOptions.t() | nil,
+              keyword()
+            ) ::
+              PetstoreClient.Models.ApiResponse.t()
+
+  @callback upload_pet_document_octet_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.BodySource.t(),
+              PetstoreClient.Api.Options.UploadPetDocumentOctetOptions.t() | nil,
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
@@ -1398,6 +1578,295 @@ defmodule PetstoreClient.Api.PetApi do
       "Pet",
       auth,
       Keyword.put(call, :operation, {"addPet", "/pet"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Add a label to a pet
+
+  Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+
+  ## Parameters
+    * `pet_id` - integer()
+    * `pet_label` - PetLabel
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+
+  """
+  @spec add_pet_label(
+          t(),
+          integer(),
+          PetstoreClient.Models.PetLabel.t(),
+          PetstoreClient.Api.Options.AddPetLabelOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def add_pet_label(%__MODULE__{} = api, pet_id, pet_label, options \\ nil, opts \\ []) do
+    case add_pet_label_with_http_info(api, pet_id, pet_label, options, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `add_pet_label`. Raises on error.
+  """
+  @spec add_pet_label!(
+          t(),
+          integer(),
+          PetstoreClient.Models.PetLabel.t(),
+          PetstoreClient.Api.Options.AddPetLabelOptions.t() | nil,
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def add_pet_label!(%__MODULE__{} = api, pet_id, pet_label, options \\ nil, opts \\ []) do
+    case add_pet_label(api, pet_id, pet_label, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `add_pet_label` but returns the full `ApiResult`.
+  """
+  @spec add_pet_label_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.Models.PetLabel.t(),
+          PetstoreClient.Api.Options.AddPetLabelOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def add_pet_label_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        pet_label,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.add_pet_label"
+    end
+
+    if is_nil(pet_label) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_label' when calling PetApi.add_pet_label"
+    end
+
+    path = "/pet/{petId}/label"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+
+    request_body =
+      PetstoreClient.ObjectSerializer.prepare_body(pet_label, PetstoreClient.Models.PetLabel)
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/json",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"addPetLabel", "/pet/{petId}/label"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Add a label to a pet
+
+  Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+
+  ## Parameters
+    * `pet_id` - integer()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+
+  """
+  @spec add_pet_label_form(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.AddPetLabelFormOptions.t(),
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def add_pet_label_form(%__MODULE__{} = api, pet_id, options, opts \\ []) do
+    case add_pet_label_form_with_http_info(api, pet_id, options, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `add_pet_label_form`. Raises on error.
+  """
+  @spec add_pet_label_form!(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.AddPetLabelFormOptions.t(),
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def add_pet_label_form!(%__MODULE__{} = api, pet_id, options, opts \\ []) do
+    case add_pet_label_form(api, pet_id, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `add_pet_label_form` but returns the full `ApiResult`.
+  """
+  @spec add_pet_label_form_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.AddPetLabelFormOptions.t(),
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def add_pet_label_form_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.add_pet_label_form"
+    end
+
+    if is_nil(options) or is_nil(options.label) or options.label == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'label' when calling PetApi.add_pet_label_form"
+    end
+
+    path = "/pet/{petId}/label"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+    request_body = []
+    request_body = request_body ++ [{"label", options.label}]
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/x-www-form-urlencoded",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"addPetLabel_form", "/pet/{petId}/label"}),
       %{}
     )
   end
@@ -1890,6 +2359,8 @@ defmodule PetstoreClient.Api.PetApi do
   @doc """
   Create an adoption request
 
+  Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
+
   ## Parameters
     * `adoption` - Adoption
 
@@ -2014,6 +2485,8 @@ defmodule PetstoreClient.Api.PetApi do
 
   @doc """
   Deletes a pet
+
+  Requires the OAuth scopes `pets:write` of `machineAuth`.
 
   ## Parameters
     * `pet_id` - integer() - Pet id to delete
@@ -4108,7 +4581,7 @@ defmodule PetstoreClient.Api.PetApi do
       query_params,
       header_params,
       request_body,
-      ["application/json"],
+      ["application/json", "application/vnd.petstore.passport+json"],
       "application/json",
       "PetPassport",
       auth,
@@ -6819,7 +7292,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
-    * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `application/json`, `application/xml`; defaults to `application/json`).
+    * `opts` - Keyword list.
 
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
@@ -6880,14 +7353,7 @@ defmodule PetstoreClient.Api.PetApi do
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
     _ =
-      Keyword.validate!(opts, [
-        :timeout,
-        :headers,
-        :max_retries,
-        :raw_query,
-        :cancellation_token,
-        :content_type
-      ])
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
     # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
@@ -6916,28 +7382,124 @@ defmodule PetstoreClient.Api.PetApi do
         PetstoreClient.Models.PostNoteRequest
       )
 
-    # multiple-declared-consumes: this operation declares more than one request
-    # content-type (application/json, application/xml). The caller MAY select among the declared
-    # types via the optional `:content_type` key in `opts`; when omitted it
-    # defaults to the FIRST declared content-type ("application/json"), so existing
-    # callers keep sending the first type unchanged. An unrecognised value is
-    # rejected so a typo cannot send an undeclared Content-Type on the wire.
-    declared_content_types = ["application/json", "application/xml"]
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/json",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"postNote", "/notes"}),
+      %{}
+    )
+  end
 
-    content_type =
-      case Keyword.get(opts, :content_type) do
-        nil ->
-          "application/json"
+  @doc """
+  Post a note in either JSON or XML
 
-        selected ->
-          if selected in declared_content_types do
-            selected
-          else
-            raise ArgumentError,
-                  "Unsupported request content-type '#{selected}' for post_note; " <>
-                    "declared types are [#{Enum.join(declared_content_types, ", ")}]"
-          end
-      end
+  ## Parameters
+    * `post_note_request` - PostNoteRequest
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec post_note_xml(
+          t(),
+          PetstoreClient.Models.PostNoteRequest.t(),
+          PetstoreClient.Api.Options.PostNoteXmlOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def post_note_xml(%__MODULE__{} = api, post_note_request, options \\ nil, opts \\ []) do
+    case post_note_xml_with_http_info(api, post_note_request, options, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `post_note_xml`. Raises on error.
+  """
+  @spec post_note_xml!(
+          t(),
+          PetstoreClient.Models.PostNoteRequest.t(),
+          PetstoreClient.Api.Options.PostNoteXmlOptions.t() | nil,
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def post_note_xml!(%__MODULE__{} = api, post_note_request, options \\ nil, opts \\ []) do
+    case post_note_xml(api, post_note_request, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `post_note_xml` but returns the full `ApiResult`.
+  """
+  @spec post_note_xml_with_http_info(
+          t(),
+          PetstoreClient.Models.PostNoteRequest.t(),
+          PetstoreClient.Api.Options.PostNoteXmlOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def post_note_xml_with_http_info(
+        %__MODULE__{} = api,
+        post_note_request,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+
+    if is_nil(post_note_request) do
+      raise ArgumentError,
+            "Missing the required parameter 'post_note_request' when calling PetApi.post_note_xml"
+    end
+
+    path = "/notes"
+    query_params = []
+    header_params = %{}
+
+    request_body =
+      PetstoreClient.ObjectSerializer.prepare_body(
+        post_note_request,
+        PetstoreClient.Models.PostNoteRequest
+      )
 
     PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
@@ -6947,10 +7509,161 @@ defmodule PetstoreClient.Api.PetApi do
       header_params,
       request_body,
       [],
-      content_type,
+      "application/xml",
       nil,
       auth,
-      Keyword.put(call, :operation, {"postNote", "/notes"}),
+      Keyword.put(call, :operation, {"postNote_xml", "/notes"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Reads a pet as a machine client
+
+  Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+
+  Requires the OAuth scopes `pets:read` of `machineAuth`.
+
+  ## Parameters
+    * `pet_id` - integer()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, Pet}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+
+  """
+  @spec read_pet_as_machine(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.ReadPetAsMachineOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.Models.Pet.t()} | {:error, Exception.t()}
+  @impl true
+  def read_pet_as_machine(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
+    case read_pet_as_machine_with_http_info(api, pet_id, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiError rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiError.exception(
+           message: "Expected a response body for read_pet_as_machine but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `read_pet_as_machine`. Raises on error.
+  """
+  @spec read_pet_as_machine!(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.ReadPetAsMachineOptions.t() | nil,
+          keyword()
+        ) ::
+          PetstoreClient.Models.Pet.t()
+  @impl true
+  def read_pet_as_machine!(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
+    case read_pet_as_machine(api, pet_id, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `read_pet_as_machine` but returns the full `ApiResult`.
+  """
+  @spec read_pet_as_machine_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.ReadPetAsMachineOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def read_pet_as_machine_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["machineAuth"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.read_pet_as_machine"
+    end
+
+    path = "/pet/{petId}/machine-read"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "Pet",
+      auth,
+      Keyword.put(call, :operation, {"readPetAsMachine", "/pet/{petId}/machine-read"}),
       %{}
     )
   end
@@ -6962,11 +7675,11 @@ defmodule PetstoreClient.Api.PetApi do
 
   ## Parameters
     * `pet_id` - integer()
-    * `body` - PetstoreClient.BodySource.t()
+    * `set_pet_avatar_request` - SetPetAvatarRequest
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
-    * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `image/jpeg`, `image/png`, `application/json`; defaults to `image/jpeg`).
+    * `opts` - Keyword list.
 
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
@@ -6986,14 +7699,20 @@ defmodule PetstoreClient.Api.PetApi do
   @spec set_pet_avatar(
           t(),
           integer(),
-          PetstoreClient.BodySource.t(),
+          PetstoreClient.Models.SetPetAvatarRequest.t(),
           PetstoreClient.Api.Options.SetPetAvatarOptions.t() | nil,
           keyword()
         ) ::
           {:ok, nil} | {:error, Exception.t()}
   @impl true
-  def set_pet_avatar(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
-    case set_pet_avatar_with_http_info(api, pet_id, body, options, opts) do
+  def set_pet_avatar(
+        %__MODULE__{} = api,
+        pet_id,
+        set_pet_avatar_request,
+        options \\ nil,
+        opts \\ []
+      ) do
+    case set_pet_avatar_with_http_info(api, pet_id, set_pet_avatar_request, options, opts) do
       {:ok, result} -> {:ok, result.data}
       {:error, _} = error -> error
     end
@@ -7005,14 +7724,20 @@ defmodule PetstoreClient.Api.PetApi do
   @spec set_pet_avatar!(
           t(),
           integer(),
-          PetstoreClient.BodySource.t(),
+          PetstoreClient.Models.SetPetAvatarRequest.t(),
           PetstoreClient.Api.Options.SetPetAvatarOptions.t() | nil,
           keyword()
         ) ::
           nil
   @impl true
-  def set_pet_avatar!(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
-    case set_pet_avatar(api, pet_id, body, options, opts) do
+  def set_pet_avatar!(
+        %__MODULE__{} = api,
+        pet_id,
+        set_pet_avatar_request,
+        options \\ nil,
+        opts \\ []
+      ) do
+    case set_pet_avatar(api, pet_id, set_pet_avatar_request, options, opts) do
       {:ok, data} -> data
       {:error, error} -> raise error
     end
@@ -7024,27 +7749,26 @@ defmodule PetstoreClient.Api.PetApi do
   @spec set_pet_avatar_with_http_info(
           t(),
           integer(),
-          PetstoreClient.BodySource.t(),
+          PetstoreClient.Models.SetPetAvatarRequest.t(),
           PetstoreClient.Api.Options.SetPetAvatarOptions.t() | nil,
           keyword()
         ) ::
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
   @impl true
-  def set_pet_avatar_with_http_info(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
+  def set_pet_avatar_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        set_pet_avatar_request,
+        options \\ nil,
+        opts \\ []
+      ) do
     # `opts` carries only the keys this operation reads: the per-call settings
     # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
     # operation-level servers and `:content_type` when it declares more than
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
     _ =
-      Keyword.validate!(opts, [
-        :timeout,
-        :headers,
-        :max_retries,
-        :raw_query,
-        :cancellation_token,
-        :content_type
-      ])
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
     # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
@@ -7061,9 +7785,162 @@ defmodule PetstoreClient.Api.PetApi do
             "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar"
     end
 
+    if is_nil(set_pet_avatar_request) do
+      raise ArgumentError,
+            "Missing the required parameter 'set_pet_avatar_request' when calling PetApi.set_pet_avatar"
+    end
+
+    path = "/pet/{petId}/avatar"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+
+    request_body =
+      PetstoreClient.ObjectSerializer.prepare_body(
+        set_pet_avatar_request,
+        PetstoreClient.Models.SetPetAvatarRequest
+      )
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :PUT,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/json",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"setPetAvatar", "/pet/{petId}/avatar"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Set the pet's profile photo
+
+  Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
+
+  ## Parameters
+    * `pet_id` - integer()
+    * `body` - PetstoreClient.BodySource.t()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+
+  """
+  @spec set_pet_avatar_jpeg(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.SetPetAvatarJpegOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def set_pet_avatar_jpeg(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
+    case set_pet_avatar_jpeg_with_http_info(api, pet_id, body, options, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `set_pet_avatar_jpeg`. Raises on error.
+  """
+  @spec set_pet_avatar_jpeg!(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.SetPetAvatarJpegOptions.t() | nil,
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def set_pet_avatar_jpeg!(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
+    case set_pet_avatar_jpeg(api, pet_id, body, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `set_pet_avatar_jpeg` but returns the full `ApiResult`.
+  """
+  @spec set_pet_avatar_jpeg_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.SetPetAvatarJpegOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def set_pet_avatar_jpeg_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        body,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_jpeg"
+    end
+
     if is_nil(body) do
       raise ArgumentError,
-            "Missing the required parameter 'body' when calling PetApi.set_pet_avatar"
+            "Missing the required parameter 'body' when calling PetApi.set_pet_avatar_jpeg"
     end
 
     path = "/pet/{petId}/avatar"
@@ -7089,28 +7966,6 @@ defmodule PetstoreClient.Api.PetApi do
     # A format:binary body is a BodySource, sent as it is read whichever declared
     # content-type is selected; the tag keeps it out of the serializer.
     request_body = {:raw_body, PetstoreClient.BodySource.validate!(body)}
-    # multiple-declared-consumes: this operation declares more than one request
-    # content-type (image/jpeg, image/png, application/json). The caller MAY select among the declared
-    # types via the optional `:content_type` key in `opts`; when omitted it
-    # defaults to the FIRST declared content-type ("image/jpeg"), so existing
-    # callers keep sending the first type unchanged. An unrecognised value is
-    # rejected so a typo cannot send an undeclared Content-Type on the wire.
-    declared_content_types = ["image/jpeg", "image/png", "application/json"]
-
-    content_type =
-      case Keyword.get(opts, :content_type) do
-        nil ->
-          "image/jpeg"
-
-        selected ->
-          if selected in declared_content_types do
-            selected
-          else
-            raise ArgumentError,
-                  "Unsupported request content-type '#{selected}' for set_pet_avatar; " <>
-                    "declared types are [#{Enum.join(declared_content_types, ", ")}]"
-          end
-      end
 
     PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
@@ -7120,10 +7975,160 @@ defmodule PetstoreClient.Api.PetApi do
       header_params,
       request_body,
       [],
-      content_type,
+      "image/jpeg",
       nil,
       auth,
-      Keyword.put(call, :operation, {"setPetAvatar", "/pet/{petId}/avatar"}),
+      Keyword.put(call, :operation, {"setPetAvatar_jpeg", "/pet/{petId}/avatar"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Set the pet's profile photo
+
+  Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
+
+  ## Parameters
+    * `pet_id` - integer()
+    * `body` - PetstoreClient.BodySource.t()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+
+  """
+  @spec set_pet_avatar_png(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.SetPetAvatarPngOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def set_pet_avatar_png(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
+    case set_pet_avatar_png_with_http_info(api, pet_id, body, options, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `set_pet_avatar_png`. Raises on error.
+  """
+  @spec set_pet_avatar_png!(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.SetPetAvatarPngOptions.t() | nil,
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def set_pet_avatar_png!(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
+    case set_pet_avatar_png(api, pet_id, body, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `set_pet_avatar_png` but returns the full `ApiResult`.
+  """
+  @spec set_pet_avatar_png_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.SetPetAvatarPngOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def set_pet_avatar_png_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        body,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_png"
+    end
+
+    if is_nil(body) do
+      raise ArgumentError,
+            "Missing the required parameter 'body' when calling PetApi.set_pet_avatar_png"
+    end
+
+    path = "/pet/{petId}/avatar"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+    # A format:binary body is a BodySource, sent as it is read whichever declared
+    # content-type is selected; the tag keeps it out of the serializer.
+    request_body = {:raw_body, PetstoreClient.BodySource.validate!(body)}
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :PUT,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "image/png",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"setPetAvatar_png", "/pet/{petId}/avatar"}),
       %{}
     )
   end
@@ -7842,7 +8847,7 @@ defmodule PetstoreClient.Api.PetApi do
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
-    * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `multipart/form-data`, `application/octet-stream`; defaults to `multipart/form-data`).
+    * `opts` - Keyword list.
 
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
@@ -7926,14 +8931,7 @@ defmodule PetstoreClient.Api.PetApi do
     # one request content-type. Any other key (a misspelling, or a key the
     # operation does not support) is rejected rather than silently ignored.
     _ =
-      Keyword.validate!(opts, [
-        :timeout,
-        :headers,
-        :max_retries,
-        :raw_query,
-        :cancellation_token,
-        :content_type
-      ])
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
 
     # The per-call settings: the options struct's `timeout`, `headers`,
     # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
@@ -8008,44 +9006,171 @@ defmodule PetstoreClient.Api.PetApi do
         do: request_body ++ [{"swatch", options.swatch}],
         else: request_body
 
-    # multiple-declared-consumes: this operation declares more than one request
-    # content-type (multipart/form-data, application/octet-stream). The caller MAY select among the declared
-    # types via the optional `:content_type` key in `opts`; when omitted it
-    # defaults to the FIRST declared content-type ("multipart/form-data"), so existing
-    # callers keep sending the first type unchanged. An unrecognised value is
-    # rejected so a typo cannot send an undeclared Content-Type on the wire.
-    declared_content_types = ["multipart/form-data", "application/octet-stream"]
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "multipart/form-data",
+      "ApiResponse",
+      auth,
+      Keyword.put(call, :operation, {"uploadPetDocument", "/pet/{petId}/documents"}),
+      %{}
+    )
+  end
 
-    content_type =
-      case Keyword.get(opts, :content_type) do
-        nil ->
-          "multipart/form-data"
+  @doc """
+  Attach a vet document or health record
 
-        selected ->
-          if selected in declared_content_types do
-            selected
-          else
-            raise ArgumentError,
-                  "Unsupported request content-type '#{selected}' for upload_pet_document; " <>
-                    "declared types are [#{Enum.join(declared_content_types, ", ")}]"
-          end
-      end
+  Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
 
-    # octet-stream-vs-multipart dispatch: this operation declares both
-    # multipart/form-data and a non-multipart binary content-type. The
-    # request_body above is always built as a multipart parts map, but that is
-    # only correct when the caller actually selected multipart/form-data — the
-    # transport turns any map body into a multipart envelope. When a non-multipart
-    # type (e.g. application/octet-stream) is selected the wire body must be the
-    # RAW bytes of the single binary part, NOT a multipart envelope. Collapse the
-    # parts map down to the binary file part's raw bytes in that case, mirroring
-    # the single-binary-body operations that pass their bytes straight through.
-    request_body =
-      if content_type == "multipart/form-data" do
-        request_body
-      else
-        options.file
-      end
+  ## Parameters
+    * `pet_id` - integer()
+    * `body` - PetstoreClient.BodySource.t()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, ApiResponse}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+
+  """
+  @spec upload_pet_document_octet(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.UploadPetDocumentOctetOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.Models.ApiResponse.t()} | {:error, Exception.t()}
+  @impl true
+  def upload_pet_document_octet(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
+    case upload_pet_document_octet_with_http_info(api, pet_id, body, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiError rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiError.exception(
+           message: "Expected a response body for upload_pet_document_octet but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `upload_pet_document_octet`. Raises on error.
+  """
+  @spec upload_pet_document_octet!(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.UploadPetDocumentOctetOptions.t() | nil,
+          keyword()
+        ) ::
+          PetstoreClient.Models.ApiResponse.t()
+  @impl true
+  def upload_pet_document_octet!(%__MODULE__{} = api, pet_id, body, options \\ nil, opts \\ []) do
+    case upload_pet_document_octet(api, pet_id, body, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `upload_pet_document_octet` but returns the full `ApiResult`.
+  """
+  @spec upload_pet_document_octet_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.BodySource.t(),
+          PetstoreClient.Api.Options.UploadPetDocumentOctetOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def upload_pet_document_octet_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        body,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_document_octet"
+    end
+
+    if is_nil(body) do
+      raise ArgumentError,
+            "Missing the required parameter 'body' when calling PetApi.upload_pet_document_octet"
+    end
+
+    path = "/pet/{petId}/documents"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+    # A format:binary body is a BodySource, sent as it is read whichever declared
+    # content-type is selected; the tag keeps it out of the serializer.
+    request_body = {:raw_body, PetstoreClient.BodySource.validate!(body)}
 
     PetstoreClient.Api.BaseApi.invoke_api_for_result(
       api,
@@ -8055,10 +9180,10 @@ defmodule PetstoreClient.Api.PetApi do
       header_params,
       request_body,
       ["application/json"],
-      content_type,
+      "application/octet-stream",
       "ApiResponse",
       auth,
-      Keyword.put(call, :operation, {"uploadPetDocument", "/pet/{petId}/documents"}),
+      Keyword.put(call, :operation, {"uploadPetDocument_octet", "/pet/{petId}/documents"}),
       %{}
     )
   end

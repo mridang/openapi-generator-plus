@@ -51,6 +51,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Create an adoption request
     /// </summary>
+    /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
     /// <param name="adoption"></param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -95,6 +96,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Create an adoption request (with HTTP info)
     /// </summary>
+    /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
     /// <param name="adoption"></param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -135,6 +137,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Fetch the decision on an adoption
     /// </summary>
+    /// <para>Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.</para>
     /// <param name="adoptionId"></param>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -180,6 +183,7 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <summary>
     /// Fetch the decision on an adoption (with HTTP info)
     /// </summary>
+    /// <para>Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.</para>
     /// <param name="adoptionId"></param>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>

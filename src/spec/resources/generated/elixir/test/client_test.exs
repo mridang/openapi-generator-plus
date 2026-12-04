@@ -902,6 +902,12 @@ defmodule PetstoreClient.ClientTest do
     assert :add_pet in pet_listed
     assert :add_pet! in pet_listed
     assert :add_pet_with_http_info in pet_listed
+    assert :add_pet_label in pet_listed
+    assert :add_pet_label! in pet_listed
+    assert :add_pet_label_with_http_info in pet_listed
+    assert :add_pet_label_form in pet_listed
+    assert :add_pet_label_form! in pet_listed
+    assert :add_pet_label_form_with_http_info in pet_listed
     assert :add_pet_photos in pet_listed
     assert :add_pet_photos! in pet_listed
     assert :add_pet_photos_with_http_info in pet_listed
@@ -995,9 +1001,21 @@ defmodule PetstoreClient.ClientTest do
     assert :post_note in pet_listed
     assert :post_note! in pet_listed
     assert :post_note_with_http_info in pet_listed
+    assert :post_note_xml in pet_listed
+    assert :post_note_xml! in pet_listed
+    assert :post_note_xml_with_http_info in pet_listed
+    assert :read_pet_as_machine in pet_listed
+    assert :read_pet_as_machine! in pet_listed
+    assert :read_pet_as_machine_with_http_info in pet_listed
     assert :set_pet_avatar in pet_listed
     assert :set_pet_avatar! in pet_listed
     assert :set_pet_avatar_with_http_info in pet_listed
+    assert :set_pet_avatar_jpeg in pet_listed
+    assert :set_pet_avatar_jpeg! in pet_listed
+    assert :set_pet_avatar_jpeg_with_http_info in pet_listed
+    assert :set_pet_avatar_png in pet_listed
+    assert :set_pet_avatar_png! in pet_listed
+    assert :set_pet_avatar_png_with_http_info in pet_listed
     assert :set_pet_avatar_thumbnail in pet_listed
     assert :set_pet_avatar_thumbnail! in pet_listed
     assert :set_pet_avatar_thumbnail_with_http_info in pet_listed
@@ -1013,6 +1031,9 @@ defmodule PetstoreClient.ClientTest do
     assert :upload_pet_document in pet_listed
     assert :upload_pet_document! in pet_listed
     assert :upload_pet_document_with_http_info in pet_listed
+    assert :upload_pet_document_octet in pet_listed
+    assert :upload_pet_document_octet! in pet_listed
+    assert :upload_pet_document_octet_with_http_info in pet_listed
     assert :upload_pet_scan in pet_listed
     assert :upload_pet_scan! in pet_listed
     assert :upload_pet_scan_with_http_info in pet_listed
@@ -1062,6 +1083,8 @@ defmodule PetstoreClient.ClientTest do
     assert :delete_order in store_listed
     assert :delete_order! in store_listed
     assert :delete_order_with_http_info in store_listed
+    assert :export_order_lines_stream in store_listed
+    assert :export_order_lines_stream! in store_listed
     assert :export_orders_stream in store_listed
     assert :export_orders_stream! in store_listed
     assert :export_orders_sequence_stream in store_listed
@@ -1146,6 +1169,8 @@ defmodule PetstoreClient.ClientTest do
     assert :trace_memo_with_http_info in store_listed
     assert :watch_notices_stream in store_listed
     assert :watch_notices_stream! in store_listed
+    assert :watch_order_envelopes_stream in store_listed
+    assert :watch_order_envelopes_stream! in store_listed
     assert :watch_orders_stream in store_listed
     assert :watch_orders_stream! in store_listed
   end

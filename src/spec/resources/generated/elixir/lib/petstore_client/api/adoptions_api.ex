@@ -145,6 +145,8 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   @doc """
   Create an adoption request
 
+  Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
+
   ## Parameters
     * `adoption` - Adoption
 
@@ -269,6 +271,8 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
   @doc """
   Fetch the decision on an adoption
+
+  Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
 
   ## Parameters
     * `adoption_id` - String.t()

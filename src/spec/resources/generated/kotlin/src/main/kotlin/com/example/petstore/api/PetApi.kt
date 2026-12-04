@@ -18,6 +18,8 @@ import com.example.petstore.ByteStream
 import com.example.petstore.Configuration
 import com.example.petstore.Paginator
 import com.example.petstore.ValueSerializer
+import com.example.petstore.api.options.AddPetLabelFormOptions
+import com.example.petstore.api.options.AddPetLabelOptions
 import com.example.petstore.api.options.AddPetOptions
 import com.example.petstore.api.options.AddPetPhotosOptions
 import com.example.petstore.api.options.AddPetTreatmentOptions
@@ -50,11 +52,16 @@ import com.example.petstore.api.options.ListPetOffsetsOptions
 import com.example.petstore.api.options.ListPetPageNumbersOptions
 import com.example.petstore.api.options.ListPetsAfterOptions
 import com.example.petstore.api.options.PostNoteOptions
+import com.example.petstore.api.options.PostNoteXmlOptions
+import com.example.petstore.api.options.ReadPetAsMachineOptions
+import com.example.petstore.api.options.SetPetAvatarJpegOptions
 import com.example.petstore.api.options.SetPetAvatarOptions
+import com.example.petstore.api.options.SetPetAvatarPngOptions
 import com.example.petstore.api.options.SetPetAvatarThumbnailOptions
 import com.example.petstore.api.options.SetPetPreferencesOptions
 import com.example.petstore.api.options.UpdatePetOptions
 import com.example.petstore.api.options.UploadPetCertificateOptions
+import com.example.petstore.api.options.UploadPetDocumentOctetOptions
 import com.example.petstore.api.options.UploadPetDocumentOptions
 import com.example.petstore.api.options.UploadPetScanOptions
 import com.example.petstore.auth.Authenticator
@@ -67,6 +74,7 @@ import com.example.petstore.models.PetAfterPage
 import com.example.petstore.models.PetArchivePage
 import com.example.petstore.models.PetCatalogPage
 import com.example.petstore.models.PetEventPage
+import com.example.petstore.models.PetLabel
 import com.example.petstore.models.PetMatchPage
 import com.example.petstore.models.PetNextUrlPage
 import com.example.petstore.models.PetNotePage
@@ -76,6 +84,7 @@ import com.example.petstore.models.PetPassport
 import com.example.petstore.models.PetTreatment
 import com.example.petstore.models.Photo
 import com.example.petstore.models.PostNoteRequest
+import com.example.petstore.models.SetPetAvatarRequest
 import com.example.petstore.models.SetPetAvatarThumbnailRequest
 import java.time.LocalDate
 import kotlin.collections.List
@@ -271,6 +280,129 @@ class PetApi :
             callRawQuery = callRawQuery,
             operationId = "addPet",
             urlTemplate = "/pet",
+        )
+    }
+
+    /**
+     * Add a label to a pet
+     * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+     * @param petId  (required)
+     * @param petLabel  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     */
+    override suspend fun addPetLabel(
+        petId: Long,
+        petLabel: PetLabel,
+        options: AddPetLabelOptions?,
+    ) {
+        addPetLabelWithHttpInfo(petId, petLabel, options)
+    }
+
+    /** Same as [addPetLabel] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun addPetLabelWithHttpInfo(
+        petId: Long,
+        petLabel: PetLabel,
+        options: AddPetLabelOptions?,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.addPetLabel"
+        }
+        requireNotNull(petLabel) {
+            "Missing the required parameter 'petLabel' when calling PetApi.addPetLabel"
+        }
+        var path =
+            "/pet/{petId}/label"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Unit>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            petLabel,
+            arrayOf(),
+            "application/json",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.addPetLabel",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "addPetLabel",
+            urlTemplate = "/pet/{petId}/label",
+        )
+    }
+
+    /**
+     * Add a label to a pet
+     * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+     * @param petId  (required)
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     */
+    override suspend fun addPetLabelForm(
+        petId: Long,
+        options: AddPetLabelFormOptions,
+    ) {
+        addPetLabelFormWithHttpInfo(petId, options)
+    }
+
+    /** Same as [addPetLabelForm] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun addPetLabelFormWithHttpInfo(
+        petId: Long,
+        options: AddPetLabelFormOptions,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options.timeout
+        val callHeaders: Map<String, String>? = options.headers
+        val callMaxRetries: Int? = options.maxRetries
+        val callRawQuery: String? = options.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.addPetLabelForm"
+        }
+        requireNotNull(options.label) {
+            "Missing the required parameter 'label' when calling PetApi.addPetLabelForm"
+        }
+        require(options.label.isNotEmpty()) {
+            "Missing the required parameter 'label' when calling PetApi.addPetLabelForm"
+        }
+        var path =
+            "/pet/{petId}/label"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        val formBody = mutableMapOf<String, Any?>()
+        formBody["label"] = options.label
+
+        return invokeApiForResult<Unit>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            formBody,
+            arrayOf(),
+            "application/x-www-form-urlencoded",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.addPetLabelForm",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "addPetLabel_form",
+            urlTemplate = "/pet/{petId}/label",
         )
     }
 
@@ -491,6 +623,7 @@ class PetApi :
 
     /**
      * Create an adoption request
+     * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param adoption  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
      * @return Adoption
@@ -545,6 +678,7 @@ class PetApi :
 
     /**
      * Deletes a pet
+     * Requires the OAuth scopes `pets:write` of `machineAuth`.
      * @param petId Pet id to delete (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
      * @throws ApiException if fails to make API call
@@ -1361,7 +1495,7 @@ class PetApi :
             queryParams,
             headerParams,
             null,
-            arrayOf("application/json"),
+            arrayOf("application/json", "application/vnd.petstore.passport+json"),
             "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
             "PetApi.getPetPassport",
@@ -2527,22 +2661,19 @@ class PetApi :
      * Post a note in either JSON or XML
      * @param postNoteRequest  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-     * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
      * @throws ApiException if fails to make API call
      */
     override suspend fun postNote(
         postNoteRequest: PostNoteRequest,
         options: PostNoteOptions?,
-        requestContentType: String?,
     ) {
-        postNoteWithHttpInfo(postNoteRequest, options, requestContentType)
+        postNoteWithHttpInfo(postNoteRequest, options)
     }
 
     /** Same as [postNote] but returns the full [ApiResult] (status code, headers and body). */
     override suspend fun postNoteWithHttpInfo(
         postNoteRequest: PostNoteRequest,
         options: PostNoteOptions?,
-        requestContentType: String?,
     ): ApiResult<Unit> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2554,18 +2685,6 @@ class PetApi :
         var path = "/notes"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        // Reject an unrecognised requestContentType client-side so a typo never
-        // rides the wire as an undeclared Content-Type (matching java/elixir and
-        // the other SDKs); null defaults to the first declared type.
-        val declaredConsumes = listOf("application/json", "application/xml")
-        val effectiveRequestContentType =
-            when {
-                requestContentType == null -> "application/json"
-                requestContentType in declaredConsumes -> requestContentType
-                else -> throw IllegalArgumentException(
-                    "Unsupported request content-type '$requestContentType' for postNote; declared types are $declaredConsumes",
-                )
-            }
         return invokeApiForResult<Unit>(
             "POST",
             path,
@@ -2573,7 +2692,7 @@ class PetApi :
             headerParams,
             postNoteRequest,
             arrayOf(),
-            effectiveRequestContentType,
+            "application/json",
             NoAuth,
             "PetApi.postNote",
             callTimeout = callTimeout,
@@ -2586,30 +2705,136 @@ class PetApi :
     }
 
     /**
+     * Post a note in either JSON or XML
+     * @param postNoteRequest  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun postNoteXml(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteXmlOptions?,
+    ) {
+        postNoteXmlWithHttpInfo(postNoteRequest, options)
+    }
+
+    /** Same as [postNoteXml] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun postNoteXmlWithHttpInfo(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteXmlOptions?,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(postNoteRequest) {
+            "Missing the required parameter 'postNoteRequest' when calling PetApi.postNoteXml"
+        }
+        var path = "/notes"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Unit>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            postNoteRequest,
+            arrayOf(),
+            "application/xml",
+            NoAuth,
+            "PetApi.postNoteXml",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "postNote_xml",
+            urlTemplate = "/notes",
+        )
+    }
+
+    /**
+     * Reads a pet as a machine client
+     * Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+     * Requires the OAuth scopes `pets:read` of `machineAuth`.
+     * @param petId  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @return Pet
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     */
+    override suspend fun readPetAsMachine(
+        petId: Long,
+        options: ReadPetAsMachineOptions?,
+    ): Pet =
+        readPetAsMachineWithHttpInfo(petId, options).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for readPetAsMachine but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [readPetAsMachine] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun readPetAsMachineWithHttpInfo(
+        petId: Long,
+        options: ReadPetAsMachineOptions?,
+    ): ApiResult<Pet> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.readPetAsMachine"
+        }
+        var path =
+            "/pet/{petId}/machine-read"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Pet>(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/json"),
+            "application/json",
+            schemeAuthenticator("machineAuth"),
+            "PetApi.readPetAsMachine",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "readPetAsMachine",
+            urlTemplate = "/pet/{petId}/machine-read",
+        )
+    }
+
+    /**
      * Set the pet's profile photo
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
-     * @param body  (required)
+     * @param setPetAvatarRequest  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
-     * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
     override suspend fun setPetAvatar(
         petId: Long,
-        body: BodySource,
+        setPetAvatarRequest: SetPetAvatarRequest,
         options: SetPetAvatarOptions?,
-        requestContentType: String?,
     ) {
-        setPetAvatarWithHttpInfo(petId, body, options, requestContentType)
+        setPetAvatarWithHttpInfo(petId, setPetAvatarRequest, options)
     }
 
     /** Same as [setPetAvatar] but returns the full [ApiResult] (status code, headers and body). */
     override suspend fun setPetAvatarWithHttpInfo(
         petId: Long,
-        body: BodySource,
+        setPetAvatarRequest: SetPetAvatarRequest,
         options: SetPetAvatarOptions?,
-        requestContentType: String?,
     ): ApiResult<Unit> {
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
@@ -2618,8 +2843,8 @@ class PetApi :
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.setPetAvatar"
         }
-        requireNotNull(body) {
-            "Missing the required parameter 'body' when calling PetApi.setPetAvatar"
+        requireNotNull(setPetAvatarRequest) {
+            "Missing the required parameter 'setPetAvatarRequest' when calling PetApi.setPetAvatar"
         }
         var path =
             "/pet/{petId}/avatar"
@@ -2629,26 +2854,14 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        // Reject an unrecognised requestContentType client-side so a typo never
-        // rides the wire as an undeclared Content-Type (matching java/elixir and
-        // the other SDKs); null defaults to the first declared type.
-        val declaredConsumes = listOf("image/jpeg", "image/png", "application/json")
-        val effectiveRequestContentType =
-            when {
-                requestContentType == null -> "image/jpeg"
-                requestContentType in declaredConsumes -> requestContentType
-                else -> throw IllegalArgumentException(
-                    "Unsupported request content-type '$requestContentType' for setPetAvatar; declared types are $declaredConsumes",
-                )
-            }
         return invokeApiForResult<Unit>(
             "PUT",
             path,
             queryParams,
             headerParams,
-            body,
+            setPetAvatarRequest,
             arrayOf(),
-            effectiveRequestContentType,
+            "application/json",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
             "PetApi.setPetAvatar",
             callTimeout = callTimeout,
@@ -2656,6 +2869,126 @@ class PetApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             operationId = "setPetAvatar",
+            urlTemplate = "/pet/{petId}/avatar",
+        )
+    }
+
+    /**
+     * Set the pet's profile photo
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * @param petId  (required)
+     * @param body  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     */
+    override suspend fun setPetAvatarJpeg(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarJpegOptions?,
+    ) {
+        setPetAvatarJpegWithHttpInfo(petId, body, options)
+    }
+
+    /** Same as [setPetAvatarJpeg] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun setPetAvatarJpegWithHttpInfo(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarJpegOptions?,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.setPetAvatarJpeg"
+        }
+        requireNotNull(body) {
+            "Missing the required parameter 'body' when calling PetApi.setPetAvatarJpeg"
+        }
+        var path =
+            "/pet/{petId}/avatar"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Unit>(
+            "PUT",
+            path,
+            queryParams,
+            headerParams,
+            body,
+            arrayOf(),
+            "image/jpeg",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.setPetAvatarJpeg",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "setPetAvatar_jpeg",
+            urlTemplate = "/pet/{petId}/avatar",
+        )
+    }
+
+    /**
+     * Set the pet's profile photo
+     * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+     * @param petId  (required)
+     * @param body  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     */
+    override suspend fun setPetAvatarPng(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarPngOptions?,
+    ) {
+        setPetAvatarPngWithHttpInfo(petId, body, options)
+    }
+
+    /** Same as [setPetAvatarPng] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun setPetAvatarPngWithHttpInfo(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarPngOptions?,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.setPetAvatarPng"
+        }
+        requireNotNull(body) {
+            "Missing the required parameter 'body' when calling PetApi.setPetAvatarPng"
+        }
+        var path =
+            "/pet/{petId}/avatar"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Unit>(
+            "PUT",
+            path,
+            queryParams,
+            headerParams,
+            body,
+            arrayOf(),
+            "image/png",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.setPetAvatarPng",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "setPetAvatar_png",
             urlTemplate = "/pet/{petId}/avatar",
         )
     }
@@ -2964,7 +3297,6 @@ class PetApi :
      * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
      * @param petId  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
-     * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
      * @return ApiResponse
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
@@ -2972,9 +3304,8 @@ class PetApi :
     override suspend fun uploadPetDocument(
         petId: Long,
         options: UploadPetDocumentOptions,
-        requestContentType: String?,
     ): ApiResponse =
-        uploadPetDocumentWithHttpInfo(petId, options, requestContentType).let { result ->
+        uploadPetDocumentWithHttpInfo(petId, options).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for uploadPetDocument but received none",
@@ -2987,7 +3318,6 @@ class PetApi :
     override suspend fun uploadPetDocumentWithHttpInfo(
         petId: Long,
         options: UploadPetDocumentOptions,
-        requestContentType: String?,
     ): ApiResult<ApiResponse> {
         val callTimeout: Long? = options.timeout
         val callHeaders: Map<String, String>? = options.headers
@@ -3028,18 +3358,6 @@ class PetApi :
             formBody["swatch"] = options.swatch
         }
 
-        // Reject an unrecognised requestContentType client-side so a typo never
-        // rides the wire as an undeclared Content-Type (matching java/elixir and
-        // the other SDKs); null defaults to the first declared type.
-        val declaredConsumes = listOf("multipart/form-data", "application/octet-stream")
-        val effectiveRequestContentType =
-            when {
-                requestContentType == null -> "multipart/form-data"
-                requestContentType in declaredConsumes -> requestContentType
-                else -> throw IllegalArgumentException(
-                    "Unsupported request content-type '$requestContentType' for uploadPetDocument; declared types are $declaredConsumes",
-                )
-            }
         return invokeApiForResult<ApiResponse>(
             "POST",
             path,
@@ -3047,7 +3365,7 @@ class PetApi :
             headerParams,
             formBody,
             arrayOf("application/json"),
-            effectiveRequestContentType,
+            "multipart/form-data",
             schemeAuthenticator("petStoreBasic", "petStoreBearer"),
             "PetApi.uploadPetDocument",
             callTimeout = callTimeout,
@@ -3055,6 +3373,73 @@ class PetApi :
             callMaxRetries = callMaxRetries,
             callRawQuery = callRawQuery,
             operationId = "uploadPetDocument",
+            urlTemplate = "/pet/{petId}/documents",
+        )
+    }
+
+    /**
+     * Attach a vet document or health record
+     * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+     * @param petId  (required)
+     * @param body  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @return ApiResponse
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     */
+    override suspend fun uploadPetDocumentOctet(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetDocumentOctetOptions?,
+    ): ApiResponse =
+        uploadPetDocumentOctetWithHttpInfo(petId, body, options).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for uploadPetDocumentOctet but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [uploadPetDocumentOctet] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun uploadPetDocumentOctetWithHttpInfo(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetDocumentOctetOptions?,
+    ): ApiResult<ApiResponse> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.uploadPetDocumentOctet"
+        }
+        requireNotNull(body) {
+            "Missing the required parameter 'body' when calling PetApi.uploadPetDocumentOctet"
+        }
+        var path =
+            "/pet/{petId}/documents"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<ApiResponse>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            body,
+            arrayOf("application/json"),
+            "application/octet-stream",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.uploadPetDocumentOctet",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "uploadPetDocument_octet",
             urlTemplate = "/pet/{petId}/documents",
         )
     }

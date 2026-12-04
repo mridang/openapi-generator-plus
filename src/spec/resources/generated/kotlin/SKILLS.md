@@ -431,10 +431,10 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 
 ```kotlin file
 import com.example.petstore.Client
-import com.example.petstore.api.options.ExportOrdersOptions
+import com.example.petstore.api.options.ExportOrderLinesOptions
 
-suspend fun readJsonLines(client: Client, options: ExportOrdersOptions?) {
-    client.store.exportOrdersStream(options).use { feed ->
+suspend fun readJsonLines(client: Client, options: ExportOrderLinesOptions?) {
+    client.store.exportOrderLinesStream(options).use { feed ->
         feed.items().collect { println(it) }
     }
 }

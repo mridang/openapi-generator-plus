@@ -517,6 +517,14 @@ describe 'Client' do
     _(listed).must_include 'add_pet_with_http_info'
     _(group).must_respond_to :add_pet
     _(group).must_respond_to :add_pet_with_http_info
+    _(listed).must_include 'add_pet_label'
+    _(listed).must_include 'add_pet_label_with_http_info'
+    _(group).must_respond_to :add_pet_label
+    _(group).must_respond_to :add_pet_label_with_http_info
+    _(listed).must_include 'add_pet_label_form'
+    _(listed).must_include 'add_pet_label_form_with_http_info'
+    _(group).must_respond_to :add_pet_label_form
+    _(group).must_respond_to :add_pet_label_form_with_http_info
     _(listed).must_include 'add_pet_photos'
     _(listed).must_include 'add_pet_photos_with_http_info'
     _(group).must_respond_to :add_pet_photos
@@ -641,10 +649,26 @@ describe 'Client' do
     _(listed).must_include 'post_note_with_http_info'
     _(group).must_respond_to :post_note
     _(group).must_respond_to :post_note_with_http_info
+    _(listed).must_include 'post_note_xml'
+    _(listed).must_include 'post_note_xml_with_http_info'
+    _(group).must_respond_to :post_note_xml
+    _(group).must_respond_to :post_note_xml_with_http_info
+    _(listed).must_include 'read_pet_as_machine'
+    _(listed).must_include 'read_pet_as_machine_with_http_info'
+    _(group).must_respond_to :read_pet_as_machine
+    _(group).must_respond_to :read_pet_as_machine_with_http_info
     _(listed).must_include 'set_pet_avatar'
     _(listed).must_include 'set_pet_avatar_with_http_info'
     _(group).must_respond_to :set_pet_avatar
     _(group).must_respond_to :set_pet_avatar_with_http_info
+    _(listed).must_include 'set_pet_avatar_jpeg'
+    _(listed).must_include 'set_pet_avatar_jpeg_with_http_info'
+    _(group).must_respond_to :set_pet_avatar_jpeg
+    _(group).must_respond_to :set_pet_avatar_jpeg_with_http_info
+    _(listed).must_include 'set_pet_avatar_png'
+    _(listed).must_include 'set_pet_avatar_png_with_http_info'
+    _(group).must_respond_to :set_pet_avatar_png
+    _(group).must_respond_to :set_pet_avatar_png_with_http_info
     _(listed).must_include 'set_pet_avatar_thumbnail'
     _(listed).must_include 'set_pet_avatar_thumbnail_with_http_info'
     _(group).must_respond_to :set_pet_avatar_thumbnail
@@ -665,6 +689,10 @@ describe 'Client' do
     _(listed).must_include 'upload_pet_document_with_http_info'
     _(group).must_respond_to :upload_pet_document
     _(group).must_respond_to :upload_pet_document_with_http_info
+    _(listed).must_include 'upload_pet_document_octet'
+    _(listed).must_include 'upload_pet_document_octet_with_http_info'
+    _(group).must_respond_to :upload_pet_document_octet
+    _(group).must_respond_to :upload_pet_document_octet_with_http_info
     _(listed).must_include 'upload_pet_scan'
     _(listed).must_include 'upload_pet_scan_with_http_info'
     _(group).must_respond_to :upload_pet_scan
@@ -707,6 +735,8 @@ describe 'Client' do
     _(listed).must_include 'delete_order_with_http_info'
     _(group).must_respond_to :delete_order
     _(group).must_respond_to :delete_order_with_http_info
+    _(listed).must_include 'export_order_lines_stream'
+    _(group).must_respond_to :export_order_lines_stream
     _(listed).must_include 'export_orders_stream'
     _(group).must_respond_to :export_orders_stream
     _(listed).must_include 'export_orders_sequence_stream'
@@ -817,6 +847,8 @@ describe 'Client' do
     _(group).must_respond_to :trace_memo_with_http_info
     _(listed).must_include 'watch_notices_stream'
     _(group).must_respond_to :watch_notices_stream
+    _(listed).must_include 'watch_order_envelopes_stream'
+    _(group).must_respond_to :watch_order_envelopes_stream
     _(listed).must_include 'watch_orders_stream'
     _(group).must_respond_to :watch_orders_stream
   end

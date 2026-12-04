@@ -15,6 +15,8 @@ import com.example.petstore.ApiResult
 import com.example.petstore.BodySource
 import com.example.petstore.ByteStream
 import com.example.petstore.Paginator
+import com.example.petstore.api.options.AddPetLabelFormOptions
+import com.example.petstore.api.options.AddPetLabelOptions
 import com.example.petstore.api.options.AddPetOptions
 import com.example.petstore.api.options.AddPetPhotosOptions
 import com.example.petstore.api.options.AddPetTreatmentOptions
@@ -47,11 +49,16 @@ import com.example.petstore.api.options.ListPetOffsetsOptions
 import com.example.petstore.api.options.ListPetPageNumbersOptions
 import com.example.petstore.api.options.ListPetsAfterOptions
 import com.example.petstore.api.options.PostNoteOptions
+import com.example.petstore.api.options.PostNoteXmlOptions
+import com.example.petstore.api.options.ReadPetAsMachineOptions
+import com.example.petstore.api.options.SetPetAvatarJpegOptions
 import com.example.petstore.api.options.SetPetAvatarOptions
+import com.example.petstore.api.options.SetPetAvatarPngOptions
 import com.example.petstore.api.options.SetPetAvatarThumbnailOptions
 import com.example.petstore.api.options.SetPetPreferencesOptions
 import com.example.petstore.api.options.UpdatePetOptions
 import com.example.petstore.api.options.UploadPetCertificateOptions
+import com.example.petstore.api.options.UploadPetDocumentOctetOptions
 import com.example.petstore.api.options.UploadPetDocumentOptions
 import com.example.petstore.api.options.UploadPetScanOptions
 import com.example.petstore.models.Adoption
@@ -61,6 +68,7 @@ import com.example.petstore.models.PetAfterPage
 import com.example.petstore.models.PetArchivePage
 import com.example.petstore.models.PetCatalogPage
 import com.example.petstore.models.PetEventPage
+import com.example.petstore.models.PetLabel
 import com.example.petstore.models.PetMatchPage
 import com.example.petstore.models.PetNextUrlPage
 import com.example.petstore.models.PetNotePage
@@ -70,6 +78,7 @@ import com.example.petstore.models.PetPassport
 import com.example.petstore.models.PetTreatment
 import com.example.petstore.models.Photo
 import com.example.petstore.models.PostNoteRequest
+import com.example.petstore.models.SetPetAvatarRequest
 import com.example.petstore.models.SetPetAvatarThumbnailRequest
 import java.time.LocalDate
 import kotlin.collections.List
@@ -92,6 +101,32 @@ interface PetApiInterface {
         pet: Pet,
         options: AddPetOptions? = null,
     ): ApiResult<Pet>
+
+    /** The `addPetLabel` operation. */
+    suspend fun addPetLabel(
+        petId: Long,
+        petLabel: PetLabel,
+        options: AddPetLabelOptions? = null,
+    ): Unit
+
+    /** The `addPetLabel` operation with its status code, headers and body. */
+    suspend fun addPetLabelWithHttpInfo(
+        petId: Long,
+        petLabel: PetLabel,
+        options: AddPetLabelOptions? = null,
+    ): ApiResult<Unit>
+
+    /** The `addPetLabelForm` operation. */
+    suspend fun addPetLabelForm(
+        petId: Long,
+        options: AddPetLabelFormOptions,
+    ): Unit
+
+    /** The `addPetLabelForm` operation with its status code, headers and body. */
+    suspend fun addPetLabelFormWithHttpInfo(
+        petId: Long,
+        options: AddPetLabelFormOptions,
+    ): ApiResult<Unit>
 
     /** The `addPetPhotos` operation. */
     suspend fun addPetPhotos(
@@ -505,30 +540,78 @@ interface PetApiInterface {
     suspend fun postNote(
         postNoteRequest: PostNoteRequest,
         options: PostNoteOptions? = null,
-        requestContentType: String? = null,
     ): Unit
 
     /** The `postNote` operation with its status code, headers and body. */
     suspend fun postNoteWithHttpInfo(
         postNoteRequest: PostNoteRequest,
         options: PostNoteOptions? = null,
-        requestContentType: String? = null,
     ): ApiResult<Unit>
+
+    /** The `postNoteXml` operation. */
+    suspend fun postNoteXml(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteXmlOptions? = null,
+    ): Unit
+
+    /** The `postNoteXml` operation with its status code, headers and body. */
+    suspend fun postNoteXmlWithHttpInfo(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteXmlOptions? = null,
+    ): ApiResult<Unit>
+
+    /** The `readPetAsMachine` operation. */
+    suspend fun readPetAsMachine(
+        petId: Long,
+        options: ReadPetAsMachineOptions? = null,
+    ): Pet
+
+    /** The `readPetAsMachine` operation with its status code, headers and body. */
+    suspend fun readPetAsMachineWithHttpInfo(
+        petId: Long,
+        options: ReadPetAsMachineOptions? = null,
+    ): ApiResult<Pet>
 
     /** The `setPetAvatar` operation. */
     suspend fun setPetAvatar(
         petId: Long,
-        body: BodySource,
+        setPetAvatarRequest: SetPetAvatarRequest,
         options: SetPetAvatarOptions? = null,
-        requestContentType: String? = null,
     ): Unit
 
     /** The `setPetAvatar` operation with its status code, headers and body. */
     suspend fun setPetAvatarWithHttpInfo(
         petId: Long,
-        body: BodySource,
+        setPetAvatarRequest: SetPetAvatarRequest,
         options: SetPetAvatarOptions? = null,
-        requestContentType: String? = null,
+    ): ApiResult<Unit>
+
+    /** The `setPetAvatarJpeg` operation. */
+    suspend fun setPetAvatarJpeg(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarJpegOptions? = null,
+    ): Unit
+
+    /** The `setPetAvatarJpeg` operation with its status code, headers and body. */
+    suspend fun setPetAvatarJpegWithHttpInfo(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarJpegOptions? = null,
+    ): ApiResult<Unit>
+
+    /** The `setPetAvatarPng` operation. */
+    suspend fun setPetAvatarPng(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarPngOptions? = null,
+    ): Unit
+
+    /** The `setPetAvatarPng` operation with its status code, headers and body. */
+    suspend fun setPetAvatarPngWithHttpInfo(
+        petId: Long,
+        body: BodySource,
+        options: SetPetAvatarPngOptions? = null,
     ): ApiResult<Unit>
 
     /** The `setPetAvatarThumbnail` operation. */
@@ -587,14 +670,26 @@ interface PetApiInterface {
     suspend fun uploadPetDocument(
         petId: Long,
         options: UploadPetDocumentOptions,
-        requestContentType: String? = null,
     ): ApiResponse
 
     /** The `uploadPetDocument` operation with its status code, headers and body. */
     suspend fun uploadPetDocumentWithHttpInfo(
         petId: Long,
         options: UploadPetDocumentOptions,
-        requestContentType: String? = null,
+    ): ApiResult<ApiResponse>
+
+    /** The `uploadPetDocumentOctet` operation. */
+    suspend fun uploadPetDocumentOctet(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetDocumentOctetOptions? = null,
+    ): ApiResponse
+
+    /** The `uploadPetDocumentOctet` operation with its status code, headers and body. */
+    suspend fun uploadPetDocumentOctetWithHttpInfo(
+        petId: Long,
+        body: BodySource,
+        options: UploadPetDocumentOctetOptions? = null,
     ): ApiResult<ApiResponse>
 
     /** The `uploadPetScan` operation. */

@@ -381,7 +381,7 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 from petstore_client.client import Client
 
 async def read_feed(client: Client) -> None:
-    feed = await client.store.export_orders_stream()
+    feed = await client.store.export_order_lines_stream()
     async with feed:
         async for item in feed:
             print(item)

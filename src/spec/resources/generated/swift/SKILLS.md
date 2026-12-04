@@ -334,7 +334,7 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 import PetstoreClient
 
 func readJsonLinesFeed(client: Client) async throws {
-    let feed = try await client.store.exportOrdersStream()
+    let feed = try await client.store.exportOrderLinesStream()
     defer { feed.close() }
     for try await item in feed {
         print(item)

@@ -341,7 +341,7 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 require 'petstore_client'
 
 def read_feed(client, options)
-  feed = client.store.export_orders_stream(options)
+  feed = client.store.export_order_lines_stream(options)
   feed.each { |item| puts item }
 ensure
   feed&.close

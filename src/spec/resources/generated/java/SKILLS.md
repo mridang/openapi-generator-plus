@@ -467,11 +467,11 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 import com.example.petstore.JsonLinesStream;
 import com.example.petstore.Client;
 import com.example.petstore.models.Order;
-import com.example.petstore.api.options.ExportOrdersOptions;
+import com.example.petstore.api.options.ExportOrderLinesOptions;
 
 class JsonLinesFeed {
-    static void read(Client client, ExportOrdersOptions options) {
-        try (JsonLinesStream<Order> feed = client.store.exportOrdersStream(options)) {
+    static void read(Client client, ExportOrderLinesOptions options) {
+        try (JsonLinesStream<Order> feed = client.store.exportOrderLinesStream(options)) {
             while (feed.hasNext()) {
                 System.out.println(feed.next());
             }

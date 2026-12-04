@@ -281,7 +281,11 @@ public class PetApi : BaseApi, IPetApi
 
     private static readonly string[] GetPetByNoteAccepts = ["application/json"];
 
-    private static readonly string[] GetPetPassportAccepts = ["application/json"];
+    private static readonly string[] GetPetPassportAccepts =
+    [
+        "application/json",
+        "application/vnd.petstore.passport+json",
+    ];
 
     private static readonly string[] GetPetPhotoAccepts =
     [
@@ -316,6 +320,8 @@ public class PetApi : BaseApi, IPetApi
 
     private static readonly string[] ListPetsAfterAccepts = ["application/json"];
 
+    private static readonly string[] ReadPetAsMachineAccepts = ["application/json"];
+
     private static readonly string[] SetPetPreferencesAccepts = ["application/json"];
 
     private static readonly string[] UpdatePetAccepts = ["application/json"];
@@ -323,6 +329,8 @@ public class PetApi : BaseApi, IPetApi
     private static readonly string[] UploadPetCertificateAccepts = ["application/json"];
 
     private static readonly string[] UploadPetDocumentAccepts = ["application/json"];
+
+    private static readonly string[] UploadPetDocumentOctetAccepts = ["application/json"];
 
     private static readonly string[] UploadPetScanAccepts = ["*/*"];
 
@@ -425,6 +433,195 @@ public class PetApi : BaseApi, IPetApi
                 operationName: "PetApi.AddPet",
                 operationId: "addPet",
                 urlTemplate: "/pet",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Add a label to a pet
+    /// </summary>
+    /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="petLabel"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task AddPetLabelAsync(
+        long petId,
+        PetLabel petLabel,
+        AddPetLabelOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = AddPetLabelWithHttpInfoAsync(
+            petId,
+            petLabel,
+            options,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Add a label to a pet (with HTTP info)
+    /// </summary>
+    /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="petLabel"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<ApiResult<object?>> AddPetLabelWithHttpInfoAsync(
+        long petId,
+        PetLabel petLabel,
+        AddPetLabelOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/label";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                petLabel,
+                [],
+                "application/json",
+                null,
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AddPetLabel",
+                operationId: "addPetLabel",
+                urlTemplate: "/pet/{petId}/label",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Add a label to a pet
+    /// </summary>
+    /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task AddPetLabelFormAsync(
+        long petId,
+        AddPetLabelFormOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = AddPetLabelFormWithHttpInfoAsync(
+            petId,
+            options,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Add a label to a pet (with HTTP info)
+    /// </summary>
+    /// <remarks>Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<ApiResult<object?>> AddPetLabelFormWithHttpInfoAsync(
+        long petId,
+        AddPetLabelFormOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+            RequireOption(
+                null,
+                nameof(options) + ".Label",
+                "Missing the required parameter 'label' when calling PetApi.AddPetLabelForm"
+            );
+        }
+        ArgumentNullException.ThrowIfNull(options);
+        RequireOption(
+            options.Label,
+            nameof(options) + "." + nameof(options.Label),
+            "Missing the required parameter 'label' when calling PetApi.AddPetLabelForm"
+        );
+
+        if (options.Label.ToString().Length == 0)
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'label' when calling PetApi.AddPetLabelForm",
+                nameof(options) + "." + nameof(options.Label)
+            );
+        }
+        string path = "/pet/{petId}/label";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        Dictionary<string, object> formBody = [];
+        formBody["label"] = options.Label;
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                [],
+                "application/x-www-form-urlencoded",
+                null,
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AddPetLabelForm",
+                operationId: "addPetLabel_form",
+                urlTemplate: "/pet/{petId}/label",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
@@ -800,6 +997,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Create an adoption request
     /// </summary>
+    /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
     /// <param name="adoption"></param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -844,6 +1042,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Create an adoption request (with HTTP info)
     /// </summary>
+    /// <para>Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.</para>
     /// <param name="adoption"></param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -884,6 +1083,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Deletes a pet
     /// </summary>
+    /// <para>Requires the OAuth scopes `pets:write` of `machineAuth`.</para>
     /// <param name="petId">Pet id to delete</param>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -906,6 +1106,7 @@ public class PetApi : BaseApi, IPetApi
     /// <summary>
     /// Deletes a pet (with HTTP info)
     /// </summary>
+    /// <para>Requires the OAuth scopes `pets:write` of `machineAuth`.</para>
     /// <param name="petId">Pet id to delete</param>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
@@ -4303,20 +4504,17 @@ public class PetApi : BaseApi, IPetApi
     /// </summary>
     /// <param name="postNoteRequest"></param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
-    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (application/json, application/xml). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async Task PostNoteAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
-        string? requestContentType = null,
         CancellationToken cancellationToken = default
     )
     {
         Task<ApiResult<object?>> task = PostNoteWithHttpInfoAsync(
             postNoteRequest,
             options,
-            requestContentType,
             cancellationToken
         );
         _ = await task.ConfigureAwait(false);
@@ -4327,14 +4525,12 @@ public class PetApi : BaseApi, IPetApi
     /// </summary>
     /// <param name="postNoteRequest"></param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
-    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (application/json, application/xml). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async Task<ApiResult<object?>> PostNoteWithHttpInfoAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
-        string? requestContentType = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -4342,22 +4538,6 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        /* Multi-consume operation: reject an unrecognised requestContentType
-         * client-side so a typo never rides the wire as an undeclared
-         * Content-Type (matching java/elixir and the other SDKs); null defaults
-         * to the first declared type. */
-        string effectiveRequestContentType = "application/json";
-        if (requestContentType != null)
-        {
-            string[] declaredContentTypes = { "application/json", "application/xml" };
-            if (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0)
-            {
-                throw new System.ArgumentException(
-                    $"Unsupported request content-type '{requestContentType}' for PostNote; declared types are [{string.Join(", ", declaredContentTypes)}]"
-                );
-            }
-            effectiveRequestContentType = requestContentType;
-        }
         return await InvokeApiForResultAsync<object?>(
                 "POST",
                 path,
@@ -4365,7 +4545,7 @@ public class PetApi : BaseApi, IPetApi
                 headerParams,
                 postNoteRequest,
                 [],
-                effectiveRequestContentType,
+                "application/json",
                 null,
                 NoAuth.Instance,
                 cancellationToken: cancellationToken,
@@ -4381,29 +4561,191 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
+    /// Post a note in either JSON or XML
+    /// </summary>
+    /// <param name="postNoteRequest"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task PostNoteXmlAsync(
+        PostNoteRequest postNoteRequest,
+        PostNoteXmlOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = PostNoteXmlWithHttpInfoAsync(
+            postNoteRequest,
+            options,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Post a note in either JSON or XML (with HTTP info)
+    /// </summary>
+    /// <param name="postNoteRequest"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<ApiResult<object?>> PostNoteXmlWithHttpInfoAsync(
+        PostNoteRequest postNoteRequest,
+        PostNoteXmlOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/notes";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                postNoteRequest,
+                [],
+                "application/xml",
+                null,
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.PostNoteXml",
+                operationId: "postNote_xml",
+                urlTemplate: "/notes",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Reads a pet as a machine client
+    /// </summary>
+    /// <remarks>Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.</remarks>
+    /// <para>Requires the OAuth scopes `pets:read` of `machineAuth`.</para>
+    /// <param name="petId"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[Pet]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<Pet> ReadPetAsMachineAsync(
+        long petId,
+        ReadPetAsMachineOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<Pet>> task = ReadPetAsMachineWithHttpInfoAsync(
+            petId,
+            options,
+            cancellationToken
+        );
+        ApiResult<Pet> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for ReadPetAsMachine but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Reads a pet as a machine client (with HTTP info)
+    /// </summary>
+    /// <remarks>Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.</remarks>
+    /// <para>Requires the OAuth scopes `pets:read` of `machineAuth`.</para>
+    /// <param name="petId"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<ApiResult<Pet>> ReadPetAsMachineWithHttpInfoAsync(
+        long petId,
+        ReadPetAsMachineOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/machine-read";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<Pet>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ReadPetAsMachineAccepts,
+                "application/json",
+                typeof(Pet),
+                ResolveSchemeAuth("machineAuth"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.ReadPetAsMachine",
+                operationId: "readPetAsMachine",
+                urlTemplate: "/pet/{petId}/machine-read",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Set the pet's profile photo
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
     /// <param name="petId"></param>
-    /// <param name="body"></param>
+    /// <param name="setPetAvatarRequest"></param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
-    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/jpeg, image/png, application/json). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
     public async Task SetPetAvatarAsync(
         long petId,
-        BodySource body,
+        SetPetAvatarRequest setPetAvatarRequest,
         SetPetAvatarOptions? options = null,
-        string? requestContentType = null,
         CancellationToken cancellationToken = default
     )
     {
         Task<ApiResult<object?>> task = SetPetAvatarWithHttpInfoAsync(
             petId,
-            body,
+            setPetAvatarRequest,
             options,
-            requestContentType,
             cancellationToken
         );
         _ = await task.ConfigureAwait(false);
@@ -4414,18 +4756,16 @@ public class PetApi : BaseApi, IPetApi
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
     /// <param name="petId"></param>
-    /// <param name="body"></param>
+    /// <param name="setPetAvatarRequest"></param>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
-    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (image/jpeg, image/png, application/json). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
     public async Task<ApiResult<object?>> SetPetAvatarWithHttpInfoAsync(
         long petId,
-        BodySource body,
+        SetPetAvatarRequest setPetAvatarRequest,
         SetPetAvatarOptions? options = null,
-        string? requestContentType = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -4447,22 +4787,90 @@ public class PetApi : BaseApi, IPetApi
 
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
-        /* Multi-consume operation: reject an unrecognised requestContentType
-         * client-side so a typo never rides the wire as an undeclared
-         * Content-Type (matching java/elixir and the other SDKs); null defaults
-         * to the first declared type. */
-        string effectiveRequestContentType = "image/jpeg";
-        if (requestContentType != null)
-        {
-            string[] declaredContentTypes = { "image/jpeg", "image/png", "application/json" };
-            if (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0)
-            {
-                throw new System.ArgumentException(
-                    $"Unsupported request content-type '{requestContentType}' for SetPetAvatar; declared types are [{string.Join(", ", declaredContentTypes)}]"
-                );
-            }
-            effectiveRequestContentType = requestContentType;
-        }
+        return await InvokeApiForResultAsync<object?>(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                setPetAvatarRequest,
+                [],
+                "application/json",
+                null,
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SetPetAvatar",
+                operationId: "setPetAvatar",
+                urlTemplate: "/pet/{petId}/avatar",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Set the pet's profile photo
+    /// </summary>
+    /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="body"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task SetPetAvatarJpegAsync(
+        long petId,
+        BodySource body,
+        SetPetAvatarJpegOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = SetPetAvatarJpegWithHttpInfoAsync(
+            petId,
+            body,
+            options,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Set the pet's profile photo (with HTTP info)
+    /// </summary>
+    /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="body"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<ApiResult<object?>> SetPetAvatarJpegWithHttpInfoAsync(
+        long petId,
+        BodySource body,
+        SetPetAvatarJpegOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/avatar";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
         return await InvokeApiForResultAsync<object?>(
                 "PUT",
                 path,
@@ -4470,13 +4878,98 @@ public class PetApi : BaseApi, IPetApi
                 headerParams,
                 body,
                 [],
-                effectiveRequestContentType,
+                "image/jpeg",
                 null,
                 null,
                 rawBody: true,
                 cancellationToken: cancellationToken,
-                operationName: "PetApi.SetPetAvatar",
-                operationId: "setPetAvatar",
+                operationName: "PetApi.SetPetAvatarJpeg",
+                operationId: "setPetAvatar_jpeg",
+                urlTemplate: "/pet/{petId}/avatar",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Set the pet's profile photo
+    /// </summary>
+    /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="body"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task SetPetAvatarPngAsync(
+        long petId,
+        BodySource body,
+        SetPetAvatarPngOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = SetPetAvatarPngWithHttpInfoAsync(
+            petId,
+            body,
+            options,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Set the pet's profile photo (with HTTP info)
+    /// </summary>
+    /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="body"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<ApiResult<object?>> SetPetAvatarPngWithHttpInfoAsync(
+        long petId,
+        BodySource body,
+        SetPetAvatarPngOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/avatar";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<object?>(
+                "PUT",
+                path,
+                queryParams,
+                headerParams,
+                body,
+                [],
+                "image/png",
+                null,
+                null,
+                rawBody: true,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SetPetAvatarPng",
+                operationId: "setPetAvatar_png",
                 urlTemplate: "/pet/{petId}/avatar",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
@@ -4982,7 +5475,6 @@ public class PetApi : BaseApi, IPetApi
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
     /// <param name="petId"></param>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
-    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (multipart/form-data, application/octet-stream). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -4990,14 +5482,12 @@ public class PetApi : BaseApi, IPetApi
     public async Task<ApiResponse> UploadPetDocumentAsync(
         long petId,
         UploadPetDocumentOptions options,
-        string? requestContentType = null,
         CancellationToken cancellationToken = default
     )
     {
         Task<ApiResult<ApiResponse>> task = UploadPetDocumentWithHttpInfoAsync(
             petId,
             options,
-            requestContentType,
             cancellationToken
         );
         ApiResult<ApiResponse> result = await task.ConfigureAwait(false);
@@ -5031,7 +5521,6 @@ public class PetApi : BaseApi, IPetApi
     /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
     /// <param name="petId"></param>
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
-    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (multipart/form-data, application/octet-stream). Defaults to the first declared type when null.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
@@ -5039,7 +5528,6 @@ public class PetApi : BaseApi, IPetApi
     public async Task<ApiResult<ApiResponse>> UploadPetDocumentWithHttpInfoAsync(
         long petId,
         UploadPetDocumentOptions options,
-        string? requestContentType = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -5103,22 +5591,6 @@ public class PetApi : BaseApi, IPetApi
         {
             formBody["swatch"] = options.Swatch;
         }
-        /* Multi-consume operation: reject an unrecognised requestContentType
-         * client-side so a typo never rides the wire as an undeclared
-         * Content-Type (matching java/elixir and the other SDKs); null defaults
-         * to the first declared type. */
-        string effectiveRequestContentType = "multipart/form-data";
-        if (requestContentType != null)
-        {
-            string[] declaredContentTypes = { "multipart/form-data", "application/octet-stream" };
-            if (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0)
-            {
-                throw new System.ArgumentException(
-                    $"Unsupported request content-type '{requestContentType}' for UploadPetDocument; declared types are [{string.Join(", ", declaredContentTypes)}]"
-                );
-            }
-            effectiveRequestContentType = requestContentType;
-        }
         return await InvokeApiForResultAsync<ApiResponse>(
                 "POST",
                 path,
@@ -5126,12 +5598,120 @@ public class PetApi : BaseApi, IPetApi
                 headerParams,
                 formBody,
                 UploadPetDocumentAccepts,
-                effectiveRequestContentType,
+                "multipart/form-data",
                 typeof(ApiResponse),
                 null,
                 cancellationToken: cancellationToken,
                 operationName: "PetApi.UploadPetDocument",
                 operationId: "uploadPetDocument",
+                urlTemplate: "/pet/{petId}/documents",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Attach a vet document or health record
+    /// </summary>
+    /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="body"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[ApiResponse]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<ApiResponse> UploadPetDocumentOctetAsync(
+        long petId,
+        BodySource body,
+        UploadPetDocumentOctetOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<ApiResponse>> task = UploadPetDocumentOctetWithHttpInfoAsync(
+            petId,
+            body,
+            options,
+            cancellationToken
+        );
+        ApiResult<ApiResponse> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for UploadPetDocumentOctet but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Attach a vet document or health record (with HTTP info)
+    /// </summary>
+    /// <remarks>Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.</remarks>
+    /// <param name="petId"></param>
+    /// <param name="body"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<ApiResult<ApiResponse>> UploadPetDocumentOctetWithHttpInfoAsync(
+        long petId,
+        BodySource body,
+        UploadPetDocumentOctetOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/documents";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<ApiResponse>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                body,
+                UploadPetDocumentOctetAccepts,
+                "application/octet-stream",
+                typeof(ApiResponse),
+                null,
+                rawBody: true,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.UploadPetDocumentOctet",
+                operationId: "uploadPetDocument_octet",
                 urlTemplate: "/pet/{petId}/documents",
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
