@@ -591,7 +591,7 @@ describe("BaseApi BOM tolerance", () => {
       (json: unknown) => ObjectSerializer.deserialize(json, Category)!,
     );
     const category = result as Category;
-    expect(category.id).toBe(1);
+    expect(category.id).toBe(1n);
     expect(category.name).toBe("Dogs");
   });
 });
@@ -1869,7 +1869,7 @@ describe("BaseApi", () => {
         "/test/echo",
         {},
         {},
-        { count: BigInt(1) },
+        { count: 2n ** 64n },
         ["application/json"],
         "application/json",
         null,
@@ -2040,7 +2040,7 @@ describe("BaseApi", () => {
       new Configuration({ baseUrl: "http://localhost" }),
     );
     try {
-      await pngApi.setPetAvatarPng(1, BodySource.of(payload));
+      await pngApi.setPetAvatarPng(1n, BodySource.of(payload));
     } catch {
       // capture-only, as above.
     }
@@ -2070,7 +2070,7 @@ describe("BaseApi", () => {
       new Configuration({ baseUrl: "http://localhost" }),
     );
     await rawApi.uploadPetDocument(
-      1,
+      1n,
       { file: BodySource.of(payload) },
       "application/octet-stream",
     );
@@ -2105,7 +2105,7 @@ describe("BaseApi", () => {
       new Configuration({ baseUrl: "http://localhost" }),
     );
     await multipartApi.uploadPetDocument(
-      1,
+      1n,
       {
         file: BodySource.of(payload),
         documentType: "health_certificate",
@@ -2129,7 +2129,7 @@ describe("BaseApi", () => {
       defaultClient,
       new Configuration({ baseUrl: "http://localhost" }),
     );
-    await defaultApi.uploadPetDocument(1, { file: BodySource.of(payload) });
+    await defaultApi.uploadPetDocument(1n, { file: BodySource.of(payload) });
     expect(defaultClient.capturedBody instanceof Uint8Array).toBe(false);
     expect(typeof defaultClient.capturedBody).toBe("object");
   });
@@ -3056,7 +3056,7 @@ describe("SecurityNoneSuppressesClientAuth", () => {
     );
     const petApi = new PetApi(client, config, clientAuth);
     try {
-      await petApi.getPetById(1);
+      await petApi.getPetById(1n);
     } catch {
       // capture-only
     }
@@ -3130,7 +3130,7 @@ describe("TypedErrorBodyTests", () => {
     const typed = err.getTypedErrorBody(Category);
     expect(typed).not.toBeNull();
     expect(typed).toBeInstanceOf(Category);
-    expect(typed!.id).toBe(42);
+    expect(typed!.id).toBe(42n);
     expect(typed!.name).toBe("Dogs");
   });
 
@@ -4251,9 +4251,9 @@ describe("BaseApi call hook", () => {
       new Configuration({ baseUrl: base, callHook: hook }),
     );
 
-    await operations.getPetById(1);
+    await operations.getPetById(1n);
     expect(seen.order).toEqual(["start", "finish"]);
-    await operations.getPetByIdWithHttpInfo(1);
+    await operations.getPetByIdWithHttpInfo(1n);
 
     expect(seen.order).toEqual(["start", "finish", "start", "finish"]);
     expect(

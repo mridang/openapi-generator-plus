@@ -239,6 +239,11 @@ function rawInt64(value: bigint): unknown {
       "JSON.rawJSON is required to write an int64 bigint (Node 21 or newer)",
     );
   }
+  if (value < INT64_MIN || value > INT64_MAX) {
+    throw new SerializationError(
+      `${value.toString()} is outside the int64 range and cannot be written as an int64`,
+    );
+  }
   return rawJson(value.toString());
 }
 

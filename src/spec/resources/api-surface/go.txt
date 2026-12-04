@@ -380,6 +380,7 @@ field petstore/pkg/models.PetCriteria.Breed *string `json:"breed,omitempty"`
 field petstore/pkg/models.PetCriteria.MinAge *int32 `json:"min_age,omitempty"`
 field petstore/pkg/models.PetEventPage.Events *[]string `json:"events,omitempty"`
 field petstore/pkg/models.PetEventPage.Upto *string `json:"upto,omitempty"`
+field petstore/pkg/models.PetLabel.Label string `json:"label"`
 field petstore/pkg/models.PetMatchPage.NextCursor *string `json:"next_cursor,omitempty"`
 field petstore/pkg/models.PetMatchPage.Owners *[]string `json:"owners,omitempty"`
 field petstore/pkg/models.PetMatchPage.Pets *[]petstore/pkg/models.Pet `json:"pets,omitempty"`
@@ -484,6 +485,7 @@ field petstore/pkg/models.UpstreamFailure.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.UpstreamFailure.Message *string `json:"message,omitempty"`
 field petstore/pkg/models.WetFood.FoodType string `json:"foodType"`
 field petstore/pkg/models.WetFood.VolumeMl int32 `json:"volumeMl"`
+field petstore/pkg/options.AddPetLabelFormOptions.Label string
 field petstore/pkg/options.AddPetPhotosOptions.Files []*petstore/pkg/internal/bodysource.BodySource
 field petstore/pkg/options.AddPetPhotosOptions.Metadata petstore/pkg/models.PhotoMetadata
 field petstore/pkg/options.AttachPetFilesOptions.Caption *string
@@ -767,6 +769,7 @@ func petstore/pkg/models.NewPetCatalogPage() *petstore/pkg/models.PetCatalogPage
 func petstore/pkg/models.NewPetCriteria() *petstore/pkg/models.PetCriteria
 func petstore/pkg/models.NewPetEventPage() *petstore/pkg/models.PetEventPage
 func petstore/pkg/models.NewPetFood(any) petstore/pkg/models.PetFood
+func petstore/pkg/models.NewPetLabel(string) *petstore/pkg/models.PetLabel
 func petstore/pkg/models.NewPetMatchPage() *petstore/pkg/models.PetMatchPage
 func petstore/pkg/models.NewPetNextUrlPage() *petstore/pkg/models.PetNextUrlPage
 func petstore/pkg/models.NewPetNotePage() *petstore/pkg/models.PetNotePage
@@ -881,6 +884,10 @@ method (*petstore/pkg.JsonLinesStream).String() string
 method (*petstore/pkg.Paginator).Items() iter.Seq2[T, error]
 method (*petstore/pkg.Paginator).Pages() iter.Seq2[*petstore/pkg.Page[T, C], error]
 method (*petstore/pkg.PetApi).AddPet(context.Context, petstore/pkg/models.Pet, *petstore/pkg/options.AddPetOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
+method (*petstore/pkg.PetApi).AddPetLabel(context.Context, int64, petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.PetApi).AddPetLabelForm(context.Context, int64, *petstore/pkg/options.AddPetLabelFormOptions, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.PetApi).AddPetLabelFormWithHTTPInfo(context.Context, int64, *petstore/pkg/options.AddPetLabelFormOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method (*petstore/pkg.PetApi).AddPetLabelWithHTTPInfo(context.Context, int64, petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.PetApi).AddPetPhotos(context.Context, int64, *petstore/pkg/options.AddPetPhotosOptions, ...petstore/pkg.RequestOption) ([]petstore/pkg/models.Photo, error)
 method (*petstore/pkg.PetApi).AddPetPhotosWithHTTPInfo(context.Context, int64, *petstore/pkg/options.AddPetPhotosOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[]petstore/pkg/models.Photo], error)
 method (*petstore/pkg.PetApi).AddPetTreatment(context.Context, int64, petstore/pkg/models.PetTreatment, *petstore/pkg/options.AddPetTreatmentOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.PetTreatment, error)
@@ -952,10 +959,18 @@ method (*petstore/pkg.PetApi).ListPetsAfterPages(context.Context, *petstore/pkg/
 method (*petstore/pkg.PetApi).ListPetsAfterWithHTTPInfo(context.Context, *petstore/pkg/options.ListPetsAfterOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.PetAfterPage], error)
 method (*petstore/pkg.PetApi).PostNote(context.Context, petstore/pkg/models.PostNoteRequest, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.PetApi).PostNoteWithHTTPInfo(context.Context, petstore/pkg/models.PostNoteRequest, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
-method (*petstore/pkg.PetApi).SetPetAvatar(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.PetApi).PostNoteXml(context.Context, petstore/pkg/models.PostNoteRequest, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.PetApi).PostNoteXmlWithHTTPInfo(context.Context, petstore/pkg/models.PostNoteRequest, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method (*petstore/pkg.PetApi).ReadPetAsMachine(context.Context, int64, *petstore/pkg/options.ReadPetAsMachineOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
+method (*petstore/pkg.PetApi).ReadPetAsMachineWithHTTPInfo(context.Context, int64, *petstore/pkg/options.ReadPetAsMachineOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Pet], error)
+method (*petstore/pkg.PetApi).SetPetAvatar(context.Context, int64, petstore/pkg/models.SetPetAvatarRequest, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.PetApi).SetPetAvatarJpeg(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.PetApi).SetPetAvatarJpegWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method (*petstore/pkg.PetApi).SetPetAvatarPng(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.PetApi).SetPetAvatarPngWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.PetApi).SetPetAvatarThumbnail(context.Context, int64, petstore/pkg/models.SetPetAvatarThumbnailRequest, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.PetApi).SetPetAvatarThumbnailWithHTTPInfo(context.Context, int64, petstore/pkg/models.SetPetAvatarThumbnailRequest, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
-method (*petstore/pkg.PetApi).SetPetAvatarWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method (*petstore/pkg.PetApi).SetPetAvatarWithHTTPInfo(context.Context, int64, petstore/pkg/models.SetPetAvatarRequest, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.PetApi).SetPetPreferences(context.Context, int64, *petstore/pkg/options.SetPetPreferencesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
 method (*petstore/pkg.PetApi).SetPetPreferencesWithHTTPInfo(context.Context, int64, *petstore/pkg/options.SetPetPreferencesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method (*petstore/pkg.PetApi).UpdatePet(context.Context, int64, petstore/pkg/models.Pet, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
@@ -963,6 +978,8 @@ method (*petstore/pkg.PetApi).UpdatePetWithHTTPInfo(context.Context, int64, pets
 method (*petstore/pkg.PetApi).UploadPetCertificate(context.Context, int64, *petstore/pkg/options.UploadPetCertificateOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
 method (*petstore/pkg.PetApi).UploadPetCertificateWithHTTPInfo(context.Context, int64, *petstore/pkg/options.UploadPetCertificateOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method (*petstore/pkg.PetApi).UploadPetDocument(context.Context, int64, *petstore/pkg/options.UploadPetDocumentOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
+method (*petstore/pkg.PetApi).UploadPetDocumentOctet(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
+method (*petstore/pkg.PetApi).UploadPetDocumentOctetWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method (*petstore/pkg.PetApi).UploadPetDocumentWithHTTPInfo(context.Context, int64, *petstore/pkg/options.UploadPetDocumentOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method (*petstore/pkg.PetApi).UploadPetScan(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ByteStream, error)
 method (*petstore/pkg.PetApi).UploadPetScanWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg.ByteStream], error)
@@ -993,6 +1010,7 @@ method (*petstore/pkg.StoreApi).CreateAccount(context.Context, petstore/pkg/mode
 method (*petstore/pkg.StoreApi).CreateAccountWithHTTPInfo(context.Context, petstore/pkg/models.Account, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Account], error)
 method (*petstore/pkg.StoreApi).DeleteOrder(context.Context, int64, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.StoreApi).DeleteOrderWithHTTPInfo(context.Context, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method (*petstore/pkg.StoreApi).ExportOrderLinesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).ExportOrdersSequenceStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).ExportOrdersStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).GetAuditTrail(context.Context, *petstore/pkg/options.GetAuditTrailOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
@@ -1048,6 +1066,7 @@ method (*petstore/pkg.StoreApi).SubmitAllowanceWithHTTPInfo(context.Context, pet
 method (*petstore/pkg.StoreApi).TraceMemo(context.Context, string, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.StoreApi).TraceMemoWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.StoreApi).WatchNoticesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[string], error)
+method (*petstore/pkg.StoreApi).WatchOrderEnvelopesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).WatchOrdersStream(context.Context, *petstore/pkg/options.WatchOrdersOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.TransportOptions).CACertPath() string
 method (*petstore/pkg.TransportOptions).ContentDecoders() map[string]petstore/pkg.ContentDecoder
@@ -1316,6 +1335,8 @@ method (*petstore/pkg/models.PetEventPage).Equal(*petstore/pkg/models.PetEventPa
 method (*petstore/pkg/models.PetEventPage).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PetFood).Equal(*petstore/pkg/models.PetFood) bool
 method (*petstore/pkg/models.PetFood).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.PetLabel).Equal(*petstore/pkg/models.PetLabel) bool
+method (*petstore/pkg/models.PetLabel).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PetMatchPage).Equal(*petstore/pkg/models.PetMatchPage) bool
 method (*petstore/pkg/models.PetMatchPage).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.PetNextUrlPage).Equal(*petstore/pkg/models.PetNextUrlPage) bool
@@ -1946,6 +1967,9 @@ method (petstore/pkg/models.PetFood).AsWetFood() (petstore/pkg/models.WetFood, b
 method (petstore/pkg/models.PetFood).IsDryFood() bool
 method (petstore/pkg/models.PetFood).IsWetFood() bool
 method (petstore/pkg/models.PetFood).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.PetLabel).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.PetLabel).String() string
+method (petstore/pkg/models.PetLabel).WithLabel(string) petstore/pkg/models.PetLabel
 method (petstore/pkg/models.PetMatchPage).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.PetMatchPage).String() string
 method (petstore/pkg/models.PetMatchPage).WithNextCursor(string) petstore/pkg/models.PetMatchPage
@@ -2331,6 +2355,10 @@ method petstore/pkg.GetPetByIdServer.GetUrl() string
 method petstore/pkg.GetStagingPetInfoServer.GetUrl() string
 method petstore/pkg.HttpDoer.Do(*net/http.Request) (*net/http.Response, error)
 method petstore/pkg.PetApiInterface.AddPet(context.Context, petstore/pkg/models.Pet, *petstore/pkg/options.AddPetOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
+method petstore/pkg.PetApiInterface.AddPetLabel(context.Context, int64, petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) error
+method petstore/pkg.PetApiInterface.AddPetLabelForm(context.Context, int64, *petstore/pkg/options.AddPetLabelFormOptions, ...petstore/pkg.RequestOption) error
+method petstore/pkg.PetApiInterface.AddPetLabelFormWithHTTPInfo(context.Context, int64, *petstore/pkg/options.AddPetLabelFormOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method petstore/pkg.PetApiInterface.AddPetLabelWithHTTPInfo(context.Context, int64, petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.PetApiInterface.AddPetPhotos(context.Context, int64, *petstore/pkg/options.AddPetPhotosOptions, ...petstore/pkg.RequestOption) ([]petstore/pkg/models.Photo, error)
 method petstore/pkg.PetApiInterface.AddPetPhotosWithHTTPInfo(context.Context, int64, *petstore/pkg/options.AddPetPhotosOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[[]petstore/pkg/models.Photo], error)
 method petstore/pkg.PetApiInterface.AddPetTreatment(context.Context, int64, petstore/pkg/models.PetTreatment, *petstore/pkg/options.AddPetTreatmentOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.PetTreatment, error)
@@ -2402,10 +2430,18 @@ method petstore/pkg.PetApiInterface.ListPetsAfterPages(context.Context, *petstor
 method petstore/pkg.PetApiInterface.ListPetsAfterWithHTTPInfo(context.Context, *petstore/pkg/options.ListPetsAfterOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.PetAfterPage], error)
 method petstore/pkg.PetApiInterface.PostNote(context.Context, petstore/pkg/models.PostNoteRequest, ...petstore/pkg.RequestOption) error
 method petstore/pkg.PetApiInterface.PostNoteWithHTTPInfo(context.Context, petstore/pkg/models.PostNoteRequest, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
-method petstore/pkg.PetApiInterface.SetPetAvatar(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
+method petstore/pkg.PetApiInterface.PostNoteXml(context.Context, petstore/pkg/models.PostNoteRequest, ...petstore/pkg.RequestOption) error
+method petstore/pkg.PetApiInterface.PostNoteXmlWithHTTPInfo(context.Context, petstore/pkg/models.PostNoteRequest, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method petstore/pkg.PetApiInterface.ReadPetAsMachine(context.Context, int64, *petstore/pkg/options.ReadPetAsMachineOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
+method petstore/pkg.PetApiInterface.ReadPetAsMachineWithHTTPInfo(context.Context, int64, *petstore/pkg/options.ReadPetAsMachineOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Pet], error)
+method petstore/pkg.PetApiInterface.SetPetAvatar(context.Context, int64, petstore/pkg/models.SetPetAvatarRequest, ...petstore/pkg.RequestOption) error
+method petstore/pkg.PetApiInterface.SetPetAvatarJpeg(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
+method petstore/pkg.PetApiInterface.SetPetAvatarJpegWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method petstore/pkg.PetApiInterface.SetPetAvatarPng(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
+method petstore/pkg.PetApiInterface.SetPetAvatarPngWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.PetApiInterface.SetPetAvatarThumbnail(context.Context, int64, petstore/pkg/models.SetPetAvatarThumbnailRequest, ...petstore/pkg.RequestOption) error
 method petstore/pkg.PetApiInterface.SetPetAvatarThumbnailWithHTTPInfo(context.Context, int64, petstore/pkg/models.SetPetAvatarThumbnailRequest, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
-method petstore/pkg.PetApiInterface.SetPetAvatarWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method petstore/pkg.PetApiInterface.SetPetAvatarWithHTTPInfo(context.Context, int64, petstore/pkg/models.SetPetAvatarRequest, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.PetApiInterface.SetPetPreferences(context.Context, int64, *petstore/pkg/options.SetPetPreferencesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
 method petstore/pkg.PetApiInterface.SetPetPreferencesWithHTTPInfo(context.Context, int64, *petstore/pkg/options.SetPetPreferencesOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method petstore/pkg.PetApiInterface.UpdatePet(context.Context, int64, petstore/pkg/models.Pet, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Pet, error)
@@ -2413,6 +2449,8 @@ method petstore/pkg.PetApiInterface.UpdatePetWithHTTPInfo(context.Context, int64
 method petstore/pkg.PetApiInterface.UploadPetCertificate(context.Context, int64, *petstore/pkg/options.UploadPetCertificateOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
 method petstore/pkg.PetApiInterface.UploadPetCertificateWithHTTPInfo(context.Context, int64, *petstore/pkg/options.UploadPetCertificateOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method petstore/pkg.PetApiInterface.UploadPetDocument(context.Context, int64, *petstore/pkg/options.UploadPetDocumentOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
+method petstore/pkg.PetApiInterface.UploadPetDocumentOctet(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
+method petstore/pkg.PetApiInterface.UploadPetDocumentOctetWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method petstore/pkg.PetApiInterface.UploadPetDocumentWithHTTPInfo(context.Context, int64, *petstore/pkg/options.UploadPetDocumentOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.ApiResponse], error)
 method petstore/pkg.PetApiInterface.UploadPetScan(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ByteStream, error)
 method petstore/pkg.PetApiInterface.UploadPetScanWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg.ByteStream], error)
@@ -2432,6 +2470,7 @@ method petstore/pkg.StoreApiInterface.CreateAccount(context.Context, petstore/pk
 method petstore/pkg.StoreApiInterface.CreateAccountWithHTTPInfo(context.Context, petstore/pkg/models.Account, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Account], error)
 method petstore/pkg.StoreApiInterface.DeleteOrder(context.Context, int64, ...petstore/pkg.RequestOption) error
 method petstore/pkg.StoreApiInterface.DeleteOrderWithHTTPInfo(context.Context, int64, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method petstore/pkg.StoreApiInterface.ExportOrderLinesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.ExportOrdersSequenceStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.ExportOrdersStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.JsonLinesStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.GetAuditTrail(context.Context, *petstore/pkg/options.GetAuditTrailOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.ApiResponse, error)
@@ -2487,6 +2526,7 @@ method petstore/pkg.StoreApiInterface.SubmitAllowanceWithHTTPInfo(context.Contex
 method petstore/pkg.StoreApiInterface.TraceMemo(context.Context, string, ...petstore/pkg.RequestOption) error
 method petstore/pkg.StoreApiInterface.TraceMemoWithHTTPInfo(context.Context, string, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.StoreApiInterface.WatchNoticesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[string], error)
+method petstore/pkg.StoreApiInterface.WatchOrderEnvelopesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.WatchOrdersStream(context.Context, *petstore/pkg/options.WatchOrdersOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StreamingApiClient.SendStreaming(string, string, map[string]string, any, *petstore/pkg.RequestOptions) (*petstore/pkg.ApiStreamResponse, error)
 method petstore/pkg/auth.AccessTokenInvalidator.InvalidateAccessToken()
@@ -2738,6 +2778,7 @@ type petstore/pkg/models.PetCatalogPage struct
 type petstore/pkg/models.PetCriteria struct
 type petstore/pkg/models.PetEventPage struct
 type petstore/pkg/models.PetFood struct
+type petstore/pkg/models.PetLabel struct
 type petstore/pkg/models.PetMatchPage struct
 type petstore/pkg/models.PetNextUrlPage struct
 type petstore/pkg/models.PetNotePage struct
@@ -2796,6 +2837,7 @@ type petstore/pkg/models.UnexpectedFailure struct
 type petstore/pkg/models.UpstreamFailure struct
 type petstore/pkg/models.Vehicle struct
 type petstore/pkg/models.WetFood struct
+type petstore/pkg/options.AddPetLabelFormOptions struct
 type petstore/pkg/options.AddPetOptions struct
 type petstore/pkg/options.AddPetPhotosOptions struct
 type petstore/pkg/options.AddPetTreatmentOptions struct
@@ -2829,6 +2871,7 @@ type petstore/pkg/options.ListPetPageNumbersOptions struct
 type petstore/pkg/options.ListPetsAfterOptions struct
 type petstore/pkg/options.OptionsMemoResponseHeaders struct
 type petstore/pkg/options.PatchMemoResponseHeaders struct
+type petstore/pkg/options.ReadPetAsMachineOptions struct
 type petstore/pkg/options.SearchStoreOptions struct
 type petstore/pkg/options.SetPetPreferencesOptions struct
 type petstore/pkg/options.UploadPetCertificateOptions struct

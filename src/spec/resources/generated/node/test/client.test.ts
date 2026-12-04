@@ -133,10 +133,10 @@ describe("Client", () => {
       transport,
       { callHook },
     );
-    await client.pet.getPetById(1);
+    await client.pet.getPetById(1n);
     await Client.withToken(host, "test-token", transport, {
       callHook,
-    }).pet.getPetById(1);
+    }).pet.getPetById(1n);
 
     expect(operations).toEqual([
       "getPetById",
@@ -567,7 +567,7 @@ describe("Client", () => {
         transport,
       );
 
-      await client.pet.deletePet(1);
+      await client.pet.deletePet(1n);
 
       expect(seen[seen.length - 1]!.headers["Authorization"]).toBe(
         "Bearer default-token",
@@ -594,7 +594,7 @@ describe("Client", () => {
         transport,
       );
 
-      await client.pet.deletePet(1);
+      await client.pet.deletePet(1n);
 
       expect(seen.map((call) => call.url.split("?")[0])).toEqual([
         "https://auth.example.com/oauth/token",
@@ -644,7 +644,7 @@ describe("Client", () => {
       const { transport, started, release } = gatedFetch();
       const client = new Client(closable, transport);
 
-      const pending = client.pet.getPetById(1);
+      const pending = client.pet.getPetById(1n);
       await started;
       await client.close();
       release();
@@ -659,7 +659,7 @@ describe("Client", () => {
 
       await client.close();
 
-      await expect(client.pet.getPetById(1)).rejects.toThrow(
+      await expect(client.pet.getPetById(1n)).rejects.toThrow(
         new Error("ApiClient has been closed and can no longer send requests"),
       );
       expect(calls()).toBe(0);
@@ -678,7 +678,7 @@ describe("Client", () => {
     test("closing a client returns without waiting for a running request and does not cancel it", async () => {
       const { transport, started, release } = gatedFetch();
       const client = new Client(closable, transport);
-      const pending = client.pet.getPetById(1);
+      const pending = client.pet.getPetById(1n);
       await started;
 
       await expect(client.close()).resolves.toBeUndefined();
@@ -715,7 +715,7 @@ describe("Client", () => {
     try {
       const baseUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
       const client = new Client(new BearerAuthenticator(baseUrl, "test-token"));
-      const open = await client.pet.getPetAvatar(1);
+      const open = await client.pet.getPetAvatar(1n);
       const reader = open.getReader();
       expect(new TextDecoder().decode((await reader.read()).value!)).toBe(
         "tick",
@@ -728,7 +728,7 @@ describe("Client", () => {
       await expect(reader.read()).rejects.toThrow(
         new Error("ApiClient has been closed and can no longer send requests"),
       );
-      await expect(client.pet.getPetAvatar(1)).rejects.toThrow(
+      await expect(client.pet.getPetAvatar(1n)).rejects.toThrow(
         new Error("ApiClient has been closed and can no longer send requests"),
       );
     } finally {

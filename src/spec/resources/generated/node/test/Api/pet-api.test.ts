@@ -101,6 +101,7 @@ describe("PetApi", () => {
     expect(result.name).toBeDefined();
   });
 
+  // bhv: langnode182
   test("a pet with an int64 above 2^53 round-trips exactly through the request and the response", async () => {
     let sentBody = "";
     const echoClient: ApiClient = {
@@ -149,7 +150,7 @@ describe("PetApi", () => {
 
   // bhv: operations047
   test("getting a pet by id returns that pet", async () => {
-    const result = await api.getPetById(1);
+    const result = await api.getPetById(1n);
 
     expect(result).toBeDefined();
     expect(result.id).toBeDefined();
@@ -165,26 +166,26 @@ describe("PetApi", () => {
       status: PetStatusEnum.Pending,
     });
 
-    const result = await api.updatePet(1, pet);
+    const result = await api.updatePet(1n, pet);
 
     expect(result).toBeDefined();
   });
 
   // bhv: operations027
   test("deleting a pet sends the delete request and returns nothing", async () => {
-    await api.deletePet(1);
+    await api.deletePet(1n);
   });
 
   // bhv: operations070
   test("setting a pet avatar uploads the avatar bytes", async () => {
     const body = Buffer.from([0xff, 0xd8, 0xff]);
 
-    await api.setPetAvatarJpeg(1, BodySource.of(body));
+    await api.setPetAvatarJpeg(1n, BodySource.of(body));
   });
 
   // bhv: operations045
   test("getting a pet avatar returns the avatar bytes", async () => {
-    const result = await api.getPetAvatarWithHttpInfo(1);
+    const result = await api.getPetAvatarWithHttpInfo(1n);
     const stream = result.data as ByteStream;
 
     expect(stream).toBeInstanceOf(ByteStream);
@@ -194,7 +195,7 @@ describe("PetApi", () => {
 
   // bhv: streaming009
   test("a stream exposes the status and the lower cased response headers", async () => {
-    const stream = await api.getPetAvatar(1);
+    const stream = await api.getPetAvatar(1n);
     try {
       expect(stream.statusCode).toBe(200);
       expect(stream.headers.names()).toContain("content-type");
@@ -204,7 +205,7 @@ describe("PetApi", () => {
     } finally {
       await stream.close();
     }
-    const result = await api.getPetAvatarWithHttpInfo(1);
+    const result = await api.getPetAvatarWithHttpInfo(1n);
     const data = result.data as ByteStream;
     try {
       expect(result.statusCode).toBe(data.statusCode);
@@ -221,7 +222,7 @@ describe("PetApi", () => {
     // application/json arrives as a JSON string literal ("dGVzdC1pbWFnZQ==").
     // The SDK must JSON-parse it and base64-decode the inner string to raw
     // bytes — not return the quoted literal nor the un-decoded base64 string.
-    const result = await api.getPetAvatarThumbnail(1);
+    const result = await api.getPetAvatarThumbnail(1n);
 
     expect(result instanceof Uint8Array).toBe(true);
     expect(new TextDecoder().decode(result)).toBe("test-image");
@@ -234,14 +235,14 @@ describe("PetApi", () => {
       "base64",
     );
 
-    await api.setPetAvatarThumbnail(1, request);
+    await api.setPetAvatarThumbnail(1n, request);
   });
 
   // bhv: operations090
   test("uploading a pet certificate sends the certificate and returns the result", async () => {
     const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
 
-    const result = await api.uploadPetCertificate(1, { file });
+    const result = await api.uploadPetCertificate(1n, { file });
 
     expect(result).toBeDefined();
   });
@@ -250,7 +251,7 @@ describe("PetApi", () => {
   test("uploading a pet document sends the document and returns the result", async () => {
     const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
 
-    const result = await api.uploadPetDocument(1, {
+    const result = await api.uploadPetDocument(1n, {
       file,
       documentType: UploadPetDocumentDocumentTypeEnum.HealthCertificate,
       notes: "Annual checkup document",
@@ -267,14 +268,14 @@ describe("PetApi", () => {
       isPrimary: true,
     });
 
-    const result = await api.addPetPhotos(1, { files, metadata });
+    const result = await api.addPetPhotos(1n, { files, metadata });
 
     expect(Array.isArray(result)).toBe(true);
   });
 
   // bhv: operations035
   test("downloading a pet document returns the document stream", async () => {
-    const result = await api.downloadPetDocument(1, 100);
+    const result = await api.downloadPetDocument(1n, 100n);
 
     expect(result).toBeDefined();
     await result.close();
@@ -282,7 +283,7 @@ describe("PetApi", () => {
 
   // bhv: operations055
   test("getting a pet photo returns the photo bytes", async () => {
-    const result = await api.getPetPhoto(1, 100);
+    const result = await api.getPetPhoto(1n, 100n);
 
     expect(result).toBeDefined();
     await result.close();
@@ -319,7 +320,7 @@ describe("PetApi", () => {
         .build(),
     );
 
-    const result = await capturingApi.getPetPhoto(1, 100, {
+    const result = await capturingApi.getPetPhoto(1n, 100n, {
       headers: { Accept: "image/png" },
     });
     await result.close();
@@ -354,7 +355,7 @@ describe("PetApi", () => {
     );
     const payload = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
 
-    await capturingApi.setPetAvatarJpeg(1, BodySource.of(payload));
+    await capturingApi.setPetAvatarJpeg(1n, BodySource.of(payload));
 
     expect(capturedBody).toBeInstanceOf(BodySource);
     const opened = await (capturedBody as BodySource).open();
@@ -405,20 +406,20 @@ describe("PetApi", () => {
     const payload = Buffer.from([0x52, 0x49, 0x46, 0x46]);
 
     const chosen = await scanApi.uploadPetScan(
-      1,
+      1n,
       BodySource.of(payload),
       "image/webp",
     );
     expect(Buffer.from(await chosen.readAll()).toString("utf8")).toBe(
       "processed-scan",
     );
-    const fallback = await scanApi.uploadPetScan(1, BodySource.of(payload));
+    const fallback = await scanApi.uploadPetScan(1n, BodySource.of(payload));
     expect(Buffer.from(await fallback.readAll()).toString("utf8")).toBe(
       "processed-scan",
     );
     for (const refused of ["text/plain", "image/*"]) {
       await expect(
-        scanApi.uploadPetScan(1, BodySource.of(payload), refused),
+        scanApi.uploadPetScan(1n, BodySource.of(payload), refused),
       ).rejects.toThrow(
         new TypeError(
           `Unsupported request content-type '${refused}' for uploadPetScan; declared types are [image/*]`,
@@ -473,7 +474,7 @@ describe("PetApi", () => {
         undefined,
         Configuration.builder().baseUrl(`http://127.0.0.1:${port}`).build(),
       );
-      await streamingApi.attachPetFiles(1, {
+      await streamingApi.attachPetFiles(1n, {
         file: BodySource.once(stream),
         caption: "hello",
       });
@@ -487,7 +488,7 @@ describe("PetApi", () => {
 
   // bhv: operations060
   test("get pet tag uses the matrix and label path styles", async () => {
-    const result = await api.getPetTag(5, "cute", {
+    const result = await api.getPetTag(5n, "cute", {
       colors: ["blue", "black"],
       sizes: ["S", "M"],
     });
@@ -524,7 +525,7 @@ describe("PetApi", () => {
         .build();
       const styledApi = new PetApi(undefined, cfg);
 
-      await styledApi.getPetTag(5, "cute", {
+      await styledApi.getPetTag(5n, "cute", {
         colors: ["blue", "black"],
         sizes: ["S", "M"],
       });
@@ -607,7 +608,7 @@ describe("PetApi", () => {
         .build(),
     );
 
-    const result = await closedPortApi.getExternalPetInfo(1, new MockServer());
+    const result = await closedPortApi.getExternalPetInfo(1n, new MockServer());
 
     expect(result).toBeDefined();
   });
@@ -619,7 +620,7 @@ describe("PetApi", () => {
         return baseUrl;
       }
     }
-    const result = await api.getExternalPetInfo(1, new MockServer(), {
+    const result = await api.getExternalPetInfo(1n, new MockServer(), {
       signal: new AbortController().signal,
     });
 
@@ -629,7 +630,7 @@ describe("PetApi", () => {
   // bhv: misc035
   test("a call whose signal is already aborted is rejected with an abort error not a timeout", async () => {
     const error = await api
-      .getPetById(1, undefined, { signal: AbortSignal.abort() })
+      .getPetById(1n, undefined, { signal: AbortSignal.abort() })
       .catch((e: unknown) => e);
 
     expect((error as Error).name).toBe("AbortError");
@@ -637,7 +638,7 @@ describe("PetApi", () => {
 
   // bhv: langnode009
   test("an operation called without an options object still applies the per call settings", async () => {
-    const result = await api.getPetPassport(1, {
+    const result = await api.getPetPassport(1n, {
       timeout: 5000,
       maxRetries: 0,
       headers: { "X-Trace-Id": "abc" },
@@ -648,7 +649,7 @@ describe("PetApi", () => {
 
   // bhv: operations053
   test("getting a pet passport returns the passport with its fields", async () => {
-    const result = await api.getPetPassport(1);
+    const result = await api.getPetPassport(1n);
 
     expect(result).toBeDefined();
     expect(result.pet).toBeDefined();
@@ -658,7 +659,7 @@ describe("PetApi", () => {
 
   // bhv: operations151
   test("a passport in a second media type with the same schema decodes to the same model", async () => {
-    const result = await api.getPetPassport(1);
+    const result = await api.getPetPassport(1n);
 
     expect(result).toBeDefined();
     expect(result.pet).toBeDefined();
@@ -682,7 +683,7 @@ describe("PetApi", () => {
 
   // bhv: operations048
   test("get pet by id with http info", async () => {
-    const result = await api.getPetByIdWithHttpInfo(1);
+    const result = await api.getPetByIdWithHttpInfo(1n);
 
     expect(result.statusCode).toBe(200);
     expect(result.data).toBeDefined();
@@ -698,7 +699,7 @@ describe("PetApi", () => {
       status: PetStatusEnum.Pending,
     });
 
-    const result = await api.updatePetWithHttpInfo(1, pet);
+    const result = await api.updatePetWithHttpInfo(1n, pet);
 
     expect(result.statusCode).toBeGreaterThanOrEqual(200);
     expect(result.statusCode).toBeLessThan(300);
@@ -706,7 +707,7 @@ describe("PetApi", () => {
 
   // bhv: operations031
   test("delete pet with http info", async () => {
-    const result = await api.deletePetWithHttpInfo(1);
+    const result = await api.deletePetWithHttpInfo(1n);
 
     expect(result.statusCode).toBeGreaterThanOrEqual(200);
     expect(result.statusCode).toBeLessThan(300);
@@ -723,7 +724,7 @@ describe("PetApi", () => {
 
   // bhv: operations054
   test("get pet passport with http info", async () => {
-    const result = await api.getPetPassportWithHttpInfo(1);
+    const result = await api.getPetPassportWithHttpInfo(1n);
 
     expect(result.statusCode).toBe(200);
     expect(result.data).toBeDefined();
@@ -763,7 +764,7 @@ describe("PetApi top-level byte responses", () => {
       '"!!not*base64??"',
     );
     try {
-      await expect(mockApi.getPetAvatarThumbnail(1)).rejects.toBeInstanceOf(
+      await expect(mockApi.getPetAvatarThumbnail(1n)).rejects.toBeInstanceOf(
         SerializationError,
       );
     } finally {
@@ -781,7 +782,7 @@ describe("PetApi", () => {
       '{"message":"Pet not found"}',
     );
     try {
-      await expect(mockApi.getPetById(99999)).rejects.toBeInstanceOf(
+      await expect(mockApi.getPetById(99999n)).rejects.toBeInstanceOf(
         NotFoundError,
       );
     } finally {
@@ -801,7 +802,7 @@ describe("PetApi", () => {
         '{"message":"failed"}',
       );
       try {
-        await expect(mockApi.getPetById(1)).rejects.toBeInstanceOf(errorClass);
+        await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(errorClass);
       } finally {
         close();
       }
@@ -815,7 +816,7 @@ describe("PetApi", () => {
       '{"message":"Internal server error"}',
     );
     try {
-      await expect(mockApi.getPetById(1)).rejects.toBeInstanceOf(
+      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
         InternalServerError,
       );
     } finally {
@@ -843,7 +844,7 @@ describe("PetApi", () => {
           .build(),
       );
 
-      const error = await statusApi.getPetById(1).catch((e: unknown) => e);
+      const error = await statusApi.getPetById(1n).catch((e: unknown) => e);
 
       expect((error as Error).constructor).toBe(expected);
       expect((error as ClientError).statusCode).toBe(status);
@@ -858,7 +859,7 @@ describe("PetApi", () => {
       "FAKE_BINARY_DATA",
     );
     try {
-      const result = await mockApi.getPetAvatar(1);
+      const result = await mockApi.getPetAvatar(1n);
       const bytes: unknown = await result.readAll();
       expect(bytes).toBeInstanceOf(Uint8Array);
       expect(Buffer.isBuffer(bytes)).toBe(false);
@@ -881,7 +882,7 @@ describe("PetApi", () => {
       '"dGVzdC1pbWFnZQ=="',
     );
     try {
-      const result = await mockApi.getPetAvatarThumbnail(1);
+      const result = await mockApi.getPetAvatarThumbnail(1n);
       expect(result instanceof Uint8Array).toBe(true);
       expect(result).toEqual(new TextEncoder().encode("test-image"));
       expect(new TextDecoder().decode(result)).toBe("test-image");
@@ -899,7 +900,7 @@ describe("PetApi", () => {
     );
     try {
       const file = BodySource.of(new Uint8Array([0x25, 0x50, 0x44, 0x46]));
-      const result = await mockApi.uploadPetCertificate(1, { file });
+      const result = await mockApi.uploadPetCertificate(1n, { file });
       expect(result).toBeDefined();
     } finally {
       close();
@@ -917,8 +918,8 @@ describe("PetApi", () => {
       "",
     );
     try {
-      await expect(mockApi.getPetById(1)).rejects.toBeInstanceOf(ApiError);
-      await expect(mockApi.getPetById(1)).rejects.toThrow(
+      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(ApiError);
+      await expect(mockApi.getPetById(1n)).rejects.toThrow(
         "Expected a response body for getPetById but received none",
       );
     } finally {
@@ -930,7 +931,9 @@ describe("PetApi", () => {
       "",
     );
     try {
-      await expect(noContentApi.getPetById(1)).rejects.toBeInstanceOf(ApiError);
+      await expect(noContentApi.getPetById(1n)).rejects.toBeInstanceOf(
+        ApiError,
+      );
     } finally {
       closeNoContent();
     }
@@ -944,8 +947,8 @@ describe("PetApi", () => {
       "null",
     );
     try {
-      await expect(mockApi.getPetById(1)).rejects.toBeInstanceOf(ApiError);
-      await expect(mockApi.getPetById(1)).rejects.toThrow(
+      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(ApiError);
+      await expect(mockApi.getPetById(1n)).rejects.toThrow(
         "Expected a response body for getPetById but received none",
       );
     } finally {
@@ -968,7 +971,7 @@ describe("PetApi", () => {
     );
     try {
       // The error propagates instead of the raw string being returned.
-      await expect(mockApi.getPetById(1)).rejects.toBeInstanceOf(
+      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
         SerializationError,
       );
     } finally {
@@ -987,7 +990,7 @@ describe("PetApi", () => {
       '{"id":1,"photoUrls":["u"]}',
     );
     try {
-      await expect(mockApi.getPetById(1)).rejects.toBeInstanceOf(
+      await expect(mockApi.getPetById(1n)).rejects.toBeInstanceOf(
         SerializationError,
       );
     } finally {
@@ -1002,13 +1005,13 @@ describe("PetApi", () => {
   // bhv: operations029
   test("delete pet cookie param with CRLF fails closed", async () => {
     await expect(
-      api.deletePet(1, { apiKey: "abc\r\nInjected: yes" }),
+      api.deletePet(1n, { apiKey: "abc\r\nInjected: yes" }),
     ).rejects.toThrow(/RFC 6265/);
   });
 
   // bhv: operations028
   test("delete pet cookie param with a character outside cookie octet fails before sending", async () => {
-    await expect(api.deletePet(1, { apiKey: "abc\x00def" })).rejects.toThrow(
+    await expect(api.deletePet(1n, { apiKey: "abc\x00def" })).rejects.toThrow(
       /RFC 6265/,
     );
   });
@@ -1033,7 +1036,7 @@ describe("PetApi", () => {
         .baseUrl(`http://127.0.0.1:${addr.port}`)
         .build();
       const cookieApi = new PetApi(undefined, cfg);
-      await cookieApi.deletePet(1, { apiKey: "session-abc123" });
+      await cookieApi.deletePet(1n, { apiKey: "session-abc123" });
       expect(capturedCookie).toContain("api_key=session-abc123");
     } finally {
       server.close();
@@ -1159,7 +1162,7 @@ describe("PetApi form-urlencoded body serialization", () => {
         nickname: "Rex",
         tags: ["fast"],
       };
-      await api.setPetPreferences(1, options);
+      await api.setPetPreferences(1n, options);
       expect([...new URLSearchParams(getCapture().body).keys()]).toEqual([
         "nickname",
         "tags",
@@ -1180,7 +1183,7 @@ describe("PetApi form-urlencoded body serialization", () => {
         nickname: "Rex",
         tags: ["fast", "loyal"],
       };
-      await api.setPetPreferences(1, options);
+      await api.setPetPreferences(1n, options);
       const { body } = getCapture();
       expect(body).toContain("tags=fast");
       expect(body).toContain("tags=loyal");
@@ -1198,7 +1201,7 @@ describe("PetApi form-urlencoded body serialization", () => {
     const { api, getCapture, close } = await captureFormBody();
     try {
       const options: SetPetPreferencesOptions = { nickname: "Rex" };
-      await api.setPetPreferences(1, options);
+      await api.setPetPreferences(1n, options);
       const { body } = getCapture();
       expect(body).toContain("nickname=Rex");
       expect(body).not.toContain("note");
@@ -1214,7 +1217,7 @@ describe("PetApi form-urlencoded body serialization", () => {
   test("a date time form field is encoded in canonical form with colons and plus sign escaped", async () => {
     const { api, getCapture, close } = await captureFormBody();
     try {
-      await api.setPetPreferences(1, {
+      await api.setPetPreferences(1n, {
         nickname: "good boy",
         reminder: new Date("2024-01-01T13:45:30+02:00"),
       });
@@ -1235,7 +1238,7 @@ describe("PetApi form-urlencoded body serialization", () => {
         nickname: "good boy",
         note: "very fast",
       };
-      await api.setPetPreferences(1, options);
+      await api.setPetPreferences(1n, options);
       const { body, requestContentType } = getCapture();
       expect(requestContentType).toContain("application/x-www-form-urlencoded");
       expect(body).toContain("nickname=good+boy");
@@ -1256,7 +1259,7 @@ describe("PetApi form-urlencoded body serialization", () => {
         nickname: "Rex",
         renewalDate: new Date(Date.UTC(2024, 0, 1, 13, 45, 30)),
       };
-      await api.setPetPreferences(1, options);
+      await api.setPetPreferences(1n, options);
       const { body } = getCapture();
       const params = new URLSearchParams(body);
       expect(params.get("renewalDate")).toBe("2024-01-01");
@@ -1275,7 +1278,7 @@ describe("PetApi form-urlencoded body serialization", () => {
         nickname: "rex",
         route: "v1.0/beta:rc1 a#b",
       };
-      await api.setPetPreferences(1, options);
+      await api.setPetPreferences(1n, options);
       expect(getCapture().body).toBe(
         "nickname=rex&route=v1.0/beta:rc1%20a%23b",
       );
@@ -1292,7 +1295,7 @@ describe("PetApi form-urlencoded body serialization", () => {
         nickname: "rex",
         aliases: ["a b", "c"],
       };
-      await api.setPetPreferences(1, options);
+      await api.setPetPreferences(1n, options);
       expect(getCapture().body).toBe("nickname=rex&aliases=a+b%7Cc");
     } finally {
       close();
@@ -1307,7 +1310,7 @@ describe("PetApi form-urlencoded body serialization", () => {
         nickname: "Rex",
         reminder: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)),
       };
-      await api.setPetPreferences(1, options);
+      await api.setPetPreferences(1n, options);
       const { body } = getCapture();
       expect(body).toContain("reminder=2024-01-15T10%3A30%3A00.000%2B00%3A00");
       expect(body).not.toContain("%20");
@@ -1374,7 +1377,7 @@ describe("PetApi multipart model-part serialization", () => {
       // The convenience method deserializes the response body, so wrap it the
       // same way the neighbouring capture tests do.
       try {
-        await api.addPetPhotos(1, { files, metadata });
+        await api.addPetPhotos(1n, { files, metadata });
       } catch {
         // Deserialization of the canned response is irrelevant here; the
         // assertions below inspect the OUTGOING multipart body only.
@@ -1416,7 +1419,7 @@ describe("PetApi multipart model-part serialization", () => {
     const { api, getCapture, close } = await captureMultipartBody();
     try {
       try {
-        await api.attachPetFiles(1, {
+        await api.attachPetFiles(1n, {
           file: BodySource.of(Buffer.from("data")),
           caption: "hello",
         });
@@ -1498,7 +1501,7 @@ describe("PetApi request content-type selector", () => {
       };
 
       try {
-        await api.uploadPetDocument(1, options, "application/octet-stream");
+        await api.uploadPetDocument(1n, options, "application/octet-stream");
       } catch {
         // The canned JSON response is irrelevant; the assertions below inspect
         // the OUTGOING request framing only.
@@ -1543,7 +1546,7 @@ describe("PetApi request content-type selector", () => {
       };
 
       try {
-        await api.uploadPetDocument(1, options, "multipart/form-data");
+        await api.uploadPetDocument(1n, options, "multipart/form-data");
       } catch {
         // Canned response irrelevant; inspecting the OUTGOING framing only.
       }
@@ -1572,7 +1575,7 @@ describe("PetApi request content-type selector", () => {
       };
 
       await api
-        .uploadPetDocument(1, options, "multipart/form-data")
+        .uploadPetDocument(1n, options, "multipart/form-data")
         .catch(() => undefined);
 
       const bodyText = getCapture().body.toString("latin1");
@@ -1591,7 +1594,7 @@ describe("PetApi request content-type selector", () => {
     const { api, getCapture, close } = await captureRawBody();
     try {
       await api
-        .setPetAvatarThumbnail(1, Buffer.from([1, 2, 3, 4]))
+        .setPetAvatarThumbnail(1n, Buffer.from([1, 2, 3, 4]))
         .catch(() => undefined);
 
       expect(getCapture().body.toString("utf-8")).toBe('"AQIDBA=="');
@@ -1783,7 +1786,7 @@ describe("PetApi against a recording client", () => {
   // bhv: operations160
   test("a call to an external variant operation is sent to the URL of the generated server variant", async () => {
     await recordingApi.getExternalPetInfo(
-      1,
+      1n,
       new GetExternalPetInfoServerServer0(),
     );
 
@@ -1796,7 +1799,7 @@ describe("PetApi against a recording client", () => {
   // bhv: misc219
   test("an operation with several servers sends its request to the server chosen for it", async () => {
     await recordingApi.getStagingPetInfo(
-      1,
+      1n,
       new GetStagingPetInfoServerStagingServer(
         GetStagingPetInfoServerEnvironment.SANDBOX,
         GetStagingPetInfoServerVersion.V3,
@@ -1826,7 +1829,7 @@ describe("PetApi against a recording client", () => {
     for (const [server, prefix] of rows) {
       recorded.length = 0;
       await recordingApi.getMultiServerPetInfo(
-        1,
+        1n,
         server as Parameters<typeof recordingApi.getMultiServerPetInfo>[1],
       );
 
@@ -1850,7 +1853,7 @@ describe("PetApi against a recording client", () => {
     for (const [channel, expected] of rows) {
       recorded.length = 0;
       await recordingApi.getMultiServerPetInfo(
-        3,
+        3n,
         new GetMultiServerPetInfoServerMirror(
           GetMultiServerPetInfoServerMirrorRegion.EU,
           channel,
@@ -1907,7 +1910,7 @@ describe("PetApi against a recording client", () => {
 
   // bhv: serializationparam122
   test("an allow Reserved query value keeps its reserved characters literal on the wire", async () => {
-    await recordingApi.getPetTag(5, "sample", {
+    await recordingApi.getPetTag(5n, "sample", {
       revision: "v1.0/beta:rc1@x,y;z=1",
     });
 
@@ -1916,7 +1919,7 @@ describe("PetApi against a recording client", () => {
 
   // bhv: operations066
   test("an allow Reserved tag value keeps reserved characters and percent encodes the hash sign", async () => {
-    await recordingApi.getPetTag(5, "sample", {
+    await recordingApi.getPetTag(5n, "sample", {
       revision: "v1.0/beta:rc1#frag",
     });
 
@@ -1931,7 +1934,7 @@ describe("PetApi against a recording client", () => {
     ];
     for (const [bytes, query, header] of cases) {
       recorded.length = 0;
-      await recordingApi.getPetTag(5, "sample", {
+      await recordingApi.getPetTag(5n, "sample", {
         fingerprint: bytes,
         xFingerprint: bytes,
       });
@@ -1945,7 +1948,7 @@ describe("PetApi against a recording client", () => {
   test("get Pet Tag sends object valued query and header parameters in their styles", async () => {
     const criteria = new PetCriteria({ breed: "lab", min_age: 3 });
 
-    await recordingApi.getPetTag(5, "sample", {
+    await recordingApi.getPetTag(5n, "sample", {
       criteria,
       criteriaCsv: criteria,
       criteriaDeep: criteria,
@@ -1960,14 +1963,14 @@ describe("PetApi against a recording client", () => {
 
   // bhv: operations165
   test("a path parameter is written using the serialization style the operation declares", async () => {
-    await recordingApi.getPetTag(5, "cute");
+    await recordingApi.getPetTag(5n, "cute");
 
     expect(new URL(recorded[0]!.url).pathname).toBe("/pet/;petId=5/tag/.cute");
   });
 
   // bhv: operations058
   test("getting a pet tag returns the tag", async () => {
-    const pet = await recordingApi.getPetTag(5, "cute");
+    const pet = await recordingApi.getPetTag(5n, "cute");
 
     expect(pet.id).toBe(7n);
   });
@@ -2075,7 +2078,7 @@ describe("PetApi against a recording client", () => {
   // bhv: operations056
   test("get pet summary refuses an empty required cookie before sending", async () => {
     const error = await recordingApi
-      .getPetSummary(1, new Date(Date.UTC(2024, 0, 15)), {} as never)
+      .getPetSummary(1n, new Date(Date.UTC(2024, 0, 15)), {} as never)
       .catch((e: unknown) => e);
 
     expect((error as Error).constructor).toBe(TypeError);
@@ -2116,7 +2119,7 @@ describe("PetApi against a recording client", () => {
     );
 
     const result = await treatmentApi.addPetTreatment(
-      7,
+      7n,
       new PetTreatment(
         new Medication({ drugName: "Amoxicillin", dosage: "250mg" }),
       ),
@@ -2151,10 +2154,10 @@ describe("PetApi against a recording client", () => {
         Configuration.builder().baseUrl(`http://127.0.0.1:${port}`).build(),
       );
 
-      await uploadApi.uploadPetDocument(1, {
+      await uploadApi.uploadPetDocument(1n, {
         file: BodySource.of(Buffer.from("document-content")),
         isPrimary: true,
-        pageCount: 3,
+        pageCount: 3n,
         takenAt: new Date(Date.UTC(2024, 0, 15, 10, 30, 0)),
         swatch: Swatch.Red,
       });
@@ -2194,7 +2197,7 @@ describe("PetApi against a recording client", () => {
 
   // bhv: operations153
   test("an operation with no chosen server is sent to the client base URL", async () => {
-    await recordingApi.getExternalPetInfo(1);
+    await recordingApi.getExternalPetInfo(1n);
 
     expect(
       recorded[0]!.url.startsWith("https://client-base.example.com/"),
@@ -2213,7 +2216,7 @@ describe("PetApi against a recording client", () => {
   // bhv: operations057
   test("a call sends the matrix date segment the session cookie and the date array", async () => {
     await recordingApi.getPetSummary(
-      1,
+      1n,
       new Date(Date.UTC(2024, 0, 15, 13, 45, 30)),
       { session: "abc" },
     );
@@ -2226,7 +2229,7 @@ describe("PetApi against a recording client", () => {
   // bhv: operations162
   test("a date only parameter is sent as a bare date in form query header and path positions", async () => {
     await recordingApi.getPetSummary(
-      1,
+      1n,
       new Date(Date.UTC(2024, 0, 15, 13, 45, 30)),
       {
         session: "abc",
@@ -2241,7 +2244,7 @@ describe("PetApi against a recording client", () => {
 
   // bhv: serializationparam120
   test("an array of date values is written with each element as YYYY MM DD", async () => {
-    await recordingApi.getPetSummary(1, new Date(Date.UTC(2024, 0, 15)), {
+    await recordingApi.getPetSummary(1n, new Date(Date.UTC(2024, 0, 15)), {
       session: "abc",
       days: [
         new Date(Date.UTC(2024, 0, 15, 10, 30)),
@@ -2256,7 +2259,7 @@ describe("PetApi against a recording client", () => {
 
   // bhv: misc176
   test("a required cookie parameter is sent in the Cookie header with its value", async () => {
-    await recordingApi.getPetSummary(1, new Date(Date.UTC(2024, 0, 15)), {
+    await recordingApi.getPetSummary(1n, new Date(Date.UTC(2024, 0, 15)), {
       session: "abc",
     });
 
@@ -2316,7 +2319,7 @@ describe("PetApi against a recording client", () => {
   test("calling an operation with required fields and no options object names the first missing field", async () => {
     await expect(
       recordingApi.getPetSummary(
-        1,
+        1n,
         new Date(Date.UTC(2024, 0, 15)),
         undefined as never,
       ),
@@ -2340,14 +2343,14 @@ describe("PetApi against a recording client", () => {
   // bhv: misc007
   test("a missing required path parameter and options object are named and nothing is sent", async () => {
     await expect(
-      recordingApi.getPetSummary(1, undefined as never, undefined as never),
+      recordingApi.getPetSummary(1n, undefined as never, undefined as never),
     ).rejects.toThrow("'asOf'");
     expect(recorded).toHaveLength(0);
   });
 
   // bhv: misc008
   test("a supplied required cookie parameter is sent in the Cookie header", async () => {
-    await recordingApi.getPetSummary(1, new Date(Date.UTC(2024, 0, 15)), {
+    await recordingApi.getPetSummary(1n, new Date(Date.UTC(2024, 0, 15)), {
       session: "abc123",
     });
 
@@ -2356,7 +2359,7 @@ describe("PetApi against a recording client", () => {
 
   // bhv: misc009
   test("an operation called without an options object sends none of the per call headers", async () => {
-    await recordingApi.getPetTag(5, "sample");
+    await recordingApi.getPetTag(5n, "sample");
 
     expect(recorded[0]!.headers["X-Criteria"]).toBeUndefined();
   });
@@ -2365,7 +2368,7 @@ describe("PetApi against a recording client", () => {
   test("a cookie value already percent encoded by the caller reaches the wire unchanged", async () => {
     for (const value of ["abc123", "a%20b%3Bc", "a=b", "x/y:z"]) {
       recorded.length = 0;
-      await recordingApi.deletePet(1, { apiKey: value });
+      await recordingApi.deletePet(1n, { apiKey: value });
 
       expect(recorded).toHaveLength(1);
       expect(recorded[0]!.headers["Cookie"]).toBe(`api_key=${value}`);
@@ -2379,7 +2382,7 @@ describe("PetApi against a recording client", () => {
     ).filter((c) => !['"', ",", ";", "\\"].includes(c));
     const value = octets.join("");
 
-    await recordingApi.deletePet(1, { apiKey: value });
+    await recordingApi.deletePet(1n, { apiKey: value });
 
     expect(recorded).toHaveLength(1);
     expect(recorded[0]!.headers["Cookie"]).toBe(`api_key=${value}`);
@@ -2407,13 +2410,13 @@ describe("PetApi against a recording client", () => {
           .build(),
       );
 
-      await expect(textApi.deletePet(1)).resolves.toBeUndefined();
+      await expect(textApi.deletePet(1n)).resolves.toBeUndefined();
     }
   });
 
   // bhv: misc213
   test("an optional array query parameter is serialized in its declared style never bracketed", async () => {
-    await recordingApi.getPetTag(5, "cute", { colors: ["blue", "black"] });
+    await recordingApi.getPetTag(5n, "cute", { colors: ["blue", "black"] });
 
     const url = recorded[recorded.length - 1]!.url;
     expect(url).toContain("colors=blue%7Cblack");
@@ -2424,7 +2427,7 @@ describe("PetApi against a recording client", () => {
   test("a cookie value that cannot be sent is refused before the request goes out", async () => {
     for (const value of ["a b", "a;b", "a,b", 'a"b', "a\\b", "café", "a\tb"]) {
       const error = await recordingApi
-        .deletePet(1, { apiKey: value })
+        .deletePet(1n, { apiKey: value })
         .catch((e: unknown) => e);
 
       expect((error as Error).constructor).toBe(TypeError);
@@ -2594,7 +2597,7 @@ describe("PetApi against a recording client", () => {
         ),
       ).toBe(false);
       // @ts-expect-error an Options object takes no per-call authenticator
-      await recordingApi.deletePet(1, { auth: bearer });
+      await recordingApi.deletePet(1n, { auth: bearer });
     });
   });
 });
@@ -2618,7 +2621,7 @@ function fakePetApi(failWith?: Error): {
 }
 
 /** Code under test: it takes the group interface, never the generated class. */
-async function lookUp(group: PetApiInterface, petId: number): Promise<Pet> {
+async function lookUp(group: PetApiInterface, petId: bigint): Promise<Pet> {
   return group.getPetById(petId);
 }
 
@@ -2642,10 +2645,10 @@ describe("PetApi mocking", () => {
   test("a hand written fake of a group is accepted wherever the group interface is", async () => {
     const { fake, calls } = fakePetApi();
 
-    const pet = await lookUp(fake, 42);
+    const pet = await lookUp(fake, 42n);
 
     expect(pet.name).toBe("fake");
-    expect(calls.map((call) => call[0])).toEqual([42]);
+    expect(calls.map((call) => call[0])).toEqual([42n]);
   });
 
   // bhv: mocking004
@@ -2657,11 +2660,11 @@ describe("PetApi mocking", () => {
       '{"message":"Pet not found"}',
     );
     try {
-      expect(await classify(() => lookUp(fake, 1))).toBe("not found");
-      expect(await classify(() => lookUp(real, 1))).toBe(
-        await classify(() => lookUp(fake, 1)),
+      expect(await classify(() => lookUp(fake, 1n))).toBe("not found");
+      expect(await classify(() => lookUp(real, 1n))).toBe(
+        await classify(() => lookUp(fake, 1n)),
       );
-      await expect(lookUp(fake, 1)).rejects.toBeInstanceOf(ApiError);
+      await expect(lookUp(fake, 1n)).rejects.toBeInstanceOf(ApiError);
     } finally {
       close();
     }
@@ -2671,8 +2674,8 @@ describe("PetApi mocking", () => {
   test("an operation called through the interface sends the same request and returns the same result", async () => {
     const viaInterface: PetApiInterface = api;
 
-    const direct = await api.getPetByIdWithHttpInfo(1);
-    const through = await viaInterface.getPetByIdWithHttpInfo(1);
+    const direct = await api.getPetByIdWithHttpInfo(1n);
+    const through = await viaInterface.getPetByIdWithHttpInfo(1n);
 
     expect(through.statusCode).toBe(direct.statusCode);
     expect(through.rawBody).toBe(direct.rawBody);
@@ -2683,9 +2686,9 @@ describe("PetApi mocking", () => {
   test("calling an operation without per call options reaches the fake with the options absent", async () => {
     const { fake, calls } = fakePetApi();
 
-    await lookUp(fake, 7);
+    await lookUp(fake, 7n);
 
-    expect(calls).toEqual([[7, undefined, undefined]]);
+    expect(calls).toEqual([[7n, undefined, undefined]]);
   });
 });
 
@@ -2714,8 +2717,8 @@ describe("PetApi misc behaviours", () => {
       },
     });
 
-    await api.setPetAvatarJpeg(1, BodySource.of(new Uint8Array([1, 2, 3])));
-    await api.setPetAvatarJpeg(1, BodySource.once(stream));
+    await api.setPetAvatarJpeg(1n, BodySource.of(new Uint8Array([1, 2, 3])));
+    await api.setPetAvatarJpeg(1n, BodySource.once(stream));
 
     expect(seenBodies).toEqual([
       Buffer.from([1, 2, 3]),
@@ -2725,7 +2728,7 @@ describe("PetApi misc behaviours", () => {
 
   // bhv: misc010
   test("an operation whose options have required fields refuses a call that omits the options", async () => {
-    await expect(api.addPetPhotos(1, undefined as never)).rejects.toThrow(
+    await expect(api.addPetPhotos(1n, undefined as never)).rejects.toThrow(
       TypeError,
     );
   });

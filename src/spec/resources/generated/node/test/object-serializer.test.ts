@@ -1111,7 +1111,7 @@ describe("ObjectSerializer", () => {
     // bhv: serializationobject202
     test("a null field is omitted on serialize while non null fields are kept", () => {
       const json = ObjectSerializer.serialize(
-        new Category({ id: null as unknown as number, name: "Dogs" }),
+        new Category({ id: null as unknown as bigint, name: "Dogs" }),
       );
       expect(JSON.parse(json)).toStrictEqual({ name: "Dogs" });
     });
@@ -1677,6 +1677,7 @@ describe("ObjectSerializer", () => {
     const petJson = (fields: string) =>
       `{"name":"rex","photoUrls":[],${fields}}`;
 
+    // bhv: langnode175
     test("a decoded int64 above 2^53 keeps every digit", () => {
       const pet = ObjectSerializer.deserialize(
         ObjectSerializer.parseJson(
@@ -1688,6 +1689,7 @@ describe("ObjectSerializer", () => {
       expect(pet?.microchipId).toBe(-9223372036854775808n);
     });
 
+    // bhv: langnode177
     test("an int64 bigint is written back as a bare JSON number with every digit", () => {
       const pet = ObjectSerializer.deserialize(
         ObjectSerializer.parseJson(petJson('"microchipId":9007199254740993')),
@@ -1701,6 +1703,14 @@ describe("ObjectSerializer", () => {
       );
     });
 
+    // bhv: langnode178
+    test("an int64 bigint above the int64 range is refused when serialized", () => {
+      expect(() => ObjectSerializer.serialize({ count: 2n ** 63n })).toThrow(
+        SerializationError,
+      );
+    });
+
+    // bhv: langnode176
     test("a whole number written with an exponent or a trailing zero is refused like a fraction", () => {
       expect(() =>
         ObjectSerializer.deserialize(
@@ -1718,6 +1728,7 @@ describe("ObjectSerializer", () => {
       ).toThrow(/microchipId must be an integer/);
     });
 
+    // bhv: langnode179
     test("an int64 that is a fraction, quoted or out of range is refused", () => {
       for (const fields of [
         '"id":1.5',
@@ -1733,6 +1744,7 @@ describe("ObjectSerializer", () => {
       }
     });
 
+    // bhv: langnode181
     test("the bigint leaf reads the digits of the number, refusing a fraction and a string", () => {
       expect(ObjectSerializer.deserializeLeaf(10, "bigint")).toBe(10n);
       expect(() => ObjectSerializer.deserializeLeaf(1.5, "bigint")).toThrow(
@@ -1744,6 +1756,7 @@ describe("ObjectSerializer", () => {
       );
     });
 
+    // bhv: langnode180
     test("stringify writes a bigint as its decimal digits", () => {
       expect(ObjectSerializer.stringify(9007199254740993n)).toBe(
         "9007199254740993",
@@ -3492,7 +3505,7 @@ describe("validation happens at decode, never at construction (F316)", () => {
     expect(
       () =>
         new Category({
-          id: "1" as unknown as number,
+          id: "1" as unknown as bigint,
           name: ["Dogs"] as unknown as string,
         }),
     ).not.toThrow();
@@ -3587,7 +3600,7 @@ describe("model with (copy)", () => {
   test("a copy clears an optional field only when null is passed explicitly else keeps it", () => {
     const original = new Category({ id: 1n, name: "Dogs" });
 
-    expect(original.with({ id: 2 }).name).toBe("Dogs");
+    expect(original.with({ id: 2n }).name).toBe("Dogs");
     expect(original.with({ name: null as unknown as string }).name).toBeNull();
   });
 
@@ -3602,7 +3615,7 @@ describe("model with (copy)", () => {
   test("copying a model never validates the values it is given", () => {
     const original = new Category({ id: 1n, name: "Dogs" });
 
-    expect(original.with({ id: "one" as unknown as number }).id).toBe("one");
+    expect(original.with({ id: "one" as unknown as bigint }).id).toBe("one");
     expect(original.id).toBe(1n);
   });
 
