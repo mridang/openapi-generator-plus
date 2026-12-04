@@ -2,6 +2,7 @@ package io.github.mridang.codegen;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
+import io.github.mridang.codegen.generators.MediaTypeVariants;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -102,6 +103,9 @@ final class FileRoleNormaliser {
             // inline request and response bodies become models named after the operation
             names.schemas.add(operationId + "request");
             names.schemas.add(operationId + "response");
+            for (String variant : mediaTypeVariantOperationIds(root, operation)) {
+              names.operations.add(roleName(variant));
+            }
           }
           for (JsonNode tag : operation.path("tags")) {
             names.tags.add(roleName(tag.asText()));
@@ -109,6 +113,36 @@ final class FileRoleNormaliser {
         }
       }
       return names;
+    }
+
+    /**
+     * The raw operation identifiers of the media-type variants of one operation, derived with the
+     * generator's own naming ({@link MediaTypeVariants}): every declared request media type except
+     * the plain one gets the operation identifier plus its suffix. Empty when the body declares at
+     * most one type.
+     */
+    private static List<String> mediaTypeVariantOperationIds(JsonNode root, JsonNode operation) {
+      JsonNode body = operation.path("requestBody");
+      String ref = body.path("$ref").asText("");
+      if (ref.startsWith("#/components/requestBodies/")) {
+        body = root.path("components").path("requestBodies")
+            .path(ref.substring("#/components/requestBodies/".length()));
+      }
+      List<String> types = new ArrayList<>();
+      body.path("content").fieldNames().forEachRemaining(types::add);
+      List<String> variants = new ArrayList<>();
+      if (types.size() <= 1) {
+        return variants;
+      }
+      String operationId = operation.get("operationId").asText();
+      List<String> suffixes = MediaTypeVariants.suffixes(types);
+      int plain = MediaTypeVariants.primaryIndex(types);
+      for (int i = 0; i < types.size(); i++) {
+        if (i != plain) {
+          variants.add(operationId + MediaTypeVariants.rawSuffix(suffixes.get(i)));
+        }
+      }
+      return variants;
     }
   }
 

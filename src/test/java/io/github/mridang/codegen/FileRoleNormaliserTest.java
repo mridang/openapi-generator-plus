@@ -60,6 +60,8 @@ class FileRoleNormaliserTest {
             row("python", "petstore_client/models/pet_with_owner.py", Kind.PER_SPEC, "model:petwithowner"),
             row("swift", "Sources/PetstoreClient/Models/ModelError.swift", Kind.PER_SPEC, "model:error"),
             row("go", "pkg/models/set_pet_avatar_request.go", Kind.PER_SPEC, "model:setpetavatarrequest"),
+            row("dart", "lib/src/api/options/set_pet_avatar_jpeg_options.dart", Kind.PER_SPEC, "options:setpetavatarjpegoptions"),
+            row("java", "src/main/java/com/example/petstore/api/options/PostNoteXmlOptions.java", Kind.PER_SPEC, "options:postnotexmloptions"),
             row("php", "lib/Models/OrderStatusEnum.php", Kind.PER_SPEC, "enum:orderstatusenum"),
             row("go", "pkg/models/set.go", Kind.UNKNOWN, "model:set"),
             row("python", "petstore_client/__init__.py", Kind.PACKAGE_INDEX, "init"),
@@ -118,6 +120,13 @@ class FileRoleNormaliserTest {
     assertThat(SPEC.schemas).contains("pet", "petwithowner", "setpetavatarrequest");
     assertThat(SPEC.tags).contains("pet", "store");
     assertThat(SPEC.operations).contains("addpet", "getpetbyid");
+  }
+
+  @Test
+  void readsTheMediaTypeVariantsOfAnOperation() {
+    assertThat(SPEC.operations)
+        .contains("setpetavatarjpeg", "setpetavatarpng", "postnotexml", "uploadpetdocumentoctet")
+        .doesNotContain("addpetjson");
   }
 
   @Test
