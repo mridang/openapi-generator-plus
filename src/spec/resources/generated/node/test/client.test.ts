@@ -218,7 +218,7 @@ describe("Client", () => {
       );
 
       await client.pet.addPet(
-        new Pet({ id: 1, name: "x", photoUrls: new Set<string>() }),
+        new Pet({ id: 1n, name: "x", photoUrls: new Set<string>() }),
       );
 
       expect(seen[0]!.url.startsWith("https://arg.example.com/")).toBe(true);
@@ -246,7 +246,7 @@ describe("Client", () => {
       );
 
       await client.pet.addPet(
-        new Pet({ id: 1, name: "x", photoUrls: new Set<string>() }),
+        new Pet({ id: 1n, name: "x", photoUrls: new Set<string>() }),
       );
 
       expect(seen[0]).toBe("Bearer arg-token");
@@ -285,7 +285,7 @@ describe("Client", () => {
 
     await expect(
       client.pet.addPet(
-        new Pet({ id: 1, name: "x", photoUrls: new Set<string>() }),
+        new Pet({ id: 1n, name: "x", photoUrls: new Set<string>() }),
       ),
     ).rejects.toThrow();
     expect(calls).toBe(1);
@@ -341,7 +341,7 @@ describe("Client", () => {
   describe("credentials per security scheme", () => {
     const host = "https://api.example.com";
     const newPet = () =>
-      new Pet({ id: 1, name: "x", photoUrls: new Set<string>() });
+      new Pet({ id: 1n, name: "x", photoUrls: new Set<string>() });
 
     function recordingTransport(): {
       transport: TransportOptions;

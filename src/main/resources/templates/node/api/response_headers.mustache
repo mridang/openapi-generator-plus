@@ -94,6 +94,20 @@ function parseIntegerHeader(wireName: string, kind: string, value: string): numb
   return Number(value);
 }
 {{/usesInteger}}
+{{#usesInt64}}
+
+/** A base-10 integer with an optional sign, read exactly as an int64 (#270): no double is involved. */
+function parseInt64Header(wireName: string, kind: string, value: string): bigint {
+  if (!/^[+-]?\d+$/.test(value)) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  const exact = BigInt(value);
+  if (exact < -(2n ** 63n) || exact > 2n ** 63n - 1n) {
+    throw invalidHeader(wireName, kind, value);
+  }
+  return exact;
+}
+{{/usesInt64}}
 {{#usesNumber}}
 
 /** A decimal floating-point number. */

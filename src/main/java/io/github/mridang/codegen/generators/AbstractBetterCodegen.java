@@ -2405,11 +2405,29 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (plainString != (value instanceof String)) {
             return null;
         }
+        final String own = formatScalarDefault(resolved, value);
+        if (own != null) {
+            return own;
+        }
         final Schema leaf = new Schema<>();
         leaf.setType(ModelUtils.getType(resolved));
         leaf.setFormat(resolved.getFormat());
         leaf.setDefault(value);
         return toDefaultValue(leaf);
+    }
+
+    /**
+     * The language's own literal for a scalar default, or null to use the shared literal. A
+     * language whose number types cannot hold every value of a format (Node's {@code bigint} for
+     * {@code int64}) overrides this; the shared literal is the default for all others.
+     *
+     * @param resolved the schema the default belongs to
+     * @param value the default the spec gives
+     * @return the literal, or null for the shared one
+     */
+    @Nullable
+    protected String formatScalarDefault(final Schema<?> resolved, final Object value) {
+        return null;
     }
 
     /**

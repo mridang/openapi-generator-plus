@@ -49,6 +49,10 @@ class PetWithOwner {
   /// Example: `10`
   final int? id;
 
+  /// Factory serial number, beyond the exact range of a JavaScript number
+  /// Example: `9007199254740993`
+  final int? microchipId;
+
   /// The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   /// Example: `doggie`
   final String name;
@@ -90,6 +94,7 @@ class PetWithOwner {
 
   const PetWithOwner({
     this.id,
+    this.microchipId,
     required this.name,
     this.category,
     required this.photoUrls,
@@ -141,6 +146,8 @@ class PetWithOwner {
       return PetWithOwner(
         id: readInt64OrNull(json['id']),
 
+        microchipId: readInt64OrNull(json['microchipId']),
+
         name: json['name'] as String,
 
         category: json['category'] != null
@@ -189,6 +196,9 @@ class PetWithOwner {
     final json = <String, dynamic>{};
     if (id != null) {
       json['id'] = id;
+    }
+    if (microchipId != null) {
+      json['microchipId'] = microchipId;
     }
 
     json['name'] = name;
@@ -239,6 +249,7 @@ class PetWithOwner {
   /// passing `null` explicitly.
   PetWithOwner copyWith({
     Object? id = copyUnset,
+    Object? microchipId = copyUnset,
     String? name,
     Object? category = copyUnset,
     Set<String>? photoUrls,
@@ -255,6 +266,7 @@ class PetWithOwner {
   }) {
     return PetWithOwner(
       id: copyField<int>(id, this.id),
+      microchipId: copyField<int>(microchipId, this.microchipId),
       name: name ?? this.name,
       category: copyField<Category>(category, this.category),
       photoUrls: photoUrls ?? this.photoUrls,
@@ -280,6 +292,7 @@ class PetWithOwner {
     if (identical(this, other)) return true;
     return other is PetWithOwner &&
         id == other.id &&
+        microchipId == other.microchipId &&
         name == other.name &&
         category == other.category &&
         const DeepCollectionEquality().equals(photoUrls, other.photoUrls) &&
@@ -303,6 +316,7 @@ class PetWithOwner {
   @override
   int get hashCode => Object.hashAll([
     id,
+    microchipId,
     name,
     category,
     const DeepCollectionEquality().hash(photoUrls),
@@ -324,5 +338,5 @@ class PetWithOwner {
   /// unchanged.
   @override
   String toString() =>
-      'PetWithOwner(id: $id, name: $name, category: $category, photoUrls: $photoUrls, tags: $tags, status: $status, location: $location, homepageUrl: $homepageUrl, thumbnailRef: $thumbnailRef, linkTemplate: $linkTemplate, ownerEmail: $ownerEmail, weightKg: $weightKg, nickname: $nickname, ownerName: $ownerName)';
+      'PetWithOwner(id: $id, microchipId: $microchipId, name: $name, category: $category, photoUrls: $photoUrls, tags: $tags, status: $status, location: $location, homepageUrl: $homepageUrl, thumbnailRef: $thumbnailRef, linkTemplate: $linkTemplate, ownerEmail: $ownerEmail, weightKg: $weightKg, nickname: $nickname, ownerName: $ownerName)';
 }

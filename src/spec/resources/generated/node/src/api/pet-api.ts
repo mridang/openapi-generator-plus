@@ -255,32 +255,32 @@ export interface PetApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
   addPetPhotos(
-    petId: number,
+    petId: bigint,
     options: AddPetPhotosOptions,
     requestOptions?: RequestOptions,
   ): Promise<Array<Photo>>;
   addPetPhotosWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options: AddPetPhotosOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Photo>>>;
   addPetTreatment(
-    petId: number,
+    petId: bigint,
     petTreatment: DeepInput<PetTreatment>,
     requestOptions?: RequestOptions,
   ): Promise<PetTreatment>;
   addPetTreatmentWithHttpInfo(
-    petId: number,
+    petId: bigint,
     petTreatment: DeepInput<PetTreatment>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetTreatment>>;
   attachPetFiles(
-    petId: number,
+    petId: bigint,
     options: AttachPetFilesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
   attachPetFilesWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options: AttachPetFilesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
@@ -293,23 +293,23 @@ export interface PetApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Adoption>>;
   deletePet(
-    petId: number,
+    petId: bigint,
     options?: DeletePetOptions,
     requestOptions?: RequestOptions,
   ): Promise<void>;
   deletePetWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options?: DeletePetOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   downloadPetDocument(
-    petId: number,
-    documentId: number,
+    petId: bigint,
+    documentId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   downloadPetDocumentWithHttpInfo(
-    petId: number,
-    documentId: number,
+    petId: bigint,
+    documentId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
   findPetsBornOn(
@@ -331,50 +331,50 @@ export interface PetApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Pet>>>;
   getExternalPetInfo(
-    petId: number,
+    petId: bigint,
     server?: GetExternalPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
   getExternalPetInfoWithHttpInfo(
-    petId: number,
+    petId: bigint,
     server?: GetExternalPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
   getMultiServerPetInfo(
-    petId: number,
+    petId: bigint,
     server?: GetMultiServerPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
   getMultiServerPetInfoWithHttpInfo(
-    petId: number,
+    petId: bigint,
     server?: GetMultiServerPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
   getPetAvatar(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   getPetAvatarWithHttpInfo(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
   getPetAvatarThumbnail(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<Uint8Array>;
   getPetAvatarThumbnailWithHttpInfo(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Uint8Array>>;
   /** @deprecated This operation is deprecated. */
   getPetById(
-    petId: number,
+    petId: bigint,
     server?: GetPetByIdServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
   /** @deprecated This operation is deprecated. */
   getPetByIdWithHttpInfo(
-    petId: number,
+    petId: bigint,
     server?: GetPetByIdServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
@@ -397,54 +397,54 @@ export interface PetApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
   getPetPassport(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<PetPassport>;
   getPetPassportWithHttpInfo(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetPassport>>;
   getPetPhoto(
-    petId: number,
-    photoId: number,
+    petId: bigint,
+    photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   getPetPhotoWithHttpInfo(
-    petId: number,
-    photoId: number,
+    petId: bigint,
+    photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>>;
   getPetSummary(
-    petId: number,
+    petId: bigint,
     asOf: string | Date,
     options: GetPetSummaryOptions,
     requestOptions?: RequestOptions,
   ): Promise<string>;
   getPetSummaryWithHttpInfo(
-    petId: number,
+    petId: bigint,
     asOf: string | Date,
     options: GetPetSummaryOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<string>>;
   getPetTag(
-    petId: number,
+    petId: bigint,
     tagName: string,
     options?: GetPetTagOptions,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
   getPetTagWithHttpInfo(
-    petId: number,
+    petId: bigint,
     tagName: string,
     options?: GetPetTagOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
   getStagingPetInfo(
-    petId: number,
+    petId: bigint,
     server?: GetStagingPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
   getStagingPetInfoWithHttpInfo(
-    petId: number,
+    petId: bigint,
     server?: GetStagingPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
@@ -571,77 +571,77 @@ export interface PetApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   setPetAvatar(
-    petId: number,
+    petId: bigint,
     body: BodySource,
     requestContentType?: "image/jpeg" | "image/png" | "application/json",
     requestOptions?: RequestOptions,
   ): Promise<void>;
   setPetAvatarWithHttpInfo(
-    petId: number,
+    petId: bigint,
     body: BodySource,
     requestContentType?: "image/jpeg" | "image/png" | "application/json",
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   setPetAvatarThumbnail(
-    petId: number,
+    petId: bigint,
     setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
     requestOptions?: RequestOptions,
   ): Promise<void>;
   setPetAvatarThumbnailWithHttpInfo(
-    petId: number,
+    petId: bigint,
     setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   setPetPreferences(
-    petId: number,
+    petId: bigint,
     options: SetPetPreferencesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
   setPetPreferencesWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options: SetPetPreferencesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
   updatePet(
-    petId: number,
+    petId: bigint,
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<Pet>;
   updatePetWithHttpInfo(
-    petId: number,
+    petId: bigint,
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
   uploadPetCertificate(
-    petId: number,
+    petId: bigint,
     options: UploadPetCertificateOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
   uploadPetCertificateWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options: UploadPetCertificateOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
   uploadPetDocument(
-    petId: number,
+    petId: bigint,
     options: UploadPetDocumentOptions,
     requestContentType?: "multipart/form-data" | "application/octet-stream",
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
   uploadPetDocumentWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options: UploadPetDocumentOptions,
     requestContentType?: "multipart/form-data" | "application/octet-stream",
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
   uploadPetScan(
-    petId: number,
+    petId: bigint,
     body: BodySource,
     requestContentType?: string,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream>;
   uploadPetScanWithHttpInfo(
-    petId: number,
+    petId: bigint,
     body: BodySource,
     requestContentType?: string,
     requestOptions?: RequestOptions,
@@ -743,7 +743,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async addPetPhotos(
-    petId: number,
+    petId: bigint,
     options: AddPetPhotosOptions,
     requestOptions?: RequestOptions,
   ): Promise<Array<Photo>> {
@@ -774,7 +774,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async addPetPhotosWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options: AddPetPhotosOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Array<Photo>>> {
@@ -801,7 +801,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -850,7 +850,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async addPetTreatment(
-    petId: number,
+    petId: bigint,
     petTreatment: DeepInput<PetTreatment>,
     requestOptions?: RequestOptions,
   ): Promise<PetTreatment> {
@@ -880,7 +880,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async addPetTreatmentWithHttpInfo(
-    petId: number,
+    petId: bigint,
     petTreatment: DeepInput<PetTreatment>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetTreatment>> {
@@ -902,7 +902,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -943,7 +943,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async attachPetFiles(
-    petId: number,
+    petId: bigint,
     options: AttachPetFilesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse> {
@@ -973,7 +973,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async attachPetFilesWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options: AttachPetFilesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
@@ -995,7 +995,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -1113,7 +1113,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws BadRequestError on HTTP 400
    */
   async deletePet(
-    petId: number,
+    petId: bigint,
     options?: DeletePetOptions,
     requestOptions?: RequestOptions,
   ): Promise<void> {
@@ -1127,7 +1127,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws BadRequestError on HTTP 400
    */
   async deletePetWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options?: DeletePetOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
@@ -1144,7 +1144,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -1204,8 +1204,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async downloadPetDocument(
-    petId: number,
-    documentId: number,
+    petId: bigint,
+    documentId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
     const downloadPetDocumentResult =
@@ -1236,8 +1236,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async downloadPetDocumentWithHttpInfo(
-    petId: number,
-    documentId: number,
+    petId: bigint,
+    documentId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>> {
     if (petId == null) {
@@ -1258,7 +1258,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -1271,7 +1271,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "documentId",
           documentId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -1519,7 +1519,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async getExternalPetInfo(
-    petId: number,
+    petId: bigint,
     server?: GetExternalPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet> {
@@ -1549,7 +1549,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async getExternalPetInfoWithHttpInfo(
-    petId: number,
+    petId: bigint,
     server?: GetExternalPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
@@ -1566,7 +1566,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -1606,7 +1606,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async getMultiServerPetInfo(
-    petId: number,
+    petId: bigint,
     server?: GetMultiServerPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet> {
@@ -1637,7 +1637,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async getMultiServerPetInfoWithHttpInfo(
-    petId: number,
+    petId: bigint,
     server?: GetMultiServerPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
@@ -1654,7 +1654,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -1696,7 +1696,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getPetAvatar(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
     const getPetAvatarResult = await this.getPetAvatarWithHttpInfo(
@@ -1725,7 +1725,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getPetAvatarWithHttpInfo(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>> {
     if (petId == null) {
@@ -1741,7 +1741,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -1777,7 +1777,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getPetAvatarThumbnail(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<Uint8Array> {
     const getPetAvatarThumbnailResult =
@@ -1804,7 +1804,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getPetAvatarThumbnailWithHttpInfo(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Uint8Array>> {
     if (petId == null) {
@@ -1820,7 +1820,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -1862,7 +1862,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @deprecated This operation is deprecated.
    */
   async getPetById(
-    petId: number,
+    petId: bigint,
     server?: GetPetByIdServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet> {
@@ -1895,7 +1895,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @deprecated This operation is deprecated.
    */
   async getPetByIdWithHttpInfo(
-    petId: number,
+    petId: bigint,
     server?: GetPetByIdServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
@@ -1912,7 +1912,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -2176,7 +2176,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getPetPassport(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<PetPassport> {
     const getPetPassportResult = await this.getPetPassportWithHttpInfo(
@@ -2205,7 +2205,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getPetPassportWithHttpInfo(
-    petId: number,
+    petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetPassport>> {
     if (petId == null) {
@@ -2221,7 +2221,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -2260,8 +2260,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getPetPhoto(
-    petId: number,
-    photoId: number,
+    petId: bigint,
+    photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ByteStream> {
     const getPetPhotoResult = await this.getPetPhotoWithHttpInfo(
@@ -2291,8 +2291,8 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getPetPhotoWithHttpInfo(
-    petId: number,
-    photoId: number,
+    petId: bigint,
+    photoId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ByteStream>> {
     if (petId == null) {
@@ -2313,7 +2313,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -2326,7 +2326,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "photoId",
           photoId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -2369,7 +2369,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getPetSummary(
-    petId: number,
+    petId: bigint,
     asOf: string | Date,
     options: GetPetSummaryOptions,
     requestOptions?: RequestOptions,
@@ -2402,7 +2402,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getPetSummaryWithHttpInfo(
-    petId: number,
+    petId: bigint,
     asOf: string | Date,
     options: GetPetSummaryOptions,
     requestOptions?: RequestOptions,
@@ -2430,7 +2430,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -2526,7 +2526,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async getPetTag(
-    petId: number,
+    petId: bigint,
     tagName: string,
     options?: GetPetTagOptions,
     requestOptions?: RequestOptions,
@@ -2558,7 +2558,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async getPetTagWithHttpInfo(
-    petId: number,
+    petId: bigint,
     tagName: string,
     options?: GetPetTagOptions,
     requestOptions?: RequestOptions,
@@ -2581,7 +2581,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "matrix",
           false,
@@ -2757,7 +2757,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async getStagingPetInfo(
-    petId: number,
+    petId: bigint,
     server?: GetStagingPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<Pet> {
@@ -2787,7 +2787,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws {ApiError} if fails to make API call
    */
   async getStagingPetInfoWithHttpInfo(
-    petId: number,
+    petId: bigint,
     server?: GetStagingPetInfoServer,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
@@ -2804,7 +2804,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -4021,7 +4021,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async setPetAvatar(
-    petId: number,
+    petId: bigint,
     body: BodySource,
     requestContentType?: "image/jpeg" | "image/png" | "application/json",
     requestOptions?: RequestOptions,
@@ -4041,7 +4041,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async setPetAvatarWithHttpInfo(
-    petId: number,
+    petId: bigint,
     body: BodySource,
     requestContentType?: "image/jpeg" | "image/png" | "application/json",
     requestOptions?: RequestOptions,
@@ -4064,7 +4064,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -4122,7 +4122,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async setPetAvatarThumbnail(
-    petId: number,
+    petId: bigint,
     setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
     requestOptions?: RequestOptions,
   ): Promise<void> {
@@ -4140,7 +4140,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async setPetAvatarThumbnailWithHttpInfo(
-    petId: number,
+    petId: bigint,
     setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
@@ -4162,7 +4162,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -4213,7 +4213,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async setPetPreferences(
-    petId: number,
+    petId: bigint,
     options: SetPetPreferencesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse> {
@@ -4244,7 +4244,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async setPetPreferencesWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options: SetPetPreferencesOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
@@ -4266,7 +4266,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -4364,7 +4364,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async updatePet(
-    petId: number,
+    petId: bigint,
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<Pet> {
@@ -4396,7 +4396,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async updatePetWithHttpInfo(
-    petId: number,
+    petId: bigint,
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>> {
@@ -4418,7 +4418,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -4459,7 +4459,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async uploadPetCertificate(
-    petId: number,
+    petId: bigint,
     options: UploadPetCertificateOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse> {
@@ -4491,7 +4491,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async uploadPetCertificateWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options: UploadPetCertificateOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
@@ -4513,7 +4513,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -4565,7 +4565,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async uploadPetDocument(
-    petId: number,
+    petId: bigint,
     options: UploadPetDocumentOptions,
     requestContentType?: "multipart/form-data" | "application/octet-stream",
     requestOptions?: RequestOptions,
@@ -4598,7 +4598,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async uploadPetDocumentWithHttpInfo(
-    petId: number,
+    petId: bigint,
     options: UploadPetDocumentOptions,
     requestContentType?: "multipart/form-data" | "application/octet-stream",
     requestOptions?: RequestOptions,
@@ -4621,7 +4621,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -4718,7 +4718,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async uploadPetScan(
-    petId: number,
+    petId: bigint,
     body: BodySource,
     requestContentType?: string,
     requestOptions?: RequestOptions,
@@ -4751,7 +4751,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async uploadPetScanWithHttpInfo(
-    petId: number,
+    petId: bigint,
     body: BodySource,
     requestContentType?: string,
     requestOptions?: RequestOptions,
@@ -4774,7 +4774,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           "petId",
           petId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,

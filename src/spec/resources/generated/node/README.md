@@ -536,18 +536,20 @@ string-shaped one as a JSON string. Use the exact operators
 (`plus`, `times`, `eq`) for prices, balances and other money-typed
 fields; build a value with `new Decimal('12.50')`.
 
-JavaScript's only number type is a 64-bit IEEE-754 float, which can
-exactly represent integers only up to `Number.MAX_SAFE_INTEGER`
-(2^53 − 1 = 9 007 199 254 740 991). API responses containing a
-`format: int64` value larger than this — Twitter / X IDs, Snowflake
-IDs, Discord IDs, and similar 64-bit auto-increment IDs — are
-**silently rounded** by `JSON.parse`.
+A `format: int64` value is a `bigint`. JavaScript's `number` is a 64-bit
+IEEE-754 float that holds integers exactly only up to
+`Number.MAX_SAFE_INTEGER` (2^53 − 1 = 9 007 199 254 740 991), so the SDK
+reads an `int64` from the digits of the JSON text rather than through the
+float. A value such as a Twitter / X ID, a Snowflake or a Discord ID keeps
+every digit. Compare it with a `bigint` literal such as `10n`, and convert
+with `Number(...)` only where a rounded value is acceptable. The `bigint`
+is written back as a bare JSON number. Reading it needs the `JSON.parse`
+source-text access of Node 21 and newer; a runtime without that access
+refuses an `int64` above 2^53 instead of rounding it.
 
-If you call an endpoint that returns such an ID, treat the returned
-number as opaque (do not do arithmetic on it) or fetch it as a string
-when the API offers it. Fixing this language-level limitation would
-require returning `bigint` instead of `number`, which breaks the
-arithmetic operators (`+`, `<`, etc.) for every existing consumer.
+An integer with no `format` stays a `number` (decision D252), so an
+identifier above 2^53 − 1 declared without a format is still rounded by
+`JSON.parse`. Declare such a field `format: int64` to get the exact type.
 
 Source: ECMA-262 §6.1.6.1.
 

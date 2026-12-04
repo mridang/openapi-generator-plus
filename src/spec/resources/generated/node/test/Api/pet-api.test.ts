@@ -89,7 +89,7 @@ describe("PetApi", () => {
   // bhv: operations022
   test("adding a pet sends the pet and returns the stored pet", async () => {
     const pet = new Pet({
-      id: 12345,
+      id: 12345n,
       name: "TestDog",
       photoUrls: new Set(["http://example.com/photo.jpg"]),
       status: PetStatusEnum.Available,
@@ -99,6 +99,42 @@ describe("PetApi", () => {
 
     expect(result).toBeDefined();
     expect(result.name).toBeDefined();
+  });
+
+  test("a pet with an int64 above 2^53 round-trips exactly through the request and the response", async () => {
+    let sentBody = "";
+    const echoClient: ApiClient = {
+      async sendRequest(
+        _method: string,
+        _url: string,
+        _headers: Record<string, string>,
+        body: unknown,
+      ): Promise<ApiHttpResponse> {
+        sentBody = String(body);
+        return {
+          statusCode: 200,
+          body: sentBody,
+          headers: new ResponseHeaders({ "content-type": "application/json" }),
+        };
+      },
+    };
+    const echoApi = new PetApi(
+      echoClient,
+      Configuration.builder()
+        .baseUrl("https://client-base.example.com")
+        .build(),
+    );
+    const pet = new Pet({
+      id: 12345n,
+      microchipId: 9007199254740993n,
+      name: "TestDog",
+      photoUrls: new Set(["http://example.com/photo.jpg"]),
+    });
+
+    const result = await echoApi.addPet(pet);
+
+    expect(sentBody).toContain('"microchipId":9007199254740993');
+    expect(result.microchipId).toBe(9007199254740993n);
   });
 
   // bhv: operations039
@@ -123,7 +159,7 @@ describe("PetApi", () => {
   // bhv: operations087
   test("updating a pet sends the pet and returns the updated pet", async () => {
     const pet = new Pet({
-      id: 1,
+      id: 1n,
       name: "UpdatedDog",
       photoUrls: new Set(["http://example.com/updated.jpg"]),
       status: PetStatusEnum.Pending,
@@ -623,7 +659,7 @@ describe("PetApi", () => {
   // bhv: operations025
   test("add pet with http info", async () => {
     const pet = new Pet({
-      id: 99,
+      id: 99n,
       name: "HttpInfoDog",
       photoUrls: new Set(["http://example.com/photo.jpg"]),
       status: PetStatusEnum.Available,
@@ -648,7 +684,7 @@ describe("PetApi", () => {
   // bhv: operations088
   test("update pet with http info", async () => {
     const pet = new Pet({
-      id: 1,
+      id: 1n,
       name: "UpdatedDog",
       photoUrls: new Set(["http://example.com/updated.jpg"]),
       status: PetStatusEnum.Pending,
@@ -1942,7 +1978,7 @@ describe("PetApi against a recording client", () => {
   test("getting a pet tag returns the tag", async () => {
     const pet = await recordingApi.getPetTag(5, "cute");
 
-    expect(pet.id).toBe(7);
+    expect(pet.id).toBe(7n);
   });
 
   // bhv: operations065
@@ -2458,7 +2494,7 @@ describe("PetApi against a recording client", () => {
     );
     const fallback = new BearerAuthenticator(host, "fallback-token");
     const newPet = () =>
-      new Pet({ id: 1, name: "x", photoUrls: new Set<string>() });
+      new Pet({ id: 1n, name: "x", photoUrls: new Set<string>() });
 
     // bhv: operations079
     test("test add pet uses the credential of the scheme the spec requires", async () => {

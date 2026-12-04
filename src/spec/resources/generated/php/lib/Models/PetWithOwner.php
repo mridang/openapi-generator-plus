@@ -27,6 +27,13 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
     public readonly ?int $id;
 
     /**
+     * Factory serial number, beyond the exact range of a JavaScript number
+     * @example 9007199254740993
+     */
+    #[SerializedName('microchipId')]
+    public readonly ?int $microchipId;
+
+    /**
      * The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @example doggie
      */
@@ -102,6 +109,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
         \Ds\Set $photoUrls,
         string $ownerName,
         ?int $id = null,
+        ?int $microchipId = null,
         ?\PetstoreClient\Models\Category $category = null,
         ?\Ds\Vector $tags = null,
         ?PetWithOwnerStatusEnum $status = null,
@@ -114,6 +122,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
         ?string $nickname = null,
     ) {
         $this->id = $id;
+        $this->microchipId = $microchipId;
         $this->name = $name;
         $this->category = $category;
         $this->photoUrls = $photoUrls;
@@ -139,6 +148,31 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $id,
+            microchipId: $this->microchipId,
+            category: $this->category,
+            tags: $this->tags,
+            status: $this->status,
+            location: $this->location,
+            homepageUrl: $this->homepageUrl,
+            thumbnailRef: $this->thumbnailRef,
+            linkTemplate: $this->linkTemplate,
+            ownerEmail: $this->ownerEmail,
+            weightKg: $this->weightKg,
+            nickname: $this->nickname,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with microchipId replaced. This model is not changed.
+     */
+    public function withMicrochipId(?int $microchipId): self
+    {
+        return new self(
+            name: $this->name,
+            photoUrls: $this->photoUrls,
+            ownerName: $this->ownerName,
+            id: $this->id,
+            microchipId: $microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,
@@ -162,6 +196,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,
@@ -185,6 +220,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $category,
             tags: $this->tags,
             status: $this->status,
@@ -210,6 +246,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,
@@ -235,6 +272,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $tags,
             status: $this->status,
@@ -258,6 +296,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $status,
@@ -281,6 +320,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,
@@ -304,6 +344,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,
@@ -327,6 +368,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,
@@ -350,6 +392,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,
@@ -373,6 +416,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,
@@ -396,6 +440,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,
@@ -419,6 +464,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $this->ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,
@@ -442,6 +488,7 @@ class PetWithOwner implements \Ds\Hashable, \Stringable
             photoUrls: $this->photoUrls,
             ownerName: $ownerName,
             id: $this->id,
+            microchipId: $this->microchipId,
             category: $this->category,
             tags: $this->tags,
             status: $this->status,

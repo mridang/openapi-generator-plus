@@ -167,7 +167,7 @@ describe('{{clientClassName}}', () => {
       }) as typeof fetch;
       const client = {{clientClassName}}.withToken('https://arg.example.com', 'arg-token', TransportOptions.builder().fetch(stub).build());
 
-      await client.pet.addPet(new Pet({ id: 1, name: 'x', photoUrls: new Set<string>() }));
+      await client.pet.addPet(new Pet({ id: 1n, name: 'x', photoUrls: new Set<string>() }));
 
       expect(seen[0]!.url.startsWith('https://arg.example.com/')).toBe(true);
       expect(seen[0]!.authorization).toBe('Bearer arg-token');
@@ -183,7 +183,7 @@ describe('{{clientClassName}}', () => {
       }) as typeof fetch;
       const client = {{clientClassName}}.withToken('https://arg.example.com', 'arg-token', TransportOptions.builder().fetch(stub).build());
 
-      await client.pet.addPet(new Pet({ id: 1, name: 'x', photoUrls: new Set<string>() }));
+      await client.pet.addPet(new Pet({ id: 1n, name: 'x', photoUrls: new Set<string>() }));
 
       expect(seen[0]).toBe('Bearer arg-token');
     });
@@ -212,7 +212,7 @@ describe('{{clientClassName}}', () => {
     }) as typeof fetch;
     const client = {{clientClassName}}.withToken('https://api.example.com', 'static-token', TransportOptions.builder().fetch(stub).build());
 
-    await expect(client.pet.addPet(new Pet({ id: 1, name: 'x', photoUrls: new Set<string>() }))).rejects.toThrow();
+    await expect(client.pet.addPet(new Pet({ id: 1n, name: 'x', photoUrls: new Set<string>() }))).rejects.toThrow();
     expect(calls).toBe(1);
   });
 
@@ -249,7 +249,7 @@ describe('{{clientClassName}}', () => {
 
   describe('credentials per security scheme', () => {
     const host = 'https://api.example.com';
-    const newPet = () => new Pet({ id: 1, name: 'x', photoUrls: new Set<string>() });
+    const newPet = () => new Pet({ id: 1n, name: 'x', photoUrls: new Set<string>() });
 
     function recordingTransport(): { transport: TransportOptions; seen: Array<{ url: string; headers: Record<string, string> }> } {
       const seen: Array<{ url: string; headers: Record<string, string> }> = [];

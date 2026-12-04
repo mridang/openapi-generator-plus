@@ -682,6 +682,16 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * rejects a bare number. */
   @Transform(({ obj }) => decodeStringDecimal(obj, '{{baseName}}'), { toClassOnly: true })
 {{/vendorExtensions.isStringDecimal}}
+{{#vendorExtensions.isBigint}}
+  /* An int64 is a bigint: decode reads its exact digits from the JSON source text, never a rounded double. */
+  @Transform(({ obj }) => decodeInt64Field(obj, '{{baseName}}'), { toClassOnly: true })
+{{/vendorExtensions.isBigint}}
+{{#vendorExtensions.hasBigint}}
+{{^vendorExtensions.isBigint}}
+  /* An array, set or map of int64 values: each element is read from its exact digits. */
+  @Transform(({ obj }) => decodeWithSource(obj, '{{baseName}}', {{>deserialize_arg}}), { toClassOnly: true })
+{{/vendorExtensions.isBigint}}
+{{/vendorExtensions.hasBigint}}
 {{#vendorExtensions.isTimeFormat}}
   /* 4.8 — `format: time` round-trips via Temporal.PlainTime. */
   @Transform(({ value }) => (typeof value === 'string' ? Temporal.PlainTime.from(value) : value), { toClassOnly: true })
@@ -1089,12 +1099,25 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     }
 {{/isInteger}}
 {{#isLong}}
+{{#vendorExtensions.isBigint}}
+    if (this.{{name}} != null && typeof this.{{name}} !== 'bigint' && typeof this.{{name}} !== 'number') {
+      throw new TypeError(`{{name}} must be a number, got ${typeof this.{{name}}}`);
+    }
+    if (this.{{name}} != null && typeof this.{{name}} === 'number') {
+      throw new TypeError(`{{name}} must be an integer, got ${this.{{name}}}`);
+    }
+    if (typeof this.{{name}} === 'bigint' && (this.{{name}} < -(2n ** 63n) || this.{{name}} > 2n ** 63n - 1n)) {
+      throw new TypeError(`{{name}} is outside the 64-bit integer range`);
+    }
+{{/vendorExtensions.isBigint}}
+{{^vendorExtensions.isBigint}}
     if (this.{{name}} != null && typeof this.{{name}} !== 'number') {
       throw new TypeError(`{{name}} must be a number, got ${typeof this.{{name}}}`);
     }
     if (this.{{name}} != null && typeof this.{{name}} === 'number' && !Number.isInteger(this.{{name}})) {
       throw new TypeError(`{{name}} must be an integer, got ${this.{{name}}}`);
     }
+{{/vendorExtensions.isBigint}}
 {{/isLong}}
 {{^isInteger}}
 {{#isShort}}

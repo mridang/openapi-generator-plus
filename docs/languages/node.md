@@ -14,7 +14,8 @@ The package runs on Node and on runtimes that have only `fetch`: Deno, Bun, Clou
 
 | OpenAPI | TypeScript type | Notes |
 |---|---|---|
-| `integer`, `int32`, `int64`, `number` with `format: float` or `double` | `number` | A JavaScript number is a double, so integers above 2^53 - 1 are rounded by `JSON.parse`. The generated README documents this. |
+| `integer`, `int32`, `number` with `format: float` or `double`, and an unformatted `integer` | `number` | A JavaScript number is a double, so an integer above 2^53 - 1 is rounded by `JSON.parse`. An unformatted `integer` stays a `number` by decision D252, so it is not exact above 2^53. The generated README documents this. |
+| `integer` with `format: int64` | `bigint` | Exact at any value in the int64 range. Decoding reads the number's digits from its source text (the `JSON.parse` reviver, Node 21 and newer); a fraction, a quoted number or a value out of range is refused. Encoding writes a bare JSON number through `JSON.rawJSON`. Decision D252. |
 | `number` with no format, `format: decimal` (number- or string-shaped) | `Decimal` from `decimal.js` | Exact arithmetic (`plus`, `times`, `eq`). Decoding builds the value from the source text of the number, which the `JSON.parse` reviver reads (Node 22 floor), never from a double, and keeps every digit and the decimal places it was written with (`12.50` is written back as `12.50`); a value you build or compute is written with the places it needs. Encoding writes plain notation, never an exponent: a bare JSON number through `JSON.rawJSON`, or a JSON string for a `type: string` decimal, which is read from a JSON string holding a plain decimal number only (a bare number or other text is refused). A `format: decimal` parameter is a `Decimal` too (D135), and so is an element of an array or map of decimals and a response body that is one decimal or a list of them, each read from its own source text (#187). Every digit is kept on the way in and on the way out, in a model, a list and a body built from maps and lists (D204). The decimal library is always a dependency, whether or not the specification uses `format: decimal` (D204). |
 | `boolean` | `boolean` | |
 | `string` | `string` | |
@@ -185,7 +186,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 ## Known limits
 
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
-- int64 values beyond 2^53 are not preserved. A `Decimal` you build yourself with `new Decimal('12.50')` drops the trailing zero (decimal.js keeps no scale) and is written as `12.5`; only a decoded value keeps the places it was written with.
+- An unformatted `type: integer` above 2^53 is not preserved: it stays a `number` (D252). An `int64` is a `bigint` and is exact (its digits come from the JSON source text, so a runtime without that access refuses an `int64` above 2^53 rather than rounding it). A `Decimal` you build yourself with `new Decimal('12.50')` drops the trailing zero (decimal.js keeps no scale) and is written as `12.5`; only a decoded value keeps the places it was written with.
 - A tuple (`prefixItems`, D188) is a type alias with no runtime constructor. A property that holds one, directly or as the items of an array, is decoded as the JSON array without checking each element against its item type, so a wrong element type reaches the caller as it arrived.
 - The fetch-only transport cannot do proxies, a custom CA or disabled TLS verification.
 - Digest authentication needs `node:crypto` and a file request body (`BodySource.ofFile`) needs `node:fs`; both load only at run time, so a browser bundle builds, and in a browser the Digest authenticator throws a `TypeError` at construction and opening a file body rejects with an `Error`.
@@ -194,7 +195,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - Callbacks, webhooks, XML bodies, Link Objects and mutual TLS are out of scope. OpenAPI 3.1 support is tracked in epic #96, and 3.2 in epic #49; a 3.2 document loads ([D150](../decisions.md#d150-openapi-32-documents-load-through-a-parser-extension)).
 - An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. A three-state type for PATCH-style APIs is declined for now.
 - Operations are asynchronous only, as Promises, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.
-- An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.
+- An `integer` with no format is 64 bits in every SDK by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)), except that in Node it stays a `number` (D252): a value above 2^31 decodes exactly, and one above 2^53 does not.
 - A security requirement that names several schemes together (for example a bearer token and an API key) sends the credentials of all of them, by decision D116. The client must hold every credential of the requirement; an alternative the client holds only in part is used only when no other alternative is complete. A requirement that names one scheme works as before.
 - The OpenID Connect authenticator sends a nonce and checks the `id_token` claims (nonce, issuer, audience, expiry), but does not verify the `id_token` signature, by decision D140. Signature verification can be added later without changing the public API, because the discovery document already gives the `jwks_uri`.
 
@@ -218,6 +219,5 @@ The SDK already depends on `temporal-polyfill` and uses it for `format: time` an
 
 ### Other ideas
 
-- Offer an opt-in `bigint` (or string) for int64 values beyond `Number.MAX_SAFE_INTEGER` through the same mechanism, but not as the default, because that would break arithmetic.
 
 Trace context: a request carries the span active in the context of the call, never one the SDK builds itself. `injectTraceContext` reads `context.active()`; async context follows `await` when the application registers an async-local-storage context manager (`context.with(ctx, fn)`).

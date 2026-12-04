@@ -14,6 +14,8 @@ import { Expose, Type, Transform } from "class-transformer";
 import {
   reattachAdditionalProperties,
   decodePlainNumber,
+  ObjectSerializer,
+  decodeInt64Field,
 } from "../object-serializer.js";
 import { URI } from "../brand.js";
 import { Email } from "../brand.js";
@@ -41,6 +43,7 @@ export class PetWithOwner {
    */
   static readonly __propertyNames: ReadonlySet<string> = new Set([
     "id",
+    "microchipId",
     "name",
     "category",
     "photoUrls",
@@ -78,7 +81,19 @@ export class PetWithOwner {
 
   /** @example 10 */
   @Expose({ name: "id" })
-  readonly id?: number;
+  /* An int64 is a bigint: decode reads its exact digits from the JSON source text, never a rounded double. */
+  @Transform(({ obj }) => decodeInt64Field(obj, "id"), { toClassOnly: true })
+  readonly id?: bigint;
+  /**
+   * Factory serial number, beyond the exact range of a JavaScript number
+   * @example 9007199254740993
+   */
+  @Expose({ name: "microchipId" })
+  /* An int64 is a bigint: decode reads its exact digits from the JSON source text, never a rounded double. */
+  @Transform(({ obj }) => decodeInt64Field(obj, "microchipId"), {
+    toClassOnly: true,
+  })
+  readonly microchipId?: bigint;
   /**
    * The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
    * @example doggie
@@ -202,15 +217,41 @@ export class PetWithOwner {
         throw new TypeError("ownerName is required");
       }
     }
-    if (this.id != null && typeof this.id !== "number") {
-      throw new TypeError(`id must be a number, got ${typeof this.id}`);
-    }
     if (
       this.id != null &&
-      typeof this.id === "number" &&
-      !Number.isInteger(this.id)
+      typeof this.id !== "bigint" &&
+      typeof this.id !== "number"
     ) {
+      throw new TypeError(`id must be a number, got ${typeof this.id}`);
+    }
+    if (this.id != null && typeof this.id === "number") {
       throw new TypeError(`id must be an integer, got ${this.id}`);
+    }
+    if (
+      typeof this.id === "bigint" &&
+      (this.id < -(2n ** 63n) || this.id > 2n ** 63n - 1n)
+    ) {
+      throw new TypeError(`id is outside the 64-bit integer range`);
+    }
+    if (
+      this.microchipId != null &&
+      typeof this.microchipId !== "bigint" &&
+      typeof this.microchipId !== "number"
+    ) {
+      throw new TypeError(
+        `microchipId must be a number, got ${typeof this.microchipId}`,
+      );
+    }
+    if (this.microchipId != null && typeof this.microchipId === "number") {
+      throw new TypeError(
+        `microchipId must be an integer, got ${this.microchipId}`,
+      );
+    }
+    if (
+      typeof this.microchipId === "bigint" &&
+      (this.microchipId < -(2n ** 63n) || this.microchipId > 2n ** 63n - 1n)
+    ) {
+      throw new TypeError(`microchipId is outside the 64-bit integer range`);
     }
     if (this.name != null && typeof this.name !== "string") {
       throw new TypeError(`name must be a string, got ${typeof this.name}`);
@@ -363,6 +404,14 @@ export class PetWithOwner {
       return false;
     }
     if (!PetWithOwner.__deepEquals(this.id, (other as PetWithOwner).id)) {
+      return false;
+    }
+    if (
+      !PetWithOwner.__deepEquals(
+        this.microchipId,
+        (other as PetWithOwner).microchipId,
+      )
+    ) {
       return false;
     }
     if (!PetWithOwner.__deepEquals(this.name, (other as PetWithOwner).name)) {

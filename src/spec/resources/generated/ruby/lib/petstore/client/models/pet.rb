@@ -50,6 +50,7 @@ module Petstore::Client
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         id: 'id',
+        microchip_id: 'microchipId',
         name: 'name',
         category: 'category',
         photo_urls: 'photoUrls',
@@ -72,6 +73,7 @@ module Petstore::Client
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
         id: 'Integer',
+        microchip_id: 'Integer',
         name: 'String',
         category: 'Category',
         photo_urls: 'Set<String>',
@@ -161,6 +163,9 @@ module Petstore::Client
 
       # @example 10
       attribute :id, Types::Any.optional.meta(omittable: true)
+      # Factory serial number, beyond the exact range of a JavaScript number
+      # @example 9007199254740993
+      attribute :microchip_id, Types::Any.optional.meta(omittable: true)
       # The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # @example doggie
       attribute :name, Types::Required

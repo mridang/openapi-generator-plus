@@ -22,8 +22,8 @@ A cell with a name in backticks is the type as it appears in the generated code.
 | `string` `ipv4` | `String` (checked) | `String` (checked) | `System.Net.IPAddress` | `string` (checked) | `Ipv4Address` (an `ipaddress.IPv4Address`) | `IPAddr` | `string` (checked) | `String` (checked) | `netip.Addr` | `std::net::Ipv4Addr` | `String` (checked) | `:inet.ip4_address()` |
 | `string` `ipv6` | `String` (checked) | `String` (checked) | `System.Net.IPAddress` | `string` (checked) | `Ipv6Address` (an `ipaddress.IPv6Address`) | `IPAddr` | `string` (checked) | `String` (checked) | `netip.Addr` | `std::net::Ipv6Addr` | `String` (checked) | `:inet.ip6_address()` |
 | `integer` `int32` | `Integer` | `Int` | `int` | `int` | `StrictInt` | `Integer` | `number` | `int` | `int32` | `i32` | `Int` | `integer()` |
-| `integer` `int64` | `Long` | `Long` | `long` | `int` | `StrictInt` | `Integer` | `number` | `int` | `int64` | `i64` | `Int64` | `integer()` |
-| `integer`, no format | `Long` | `Long` | `long` | `int` | `StrictInt` | `Integer` | `number` | `int` | `int64` | `i64` | `Int64` | `integer()` |
+| `integer` `int64` | `Long` | `Long` | `long` | `int` | `StrictInt` | `Integer` | `bigint` | `int` | `int64` | `i64` | `Int64` | `integer()` |
+| `integer`, no format | `Long` | `Long` | `long` | `int` | `StrictInt` | `Integer` | `number` (D252) | `int` | `int64` | `i64` | `Int64` | `integer()` |
 | `number` `float` | `Float` | `Float` | `float` | `float` | `LaxFloat` | `Float` | `number` | `double` | `float32` | `f32` | `Float` | `float()` |
 | `number` `double` | `Double` | `Double` | `double` | `float` | `LaxFloat` | `Float` | `number` | `double` | `float64` | `f64` | `Double` | `float()` |
 | `number`, no format | `BigDecimal` | `BigDecimal` | `decimal` | `float` | `JsonNumber` (a `Decimal`) | `BigDecimal` | `Decimal` (decimal.js) | `double` | `float64` | `f64` | `Double` | `float()` |
@@ -67,9 +67,9 @@ A `duration` is written and read in the protobuf JSON form, seconds with an `s` 
 
 ## Integers
 
-`int32` and `int64` map to the size they name in every language that has sized integers. Python, Ruby, Dart and PHP use their one integer type, and Node uses `number` for both, which is exact only up to 2^53. An `int64` above that in Node loses precision.
+`int32` and `int64` map to the size they name in every language that has sized integers. Python, Ruby, Dart and PHP use their one integer type. Node maps `int64` to `bigint`, read from its exact digits and written as a bare JSON number (decision D252, [#270](https://github.com/mridang/openapi-generator-plus/issues/270)), and `int32` to `number`.
 
-An `integer` with no format is 64 bits in all twelve SDKs (decision D113, [#159](https://github.com/mridang/openapi-generator-plus/issues/159)), the same as `int64`, because the OpenAPI specification treats it as unbounded and a server identifier above 2^31 is common. The generator writes `format: int64` on such a schema before any language sees it, so every SDK uses the path it already has for `int64`, including the range check on decode. Use `format: int32` where a 32-bit field is wanted. In Node an integer above 2^53 loses precision, as for `int64`.
+An `integer` with no format is 64 bits in all twelve SDKs (decision D113, [#159](https://github.com/mridang/openapi-generator-plus/issues/159)), the same as `int64`, because the OpenAPI specification treats it as unbounded and a server identifier above 2^31 is common. The generator writes `format: int64` on such a schema before any language sees it, so every SDK uses the path it already has for `int64`, including the range check on decode. Use `format: int32` where a 32-bit field is wanted. In Node an unformatted integer stays a `number` (D252), so a value above 2^53 is not exact there, unlike `int64`, which is a `bigint`.
 
 ## Decimals and floats
 
@@ -117,7 +117,7 @@ Everything in this section is a proposal from a review of the current mappings a
 
 - Dates and times. Switch PHP from `\DateTime` to `\DateTimeImmutable`. Map Node `date` to `Temporal.PlainDate`, which the `temporal-polyfill` dependency already provides. Add an SDK-owned time-of-day type to Go in place of `string`. Decide whether a Dart `date` should stay a `DateTime` at midnight UTC or become an SDK-owned type. Add a test that a non-zero offset such as `+05:30` survives decoding in Elixir.
 - Durations. Possibly add `java.time.Period` in Java for calendar durations. The wire form stays the protobuf form (D145).
-- Decimals. Add an opt-in `bigint` or string for `int64` values beyond 2^53. Decide whether a bare `type: number` with no format should also become the exact decimal type in the SDKs that keep a float for it (D135 covers `format: decimal` only).
+- Decimals. Decide whether a bare `type: number` with no format should also become the exact decimal type in the SDKs that keep a float for it (D135 covers `format: decimal` only).
 - URIs and IP addresses. Map `ipv4` and `ipv6` to `java.net.InetAddress` (through `InetAddress.ofLiteral`) in Java and Kotlin when the floor reaches Java 22, and `uri` to `\Uri\Rfc3986\Uri` in PHP when its floor reaches 8.5, as D146 requires once the type exists.
 - Unions. Generate sealed interfaces with final variants in Java, Kotlin (for non-discriminated unions) and Dart.
 - Free-form objects and binary. Use `kotlinx.serialization.json.JsonElement` in Kotlin and `System.Text.Json.Nodes.JsonNode` in C# in place of `Any` and `object`. Offer a streaming path for binary bodies in Kotlin and Dart.
