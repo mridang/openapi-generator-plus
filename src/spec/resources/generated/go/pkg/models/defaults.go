@@ -470,7 +470,7 @@ func NewDefaults() *Defaults {
 	var defaultSwatches []Swatch = []Swatch{SwatchRed, SwatchBlue}
 	var defaultDates []civil.Date = []civil.Date{{Year: 2024, Month: 1, Day: 2}, {Year: 2024, Month: 3, Day: 4}}
 	var defaultStamps []DateTime = []DateTime{DateTime(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC))}
-	var defaultCategories []Category = []Category{Category{}.WithId(1).WithName("first")}
+	var defaultCategories []Category = []Category{NewCategory().WithId(1).WithName("first")}
 	var defaultModes []DefaultsModesEnum = []DefaultsModesEnum{DefaultsModesEnumLow, DefaultsModesEnumHigh}
 	var defaultAmounts []decimal.Decimal = []decimal.Decimal{decimal.RequireFromString("1.5"), decimal.RequireFromString("2.25")}
 	var defaultMeasure DefaultsMeasure = NewInt64DefaultsMeasure(7)
@@ -701,7 +701,7 @@ func (o *Defaults) UnmarshalJSON(data []byte) error {
 		out.Stamps = &defaultStamps
 	}
 	if _, ok := members["categories"]; !ok {
-		var defaultCategories []Category = []Category{Category{}.WithId(1).WithName("first")}
+		var defaultCategories []Category = []Category{NewCategory().WithId(1).WithName("first")}
 		out.Categories = &defaultCategories
 	}
 	if _, ok := members["modes"]; !ok {

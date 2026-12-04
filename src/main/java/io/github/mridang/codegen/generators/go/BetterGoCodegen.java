@@ -971,16 +971,42 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /** The call a date-time default is built with; a model holding one imports {@code time}. */
     private static final String TIME_DATE = "time.Date(";
 
-    /** Builds the model from its zero value with one {@code With} copy per property set. */
+    /**
+     * Builds the model with one {@code With} copy per property set. A model without required
+     * properties starts from its constructor, so an optional property with a schema default
+     * holds that default as a decoded object does; a model with required properties starts
+     * from its zero value, because its constructor takes those properties as arguments.
+     */
     @Override
     protected String formatModelDefault(
             final String modelType, final List<ModelDefaultField> fields) {
-        final StringBuilder literal = new StringBuilder(modelType).append("{}");
+        final StringBuilder literal = new StringBuilder(
+                hasRequiredProperty(modelType) ? modelType + "{}" : "New" + modelType + "()");
         for (final ModelDefaultField field : fields) {
             literal.append(".With").append(field.varName).append('(').append(field.literal)
                     .append(')');
         }
         return literal.toString();
+    }
+
+    /**
+     * Whether the component schema that names {@code modelType} requires a property. A model
+     * that cannot be found is treated as having one, so it is built from its zero value.
+     */
+    @SuppressWarnings("rawtypes")
+    private boolean hasRequiredProperty(final String modelType) {
+        if (this.openAPI == null || this.openAPI.getComponents() == null
+                || this.openAPI.getComponents().getSchemas() == null) {
+            return true;
+        }
+        for (final Map.Entry<String, Schema> entry
+                : this.openAPI.getComponents().getSchemas().entrySet()) {
+            if (toModelName(entry.getKey()).equals(modelType)) {
+                return entry.getValue().getRequired() != null
+                        && !entry.getValue().getRequired().isEmpty();
+            }
+        }
+        return true;
     }
 
     /** {@inheritDoc} */

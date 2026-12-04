@@ -604,7 +604,7 @@ func TestObjectSerializer_ABooleanArrayOrObjectDefaultAppliesToAnAbsentProperty(
 	if filled.Stamps == nil || len(*filled.Stamps) != 1 || !(*filled.Stamps)[0].Time().Equal(time.Date(2024, 1, 2, 3, 4, 5, 0, time.UTC)) {
 		t.Errorf("expected stamps default [2024-01-02T03:04:05Z], got %v", filled.Stamps)
 	}
-	if filled.Categories == nil || !reflect.DeepEqual(*filled.Categories, []models.Category{models.Category{}.WithId(1).WithName("first")}) {
+	if filled.Categories == nil || !reflect.DeepEqual(*filled.Categories, []models.Category{models.NewCategory().WithId(1).WithName("first")}) {
 		t.Errorf("expected categories default [{id 1, name first}], got %v", filled.Categories)
 	}
 
