@@ -230,6 +230,7 @@ class PetstoreClient\Models\PetEventPage implements Ds\Hashable, Stringable | mo
 class PetstoreClient\Models\PetFood implements Ds\Hashable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetMatchPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetNextUrlPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
+class PetstoreClient\Models\PetLabel implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetNotePage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetOffsetPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections
 class PetstoreClient\Models\PetPageNumberPage implements Ds\Hashable, Stringable | models implement php-ds Hashable so they work as keys and set members of the php-ds collections

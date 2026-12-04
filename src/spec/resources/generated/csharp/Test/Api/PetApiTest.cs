@@ -2600,17 +2600,13 @@ public class PetApiTest
         // multipart case below).
         var config = Configuration.Builder().BaseUrl("http://localhost").Build();
 
-        // (1) Selector = application/octet-stream → RAW bytes, octet-stream
+        // (1) Variant UploadPetDocumentOctet (application/octet-stream) → RAW bytes, octet-stream
         // Content-Type, and NOT a form-style Dictionary (which the transport
         // would serialise as multipart/form-data with a boundary).
         var rawBytes = new byte[] { 0x25, 0x50, 0x44, 0x46, 0x2D };
         var octetClient = new HeaderAndBodyCapturingApiClient();
         var octetApi = new PetApi(octetClient, config);
-        await octetApi.UploadPetDocumentWithHttpInfoAsync(
-            1L,
-            new UploadPetDocumentOptions { File = BodySource.Of(rawBytes) },
-            "application/octet-stream"
-        );
+        await octetApi.UploadPetDocumentOctetWithHttpInfoAsync(1L, BodySource.Of(rawBytes));
 
         Assert.Equal("application/octet-stream", octetClient.CapturedHeaders["Content-Type"]);
         Assert.NotNull(octetClient.CapturedBody);

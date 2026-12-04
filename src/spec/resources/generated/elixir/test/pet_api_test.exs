@@ -2023,23 +2023,16 @@ defmodule PetstoreClient.Api.PetApiTest do
     raw_config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     raw_api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, raw_config)
 
-    options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
-      file: PetstoreClient.BodySource.of(payload),
-      document_type: "vaccination_record",
-      notes: "Annual checkup"
-    }
-
     # The capturing client records the outbound request at send_request time
     # (before the response is processed), so the body assertion holds regardless
     # of the operation's return — the empty mock body would otherwise trip
-    # upload_pet_document's "expected a response body" check, which is not what
-    # this test exercises.
+    # upload_pet_document_octet's "expected a response body" check, which is not
+    # what this test exercises.
     _result =
-      PetstoreClient.Api.PetApi.upload_pet_document(
+      PetstoreClient.Api.PetApi.upload_pet_document_octet(
         raw_api,
         5,
-        options,
-        content_type: "application/octet-stream"
+        PetstoreClient.BodySource.of(payload)
       )
 
     raw_captured = BodyCapturingApiClient.captured(raw_name)
@@ -2064,6 +2057,12 @@ defmodule PetstoreClient.Api.PetApiTest do
     {:ok, mp_name} = BodyCapturingApiClient.start()
     mp_config = PetstoreClient.Configuration.new(base_url: "http://localhost")
     mp_api = PetstoreClient.Api.PetApi.new(BodyCapturingApiClient, mp_config)
+
+    options = %PetstoreClient.Api.Options.UploadPetDocumentOptions{
+      file: PetstoreClient.BodySource.of(payload),
+      document_type: "vaccination_record",
+      notes: "Annual checkup"
+    }
 
     _result =
       PetstoreClient.Api.PetApi.upload_pet_document(mp_api, 5, options)

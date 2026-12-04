@@ -975,8 +975,8 @@ func TestPetApi_UploadPetDocumentOctetStreamSelectionSendsRawBytesNotMultipart(t
 	api := newPetApiForMock(t, server)
 	f := newTempFile(t, string(payload))
 
-	if _, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: {{packageName}}.BodyFromReader(f)}, {{packageName}}.WithRequestContentType("application/octet-stream")); err != nil {
-		t.Fatalf("UploadPetDocument (octet-stream) failed: %v", err)
+	if _, err := api.UploadPetDocumentOctet(context.Background(), int64(1), {{packageName}}.BodyFromReader(f)); err != nil {
+		t.Fatalf("UploadPetDocumentOctet failed: %v", err)
 	}
 
 	// (1) Content-Type must be exactly application/octet-stream — never multipart.

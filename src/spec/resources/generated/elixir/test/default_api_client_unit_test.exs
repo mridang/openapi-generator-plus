@@ -4168,7 +4168,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     end
   end
 
-  defp stream_client(transport_options \\ []) do
+  defp stream_client(transport_options) do
     DefaultApiClient.new(
       PetstoreClient.TransportOptions.new(Keyword.merge([max_retries: 0], transport_options))
     )

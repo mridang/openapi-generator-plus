@@ -842,7 +842,7 @@ class PetApiTest {
         @Tag("operations151")
         @DisplayName("a passport in a second media type with the same schema decodes to the same model")
         fun testAPassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel() {
-            val result = runBlocking { api.getPetPassport(1L) }
+            val result = runBlocking { sharedApi.getPetPassport(1L) }
             assertNotNull(result)
         }
 
@@ -968,13 +968,7 @@ class PetApiTest {
             val api = PetApi(DefaultApiClient(HttpClient(engine)), config)
 
             val fileBytes = "fake-doc-data".toByteArray()
-            val options =
-                UploadPetDocumentOptions(
-                    BodySource.of(fileBytes),
-                    documentType = "vaccination_record",
-                    notes = "Annual checkup",
-                )
-            runBlocking { api.uploadPetDocument(1L, options, "application/octet-stream") }
+            runBlocking { api.uploadPetDocumentOctet(1L, BodySource.of(fileBytes), null) }
 
             assertEquals("POST", capturedMethod)
             assertTrue(capturedPath!!.contains("/pet/1/documents"))
@@ -2761,6 +2755,29 @@ class PetApiTest {
                 assertFalse(options.declaredFields.any { it.name == "auth" }, "${options.simpleName} must have no auth field")
                 assertFalse(options.methods.any { it.name == "getAuth" }, "${options.simpleName} must have no getAuth method")
             }
+        }
+
+        private fun apiRecordingUrls(urls: MutableList<String>): PetApi {
+            val engine =
+                FakeEngine { request ->
+                    urls.add(request.url.toString())
+                    respond(
+                        content =
+                            if (request.url.encodedPath.contains("born-on")) {
+                                """[{"name":"rex","photoUrls":[]}]"""
+                            } else {
+                                """{"name":"rex","photoUrls":[]}"""
+                            },
+                        status = HttpStatusCode.OK,
+                        headers = headersOf("Content-Type", "application/json"),
+                    )
+                }
+            val config =
+                Configuration
+                    .builder()
+                    .baseUrl("http://localhost")
+                    .build()
+            return PetApi(DefaultApiClient(HttpClient(engine)), config)
         }
 
         @Test

@@ -1120,8 +1120,7 @@ test('upload pet document octet stream selection sends raw bytes not multipart',
 
     [$api, $captured] = newRawBodyCapturingPetApi();
 
-    $options = new UploadPetDocumentOptions($file, 'vaccination_record', 'Annual checkup');
-    $api->uploadPetDocument(1, $options, 'application/octet-stream');
+    $api->uploadPetDocumentOctet(1, $file);
 
     // (1) The outbound body is the single binary part, the body source itself, read
     //     as it is sent: its bytes are the file's, byte-for-byte, not base64.

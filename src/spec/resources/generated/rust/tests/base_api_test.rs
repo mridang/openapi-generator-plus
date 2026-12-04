@@ -3401,11 +3401,7 @@ async fn a_multipart_body_is_not_retried() {
     );
 
     let outcome = retrying_api(&client)
-        .upload_pet_document(
-            1,
-            Some(&UploadPetDocumentOptions::new(single_use_file())),
-            None,
-        )
+        .upload_pet_document(1, Some(&UploadPetDocumentOptions::new(single_use_file())))
         .await;
 
     assert!(outcome.is_err());
@@ -3445,11 +3441,7 @@ async fn does_not_replay_a_multipart_body() {
     );
 
     let outcome = retrying_api_with(&client, Arc::new(RenewableAuthenticator::new()))
-        .upload_pet_document(
-            1,
-            Some(&UploadPetDocumentOptions::new(single_use_file())),
-            None,
-        )
+        .upload_pet_document(1, Some(&UploadPetDocumentOptions::new(single_use_file())))
         .await;
 
     assert!(outcome.is_err());
@@ -6280,7 +6272,6 @@ async fn a_binary_upload_accepts_in_memory_bytes_and_a_stream_without_writing_a_
         BodySource::once(futures_util::stream::iter(vec![Ok::<_, std::io::Error>(
             bytes::Bytes::from_static(&[4, 5, 6]),
         )])),
-        None,
         None,
     )
     .await

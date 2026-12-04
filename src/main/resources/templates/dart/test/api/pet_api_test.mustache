@@ -823,11 +823,7 @@ void main() {
         final api = PetApi(apiClient: DefaultApiClient(), config: config);
 
         final payload = BodySource.of([0x66, 0x61, 0x6B, 0x65]);
-        await api.uploadPetDocument(
-          1,
-          UploadPetDocumentOptions(file: payload),
-          'application/octet-stream',
-        );
+        await api.uploadPetDocumentOctet(1, payload, null);
 
         // (1) The body is EXACTLY the raw file bytes — not a multipart
         // envelope, not base64, not a JSON int-array.
