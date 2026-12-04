@@ -2601,6 +2601,14 @@ langnode171 | A simple-style path value of the wrong kind is rejected
 langnode172 | An uppercase UUID is written in lowercase in the path
 langnode173 | Each style with each explode setting serializes as defined
 langnode174 | A value that is not a YYYY-MM-DD date is refused
+langnode175 | ObjectSerializer decodes an int64 above 2^53 keeping every digit
+langnode176 | A whole number written with an exponent or a trailing zero is refused like a fraction
+langnode177 | An int64 bigint is written back as a bare JSON number with every digit
+langnode178 | An int64 bigint above the int64 range is refused when serialized
+langnode179 | An int64 that is a fraction, quoted or out of range is refused
+langnode180 | Stringify writes a bigint as its decimal digits
+langnode181 | The bigint leaf reads the digits of the number, refusing a fraction and a string
+langnode182 | A pet with an int64 above 2^53 round-trips exactly through the request and the response
 langphp066 | A server variable exposes its default value.
 langcsharp063 | A scheme authenticator with a missing credential fails at construction and names the variable
 langcsharp064 | A scheme authenticator given a token provider uses it over the environment variable
