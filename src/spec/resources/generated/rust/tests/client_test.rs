@@ -158,8 +158,8 @@ fn close_on_a_client_with_a_supplied_transport_leaves_that_transport_usable() {
  * The tests share the process environment, so they run one at a time. */
 static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-const BASE_URL_VAR: &str = "PETSTORE_BASE_URL";
-const ACCESS_TOKEN_VAR: &str = "PETSTORE_ACCESS_TOKEN";
+const BASE_URL_VAR: &str = "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL";
+const TOKEN_VAR: &str = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN";
 
 fn with_environment<R>(
     base_url: Option<&str>,
@@ -171,9 +171,9 @@ fn with_environment<R>(
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     let saved = [
         (BASE_URL_VAR, std::env::var(BASE_URL_VAR).ok()),
-        (ACCESS_TOKEN_VAR, std::env::var(ACCESS_TOKEN_VAR).ok()),
+        (TOKEN_VAR, std::env::var(TOKEN_VAR).ok()),
     ];
-    for (name, value) in [(BASE_URL_VAR, base_url), (ACCESS_TOKEN_VAR, access_token)] {
+    for (name, value) in [(BASE_URL_VAR, base_url), (TOKEN_VAR, access_token)] {
         match value {
             Some(value) => std::env::set_var(name, value),
             None => std::env::remove_var(name),
@@ -254,14 +254,20 @@ fn fails_when_the_client_is_built_with_no_token_and_no_variable() {
     with_environment(None, Some("env-token"), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
         assert!(
-            text.contains("The API host is required: pass host or set PETSTORE_BASE_URL"),
+            text.contains(
+                "The API host is required: pass host or set SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"
+            ),
             "{}",
             text
         );
     });
     with_environment(Some("/api/v3"), None, || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
-        assert!(text.contains("PETSTORE_ACCESS_TOKEN"), "{}", text);
+        assert!(
+            text.contains("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"),
+            "{}",
+            text
+        );
     });
 }
 
@@ -270,11 +276,19 @@ fn fails_when_the_client_is_built_with_no_token_and_no_variable() {
 fn an_empty_base_url_or_token_environment_value_counts_as_unset_and_fails_naming_it() {
     with_environment(Some(""), Some("env-token"), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
-        assert!(text.contains("PETSTORE_BASE_URL"), "{}", text);
+        assert!(
+            text.contains("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"),
+            "{}",
+            text
+        );
     });
     with_environment(Some("/api/v3"), Some(""), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
-        assert!(text.contains("PETSTORE_ACCESS_TOKEN"), "{}", text);
+        assert!(
+            text.contains("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"),
+            "{}",
+            text
+        );
     });
 }
 
@@ -283,7 +297,11 @@ fn an_empty_base_url_or_token_environment_value_counts_as_unset_and_fails_naming
 fn an_environment_credential_that_is_set_but_empty_counts_as_unset_and_an_empty_value_is_refused() {
     with_environment(Some("/api/v3"), Some(""), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
-        assert!(text.contains("PETSTORE_ACCESS_TOKEN"), "{}", text);
+        assert!(
+            text.contains("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"),
+            "{}",
+            text
+        );
     });
     with_environment(Some("/api/v3"), Some("env-token"), || {
         let text = invalid_argument_text(Client::with_token(None, Some(""), None));
@@ -301,7 +319,11 @@ fn with_token_fails_when_no_token_provider_or_environment_variable_gives_one() {
     with_environment(None, None, || {
         let provider: TokenProvider = std::sync::Arc::new(|| Ok("provider-token".to_string()));
         let text = invalid_argument_text(Client::with_token_provider(None, provider, None));
-        assert!(text.contains("PETSTORE_BASE_URL"), "{}", text);
+        assert!(
+            text.contains("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"),
+            "{}",
+            text
+        );
     });
 }
 
@@ -485,14 +507,20 @@ fn when_a_credential_is_found_nowhere_the_error_names_the_variable_that_should_s
     with_environment(None, Some("env-token"), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
         assert!(
-            text.contains("The API host is required: pass host or set PETSTORE_BASE_URL"),
+            text.contains(
+                "The API host is required: pass host or set SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"
+            ),
             "{}",
             text
         );
     });
     with_environment(Some("/api/v3"), None, || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
-        assert!(text.contains("PETSTORE_ACCESS_TOKEN"), "{}", text);
+        assert!(
+            text.contains("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"),
+            "{}",
+            text
+        );
     });
 }
 
@@ -521,11 +549,19 @@ fn an_environment_variable_set_to_an_empty_value_is_treated_as_unset_by_the_impl
 {
     with_environment(Some(""), Some("env-token"), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
-        assert!(text.contains("PETSTORE_BASE_URL"), "{}", text);
+        assert!(
+            text.contains("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"),
+            "{}",
+            text
+        );
     });
     with_environment(Some("/api/v3"), Some(""), || {
         let text = invalid_argument_text(Client::with_token(None, None, None));
-        assert!(text.contains("PETSTORE_ACCESS_TOKEN"), "{}", text);
+        assert!(
+            text.contains("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"),
+            "{}",
+            text
+        );
     });
 }
 
@@ -3200,10 +3236,13 @@ async fn the_call_hook_reaches_every_api_group_of_the_client() {
 #[test]
 /* bhv: misc187 */
 fn a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_not_passed() {
-    std::env::set_var("PETSTORE_BASE_URL", "https://env.example.com");
-    std::env::set_var("PETSTORE_ACCESS_TOKEN", "env-token");
+    std::env::set_var(
+        "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL",
+        "https://env.example.com",
+    );
+    std::env::set_var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token");
     let built = Client::with_token(None, None, None);
-    std::env::remove_var("PETSTORE_BASE_URL");
-    std::env::remove_var("PETSTORE_ACCESS_TOKEN");
+    std::env::remove_var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
+    std::env::remove_var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
     built.expect("the environment supplies both the host and the token");
 }

@@ -41,5 +41,5 @@ examples: install
 	elixirc --warnings-as-errors -o .out/examples -pa "_build/dev/lib/*/ebin" examples/*.ex
 
 examples-run: examples
-	{{envVarPrefix}}_BASE_URL="$(API_BASE_URL)" {{envVarPrefix}}_TOKEN=placeholder mix run -r examples/quickstart.ex -e "Quickstart.main()"
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder mix run -r examples/quickstart.ex -e "Quickstart.main()"
 {{/generateExamples}}

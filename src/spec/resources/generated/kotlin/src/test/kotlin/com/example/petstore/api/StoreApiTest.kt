@@ -390,7 +390,7 @@ class StoreApiTest {
         fun getTreeDecodesTheSelfRecursiveModel() {
             val tree =
                 runBlocking { capturingStoreApi("""{"value":"a","child":{"value":"b","child":{"value":"c"}}}""").getTree() }
-            assertEquals("c", tree.child!!.child!!._value)
+            assertEquals("c", tree.child!!.child!!.value)
         }
 
         @Test

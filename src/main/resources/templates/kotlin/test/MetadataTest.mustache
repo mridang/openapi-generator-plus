@@ -645,7 +645,7 @@ class MetadataTest {
     fun theQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential() {
         val quickstart = quickstart()
         val readme = java.io.File("README.md").readText()
-        for (name in listOf("{{envVarPrefix}}_BASE_URL", "{{envVarPrefix}}_TOKEN")) {
+        for (name in listOf("{{envBaseUrlVariable}}", "{{envTokenVariable}}")) {
             assertTrue(quickstart.contains("System.getenv(\"$name\")"), "the quickstart must read $name")
             assertTrue(readme.contains(name), "the README must name $name")
         }

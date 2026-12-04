@@ -1,6 +1,6 @@
 // Smoke test: call the generated Swift SDK against a mock server and check the typed results.
 import Foundation
-import PetstoreClient
+import TrainTravelApi
 
 func check(_ label: String, _ probe: () async throws -> Bool) async -> Bool {
   do {

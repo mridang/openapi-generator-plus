@@ -70,7 +70,7 @@ A credential comes from the first of: the value you pass to the constructor, for
 | `{{schemeId}}` | `{{fieldSnake}}` | `{{envName}}` |
 {{/securitySchemeEnvVars}}
 
-An authenticator you build without a scheme (`Client.with_token`, or `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envVarPrefix}}_TOKEN`, `{{envVarPrefix}}_USERNAME`, `{{envVarPrefix}}_PASSWORD` or `{{envVarPrefix}}_API_KEY`.
+An authenticator you build without a scheme (`Client.with_token`, or `BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envVarPrefix}}_USERNAME`, `{{envVarPrefix}}_PASSWORD` or `{{envVarPrefix}}_API_KEY`.
 {{/hasSecuritySchemeEnvVars}}
 
 {{#hasClientSchemes}}

@@ -564,7 +564,7 @@ holds with its `is...` and `as...` members.
 
 ## Credentials from the environment
 
-`Client.fromEnvironment()` reads the host from `SWAGGER_PETSTORE_OPEN_API_3_0_HOST` and
+`Client.fromEnvironment()` reads the host from `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and
 the bearer token from `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`, once, when the client is built; an empty
 value counts as unset. The `host`, `token` and `tokenProvider` arguments win over the
 environment, and a `tokenProvider` callback is called before every request, so a token

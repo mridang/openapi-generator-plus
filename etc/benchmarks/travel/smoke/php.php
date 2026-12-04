@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 // Smoke test: call the generated PHP SDK against a mock server and check the typed results.
 
-use PetstoreClient\Client;
-use PetstoreClient\Models\Booking;
+use TrainTravelApi\Client;
+use TrainTravelApi\Models\Booking;
 use Symfony\Component\Uid\Uuid;
 
 require __DIR__ . '/vendor/autoload.php';

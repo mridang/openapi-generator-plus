@@ -1,10 +1,10 @@
-const host = process.env.{{envVarPrefix}}_BASE_URL;
+const host = process.env.{{envBaseUrlVariable}};
 if (host === undefined) {
-  throw new Error('{{envVarPrefix}}_BASE_URL is not set');
+  throw new Error('{{envBaseUrlVariable}} is not set');
 }
-const token = process.env.{{envVarPrefix}}_TOKEN;
+const token = process.env.{{envTokenVariable}};
 if (token === undefined) {
-  throw new Error('{{envVarPrefix}}_TOKEN is not set');
+  throw new Error('{{envTokenVariable}} is not set');
 }
 const client = {{clientClassName}}.withToken(host, token);
 {{#hasExampleOperation}}

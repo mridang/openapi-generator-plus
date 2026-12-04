@@ -21,10 +21,10 @@ import kotlin.collections.List
 @Serializable
 data class PetAfterPage(
     /**
-     * The `_data` property.
+     * The `data` property.
      */
     @SerialName("data")
-    val _data: List<Pet>? = null,
+    val data: List<Pet>? = null,
     /**
      * Whether a further page follows
      */

@@ -461,7 +461,7 @@ class TestReadmeAndSkillsText:
     def test_the_quickstart_reads_the_host_and_the_token_from_the_environment(self) -> None:
         quickstart = self._read('examples/quickstart.py')
         readme = self._read('README.md')
-        for name in ('{{envPrefix}}_BASE_URL', '{{envPrefix}}_ACCESS_TOKEN'):
+        for name in ('{{envBaseUrlVariable}}', '{{envTokenVariable}}'):
             assert f'os.environ["{name}"]' in quickstart
             assert name in readme
         assert 'your-token' not in quickstart

@@ -422,7 +422,7 @@ A cookie parameter goes out exactly as passed when every character is an RFC 626
 
 ### Credentials from the environment
 
-`Client.fromEnvironment()` reads `SWAGGER_PETSTORE_OPEN_API_3_0_HOST` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` once, when the client is built (an empty value is unset); the `host`, `token` and `tokenProvider` arguments win, and a missing host or credential throws `ConfigurationError.invalidArgument`.
+`Client.fromEnvironment()` reads `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` once, when the client is built (an empty value is unset); the `host`, `token` and `tokenProvider` arguments win, and a missing host or credential throws `ConfigurationError.invalidArgument`.
 
 Each scheme authenticator takes its credentials as optional arguments and reads the variable below when one is left out (an empty value is unset); a credential found in neither place throws `ConfigurationError.invalidArgument` when the authenticator is built.
 

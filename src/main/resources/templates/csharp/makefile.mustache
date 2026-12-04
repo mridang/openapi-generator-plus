@@ -38,4 +38,4 @@ examples:
 	dotnet build examples/Quickstart/Quickstart.csproj
 
 examples-run: examples
-	{{envVarPrefix}}_HOST="$(API_BASE_URL)" {{envVarPrefix}}_TOKEN=placeholder dotnet run --no-build --project examples/Quickstart/Quickstart.csproj
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder dotnet run --no-build --project examples/Quickstart/Quickstart.csproj

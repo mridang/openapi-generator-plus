@@ -4830,8 +4830,8 @@ func TestDefaultApiClientUnit_AClientBuiltWithoutAHostOrTokenTakesEachFromTheEnv
 		w.WriteHeader(http.StatusOK)
 	}))
 	t.Cleanup(server.Close)
-	t.Setenv("{{envVarPrefix}}_BASE_URL", server.URL)
-	t.Setenv("{{envVarPrefix}}_TOKEN", "env-token")
+	t.Setenv("{{envBaseUrlVariable}}", server.URL)
+	t.Setenv("{{envTokenVariable}}", "env-token")
 
 	client, err := New{{clientClassName}}WithToken("", "", nil)
 	if err != nil {
@@ -4875,8 +4875,8 @@ func TestDefaultApiClientUnit_CallingCloseOnAClientThatIsAlreadyClosedDoesNothin
 
 // bhv: misc204
 func TestDefaultApiClientUnit_AClientBuiltWithoutARequiredHostOrTokenFailsAtOnceWithAMissingCredentialError(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_BASE_URL", "")
-	t.Setenv("{{envVarPrefix}}_TOKEN", "")
+	t.Setenv("{{envBaseUrlVariable}}", "")
+	t.Setenv("{{envTokenVariable}}", "")
 	_, err := New{{clientClassName}}WithToken("", "", nil)
 	if !errors.Is(err, auth.ErrMissingCredential) {
 		t.Errorf("expected ErrMissingCredential, got %v", err)
@@ -4915,7 +4915,7 @@ func TestDefaultApiClientUnit_ACredentialNotPassedToTheConstructorIsReadFromTheM
 		w.WriteHeader(http.StatusOK)
 	}))
 	t.Cleanup(server.Close)
-	t.Setenv("{{envVarPrefix}}_TOKEN", "env-token")
+	t.Setenv("{{envTokenVariable}}", "env-token")
 
 	client, err := New{{clientClassName}}WithToken(server.URL, "", nil)
 	if err != nil {
@@ -4931,7 +4931,7 @@ func TestDefaultApiClientUnit_ACredentialNotPassedToTheConstructorIsReadFromTheM
 
 // bhv: misc208
 func TestDefaultApiClientUnit_AnEnvironmentVariableSetToAnEmptyValueIsTreatedAsUnsetByTheImplicitAuthenticator(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_TOKEN", "")
+	t.Setenv("{{envTokenVariable}}", "")
 	_, err := New{{clientClassName}}WithToken("http://localhost", "", nil)
 	if !errors.Is(err, auth.ErrMissingCredential) {
 		t.Errorf("expected an empty variable to be treated as unset, got %v", err)

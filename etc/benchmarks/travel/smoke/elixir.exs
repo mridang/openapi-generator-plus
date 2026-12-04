@@ -1,7 +1,7 @@
 # Smoke test: call the generated Elixir SDK against a mock server and check the typed results.
-alias PetstoreClient.Api.BookingsApi
-alias PetstoreClient.Client
-alias PetstoreClient.Models.Booking
+alias TrainTravelApi.Api.BookingsApi
+alias TrainTravelApi.Client
+alias TrainTravelApi.Models.Booking
 
 defmodule Smoke do
   def report(label, ok) do

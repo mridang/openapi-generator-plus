@@ -4,8 +4,8 @@ import asyncio
 import os
 import uuid
 
-from petstore_client.client import Client
-from petstore_client.models.booking import Booking
+from train_travel_api.client import Client
+from train_travel_api.models.booking import Booking
 
 BOOKING_ID = uuid.UUID("1725ff48-ab45-4bb5-9d02-88745177dedb")
 TRIP_ID = uuid.UUID("4f4e4e10-c824-4d63-b37a-d8d698862f1d")

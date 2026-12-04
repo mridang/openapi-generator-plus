@@ -294,7 +294,7 @@ Each security scheme reads its own variables, named `{{envVarPrefix}}_<FIELD>`, 
 | `{{schemeId}}` | `{{#lambda.elixirSnake}}{{field}}{{/lambda.elixirSnake}}` | `{{envName}}` |
 {{/securitySchemeEnvVars}}
 
-An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envVarPrefix}}_TOKEN`, `{{envVarPrefix}}_USERNAME`, `{{envVarPrefix}}_PASSWORD` or `{{envVarPrefix}}_API_KEY`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
+An authenticator you build without a scheme (`BearerAuthenticator`, `BasicAuthenticator` and `ApiKeyAuthenticator` on their own) reads `{{envTokenVariable}}`, `{{envVarPrefix}}_USERNAME`, `{{envVarPrefix}}_PASSWORD` or `{{envVarPrefix}}_API_KEY`. Set `envVarPrefix` when generating to change the `{{envVarPrefix}}` prefix.
 {{/hasSecuritySchemeEnvVars}}
 {{^hasSecuritySchemeEnvVars}}
 

@@ -1,10 +1,10 @@
-final host = Platform.environment['{{envVarPrefix}}_BASE_URL'];
+final host = Platform.environment['{{envBaseUrlVariable}}'];
 if (host == null) {
-  throw StateError('{{envVarPrefix}}_BASE_URL is not set');
+  throw StateError('{{envBaseUrlVariable}} is not set');
 }
-final token = Platform.environment['{{envVarPrefix}}_TOKEN'];
+final token = Platform.environment['{{envTokenVariable}}'];
 if (token == null) {
-  throw StateError('{{envVarPrefix}}_TOKEN is not set');
+  throw StateError('{{envTokenVariable}} is not set');
 }
 final client = {{clientClassName}}.withToken(host: host, accessToken: token);
 {{#hasExampleOperation}}

@@ -257,7 +257,7 @@ public sealed class Client : IClient
     /// <summary>
     /// Creates a client from explicit options first and the environment second.
     /// The host is the <paramref name="host"/> argument, else the environment
-    /// variable <c>SWAGGER_PETSTORE_OPEN_API_3_0_HOST</c>; the credential is the
+    /// variable <c>SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL</c>; the credential is the
     /// <paramref name="token"/> argument, else the <paramref name="tokenProvider"/> callback, else <c>SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN</c>. The environment is read once, here,
     /// and an empty value counts as unset. A missing host or credential fails the
     /// call that builds the client, not a later request.
@@ -278,11 +278,11 @@ public sealed class Client : IClient
         ICallHook? callHook = null
     )
     {
-        string? resolvedHost = FirstSet(host, "SWAGGER_PETSTORE_OPEN_API_3_0_HOST");
+        string? resolvedHost = FirstSet(host, "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
         if (resolvedHost is null)
         {
             throw new InvalidOperationException(
-                "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_HOST environment variable"
+                "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL environment variable"
             );
         }
         /* A token together with a provider is refused. Otherwise the explicit token is kept as

@@ -135,7 +135,7 @@ module {{moduleName}}
 
     # Creates a client authenticated with a static Bearer token.
     # The token is the +access_token+ given here, else the environment variable
-    # +{{envVarPrefix}}_TOKEN+ (read once, here; an empty value counts as unset),
+    # +{{envTokenVariable}}+ (read once, here; an empty value counts as unset),
     # else the result of +token_provider+ (called for every request). A client
     # with none of them cannot be built: this raises an ArgumentError.
     #

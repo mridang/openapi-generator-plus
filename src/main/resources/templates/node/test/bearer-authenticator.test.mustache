@@ -121,7 +121,7 @@ describe('BearerAuthenticator', () => {
   });
 
   describe('credential resolution', () => {
-    const variable = '{{envVarPrefix}}_TOKEN';
+    const variable = '{{envTokenVariable}}';
     const saved = process.env[variable];
     afterEach(() => {
       if (saved === undefined) {
@@ -322,7 +322,7 @@ describe('BearerAuthenticator', () => {
 
   // bhv: auth038
   it('a passed token provider is used even when the environment holds a token', () => {
-    const variable = '{{envVarPrefix}}_TOKEN';
+    const variable = '{{envTokenVariable}}';
     const saved = process.env[variable];
     process.env[variable] = 'from-env';
     try {

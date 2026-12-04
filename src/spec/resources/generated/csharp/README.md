@@ -36,8 +36,8 @@ dotnet add package PetstoreClient
 using PetstoreClient;
 
 var host =
-    Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_HOST")
-    ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_HOST is not set");
+    Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
+    ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set");
 var token =
     Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
     ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set");
@@ -165,7 +165,7 @@ first, `201` as the second. Ask the union which one it holds with its `Is...()` 
 
 ### Credentials from the environment
 
-`Client.FromEnvironment()` reads the host from `SWAGGER_PETSTORE_OPEN_API_3_0_HOST` and the bearer
+`Client.FromEnvironment()` reads the host from `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and the bearer
 token from `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`, once, when the client is built; an empty value counts as unset.
 The `host`, `token` and `tokenProvider` arguments win over the environment, and a
 `tokenProvider` callback is called before every request, so a token refreshed elsewhere is

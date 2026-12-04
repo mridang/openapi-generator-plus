@@ -29,7 +29,7 @@ defmodule {{moduleName}}.Auth.BaseAuthenticator do
   # it is built and not on its first request. The authenticator of a security scheme passes the
   # variable of that scheme; `credential/2` is the variable of an authenticator
   # built on its own: `{{envVarPrefix}}_<FIELD>`, for the field "TOKEN"
-  # `{{envVarPrefix}}_TOKEN`.
+  # `{{envTokenVariable}}`.
   @spec credential(term(), String.t(), String.t()) :: term()
   def credential(nil, field, env_name) do
     case System.get_env(env_name) do

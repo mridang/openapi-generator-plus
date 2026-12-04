@@ -1,5 +1,5 @@
-$host = getenv('{{envVarPrefix}}_BASE_URL') ?: throw new \RuntimeException('{{envVarPrefix}}_BASE_URL is not set');
-$token = getenv('{{envVarPrefix}}_TOKEN') ?: throw new \RuntimeException('{{envVarPrefix}}_TOKEN is not set');
+$host = getenv('{{envBaseUrlVariable}}') ?: throw new \RuntimeException('{{envBaseUrlVariable}} is not set');
+$token = getenv('{{envTokenVariable}}') ?: throw new \RuntimeException('{{envTokenVariable}} is not set');
 $client = {{clientClassName}}::withToken($host, $token);
 {{#hasExampleOperation}}
 {{#exampleOperation}}

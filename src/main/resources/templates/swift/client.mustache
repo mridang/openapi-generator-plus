@@ -167,8 +167,8 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
     /// Creates a client from explicit arguments first and the environment second.
     ///
     /// The host is the `host` argument, else the environment variable
-    /// `{{envVarPrefix}}_HOST`; the credential is the `tokenProvider` callback, else the
-    /// `token` argument, else `{{envVarPrefix}}_TOKEN`. The environment is read once, here,
+    /// `{{envBaseUrlVariable}}`; the credential is the `tokenProvider` callback, else the
+    /// `token` argument, else `{{envTokenVariable}}`. The environment is read once, here,
     /// and an empty value counts as unset. A missing host or credential fails the call
     /// that builds the client, not a later request. The callback runs before every
     /// request, so a token refreshed elsewhere is picked up.
@@ -213,22 +213,22 @@ public final class {{clientClassName}}: {{clientClassName}}Protocol, Sendable {
             }
             return nil
         }
-        guard let resolvedHost = firstSet(host, "{{envVarPrefix}}_HOST") else {
+        guard let resolvedHost = firstSet(host, "{{envBaseUrlVariable}}") else {
             throw ConfigurationError.invalidArgument(
-                "No API host: pass host or set the {{envVarPrefix}}_HOST environment variable")
+                "No API host: pass host or set the {{envBaseUrlVariable}} environment variable")
         }
         if let token = token, token.isEmpty {
             throw ConfigurationError.invalidArgument(
-                "The token passed is empty: pass a non-empty token, or leave it out to read the {{envVarPrefix}}_TOKEN environment variable")
+                "The token passed is empty: pass a non-empty token, or leave it out to read the {{envTokenVariable}} environment variable")
         }
         if let tokenProvider = tokenProvider {
             return try {{clientClassName}}(
                 authenticator: BearerAuthenticator(host: resolvedHost, tokenProvider: tokenProvider),
                 transportOptions: transportOptions, callHook: callHook)
         }
-        guard let resolvedToken = firstSet(token, "{{envVarPrefix}}_TOKEN") else {
+        guard let resolvedToken = firstSet(token, "{{envTokenVariable}}") else {
             throw ConfigurationError.invalidArgument(
-                "No credential: pass token or tokenProvider, or set the {{envVarPrefix}}_TOKEN environment variable")
+                "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable")
         }
         return try {{clientClassName}}(
             authenticator: BearerAuthenticator(host: resolvedHost, token: resolvedToken),

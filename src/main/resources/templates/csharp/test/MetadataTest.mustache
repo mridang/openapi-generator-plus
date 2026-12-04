@@ -676,7 +676,7 @@ public class MetadataTest
         var quickstart = Quickstart();
         var readme = ReadRootFile("README.md");
 
-        foreach (var name in new[] { "{{envVarPrefix}}_HOST", "{{envVarPrefix}}_TOKEN" })
+        foreach (var name in new[] { "{{envBaseUrlVariable}}", "{{envTokenVariable}}" })
         {
             Assert.Contains($"Environment.GetEnvironmentVariable(\"{name}\")", quickstart, StringComparison.Ordinal);
             Assert.Contains(name, readme, StringComparison.Ordinal);

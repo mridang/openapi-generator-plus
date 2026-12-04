@@ -47,34 +47,5 @@ receiver
 set
 setparam
 where
-# Modifier keywords
-abstract
-actual
-annotation
-companion
-const
-crossinline
-data
-enum
-expect
-external
-final
-infix
-inline
-inner
-internal
-lateinit
-noinline
-open
-operator
-out
-override
-private
-protected
-public
-reified
-sealed
-suspend
-tailrec
-value
-vararg
+# Modifier keywords (abstract, data, enum, open, value, ...) are legal identifiers everywhere
+# except before a declaration, so they are not reserved: a property called data stays data.

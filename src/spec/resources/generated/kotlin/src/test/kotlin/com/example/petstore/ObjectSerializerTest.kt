@@ -967,10 +967,10 @@ class ObjectSerializerTest {
             val json = "{\"value\":\"root\",\"child\":{\"value\":\"leaf\"}}"
             val top = serializer.deserialize<com.example.petstore.models.TreeNode>(json)
             assertNotNull(top)
-            assertEquals("root", top!!._value)
+            assertEquals("root", top!!.value)
             val child = top.child
             assertNotNull(child)
-            assertEquals("leaf", child!!._value)
+            assertEquals("leaf", child!!.value)
             assertNull(child.child)
         }
 

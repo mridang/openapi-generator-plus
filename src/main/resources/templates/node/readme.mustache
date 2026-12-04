@@ -182,7 +182,7 @@ async function {{nickname}}WithinTwoSeconds(client: {{clientClassName}}): Promis
 
 An authenticator takes its credential from the argument you pass. When you pass none, it
 reads an environment variable once, when it is built (an empty variable counts as unset):
-`{{envVarPrefix}}_TOKEN` for `{{clientClassName}}.withToken` and `BearerAuthenticator`,
+`{{envTokenVariable}}` for `{{clientClassName}}.withToken` and `BearerAuthenticator`,
 `{{envVarPrefix}}_API_KEY` for `ApiKeyAuthenticator`, and `{{envVarPrefix}}_USERNAME` with
 `{{envVarPrefix}}_PASSWORD` for `BasicAuthenticator`. The authenticator of a security scheme
 reads the variable named for that scheme, so two schemes with a field of the same name never

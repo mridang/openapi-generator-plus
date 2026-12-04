@@ -25,20 +25,21 @@ use crate::default_api_client::DefaultApiClient;
 use crate::errors::configuration_error::ConfigurationError;
 use crate::transport_options::TransportOptions;
 
-/// The value of `PETSTORE_<field>`, or `None` when it is unset or empty.
-fn from_environment(field: &str) -> Option<String> {
-    std::env::var(format!("PETSTORE_{}", field))
+/// The value of the environment variable `variable`, or `None` when it is unset or empty.
+fn from_environment(variable: &str) -> Option<String> {
+    std::env::var(variable)
         .ok()
         .filter(|value| !value.is_empty())
 }
 
-/// The API host: the argument, then `PETSTORE_BASE_URL`.
+/// The API host: the argument, then `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL`.
 fn resolve_host(host: Option<&str>) -> Result<String, ConfigurationError> {
     match host {
         Some(host) => Ok(host.to_string()),
-        None => from_environment("BASE_URL").ok_or_else(|| {
+        None => from_environment("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL").ok_or_else(|| {
             ConfigurationError::InvalidArgument(
-                "The API host is required: pass host or set PETSTORE_BASE_URL".to_string(),
+                "The API host is required: pass host or set SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"
+                    .to_string(),
             )
         }),
     }
@@ -221,7 +222,7 @@ impl Client {
     ///
     /// Each value is resolved the same way: the argument you pass wins, then
     /// the environment variable, read once here. `host` falls back to
-    /// `PETSTORE_BASE_URL` and `access_token` to `PETSTORE_ACCESS_TOKEN`;
+    /// `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and `access_token` to `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`;
     /// an empty variable counts as unset. `transport_options` is optional HTTP
     /// transport configuration (proxy, TLS, timeouts, etc.).
     ///
@@ -238,9 +239,9 @@ impl Client {
         let host = resolve_host(host)?;
         let access_token = match access_token {
             Some(token) => token.to_string(),
-            None => from_environment("ACCESS_TOKEN").ok_or_else(|| {
+            None => from_environment("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN").ok_or_else(|| {
                 ConfigurationError::InvalidArgument(
-                    "The access token is required: pass access_token or token_provider, or set PETSTORE_ACCESS_TOKEN"
+                    "The access token is required: pass access_token or token_provider, or set SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
                         .to_string(),
                 )
             })?,

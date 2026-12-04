@@ -40,8 +40,8 @@ petstore = "1.0.0"
 ```rust statements
 use petstore::Client;
 
-let host = std::env::var("PETSTORE_BASE_URL")?;
-let token = std::env::var("PETSTORE_ACCESS_TOKEN")?;
+let host = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")?;
+let token = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")?;
 let client = Client::with_token(Some(&host), Some(&token), None)?;
 let result = client.store.get_defaults(None).await;
 client.close();
@@ -260,7 +260,7 @@ A new operation in the API adds a method to the trait, so a fake that implements
 `Client::with_token(host, access_token, transport_options)` takes both
 values as `Option<&str>`. The value you pass wins; when you pass `None` the
 client reads the environment variable once, while it is built:
-`PETSTORE_BASE_URL` for the host and `PETSTORE_ACCESS_TOKEN` for the token. An
+`SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` for the host and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` for the token. An
 empty variable counts as unset. A value that is neither passed nor set fails
 the constructor with `ConfigurationError::InvalidArgument`, so a missing
 credential never surfaces on the first request.
@@ -268,7 +268,7 @@ credential never surfaces on the first request.
 To renew a token without rebuilding the client, pass a callback instead:
 `Client::with_token_provider(host, provider, transport_options)` takes an
 `Arc<dyn Fn() -> Result<String, Box<dyn std::error::Error + Send + Sync>> + Send + Sync>`
-(`TokenProvider`) that is called for every request, and `PETSTORE_ACCESS_TOKEN`
+(`TokenProvider`) that is called for every request, and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN`
 is not read. An error the provider returns fails that request with that same
 error.
 

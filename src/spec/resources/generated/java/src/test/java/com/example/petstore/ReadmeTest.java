@@ -227,7 +227,7 @@ class ReadmeTest {
     String readme = readme();
     for (String name :
         new String[] {
-          "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN"
+          "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
         }) {
       assertTrue(quickstart.contains("System.getenv(\"" + name + "\")"), name);
       assertTrue(readme.contains(name), name);

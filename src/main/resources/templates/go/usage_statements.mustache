@@ -1,4 +1,4 @@
-client, err := {{packageName}}.New{{clientClassName}}WithToken(os.Getenv("{{envVarPrefix}}_BASE_URL"), os.Getenv("{{envVarPrefix}}_TOKEN"), nil)
+client, err := {{packageName}}.New{{clientClassName}}WithToken(os.Getenv("{{envBaseUrlVariable}}"), os.Getenv("{{envTokenVariable}}"), nil)
 if err != nil {
 	return err
 }

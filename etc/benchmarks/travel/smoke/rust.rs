@@ -1,6 +1,6 @@
 // Smoke test: call the generated Rust SDK against a mock server and check the typed results.
-use petstore::models::Booking;
-use petstore::Client;
+use train_travel_api::models::Booking;
+use train_travel_api::Client;
 use uuid::Uuid;
 
 fn report(label: &str, ok: bool) -> bool {

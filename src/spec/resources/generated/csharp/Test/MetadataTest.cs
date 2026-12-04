@@ -819,7 +819,7 @@ public class MetadataTest
         foreach (
             var name in new[]
             {
-                "SWAGGER_PETSTORE_OPEN_API_3_0_HOST",
+                "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL",
                 "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN",
             }
         )

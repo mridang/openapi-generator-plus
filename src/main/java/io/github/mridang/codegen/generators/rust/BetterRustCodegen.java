@@ -409,7 +409,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
 
         /* The environment-variable prefix of the credentials the client reads once at
-         * construction ({PREFIX}_ACCESS_TOKEN, {PREFIX}_BASE_URL). */
+         * construction ({PREFIX}_TOKEN, {PREFIX}_BASE_URL). */
         additionalProperties.put(
                 "envPrefix",
                 NamingConvention.SNAKE_CASE

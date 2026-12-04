@@ -35,5 +35,5 @@ examples: build
 	npx tsc -p tsconfig.examples.json
 
 examples-run: examples
-	{{envVarPrefix}}_BASE_URL="$(API_BASE_URL)" {{envVarPrefix}}_TOKEN=placeholder node .out/examples/quickstart.js
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder node .out/examples/quickstart.js
 {{/generateExamples}}

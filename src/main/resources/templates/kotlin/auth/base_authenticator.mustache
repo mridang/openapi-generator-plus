@@ -15,7 +15,7 @@ abstract class BaseAuthenticator : Authenticator {
 
 /**
  * Where a credential is read from when the caller does not pass it: an environment variable named
- * for the credential (`{{envVarPrefix}}_TOKEN`, or the scheme's own name when a security scheme
+ * for the credential (`{{envTokenVariable}}`, or the scheme's own name when a security scheme
  * generated its own authenticator). The value is read once, when the authenticator is built, and an
  * empty value counts as not set.
  */

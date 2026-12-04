@@ -24,7 +24,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "misc196"
     test "a scheme wrapper with no token from its argument or environment fails with an error" do
-      System.delete_env("{{envVarPrefix}}_TOKEN")
+      System.delete_env("{{envTokenVariable}}")
 
       assert_raise ArgumentError, fn ->
         BearerAuthenticator.new("https://api.example.com", nil)
@@ -33,16 +33,16 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "misc205"
     test "when a credential is found nowhere the error names the variable that should supply it" do
-      System.delete_env("{{envVarPrefix}}_TOKEN")
+      System.delete_env("{{envTokenVariable}}")
 
-      assert_raise ArgumentError, ~r/{{envVarPrefix}}_TOKEN/, fn ->
+      assert_raise ArgumentError, ~r/{{envTokenVariable}}/, fn ->
         BearerAuthenticator.new("https://api.example.com", nil)
       end
     end
 
     @tag bhv: "misc208"
     test "an environment variable set to an empty value is treated as unset by the implicit authenticator" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       System.put_env(name, "")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -65,7 +65,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "misc187"
     test "a client built without a host or token takes each from the environment when not passed" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -163,7 +163,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "authbearer010"
     test "reads the token from the environment when none is passed" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -179,7 +179,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "auth038"
     test "a passed token provider is used even when the environment holds a token" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       System.put_env(name, "from-env")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -189,7 +189,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "authbearer018"
     test "an explicit token wins over the environment" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       System.put_env(name, "env-token")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -199,7 +199,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "authscheme011"
     test "an empty environment variable of a second bearer scheme counts as unset and fails naming it" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       on_exit(fn -> System.delete_env(name) end)
       message = "Missing the credential 'token': pass it, or set the environment variable #{name}"
 
@@ -212,7 +212,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "lifecycle013"
     test "fails when the client is built with no token and no variable" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       on_exit(fn -> System.delete_env(name) end)
       message = "Missing the credential 'token': pass it, or set the environment variable #{name}"
 
@@ -231,7 +231,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "authbearer010"
     test "a client built without a token reads it from the environment" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       System.put_env(name, "env-token")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -299,7 +299,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "authbearer019"
     test "an empty environment token counts as unset and construction fails naming the variable" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       System.put_env(name, "")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -321,7 +321,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "authbearer025"
     test "the environment variable is read once at construction" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       System.put_env(name, "first")
       on_exit(fn -> System.delete_env(name) end)
 
@@ -342,7 +342,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "auth003"
     test "an empty or unset environment variable counts as no value" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       on_exit(fn -> System.delete_env(name) end)
       System.put_env(name, "")
 
@@ -356,7 +356,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "auth007"
     test "an authenticator reads only the environment variables it is told to read" do
-      own = "{{envVarPrefix}}_TOKEN"
+      own = "{{envTokenVariable}}"
       other = "{{envVarPrefix}}_UNRELATED_AUTH007"
       System.delete_env(own)
       System.put_env(other, "not-a-token")
@@ -384,7 +384,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "auth022"
     test "an explicit argument wins over the token provider which wins over the environment" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       on_exit(fn -> System.delete_env(name) end)
       System.put_env(name, "from-env")
 
@@ -400,7 +400,7 @@ defmodule {{moduleName}}.Auth.BearerAuthenticatorTest do
 
     @tag bhv: "config025"
     test "an empty base URL or token environment value counts as unset and fails naming it" do
-      name = "{{envVarPrefix}}_TOKEN"
+      name = "{{envTokenVariable}}"
       on_exit(fn -> System.delete_env(name) end)
       System.put_env(name, "")
 
