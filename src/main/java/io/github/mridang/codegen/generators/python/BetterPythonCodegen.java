@@ -1053,7 +1053,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
         packageName = getPropertyOrDefault("packageName", packageName);
         packageVersion =
-                getPropertyOrDefault(CodegenConstants.PACKAGE_VERSION, packageVersion);
+                versionFromOptionOrSpec(
+                        CodegenConstants.PACKAGE_VERSION, packageVersion, AbstractBetterCodegen::isPep440);
         /* The product token is the published PyPI distribution name (the
          * pyproject name), not the import package, so the UA names what users
          * install. */
@@ -2057,9 +2058,15 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         ctx.put("superArgs", buildPythonSuperArgs(spec));
         final boolean bearer = "BearerAuthenticator".equals(spec.baseClass());
         ctx.put("isBearer", bearer);
-        recordSchemeAuthenticator(spec, constructorParams, bearer);
-        recordOAuth2MetadataUrl(spec, ctx);
-        recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
+        if (spec.isPrimary()) {
+            recordSchemeAuthenticator(spec, constructorParams, bearer);
+        }
+        if (spec.isPrimary()) {
+            recordOAuth2MetadataUrl(spec, ctx);
+        }
+        if (spec.isPrimary()) {
+            recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
+        }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 

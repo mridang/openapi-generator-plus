@@ -561,7 +561,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         packageName = getPropertyOrDefault(CodegenConstants.PACKAGE_NAME, packageName);
         additionalProperties.put("packageName", packageName);
         final String packageVersion =
-                getPropertyOrDefault(CodegenConstants.PACKAGE_VERSION, "1.0.0");
+                versionFromOptionOrSpec(
+                        CodegenConstants.PACKAGE_VERSION, "1.0.0", AbstractBetterCodegen::isSemver);
         additionalProperties.put("packageVersion", packageVersion);
         additionalProperties.put(
                 "userAgentDefault", packageName + "/" + packageVersion + " (csharp)");
@@ -1195,7 +1196,9 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (metadataUrlLiteral != null) {
             ctx.put("oauth2MetadataUrlLiteral", metadataUrlLiteral);
         }
-        recordSchemeAuthTest(spec, namespaceSuffix, envVars, metadataUrlLiteral);
+        if (spec.isPrimary()) {
+            recordSchemeAuthTest(spec, namespaceSuffix, envVars, metadataUrlLiteral);
+        }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 

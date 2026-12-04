@@ -57,7 +57,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 |---|---|
 | `packageName` | The import package name, for example `petstore_client`. |
 | `projectName` | The published distribution name, for example `petstore-client`. It is the `name` in `pyproject.toml` and the product token in the default `User-Agent`. Defaults to `packageName`. |
-| `packageVersion` | The version written to the manifest. Defaults to `1.0.0`. |
+| `packageVersion` | The version written to the manifest. Defaults to `info.version`, else `1.0.0`. |
 | `authors` | Comma-separated author names for the manifest. |
 | `repositoryUrl`, `homepageUrl`, `documentationUrl`, `issueTrackerUrl` | Written to the manifest and README only when given. |
 | `envVarPrefix` | The prefix of the environment variables the credentials default from (see "Credentials and environment variables"). It is shared by all twelve generators. Defaults to the API title without a trailing `SDK`, in upper snake case. |

@@ -70,7 +70,7 @@ HTTP is the JDK's own `java.net.http.HttpClient`, so there is no HTTP library to
 | `sourceFolder` | `src/main/java` | source directory inside the project |
 | `groupId` | the invoker package | Maven group |
 | `artifactId` | last segment of the invoker package plus `-client` | Maven artifact |
-| `artifactVersion` | `1.0.0` | Maven version; not derived from the spec |
+| `artifactVersion` | `1.0.0` | Maven version; defaults to `info.version` when that is a Maven version |
 | `repositoryUrl` | none | written to the pom `scm` and `url` and to the README |
 | `homepageUrl` | the repository URL | project home page |
 | `authors` | none | comma-separated names, one pom developer each |

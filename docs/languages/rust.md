@@ -68,7 +68,7 @@ Test-only dependencies are `opentelemetry_sdk` and `testcontainers`. The default
 | Option | Default | What it does |
 |---|---|---|
 | `packageName` | none | Name of the generated crate. |
-| `packageVersion` | `1.0.0` | Version written to the manifest. |
+| `packageVersion` | `1.0.0` | Version written to the manifest. Defaults to `info.version` when that is a valid version |
 | `repositoryUrl` | none | Source repository URL, written to the manifest and README. |
 | `homepageUrl` | none | Project homepage, written to the manifest and README. |
 | `authors` | none | Comma-separated author names, written to the manifest. |

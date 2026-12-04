@@ -777,6 +777,22 @@ The clock is read for the OAuth2 token expiry and refresh, the OpenID Connect di
 
 **Consequences.** The petstore fixture has one JSON text sequence operation, `exportOrdersSequence`, which mirrors the JSON Lines export. `OnlyAllowJsonRule` keeps the json-seq types, and the shared generator marks a record-separated stream so each template reads records. The behaviour is tested by `streaming034` to `streaming038` in all twelve languages. `multipart/mixed` sequential bodies are not streamed; see the deferred list below.
 
+## D252: A license without an SPDX identifier is written as the document declares it
+
+A document whose `info.license` has a name or a URL but no `identifier` is not given the MIT license any more. The generated manifests carry the declared name and URL, and each registry gets the form it accepts for a license that is not an SPDX identifier. Maven and Gradle get the name and the URL as the license block. npm writes `SEE LICENSE IN LICENSE`, Cargo writes `license-file = "LICENSE"`, a Python project writes `license = {file = "LICENSE"}`, RubyGems writes `Nonstandard`, a .NET project writes `PackageLicenseFile` with `LICENSE`, and Composer, Hex and the README take the declared name. No SPDX identifier is invented. A document that names an SPDX identifier is unchanged: the identifier and its URL are used, and a document that declares no license at all still gets MIT. The `licenseId` option still wins when you set it. The generator does not write the license text, so add the `LICENSE` file in your release pipeline as before.
+
+## D253: The package version comes from `info.version` unless you set it
+
+When you do not pass the version option of your language (`packageVersion`, `artifactVersion` or `gemVersion`), the SDK is published under `info.version` from the document. A version the registry does not accept for that language keeps the old default, `1.0.0`, and generation logs a spec warning that names the option to set. The rule for each language is its own: semantic versions for npm, Composer, NuGet, Cargo, pub, SwiftPM, Hex, Go and the Dart, Elixir and Swift manifests; PEP 440 for Python; a Maven version for Java and Kotlin; a RubyGems version for Ruby. A value you pass on the command line always wins. A version such as `1.0` is not a semantic version and keeps the default in the semantic-version languages.
+
+## D254: A relative server URL is resolved, and one that cannot be is reported
+
+A top-level server given as a relative reference, such as `/`, `./v1` or `v1`, is resolved against the address the document was loaded from when that address is an `http` or `https` URL. A document read from a file has no address to resolve against, so its relative server is used as written and generation logs a spec warning. A path-level or operation-level server that is relative is resolved against the top-level server, so an operation can send its requests to a different path or host than the rest of the API. When the top-level server is itself relative, the operation's server cannot be made a full URL, so it is not applied and generation logs a spec warning that names it. Each warning carries the JSON pointer of the server.
+
+## D255: Every OAuth2 flow a scheme declares gets an authenticator
+
+A security scheme that declares several OAuth2 flows used to get an authenticator only for the first flow, in the order client credentials, password, authorization code, implicit and device authorization, and the others were dropped with a warning. Each declared flow now gets its own authenticator class, named after the scheme and the flow (for example `PkceAuthAuthorizationCodeAuthenticator` and `PkceAuthImplicitAuthenticator`), built from the same template as the other per-flow authenticators. The first flow in the order above is still the scheme's primary authenticator, which the client takes as the credential for that scheme, so the names and the client constructors of a single-flow scheme are unchanged. The additional classes are new public types in each SDK.
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with an enum value that the SDK does not know, a missing required property or a `format: uri` that is not absolute fails when it is decoded. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.

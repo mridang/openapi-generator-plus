@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: {{licenseId}}
+{{#licenseIsSpdx}}// SPDX-License-Identifier: {{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}// License: {{licenseId}}{{/licenseIsSpdx}}
 plugins {
     kotlin("multiplatform") version "2.2.0"
     kotlin("plugin.serialization") version "2.2.0"

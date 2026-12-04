@@ -3,7 +3,7 @@ name = "{{packageName}}"
 version = "{{packageVersion}}"
 edition = "2021"
 rust-version = "1.89"
-license = "{{licenseId}}"
+{{#licenseIsSpdx}}license = "{{licenseId}}"{{/licenseIsSpdx}}{{^licenseIsSpdx}}license-file = "LICENSE"{{/licenseIsSpdx}}
 description = "{{#appDescription}}{{#lambda.doubleQuotedBody}}{{{appDescription}}}{{/lambda.doubleQuotedBody}}{{/appDescription}}{{^appDescription}}Generated API client for {{packageName}}{{/appDescription}}"
 {{#hasAuthors}}
 authors = [{{#authorsList}}"{{{name}}}"{{^-last}}, {{/-last}}{{/authorsList}}]

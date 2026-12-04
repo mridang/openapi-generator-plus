@@ -734,7 +734,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
         packageName = getPropertyOrDefault("packageName", packageName);
         moduleName = getPropertyOrDefault("moduleName", moduleName);
-        packageVersion = getPropertyOrDefault("packageVersion", packageVersion);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, AbstractBetterCodegen::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("moduleName", moduleName);
         additionalProperties.put(
@@ -1419,7 +1419,9 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
                 entry.put("deviceTokenUrlLiteral", toElixirStringLiteral(spec.tokenUrl()));
                 entry.put("deviceScopes", formatElixirScopes(spec.scopes()));
             }
-            perSchemeAuthEntries.add(entry);
+            if (spec.isPrimary()) {
+                perSchemeAuthEntries.add(entry);
+            }
         }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }

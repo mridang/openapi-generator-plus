@@ -57,7 +57,7 @@ The extra applications are `:logger` and `:crypto`. If a `br` response arrives a
 |---|---|---|
 | `packageName` | none | Name of the Mix application. |
 | `moduleName` | none | Name of the top-level module. |
-| `packageVersion` | `1.0.0` | Version written to `mix.exs`. |
+| `packageVersion` | `1.0.0` | Version written to `mix.exs`. Defaults to `info.version` when that is a valid version |
 | `repositoryUrl` | none | Source repository, written to the Hex links and the docs source URL. |
 | `homepageUrl` | none | Home page, written to the Hex links and the docs home page. |
 | `authors` | none | Comma-separated names, written to the Hex maintainers. |

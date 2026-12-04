@@ -499,7 +499,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("perSchemeAuthExports", perSchemeAuthExports);
         additionalProperties.put("perSchemeAuthEntries", perSchemeAuthEntries);
         additionalProperties.put("perSchemeAuthImports", perSchemeAuthImports);
-        final String packageVersion = getPropertyOrDefault("packageVersion", "1.0.0");
+        final String packageVersion =
+                versionFromOptionOrSpec("packageVersion", "1.0.0", AbstractBetterCodegen::isSemver);
         additionalProperties.put("packageVersion", packageVersion);
         final String npmName = getPropertyOrDefault("npmName", "openapi-typescript-client");
         additionalProperties.put(
@@ -1941,7 +1942,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     protected String renderSchemeAuthenticator(SchemeAuthSpec spec) {
         final Map<String, Object> ctx = baseSchemeContext(spec);
         final Map<String, String> envNames = envNamesByField(ctx);
-        recordSchemeAuthenticator(spec, String.valueOf(ctx.get("className")), envNames);
+        if (spec.isPrimary()) {
+            recordSchemeAuthenticator(spec, String.valueOf(ctx.get("className")), envNames);
+        }
         final List<Map<String, String>> imports = new ArrayList<>(buildNodeImports(spec));
         final boolean credentialed = hasEnvCredentials(spec);
         if (credentialed) {
@@ -1966,8 +1969,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", buildNodeSuperArgs(spec, envNames));
-        recordOAuth2MetadataUrl(ctx);
-        recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
+        if (spec.isPrimary()) {
+            recordOAuth2MetadataUrl(ctx);
+        }
+        if (spec.isPrimary()) {
+            recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
+        }
         if ("BearerAuthenticator".equals(spec.baseClass())) {
             ctx.put("typeImports", List.of(imp("CredentialProvider", "./credentials")));
         }

@@ -449,7 +449,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("hasProjectUrls", hasProjectUrls);
 
         packageName = getPropertyOrDefault("packageName", packageName);
-        packageVersion = getPropertyOrDefault("packageVersion", packageVersion);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, AbstractBetterCodegen::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("userAgentDefault", packageName + "/" + packageVersion + " (rust)");
 
@@ -1862,6 +1862,14 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         OAuthTestCondition.OIDC));
     }
 
+    /**
+     * Claims a once-per-language test id for a scheme. An additional OAuth2 flow of a scheme (#91)
+     * never claims one: its scheme's primary authenticator already carries the scheme's tests.
+     */
+    private boolean claimOnce(SchemeAuthSpec spec, String id) {
+        return spec.isPrimary() && bhvIdsClaimed.add(id);
+    }
+
     /** {@inheritDoc} */
     @Override
     @SuppressWarnings("StringConcatenationMissingWhitespace")
@@ -1994,21 +2002,21 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         /* The id-tagged explicit-wins and env-read-once tests carry a catalogue id, which must
          * appear exactly once per language, so only the first scheme of each base class gets them. */
         final String baseClassName = spec.baseClass();
-        entry.put("isBasic", "BasicAuthenticator".equals(baseClassName) && bhvIdsClaimed.add("basic"));
-        entry.put("isApiKey", "ApiKeyAuthenticator".equals(baseClassName) && bhvIdsClaimed.add("apikey"));
-        entry.put("bearerIdOnce", bearer && bhvIdsClaimed.add("bearer"));
+        entry.put("isBasic", "BasicAuthenticator".equals(baseClassName) && claimOnce(spec, "basic"));
+        entry.put("isApiKey", "ApiKeyAuthenticator".equals(baseClassName) && claimOnce(spec, "apikey"));
+        entry.put("bearerIdOnce", bearer && claimOnce(spec, "bearer"));
         /* The scheme-independent env tests (catalogue authbasic001, authbasic003, authscheme001 and
          * authscheme002) are rendered by every scheme, so only the first scheme carries their ids. */
-        entry.put("commonBhvOnce", bhvIdsClaimed.add("common_env"));
+        entry.put("commonBhvOnce", claimOnce(spec, "common_env"));
         /* D190: authscheme700 reads the metadata URL of the first scheme that declares one. */
-        entry.put("metadataUrlTest", metadataUrl != null && bhvIdsClaimed.add("metadata_url"));
+        entry.put("metadataUrlTest", metadataUrl != null && claimOnce(spec, "metadata_url"));
         entry.put("metadataUrlLiteral", ctx.get("metadataUrlLiteral"));
         /* The explicit-wins test (authscheme 009) carries its catalogue id in one module only. */
-        final boolean explicitWins = bhvIdsClaimed.add("explicit_wins");
+        final boolean explicitWins = claimOnce(spec, "explicit_wins");
         entry.put("explicitWinsOnce", explicitWins);
         /* The explicit-over-environment test without the explicit-wins id (catalogue auth041) is
          * rendered by every other scheme, so only the first of them carries the id. */
-        entry.put("explicitNotOverriddenOnce", !explicitWins && bhvIdsClaimed.add("explicit_not_overridden"));
+        entry.put("explicitNotOverriddenOnce", !explicitWins && claimOnce(spec, "explicit_not_overridden"));
         final String emptyVariableBhv = EMPTY_VARIABLE_BHV_IDS.get(stem);
         entry.put("emptyVariableBhv", emptyVariableBhv != null);
         entry.put("emptyVariableToken", emptyVariableBhv == null ? "" : emptyVariableBhv);
@@ -2032,7 +2040,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         entry.put("bareArgs", String.join(", ", bareArgs));
         /* A scheme with two or more credential fields also gets a mixed call (catalogue auth024):
          * the first field is passed, the others come from their own variables. */
-        final boolean mixedOnce = envParams.size() >= 2 && bhvIdsClaimed.add("mixed_fields");
+        final boolean mixedOnce = envParams.size() >= 2 && claimOnce(spec, "mixed_fields");
         entry.put("mixedOnce", mixedOnce);
         if (mixedOnce) {
             final List<String> mixedArgs = new ArrayList<>();
@@ -2061,7 +2069,9 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                                 "commonBhvOnce", "metadataUrlTest", "explicitWinsOnce", "explicitNotOverriddenOnce",
                                 "mixedOnce", "bearerIdOnce", "emptyVariableBhv", "isBasic", "isApiKey")
                         .anyMatch(key -> Boolean.TRUE.equals(entry.get(key))));
-        perSchemeAuthEntries.add(entry);
+        if (spec.isPrimary()) {
+            perSchemeAuthEntries.add(entry);
+        }
         ctx.put("superArgs", superArgs);
         // API-key schemes name an ApiKeyLocation variant in their superArgs, so
         // the wrapper module must import that enum; other base classes do not

@@ -16,7 +16,7 @@
     <AnalysisLevel>latest-all</AnalysisLevel>
     <AnalysisMode>All</AnalysisMode>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <PackageLicenseExpression>{{licenseId}}</PackageLicenseExpression>
+{{#licenseIsSpdx}}    <PackageLicenseExpression>{{licenseId}}</PackageLicenseExpression>{{/licenseIsSpdx}}{{^licenseIsSpdx}}    <PackageLicenseFile>LICENSE</PackageLicenseFile>{{/licenseIsSpdx}}
 {{#authors}}
     <Authors>{{#lambda.escapeXmlText}}{{{authors}}}{{/lambda.escapeXmlText}}</Authors>
 {{/authors}}

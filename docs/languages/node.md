@@ -56,7 +56,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 | Option | Meaning |
 |---|---|
 | `npmName` | The package name. Defaults to `openapi-typescript-client`. It also sets the product token in the default `User-Agent`. |
-| `packageVersion` | The version written to `package.json`. Defaults to `1.0.0`. |
+| `packageVersion` | The version written to `package.json`. Defaults to `info.version`, else `1.0.0`. |
 | `license` | The SPDX identifier, as a synonym for `licenseId`. If both are given, `licenseId` wins. Defaults to `MIT`. |
 | `authors` | Written to the manifest and README. |
 | `repositoryUrl`, `homepageUrl`, `issueTrackerUrl` | Written to the manifest and README only when given. |

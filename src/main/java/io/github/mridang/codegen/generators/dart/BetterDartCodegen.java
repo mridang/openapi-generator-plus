@@ -529,7 +529,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         super.processOpts();
 
         packageName = getPropertyOrDefault("packageName", packageName);
-        packageVersion = getPropertyOrDefault("packageVersion", packageVersion);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, AbstractBetterCodegen::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put(
                 "userAgentDefault", packageName + "/" + packageVersion + " (dart)");
@@ -2224,7 +2224,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 entry.put("deviceAuthorizationUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.authorizationUrl(), "")) + "'");
                 entry.put("tokenUrlLiteral", "'" + escapeDartString(java.util.Objects.toString(spec.tokenUrl(), "")) + "'");
                 entry.put("scopesLiteral", scopes);
-                deviceSchemes.add(entry);
+                if (spec.isPrimary()) {
+                    deviceSchemes.add(entry);
+                }
             }
         } else if ("OpenIdConnectAuthenticator".equals(spec.baseClass())) {
             imports = List.of("openid_connect_authenticator.dart");
@@ -2251,7 +2253,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 final Map<String, Object> entry = new HashMap<>();
                 entry.put("className", ctx.get("className"));
                 entry.put("metadataUrlLiteral", literal);
-                metadataUrlSchemes.add(entry);
+                if (spec.isPrimary()) {
+                    metadataUrlSchemes.add(entry);
+                }
             }
         }
         ctx.put("envVars", environmentArguments(spec.baseClass(), ctx.get("envVars")));

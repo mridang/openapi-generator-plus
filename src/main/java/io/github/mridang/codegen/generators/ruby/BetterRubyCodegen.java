@@ -490,7 +490,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 Optional.ofNullable((String) additionalProperties.get(CodegenConstants.GEM_NAME))
                         .orElseGet(() -> NamingConvention.SNAKE_CASE.apply(moduleName.replaceAll("[^\\w]+", "")));
         additionalProperties.put(CodegenConstants.GEM_NAME, gemName);
-        final String gemVersion = getPropertyOrDefault("gemVersion", DEFAULT_GEM_VERSION);
+        final String gemVersion =
+                versionFromOptionOrSpec("gemVersion", DEFAULT_GEM_VERSION, AbstractBetterCodegen::isGemVersion);
         additionalProperties.put("gemVersion", gemVersion);
         additionalProperties.put("userAgentDefault", gemName + "/" + gemVersion + " (ruby)");
         putManifestMetadata();
@@ -1790,7 +1791,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             entry.put("deviceScopes", formatRubyScopes(spec.scopes()));
         }
         entry.put("firstEnvName", credentials.isEmpty() ? "" : credentials.get(0).get("envName"));
-        schemeEnvironmentEntries.add(entry);
+        if (spec.isPrimary()) {
+            schemeEnvironmentEntries.add(entry);
+        }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 

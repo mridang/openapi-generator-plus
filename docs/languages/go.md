@@ -59,7 +59,7 @@ HTTP is the standard library. Other requirements in the manifest are for the gen
 | Option | Default | What it does |
 |---|---|---|
 | `packageName` | none | Name of the generated module. |
-| `packageVersion` | `1.0.0` | Version written to the README. |
+| `packageVersion` | `1.0.0` | Version written to the README. Defaults to `info.version` when that is a valid version |
 | `repositoryUrl` | none | Source repository URL, written to the README. |
 | `homepageUrl` | none | Project homepage, written to the README. |
 | `authors` | none | Comma-separated author names, written to the README. |

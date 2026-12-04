@@ -37,6 +37,8 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.TreeSet;
+import java.net.URI;
+import java.util.function.Predicate;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -73,6 +75,7 @@ import org.openapitools.codegen.meta.features.WireFormatFeature;
 import org.openapitools.codegen.utils.ModelUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
+import io.github.mridang.codegen.SpecWarnings;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
@@ -572,6 +575,66 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * control which files are emitted, and reads the
      * {@code generateTests} and {@code clientClassName} options.
      */
+    private static final Pattern SEMVER_PATTERN = Pattern.compile(
+            "(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)"
+                    + "(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?");
+    private static final Pattern PEP440_PATTERN =
+            Pattern.compile("\\d+(\\.\\d+)*((a|b|rc)\\d+)?(\\.post\\d+)?(\\.dev\\d+)?");
+    private static final Pattern MAVEN_PATTERN = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._+-]*");
+    private static final Pattern GEM_PATTERN = Pattern.compile("\\d+(\\.[0-9A-Za-z]+)*(-[0-9A-Za-z.-]+)?");
+
+    /** Whether a version is a semantic version (semver.org), as npm, pub, Cargo, SwiftPM, Hex and NuGet read it. */
+    public static boolean isSemver(final String version) {
+        return SEMVER_PATTERN.matcher(version).matches();
+    }
+
+    /** Whether a version is a PEP 440 public version, as PyPI reads it. */
+    public static boolean isPep440(final String version) {
+        return PEP440_PATTERN.matcher(version).matches();
+    }
+
+    /** Whether a version is a Maven version string, as a Maven or Gradle artifact takes it. */
+    public static boolean isMavenVersion(final String version) {
+        return MAVEN_PATTERN.matcher(version).matches();
+    }
+
+    /** Whether a version is a RubyGems version, as a gem takes it. */
+    public static boolean isGemVersion(final String version) {
+        return GEM_PATTERN.matcher(version).matches();
+    }
+
+    /**
+     * The version a package or artifact is published under. An option the caller set wins. When
+     * the option is absent the document's {@code info.version} is used if the ecosystem accepts it
+     * ({@code accepts}); otherwise the fallback is used and a warning names the option to set.
+     *
+     * @param optionKey the option that carries the version, for example {@code packageVersion}
+     * @param fallback the version used when neither the option nor the document gives one
+     * @param accepts whether the ecosystem accepts a version string
+     * @return the resolved version, also stored under {@code optionKey}
+     */
+    protected final String versionFromOptionOrSpec(
+            final String optionKey, final String fallback, final Predicate<String> accepts) {
+        final Object explicit = additionalProperties.get(optionKey);
+        if (explicit != null) {
+            return explicit.toString();
+        }
+        String resolved = fallback;
+        final String fromSpec = RawSpecReader.infoVersion(getInputSpec());
+        if (fromSpec != null) {
+            if (accepts.test(fromSpec)) {
+                resolved = fromSpec;
+            } else {
+                LOGGER.warn(
+                        "Spec warning at #/info/version: '{}' is not a version this SDK accepts;"
+                                + " the default {} is used. Set {} to choose one.",
+                        fromSpec, fallback, optionKey);
+            }
+        }
+        additionalProperties.put(optionKey, resolved);
+        return resolved;
+    }
+
     @Override
     public void processOpts() {
         final List<String> mappings = unsupportedMappings();
@@ -639,7 +702,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         licenseIdExplicit = additionalProperties.get("licenseId") != null;
         licenseUrlExplicit = additionalProperties.get("licenseUrl") != null;
         final String licenseId = getPropertyOrDefault("licenseId", "MIT");
-        getPropertyOrDefault("licenseUrl", "https://opensource.org/licenses/" + licenseId);
+        if (licenseIdExplicit) {
+            getPropertyOrDefault("licenseUrl", "https://opensource.org/licenses/" + licenseId);
+        }
 
         for (SupportingFileSpec spec : getSupportingFileSpecs()) {
             supportingFiles.add(
@@ -853,6 +918,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public void processOpenAPI(OpenAPI openAPI) {
         super.processOpenAPI(openAPI);
         generating = true;
+        resolveServerUrls(openAPI);
         // Before any normalisation rule synthesises a oneOf: the warning is about
         // the spec as written, not about the unions the generator adds itself.
         warnAmbiguousOneOfs(openAPI);
@@ -872,18 +938,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     String.join(", ", openAPI.getWebhooks().keySet()));
             openAPI.setWebhooks(null);
         }
-        final License declaredLicense = openAPI.getInfo() == null ? null : openAPI.getInfo().getLicense();
-        final String identifier = declaredLicenseIdentifier(declaredLicense);
-        if (declaredLicense != null && identifier != null && !licenseIdExplicit) {
-            additionalProperties.put("licenseId", identifier);
-            if (!licenseUrlExplicit) {
-                additionalProperties.put(
-                        "licenseUrl",
-                        declaredLicense.getUrl() != null
-                                ? declaredLicense.getUrl()
-                                : "https://spdx.org/licenses/" + identifier + ".html");
-            }
-        }
+        applyDeclaredLicense(openAPI.getInfo() == null ? null : openAPI.getInfo().getLicense());
         // $id references: the reader inlined a copy of each referenced component, so the named
         // component is restored at each location the document as written references it.
         RawSpecReader.restoreSchemaIdReferences(openAPI, getInputSpec());
@@ -1142,18 +1197,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 && openAPI.getComponents().getSecuritySchemes() != null) {
             for (final Map.Entry<String, SecurityScheme> entry :
                     openAPI.getComponents().getSecuritySchemes().entrySet()) {
-                final SchemeAuthSpec spec =
-                        buildSchemeAuthSpec(entry.getKey(), entry.getValue(), false);
-                if (spec == null) {
+                final List<SchemeAuthSpec> specs = buildSchemeAuthSpecs(entry.getKey(), entry.getValue());
+                if (specs.isEmpty()) {
                     continue;
                 }
-                final List<String> fields = new ArrayList<>();
-                for (final String name : spec.paramNames()) {
-                    if (!"host".equals(name)) {
-                        fields.add(name);
+                final Set<String> fields = new LinkedHashSet<>();
+                for (final SchemeAuthSpec spec : specs) {
+                    for (final String name : spec.paramNames()) {
+                        if (!"host".equals(name)) {
+                            fields.add(name);
+                        }
                     }
                 }
-                fieldsByScheme.put(entry.getKey(), fields);
+                fieldsByScheme.put(entry.getKey(), new ArrayList<>(fields));
             }
         }
         final Object configured = additionalProperties.get("envVarPrefix");
@@ -1467,6 +1523,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         @Nullable private final String refreshUrl;
         @Nullable private final String openIdConnectUrl;
         @Nullable private final Map<String, String> scopes;
+        private final boolean primary;
 
         public SchemeAuthSpec(String schemeName, String schemeClass, String oauthSuffix,
                 String baseClass, boolean isOAuth, List<String> paramNames,
@@ -1474,6 +1531,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 @Nullable String tokenUrl, @Nullable String authorizationUrl,
                 @Nullable String refreshUrl, @Nullable String openIdConnectUrl,
                 @Nullable Map<String, String> scopes) {
+            this(schemeName, schemeClass, oauthSuffix, baseClass, isOAuth, paramNames,
+                    keyParamName, keyIn, tokenUrl, authorizationUrl, refreshUrl, openIdConnectUrl,
+                    scopes, true);
+        }
+
+        private SchemeAuthSpec(String schemeName, String schemeClass, String oauthSuffix,
+                String baseClass, boolean isOAuth, List<String> paramNames,
+                @Nullable String keyParamName, @Nullable String keyIn,
+                @Nullable String tokenUrl, @Nullable String authorizationUrl,
+                @Nullable String refreshUrl, @Nullable String openIdConnectUrl,
+                @Nullable Map<String, String> scopes, boolean primary) {
+            this.primary = primary;
             this.schemeName = schemeName;
             this.schemeClass = schemeClass;
             this.oauthSuffix = oauthSuffix;
@@ -1487,6 +1556,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             this.refreshUrl = refreshUrl;
             this.openIdConnectUrl = openIdConnectUrl;
             this.scopes = scopes != null ? Collections.unmodifiableMap(new LinkedHashMap<>(scopes)) : null;
+        }
+
+        /**
+         * Whether this is the scheme's primary authenticator. A scheme with several OAuth2 flows
+         * has one primary authenticator (its first flow, the one the client takes as the credential
+         * for the scheme) and one more for each further flow (#91). Registrations that describe the
+         * scheme as a whole (the client credentials, the per-scheme tests, the metadata) use only
+         * the primary one; the additional classes are written alone.
+         */
+        public boolean isPrimary() {
+            return primary;
+        }
+
+        /** This spec as an additional flow's authenticator: the same class, not the scheme's primary. */
+        SchemeAuthSpec asAdditional() {
+            return new SchemeAuthSpec(schemeName, schemeClass, oauthSuffix, baseClass, isOAuth,
+                    paramNames, keyParamName, keyIn, tokenUrl, authorizationUrl, refreshUrl,
+                    openIdConnectUrl, scopes, false);
         }
 
         public String schemeName() { return schemeName; }
@@ -1587,7 +1674,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     scheme.getName(), location, null, null, null, null, null);
         } else if (scheme.getType() == SecurityScheme.Type.OAUTH2
                 && (scheme.getFlows() != null || hasDeviceFlow(schemeName))) {
-            return buildOAuthSpec(schemeName, cls, scheme, warn);
+            return buildOAuthSpec(schemeName, scheme);
         } else if (scheme.getType() == SecurityScheme.Type.OPENIDCONNECT) {
             return new SchemeAuthSpec(schemeName, cls, "", "OpenIdConnectAuthenticator", true,
                     List.of("host", "clientId", "clientSecret", "redirectUri"),
@@ -1618,14 +1705,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             flows.add("implicit");
         }
         return flows;
-    }
-
-    /** F1060: the message for an OAuth2 scheme whose other flows get no authenticator. */
-    static String droppedOAuthFlowsMessage(String schemeName, List<String> declared) {
-        return "OAuth2 security scheme '" + schemeName + "' declares the flows "
-                + String.join(", ", declared) + "; only " + declared.get(0)
-                + " gets an authenticator, the flows " + String.join(", ", declared.subList(1, declared.size()))
-                + " are dropped";
     }
 
     /** F1061: the message for a security scheme no authenticator is generated for. */
@@ -1738,62 +1817,123 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 + " and " + names.get(names.size() - 1);
     }
 
+    /** The name of each OAuth2 flow's authenticator class, after the scheme's name. */
+    private static final Map<String, String> OAUTH_FLOW_SUFFIXES = Map.of(
+            "clientCredentials", "ClientCredentials",
+            "password", "Password",
+            "authorizationCode", "AuthorizationCode",
+            "implicit", "Implicit",
+            "deviceAuthorization", "DeviceAuthorization");
+
+    /**
+     * The flows an OAuth2 scheme declares, in the order the generator builds their authenticators:
+     * the flows of the document in {@link #declaredOAuthFlows} order, then the device
+     * authorization flow, which the raw document declares (D191).
+     */
+    private List<String> declaredFlowNames(final String schemeName, final SecurityScheme scheme) {
+        final List<String> flows = declaredOAuthFlows(scheme);
+        if (hasDeviceFlow(schemeName)) {
+            flows.add("deviceAuthorization");
+        }
+        return flows;
+    }
+
+    /**
+     * One authenticator per flow the OAuth2 scheme declares (#91). The first flow in
+     * {@link #declaredFlowNames} order is the scheme's primary authenticator, which the client
+     * constructors and the scheme credentials use; each further flow gets its own authenticator
+     * class, named after the scheme and that flow.
+     */
     @Nullable
-    private SchemeAuthSpec buildOAuthSpec(
-            String schemeName, String cls, SecurityScheme scheme, boolean warn) {
-        if (warn) {
-            final List<String> declared = declaredOAuthFlows(scheme);
-            if (hasDeviceFlow(schemeName)) {
-                declared.add("deviceAuthorization");
-            }
-            if (declared.size() > 1) {
-                LOGGER.warn(
-                        "{}", droppedOAuthFlowsMessage(schemeName, declared));
+    private SchemeAuthSpec buildOAuthSpec(String schemeName, SecurityScheme scheme) {
+        final List<SchemeAuthSpec> all = buildOAuthSpecs(schemeName, scheme);
+        return all.isEmpty() ? null : all.get(0);
+    }
+
+    private List<SchemeAuthSpec> buildOAuthSpecs(final String schemeName, final SecurityScheme scheme) {
+        final List<SchemeAuthSpec> specs = new ArrayList<>();
+        for (final String flow : declaredFlowNames(schemeName, scheme)) {
+            final String suffix = OAUTH_FLOW_SUFFIXES.getOrDefault(flow, flow);
+            final SchemeAuthSpec spec = buildOAuthFlowSpec(
+                    schemeName, schemeClassName(schemeName, suffix), scheme, flow);
+            if (spec != null) {
+                specs.add(specs.isEmpty() ? spec : spec.asAdditional());
             }
         }
+        return specs;
+    }
+
+    /**
+     * The authenticator of one named OAuth2 flow, or null when the flow is not one the generator
+     * builds an authenticator for.
+     */
+    @Nullable
+    private SchemeAuthSpec buildOAuthFlowSpec(
+            String schemeName, String cls, SecurityScheme scheme, String flow) {
         final var flows = scheme.getFlows() != null ? scheme.getFlows() : new io.swagger.v3.oas.models.security.OAuthFlows();
-        if (flows.getClientCredentials() != null) {
-            final var flow = flows.getClientCredentials();
-            return new SchemeAuthSpec(schemeName, cls, "ClientCredentials",
-                    "OAuth2ClientCredentialsAuthenticator", true,
-                    List.of("host", "clientId", "clientSecret"),
-                    null, null, flow.getTokenUrl(), null, null, null, flow.getScopes());
-        }
-        if (flows.getPassword() != null) {
-            final var flow = flows.getPassword();
-            return new SchemeAuthSpec(schemeName, cls, "Password",
-                    "OAuth2PasswordAuthenticator", true,
-                    List.of("host", "clientId", "clientSecret", "username", "password"),
-                    null, null, flow.getTokenUrl(), null, flow.getRefreshUrl(), null,
-                    flow.getScopes());
-        }
-        if (flows.getAuthorizationCode() != null) {
-            final var flow = flows.getAuthorizationCode();
-            return new SchemeAuthSpec(schemeName, cls, "AuthorizationCode",
-                    "OAuth2AuthorizationCodeAuthenticator", true,
-                    List.of("host", "clientId", "clientSecret", "redirectUri"),
-                    null, null, flow.getTokenUrl(), flow.getAuthorizationUrl(),
-                    flow.getRefreshUrl(), null, flow.getScopes());
-        }
-        if (flows.getImplicit() != null) {
-            final var flow = flows.getImplicit();
-            return new SchemeAuthSpec(schemeName, cls, "Implicit",
-                    "OAuth2ImplicitAuthenticator", true,
-                    List.of("host", "clientId"),
-                    null, null, null, flow.getAuthorizationUrl(), null, null,
-                    flow.getScopes());
-        }
-        final RawSpecReader.RawSecurityScheme device = rawSecuritySchemes().get(schemeName);
-        if (device != null && device.hasDeviceFlow()) {
-            // D191: a public client; the device code is shown to the user, who approves it elsewhere.
-            return new SchemeAuthSpec(schemeName, cls, "DeviceAuthorization",
-                    "OAuth2DeviceAuthorizationAuthenticator", true,
-                    List.of("host", "clientId"),
-                    null, null, device.deviceTokenUrl(), device.deviceAuthorizationUrl(),
-                    device.deviceRefreshUrl(), null, device.deviceScopes());
+        switch (flow) {
+            case "clientCredentials": {
+                final var flowSpec = flows.getClientCredentials();
+                return new SchemeAuthSpec(schemeName, cls, "ClientCredentials",
+                        "OAuth2ClientCredentialsAuthenticator", true,
+                        List.of("host", "clientId", "clientSecret"),
+                        null, null, flowSpec.getTokenUrl(), null, null, null, flowSpec.getScopes());
+            }
+            case "password": {
+                final var flowSpec = flows.getPassword();
+                return new SchemeAuthSpec(schemeName, cls, "Password",
+                        "OAuth2PasswordAuthenticator", true,
+                        List.of("host", "clientId", "clientSecret", "username", "password"),
+                        null, null, flowSpec.getTokenUrl(), null, flowSpec.getRefreshUrl(), null,
+                        flowSpec.getScopes());
+            }
+            case "authorizationCode": {
+                final var flowSpec = flows.getAuthorizationCode();
+                return new SchemeAuthSpec(schemeName, cls, "AuthorizationCode",
+                        "OAuth2AuthorizationCodeAuthenticator", true,
+                        List.of("host", "clientId", "clientSecret", "redirectUri"),
+                        null, null, flowSpec.getTokenUrl(), flowSpec.getAuthorizationUrl(),
+                        flowSpec.getRefreshUrl(), null, flowSpec.getScopes());
+            }
+            case "implicit": {
+                final var flowSpec = flows.getImplicit();
+                return new SchemeAuthSpec(schemeName, cls, "Implicit",
+                        "OAuth2ImplicitAuthenticator", true,
+                        List.of("host", "clientId"),
+                        null, null, null, flowSpec.getAuthorizationUrl(), null, null,
+                        flowSpec.getScopes());
+            }
+            case "deviceAuthorization": {
+                final RawSpecReader.RawSecurityScheme device = rawSecuritySchemes().get(schemeName);
+                if (device != null && device.hasDeviceFlow()) {
+                    // D191: a public client; the device code is shown to the user, who approves it elsewhere.
+                    return new SchemeAuthSpec(schemeName, cls, "DeviceAuthorization",
+                            "OAuth2DeviceAuthorizationAuthenticator", true,
+                            List.of("host", "clientId"),
+                            null, null, device.deviceTokenUrl(), device.deviceAuthorizationUrl(),
+                            device.deviceRefreshUrl(), null, device.deviceScopes());
+                }
+                break;
+            }
+            default:
+                break;
         }
         LOGGER.warn("Unsupported OAuth2 flow for scheme: {}", schemeName);
         return null;
+    }
+
+    /**
+     * Every authenticator a security scheme gets: one per declared OAuth2 flow (#91), or the single
+     * authenticator of any other scheme. The first is the primary one {@link #buildSchemeAuthSpec}
+     * returns.
+     */
+    protected List<SchemeAuthSpec> buildSchemeAuthSpecs(String schemeName, SecurityScheme scheme) {
+        if (scheme.getType() == SecurityScheme.Type.OAUTH2
+                && (scheme.getFlows() != null || hasDeviceFlow(schemeName))) {
+            return buildOAuthSpecs(schemeName, scheme);
+        }
+        final SchemeAuthSpec spec = buildSchemeAuthSpec(schemeName, scheme);
+        return spec == null ? List.of() : List.of(spec);
     }
 
     // =========================================================================
@@ -1812,8 +1952,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         for (final Map.Entry<String, SecurityScheme> entry :
                 openAPI.getComponents().getSecuritySchemes().entrySet()) {
-            final SchemeAuthSpec spec = buildSchemeAuthSpec(entry.getKey(), entry.getValue());
-            if (spec == null) continue;
+            for (final SchemeAuthSpec spec : buildSchemeAuthSpecs(entry.getKey(), entry.getValue())) {
             final String code = renderSchemeAuthenticator(spec);
             if (code == null || code.isBlank()) continue;
             final String dir = spec.isOAuth() ? getOAuthDir() : getAuthDir();
@@ -1834,6 +1973,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Path schemeRel = Path.of(getOutputDir()).relativize(Path.of(filePath));
             extraManifestFiles.add(schemeRel.toString().replace('\\', '/'));
             postWriteSchemeAuthenticator(spec, filePath);
+            }
         }
     }
 
@@ -1895,9 +2035,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         ctx.put("className", spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
         ctx.put("baseClass", spec.baseClass());
         ctx.put("isOAuth", spec.isOAuth());
+        // A scheme's entries cover every flow, but each flow's authenticator takes only its own
+        // parameters, so an entry for another flow's field would read a credential nothing uses.
         final List<Map<String, Object>> own = new ArrayList<>();
         for (final Map<String, Object> e : schemeEnvVars) {
-            if (spec.schemeName().equals(e.get("schemeId"))) {
+            if (spec.schemeName().equals(e.get("schemeId"))
+                    && spec.paramNames().contains(String.valueOf(e.get("field")))) {
                 own.add(e);
             }
         }
@@ -7803,6 +7946,123 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         || contactUrl != null
                         || licenseName != null
                         || termsOfService != null);
+    }
+
+    /**
+     * Resolves relative server URLs (#17, #21). A top-level server given as a relative reference is
+     * resolved against the URL the document was loaded from, when it was loaded from an http(s)
+     * URL; loaded from a file it is kept as written and the generation warns. A path-level or
+     * operation-level relative server is resolved against the top-level server, so the template
+     * sends it as a full URL; when the top-level server is not absolute it cannot be, and the
+     * generation warns that it is not applied. Each warning is logged as a spec warning.
+     */
+    private void resolveServerUrls(final OpenAPI openAPI) {
+        final URI loadedFrom = documentLocation(getInputSpec());
+        if (loadedFrom != null && openAPI.getServers() != null) {
+            for (final io.swagger.v3.oas.models.servers.Server server : openAPI.getServers()) {
+                if (server != null && SpecWarnings.isRelativeServerUrl(server.getUrl())) {
+                    server.setUrl(resolveServerUrl(loadedFrom.toString(), server.getUrl()));
+                }
+            }
+        }
+        final String base = openAPI.getServers() == null ? null
+                : openAPI.getServers().stream()
+                        .filter(server -> server != null && server.getUrl() != null)
+                        .map(io.swagger.v3.oas.models.servers.Server::getUrl)
+                        .findFirst()
+                        .orElse(null);
+        if (base != null && !SpecWarnings.isRelativeServerUrl(base)) {
+            if (openAPI.getPaths() != null) {
+                for (final PathItem item : openAPI.getPaths().values()) {
+                    if (item == null) {
+                        continue;
+                    }
+                    resolveAgainst(base, item.getServers());
+                    for (final Operation operation : item.readOperations()) {
+                        resolveAgainst(base, operation.getServers());
+                    }
+                }
+            }
+        }
+        for (final SpecWarnings.Warning warning
+                : SpecWarnings.relativeServerWarnings(openAPI, loadedFrom != null)) {
+            LOGGER.warn("Spec warning at {}: {}", warning.getPointer(), warning.getMessage());
+        }
+    }
+
+    private static void resolveAgainst(
+            final String base, @Nullable final List<io.swagger.v3.oas.models.servers.Server> servers) {
+        if (servers == null) {
+            return;
+        }
+        for (final io.swagger.v3.oas.models.servers.Server server : servers) {
+            if (server != null && SpecWarnings.isRelativeServerUrl(server.getUrl())) {
+                server.setUrl(resolveServerUrl(base, server.getUrl()));
+            }
+        }
+    }
+
+    /** The URI of a document loaded from an http(s) URL, or null for a file or an unparsable URL. */
+    @Nullable private static URI documentLocation(@Nullable final String location) {
+        if (location == null || !location.matches("(?i)^https?://.*")) {
+            return null;
+        }
+        try {
+            return new URI(location);
+        } catch (java.net.URISyntaxException e) {
+            return null;
+        }
+    }
+
+    /** Resolves a relative reference against a base URL, keeping the reference when it cannot be. */
+    private static String resolveServerUrl(final String base, final String reference) {
+        try {
+            return URI.create(base).resolve(URI.create(reference)).toString();
+        } catch (IllegalArgumentException e) {
+            return reference;
+        }
+    }
+
+    /**
+     * Derives {@code licenseId}, {@code licenseUrl} and {@code licenseIsSpdx} from the license the
+     * document declares, unless the caller set {@code licenseId} (which wins). An SPDX identifier
+     * is used as it is, with its declared URL. A license with a name or URL but no identifier is
+     * not an SPDX identifier: the manifests get its declared name as {@code licenseId} and its
+     * declared URL (empty when it declares none), and each manifest template writes the form its registry accepts for a
+     * non-SPDX license, so no SPDX id is invented. Only a document that declares no license at
+     * all falls back to MIT.
+     */
+    private void applyDeclaredLicense(@Nullable final License declared) {
+        if (licenseIdExplicit) {
+            additionalProperties.put("licenseIsSpdx", true);
+            return;
+        }
+        final String identifier = declaredLicenseIdentifier(declared);
+        final String declaredName = declared == null ? null : nonBlank(declared.getName());
+        final String declaredUrl = declared == null ? null : nonBlank(declared.getUrl());
+        if (identifier != null) {
+            additionalProperties.put("licenseId", identifier);
+            additionalProperties.put("licenseIsSpdx", true);
+            if (!licenseUrlExplicit) {
+                additionalProperties.put(
+                        "licenseUrl",
+                        declaredUrl != null ? declaredUrl : "https://spdx.org/licenses/" + identifier + ".html");
+            }
+        } else if (declaredName != null || declaredUrl != null) {
+            additionalProperties.put("licenseId", declaredName != null ? declaredName : declaredUrl);
+            additionalProperties.put("licenseIsSpdx", false);
+            if (!licenseUrlExplicit) {
+                additionalProperties.put("licenseUrl", declaredUrl != null ? declaredUrl : "");
+            }
+        } else {
+            additionalProperties.put("licenseIsSpdx", true);
+            if (!licenseUrlExplicit) {
+                additionalProperties.put(
+                        "licenseUrl",
+                        "https://opensource.org/licenses/"
+                                + additionalProperties.get("licenseId"));
+            }
+        }
     }
 
     /**

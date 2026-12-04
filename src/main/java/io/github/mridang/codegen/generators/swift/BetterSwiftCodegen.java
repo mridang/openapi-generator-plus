@@ -1032,7 +1032,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         super.processOpts();
 
         packageName = getPropertyOrDefault("packageName", packageName);
-        packageVersion = getPropertyOrDefault("packageVersion", packageVersion);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, AbstractBetterCodegen::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put(
                 "userAgentDefault", packageName + "/" + packageVersion + " (swift)");
@@ -1485,7 +1485,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         ctx.put("fallible", superThrows);
         // A credential that can come from the environment can be missing, which throws.
         ctx.put("throwing", superThrows || hasEnvVars);
-        recordSchemeAuthenticator(spec, ctx);
+        if (spec.isPrimary()) {
+            recordSchemeAuthenticator(spec, ctx);
+        }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 

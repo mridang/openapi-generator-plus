@@ -68,7 +68,7 @@ Development tooling is Pest, PHP-CS-Fixer (`@PSR12`), PHP_CodeSniffer, PHPStan a
 |---|---|---|
 | `invokerPackage` | `OpenAPI\Client` | root namespace of the SDK |
 | `packageName` | derived from the invoker package | Composer package name, such as `vendor/name` |
-| `packageVersion` | `1.0.0` | package version |
+| `packageVersion` | `1.0.0` | package version; defaults to `info.version` when that is a valid version |
 | `apiPackage`, `modelPackage` | `Api`, `Models` | sub-namespaces under the invoker package |
 | `repositoryUrl` | none | written to `composer.json` under `support.source` |
 | `homepageUrl` | none | written as `homepage` |
