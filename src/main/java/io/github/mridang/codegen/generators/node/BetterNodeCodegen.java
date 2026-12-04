@@ -2059,9 +2059,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", buildNodeSuperArgs(spec, envNames));
-        if (spec.isPrimary()) {
-            recordOAuth2MetadataUrl(ctx);
-        }
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary());
         if (spec.isPrimary()) {
             recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
         }
@@ -2098,14 +2096,18 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /**
      * Adds the quoted {@code oauth2MetadataUrlLiteral} to a scheme context that declares a metadata
-     * URL and lists the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
+     * URL, for every flow's class (the template reads it there), and lists only the primary
+     * authenticator of the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
      */
-    private void recordOAuth2MetadataUrl(Map<String, Object> ctx) {
+    private void recordOAuth2MetadataUrl(Map<String, Object> ctx, boolean primary) {
         if (!Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))) {
             return;
         }
         final String literal = toStringLiteral(String.valueOf(ctx.get("oauth2MetadataUrl")));
         ctx.put("oauth2MetadataUrlLiteral", literal);
+        if (!primary) {
+            return;
+        }
         final Map<String, Object> entry = new HashMap<>();
         entry.put("className", ctx.get("className"));
         entry.put("oauth2MetadataUrlLiteral", literal);
