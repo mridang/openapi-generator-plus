@@ -1032,6 +1032,7 @@ PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public override string ToS
 PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public void InvalidateAccessToken()
 PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public void SetApiClient(PetstoreClient.IApiClient apiClient)
 PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null, System.Uri? redirectUri = null)
+PetstoreClient.Auth.OAuth.PkceAuthImplicitAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null, System.Uri? redirectUri = null)
 PetstoreClient.Auth.OAuth.SsoAuthAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null, System.Uri? redirectUri = null)
 PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null, System.Uri? redirectUri = null)
 PetstoreClient.Auth.PetStoreBasicAuthenticator: public .ctor(string host, string? username = null, string? password = null)
@@ -3028,6 +3029,7 @@ public sealed class PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator : 
 public sealed class PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator : PetstoreClient.Auth.OAuth.OAuth2ClientCredentialsAuthenticator
 public sealed class PetstoreClient.Auth.OAuth.OAuth2TokenManager
 public sealed class PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator : PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator
+public sealed class PetstoreClient.Auth.OAuth.PkceAuthImplicitAuthenticator : PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator
 public sealed class PetstoreClient.Auth.OAuth.SsoAuthAuthenticator : PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator
 public sealed class PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator : PetstoreClient.Auth.OAuth.OAuth2AuthorizationCodeAuthenticator
 public sealed class PetstoreClient.Auth.PetStoreBasicAuthenticator : PetstoreClient.Auth.BasicAuthenticator

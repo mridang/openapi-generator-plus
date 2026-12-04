@@ -2162,6 +2162,8 @@ com.example.petstore.auth.oauth.OpenIdConnectAuthenticator: public synchronized 
 com.example.petstore.auth.oauth.OpenIdConnectAuthenticator: public void exchangeCode(java.lang.String)
 com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator: public com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator(java.lang.String)
 com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator: public com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String)
+com.example.petstore.auth.oauth.PkceAuthImplicitAuthenticator: public com.example.petstore.auth.oauth.PkceAuthImplicitAuthenticator(java.lang.String)
+com.example.petstore.auth.oauth.PkceAuthImplicitAuthenticator: public com.example.petstore.auth.oauth.PkceAuthImplicitAuthenticator(java.lang.String, java.lang.String)
 com.example.petstore.auth.oauth.SsoAuthAuthenticator: public com.example.petstore.auth.oauth.SsoAuthAuthenticator(java.lang.String)
 com.example.petstore.auth.oauth.SsoAuthAuthenticator: public com.example.petstore.auth.oauth.SsoAuthAuthenticator(java.lang.String, java.lang.String, java.lang.String, java.lang.String)
 com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator: public com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator(java.lang.String)
@@ -3980,6 +3982,7 @@ public final class com.example.petstore.auth.oauth.LegacyAuthPasswordAuthenticat
 public final class com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator extends com.example.petstore.auth.oauth.OAuth2ClientCredentialsAuthenticator
 public final class com.example.petstore.auth.oauth.OAuth2DeviceAuthorizationAuthenticator$DeviceAuthorization extends java.lang.Record
 public final class com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator extends com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator
+public final class com.example.petstore.auth.oauth.PkceAuthImplicitAuthenticator extends com.example.petstore.auth.oauth.OAuth2ImplicitAuthenticator
 public final class com.example.petstore.auth.oauth.SsoAuthAuthenticator extends com.example.petstore.auth.oauth.OpenIdConnectAuthenticator
 public final class com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator extends com.example.petstore.auth.oauth.OAuth2AuthorizationCodeAuthenticator
 public final class com.example.petstore.models.Account$Builder

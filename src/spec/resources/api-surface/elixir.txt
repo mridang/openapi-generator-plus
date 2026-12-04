@@ -885,6 +885,7 @@ def PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.exchange_code/2 (t(), S
 def PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.invalidate_access_token/1 (t()) :: :ok
 def PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator.new/6 (String.t(), String.t(), String.t() | nil, String.t() | nil, String.t(), [String.t()]) :: t()
 def PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator.new/4
+def PetstoreClient.Auth.OAuth.PkceAuthImplicitAuthenticator.new/2
 def PetstoreClient.Auth.OAuth.SsoAuthAuthenticator.new/4
 def PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator.new/4
 def PetstoreClient.Auth.PetStoreBasicAuthenticator.new/3
@@ -1871,6 +1872,7 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2PasswordAuthenticator
 defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManager
 defmodule PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator
 defmodule PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator
+defmodule PetstoreClient.Auth.OAuth.PkceAuthImplicitAuthenticator
 defmodule PetstoreClient.Auth.OAuth.SsoAuthAuthenticator
 defmodule PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator
 defmodule PetstoreClient.Auth.PetStoreBasicAuthenticator

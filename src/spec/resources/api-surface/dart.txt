@@ -1726,6 +1726,7 @@ PhotoMetadataLocation::final double? lat
 PhotoMetadataLocation::final double? lng
 PhotoMetadataLocation::int get hashCode
 PkceAuthAuthorizationCodeAuthenticator::PkceAuthAuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment})
+PkceAuthImplicitAuthenticator::PkceAuthImplicitAuthenticator({required String host, String? clientId, Map<String, String>? environment})
 PlaceOrderOptions::PlaceOrderOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 PlaceOrderOptions::final CancellationToken? cancellationToken
 PlaceOrderOptions::final Map<String, String>? headers
@@ -2762,6 +2763,7 @@ class Photo
 class PhotoMetadata
 class PhotoMetadataLocation
 class PkceAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
+class PkceAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class PlaceOrderOptions
 class PostNoteOptions
 class PostNoteRequest

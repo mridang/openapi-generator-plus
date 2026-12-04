@@ -2271,7 +2271,7 @@ Petstore::Client::TransportOptions::Builder#verify_ssl(val) [doc param val: Bool
 Petstore::Client::TransportOptions::Builder.new() [doc return: Builder]
 Petstore::Client::Types::Builder = Dry::Types::Module Petstore::Client::Types::Builder
 Petstore::Client::Types::Required = Dry::Types::Constructor
-Petstore::Client::VERSION = "1.0.0"
+Petstore::Client::VERSION = "2.4.1"
 class Petstore::Client::Api::AdoptionsApi < Petstore::Client::Api::BaseApi
 class Petstore::Client::Api::BaseApi
 class Petstore::Client::Api::GetExternalPetInfoServer
