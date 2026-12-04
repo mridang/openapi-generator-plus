@@ -6,7 +6,7 @@ description: "{{{.}}}"
 {{^appDescription}}
 description: "Generated API client for {{#appName}}{{{.}}}{{/appName}}"
 {{/appDescription}}
-version: {{#version}}{{{.}}}{{/version}}{{^version}}1.0.0{{/version}}
+version: {{{packageVersion}}}
 {{#homepageUrl}}
 homepage: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}
 {{/homepageUrl}}
