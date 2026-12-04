@@ -8550,16 +8550,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (operations != null) {
             final String classname = (String) operations.get("classname");
             if (classname != null) {
-                final String clientPropertyName = deriveClientPropertyName(classname);
+                final String groupName = deriveClientPropertyName(classname);
+                // A group named by a reserved word (the "default" tag) cannot be a field name, so the
+                // field takes the language's escaped spelling; the accessor keeps the plain name.
+                final String clientPropertyName =
+                        isReservedWord(groupName) ? escapeReservedWord(groupName) : groupName;
                 operations.put("clientPropertyName", clientPropertyName);
                 // The accessor suffix of the client interface (getPet): the property name with
                 // its first letter upper-cased, computed here because a template cannot do it.
                 operations.put(
                         "clientAccessorSuffix",
-                        clientPropertyName.isEmpty()
-                                ? clientPropertyName
-                                : Character.toUpperCase(clientPropertyName.charAt(0))
-                                        + clientPropertyName.substring(1));
+                        groupName.isEmpty()
+                                ? groupName
+                                : Character.toUpperCase(groupName.charAt(0))
+                                        + groupName.substring(1));
             }
             injectTagMetadata(operations);
             final List<CodegenOperation> ops =

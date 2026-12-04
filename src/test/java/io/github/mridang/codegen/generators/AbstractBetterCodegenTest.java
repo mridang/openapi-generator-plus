@@ -1727,6 +1727,24 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a group named by a reserved word is escaped for its field, not for its accessor")
+    void reservedGroupNameIsEscapedOnlyForTheField() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        final org.openapitools.codegen.model.OperationMap group =
+                new org.openapitools.codegen.model.OperationMap();
+        group.setClassname("DefaultApi");
+        group.setOperation(new ArrayList<>());
+        final org.openapitools.codegen.model.OperationsMap objs =
+                new org.openapitools.codegen.model.OperationsMap();
+        objs.put("operations", group);
+        codegen.postProcessOperationsWithModels(objs, new ArrayList<>());
+        final Map<?, ?> operations = (Map<?, ?>) objs.get("operations");
+        assertAll(
+                () -> assertEquals("_default", operations.get("clientPropertyName")),
+                () -> assertEquals("Default", operations.get("clientAccessorSuffix")));
+    }
+
+    @Test
     @DisplayName("info.version the ecosystem does not accept keeps the default version")
     void unacceptedInfoVersionKeepsTheDefault(@TempDir final Path dir) throws IOException {
         final Path spec = dir.resolve("openapi.yaml");
