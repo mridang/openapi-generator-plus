@@ -314,11 +314,11 @@ describe 'gem manifest' do
     _(spec.description.strip).wont_be_empty
   end
 
-  # default-gem-undeclared: base64, json and set are required by the
-  # generated runtime (object serializer, base API, authenticators) but
-  # are default gems that Ruby is unbundling from the standard library
-  # (base64 is no longer a default gem on Ruby 3.4+). They must be
-  # declared explicitly so the gem keeps working once they are removed.
+  # default-gem-undeclared: base64 and json are required by the generated
+  # runtime (object serializer, base API, authenticators) but are default
+  # gems that Ruby is unbundling from the standard library (base64 is no
+  # longer a default gem on Ruby 3.4+). They must be declared explicitly so
+  # the gem keeps working once they are removed.
   # bhv: langruby043
   it 'the runtimes default gems are declared in the gemspec' do
     gemspec_path = File.join(File.expand_path('..', File.dirname(__FILE__)), 'petstore_client.gemspec')
@@ -328,9 +328,28 @@ describe 'gem manifest' do
     _(spec).wont_be_nil
 
     declared = spec.dependencies.map(&:name)
-    %w[base64 json set].each do |gem_name|
+    %w[base64 json].each do |gem_name|
       _(declared).must_include(gem_name)
     end
+  end
+
+  # set-gem-shadows-core: Set is core since Ruby 3.2, so the gemspec must not
+  # pull in the set gem, which would shadow the core class on Ruby 4.0.
+  it 'the set gem is not a dependency because Set is core' do
+    gemspec_path = File.join(File.expand_path('..', File.dirname(__FILE__)), 'petstore_client.gemspec')
+
+    spec = Gem::Specification.load(gemspec_path)
+    _(spec.dependencies.map(&:name)).wont_include('set')
+  end
+
+  # minimum-ruby-4: the gem declares Ruby 4.0 as its floor, so Ruby 3.4 is
+  # refused at install time.
+  it 'requires Ruby 4.0 or later' do
+    gemspec_path = File.join(File.expand_path('..', File.dirname(__FILE__)), 'petstore_client.gemspec')
+
+    spec = Gem::Specification.load(gemspec_path)
+    _(spec.required_ruby_version.satisfied_by?(Gem::Version.new('4.0.0'))).must_equal(true)
+    _(spec.required_ruby_version.satisfied_by?(Gem::Version.new('3.4.0'))).must_equal(false)
   end
 end
 
