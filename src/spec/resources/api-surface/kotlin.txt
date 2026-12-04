@@ -2769,10 +2769,12 @@ com/example/petstore/models/Reservation: public static final field Companion Lco
 com/example/petstore/models/ReservationReceipt$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/ReservationReceipt: public final fun component1 ()Ljava/lang/String;
 com/example/petstore/models/ReservationReceipt: public final fun component2 ()Ljava/time/OffsetDateTime;
-com/example/petstore/models/ReservationReceipt: public final fun copy (Ljava/lang/String;Ljava/time/OffsetDateTime;)Lcom/example/petstore/models/ReservationReceipt;
+com/example/petstore/models/ReservationReceipt: public final fun component3 ()Lcom/example/petstore/models/TreatmentChoice;
+com/example/petstore/models/ReservationReceipt: public final fun copy (Ljava/lang/String;Ljava/time/OffsetDateTime;Lcom/example/petstore/models/TreatmentChoice;)Lcom/example/petstore/models/ReservationReceipt;
 com/example/petstore/models/ReservationReceipt: public final fun getExpiresAt ()Ljava/time/OffsetDateTime;
 com/example/petstore/models/ReservationReceipt: public final fun getReceiptCode ()Ljava/lang/String;
-com/example/petstore/models/ReservationReceipt: public fun <init> (Ljava/lang/String;Ljava/time/OffsetDateTime;)V
+com/example/petstore/models/ReservationReceipt: public final fun getTreatment ()Lcom/example/petstore/models/TreatmentChoice;
+com/example/petstore/models/ReservationReceipt: public fun <init> (Ljava/lang/String;Ljava/time/OffsetDateTime;Lcom/example/petstore/models/TreatmentChoice;)V
 com/example/petstore/models/ReservationReceipt: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/ReservationReceipt: public fun hashCode ()I
 com/example/petstore/models/ReservationReceipt: public fun toString ()Ljava/lang/String;
@@ -3026,6 +3028,19 @@ com/example/petstore/models/Tier: public static final field SMALL Lcom/example/p
 com/example/petstore/models/Tier: public static fun getEntries ()Lkotlin/enums/EnumEntries;
 com/example/petstore/models/Tier: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/Tier;
 com/example/petstore/models/Tier: public static fun values ()[Lcom/example/petstore/models/Tier;
+com/example/petstore/models/TreatmentChoice$Companion: public final fun fromMedication (Lcom/example/petstore/models/Medication;)Lcom/example/petstore/models/TreatmentChoice;
+com/example/petstore/models/TreatmentChoice$Companion: public final fun fromSurgery (Lcom/example/petstore/models/Surgery;)Lcom/example/petstore/models/TreatmentChoice;
+com/example/petstore/models/TreatmentChoice$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/TreatmentChoice: public final fun asMedication ()Lcom/example/petstore/models/Medication;
+com/example/petstore/models/TreatmentChoice: public final fun asSurgery ()Lcom/example/petstore/models/Surgery;
+com/example/petstore/models/TreatmentChoice: public final fun getActualInstance ()Ljava/lang/Object;
+com/example/petstore/models/TreatmentChoice: public final fun isMedication ()Z
+com/example/petstore/models/TreatmentChoice: public final fun isSurgery ()Z
+com/example/petstore/models/TreatmentChoice: public fun <init> ()V
+com/example/petstore/models/TreatmentChoice: public fun <init> (Ljava/lang/Object;)V
+com/example/petstore/models/TreatmentChoice: public fun equals (Ljava/lang/Object;)Z
+com/example/petstore/models/TreatmentChoice: public fun hashCode ()I
+com/example/petstore/models/TreatmentChoice: public static final field Companion Lcom/example/petstore/models/TreatmentChoice$Companion;
 com/example/petstore/models/TreatmentRecord$Companion: public final fun fromMedication (Lcom/example/petstore/models/Medication;)Lcom/example/petstore/models/TreatmentRecord;
 com/example/petstore/models/TreatmentRecord$Companion: public final fun fromSurgery (Lcom/example/petstore/models/Surgery;)Lcom/example/petstore/models/TreatmentRecord;
 com/example/petstore/models/TreatmentRecord$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
@@ -3563,6 +3578,8 @@ public final class com/example/petstore/models/Tag
 public final class com/example/petstore/models/Tag$Companion
 public final class com/example/petstore/models/Tier : java/lang/Enum
 public final class com/example/petstore/models/Tier$Companion
+public final class com/example/petstore/models/TreatmentChoice
+public final class com/example/petstore/models/TreatmentChoice$Companion
 public final class com/example/petstore/models/TreatmentRecord
 public final class com/example/petstore/models/TreatmentRecord$Companion
 public final class com/example/petstore/models/TreeNode

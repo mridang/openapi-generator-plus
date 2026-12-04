@@ -83,7 +83,7 @@ class AdoptionResult(ApiModel):
         return ObjectSerializer()._deserialize_composed(data, cls)
 
     @model_serializer(mode="wrap")
-    def encode_wire_value(self, handler: Any, info: SerializationInfo) -> Any:
+    def _encode_wire_value(self, handler: Any, info: SerializationInfo) -> Any:
         """Writes the union as the value it holds when it is a property of another model."""
         instance = self.actual_instance
         if isinstance(instance, BaseModel):

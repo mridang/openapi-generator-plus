@@ -2237,12 +2237,14 @@ PetstoreClient\Models\Reservation::public function withQuantity(int $quantity): 
 PetstoreClient\Models\Reservation::public function withReservationId(int $reservationId): PetstoreClient\Models\Reservation
 PetstoreClient\Models\Reservation::public readonly int $quantity
 PetstoreClient\Models\Reservation::public readonly int $reservationId
-PetstoreClient\Models\ReservationReceipt::public function __construct(string $receiptCode, DateTime $expiresAt)
+PetstoreClient\Models\ReservationReceipt::public function __construct(string $receiptCode, DateTime $expiresAt, ?PetstoreClient\Models\TreatmentChoice $treatment = NULL)
 PetstoreClient\Models\ReservationReceipt::public function __toString(): string
 PetstoreClient\Models\ReservationReceipt::public function equals(mixed $other): bool
 PetstoreClient\Models\ReservationReceipt::public function hash(): mixed
 PetstoreClient\Models\ReservationReceipt::public function withExpiresAt(DateTime $expiresAt): PetstoreClient\Models\ReservationReceipt
 PetstoreClient\Models\ReservationReceipt::public function withReceiptCode(string $receiptCode): PetstoreClient\Models\ReservationReceipt
+PetstoreClient\Models\ReservationReceipt::public function withTreatment(?PetstoreClient\Models\TreatmentChoice $treatment): PetstoreClient\Models\ReservationReceipt
+PetstoreClient\Models\ReservationReceipt::public readonly ?PetstoreClient\Models\TreatmentChoice $treatment
 PetstoreClient\Models\ReservationReceipt::public readonly DateTime $expiresAt
 PetstoreClient\Models\ReservationReceipt::public readonly string $receiptCode
 PetstoreClient\Models\ReserveStockResponse::public function __construct(mixed $actualInstance = NULL)
@@ -2445,6 +2447,17 @@ PetstoreClient\Models\Tier::public readonly string $value
 PetstoreClient\Models\Tier::public static function cases(): array
 PetstoreClient\Models\Tier::public static function from(string|int $value): static
 PetstoreClient\Models\Tier::public static function tryFrom(string|int $value): ?static
+PetstoreClient\Models\TreatmentChoice::public function __construct(mixed $actualInstance = NULL)
+PetstoreClient\Models\TreatmentChoice::public function asMedication(): ?PetstoreClient\Models\Medication
+PetstoreClient\Models\TreatmentChoice::public function asSurgery(): ?PetstoreClient\Models\Surgery
+PetstoreClient\Models\TreatmentChoice::public function equals(mixed $other): bool
+PetstoreClient\Models\TreatmentChoice::public function getActualInstance(): mixed
+PetstoreClient\Models\TreatmentChoice::public function hash(): mixed
+PetstoreClient\Models\TreatmentChoice::public function isMedication(): bool
+PetstoreClient\Models\TreatmentChoice::public function isSurgery(): bool
+PetstoreClient\Models\TreatmentChoice::public static function build(mixed $data): PetstoreClient\Models\TreatmentChoice
+PetstoreClient\Models\TreatmentChoice::public static function fromMedication(PetstoreClient\Models\Medication $value): PetstoreClient\Models\TreatmentChoice
+PetstoreClient\Models\TreatmentChoice::public static function fromSurgery(PetstoreClient\Models\Surgery $value): PetstoreClient\Models\TreatmentChoice
 PetstoreClient\Models\TreatmentRecord::public function __construct(array $matchedInstances = [)) [doc $matchedInstances: array<int,mixed>]
 PetstoreClient\Models\TreatmentRecord::public function asMedication(): ?PetstoreClient\Models\Medication
 PetstoreClient\Models\TreatmentRecord::public function asSurgery(): ?PetstoreClient\Models\Surgery
@@ -2838,6 +2851,7 @@ class PetstoreClient\Models\StrictTag implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Subscription implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Surgery implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Tag implements Ds\Hashable, Stringable
+class PetstoreClient\Models\TreatmentChoice implements Ds\Hashable
 class PetstoreClient\Models\TreatmentRecord implements Ds\Hashable
 class PetstoreClient\Models\TreeNode implements Ds\Hashable, Stringable
 class PetstoreClient\Models\Truck extends PetstoreClient\Models\Vehicle implements Ds\Hashable, Stringable

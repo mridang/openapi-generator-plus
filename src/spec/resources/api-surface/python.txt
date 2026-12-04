@@ -241,6 +241,7 @@ class petstore_client.models.surgery.Surgery(petstore_client._types.ApiModel(pyd
 class petstore_client.models.swatch.Swatch(str, enum.Enum)
 class petstore_client.models.tag.Tag(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.tier.Tier(str, enum.Enum)
+class petstore_client.models.treatment_choice.TreatmentChoice(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.treatment_record.TreatmentRecord(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.tree_node.TreeNode(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.truck.Truck(petstore_client.models.vehicle.Vehicle)
@@ -407,6 +408,7 @@ export petstore_client.Tag = petstore_client.models.tag.Tag
 export petstore_client.Tier = petstore_client.models.tier.Tier
 export petstore_client.TooManyRequestsException = petstore_client.errors.too_many_requests_exception.TooManyRequestsException
 export petstore_client.TransportOptions = petstore_client.transport_options.TransportOptions
+export petstore_client.TreatmentChoice = petstore_client.models.treatment_choice.TreatmentChoice
 export petstore_client.TreatmentRecord = petstore_client.models.treatment_record.TreatmentRecord
 export petstore_client.TreeNode = petstore_client.models.tree_node.TreeNode
 export petstore_client.Truck = petstore_client.models.truck.Truck
@@ -652,6 +654,7 @@ export petstore_client.models.Surgery = petstore_client.models.surgery.Surgery
 export petstore_client.models.Swatch = petstore_client.models.swatch.Swatch
 export petstore_client.models.Tag = petstore_client.models.tag.Tag
 export petstore_client.models.Tier = petstore_client.models.tier.Tier
+export petstore_client.models.TreatmentChoice = petstore_client.models.treatment_choice.TreatmentChoice
 export petstore_client.models.TreatmentRecord = petstore_client.models.treatment_record.TreatmentRecord
 export petstore_client.models.TreeNode = petstore_client.models.tree_node.TreeNode
 export petstore_client.models.Truck = petstore_client.models.truck.Truck
@@ -2231,7 +2234,6 @@ petstore_client.models.adoption_result.AdoptionResult.classmethod get_discrimina
 petstore_client.models.adoption_result.AdoptionResult.classvar discriminator_value_class_map: dict[str, str]
 petstore_client.models.adoption_result.AdoptionResult.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.adoption_result.AdoptionResult.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.adoption_result.AdoptionResult.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.adoption_result.AdoptionResult.model_config: dict
 petstore_client.models.adoption_result.AdoptionResult.one_of_0: petstore_client.models.approved_adoption.ApprovedAdoption | None
 petstore_client.models.adoption_result.AdoptionResult.one_of_1: petstore_client.models.rejected_adoption.RejectedAdoption | None
@@ -2365,7 +2367,6 @@ petstore_client.models.defaults_measure.DefaultsMeasure.classmethod actual_insta
 petstore_client.models.defaults_measure.DefaultsMeasure.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.defaults_measure.DefaultsMeasure.classvar any_of_schemas: tuple[str, ...]
 petstore_client.models.defaults_measure.DefaultsMeasure.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.defaults_measure.DefaultsMeasure.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.defaults_measure.DefaultsMeasure.matched_instances: list[str | int]
 petstore_client.models.defaults_measure.DefaultsMeasure.model_config: dict
 petstore_client.models.department.Department.__init__(self, /, **data: Any) -> None
@@ -2491,7 +2492,6 @@ petstore_client.models.parcel.Parcel.classmethod get_discriminator_value(cls, ob
 petstore_client.models.parcel.Parcel.classvar discriminator_value_class_map: dict[str, str]
 petstore_client.models.parcel.Parcel.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.parcel.Parcel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.parcel.Parcel.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.parcel.Parcel.model_config: dict
 petstore_client.models.parcel.Parcel.one_of_0: petstore_client.models.letter.Letter | None
 petstore_client.models.parcel.Parcel.one_of_1: petstore_client.models.packet.Packet | None
@@ -2545,7 +2545,6 @@ petstore_client.models.pet_food.PetFood.classmethod get_discriminator_value(cls,
 petstore_client.models.pet_food.PetFood.classvar discriminator_value_class_map: dict[str, str]
 petstore_client.models.pet_food.PetFood.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.pet_food.PetFood.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.pet_food.PetFood.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.pet_food.PetFood.model_config: dict
 petstore_client.models.pet_food.PetFood.one_of_0: petstore_client.models.dry_food.DryFood | None
 petstore_client.models.pet_food.PetFood.one_of_1: petstore_client.models.wet_food.WetFood | None
@@ -2591,7 +2590,6 @@ petstore_client.models.pet_treatment.PetTreatment.classmethod actual_instance_mu
 petstore_client.models.pet_treatment.PetTreatment.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.pet_treatment.PetTreatment.classvar any_of_schemas: tuple[str, ...]
 petstore_client.models.pet_treatment.PetTreatment.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.pet_treatment.PetTreatment.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.pet_treatment.PetTreatment.matched_instances: list[petstore_client.models.medication.Medication | petstore_client.models.surgery.Surgery]
 petstore_client.models.pet_treatment.PetTreatment.model_config: dict
 petstore_client.models.pet_with_owner.PetWithOwner.__init__(self, /, **data: Any) -> None
@@ -2672,7 +2670,6 @@ petstore_client.models.reading_inline_level.ReadingInlineLevel.classmethod actua
 petstore_client.models.reading_inline_level.ReadingInlineLevel.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.reading_inline_level.ReadingInlineLevel.classvar any_of_schemas: tuple[str, ...]
 petstore_client.models.reading_inline_level.ReadingInlineLevel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.reading_inline_level.ReadingInlineLevel.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.reading_inline_level.ReadingInlineLevel.matched_instances: list[str | int]
 petstore_client.models.reading_inline_level.ReadingInlineLevel.model_config: dict
 petstore_client.models.reading_level.ReadingLevel.__init__(self, *args: Any, **kwargs: Any) -> None
@@ -2683,7 +2680,6 @@ petstore_client.models.reading_level.ReadingLevel.classmethod actual_instance_mu
 petstore_client.models.reading_level.ReadingLevel.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.reading_level.ReadingLevel.classvar any_of_schemas: tuple[str, ...]
 petstore_client.models.reading_level.ReadingLevel.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.reading_level.ReadingLevel.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.reading_level.ReadingLevel.matched_instances: list[str | int]
 petstore_client.models.reading_level.ReadingLevel.model_config: dict
 petstore_client.models.reading_shape.ReadingShape.__init__(self, *args: Any, **kwargs: Any) -> None
@@ -2694,7 +2690,6 @@ petstore_client.models.reading_shape.ReadingShape.classmethod actual_instance_mu
 petstore_client.models.reading_shape.ReadingShape.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.reading_shape.ReadingShape.classvar any_of_schemas: tuple[str, ...]
 petstore_client.models.reading_shape.ReadingShape.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.reading_shape.ReadingShape.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.reading_shape.ReadingShape.matched_instances: list[list[str] | dict[str, str]]
 petstore_client.models.reading_shape.ReadingShape.model_config: dict
 petstore_client.models.rejected_adoption.RejectedAdoption.__init__(self, /, **data: Any) -> None
@@ -2722,6 +2717,7 @@ petstore_client.models.reservation_receipt.ReservationReceipt.copy_with(self: ~_
 petstore_client.models.reservation_receipt.ReservationReceipt.expires_at: pydantic.types.AwareDatetime (alias 'expiresAt')
 petstore_client.models.reservation_receipt.ReservationReceipt.model_config: dict
 petstore_client.models.reservation_receipt.ReservationReceipt.receipt_code: str (alias 'receiptCode')
+petstore_client.models.reservation_receipt.ReservationReceipt.treatment: petstore_client.models.treatment_choice.TreatmentChoice | None
 petstore_client.models.reserve_stock_response.ReserveStockResponse.__init__(self, *args: Any, **kwargs: Any) -> None
 petstore_client.models.reserve_stock_response.ReserveStockResponse.__init__(self, /, **data: Any) -> None
 petstore_client.models.reserve_stock_response.ReserveStockResponse.actual_instance: petstore_client.models.reservation.Reservation | petstore_client.models.reservation_receipt.ReservationReceipt | None
@@ -2729,7 +2725,6 @@ petstore_client.models.reserve_stock_response.ReserveStockResponse.classmethod a
 petstore_client.models.reserve_stock_response.ReserveStockResponse.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.reserve_stock_response.ReserveStockResponse.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.reserve_stock_response.ReserveStockResponse.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.reserve_stock_response.ReserveStockResponse.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.reserve_stock_response.ReserveStockResponse.model_config: dict
 petstore_client.models.reserve_stock_response.ReserveStockResponse.one_of_0: petstore_client.models.reservation.Reservation | None
 petstore_client.models.reserve_stock_response.ReserveStockResponse.one_of_1: petstore_client.models.reservation_receipt.ReservationReceipt | None
@@ -2772,7 +2767,6 @@ petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailReq
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.classvar one_of_schemas: tuple[str, ...]
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.model_config: dict
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.one_of_0: bytes | None
 petstore_client.models.set_pet_avatar_thumbnail_request.SetPetAvatarThumbnailRequest.one_of_1: list[bytes] | None
@@ -2854,6 +2848,16 @@ petstore_client.models.tier.Tier.__format__(self, format_spec)
 petstore_client.models.tier.Tier.__new__(cls, value)
 petstore_client.models.tier.Tier.__repr__(self)
 petstore_client.models.tier.Tier.__str__(self) -> str
+petstore_client.models.treatment_choice.TreatmentChoice.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.treatment_choice.TreatmentChoice.__init__(self, /, **data: Any) -> None
+petstore_client.models.treatment_choice.TreatmentChoice.actual_instance: petstore_client.models.medication.Medication | petstore_client.models.surgery.Surgery | None
+petstore_client.models.treatment_choice.TreatmentChoice.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
+petstore_client.models.treatment_choice.TreatmentChoice.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.treatment_choice.TreatmentChoice.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.treatment_choice.TreatmentChoice.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.treatment_choice.TreatmentChoice.model_config: dict
+petstore_client.models.treatment_choice.TreatmentChoice.one_of_0: petstore_client.models.medication.Medication | None
+petstore_client.models.treatment_choice.TreatmentChoice.one_of_1: petstore_client.models.surgery.Surgery | None
 petstore_client.models.treatment_record.TreatmentRecord.__init__(self, *args: Any, **kwargs: Any) -> None
 petstore_client.models.treatment_record.TreatmentRecord.__init__(self, /, **data: Any) -> None
 petstore_client.models.treatment_record.TreatmentRecord.actual_instance: petstore_client.models.medication.Medication | petstore_client.models.surgery.Surgery | None
@@ -2862,7 +2866,6 @@ petstore_client.models.treatment_record.TreatmentRecord.classmethod actual_insta
 petstore_client.models.treatment_record.TreatmentRecord.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
 petstore_client.models.treatment_record.TreatmentRecord.classvar any_of_schemas: tuple[str, ...]
 petstore_client.models.treatment_record.TreatmentRecord.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
-petstore_client.models.treatment_record.TreatmentRecord.encode_wire_value(self, handler: Any, info: pydantic_core.core_schema.SerializationInfo) -> Any
 petstore_client.models.treatment_record.TreatmentRecord.matched_instances: list[petstore_client.models.medication.Medication | petstore_client.models.surgery.Surgery]
 petstore_client.models.treatment_record.TreatmentRecord.model_config: dict
 petstore_client.models.tree_node.TreeNode.__init__(self, /, **data: Any) -> None
