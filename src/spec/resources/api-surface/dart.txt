@@ -225,6 +225,14 @@ ApiStreamResponse::String toString()
 ApiStreamResponse::final ResponseHeaders headers
 ApiStreamResponse::final Stream<List<int>> body
 ApiStreamResponse::final int statusCode
+AppendPetNoteOptions::AppendPetNoteOptions({String? note, bool? pinned, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AppendPetNoteOptions::final CancellationToken? cancellationToken
+AppendPetNoteOptions::final Map<String, String>? headers
+AppendPetNoteOptions::final String? note
+AppendPetNoteOptions::final String? rawQuery
+AppendPetNoteOptions::final bool? pinned
+AppendPetNoteOptions::final int? maxRetries
+AppendPetNoteOptions::final int? timeout
 ApprovedAdoption::ApprovedAdoption copyWith({String? outcome, UuidValue? adoptionId, DateTime? approvedAt})
 ApprovedAdoption::ApprovedAdoption({String outcome = 'approved', required UuidValue adoptionId, required DateTime approvedAt})
 ApprovedAdoption::ApprovedAdoption.fromJson(Map<String, dynamic> json)
@@ -372,13 +380,15 @@ Car::String toString()
 Car::bool ==(Object other)
 Car::final int doorCount
 Car::int get hashCode
-Category::Category copyWith({Object? id = copyUnset, Object? name = copyUnset})
-Category::Category({int? id, String? name})
+Category::Category copyWith({Object? id = copyUnset, Object? name = copyUnset, Object? annotation = copyUnset, Object? type = copyUnset})
+Category::Category({int? id, String? name, Object? annotation, String? type = 'standard'})
 Category::Category.fromJson(Map<String, dynamic> json)
 Category::Map<String, dynamic> toJson()
 Category::String toString()
 Category::bool ==(Object other)
+Category::final Object? annotation
 Category::final String? name
+Category::final String? type
 Category::final int? id
 Category::int get hashCode
 Circle::Circle copyWith({String? shapeType, Object? label = copyUnset, double? radius})
@@ -392,6 +402,7 @@ Circle::int get hashCode
 Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? adoptionAuth, Authenticator? pkceAuth, Authenticator? adoptionClientAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::Client.withToken({required String host, String? accessToken, FutureOr<String> Function()? tokenProvider, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::final AdoptionsApi adoptions
+Client::final HealthApi health
 Client::final PetApi pet
 Client::final ProblemsApi problems
 Client::final StoreApi store
@@ -403,6 +414,7 @@ ClientAuthMethod::enum value body
 ClientException::ClientException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 ClientInterface::AdoptionsApiInterface get adoptions
 ClientInterface::ClientInterface()
+ClientInterface::HealthApiInterface get health
 ClientInterface::PetApiInterface get pet
 ClientInterface::ProblemsApiInterface get problems
 ClientInterface::StoreApiInterface get store
@@ -983,6 +995,12 @@ HeadMemoOptions::final int? timeout
 HeadMemoResponseHeaders::HeadMemoResponseHeaders({int? xRevision})
 HeadMemoResponseHeaders::HeadMemoResponseHeaders.from(ResponseHeaders headers)
 HeadMemoResponseHeaders::final int? xRevision
+HealthApi::Future<ApiResult<String>> pingHealthWithHttpInfo(PingHealthOptions? options)
+HealthApi::Future<String> pingHealth(PingHealthOptions? options)
+HealthApi::HealthApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
+HealthApiInterface::Future<ApiResult<String>> pingHealthWithHttpInfo(PingHealthOptions? options)
+HealthApiInterface::Future<String> pingHealth(PingHealthOptions? options)
+HealthApiInterface::HealthApiInterface()
 HttpAwareAuthenticator::HttpAwareAuthenticator()
 HttpAwareAuthenticator::void setApiClient(ApiClient client)
 InternalApiKeyAuthenticator::InternalApiKeyAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
@@ -1424,9 +1442,12 @@ PetApi::Future<ApiResult<String>> getPetSummaryWithHttpInfo(int petId, DateTime 
 PetApi::Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(int petId, GetPetAvatarThumbnailOptions? options)
 PetApi::Future<ApiResult<void>> addPetLabelFormWithHttpInfo(int petId, AddPetLabelFormOptions options)
 PetApi::Future<ApiResult<void>> addPetLabelWithHttpInfo(int petId, PetLabel petLabel, AddPetLabelOptions? options)
+PetApi::Future<ApiResult<void>> appendPetNoteWithHttpInfo(int petId, AppendPetNoteOptions? options)
 PetApi::Future<ApiResult<void>> deletePetWithHttpInfo(int petId, DeletePetOptions? options)
 PetApi::Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteOptions? options)
 PetApi::Future<ApiResult<void>> postNoteXmlWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
+PetApi::Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options)
+PetApi::Future<ApiResult<void>> registerPetWebhookWithHttpInfo(int petId, RegisterPetWebhookOptions options)
 PetApi::Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(int petId, BodySource body, SetPetAvatarJpegOptions? options)
 PetApi::Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApi::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
@@ -1464,9 +1485,12 @@ PetApi::Future<String> getPetSummary(int petId, DateTime asOf, GetPetSummaryOpti
 PetApi::Future<Uint8List> getPetAvatarThumbnail(int petId, GetPetAvatarThumbnailOptions? options)
 PetApi::Future<void> addPetLabel(int petId, PetLabel petLabel, AddPetLabelOptions? options)
 PetApi::Future<void> addPetLabelForm(int petId, AddPetLabelFormOptions options)
+PetApi::Future<void> appendPetNote(int petId, AppendPetNoteOptions? options)
 PetApi::Future<void> deletePet(int petId, DeletePetOptions? options)
 PetApi::Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? options)
 PetApi::Future<void> postNoteXml(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
+PetApi::Future<void> recordPetCatalogEntry(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options)
+PetApi::Future<void> registerPetWebhook(int petId, RegisterPetWebhookOptions options)
 PetApi::Future<void> setPetAvatar(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
 PetApi::Future<void> setPetAvatarJpeg(int petId, BodySource body, SetPetAvatarJpegOptions? options)
 PetApi::Future<void> setPetAvatarPng(int petId, BodySource body, SetPetAvatarPngOptions? options)
@@ -1525,9 +1549,12 @@ PetApiInterface::Future<ApiResult<String>> getPetSummaryWithHttpInfo(int petId, 
 PetApiInterface::Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(int petId, GetPetAvatarThumbnailOptions? options)
 PetApiInterface::Future<ApiResult<void>> addPetLabelFormWithHttpInfo(int petId, AddPetLabelFormOptions options)
 PetApiInterface::Future<ApiResult<void>> addPetLabelWithHttpInfo(int petId, PetLabel petLabel, AddPetLabelOptions? options)
+PetApiInterface::Future<ApiResult<void>> appendPetNoteWithHttpInfo(int petId, AppendPetNoteOptions? options)
 PetApiInterface::Future<ApiResult<void>> deletePetWithHttpInfo(int petId, DeletePetOptions? options)
 PetApiInterface::Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteOptions? options)
 PetApiInterface::Future<ApiResult<void>> postNoteXmlWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
+PetApiInterface::Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options)
+PetApiInterface::Future<ApiResult<void>> registerPetWebhookWithHttpInfo(int petId, RegisterPetWebhookOptions options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(int petId, BodySource body, SetPetAvatarJpegOptions? options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
@@ -1565,9 +1592,12 @@ PetApiInterface::Future<String> getPetSummary(int petId, DateTime asOf, GetPetSu
 PetApiInterface::Future<Uint8List> getPetAvatarThumbnail(int petId, GetPetAvatarThumbnailOptions? options)
 PetApiInterface::Future<void> addPetLabel(int petId, PetLabel petLabel, AddPetLabelOptions? options)
 PetApiInterface::Future<void> addPetLabelForm(int petId, AddPetLabelFormOptions options)
+PetApiInterface::Future<void> appendPetNote(int petId, AppendPetNoteOptions? options)
 PetApiInterface::Future<void> deletePet(int petId, DeletePetOptions? options)
 PetApiInterface::Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? options)
 PetApiInterface::Future<void> postNoteXml(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
+PetApiInterface::Future<void> recordPetCatalogEntry(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options)
+PetApiInterface::Future<void> registerPetWebhook(int petId, RegisterPetWebhookOptions options)
 PetApiInterface::Future<void> setPetAvatar(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
 PetApiInterface::Future<void> setPetAvatarJpeg(int petId, BodySource body, SetPetAvatarJpegOptions? options)
 PetApiInterface::Future<void> setPetAvatarPng(int petId, BodySource body, SetPetAvatarPngOptions? options)
@@ -1706,6 +1736,23 @@ PetStatusEnum::final String value
 PetStatusEnum::static PetStatusEnum fromJson(String value)
 PetStoreBasicAuthenticator::PetStoreBasicAuthenticator({required String host, String? username, String? password, (String, String) Function()? credentialsProvider, Map<String, String>? environment})
 PetStoreBearerAuthenticator::PetStoreBearerAuthenticator({required String host, String? token, FutureOr<String> Function()? tokenProvider, Map<String, String>? environment})
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries::Map<String, dynamic> toJson()
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries::PetStoreCatalogEntryBatchOfRevisionHistoryEntries copyWith({Object? entries = copyUnset})
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries::PetStoreCatalogEntryBatchOfRevisionHistoryEntries({List<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>? entries})
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries::PetStoreCatalogEntryBatchOfRevisionHistoryEntries.fromJson(Map<String, dynamic> json)
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries::String toString()
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries::bool ==(Object other)
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries::final List<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>? entries
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries::int get hashCode
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::Map<String, dynamic> toJson()
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields copyWith({Object? label = copyUnset, Object? note = copyUnset})
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields({String? label, String? note})
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.fromJson(Map<String, dynamic> json)
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::String toString()
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::bool ==(Object other)
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::final String? label
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::final String? note
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::int get hashCode
 PetTreatment::List<Object?> get matchedInstances
 PetTreatment::Medication? get asMedication
 PetTreatment::Object? get actualInstance
@@ -1782,6 +1829,12 @@ PhotoMetadataLocation::bool ==(Object other)
 PhotoMetadataLocation::final double? lat
 PhotoMetadataLocation::final double? lng
 PhotoMetadataLocation::int get hashCode
+PingHealthOptions::PingHealthOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+PingHealthOptions::final CancellationToken? cancellationToken
+PingHealthOptions::final Map<String, String>? headers
+PingHealthOptions::final String? rawQuery
+PingHealthOptions::final int? maxRetries
+PingHealthOptions::final int? timeout
 PkceAuthAuthorizationCodeAuthenticator::PkceAuthAuthorizationCodeAuthenticator({required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment})
 PkceAuthImplicitAuthenticator::PkceAuthImplicitAuthenticator({required String host, String? clientId, Map<String, String>? environment})
 PlaceOrderOptions::PlaceOrderOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
@@ -1922,6 +1975,21 @@ ReadingShape::ReadingShape.fromJson(Object? json)
 ReadingShape::String toString()
 ReadingShape::bool ==(Object other)
 ReadingShape::int get hashCode
+RecordPetCatalogEntryOptions::RecordPetCatalogEntryOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+RecordPetCatalogEntryOptions::final CancellationToken? cancellationToken
+RecordPetCatalogEntryOptions::final Map<String, String>? headers
+RecordPetCatalogEntryOptions::final String? rawQuery
+RecordPetCatalogEntryOptions::final int? maxRetries
+RecordPetCatalogEntryOptions::final int? timeout
+RegisterPetWebhookOptions::RegisterPetWebhookOptions({required String callbackUri, required String url, Object? filter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+RegisterPetWebhookOptions::final CancellationToken? cancellationToken
+RegisterPetWebhookOptions::final Map<String, String>? headers
+RegisterPetWebhookOptions::final Object? filter
+RegisterPetWebhookOptions::final String callbackUri
+RegisterPetWebhookOptions::final String url
+RegisterPetWebhookOptions::final String? rawQuery
+RegisterPetWebhookOptions::final int? maxRetries
+RegisterPetWebhookOptions::final int? timeout
 RejectedAdoption::Map<String, dynamic> toJson()
 RejectedAdoption::RejectedAdoption copyWith({String? outcome, UuidValue? adoptionId, String? reason})
 RejectedAdoption::RejectedAdoption({String outcome = 'rejected', required UuidValue adoptionId, required String reason})
@@ -2671,6 +2739,7 @@ abstract interface class CallHook
 abstract interface class CallObserver
 abstract interface class ClientInterface
 abstract interface class ClockedApiClient
+abstract interface class HealthApiInterface
 abstract interface class PetApiInterface
 abstract interface class ProblemsApiInterface
 abstract interface class StoreApiInterface
@@ -2698,6 +2767,7 @@ class ApiKeySchemeAuthenticator extends ApiKeyAuthenticator
 class ApiResponse
 class ApiResult<T>
 class ApiStreamResponse
+class AppendPetNoteOptions
 class ApprovedAdoption
 class ArchiveDigestAuthenticator extends DigestAuthenticator
 class AttachPetFilesOptions
@@ -2790,6 +2860,7 @@ class GetUpstreamOptions
 class GoneException extends ClientException
 class HeadMemoOptions
 class HeadMemoResponseHeaders
+class HealthApi extends BaseApi implements HealthApiInterface
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerErrorException extends ServerException
 class Ledger
@@ -2858,11 +2929,14 @@ class PetPageNumberPage
 class PetPassport
 class PetStoreBasicAuthenticator extends BasicAuthenticator
 class PetStoreBearerAuthenticator extends BearerAuthenticator
+class PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 class PetTreatment
 class PetWithOwner
 class Photo
 class PhotoMetadata
 class PhotoMetadataLocation
+class PingHealthOptions
 class PkceAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class PkceAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class PlaceOrderOptions
@@ -2878,6 +2952,8 @@ class Reading
 class ReadingInlineLevel
 class ReadingLevel
 class ReadingShape
+class RecordPetCatalogEntryOptions
+class RegisterPetWebhookOptions
 class RejectedAdoption
 class RejectedRequest
 class RejectedRequestException extends ClientException

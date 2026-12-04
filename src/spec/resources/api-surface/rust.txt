@@ -9,6 +9,8 @@ async fn petstore::api::AdoptionsApi::get_adoption(&self, uuid::Uuid, Option<&pe
 async fn petstore::api::AdoptionsApi::get_adoption_with_http_info(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> Result<petstore::ApiResult<petstore::models::AdoptionResult>, petstore::errors::Error>
 async fn petstore::api::AdoptionsApi::upload_adoption_contract(&self, uuid::Uuid, petstore::BodySource, Option<&petstore::api::options::UploadAdoptionContractOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::AdoptionsApi::upload_adoption_contract_with_http_info(&self, uuid::Uuid, petstore::BodySource, Option<&petstore::api::options::UploadAdoptionContractOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
+async fn petstore::api::HealthApi::ping_health(&self, Option<&petstore::api::options::PingHealthOptions>) -> Result<String, petstore::errors::Error>
+async fn petstore::api::HealthApi::ping_health_with_http_info(&self, Option<&petstore::api::options::PingHealthOptions>) -> Result<petstore::ApiResult<String>, petstore::errors::Error>
 async fn petstore::api::PetApi::add_pet(&self, petstore::models::Pet, Option<&petstore::api::options::AddPetOptions>) -> Result<petstore::models::Pet, petstore::errors::Error>
 async fn petstore::api::PetApi::add_pet_label(&self, i64, petstore::models::PetLabel, Option<&petstore::api::options::AddPetLabelOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::add_pet_label_form(&self, i64, Option<&petstore::api::options::AddPetLabelFormOptions>) -> Result<(), petstore::errors::Error>
@@ -19,6 +21,8 @@ async fn petstore::api::PetApi::add_pet_photos_with_http_info(&self, i64, Option
 async fn petstore::api::PetApi::add_pet_treatment(&self, i64, petstore::models::PetTreatment, Option<&petstore::api::options::AddPetTreatmentOptions>) -> Result<petstore::models::PetTreatment, petstore::errors::Error>
 async fn petstore::api::PetApi::add_pet_treatment_with_http_info(&self, i64, petstore::models::PetTreatment, Option<&petstore::api::options::AddPetTreatmentOptions>) -> Result<petstore::ApiResult<petstore::models::PetTreatment>, petstore::errors::Error>
 async fn petstore::api::PetApi::add_pet_with_http_info(&self, petstore::models::Pet, Option<&petstore::api::options::AddPetOptions>) -> Result<petstore::ApiResult<petstore::models::Pet>, petstore::errors::Error>
+async fn petstore::api::PetApi::append_pet_note(&self, i64, Option<&petstore::api::options::AppendPetNoteOptions>) -> Result<(), petstore::errors::Error>
+async fn petstore::api::PetApi::append_pet_note_with_http_info(&self, i64, Option<&petstore::api::options::AppendPetNoteOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::attach_pet_files(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> Result<petstore::models::ApiResponse, petstore::errors::Error>
 async fn petstore::api::PetApi::attach_pet_files_with_http_info(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>
 async fn petstore::api::PetApi::create_adoption(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> Result<petstore::models::Adoption, petstore::errors::Error>
@@ -81,6 +85,10 @@ async fn petstore::api::PetApi::post_note_xml(&self, petstore::models::PostNoteR
 async fn petstore::api::PetApi::post_note_xml_with_http_info(&self, petstore::models::PostNoteRequest, Option<&petstore::api::options::PostNoteXmlOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::read_pet_as_machine(&self, i64, Option<&petstore::api::options::ReadPetAsMachineOptions>) -> Result<petstore::models::Pet, petstore::errors::Error>
 async fn petstore::api::PetApi::read_pet_as_machine_with_http_info(&self, i64, Option<&petstore::api::options::ReadPetAsMachineOptions>) -> Result<petstore::ApiResult<petstore::models::Pet>, petstore::errors::Error>
+async fn petstore::api::PetApi::record_pet_catalog_entry(&self, i64, petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, Option<&petstore::api::options::RecordPetCatalogEntryOptions>) -> Result<(), petstore::errors::Error>
+async fn petstore::api::PetApi::record_pet_catalog_entry_with_http_info(&self, i64, petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, Option<&petstore::api::options::RecordPetCatalogEntryOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
+async fn petstore::api::PetApi::register_pet_webhook(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> Result<(), petstore::errors::Error>
+async fn petstore::api::PetApi::register_pet_webhook_with_http_info(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar(&self, i64, petstore::models::SetPetAvatarRequest, Option<&petstore::api::options::SetPetAvatarOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar_jpeg(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar_jpeg_with_http_info(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
@@ -238,6 +246,7 @@ field petstore::CallOutcome::error: Option<&'a dyn Error + 'static>
 field petstore::CallOutcome::headers: Option<&'a petstore::ResponseHeaders>
 field petstore::CallOutcome::status_code: u16
 field petstore::Client::adoptions: petstore::api::AdoptionsApi
+field petstore::Client::health: petstore::api::HealthApi
 field petstore::Client::pet: petstore::api::PetApi
 field petstore::Client::problems: petstore::api::ProblemsApi
 field petstore::Client::store: petstore::api::StoreApi
@@ -274,6 +283,12 @@ field petstore::api::options::AddPetTreatmentOptions::headers: HashMap<String, S
 field petstore::api::options::AddPetTreatmentOptions::max_retries: Option<u32>
 field petstore::api::options::AddPetTreatmentOptions::raw_query: Option<String>
 field petstore::api::options::AddPetTreatmentOptions::timeout: Option<Duration>
+field petstore::api::options::AppendPetNoteOptions::headers: HashMap<String, String>
+field petstore::api::options::AppendPetNoteOptions::max_retries: Option<u32>
+field petstore::api::options::AppendPetNoteOptions::note: Option<String>
+field petstore::api::options::AppendPetNoteOptions::pinned: Option<bool>
+field petstore::api::options::AppendPetNoteOptions::raw_query: Option<String>
+field petstore::api::options::AppendPetNoteOptions::timeout: Option<Duration>
 field petstore::api::options::AttachPetFilesOptions::caption: Option<String>
 field petstore::api::options::AttachPetFilesOptions::file: petstore::BodySource
 field petstore::api::options::AttachPetFilesOptions::headers: HashMap<String, String>
@@ -563,6 +578,10 @@ field petstore::api::options::PatchMemoOptions::headers: HashMap<String, String>
 field petstore::api::options::PatchMemoOptions::max_retries: Option<u32>
 field petstore::api::options::PatchMemoOptions::raw_query: Option<String>
 field petstore::api::options::PatchMemoOptions::timeout: Option<Duration>
+field petstore::api::options::PingHealthOptions::headers: HashMap<String, String>
+field petstore::api::options::PingHealthOptions::max_retries: Option<u32>
+field petstore::api::options::PingHealthOptions::raw_query: Option<String>
+field petstore::api::options::PingHealthOptions::timeout: Option<Duration>
 field petstore::api::options::PlaceOrderOptions::headers: HashMap<String, String>
 field petstore::api::options::PlaceOrderOptions::max_retries: Option<u32>
 field petstore::api::options::PlaceOrderOptions::raw_query: Option<String>
@@ -579,6 +598,17 @@ field petstore::api::options::ReadPetAsMachineOptions::headers: HashMap<String, 
 field petstore::api::options::ReadPetAsMachineOptions::max_retries: Option<u32>
 field petstore::api::options::ReadPetAsMachineOptions::raw_query: Option<String>
 field petstore::api::options::ReadPetAsMachineOptions::timeout: Option<Duration>
+field petstore::api::options::RecordPetCatalogEntryOptions::headers: HashMap<String, String>
+field petstore::api::options::RecordPetCatalogEntryOptions::max_retries: Option<u32>
+field petstore::api::options::RecordPetCatalogEntryOptions::raw_query: Option<String>
+field petstore::api::options::RecordPetCatalogEntryOptions::timeout: Option<Duration>
+field petstore::api::options::RegisterPetWebhookOptions::callback_uri: String
+field petstore::api::options::RegisterPetWebhookOptions::filter: Option<petstore::JsonValue>
+field petstore::api::options::RegisterPetWebhookOptions::headers: HashMap<String, String>
+field petstore::api::options::RegisterPetWebhookOptions::max_retries: Option<u32>
+field petstore::api::options::RegisterPetWebhookOptions::raw_query: Option<String>
+field petstore::api::options::RegisterPetWebhookOptions::timeout: Option<Duration>
+field petstore::api::options::RegisterPetWebhookOptions::url: String
 field petstore::api::options::ReserveStockOptions::headers: HashMap<String, String>
 field petstore::api::options::ReserveStockOptions::max_retries: Option<u32>
 field petstore::api::options::ReserveStockOptions::raw_query: Option<String>
@@ -732,8 +762,10 @@ field petstore::models::Blobs::label: Option<String>
 field petstore::models::Car::door_count: i32
 field petstore::models::Car::plate: String
 field petstore::models::Car::vehicle_type: String
+field petstore::models::Category::annotation: Option<petstore::JsonValue>
 field petstore::models::Category::id: Option<i64>
 field petstore::models::Category::name: Option<String>
+field petstore::models::Category::type: Option<String>
 field petstore::models::Circle::label: Option<String>
 field petstore::models::Circle::radius: f64
 field petstore::models::Circle::shape_type: String
@@ -872,6 +904,9 @@ field petstore::models::PetPassport::issued_at: Option<petstore::date_time::Date
 field petstore::models::PetPassport::pet: Option<petstore::models::Pet>
 field petstore::models::PetPassport::scans: Option<Vec<Vec<u8>>>
 field petstore::models::PetPassport::thumbnail: Option<Vec<u8>>
+field petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries::entries: Option<Vec<petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>>
+field petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::label: Option<String>
+field petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::note: Option<String>
 field petstore::models::PetTreatment::medication: Option<petstore::models::Medication>
 field petstore::models::PetTreatment::surgery: Option<petstore::models::Surgery>
 field petstore::models::PetWithOwner::category: Option<petstore::models::Category>
@@ -1028,6 +1063,7 @@ fn petstore::Client::with_token(Option<&str>, Option<&str>, Option<petstore::Tra
 fn petstore::Client::with_token_provider(Option<&str>, petstore::auth::TokenProvider, Option<petstore::TransportOptions>) -> Result<Self, petstore::errors::ConfigurationError>
 fn petstore::ClientTrait::adoptions(&self) -> &<Self as petstore::ClientTrait>::Adoptions
 fn petstore::ClientTrait::close(&self)
+fn petstore::ClientTrait::health(&self) -> &<Self as petstore::ClientTrait>::Health
 fn petstore::ClientTrait::is_closed(&self) -> bool
 fn petstore::ClientTrait::pet(&self) -> &<Self as petstore::ClientTrait>::Pet
 fn petstore::ClientTrait::problems(&self) -> &<Self as petstore::ClientTrait>::Problems
@@ -1184,6 +1220,9 @@ fn petstore::api::GetPetByIdServer::get_url(&self) -> String
 fn petstore::api::GetStagingPetInfoServer::get_url(&self) -> String
 fn petstore::api::GetStagingPetInfoServerEnvironment::as_str(&self) -> &str
 fn petstore::api::GetStagingPetInfoServerVersion::as_str(&self) -> &str
+fn petstore::api::HealthApi::new(Arc<dyn petstore::ApiClient>, petstore::Configuration, Option<Arc<dyn petstore::Authenticator>>) -> Self
+fn petstore::api::HealthApiTrait::ping_health(&self, Option<&petstore::api::options::PingHealthOptions>) -> impl Future<Output = Result<String, petstore::errors::Error>>
+fn petstore::api::HealthApiTrait::ping_health_with_http_info(&self, Option<&petstore::api::options::PingHealthOptions>) -> impl Future<Output = Result<petstore::ApiResult<String>, petstore::errors::Error>>
 fn petstore::api::PetApi::list_pet_catalog_pages(&self, Option<&petstore::api::options::ListPetCatalogOptions>) -> petstore::Paginator<petstore::models::Pet, String, petstore::models::PetCatalogPage>
 fn petstore::api::PetApi::list_pet_events_pages(&self, Option<&petstore::api::options::ListPetEventsOptions>) -> petstore::Paginator<String, String, petstore::models::PetEventPage>
 fn petstore::api::PetApi::list_pet_feed_pages(&self, Option<&petstore::api::options::ListPetFeedOptions>) -> petstore::Paginator<petstore::models::Pet, (), Vec<petstore::models::Pet>>
@@ -1203,6 +1242,8 @@ fn petstore::api::PetApiTrait::add_pet_photos_with_http_info(&self, i64, Option<
 fn petstore::api::PetApiTrait::add_pet_treatment(&self, i64, petstore::models::PetTreatment, Option<&petstore::api::options::AddPetTreatmentOptions>) -> impl Future<Output = Result<petstore::models::PetTreatment, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::add_pet_treatment_with_http_info(&self, i64, petstore::models::PetTreatment, Option<&petstore::api::options::AddPetTreatmentOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::PetTreatment>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::add_pet_with_http_info(&self, petstore::models::Pet, Option<&petstore::api::options::AddPetOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Pet>, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::append_pet_note(&self, i64, Option<&petstore::api::options::AppendPetNoteOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
+fn petstore::api::PetApiTrait::append_pet_note_with_http_info(&self, i64, Option<&petstore::api::options::AppendPetNoteOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::attach_pet_files(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> impl Future<Output = Result<petstore::models::ApiResponse, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::attach_pet_files_with_http_info(&self, i64, Option<&petstore::api::options::AttachPetFilesOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::ApiResponse>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::create_adoption(&self, petstore::models::Adoption, Option<&petstore::api::options::CreateAdoptionOptions>) -> impl Future<Output = Result<petstore::models::Adoption, petstore::errors::Error>>
@@ -1273,6 +1314,10 @@ fn petstore::api::PetApiTrait::post_note_xml(&self, petstore::models::PostNoteRe
 fn petstore::api::PetApiTrait::post_note_xml_with_http_info(&self, petstore::models::PostNoteRequest, Option<&petstore::api::options::PostNoteXmlOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::read_pet_as_machine(&self, i64, Option<&petstore::api::options::ReadPetAsMachineOptions>) -> impl Future<Output = Result<petstore::models::Pet, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::read_pet_as_machine_with_http_info(&self, i64, Option<&petstore::api::options::ReadPetAsMachineOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Pet>, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::record_pet_catalog_entry(&self, i64, petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, Option<&petstore::api::options::RecordPetCatalogEntryOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
+fn petstore::api::PetApiTrait::record_pet_catalog_entry_with_http_info(&self, i64, petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, Option<&petstore::api::options::RecordPetCatalogEntryOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::register_pet_webhook(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
+fn petstore::api::PetApiTrait::register_pet_webhook_with_http_info(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar(&self, i64, petstore::models::SetPetAvatarRequest, Option<&petstore::api::options::SetPetAvatarOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar_jpeg(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar_jpeg_with_http_info(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
@@ -1394,6 +1439,13 @@ fn petstore::api::options::AddPetTreatmentOptions::max_retries(self, u32) -> Sel
 fn petstore::api::options::AddPetTreatmentOptions::new() -> Self
 fn petstore::api::options::AddPetTreatmentOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::AddPetTreatmentOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::AppendPetNoteOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::AppendPetNoteOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::AppendPetNoteOptions::new() -> Self
+fn petstore::api::options::AppendPetNoteOptions::note(self, String) -> Self
+fn petstore::api::options::AppendPetNoteOptions::pinned(self, bool) -> Self
+fn petstore::api::options::AppendPetNoteOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::AppendPetNoteOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::AttachPetFilesOptions::caption(self, String) -> Self
 fn petstore::api::options::AttachPetFilesOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AttachPetFilesOptions::max_retries(self, u32) -> Self
@@ -1751,6 +1803,11 @@ fn petstore::api::options::PatchMemoResponseHeaders::x_archived(&self) -> Option
 fn petstore::api::options::PatchMemoResponseHeaders::x_expires_at(&self) -> Option<petstore::date_time::DateTime>
 fn petstore::api::options::PatchMemoResponseHeaders::x_labels(&self) -> Option<&[String]>
 fn petstore::api::options::PatchMemoResponseHeaders::x_revision(&self) -> Option<i32>
+fn petstore::api::options::PingHealthOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::PingHealthOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::PingHealthOptions::new() -> Self
+fn petstore::api::options::PingHealthOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::PingHealthOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::PlaceOrderOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::PlaceOrderOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::PlaceOrderOptions::new() -> Self
@@ -1771,6 +1828,17 @@ fn petstore::api::options::ReadPetAsMachineOptions::max_retries(self, u32) -> Se
 fn petstore::api::options::ReadPetAsMachineOptions::new() -> Self
 fn petstore::api::options::ReadPetAsMachineOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ReadPetAsMachineOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::RecordPetCatalogEntryOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::RecordPetCatalogEntryOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::RecordPetCatalogEntryOptions::new() -> Self
+fn petstore::api::options::RecordPetCatalogEntryOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::RecordPetCatalogEntryOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::RegisterPetWebhookOptions::filter(self, petstore::JsonValue) -> Self
+fn petstore::api::options::RegisterPetWebhookOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::RegisterPetWebhookOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::RegisterPetWebhookOptions::new(String, String) -> Self
+fn petstore::api::options::RegisterPetWebhookOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::RegisterPetWebhookOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::ReserveStockOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::ReserveStockOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ReserveStockOptions::new() -> Self
@@ -2101,8 +2169,10 @@ fn petstore::models::Car::new(String, i32) -> Self
 fn petstore::models::Car::with_door_count(self, i32) -> Self
 fn petstore::models::Car::with_plate(self, String) -> Self
 fn petstore::models::Category::new() -> Self
+fn petstore::models::Category::with_annotation(self, petstore::JsonValue) -> Self
 fn petstore::models::Category::with_id(self, i64) -> Self
 fn petstore::models::Category::with_name(self, String) -> Self
+fn petstore::models::Category::with_type(self, String) -> Self
 fn petstore::models::Circle::new(f64) -> Self
 fn petstore::models::Circle::with_label(self, String) -> Self
 fn petstore::models::Circle::with_radius(self, f64) -> Self
@@ -2271,6 +2341,11 @@ fn petstore::models::PetPassport::with_issued_at(self, petstore::date_time::Date
 fn petstore::models::PetPassport::with_pet(self, petstore::models::Pet) -> Self
 fn petstore::models::PetPassport::with_scans(self, Vec<Vec<u8>>) -> Self
 fn petstore::models::PetPassport::with_thumbnail(self, Vec<u8>) -> Self
+fn petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries::new() -> Self
+fn petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries::with_entries(self, Vec<petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>) -> Self
+fn petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::new() -> Self
+fn petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::with_label(self, String) -> Self
+fn petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::with_note(self, String) -> Self
 fn petstore::models::PetTreatment::matches_any(&self) -> bool
 fn petstore::models::PetWithOwner::new(String, HashSet<String>, String) -> Self
 fn petstore::models::PetWithOwner::with_category(self, petstore::models::Category) -> Self
@@ -2452,6 +2527,7 @@ impl Clone for petstore::api::GetPetByIdServerCDNBackedReadEndpointForPetDetails
 impl Clone for petstore::api::GetStagingPetInfoServerEnvironment
 impl Clone for petstore::api::GetStagingPetInfoServerStagingServer
 impl Clone for petstore::api::GetStagingPetInfoServerVersion
+impl Clone for petstore::api::HealthApi
 impl Clone for petstore::api::PetApi
 impl Clone for petstore::api::ProblemsApi
 impl Clone for petstore::api::StoreApi
@@ -2460,6 +2536,7 @@ impl Clone for petstore::api::options::AddPetLabelOptions
 impl Clone for petstore::api::options::AddPetOptions
 impl Clone for petstore::api::options::AddPetPhotosOptions
 impl Clone for petstore::api::options::AddPetTreatmentOptions
+impl Clone for petstore::api::options::AppendPetNoteOptions
 impl Clone for petstore::api::options::AttachPetFilesOptions
 impl Clone for petstore::api::options::CreateAccountOptions
 impl Clone for petstore::api::options::CreateAdoptionOptions
@@ -2525,10 +2602,13 @@ impl Clone for petstore::api::options::OptionsMemoOptions
 impl Clone for petstore::api::options::OptionsMemoResponseHeaders
 impl Clone for petstore::api::options::PatchMemoOptions
 impl Clone for petstore::api::options::PatchMemoResponseHeaders
+impl Clone for petstore::api::options::PingHealthOptions
 impl Clone for petstore::api::options::PlaceOrderOptions
 impl Clone for petstore::api::options::PostNoteOptions
 impl Clone for petstore::api::options::PostNoteXmlOptions
 impl Clone for petstore::api::options::ReadPetAsMachineOptions
+impl Clone for petstore::api::options::RecordPetCatalogEntryOptions
+impl Clone for petstore::api::options::RegisterPetWebhookOptions
 impl Clone for petstore::api::options::ReserveStockOptions
 impl Clone for petstore::api::options::SearchStoreOptions
 impl Clone for petstore::api::options::SetPetAvatarJpegOptions
@@ -2652,6 +2732,8 @@ impl Clone for petstore::models::PetOffsetPage
 impl Clone for petstore::models::PetPageNumberPage
 impl Clone for petstore::models::PetPassport
 impl Clone for petstore::models::PetStatusEnum
+impl Clone for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+impl Clone for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 impl Clone for petstore::models::PetTreatment
 impl Clone for petstore::models::PetWithOwner
 impl Clone for petstore::models::PetWithOwnerStatusEnum
@@ -2740,6 +2822,7 @@ impl Debug for petstore::api::options::AddPetLabelOptions
 impl Debug for petstore::api::options::AddPetOptions
 impl Debug for petstore::api::options::AddPetPhotosOptions
 impl Debug for petstore::api::options::AddPetTreatmentOptions
+impl Debug for petstore::api::options::AppendPetNoteOptions
 impl Debug for petstore::api::options::AttachPetFilesOptions
 impl Debug for petstore::api::options::CreateAccountOptions
 impl Debug for petstore::api::options::CreateAdoptionOptions
@@ -2805,10 +2888,13 @@ impl Debug for petstore::api::options::OptionsMemoOptions
 impl Debug for petstore::api::options::OptionsMemoResponseHeaders
 impl Debug for petstore::api::options::PatchMemoOptions
 impl Debug for petstore::api::options::PatchMemoResponseHeaders
+impl Debug for petstore::api::options::PingHealthOptions
 impl Debug for petstore::api::options::PlaceOrderOptions
 impl Debug for petstore::api::options::PostNoteOptions
 impl Debug for petstore::api::options::PostNoteXmlOptions
 impl Debug for petstore::api::options::ReadPetAsMachineOptions
+impl Debug for petstore::api::options::RecordPetCatalogEntryOptions
+impl Debug for petstore::api::options::RegisterPetWebhookOptions
 impl Debug for petstore::api::options::ReserveStockOptions
 impl Debug for petstore::api::options::SearchStoreOptions
 impl Debug for petstore::api::options::SetPetAvatarJpegOptions
@@ -2967,6 +3053,8 @@ impl Debug for petstore::models::PetOffsetPage
 impl Debug for petstore::models::PetPageNumberPage
 impl Debug for petstore::models::PetPassport
 impl Debug for petstore::models::PetStatusEnum
+impl Debug for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+impl Debug for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 impl Debug for petstore::models::PetTreatment
 impl Debug for petstore::models::PetWithOwner
 impl Debug for petstore::models::PetWithOwnerStatusEnum
@@ -3027,12 +3115,14 @@ impl Default for petstore::SystemClock
 impl Default for petstore::TransportOptions
 impl Default for petstore::TransportOptionsBuilder
 impl Default for petstore::api::AdoptionsApi
+impl Default for petstore::api::HealthApi
 impl Default for petstore::api::PetApi
 impl Default for petstore::api::ProblemsApi
 impl Default for petstore::api::StoreApi
 impl Default for petstore::api::options::AddPetLabelOptions
 impl Default for petstore::api::options::AddPetOptions
 impl Default for petstore::api::options::AddPetTreatmentOptions
+impl Default for petstore::api::options::AppendPetNoteOptions
 impl Default for petstore::api::options::CreateAccountOptions
 impl Default for petstore::api::options::CreateAdoptionOptions
 impl Default for petstore::api::options::DeleteOrderOptions
@@ -3093,10 +3183,12 @@ impl Default for petstore::api::options::OptionsMemoOptions
 impl Default for petstore::api::options::OptionsMemoResponseHeaders
 impl Default for petstore::api::options::PatchMemoOptions
 impl Default for petstore::api::options::PatchMemoResponseHeaders
+impl Default for petstore::api::options::PingHealthOptions
 impl Default for petstore::api::options::PlaceOrderOptions
 impl Default for petstore::api::options::PostNoteOptions
 impl Default for petstore::api::options::PostNoteXmlOptions
 impl Default for petstore::api::options::ReadPetAsMachineOptions
+impl Default for petstore::api::options::RecordPetCatalogEntryOptions
 impl Default for petstore::api::options::ReserveStockOptions
 impl Default for petstore::api::options::SearchStoreOptions
 impl Default for petstore::api::options::SetPetAvatarJpegOptions
@@ -3174,6 +3266,8 @@ impl Default for petstore::models::PetOffsetPage
 impl Default for petstore::models::PetPageNumberPage
 impl Default for petstore::models::PetPassport
 impl Default for petstore::models::PetStatusEnum
+impl Default for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+impl Default for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 impl Default for petstore::models::PetTreatment
 impl Default for petstore::models::PetWithOwner
 impl Default for petstore::models::PetWithOwnerStatusEnum
@@ -3504,6 +3598,8 @@ impl PartialEq for petstore::models::PetOffsetPage
 impl PartialEq for petstore::models::PetPageNumberPage
 impl PartialEq for petstore::models::PetPassport
 impl PartialEq for petstore::models::PetStatusEnum
+impl PartialEq for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+impl PartialEq for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 impl PartialEq for petstore::models::PetTreatment
 impl PartialEq for petstore::models::PetWithOwner
 impl PartialEq for petstore::models::PetWithOwnerStatusEnum
@@ -3632,6 +3728,8 @@ impl StructuralPartialEq for petstore::models::PetOffsetPage
 impl StructuralPartialEq for petstore::models::PetPageNumberPage
 impl StructuralPartialEq for petstore::models::PetPassport
 impl StructuralPartialEq for petstore::models::PetStatusEnum
+impl StructuralPartialEq for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+impl StructuralPartialEq for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 impl StructuralPartialEq for petstore::models::PetTreatment
 impl StructuralPartialEq for petstore::models::PetWithOwner
 impl StructuralPartialEq for petstore::models::PetWithOwnerStatusEnum
@@ -3754,6 +3852,7 @@ impl petstore::api::GetMultiServerPetInfoServer for petstore::api::GetMultiServe
 impl petstore::api::GetMultiServerPetInfoServer for petstore::api::GetMultiServerPetInfoServerRegional
 impl petstore::api::GetPetByIdServer for petstore::api::GetPetByIdServerCDNBackedReadEndpointForPetDetails
 impl petstore::api::GetStagingPetInfoServer for petstore::api::GetStagingPetInfoServerStagingServer
+impl petstore::api::HealthApiTrait for petstore::api::HealthApi
 impl petstore::api::PetApiTrait for petstore::api::PetApi
 impl petstore::api::ProblemsApiTrait for petstore::api::ProblemsApi
 impl petstore::api::StoreApiTrait for petstore::api::StoreApi
@@ -3776,6 +3875,8 @@ impl petstore::constraint_validator::Validated(private) for petstore::models::Pe
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetOffsetPage
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetPageNumberPage
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetPassport
+impl petstore::constraint_validator::Validated(private) for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+impl petstore::constraint_validator::Validated(private) for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 impl petstore::constraint_validator::Validated(private) for petstore::models::PetWithOwner
 impl petstore::constraint_validator::Validated(private) for petstore::models::PriceBounds
 impl petstore::errors::ApiErrorInfo for petstore::errors::ApiError
@@ -3910,6 +4011,8 @@ impl serde::Serialize for petstore::models::PetOffsetPage
 impl serde::Serialize for petstore::models::PetPageNumberPage
 impl serde::Serialize for petstore::models::PetPassport
 impl serde::Serialize for petstore::models::PetStatusEnum
+impl serde::Serialize for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+impl serde::Serialize for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 impl serde::Serialize for petstore::models::PetTreatment
 impl serde::Serialize for petstore::models::PetWithOwner
 impl serde::Serialize for petstore::models::PetWithOwnerStatusEnum
@@ -4025,6 +4128,8 @@ impl<'de> serde::Deserialize<'de> for petstore::models::PetOffsetPage
 impl<'de> serde::Deserialize<'de> for petstore::models::PetPageNumberPage
 impl<'de> serde::Deserialize<'de> for petstore::models::PetPassport
 impl<'de> serde::Deserialize<'de> for petstore::models::PetStatusEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+impl<'de> serde::Deserialize<'de> for petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 impl<'de> serde::Deserialize<'de> for petstore::models::PetTreatment
 impl<'de> serde::Deserialize<'de> for petstore::models::PetWithOwner
 impl<'de> serde::Deserialize<'de> for petstore::models::PetWithOwnerStatusEnum
@@ -4223,6 +4328,7 @@ struct petstore::api::GetMultiServerPetInfoServerPrimary
 struct petstore::api::GetMultiServerPetInfoServerRegional
 struct petstore::api::GetPetByIdServerCDNBackedReadEndpointForPetDetails
 struct petstore::api::GetStagingPetInfoServerStagingServer
+struct petstore::api::HealthApi
 struct petstore::api::PetApi
 struct petstore::api::ProblemsApi
 struct petstore::api::StoreApi
@@ -4231,6 +4337,7 @@ struct petstore::api::options::AddPetLabelOptions
 struct petstore::api::options::AddPetOptions
 struct petstore::api::options::AddPetPhotosOptions
 struct petstore::api::options::AddPetTreatmentOptions
+struct petstore::api::options::AppendPetNoteOptions
 struct petstore::api::options::AttachPetFilesOptions
 struct petstore::api::options::CreateAccountOptions
 struct petstore::api::options::CreateAdoptionOptions
@@ -4296,10 +4403,13 @@ struct petstore::api::options::OptionsMemoOptions
 struct petstore::api::options::OptionsMemoResponseHeaders
 struct petstore::api::options::PatchMemoOptions
 struct petstore::api::options::PatchMemoResponseHeaders
+struct petstore::api::options::PingHealthOptions
 struct petstore::api::options::PlaceOrderOptions
 struct petstore::api::options::PostNoteOptions
 struct petstore::api::options::PostNoteXmlOptions
 struct petstore::api::options::ReadPetAsMachineOptions
+struct petstore::api::options::RecordPetCatalogEntryOptions
+struct petstore::api::options::RegisterPetWebhookOptions
 struct petstore::api::options::ReserveStockOptions
 struct petstore::api::options::SearchStoreOptions
 struct petstore::api::options::SetPetAvatarJpegOptions
@@ -4438,6 +4548,8 @@ struct petstore::models::PetNotePage
 struct petstore::models::PetOffsetPage
 struct petstore::models::PetPageNumberPage
 struct petstore::models::PetPassport
+struct petstore::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+struct petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 struct petstore::models::PetTreatment
 struct petstore::models::PetWithOwner
 struct petstore::models::Photo
@@ -4486,6 +4598,7 @@ trait petstore::api::GetMemoServer
 trait petstore::api::GetMultiServerPetInfoServer
 trait petstore::api::GetPetByIdServer
 trait petstore::api::GetStagingPetInfoServer
+trait petstore::api::HealthApiTrait
 trait petstore::api::PetApiTrait
 trait petstore::api::ProblemsApiTrait
 trait petstore::api::StoreApiTrait
@@ -4499,6 +4612,7 @@ trait petstore::paginator::MoreOf
 trait petstore::paginator::UrlOf
 type petstore::BodyStream = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes, Box<dyn Error + Send + Sync>>> + Send>>
 type petstore::ClientTrait::Adoptions: petstore::api::AdoptionsApiTrait
+type petstore::ClientTrait::Health: petstore::api::HealthApiTrait
 type petstore::ClientTrait::Pet: petstore::api::PetApiTrait
 type petstore::ClientTrait::Problems: petstore::api::ProblemsApiTrait
 type petstore::ClientTrait::Store: petstore::api::StoreApiTrait

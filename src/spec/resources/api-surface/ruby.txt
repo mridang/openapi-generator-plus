@@ -41,6 +41,9 @@ Petstore::Client::Api::GetStagingPetInfoServerStagingServer#version()
 Petstore::Client::Api::GetStagingPetInfoServerStagingServer.new(environment:, version:) [doc raise: ArgumentError; return: GetStagingPetInfoServerStagingServer]
 Petstore::Client::Api::GetStagingPetInfoServerVersion::V2 = "v2"
 Petstore::Client::Api::GetStagingPetInfoServerVersion::V3 = "v3"
+Petstore::Client::Api::HealthApi#ping_health(options = ?) [doc param options: PingHealthOptions; raise: ApiError; return: String]
+Petstore::Client::Api::HealthApi#ping_health_with_http_info(options = ?) [doc raise: ApiError; return: ApiResult]
+Petstore::Client::Api::HealthApi.new(api_client = ?, config = ?, authenticator = ?, scheme_authenticators = ?) [doc return: HealthApi]
 Petstore::Client::Api::Options::AddPetLabelFormOptions#headers()
 Petstore::Client::Api::Options::AddPetLabelFormOptions#label()
 Petstore::Client::Api::Options::AddPetLabelFormOptions#max_retries()
@@ -69,6 +72,13 @@ Petstore::Client::Api::Options::AddPetTreatmentOptions#max_retries()
 Petstore::Client::Api::Options::AddPetTreatmentOptions#raw_query()
 Petstore::Client::Api::Options::AddPetTreatmentOptions#timeout()
 Petstore::Client::Api::Options::AddPetTreatmentOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AddPetTreatmentOptions]
+Petstore::Client::Api::Options::AppendPetNoteOptions#headers()
+Petstore::Client::Api::Options::AppendPetNoteOptions#max_retries()
+Petstore::Client::Api::Options::AppendPetNoteOptions#note()
+Petstore::Client::Api::Options::AppendPetNoteOptions#pinned()
+Petstore::Client::Api::Options::AppendPetNoteOptions#raw_query()
+Petstore::Client::Api::Options::AppendPetNoteOptions#timeout()
+Petstore::Client::Api::Options::AppendPetNoteOptions.new(note: ?, pinned: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: AppendPetNoteOptions]
 Petstore::Client::Api::Options::AttachPetFilesOptions#caption()
 Petstore::Client::Api::Options::AttachPetFilesOptions#file()
 Petstore::Client::Api::Options::AttachPetFilesOptions#headers()
@@ -447,6 +457,11 @@ Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_labels() [doc return:
 Petstore::Client::Api::Options::PatchMemoResponseHeaders#x_revision() [doc return: Integer, nil]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders.from_headers(headers) [doc param headers: ResponseHeaders, Hash{String => String}; raise: Petstore::Client::Errors::SerializationError; return: PatchMemoResponseHeaders]
 Petstore::Client::Api::Options::PatchMemoResponseHeaders.new(x_revision: ?, x_labels: ?, x_archived: ?, x_expires_at: ?) [doc return: PatchMemoResponseHeaders]
+Petstore::Client::Api::Options::PingHealthOptions#headers()
+Petstore::Client::Api::Options::PingHealthOptions#max_retries()
+Petstore::Client::Api::Options::PingHealthOptions#raw_query()
+Petstore::Client::Api::Options::PingHealthOptions#timeout()
+Petstore::Client::Api::Options::PingHealthOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: PingHealthOptions]
 Petstore::Client::Api::Options::PlaceOrderOptions#headers()
 Petstore::Client::Api::Options::PlaceOrderOptions#max_retries()
 Petstore::Client::Api::Options::PlaceOrderOptions#raw_query()
@@ -467,6 +482,19 @@ Petstore::Client::Api::Options::ReadPetAsMachineOptions#max_retries()
 Petstore::Client::Api::Options::ReadPetAsMachineOptions#raw_query()
 Petstore::Client::Api::Options::ReadPetAsMachineOptions#timeout()
 Petstore::Client::Api::Options::ReadPetAsMachineOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ReadPetAsMachineOptions]
+Petstore::Client::Api::Options::RecordPetCatalogEntryOptions#headers()
+Petstore::Client::Api::Options::RecordPetCatalogEntryOptions#max_retries()
+Petstore::Client::Api::Options::RecordPetCatalogEntryOptions#raw_query()
+Petstore::Client::Api::Options::RecordPetCatalogEntryOptions#timeout()
+Petstore::Client::Api::Options::RecordPetCatalogEntryOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: RecordPetCatalogEntryOptions]
+Petstore::Client::Api::Options::RegisterPetWebhookOptions#callback_uri()
+Petstore::Client::Api::Options::RegisterPetWebhookOptions#filter()
+Petstore::Client::Api::Options::RegisterPetWebhookOptions#headers()
+Petstore::Client::Api::Options::RegisterPetWebhookOptions#max_retries()
+Petstore::Client::Api::Options::RegisterPetWebhookOptions#raw_query()
+Petstore::Client::Api::Options::RegisterPetWebhookOptions#timeout()
+Petstore::Client::Api::Options::RegisterPetWebhookOptions#url()
+Petstore::Client::Api::Options::RegisterPetWebhookOptions.new(callback_uri:, url:, filter: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: RegisterPetWebhookOptions]
 Petstore::Client::Api::Options::ReserveStockOptions#headers()
 Petstore::Client::Api::Options::ReserveStockOptions#max_retries()
 Petstore::Client::Api::Options::ReserveStockOptions#raw_query()
@@ -596,6 +624,8 @@ Petstore::Client::Api::PetApi#add_pet_photos_with_http_info(pet_id, options) [do
 Petstore::Client::Api::PetApi#add_pet_treatment(pet_id, pet_treatment, options = ?) [doc param pet_id: Integer; param pet_treatment: PetTreatment; param options: AddPetTreatmentOptions; raise: ApiError; return: PetTreatment]
 Petstore::Client::Api::PetApi#add_pet_treatment_with_http_info(pet_id, pet_treatment, options = ?) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::PetApi#add_pet_with_http_info(pet, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::BadRequestError; return: ApiResult]
+Petstore::Client::Api::PetApi#append_pet_note(pet_id, options = ?) [doc param pet_id: Integer; param options: AppendPetNoteOptions; raise: ApiError; return: nil]
+Petstore::Client::Api::PetApi#append_pet_note_with_http_info(pet_id, options = ?) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::PetApi#attach_pet_files(pet_id, options) [doc param pet_id: Integer; param options: AttachPetFilesOptions; raise: ApiError; return: ApiResponse]
 Petstore::Client::Api::PetApi#attach_pet_files_with_http_info(pet_id, options) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::PetApi#create_adoption(adoption, options = ?) [doc param adoption: Adoption; param options: CreateAdoptionOptions; raise: ApiError; return: Adoption]
@@ -666,6 +696,10 @@ Petstore::Client::Api::PetApi#post_note_xml(post_note_request, options = ?) [doc
 Petstore::Client::Api::PetApi#post_note_xml_with_http_info(post_note_request, options = ?) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::PetApi#read_pet_as_machine(pet_id, options = ?) [doc param pet_id: Integer; param options: ReadPetAsMachineOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: Pet]
 Petstore::Client::Api::PetApi#read_pet_as_machine_with_http_info(pet_id, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
+Petstore::Client::Api::PetApi#record_pet_catalog_entry(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = ?) [doc param pet_id: Integer; param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields; param options: RecordPetCatalogEntryOptions; raise: ApiError; return: nil]
+Petstore::Client::Api::PetApi#record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = ?) [doc raise: ApiError; return: ApiResult]
+Petstore::Client::Api::PetApi#register_pet_webhook(pet_id, options) [doc param pet_id: Integer; param options: RegisterPetWebhookOptions; raise: ApiError; return: nil]
+Petstore::Client::Api::PetApi#register_pet_webhook_with_http_info(pet_id, options) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::PetApi#set_pet_avatar(pet_id, set_pet_avatar_request, options = ?) [doc param pet_id: Integer; param set_pet_avatar_request: SetPetAvatarRequest; param options: SetPetAvatarOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
 Petstore::Client::Api::PetApi#set_pet_avatar_jpeg(pet_id, body, options = ?) [doc param pet_id: Integer; param body: BodySource; param options: SetPetAvatarJpegOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
 Petstore::Client::Api::PetApi#set_pet_avatar_jpeg_with_http_info(pet_id, body, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
@@ -1217,8 +1251,10 @@ Petstore::Client::Models::Car::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Car::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Car::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Car::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Category#attribute annotation?: Object
 Petstore::Client::Models::Category#attribute id?: Integer
 Petstore::Client::Models::Category#attribute name?: String
+Petstore::Client::Models::Category#attribute type?: String
 Petstore::Client::Models::Category#inspect() [doc return: String]
 Petstore::Client::Models::Category#to_s()
 Petstore::Client::Models::Category#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Category]
@@ -1717,6 +1753,25 @@ Petstore::Client::Models::PetPassport::JSON_KEY_MAP = Hash
 Petstore::Client::Models::PetPassport::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::PetPassport::OPENAPI_TYPES = Hash
 Petstore::Client::Models::PetPassport::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries#attribute entries?: Array<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>
+Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries#inspect() [doc return: String]
+Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries#to_s()
+Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: PetStoreCatalogEntryBatchOfRevisionHistoryEntries]
+Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries::JSON_KEY_MAP = Hash
+Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries::OPENAPI_TYPES = Hash
+Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields#attribute label?: String
+Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields#attribute note?: String
+Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields#inspect() [doc return: String]
+Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields#to_s()
+Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields]
+Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::JSON_KEY_MAP = Hash
+Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::OPENAPI_TYPES = Hash
+Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::PetTreatment.actual_instance(value) [doc param value: Object; return: Object, nil]
 Petstore::Client::Models::PetTreatment.as_medication(value) [doc param value: Object; return: Medication, nil]
 Petstore::Client::Models::PetTreatment.as_surgery(value) [doc param value: Object; return: Surgery, nil]
@@ -2239,6 +2294,7 @@ Petstore::Client::Paginator.of_offset(start:, fetch:, items:, request_path:, has
 Petstore::Client::Paginator.of_page(start:, fetch:, items:, request_path:, has_more: ?) [doc param start: Integer, nil; param fetch: #call; param items: #call; param request_path: String; param has_more: #call, nil; return: Paginator]
 Petstore::Client::Petstore#adoptions() [doc return: ::Petstore::Client::Api::AdoptionsApi]
 Petstore::Client::Petstore#close() [doc return: void]
+Petstore::Client::Petstore#health() [doc return: ::Petstore::Client::Api::HealthApi]
 Petstore::Client::Petstore#pet() [doc return: ::Petstore::Client::Api::PetApi]
 Petstore::Client::Petstore#problems() [doc return: ::Petstore::Client::Api::ProblemsApi]
 Petstore::Client::Petstore#store() [doc return: ::Petstore::Client::Api::StoreApi]
@@ -2359,11 +2415,13 @@ class Petstore::Client::Api::GetPetByIdServer
 class Petstore::Client::Api::GetPetByIdServerCDNBackedReadEndpointForPetDetails < Petstore::Client::Api::GetPetByIdServer
 class Petstore::Client::Api::GetStagingPetInfoServer
 class Petstore::Client::Api::GetStagingPetInfoServerStagingServer < Petstore::Client::Api::GetStagingPetInfoServer
+class Petstore::Client::Api::HealthApi < Petstore::Client::Api::BaseApi
 class Petstore::Client::Api::Options::AddPetLabelFormOptions
 class Petstore::Client::Api::Options::AddPetLabelOptions
 class Petstore::Client::Api::Options::AddPetOptions
 class Petstore::Client::Api::Options::AddPetPhotosOptions
 class Petstore::Client::Api::Options::AddPetTreatmentOptions
+class Petstore::Client::Api::Options::AppendPetNoteOptions
 class Petstore::Client::Api::Options::AttachPetFilesOptions
 class Petstore::Client::Api::Options::CreateAccountOptions
 class Petstore::Client::Api::Options::CreateAdoptionOptions
@@ -2429,10 +2487,13 @@ class Petstore::Client::Api::Options::OptionsMemoOptions
 class Petstore::Client::Api::Options::OptionsMemoResponseHeaders
 class Petstore::Client::Api::Options::PatchMemoOptions
 class Petstore::Client::Api::Options::PatchMemoResponseHeaders
+class Petstore::Client::Api::Options::PingHealthOptions
 class Petstore::Client::Api::Options::PlaceOrderOptions
 class Petstore::Client::Api::Options::PostNoteOptions
 class Petstore::Client::Api::Options::PostNoteXmlOptions
 class Petstore::Client::Api::Options::ReadPetAsMachineOptions
+class Petstore::Client::Api::Options::RecordPetCatalogEntryOptions
+class Petstore::Client::Api::Options::RegisterPetWebhookOptions
 class Petstore::Client::Api::Options::ReserveStockOptions
 class Petstore::Client::Api::Options::SearchStoreOptions
 class Petstore::Client::Api::Options::SetPetAvatarJpegOptions
@@ -2580,6 +2641,8 @@ class Petstore::Client::Models::PetNotePage < Dry::Struct
 class Petstore::Client::Models::PetOffsetPage < Dry::Struct
 class Petstore::Client::Models::PetPageNumberPage < Dry::Struct
 class Petstore::Client::Models::PetPassport < Dry::Struct
+class Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries < Dry::Struct
+class Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields < Dry::Struct
 class Petstore::Client::Models::PetTreatment::Composite
 class Petstore::Client::Models::PetWithOwner < Dry::Struct
 class Petstore::Client::Models::PetWithOwner::StatusEnum
