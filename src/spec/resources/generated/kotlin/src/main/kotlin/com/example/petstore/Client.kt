@@ -104,6 +104,7 @@ class Client : ClientInterface {
      * @param browserAuth credential for the `browserAuth` security scheme, or null for none
      * @param deviceAuth credential for the `deviceAuth` security scheme, or null for none
      * @param adoptionAuth credential for the `adoptionAuth` security scheme, or null for none
+     * @param pkceAuth credential for the `pkceAuth` security scheme, or null for none
      * @param adoptionClientAuth credential for the `adoptionClientAuth` security scheme, or null for none
      * @param ssoAuth credential for the `ssoAuth` security scheme, or null for none
      * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
@@ -128,6 +129,7 @@ class Client : ClientInterface {
         browserAuth: com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator? = null,
         deviceAuth: com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator? = null,
         adoptionAuth: com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator? = null,
+        pkceAuth: com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator? = null,
         adoptionClientAuth: com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator? = null,
         ssoAuth: com.example.petstore.auth.oauth.SsoAuthAuthenticator? = null,
         transportOptions: TransportOptions? = null,
@@ -150,6 +152,7 @@ class Client : ClientInterface {
             "browserAuth" to browserAuth,
             "deviceAuth" to deviceAuth,
             "adoptionAuth" to adoptionAuth,
+            "pkceAuth" to pkceAuth,
             "adoptionClientAuth" to adoptionClientAuth,
             "ssoAuth" to ssoAuth,
         ),

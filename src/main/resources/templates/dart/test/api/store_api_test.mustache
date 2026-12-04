@@ -421,7 +421,10 @@ void main() {
         final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
         await api.getOrderByTrackingId(
-            UuidValue.fromString('E621E1F8-C36C-495A-93FC-0C247A3E6E5F'), null);
+            UuidValue.fromString('E621E1F8-C36C-495A-93FC-0C247A3E6E5F'),
+            GetOrderByTrackingIdOptions(
+                sessionId: UuidValue.fromString('1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED'),
+                since: DateTime.parse('2026-01-01T00:00:00Z')));
 
         expect(path,
             equals('/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f'));

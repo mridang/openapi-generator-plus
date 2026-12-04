@@ -521,6 +521,7 @@ void main() {
         expect(() => Client(browserAuth: null), throwsArgumentError);
         expect(() => Client(deviceAuth: null), throwsArgumentError);
         expect(() => Client(adoptionAuth: null), throwsArgumentError);
+        expect(() => Client(pkceAuth: null), throwsArgumentError);
         expect(() => Client(adoptionClientAuth: null), throwsArgumentError);
         expect(() => Client(ssoAuth: null), throwsArgumentError);
       },
@@ -558,6 +559,7 @@ void main() {
         expect(MachineAuthClientCredentialsAuthenticator, isNotNull);
         expect(PetStoreBasicAuthenticator, isNotNull);
         expect(PetStoreBearerAuthenticator, isNotNull);
+        expect(PkceAuthAuthorizationCodeAuthenticator, isNotNull);
         expect(ServiceTokenAuthenticator, isNotNull);
         expect(SessionCookieAuthenticator, isNotNull);
         expect(SsoAuthAuthenticator, isNotNull);
@@ -991,6 +993,8 @@ void main() {
         expect(petInterface, contains(' listPetPageNumbersWithHttpInfo('));
         expect(petInterface, contains(' listPetsAfter('));
         expect(petInterface, contains(' listPetsAfterWithHttpInfo('));
+        expect(petInterface, contains(' postNote('));
+        expect(petInterface, contains(' postNoteWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatar('));
         expect(petInterface, contains(' setPetAvatarWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatarThumbnail('));

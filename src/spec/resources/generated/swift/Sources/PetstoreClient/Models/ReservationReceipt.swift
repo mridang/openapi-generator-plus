@@ -15,24 +15,30 @@ public struct ReservationReceipt: Codable, Sendable, Equatable, Hashable {
   public let receiptCode: String
   /// Example: 2030-01-01T00:00:00Z
   public let expiresAt: Date
+  public let treatment: TreatmentChoice?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case receiptCode = "receiptCode"
     case expiresAt = "expiresAt"
+    case treatment = "treatment"
   }
 
   /// Creates a new ReservationReceipt instance.
-  public init(receiptCode: String, expiresAt: Date) {
+  public init(receiptCode: String, expiresAt: Date, treatment: TreatmentChoice? = nil) {
     self.receiptCode = receiptCode
     self.expiresAt = expiresAt
+    self.treatment = treatment
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(receiptCode: String? = nil, expiresAt: Date? = nil) -> ReservationReceipt {
+  public func copy(
+    receiptCode: String? = nil, expiresAt: Date? = nil, treatment: TreatmentChoice?? = .none
+  ) -> ReservationReceipt {
     return ReservationReceipt(
-      receiptCode: receiptCode ?? self.receiptCode, expiresAt: expiresAt ?? self.expiresAt)
+      receiptCode: receiptCode ?? self.receiptCode, expiresAt: expiresAt ?? self.expiresAt,
+      treatment: treatment ?? self.treatment)
   }
 
   /// Decodes this instance from the given decoder.
@@ -49,6 +55,7 @@ public struct ReservationReceipt: Codable, Sendable, Equatable, Hashable {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.receiptCode = try container.decode(String.self, forKey: .receiptCode)
     self.expiresAt = try container.decode(Date.self, forKey: .expiresAt)
+    self.treatment = try container.decodeIfPresent(TreatmentChoice.self, forKey: .treatment)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -61,5 +68,6 @@ public struct ReservationReceipt: Codable, Sendable, Equatable, Hashable {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encode(ObjectSerializer.ordered(receiptCode), forKey: .receiptCode)
     try container.encode(ObjectSerializer.ordered(expiresAt), forKey: .expiresAt)
+    try container.encodeIfPresent(ObjectSerializer.ordered(treatment), forKey: .treatment)
   }
 }

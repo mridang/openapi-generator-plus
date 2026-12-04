@@ -614,16 +614,67 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     continue;
                 }
                 entry.put("phpNullable", isPhpNullable((CodegenProperty) prop));
+                final boolean decimal = isBigDecimal((CodegenProperty) prop);
                 for (final Object c : (List<?>) checks) {
                     final Map<String, Object> check = (Map<String, Object>) c;
                     final Object pattern = check.get("pattern");
                     if (pattern != null) {
                         check.put("phpPattern", phpRegex(pattern.toString()));
                     }
+                    final String condition = phpBoundCondition(check, decimal);
+                    if (condition != null) {
+                        check.put("phpCondition", condition);
+                    }
                 }
             }
         }
         return result;
+    }
+
+    /**
+     * Whether a property is declared as a {@code \Brick\Math\BigDecimal}, which is an object and
+     * so compares through its methods rather than with an operator.
+     *
+     * @param prop the property
+     * @return whether its declared type is a BigDecimal
+     */
+    static boolean isBigDecimal(CodegenProperty prop) {
+        return prop.dataType != null && prop.dataType.endsWith("BigDecimal");
+    }
+
+    /**
+     * The PHP condition that refuses a value past one bound. A BigDecimal compares through
+     * {@code isLessThan} and its siblings, because PHP cannot order an object with an operator;
+     * any other number compares with the operator.
+     *
+     * @param check the check, carrying its limit and which bound it is
+     * @param decimal whether the property is a BigDecimal
+     * @return the condition, or {@code null} when the check is not a bound
+     */
+    @Nullable
+    static String phpBoundCondition(final Map<String, Object> check, final boolean decimal) {
+        final String operator;
+        final String method;
+        if (Boolean.TRUE.equals(check.get("isMinimum"))) {
+            operator = "<";
+            method = "isLessThan";
+        } else if (Boolean.TRUE.equals(check.get("isMaximum"))) {
+            operator = ">";
+            method = "isGreaterThan";
+        } else if (Boolean.TRUE.equals(check.get("isExclusiveMinimum"))) {
+            operator = "<=";
+            method = "isLessThanOrEqualTo";
+        } else if (Boolean.TRUE.equals(check.get("isExclusiveMaximum"))) {
+            operator = ">=";
+            method = "isGreaterThanOrEqualTo";
+        } else {
+            return null;
+        }
+        final String limit = String.valueOf(check.get("limit"));
+        if (decimal) {
+            return "$property->" + method + "(\\Brick\\Math\\BigDecimal::of('" + limit + "'))";
+        }
+        return "$property " + operator + " " + limit;
     }
 
     /**

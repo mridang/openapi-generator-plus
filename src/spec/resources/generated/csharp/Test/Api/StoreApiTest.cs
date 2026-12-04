@@ -765,7 +765,17 @@ public class StoreApiTest
         var client = new RequestCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
 
-        await api.GetOrderByTrackingIdAsync(Guid.Parse("E621E1F8-C36C-495A-93FC-0C247A3E6E5F"));
+        await api.GetOrderByTrackingIdAsync(
+            Guid.Parse("E621E1F8-C36C-495A-93FC-0C247A3E6E5F"),
+            new GetOrderByTrackingIdOptions
+            {
+                SessionId = Guid.Parse("1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED"),
+                Since = DateTimeOffset.Parse(
+                    "2026-01-01T00:00:00Z",
+                    System.Globalization.CultureInfo.InvariantCulture
+                ),
+            }
+        );
 
         Assert.EndsWith(
             "/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f",

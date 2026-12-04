@@ -1916,6 +1916,18 @@ paths:
           schema:
             type: string
             format: uuid
+        - name: sessionId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: since
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date-time
       responses:
         '200':
           description: Successful operation
@@ -2680,6 +2692,36 @@ paths:
         '200':
           description: Empty body
 
+  /notes:
+    post:
+      tags:
+        - pet
+      summary: Post a note in either JSON or XML
+      operationId: postNote
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+          application/xml:
+            schema:
+              type: object
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+      responses:
+        '204':
+          description: Note stored
+
 security:
   - petStoreBasic: []
   - petStoreBearer: []
@@ -2785,6 +2827,14 @@ components:
           scopes:
             adoptions:read: Read adoptions
             adoptions:write: Write adoptions
+    pkceAuth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.example.com/authorize
+          tokenUrl: https://auth.example.com/oauth/token
+          scopes:
+            pets:read: Read pets
     # No refreshUrl on this flow: the generator must accept a flow that omits it.
     adoptionClientAuth:
       type: oauth2
@@ -2823,6 +2873,17 @@ components:
           type: string
           format: date-time
           example: '2030-01-01T00:00:00Z'
+        # A oneOf with no discriminator, held as a property of a response. A bare union alias
+        # used as a value failed to compile in node (TS2693). Medication and Surgery have
+        # disjoint required fields, so exactly one variant matches a payload.
+        treatment:
+          $ref: '#/components/schemas/TreatmentChoice'
+
+    TreatmentChoice:
+      description: A medication or a surgery, without a discriminator
+      oneOf:
+        - $ref: '#/components/schemas/Medication'
+        - $ref: '#/components/schemas/Surgery'
 
     Order:
       type: object
@@ -4088,6 +4149,33 @@ components:
 
     # readOnly / writeOnly have no wire effect in any SDK: a readOnly property
     # is still decoded from a response, a writeOnly one is still sent.
+    AdoptionOutcome:
+      type: object
+      required:
+        - result
+      properties:
+        result:
+          $ref: '#/components/schemas/AdoptionResult'
+    PriceBounds:
+      type: object
+      required:
+        - amount
+      properties:
+        amount:
+          type: number
+          format: decimal
+          exclusiveMinimum: 0
+    ReservedWordRequired:
+      type: object
+      description: A required property named after a keyword in Go and C#.
+      required:
+        - type
+        - event
+      properties:
+        type:
+          type: string
+        event:
+          type: string
     Account:
       type: object
       externalDocs:

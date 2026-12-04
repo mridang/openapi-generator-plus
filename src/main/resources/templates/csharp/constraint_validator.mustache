@@ -85,16 +85,16 @@ internal static class ConstraintValidator
         Pattern(model.{{name}}, "{{#lambda.stringLiteral}}{{{pattern}}}{{/lambda.stringLiteral}}", prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isPattern}}
 {{#isMinimum}}
-        Minimum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        Minimum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMinimum}}
 {{#isMaximum}}
-        Maximum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        Maximum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-        ExclusiveMinimum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        ExclusiveMinimum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-        ExclusiveMaximum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        ExclusiveMaximum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isExclusiveMaximum}}
 {{#isMultipleOf}}
         MultipleOf(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");

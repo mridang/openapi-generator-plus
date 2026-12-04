@@ -94,6 +94,7 @@ public final class Client: ClientProtocol, Sendable {
   ///   - browserAuth: Credential for the `browserAuth` security scheme (typically ``BrowserAuthImplicitAuthenticator``), or nil for none.
   ///   - deviceAuth: Credential for the `deviceAuth` security scheme (typically ``DeviceAuthDeviceAuthorizationAuthenticator``), or nil for none.
   ///   - adoptionAuth: Credential for the `adoptionAuth` security scheme (typically ``AdoptionAuthAuthorizationCodeAuthenticator``), or nil for none.
+  ///   - pkceAuth: Credential for the `pkceAuth` security scheme (typically ``PkceAuthAuthorizationCodeAuthenticator``), or nil for none.
   ///   - adoptionClientAuth: Credential for the `adoptionClientAuth` security scheme (typically ``AdoptionClientAuthClientCredentialsAuthenticator``), or nil for none.
   ///   - ssoAuth: Credential for the `ssoAuth` security scheme (typically ``SsoAuthAuthenticator``), or nil for none.
   ///   - transportOptions: HTTP transport configuration (proxy, TLS, timeouts, etc.);
@@ -119,6 +120,7 @@ public final class Client: ClientProtocol, Sendable {
     browserAuth: Authenticator? = nil,
     deviceAuth: Authenticator? = nil,
     adoptionAuth: Authenticator? = nil,
+    pkceAuth: Authenticator? = nil,
     adoptionClientAuth: Authenticator? = nil,
     ssoAuth: Authenticator? = nil,
     transportOptions: TransportOptions? = nil,
@@ -172,6 +174,9 @@ public final class Client: ClientProtocol, Sendable {
     }
     if let credential = adoptionAuth {
       schemes["adoptionAuth"] = credential
+    }
+    if let credential = pkceAuth {
+      schemes["pkceAuth"] = credential
     }
     if let credential = adoptionClientAuth {
       schemes["adoptionClientAuth"] = credential

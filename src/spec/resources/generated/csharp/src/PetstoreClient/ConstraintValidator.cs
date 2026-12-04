@@ -169,6 +169,14 @@ internal static class ConstraintValidator
             ValidatePetWithOwner(petWithOwnerModel, prefix);
             return;
         }
+        if (
+            value is global::PetstoreClient.Models.PriceBounds priceBoundsModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.PriceBounds)
+        )
+        {
+            ValidatePriceBounds(priceBoundsModel, prefix);
+            return;
+        }
     }
 
     internal static void ValidateItems<T>(IEnumerable<T>? items, string prefix, string name)
@@ -196,10 +204,10 @@ internal static class ConstraintValidator
         MinLength(model.Label, 2, prefix, "label", "must be at least 2 characters long");
         MaxLength(model.Label, 5, prefix, "label", "must be at most 5 characters long");
         Pattern(model.Label, "^[a-z]+$", prefix, "label", "must match the pattern ^[a-z]+$");
-        Minimum(model.Count, 1.0, prefix, "count", "must be greater than or equal to 1");
-        Maximum(model.Count, 10.0, prefix, "count", "must be less than or equal to 10");
-        ExclusiveMinimum(model.Ratio, 0.0, prefix, "ratio", "must be greater than 0");
-        ExclusiveMaximum(model.Ratio, 1.0, prefix, "ratio", "must be less than 1");
+        Minimum((double?)model.Count, 1.0, prefix, "count", "must be greater than or equal to 1");
+        Maximum((double?)model.Count, 10.0, prefix, "count", "must be less than or equal to 10");
+        ExclusiveMinimum((double?)model.Ratio, 0.0, prefix, "ratio", "must be greater than 0");
+        ExclusiveMaximum((double?)model.Ratio, 1.0, prefix, "ratio", "must be less than 1");
         MultipleOf(model.Step, 5.0, prefix, "step", "must be a multiple of 5");
         MinSize(model.Codes, 1, prefix, "codes", "must have at least 1 items");
         MaxSize(model.Codes, 3, prefix, "codes", "must have at most 3 items");
@@ -214,7 +222,7 @@ internal static class ConstraintValidator
         string prefix
     )
     {
-        Minimum(model.Level, 0.0, prefix, "level", "must be greater than or equal to 0");
+        Minimum((double?)model.Level, 0.0, prefix, "level", "must be greater than or equal to 0");
         MaxLength(model.Name, 3, prefix, "name", "must be at most 3 characters long");
     }
 
@@ -234,8 +242,20 @@ internal static class ConstraintValidator
 
     private static void ValidateOrder(global::PetstoreClient.Models.Order model, string prefix)
     {
-        Minimum(model.Quantity, 1.0, prefix, "quantity", "must be greater than or equal to 1");
-        Maximum(model.Quantity, 100.0, prefix, "quantity", "must be less than or equal to 100");
+        Minimum(
+            (double?)model.Quantity,
+            1.0,
+            prefix,
+            "quantity",
+            "must be greater than or equal to 1"
+        );
+        Maximum(
+            (double?)model.Quantity,
+            100.0,
+            prefix,
+            "quantity",
+            "must be less than or equal to 100"
+        );
     }
 
     private static void ValidatePet(global::PetstoreClient.Models.Pet model, string prefix)
@@ -329,6 +349,14 @@ internal static class ConstraintValidator
             "nickname",
             "must match the pattern ^(?!admin)[a-z']+$"
         );
+    }
+
+    private static void ValidatePriceBounds(
+        global::PetstoreClient.Models.PriceBounds model,
+        string prefix
+    )
+    {
+        ExclusiveMinimum((double?)model.Amount, 0.0, prefix, "amount", "must be greater than 0");
     }
 
     private static ArgumentException Refused(string prefix, string name, string message)

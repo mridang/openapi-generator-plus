@@ -808,53 +808,23 @@ public interface StoreApiInterface {
   /**
    * Find purchase order by tracking id
    *
-   * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
-   *
    * @param trackingId (required)
+   * @param options options for query, header, form, and cookie parameters
    * @return {@code Order}
    * @throws ApiException if fails to make API call
    */
-  default Order getOrderByTrackingId(UUID trackingId) {
-    return getOrderByTrackingId(trackingId, null);
-  }
-
-  /**
-   * Find purchase order by tracking id
-   *
-   * <p>Convenience overload that omits the optional {@code options} argument; any optional
-   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
-   * client's configured settings apply.
-   *
-   * @param trackingId (required)
-   * @return the API result wrapping {@code Order}
-   * @throws ApiException if fails to make API call
-   */
-  default ApiResult<Order> getOrderByTrackingIdWithHttpInfo(UUID trackingId) {
-    return getOrderByTrackingIdWithHttpInfo(trackingId, null);
-  }
+  Order getOrderByTrackingId(UUID trackingId, GetOrderByTrackingIdOptions options);
 
   /**
    * Find purchase order by tracking id
    *
    * @param trackingId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @return {@code Order}
-   * @throws ApiException if fails to make API call
-   */
-  Order getOrderByTrackingId(UUID trackingId, @Nullable GetOrderByTrackingIdOptions options);
-
-  /**
-   * Find purchase order by tracking id
-   *
-   * @param trackingId (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param options options for query, header, form, and cookie parameters
    * @return the API result wrapping {@code Order}
    * @throws ApiException if fails to make API call
    */
   ApiResult<Order> getOrderByTrackingIdWithHttpInfo(
-      UUID trackingId, @Nullable GetOrderByTrackingIdOptions options);
+      UUID trackingId, GetOrderByTrackingIdOptions options);
 
   /**
    * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.

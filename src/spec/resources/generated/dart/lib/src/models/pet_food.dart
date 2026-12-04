@@ -70,7 +70,12 @@ class PetFood {
   }
 
   /// Creates a [PetFood] from a JSON value.
-  factory PetFood.fromJson(Map<String, dynamic> json) {
+  factory PetFood.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw SerializationException(
+        'Data does not match any oneOf schemas for PetFood',
+      );
+    }
     final disc = json['foodType'];
     if (disc == null) {
       throw SerializationException(

@@ -328,6 +328,19 @@ class BetterRubyCodegenTest {
   }
 
   @Test
+  void theFaradayStubIsEmittedWhetherOrNotTestsAre(@TempDir Path outputDir) {
+    final BetterRubyCodegen codegen = new BetterRubyCodegen();
+    codegen.setOutputDir(outputDir.toString());
+    codegen.additionalProperties().put("generateTests", false);
+    codegen.processOpts();
+
+    org.junit.jupiter.api.Assertions.assertTrue(
+        codegen.supportingFiles().stream()
+            .anyMatch(f -> "faraday_rbs.mustache".equals(f.getTemplateFile())),
+        "a client without generated tests still ships sig/faraday.rbs");
+  }
+
+  @Test
   void keywordEnumConstantsAreNotUnderscorePrefixed() {
     assertEquals("CLASS", new BetterRubyCodegen().toEnumVarName("class", "String"));
   }

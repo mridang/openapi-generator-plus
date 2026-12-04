@@ -159,6 +159,7 @@ class ClientTest {
                 "browserAuth",
                 "deviceAuth",
                 "adoptionAuth",
+                "pkceAuth",
                 "adoptionClientAuth",
                 "ssoAuth",
                 "build",
@@ -609,6 +610,8 @@ class ClientTest {
     assertTrue(petListed.contains("listPetPageNumbersWithHttpInfo"));
     assertTrue(petListed.contains("listPetsAfter"));
     assertTrue(petListed.contains("listPetsAfterWithHttpInfo"));
+    assertTrue(petListed.contains("postNote"));
+    assertTrue(petListed.contains("postNoteWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatar"));
     assertTrue(petListed.contains("setPetAvatarWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatarThumbnail"));
@@ -1048,6 +1051,7 @@ class ClientTest {
             com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator.class,
             com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator.class,
             com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator.class,
+            com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator.class,
             com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator.class,
             com.example.petstore.auth.oauth.SsoAuthAuthenticator.class,
             Authenticator.class)

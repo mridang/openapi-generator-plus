@@ -110,6 +110,7 @@ class ClientTest {
                 browserAuth = null,
                 deviceAuth = null,
                 adoptionAuth = null,
+                pkceAuth = null,
                 adoptionClientAuth = null,
                 ssoAuth = null,
                 transportOptions = TransportOptions.builder().build(),
@@ -677,6 +678,7 @@ class ClientTest {
         assertNotNull(com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.AdoptionAuthAuthorizationCodeAuthenticator::class.java)
+        assertNotNull(com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.AdoptionClientAuthClientCredentialsAuthenticator::class.java)
         assertNotNull(com.example.petstore.auth.oauth.SsoAuthAuthenticator::class.java)
     }
@@ -777,6 +779,8 @@ class ClientTest {
         assertTrue("listPetPageNumbersWithHttpInfo" in petListed)
         assertTrue("listPetsAfter" in petListed)
         assertTrue("listPetsAfterWithHttpInfo" in petListed)
+        assertTrue("postNote" in petListed)
+        assertTrue("postNoteWithHttpInfo" in petListed)
         assertTrue("setPetAvatar" in petListed)
         assertTrue("setPetAvatarWithHttpInfo" in petListed)
         assertTrue("setPetAvatarThumbnail" in petListed)

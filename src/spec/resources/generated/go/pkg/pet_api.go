@@ -278,6 +278,8 @@ type PetApiInterface interface {
 	ListPetsAfter(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*PetAfterPage, error)
 	ListPetsAfterWithHTTPInfo(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) (*ApiResult[PetAfterPage], error)
 	ListPetsAfterPages(ctx context.Context, options *opts.ListPetsAfterOptions, callOptions ...RequestOption) *Paginator[Pet, string]
+	PostNote(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error
+	PostNoteWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*ApiResult[any], error)
 	SetPetAvatar(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) error
 	SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) (*ApiResult[any], error)
 	SetPetAvatarThumbnail(ctx context.Context, petId int64, setPetAvatarThumbnailRequest SetPetAvatarThumbnailRequest, callOptions ...RequestOption) error
@@ -472,6 +474,7 @@ func (a *PetApi) AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, opti
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.AddPetPhotos", ErrMissingRequiredParameter)
 	}
+
 	if options.Files == nil {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.AddPetPhotos", ErrMissingRequiredParameter, "files")
 	}
@@ -772,6 +775,7 @@ func (a *PetApi) AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, op
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.AttachPetFiles", ErrMissingRequiredParameter)
 	}
+
 	if options.File == nil {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.AttachPetFiles", ErrMissingRequiredParameter, "file")
 	}
@@ -2307,9 +2311,11 @@ func (a *PetApi) GetPetByNameWithHTTPInfo(ctx context.Context, name string, opti
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.GetPetByName", ErrMissingRequiredParameter)
 	}
+
 	if options.Category == "" {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetByName", ErrMissingRequiredParameter, "category")
 	}
+
 	if options.XCorrelationId == "" {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetByName", ErrMissingRequiredParameter, "xCorrelationId")
 	}
@@ -2474,6 +2480,7 @@ func (a *PetApi) GetPetByNoteWithHTTPInfo(ctx context.Context, options *opts.Get
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.GetPetByNote", ErrMissingRequiredParameter)
 	}
+
 	if options.Note != nil && *options.Note == "" {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetByNote", ErrMissingRequiredParameter, "note")
 	}
@@ -2908,6 +2915,7 @@ func (a *PetApi) GetPetSummaryWithHTTPInfo(ctx context.Context, petId int64, asO
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.GetPetSummary", ErrMissingRequiredParameter)
 	}
+
 	if options.Session == "" {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.GetPetSummary", ErrMissingRequiredParameter, "session")
 	}
@@ -5167,6 +5175,103 @@ func (a *PetApi) ListPetsAfterPages(ctx context.Context, options *opts.ListPetsA
 		})
 }
 
+// PostNote Post a note in either JSON or XML
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries and WithRequestContentType.
+//
+// POST /notes
+func (a *PetApi) PostNote(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) error {
+	result, err := a.PostNoteWithHTTPInfo(ctx, postNoteRequest, callOptions...)
+	if err != nil {
+		return err
+	}
+	_ = result
+	return nil
+}
+
+// PostNoteWithHTTPInfo performs the PostNote operation and returns the full API result.
+func (a *PetApi) PostNoteWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/notes"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any = postNoteRequest
+	/* This operation declares more than one request Content-Type. The optional
+	 * WithRequestContentType call option lets the caller choose among the
+	 * declared types; when omitted it defaults to the first declared type,
+	 * preserving the historical behaviour of always sending
+	 * "application/json". An unrecognised selector is
+	 * rejected client-side so a typo never rides the wire as an undeclared
+	 * Content-Type (matching java/elixir and the other SDKs), rather than being
+	 * silently dropped in favour of the first type.
+	 * NOTE: this only changes the Content-Type header — the caller must still
+	 * supply a body the selected content-type accepts; a binary body is sent
+	 * byte-for-byte under any selected type, application/json included. The declared types are,
+	 * in order:
+	 *   - application/json
+	 *   - application/xml
+	 */
+	declaredConsumes := []string{"application/json", "application/xml"}
+	requestContentTypeValue := declaredConsumes[0]
+	if settings.contentType != nil {
+		matched := false
+		for _, declared := range declaredConsumes {
+			if declared == *settings.contentType {
+				requestContentTypeValue = *settings.contentType
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			return nil, fmt.Errorf(
+				"unsupported request content-type %q for PostNote; declared types are %s",
+				*settings.contentType, bracketedList(declaredConsumes))
+		}
+	}
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "postNote",
+		urlTemplate:  "/notes",
+		call:         call,
+		order:        []string{},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{},
+		contentType:  requestContentTypeValue,
+		returnType:   "",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
 // SetPetAvatar Set the pet's profile photo
 // Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 //
@@ -5408,6 +5513,7 @@ func (a *PetApi) SetPetPreferencesWithHTTPInfo(ctx context.Context, petId int64,
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.SetPetPreferences", ErrMissingRequiredParameter)
 	}
+
 	if options.Nickname == "" {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.SetPetPreferences", ErrMissingRequiredParameter, "nickname")
 	}
@@ -5754,6 +5860,7 @@ func (a *PetApi) UploadPetCertificateWithHTTPInfo(ctx context.Context, petId int
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.UploadPetCertificate", ErrMissingRequiredParameter)
 	}
+
 	if options.File == nil {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.UploadPetCertificate", ErrMissingRequiredParameter, "file")
 	}
@@ -5912,6 +6019,7 @@ func (a *PetApi) UploadPetDocumentWithHTTPInfo(ctx context.Context, petId int64,
 	if options == nil {
 		return nil, fmt.Errorf("%w: options are required when calling PetApi.UploadPetDocument", ErrMissingRequiredParameter)
 	}
+
 	if options.File == nil {
 		return nil, fmt.Errorf("%w '%s' when calling PetApi.UploadPetDocument", ErrMissingRequiredParameter, "file")
 	}

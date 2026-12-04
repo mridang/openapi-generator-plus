@@ -144,6 +144,12 @@ public protocol PetApiProtocol: Sendable {
     PetAfterPage
   >
   func listPetsAfterPages(options: ListPetsAfterOptions?) -> Paginator<Pet, String>
+  func postNote(
+    postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?)
+    async throws
+  func postNoteWithHTTPInfo(
+    postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?
+  ) async throws -> ApiResult<Void>
   func setPetAvatar(
     petId: Int64, body: BodySource, options: SetPetAvatarOptions?, requestContentType: String?)
     async throws
@@ -556,6 +562,18 @@ extension PetApiProtocol {
   /// The `listPetsAfterPages` operation with every optional parameter left out.
   public func listPetsAfterPages() -> Paginator<Pet, String> {
     listPetsAfterPages(options: nil)
+  }
+
+  /// The `postNote` operation with every optional parameter left out.
+  public func postNote(postNoteRequest: PostNoteRequest) async throws {
+    try await postNote(postNoteRequest: postNoteRequest, options: nil, requestContentType: nil)
+  }
+
+  /// The `postNoteWithHTTPInfo` operation with every optional parameter left out.
+  public func postNoteWithHTTPInfo(postNoteRequest: PostNoteRequest) async throws -> ApiResult<Void>
+  {
+    try await postNoteWithHTTPInfo(
+      postNoteRequest: postNoteRequest, options: nil, requestContentType: nil)
   }
 
   /// The `setPetAvatar` operation with every optional parameter left out.

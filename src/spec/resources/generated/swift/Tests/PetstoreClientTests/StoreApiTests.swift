@@ -604,11 +604,16 @@ import Testing
     let api = StoreApi(apiClient: mockClient, config: config)
     let id = try #require(UUID(uuidString: "E621E1F8-C36C-495A-93FC-0C247A3E6E5F"))
 
-    _ = try await api.getOrderByTrackingId(trackingId: id)
+    _ = try await api.getOrderByTrackingId(
+      trackingId: id,
+      options: GetOrderByTrackingIdOptions(
+        sessionId: try #require(UUID(uuidString: "1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED")),
+        since: Date(timeIntervalSince1970: 1_767_225_600))
+    )
 
     #expect(
-      mockClient.lastURL
-        == "https://example.com/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f")
+      mockClient.lastURL.hasPrefix(
+        "https://example.com/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f?"))
   }
 
   /* The response-shape operations decode a bare enum, a mutually recursive

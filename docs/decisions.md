@@ -841,6 +841,10 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 * **Blank credentials fail; blank variables are unset.** A credential you pass as an empty string is refused, never swapped for the environment. An environment variable that is set but empty counts as unset. A proxy is cleared by passing no value, never an empty string.
 * **An enum value keeps its exact characters.** A byte order mark inside an enum value is kept. Go writes it as the `\ufeff` escape because its source cannot hold that character; the other languages write the character itself, so the value on the wire is the same.
 
+## The petstore test tree is opt-in
+
+Decision D251: the generated test suite that checks the generator against the petstore fixture is off by default. A client generated from any other specification gets no petstore test, test template or test-only support file. The option is `generateTests`; set it to `true` only to regenerate the golden. The spec-independent unit tests are a separate option, `generateUnitTests`.
+
 ## Under review
 
 Nothing below is decided. Each item is an open issue, and the list can change.

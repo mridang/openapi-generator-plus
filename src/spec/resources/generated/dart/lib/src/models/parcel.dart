@@ -70,7 +70,12 @@ class Parcel {
   }
 
   /// Creates a [Parcel] from a JSON value.
-  factory Parcel.fromJson(Map<String, dynamic> json) {
+  factory Parcel.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw SerializationException(
+        'Data does not match any oneOf schemas for Parcel',
+      );
+    }
     final disc = json['kind'];
     switch (disc) {
       case 'letter':

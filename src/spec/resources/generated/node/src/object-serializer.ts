@@ -1132,21 +1132,6 @@ export class ObjectSerializer {
       return "null";
     }
     /**
-     * Unwrap a `oneOf` wrapper to its single inner instance. An `anyOf`
-     * composite is left intact: it carries the `__isAnyOfComposite` marker and
-     * its own `toJSON`, which merges every retained variant so the emitted
-     * JSON is the union of all matched variants' fields (lossless round-trip).
-     * Unwrapping it would collapse the union back to one variant.
-     */
-    if (
-      typeof obj === "object" &&
-      "actualInstance" in (obj as Record<string, unknown>) &&
-      !("__isAnyOfComposite" in (obj as Record<string, unknown>))
-    ) {
-      ObjectSerializer.assertOneOfVariant(obj as object);
-      obj = (obj as Record<string, unknown>).actualInstance;
-    }
-    /**
      * Objects that sit beneath a generated model instance. A plain object
      * there is model DATA (a free-form map, additionalProperties, an
      * `object` field), not a request-body literal shaped like a model, so the
@@ -1155,6 +1140,25 @@ export class ObjectSerializer {
     const underModel = new WeakSet<object>();
     try {
       return JSON.stringify(obj, function (_key, value) {
+        /**
+         * Unwrap a `oneOf` wrapper to its single inner instance, at every depth,
+         * the root included, so a union held by a model (AdoptionOutcome.result)
+         * is written as its variant and keeps the variant's discriminator. An
+         * `anyOf` composite is left intact: it carries the `__isAnyOfComposite`
+         * marker and its own `toJSON`, which merges every retained variant so the
+         * emitted JSON is the union of all matched variants' fields (lossless
+         * round-trip). Unwrapping it would collapse the union back to one variant.
+         */
+        if (
+          value !== null &&
+          typeof value === "object" &&
+          !Array.isArray(value) &&
+          "actualInstance" in (value as Record<string, unknown>) &&
+          !("__isAnyOfComposite" in (value as Record<string, unknown>))
+        ) {
+          ObjectSerializer.assertOneOfVariant(value as object);
+          value = (value as Record<string, unknown>).actualInstance;
+        }
         if (
           value !== null &&
           typeof value === "object" &&

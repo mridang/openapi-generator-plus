@@ -297,6 +297,8 @@ public sealed class ClientTest : IDisposable
         Assert.Null(parameters["deviceAuth"].DefaultValue);
         Assert.True(parameters["adoptionAuth"].IsOptional);
         Assert.Null(parameters["adoptionAuth"].DefaultValue);
+        Assert.True(parameters["pkceAuth"].IsOptional);
+        Assert.Null(parameters["pkceAuth"].DefaultValue);
         Assert.True(parameters["adoptionClientAuth"].IsOptional);
         Assert.Null(parameters["adoptionClientAuth"].DefaultValue);
         Assert.True(parameters["ssoAuth"].IsOptional);
@@ -319,6 +321,7 @@ public sealed class ClientTest : IDisposable
             "browserAuth",
             "deviceAuth",
             "adoptionAuth",
+            "pkceAuth",
             "adoptionClientAuth",
             "ssoAuth",
             "transportOptions",
@@ -791,6 +794,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("ListPetPageNumbersWithHttpInfoAsync", PetListed);
         Assert.Contains("ListPetsAfterAsync", PetListed);
         Assert.Contains("ListPetsAfterWithHttpInfoAsync", PetListed);
+        Assert.Contains("PostNoteAsync", PetListed);
+        Assert.Contains("PostNoteWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetAvatarAsync", PetListed);
         Assert.Contains("SetPetAvatarWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetAvatarThumbnailAsync", PetListed);
@@ -1867,6 +1872,7 @@ public sealed class ClientTest : IDisposable
         Assert.NotNull(
             typeof(PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator)
         );
+        Assert.NotNull(typeof(PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator));
         Assert.NotNull(
             typeof(PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator)
         );

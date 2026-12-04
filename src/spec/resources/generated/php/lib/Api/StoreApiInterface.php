@@ -313,19 +313,19 @@ interface StoreApiInterface
 
     /**
      * Find purchase order by tracking id
-     * @param GetOrderByTrackingIdOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param GetOrderByTrackingIdOptions $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    public function getOrderByTrackingId(\Symfony\Component\Uid\Uuid $trackingId, ?GetOrderByTrackingIdOptions $options = null): \PetstoreClient\Models\Order;
+    public function getOrderByTrackingId(\Symfony\Component\Uid\Uuid $trackingId, GetOrderByTrackingIdOptions $options): \PetstoreClient\Models\Order;
 
     /**
-     * @param GetOrderByTrackingIdOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param GetOrderByTrackingIdOptions $options Options for query, header, form, and cookie parameters
      * @return ApiResult<\PetstoreClient\Models\Order>
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
-    public function getOrderByTrackingIdWithHttpInfo(\Symfony\Component\Uid\Uuid $trackingId, ?GetOrderByTrackingIdOptions $options = null): ApiResult;
+    public function getOrderByTrackingIdWithHttpInfo(\Symfony\Component\Uid\Uuid $trackingId, GetOrderByTrackingIdOptions $options): ApiResult;
 
     /**
      * Returns a stock item exercising int-enum, non-lowercase enum and nested-container fields.

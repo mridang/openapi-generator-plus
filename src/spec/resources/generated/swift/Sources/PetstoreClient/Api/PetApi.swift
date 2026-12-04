@@ -1181,10 +1181,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   {
     try ValueSerializer.requirePathParam(
       "name", name, style: "simple", operation: "PetApi.getPetByName")
+
     guard !options.category.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'category' when calling PetApi.getPetByName")
     }
+
     guard !options.xCorrelationId.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName")
@@ -1255,6 +1257,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   /// Performs the getPetByNote operation and returns the full API result.
   public func getPetByNoteWithHTTPInfo(options: GetPetByNoteOptions) async throws -> ApiResult<Pet>
   {
+
     guard options.note?.isEmpty != true else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'note' when calling PetApi.getPetByNote")
@@ -1481,6 +1484,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     petId: Int64, asOf: DateComponents, options: GetPetSummaryOptions
   ) async throws -> ApiResult<String> {
     try ValueSerializer.requirePathParam("asOf", asOf, operation: "PetApi.getPetSummary")
+
     guard !options.session.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'session' when calling PetApi.getPetSummary")
@@ -2519,6 +2523,74 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
       hasMore: { $0.hasMore })
   }
 
+  /// Post a note in either JSON or XML
+  ///
+  /// - Parameters:
+  ///   - postNoteRequest: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - requestContentType: Optional request Content-Type, chosen from the declared types (application/json, application/xml). Defaults to the first declared type (application/json) when nil; an unrecognized value throws `ConfigurationError.invalidArgument`.
+  public func postNote(
+    postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil,
+    requestContentType: String? = nil
+  ) async throws {
+    let result = try await postNoteWithHTTPInfo(
+      postNoteRequest: postNoteRequest, options: options, requestContentType: requestContentType)
+    _ = result
+  }
+
+  /// Performs the postNote operation and returns the full API result.
+  public func postNoteWithHTTPInfo(
+    postNoteRequest: PostNoteRequest, options: PostNoteOptions? = nil,
+    requestContentType: String? = nil
+  ) async throws -> ApiResult<Void> {
+
+    let path = "/notes"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    /* This operation declares more than one request content-type. The
+     * optional `requestContentType` selector lets the caller pick one of
+     * the declared types; a nil value defaults to the first declared type.
+     * An unrecognized value is rejected client-side so a typo never rides
+     * the wire as an undeclared Content-Type (matching java/elixir and the
+     * other SDKs), rather than being silently dropped. */
+    let declaredRequestContentTypes = ["application/json", "application/xml"]
+    let effectiveRequestContentType: String
+    if let requestContentType {
+      guard declaredRequestContentTypes.contains(requestContentType) else {
+        throw ConfigurationError.invalidArgument(
+          "Unsupported request content-type '\(requestContentType)' for postNote; declared types are [\(declaredRequestContentTypes.joined(separator: ", "))]"
+        )
+      }
+      effectiveRequestContentType = requestContentType
+    } else {
+      effectiveRequestContentType = "application/json"
+    }
+    let requestBody: Any? = postNoteRequest
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: effectiveRequestContentType,
+      returnType: "",
+      auth: BaseApi.noAuthSentinel,
+      operation: "PetApi.postNote",
+      operationId: "postNote",
+      urlTemplate: "/notes",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
   ///
@@ -2694,6 +2766,7 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
   public func setPetPreferencesWithHTTPInfo(petId: Int64, options: SetPetPreferencesOptions)
     async throws -> ApiResult<ApiResponse>
   {
+
     guard !options.nickname.isEmpty else {
       throw ConfigurationError.invalidArgument(
         "Missing the required parameter 'nickname' when calling PetApi.setPetPreferences")

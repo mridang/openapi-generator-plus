@@ -631,7 +631,7 @@ fn serialize_query_array(items: &[String], collection_format: &str) -> Serialize
     }
 }
 
-/* These tests live in-crate (rather than under tests/) because `value_serializer`
+/* These tests live in-crate (rather than in a separate test directory) because `value_serializer`
  * and its `SerializedValue` type are crate-private (an internal
  * parameter-style serialization detail, not part of the public API), so they
  * would otherwise be unable to reach the module from the external

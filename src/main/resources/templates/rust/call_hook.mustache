@@ -282,7 +282,7 @@ impl Drop for CallScope {
     }
 }
 
-/* These tests live in-crate (rather than under tests/) because `chain` and
+/* These tests live in-crate (rather than in a separate test directory) because `chain` and
  * `CallScope` are reached through crate-private paths in places and the module
  * mirrors its source file, as `trace_context_util.rs` does. */
 #[cfg(test)]

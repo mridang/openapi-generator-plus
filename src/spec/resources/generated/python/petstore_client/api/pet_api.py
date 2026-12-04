@@ -29,6 +29,7 @@ from petstore_client.models.pet_page_number_page import PetPageNumberPage
 from petstore_client.models.pet_passport import PetPassport
 from petstore_client.models.pet_treatment import PetTreatment
 from petstore_client.models.photo import Photo
+from petstore_client.models.post_note_request import PostNoteRequest
 from petstore_client.models.set_pet_avatar_thumbnail_request import (
     SetPetAvatarThumbnailRequest,
 )
@@ -42,6 +43,7 @@ from ..api_client import ApiClient
 from ..api_result import ApiResult
 from ..configuration import Configuration
 from .base_api import BaseApi, _is_valid_cookie_value
+from .base_api import NO_AUTH
 from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
@@ -76,6 +78,7 @@ from .options.list_pet_notes_options import ListPetNotesOptions
 from .options.list_pet_offsets_options import ListPetOffsetsOptions
 from .options.list_pet_page_numbers_options import ListPetPageNumbersOptions
 from .options.list_pets_after_options import ListPetsAfterOptions
+from .options.post_note_options import PostNoteOptions
 from .options.set_pet_avatar_options import SetPetAvatarOptions
 from .options.set_pet_avatar_thumbnail_options import SetPetAvatarThumbnailOptions
 from .options.set_pet_preferences_options import SetPetPreferencesOptions
@@ -776,6 +779,24 @@ class PetApiProtocol(Protocol):
         options: Optional[ListPetsAfterOptions] = None,
     ) -> "Paginator[Pet, StrictStr]":
         """The ``list_pets_after_pages`` operation: the items of a paged list as a lazy paginator."""
+        ...
+
+    async def post_note(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> None:
+        """The ``post_note`` operation."""
+        ...
+
+    async def post_note_with_http_info(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> "ApiResult[None]":
+        """The ``post_note`` operation with its status code, headers and body."""
         ...
 
     async def set_pet_avatar(
@@ -4065,6 +4086,80 @@ class PetApi(BaseApi):
             lambda page: page.last_id,
             "/pet/after",
             lambda page: page.has_more,
+        )
+
+    async def post_note(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> None:
+        """Post a note in either JSON or XML
+        :param post_note_request:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``application/json``, ``application/xml``); defaults to the first declared type when omitted.
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.post_note_with_http_info(
+            post_note_request,
+            options=options,
+            request_content_type=request_content_type,
+        )
+
+        return result.data
+
+    async def post_note_with_http_info(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteOptions] = None,
+        request_content_type: Optional[str] = None,
+    ) -> "ApiResult[None]":
+        """Post a note in either JSON or XML (with HTTP info)
+        :param post_note_request:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``application/json``, ``application/xml``); defaults to the first declared type when omitted.
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if post_note_request is None:
+            raise ValueError(
+                "Missing the required parameter 'post_note_request' when calling PetApi.post_note"
+            )
+
+        path = "/notes"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = post_note_request
+        # This operation declares more than one request content type. The
+        # optional request_content_type selector overrides the Content-Type
+        # header; when omitted it defaults to the first declared type. An
+        # unrecognised selector is rejected client-side (ValueError) so a typo
+        # never rides the wire as an undeclared Content-Type (matching
+        # java/elixir and the other SDKs), rather than being passed through.
+        _declared_consumes = ["application/json", "application/xml"]
+        if request_content_type is None:
+            content_type = "application/json"
+        elif request_content_type in _declared_consumes:
+            content_type = request_content_type
+        else:
+            raise ValueError(
+                f"Unsupported request content-type '{request_content_type}' for "
+                f"post_note; declared types are [{', '.join(_declared_consumes)}]"
+            )
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            content_type,
+            None,
+            NO_AUTH,
+            operation_name="post_note",
+            operation_id="postNote",
+            url_template="/notes",
+            request_options=options,
         )
 
     async def set_pet_avatar(

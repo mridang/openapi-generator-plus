@@ -29,6 +29,31 @@ import org.openapitools.codegen.CodegenProperty;
 class BetterPHPCodegenTest {
 
     @Test
+    void aDecimalBoundComparesThroughItsMethodsNotAnOperator() {
+        final Map<String, Object> check = new HashMap<>();
+        check.put("isMinimum", true);
+        check.put("limit", "1.5");
+        assertEquals("$property->isLessThan(\\Brick\\Math\\BigDecimal::of('1.5'))",
+                BetterPHPCodegen.phpBoundCondition(check, true));
+    }
+
+    @Test
+    void anIntegerExclusiveBoundComparesWithTheOperator() {
+        final Map<String, Object> check = new HashMap<>();
+        check.put("isExclusiveMaximum", true);
+        check.put("limit", "10");
+        assertEquals("$property >= 10", BetterPHPCodegen.phpBoundCondition(check, false));
+    }
+
+    @Test
+    void aCheckThatIsNotABoundHasNoCondition() {
+        final Map<String, Object> check = new HashMap<>();
+        check.put("isMultipleOf", true);
+        check.put("limit", "2");
+        assertNull(BetterPHPCodegen.phpBoundCondition(check, true));
+    }
+
+    @Test
     void quoteInNameIsEscaped() {
         assertEquals("'X-Api\\'Key'", BetterPHPCodegen.toPhpStringLiteral("X-Api'Key"));
     }

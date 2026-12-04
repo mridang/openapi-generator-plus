@@ -153,6 +153,14 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a constructor parameter named after a reserved word is escaped and an ordinary one is kept")
+    void constructorParameterNamedAfterAReservedWordIsEscaped() {
+        assertEquals("_type", codegen("go").constructorParameterName("type"));
+        assertEquals("_event", codegen("csharp").constructorParameterName("event"));
+        assertEquals("tripId", codegen("go").constructorParameterName("tripId"));
+    }
+
+    @Test
     @DisplayName("an inline enum on a reserved-word property drops the escape underscore")
     void inlineEnumNameDropsTheEscapeUnderscore() {
         final AbstractBetterCodegen java = codegen("java");
@@ -378,6 +386,156 @@ class AbstractBetterCodegenTest {
                     && Files.isRegularFile(f)),
             generator + " must generate the Gadget model");
       }
+    }
+  }
+
+  /**
+   * The petstore-coupled test tree is opt-in: a client generated from any other spec must not
+   * carry it, so {@code generateTests} is off unless a caller asks for it.
+   */
+  @Test
+  @DisplayName("generateTests is off by default in every SDK, and the spec-independent tests follow it")
+  void generateTestsIsOffUnlessRequested() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.processOpts();
+      assertFalse(codegen.generateTests, language);
+      assertFalse(codegen.emitUnitTests(), language);
+      assertEquals(false, codegen.additionalProperties().get("generateTests"), language);
+    }
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.additionalProperties().put("generateTests", "true");
+      codegen.processOpts();
+      assertTrue(codegen.generateTests, language);
+      assertTrue(codegen.emitUnitTests(), language);
+    }
+  }
+
+  /**
+   * Generates the probe SDK in every language with {@code generateTests} off and on. Off must
+   * register no test template, so no path in the tree names a test; on must register them.
+   */
+  @Test
+  @DisplayName("with generateTests off no SDK emits a test file, and with it on every SDK does")
+  void testTemplatesFollowTheGenerateTestsOption() throws IOException {
+    final Path work = Path.of("target", "generate-tests-option").toAbsolutePath();
+    if (Files.exists(work)) {
+      try (Stream<Path> old = Files.walk(work)) {
+        for (final Path stale : old.sorted(java.util.Comparator.reverseOrder()).collect(Collectors.toList())) {
+          Files.delete(stale);
+        }
+      }
+    }
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      final Path off = work.resolve("off").resolve(generator);
+      ProbeGenerator.generate(generator, Map.of("skipFormatter", "true"), off);
+      assertEquals(0, testPathCount(off), generator + " must emit no test file when generateTests is off");
+
+      final Path on = work.resolve("on").resolve(generator);
+      ProbeGenerator.generate(
+          generator, Map.of("generateTests", "true", "skipFormatter", "true"), on);
+      assertTrue(testPathCount(on) > 0, generator + " must emit its test files when generateTests is on");
+    }
+  }
+
+  /**
+   * With {@code generateTests} off, no SDK's generated config or docs point at a test directory
+   * (a phpstan path, a mypy target, a Makefile or manifest test target, a coverage source). A
+   * reference to a folder that is not generated fails the build or the lint of the client.
+   */
+  @Test
+  @DisplayName("with generateTests off no generated file names a test directory")
+  void noGeneratedFileNamesATestDirectoryWhenTestsAreOff() throws IOException {
+    final Path work = Path.of("target", "no-test-dir-refs").toAbsolutePath();
+    deleteTree(work);
+    final java.util.regex.Pattern testDir =
+        java.util.regex.Pattern.compile(
+            "(?<![A-Za-z0-9_])(src/test|src/Test|src/spec|tests?/|Tests?/|spec/\\*|spec/\\)|spec/[a-z_]+/)");
+    final List<String> offences = new ArrayList<>();
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      final Path out = work.resolve(generator);
+      ProbeGenerator.generate(generator, Map.of("skipFormatter", "true"), out);
+      try (Stream<Path> files = Files.walk(out)) {
+        for (final Path file : files.filter(Files::isRegularFile).collect(Collectors.toList())) {
+          final String body;
+          try {
+            body = Files.readString(file);
+          } catch (IOException notText) {
+            continue;
+          }
+          final java.util.regex.Matcher m = testDir.matcher(body);
+          if (m.find()) {
+            offences.add(generator + " " + out.relativize(file) + " names " + m.group());
+          }
+        }
+      }
+    }
+    assertEquals(List.of(), offences);
+  }
+
+  /**
+   * The PHP test tooling is test-only: Pest and the peststan extension are dev dependencies and
+   * phpstan includes and ignores the {@code tests/} tree only while the unit tests are emitted.
+   */
+  @Test
+  @DisplayName("PHP drops Pest, peststan and the tests/ phpstan rules when no test is emitted")
+  void phpTestToolingFollowsTheTestOption() throws IOException {
+    final Path work = Path.of("target", "php-test-tooling").toAbsolutePath();
+    deleteTree(work);
+    final Path off = work.resolve("off");
+    ProbeGenerator.generate("php-plus", Map.of("skipFormatter", "true"), off);
+    final String offComposer = Files.readString(off.resolve("composer.json"));
+    final String offStan = Files.readString(off.resolve("phpstan.neon"));
+    assertFalse(offComposer.contains("pestphp/pest"), offComposer);
+    assertFalse(offComposer.contains("peststan"), offComposer);
+    assertFalse(offStan.contains("peststan"), offStan);
+    assertFalse(offStan.contains("tests/"), offStan);
+
+    final Path on = work.resolve("on");
+    ProbeGenerator.generate(
+        "php-plus", Map.of("generateUnitTests", "true", "skipFormatter", "true"), on);
+    final String onComposer = Files.readString(on.resolve("composer.json"));
+    final String onStan = Files.readString(on.resolve("phpstan.neon"));
+    assertTrue(onComposer.contains("\"pestphp/pest\""), onComposer);
+    assertTrue(onComposer.contains("\"mrpunyapal/peststan\""), onComposer);
+    assertTrue(onStan.contains("vendor/mrpunyapal/peststan/extension.neon"), onStan);
+    assertTrue(onStan.contains("path: tests/*"), onStan);
+  }
+
+  /** Deletes a generated tree before a test writes it again, so no stale file survives. */
+  private static void deleteTree(Path root) throws IOException {
+    if (Files.exists(root)) {
+      try (Stream<Path> old = Files.walk(root)) {
+        for (final Path stale : old.sorted(java.util.Comparator.reverseOrder()).collect(Collectors.toList())) {
+          Files.delete(stale);
+        }
+      }
+    }
+  }
+
+  /**
+   * The number of files that are tests: a path segment whose stem is {@code test} or
+   * {@code tests}, or ends or starts with one (so {@code BearerAuthenticatorTest.cs},
+   * {@code bearer_authenticator_test.dart} and {@code test/} count, {@code ByteStream.cs} does not).
+   */
+  private static long testPathCount(Path root) throws IOException {
+    try (Stream<Path> files = Files.walk(root)) {
+      return files
+          .filter(Files::isRegularFile)
+          .filter(
+              f -> {
+                for (Path part : root.relativize(f)) {
+                  final String name = part.toString().toLowerCase(Locale.ROOT);
+                  final int dot = name.indexOf('.');
+                  final String stem = dot > 0 ? name.substring(0, dot) : name;
+                  if (stem.startsWith("test") || stem.endsWith("test") || stem.endsWith("tests")) {
+                    return true;
+                  }
+                }
+                return false;
+              })
+          .count();
     }
   }
 

@@ -40,6 +40,7 @@ import {
 } from "../models/index.js";
 import type { GetBySwatchOptions } from "./options/get-by-swatch-options.js";
 import type { GetNativeValuesOptions } from "./options/get-native-values-options.js";
+import type { GetOrderByTrackingIdOptions } from "./options/get-order-by-tracking-id-options.js";
 import type { GetStockItemOptions } from "./options/get-stock-item-options.js";
 import type { SearchStoreOptions } from "./options/search-store-options.js";
 import type { WatchOrdersOptions } from "./options/watch-orders-options.js";
@@ -153,10 +154,12 @@ export interface StoreApiInterface {
   ): Promise<ApiResult<Order>>;
   getOrderByTrackingId(
     trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<Order>;
   getOrderByTrackingIdWithHttpInfo(
     trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
   getStockItem(
@@ -1278,16 +1281,24 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
   /**
    * Find purchase order by tracking id
    * @param trackingId  (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.sessionId  (required)
+   * @param options.since  (required)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Order
    * @throws {ApiError} if fails to make API call
    */
   async getOrderByTrackingId(
     trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<Order> {
     const getOrderByTrackingIdResult =
-      await this.getOrderByTrackingIdWithHttpInfo(trackingId, requestOptions);
+      await this.getOrderByTrackingIdWithHttpInfo(
+        trackingId,
+        options,
+        requestOptions,
+      );
     /* convenience-empty-body-handling: a body-returning operation that
      * receives no decodable body (204 / empty / null) must surface a
      * typed ApiError, never a silently-cast `undefined`. */
@@ -1310,11 +1321,22 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    */
   async getOrderByTrackingIdWithHttpInfo(
     trackingId: UUID,
+    options: GetOrderByTrackingIdOptions,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>> {
     if (trackingId == null || trackingId === "") {
       throw new TypeError(
         "Missing the required parameter 'trackingId' when calling StoreApi.getOrderByTrackingId",
+      );
+    }
+    if (options?.sessionId == null || options.sessionId === "") {
+      throw new TypeError(
+        "Missing the required parameter 'sessionId' when calling StoreApi.getOrderByTrackingId",
+      );
+    }
+    if (options?.since == null) {
+      throw new TypeError(
+        "Missing the required parameter 'since' when calling StoreApi.getOrderByTrackingId",
       );
     }
     let path = `/store/order/by-tracking/{trackingId}`;
@@ -1332,6 +1354,34 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         ) as string,
     );
     const queryParams: Record<string, unknown> = {};
+    if (options?.sessionId != null) {
+      queryParams["sessionId"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "sessionId",
+          options.sessionId,
+          "query",
+          "UUID",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    if (options?.since != null) {
+      queryParams["since"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "since",
+          options.since,
+          "query",
+          "Date",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
     const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
       "GET",
@@ -2073,17 +2123,26 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       "application/json",
       (json: unknown, statusCode: number): ReserveStockResponse => {
         if (statusCode === 200) {
-          return ObjectSerializer.deserialize(json, Reservation)!;
+          return new ReserveStockResponse(
+            ObjectSerializer.deserialize(json, Reservation)!,
+          );
         }
         if (statusCode === 201) {
-          return ObjectSerializer.deserialize(json, ReservationReceipt)!;
+          return new ReserveStockResponse(
+            ObjectSerializer.deserialize(json, ReservationReceipt)!,
+          );
         }
         /* An undeclared success status decodes as the union return type: the
          * first member, in declaration order, that the body decodes as wins. */
         const candidates: Array<(value: unknown) => unknown> = [
-          (value: unknown) => ObjectSerializer.deserialize(value, Reservation),
           (value: unknown) =>
-            ObjectSerializer.deserialize(value, ReservationReceipt),
+            new ReserveStockResponse(
+              ObjectSerializer.deserialize(value, Reservation)!,
+            ),
+          (value: unknown) =>
+            new ReserveStockResponse(
+              ObjectSerializer.deserialize(value, ReservationReceipt)!,
+            ),
         ];
         let lastError: unknown;
         for (const decode of candidates) {

@@ -2641,7 +2641,10 @@ class PetApiTest {
         new StoreApi(
             recording, Configuration.builder().baseUrl("http://localhost").build(), bearer);
 
-    mockedApi.getOrderByTrackingId(java.util.UUID.randomUUID());
+    mockedApi.getOrderByTrackingId(
+        java.util.UUID.randomUUID(),
+        new com.example.petstore.api.options.GetOrderByTrackingIdOptions(
+            java.util.UUID.randomUUID(), java.time.OffsetDateTime.parse("2026-01-01T00:00:00Z")));
 
     assertThat(sent.get("Authorization")).isNull();
   }

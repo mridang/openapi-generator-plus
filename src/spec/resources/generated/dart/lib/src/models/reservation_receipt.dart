@@ -9,6 +9,8 @@
 
 import '../object_serializer.dart';
 
+import 'treatment_choice.dart';
+
 /// ReservationReceipt is a model class generated from the OpenAPI schema.
 class ReservationReceipt {
   /// Example: `rcpt-77`
@@ -17,9 +19,12 @@ class ReservationReceipt {
   /// Example: `2030-01-01T00:00:00Z`
   final DateTime expiresAt;
 
+  final TreatmentChoice? treatment;
+
   const ReservationReceipt({
     required this.receiptCode,
     required this.expiresAt,
+    this.treatment,
   });
 
   /// Creates a [ReservationReceipt] from a JSON map.
@@ -49,6 +54,10 @@ class ReservationReceipt {
         receiptCode: json['receiptCode'] as String,
 
         expiresAt: parseDateTime(json['expiresAt'] as String),
+
+        treatment: json['treatment'] != null
+            ? TreatmentChoice.fromJson(json['treatment'])
+            : null,
       );
     } on TypeError catch (e) {
       throw SerializationException(
@@ -66,6 +75,9 @@ class ReservationReceipt {
 
     json['expiresAt'] = formatDateTimeOffset(expiresAt);
 
+    if (treatment != null) {
+      json['treatment'] = treatment?.toJson();
+    }
     return json;
   }
 
@@ -74,10 +86,15 @@ class ReservationReceipt {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  ReservationReceipt copyWith({String? receiptCode, DateTime? expiresAt}) {
+  ReservationReceipt copyWith({
+    String? receiptCode,
+    DateTime? expiresAt,
+    Object? treatment = copyUnset,
+  }) {
     return ReservationReceipt(
       receiptCode: receiptCode ?? this.receiptCode,
       expiresAt: expiresAt ?? this.expiresAt,
+      treatment: copyField<TreatmentChoice>(treatment, this.treatment),
     );
   }
 
@@ -90,7 +107,8 @@ class ReservationReceipt {
     if (identical(this, other)) return true;
     return other is ReservationReceipt &&
         receiptCode == other.receiptCode &&
-        expiresAt == other.expiresAt;
+        expiresAt == other.expiresAt &&
+        treatment == other.treatment;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -99,7 +117,7 @@ class ReservationReceipt {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([receiptCode, expiresAt]);
+  int get hashCode => Object.hashAll([receiptCode, expiresAt, treatment]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
@@ -107,5 +125,5 @@ class ReservationReceipt {
   /// unchanged.
   @override
   String toString() =>
-      'ReservationReceipt(receiptCode: $receiptCode, expiresAt: $expiresAt)';
+      'ReservationReceipt(receiptCode: $receiptCode, expiresAt: $expiresAt, treatment: $treatment)';
 }

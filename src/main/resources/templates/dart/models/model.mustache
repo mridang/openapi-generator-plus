@@ -1452,7 +1452,10 @@ class {{classname}} {
   }
 
   /// Creates a [{{classname}}] from a JSON value.
-  factory {{classname}}.fromJson(Map<String, dynamic> json) {
+  factory {{classname}}.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
+    }
 {{#discriminator}}
     final disc = json['{{propertyBaseName}}'];
 {{^vendorExtensions.discriminatorDefault}}
@@ -1604,7 +1607,10 @@ class {{classname}} {
 
   /// Creates a [{{classname}}] from a JSON value, retaining every variant
   /// that decodes so a payload satisfying several variants keeps all data.
-  factory {{classname}}.fromJson(Map<String, dynamic> json) {
+  factory {{classname}}.fromJson(Object? json) {
+    if (json is! Map<String, dynamic>) {
+      throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
+    }
     final decoded = <Object?>[];
 {{#composedSchemas}}
 {{#anyOf}}

@@ -276,7 +276,7 @@ void main() {
   });
 
   group('OAuth2PasswordAuthenticator wire format', () {
-    OAuth2PasswordAuthenticator build({String refreshUrl = ''}) =>
+    OAuth2PasswordAuthenticator build({String? refreshUrl}) =>
         OAuth2PasswordAuthenticator(
           host: 'https://api.example.com',
           clientId: 'my-client-id',

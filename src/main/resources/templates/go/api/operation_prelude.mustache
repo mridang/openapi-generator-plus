@@ -28,20 +28,20 @@
 {{/vendorExtensions.hasRequiredOptionsParam}}
 {{#queryParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
 	if {{#vendorExtensions.param.queryRequiredNullable}}options.{{nameInPascalCase}} != nil && *options.{{nameInPascalCase}} == ""{{/vendorExtensions.param.queryRequiredNullable}}{{^vendorExtensions.param.queryRequiredNullable}}options.{{nameInPascalCase}} == ""{{/vendorExtensions.param.queryRequiredNullable}} {
 		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
 	}
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{/required}}
 {{/queryParams}}
 {{#headerParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
 	if options.{{nameInPascalCase}} == "" {
 		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
 	}
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{/required}}
 {{/headerParams}}
 {{#formParams}}
@@ -51,11 +51,11 @@
     io.Reader, and an empty slice for repeated files / array params. Other shapes
     (e.g. a model value type) have no unset sentinel, so the nil-options guard
     above is the only check that applies. }}
-{{#isString}}
+{{#isString}}{{^isUuid}}
 	if options.{{nameInPascalCase}} == "" {
 		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
 	}
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{^isString}}
 {{#isFile}}
 	if options.{{nameInPascalCase}} == nil {
@@ -74,11 +74,11 @@
 {{/formParams}}
 {{#cookieParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
 	if options.{{nameInPascalCase}} == "" {
 		return nil, fmt.Errorf("%w '%s' when calling {{classname}}.{{operationId}}", ErrMissingRequiredParameter, "{{paramName}}")
 	}
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{/required}}
 {{/cookieParams}}
 

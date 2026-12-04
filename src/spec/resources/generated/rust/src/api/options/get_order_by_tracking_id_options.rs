@@ -2,8 +2,10 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 /// Options for the get_order_by_tracking_id operation.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct GetOrderByTrackingIdOptions {
+    pub session_id: uuid::Uuid,
+    pub since: crate::date_time::DateTime,
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
     /// with `ConfigurationError::InvalidTimeout` before anything is sent.
     pub timeout: Option<Duration>,
@@ -21,9 +23,20 @@ pub struct GetOrderByTrackingIdOptions {
 }
 
 impl GetOrderByTrackingIdOptions {
-    /// Creates a new GetOrderByTrackingIdOptions with default values.
-    pub fn new() -> Self {
-        Self::default()
+    /// Creates a new GetOrderByTrackingIdOptions, requiring every required parameter up front.
+    ///
+    /// Every field of this struct is required and is taken as a constructor
+    /// argument so it cannot be silently omitted. The per-call timeout, retry
+    /// budget and headers start unset and have chained setters below.
+    pub fn new(session_id: uuid::Uuid, since: crate::date_time::DateTime) -> Self {
+        Self {
+            session_id,
+            since,
+            timeout: None,
+            max_retries: None,
+            headers: HashMap::new(),
+            raw_query: None,
+        }
     }
 
     /// Sets the end-to-end timeout of this call, replacing the client's.

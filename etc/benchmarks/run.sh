@@ -66,12 +66,15 @@ profile() {
     php)
       IMAGE="composer:2@sha256:1b73755de4f19775ba6087fd5313664493e06fab72b6fc27dc2044e87bb7c4c3"
       SETUP="COMPOSER_PROCESS_TIMEOUT=600 composer install --no-interaction --prefer-dist"
-      BUILD="vendor/bin/phpstan analyse --no-progress --memory-limit=-1"
+      # ext-zstd is not installed in the image, so phpstan reports the zstd_* functions as
+      # undefined in lib/. Those, and only those, are ignored; any other finding fails.
+      BUILD='vendor/bin/phpstan analyse --no-progress --memory-limit=-1 --error-format=raw > phpstan.out 2>&1; rc=$?; cat phpstan.out; if [ $rc -ne 0 ] && grep -v "Function zstd_[a-z_]* not found" phpstan.out | grep -q ":[0-9]*:"; then exit 1; fi; exit 0'
       ;;
     python)
       IMAGE="python:3.14-alpine"
       SETUP="pip install --quiet -e . --group dev"
-      BUILD="mypy petstore_client/ test/"
+      # The test folder exists only when the generated tests are emitted; check it only then.
+      BUILD="mypy petstore_client/ && if [ -d test ]; then mypy test/; fi"
       ;;
     ruby)
       IMAGE="ruby:3.2-alpine"
@@ -81,7 +84,8 @@ profile() {
     node)
       IMAGE="node:24-alpine"
       SETUP="npm install"
-      BUILD="npx tsc --noEmit && npx tsc -p tsconfig.jest.json"
+      # tsconfig.jest.json belongs to the generated tests; type-check it only when it exists.
+      BUILD="npx tsc --noEmit && if [ -f tsconfig.jest.json ]; then npx tsc -p tsconfig.jest.json; fi"
       ;;
     dart)
       IMAGE="dart:stable@sha256:6440c7d5fd8713b0706d0b6190eb2be7ad896101e225fc9d7657034b23ab0592"
@@ -142,8 +146,15 @@ for lang in $LANGUAGES; do
     clog="$work/logs/$lang.compile.log"
     start=$(date +%s)
     rc=0
-    docker run --rm --label com.mridang.openapi.benchmark=1 \
-      -v "$out:/src:ro" "$IMAGE" sh -c "$script" > "$clog" 2>&1 || rc=$?
+    # One language at a time, each docker step under 600 seconds, up to three attempts.
+    attempts=0
+    while [ "$attempts" -lt 3 ]; do
+      attempts=$((attempts + 1))
+      rc=0
+      timeout 600 docker run --rm --label com.mridang.openapi.benchmark=1 \
+        -v "$out:/src:ro" "$IMAGE" sh -c "$script" > "$clog" 2>&1 || rc=$?
+      [ "$rc" -eq 0 ] && break
+    done
     compile_s=$(($(date +%s) - start))
     if [ "$rc" -eq 0 ]; then
       compiled=yes

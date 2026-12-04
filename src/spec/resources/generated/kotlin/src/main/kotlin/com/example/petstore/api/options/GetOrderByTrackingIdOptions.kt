@@ -1,10 +1,16 @@
+@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)
 
 package com.example.petstore.api.options
+
+import java.time.OffsetDateTime
+import kotlin.uuid.Uuid
 
 /**
  * Options for the getOrderByTrackingId operation.
  */
 class GetOrderByTrackingIdOptions(
+    val sessionId: Uuid,
+    val since: OffsetDateTime,
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's
      * `TransportOptions.timeout`; null keeps the client's setting.

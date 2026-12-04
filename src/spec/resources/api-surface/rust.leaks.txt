@@ -10,6 +10,7 @@ field petstore::api::options::FindPetsByStatusOptions::born_after: Option<chrono
 field petstore::api::options::FindPetsByStatusOptions::report_date: Option<chrono::NaiveDate> | format: date, time, date-time and duration map to chrono types
 field petstore::api::options::GetNativeValuesOptions::amount: Option<rust_decimal::Decimal> | format: decimal maps to rust_decimal::Decimal
 field petstore::api::options::GetNativeValuesOptions::delay: Option<chrono::TimeDelta> | format: date, time, date-time and duration map to chrono types
+field petstore::api::options::GetOrderByTrackingIdOptions::session_id: uuid::Uuid | format: uuid maps to uuid::Uuid
 field petstore::api::options::GetPetSummaryOptions::days: Option<Vec<chrono::NaiveDate>> | format: date, time, date-time and duration map to chrono types
 field petstore::api::options::SearchStoreOptions::at: Option<chrono::NaiveTime> | format: date, time, date-time and duration map to chrono types
 field petstore::api::options::SetPetPreferencesOptions::renewal_date: Option<chrono::NaiveDate> | format: date, time, date-time and duration map to chrono types
@@ -44,6 +45,7 @@ fn petstore::api::options::FindPetsByStatusOptions::born_after(self, chrono::Nai
 fn petstore::api::options::FindPetsByStatusOptions::report_date(self, chrono::NaiveDate) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::api::options::GetNativeValuesOptions::amount(self, rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal
 fn petstore::api::options::GetNativeValuesOptions::delay(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types
+fn petstore::api::options::GetOrderByTrackingIdOptions::new(uuid::Uuid, petstore::date_time::DateTime) -> Self | format: uuid maps to uuid::Uuid
 fn petstore::api::options::GetPetSummaryOptions::days(self, Vec<chrono::NaiveDate>) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::api::options::SearchStoreOptions::at(self, chrono::NaiveTime) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::api::options::SetPetPreferencesOptions::renewal_date(self, chrono::NaiveDate) -> Self | format: date, time, date-time and duration map to chrono types
@@ -59,6 +61,8 @@ fn petstore::models::NativeValues::with_ledger(self, rust_decimal::Decimal) -> S
 fn petstore::models::NativeValues::with_since(self, chrono::NaiveDate) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::NativeValues::with_wait(self, chrono::TimeDelta) -> Self | format: date, time, date-time and duration map to chrono types
 fn petstore::models::Order::with_tracking_id(self, uuid::Uuid) -> Self | format: uuid maps to uuid::Uuid
+fn petstore::models::PriceBounds::new(rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal
+fn petstore::models::PriceBounds::with_amount(self, rust_decimal::Decimal) -> Self | format: decimal maps to rust_decimal::Decimal
 fn petstore::models::deserialize<'de, D: serde::Deserializer<'de>>(D) -> Result<Vec<u8>, <D as serde::Deserializer>::Error> | a #[serde(with)] helper module, public so generated models can name it; names serde's Serializer and Deserializer
 fn petstore::models::map::deserialize<'de, D: serde::Deserializer<'de>>(D) -> Result<HashMap<String, Vec<u8>>, <D as serde::Deserializer>::Error> | a #[serde(with)] helper module, public so generated models can name it; names serde's Serializer and Deserializer
 fn petstore::models::map::serialize<S: serde::Serializer>(&HashMap<String, Vec<u8>>, S) -> Result<<S as serde::Serializer>::Ok, <S as serde::Serializer>::Error> | a #[serde(with)] helper module, public so generated models can name it; names serde's Serializer and Deserializer
@@ -103,6 +107,7 @@ async fn petstore::api::AdoptionsApi::upload_adoption_contract(&self, uuid::Uuid
 async fn petstore::api::AdoptionsApi::upload_adoption_contract_with_http_info(&self, uuid::Uuid, petstore::BodySource, Option<&petstore::api::options::UploadAdoptionContractOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error> | format: uuid maps to uuid::Uuid
 field petstore::models::Adoption::id: uuid::Uuid | format: uuid maps to uuid::Uuid
 field petstore::models::ApprovedAdoption::adoption_id: uuid::Uuid | format: uuid maps to uuid::Uuid
+field petstore::models::PriceBounds::amount: rust_decimal::Decimal | format: decimal maps to rust_decimal::Decimal
 field petstore::models::RejectedAdoption::adoption_id: uuid::Uuid | format: uuid maps to uuid::Uuid
 fn petstore::api::AdoptionsApiTrait::get_adoption(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> impl Future<Output = Result<petstore::models::AdoptionResult, petstore::errors::Error>> | format: uuid maps to uuid::Uuid
 fn petstore::api::AdoptionsApiTrait::get_adoption_with_http_info(&self, uuid::Uuid, Option<&petstore::api::options::GetAdoptionOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::AdoptionResult>, petstore::errors::Error>> | format: uuid maps to uuid::Uuid

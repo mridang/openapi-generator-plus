@@ -14,6 +14,7 @@
     <assembly fullname="PetstoreClient">
         <type fullname="PetstoreClient.Models.Account" preserve="all" />
         <type fullname="PetstoreClient.Models.Adoption" preserve="all" />
+        <type fullname="PetstoreClient.Models.AdoptionOutcome" preserve="all" />
         <type fullname="PetstoreClient.Models.AdoptionResult" preserve="all" />
         <type fullname="PetstoreClient.Models.Allowance" preserve="all" />
         <type fullname="PetstoreClient.Models.AllowanceTier" preserve="all" />
@@ -67,6 +68,8 @@
         <type fullname="PetstoreClient.Models.Photo" preserve="all" />
         <type fullname="PetstoreClient.Models.PhotoMetadata" preserve="all" />
         <type fullname="PetstoreClient.Models.PhotoMetadataLocation" preserve="all" />
+        <type fullname="PetstoreClient.Models.PostNoteRequest" preserve="all" />
+        <type fullname="PetstoreClient.Models.PriceBounds" preserve="all" />
         <type fullname="PetstoreClient.Models.Priority" preserve="all" />
         <type fullname="PetstoreClient.Models.ProjectNotFound" preserve="all" />
         <type fullname="PetstoreClient.Models.Rank" preserve="all" />
@@ -80,6 +83,7 @@
         <type fullname="PetstoreClient.Models.Reservation" preserve="all" />
         <type fullname="PetstoreClient.Models.ReservationReceipt" preserve="all" />
         <type fullname="PetstoreClient.Models.ReserveStockResponse" preserve="all" />
+        <type fullname="PetstoreClient.Models.ReservedWordRequired" preserve="all" />
         <type fullname="PetstoreClient.Models.Result" preserve="all" />
         <type fullname="PetstoreClient.Models.Roster" preserve="all" />
         <type fullname="PetstoreClient.Models.Sensors" preserve="all" />
@@ -99,6 +103,7 @@
         <type fullname="PetstoreClient.Models.Swatch" preserve="all" />
         <type fullname="PetstoreClient.Models.Tag" preserve="all" />
         <type fullname="PetstoreClient.Models.Tier" preserve="all" />
+        <type fullname="PetstoreClient.Models.TreatmentChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.TreatmentRecord" preserve="all" />
         <type fullname="PetstoreClient.Models.TreeNode" preserve="all" />
         <type fullname="PetstoreClient.Models.Truck" preserve="all" />

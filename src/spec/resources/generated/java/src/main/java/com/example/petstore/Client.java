@@ -33,6 +33,7 @@ import com.example.petstore.auth.oauth.BrowserAuthImplicitAuthenticator;
 import com.example.petstore.auth.oauth.DeviceAuthDeviceAuthorizationAuthenticator;
 import com.example.petstore.auth.oauth.LegacyAuthPasswordAuthenticator;
 import com.example.petstore.auth.oauth.MachineAuthClientCredentialsAuthenticator;
+import com.example.petstore.auth.oauth.PkceAuthAuthorizationCodeAuthenticator;
 import com.example.petstore.auth.oauth.SsoAuthAuthenticator;
 import com.example.petstore.auth.oauth.UserAuthAuthorizationCodeAuthenticator;
 import java.util.LinkedHashMap;
@@ -85,6 +86,7 @@ import javax.annotation.Nullable;
  *     .browserAuth(...)
  *     .deviceAuth(...)
  *     .adoptionAuth(...)
+ *     .pkceAuth(...)
  *     .adoptionClientAuth(...)
  *     .ssoAuth(...)
  *     .transportOptions(transport)
@@ -355,6 +357,16 @@ public final class Client implements ClientInterface {
     public Builder adoptionAuth(
         @Nullable AdoptionAuthAuthorizationCodeAuthenticator authenticator) {
       return scheme("adoptionAuth", authenticator);
+    }
+
+    /**
+     * Sets the credential for the {@code pkceAuth} security scheme.
+     *
+     * @param authenticator the credential, or {@code null} for none
+     * @return this builder
+     */
+    public Builder pkceAuth(@Nullable PkceAuthAuthorizationCodeAuthenticator authenticator) {
+      return scheme("pkceAuth", authenticator);
     }
 
     /**

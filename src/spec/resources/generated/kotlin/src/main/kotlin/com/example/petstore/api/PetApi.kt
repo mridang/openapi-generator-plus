@@ -49,6 +49,7 @@ import com.example.petstore.api.options.ListPetNotesOptions
 import com.example.petstore.api.options.ListPetOffsetsOptions
 import com.example.petstore.api.options.ListPetPageNumbersOptions
 import com.example.petstore.api.options.ListPetsAfterOptions
+import com.example.petstore.api.options.PostNoteOptions
 import com.example.petstore.api.options.SetPetAvatarOptions
 import com.example.petstore.api.options.SetPetAvatarThumbnailOptions
 import com.example.petstore.api.options.SetPetPreferencesOptions
@@ -57,6 +58,7 @@ import com.example.petstore.api.options.UploadPetCertificateOptions
 import com.example.petstore.api.options.UploadPetDocumentOptions
 import com.example.petstore.api.options.UploadPetScanOptions
 import com.example.petstore.auth.Authenticator
+import com.example.petstore.auth.NoAuth
 import com.example.petstore.errors.ApiException
 import com.example.petstore.models.Adoption
 import com.example.petstore.models.ApiResponse
@@ -73,6 +75,7 @@ import com.example.petstore.models.PetPageNumberPage
 import com.example.petstore.models.PetPassport
 import com.example.petstore.models.PetTreatment
 import com.example.petstore.models.Photo
+import com.example.petstore.models.PostNoteRequest
 import com.example.petstore.models.SetPetAvatarThumbnailRequest
 import java.time.LocalDate
 import kotlin.collections.List
@@ -2517,6 +2520,68 @@ class PetApi :
             next = { page -> page.lastId },
             hasMore = { page -> page.hasMore },
             requestPath = "/pet/after",
+        )
+    }
+
+    /**
+     * Post a note in either JSON or XML
+     * @param postNoteRequest  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param requestContentType one of the declared request content-types; when null the first declared type is used (defaults to the first declared content-type)
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun postNote(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteOptions?,
+        requestContentType: String?,
+    ) {
+        postNoteWithHttpInfo(postNoteRequest, options, requestContentType)
+    }
+
+    /** Same as [postNote] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun postNoteWithHttpInfo(
+        postNoteRequest: PostNoteRequest,
+        options: PostNoteOptions?,
+        requestContentType: String?,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(postNoteRequest) {
+            "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote"
+        }
+        var path = "/notes"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        // Reject an unrecognised requestContentType client-side so a typo never
+        // rides the wire as an undeclared Content-Type (matching java/elixir and
+        // the other SDKs); null defaults to the first declared type.
+        val declaredConsumes = listOf("application/json", "application/xml")
+        val effectiveRequestContentType =
+            when {
+                requestContentType == null -> "application/json"
+                requestContentType in declaredConsumes -> requestContentType
+                else -> throw IllegalArgumentException(
+                    "Unsupported request content-type '$requestContentType' for postNote; declared types are $declaredConsumes",
+                )
+            }
+        return invokeApiForResult<Unit>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            postNoteRequest,
+            arrayOf(),
+            effectiveRequestContentType,
+            NoAuth,
+            "PetApi.postNote",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "postNote",
+            urlTemplate = "/notes",
         )
     }
 

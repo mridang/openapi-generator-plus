@@ -7,6 +7,10 @@ namespace PetstoreClient.Api.Options;
 /// </summary>
 public sealed class GetOrderByTrackingIdOptions
 {
+    public required Guid SessionId { get; init; }
+
+    public required DateTimeOffset Since { get; init; }
+
     /// <summary>
     /// End-to-end timeout in milliseconds for this call only: it replaces
     /// <see cref="TransportOptions.Timeout"/> and must be greater than zero.

@@ -118,6 +118,7 @@ public sealed class Client : IClient
     /// <param name="browserAuth">Credential for the <c>browserAuth</c> security scheme, or null for none.</param>
     /// <param name="deviceAuth">Credential for the <c>deviceAuth</c> security scheme, or null for none.</param>
     /// <param name="adoptionAuth">Credential for the <c>adoptionAuth</c> security scheme, or null for none.</param>
+    /// <param name="pkceAuth">Credential for the <c>pkceAuth</c> security scheme, or null for none.</param>
     /// <param name="adoptionClientAuth">Credential for the <c>adoptionClientAuth</c> security scheme, or null for none.</param>
     /// <param name="ssoAuth">Credential for the <c>ssoAuth</c> security scheme, or null for none.</param>
     /// <param name="transportOptions">Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).</param>
@@ -140,6 +141,7 @@ public sealed class Client : IClient
         PetstoreClient.Auth.OAuth.BrowserAuthImplicitAuthenticator? browserAuth = null,
         PetstoreClient.Auth.OAuth.DeviceAuthDeviceAuthorizationAuthenticator? deviceAuth = null,
         PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator? adoptionAuth = null,
+        PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator? pkceAuth = null,
         PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator? adoptionClientAuth =
             null,
         PetstoreClient.Auth.OAuth.SsoAuthAuthenticator? ssoAuth = null,
@@ -166,6 +168,7 @@ public sealed class Client : IClient
                 ("browserAuth", browserAuth),
                 ("deviceAuth", deviceAuth),
                 ("adoptionAuth", adoptionAuth),
+                ("pkceAuth", pkceAuth),
                 ("adoptionClientAuth", adoptionClientAuth),
                 ("ssoAuth", ssoAuth)
             ),

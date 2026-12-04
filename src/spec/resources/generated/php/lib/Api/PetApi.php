@@ -23,6 +23,7 @@ use PetstoreClient\Paginator;
 use PetstoreClient\Configuration;
 use PetstoreClient\DefaultApiClient;
 use PetstoreClient\ValueSerializer;
+use PetstoreClient\Auth\NoAuth;
 use PetstoreClient\Api\Options\AddPetOptions;
 use PetstoreClient\Api\Options\AddPetPhotosOptions;
 use PetstoreClient\Api\Options\AddPetTreatmentOptions;
@@ -54,6 +55,7 @@ use PetstoreClient\Api\Options\ListPetNotesOptions;
 use PetstoreClient\Api\Options\ListPetOffsetsOptions;
 use PetstoreClient\Api\Options\ListPetPageNumbersOptions;
 use PetstoreClient\Api\Options\ListPetsAfterOptions;
+use PetstoreClient\Api\Options\PostNoteOptions;
 use PetstoreClient\Api\Options\SetPetAvatarOptions;
 use PetstoreClient\Api\Options\SetPetAvatarThumbnailOptions;
 use PetstoreClient\Api\Options\SetPetPreferencesOptions;
@@ -193,6 +195,7 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function addPetPhotosWithHttpInfo(int $petId, AddPetPhotosOptions $options): ApiResult
     {
+
         $path = '/pet/{petId}/photos';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -388,6 +391,7 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function attachPetFilesWithHttpInfo(int $petId, AttachPetFilesOptions $options): ApiResult
     {
+
         $path = '/pet/{petId}/attachments';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -1509,12 +1513,15 @@ class PetApi extends BaseApi implements PetApiInterface
         if ($name === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'name' when calling PetApi.getPetByName");
         }
+
         if ($options->category === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'category' when calling PetApi.getPetByName");
         }
+
         if ($options->xCorrelationId === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'X-Correlation-Id' when calling PetApi.getPetByName");
         }
+
         $path = '/pet/byName/{name}';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -1624,9 +1631,11 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function getPetByNoteWithHttpInfo(GetPetByNoteOptions $options): ApiResult
     {
+
         if ($options->note === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'note' when calling PetApi.getPetByNote");
         }
+
         $path = '/pet/byNote';
         $queryParams = [];
         /* OAS allowReserved: query parameters declared `allowReserved: true`
@@ -1936,9 +1945,11 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function getPetSummaryWithHttpInfo(int $petId, \DateTime $asOf, GetPetSummaryOptions $options): ApiResult
     {
+
         if ($options->session === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'session' when calling PetApi.getPetSummary");
         }
+
         $path = '/pet/{petId}/summary/{asOf}';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -3555,6 +3566,78 @@ class PetApi extends BaseApi implements PetApiInterface
     }
 
     /**
+     * Post a note in either JSON or XML
+     * @param PostNoteOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/json)
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function postNote(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null, ?string $requestContentType = null): void
+    {
+        $this->postNoteWithHttpInfo($postNoteRequest, $options, $requestContentType);
+    }
+
+    /**
+     * @param PostNoteOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @param string|null $requestContentType Optional request Content-Type; one of the declared types, defaulting to the first (application/json)
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function postNoteWithHttpInfo(\PetstoreClient\Models\PostNoteRequest $postNoteRequest, ?PostNoteOptions $options = null, ?string $requestContentType = null): ApiResult
+    {
+        $path = '/notes';
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = $postNoteRequest;
+
+        /* Reject an unrecognised $requestContentType client-side so a typo never rides
+         * the wire as an undeclared Content-Type (matching java/elixir and the
+         * other SDKs); null defaults to the first declared type below. */
+        $declaredConsumes = ['application/json', 'application/xml'];
+        if ($requestContentType !== null && !in_array($requestContentType, $declaredConsumes, true)) {
+            throw new \InvalidArgumentException(
+                "Unsupported request content-type '" . $requestContentType
+                    . "' for postNote; declared types are [" . implode(', ', $declaredConsumes) . ']'
+            );
+        }
+        /** @var ApiResult<null> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [],
+            $requestContentType ?? 'application/json',
+            null,
+            /* security:[] — explicitly unauthenticated; pass the NoAuth
+             * sentinel so BaseApi suppresses the client credential instead
+             * of falling back to it. */
+            NoAuth::instance(),
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [],
+            operationId: 'postNote',
+            urlTemplate: '/notes',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
      * Set the pet's profile photo
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param SetPetAvatarOptions|null $options Options carrying the per-call timeout, headers and retry count
@@ -3769,9 +3852,11 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function setPetPreferencesWithHttpInfo(int $petId, SetPetPreferencesOptions $options): ApiResult
     {
+
         if ($options->nickname === '') {
             throw new \InvalidArgumentException("Missing the required parameter 'nickname' when calling PetApi.setPetPreferences");
         }
+
         $path = '/pet/{petId}/preferences';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -4011,6 +4096,7 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function uploadPetCertificateWithHttpInfo(int $petId, UploadPetCertificateOptions $options): ApiResult
     {
+
         $path = '/pet/{petId}/certificate';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(
@@ -4111,6 +4197,7 @@ class PetApi extends BaseApi implements PetApiInterface
      */
     public function uploadPetDocumentWithHttpInfo(int $petId, UploadPetDocumentOptions $options, ?string $requestContentType = null): ApiResult
     {
+
         $path = '/pet/{petId}/documents';
         /** @var string $pathValue */
         $pathValue = ValueSerializer::serializeStyled(

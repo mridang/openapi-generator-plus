@@ -35,6 +35,11 @@ public class ReservationReceipt {
   @JsonProperty("expiresAt")
   public final OffsetDateTime expiresAt;
 
+  /** The {@code treatment} property. */
+  @JsonProperty("treatment")
+  @Nullable
+  public final TreatmentChoice treatment;
+
   /**
    * Creates an instance with all required properties.
    *
@@ -53,6 +58,7 @@ public class ReservationReceipt {
     this.receiptCode =
         java.util.Objects.requireNonNull(builder.receiptCode, "receiptCode is required");
     this.expiresAt = java.util.Objects.requireNonNull(builder.expiresAt, "expiresAt is required");
+    this.treatment = builder.treatment;
   }
 
   /**
@@ -74,6 +80,7 @@ public class ReservationReceipt {
     Builder builder = new Builder();
     builder.receiptCode = this.receiptCode;
     builder.expiresAt = this.expiresAt;
+    builder.treatment = this.treatment;
     return builder;
   }
 
@@ -88,6 +95,7 @@ public class ReservationReceipt {
   public static final class Builder {
     @Nullable private String receiptCode;
     @Nullable private OffsetDateTime expiresAt;
+    @Nullable private TreatmentChoice treatment;
 
     private Builder() {}
 
@@ -112,6 +120,18 @@ public class ReservationReceipt {
     @JsonProperty("expiresAt")
     public Builder expiresAt(OffsetDateTime expiresAt) {
       this.expiresAt = expiresAt;
+      return this;
+    }
+
+    /**
+     * Sets the "treatment" property.
+     *
+     * @param treatment the new value
+     * @return this builder
+     */
+    @JsonProperty("treatment")
+    public Builder treatment(@Nullable TreatmentChoice treatment) {
+      this.treatment = treatment;
       return this;
     }
 
@@ -144,12 +164,13 @@ public class ReservationReceipt {
       return false;
     }
     return java.util.Objects.equals(this.receiptCode, other.receiptCode)
-        && java.util.Objects.equals(this.expiresAt, other.expiresAt);
+        && java.util.Objects.equals(this.expiresAt, other.expiresAt)
+        && java.util.Objects.equals(this.treatment, other.treatment);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(receiptCode, expiresAt);
+    return java.util.Objects.hash(receiptCode, expiresAt, treatment);
   }
 
   @Override
@@ -158,6 +179,7 @@ public class ReservationReceipt {
     sb.append(getClass().getSimpleName()).append("{");
     sb.append("receiptCode=").append(receiptCode);
     sb.append(", expiresAt=").append(expiresAt);
+    sb.append(", treatment=").append(treatment);
     sb.append("}");
     return sb.toString();
   }

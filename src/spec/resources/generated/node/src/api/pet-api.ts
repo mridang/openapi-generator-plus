@@ -14,6 +14,7 @@ import { Paginator } from "../paginator.js";
 import type { BodySource } from "../body-source.js";
 import type { ByteStream } from "../byte-stream.js";
 import type { Authenticator } from "../auth/authenticator.js";
+import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
 import { Configuration } from "../configuration.js";
 import { ObjectSerializer } from "../object-serializer.js";
@@ -35,6 +36,7 @@ import {
   PetPassport,
   PetTreatment,
   Photo,
+  PostNoteRequest,
   SetPetAvatarThumbnailRequest,
 } from "../models/index.js";
 import type { AddPetPhotosOptions } from "./options/add-pet-photos-options.js";
@@ -558,6 +560,16 @@ export interface PetApiInterface {
     options?: ListPetsAfterOptions,
     requestOptions?: RequestOptions,
   ): Paginator<Pet, string>;
+  postNote(
+    postNoteRequest: DeepInput<PostNoteRequest>,
+    requestContentType?: "application/json" | "application/xml",
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  postNoteWithHttpInfo(
+    postNoteRequest: DeepInput<PostNoteRequest>,
+    requestContentType?: "application/json" | "application/xml",
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
   setPetAvatar(
     petId: number,
     body: BodySource,
@@ -3921,6 +3933,80 @@ export class PetApi extends BaseApi implements PetApiInterface {
       (page) => page.last_id,
       (page) => page.has_more,
       "/pet/after",
+    );
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   * @param postNoteRequest  (required)
+   * @param requestContentType optional request Content-Type; one of application/json, application/xml. Defaults to the first declared type (application/json) when omitted.
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async postNote(
+    postNoteRequest: DeepInput<PostNoteRequest>,
+    requestContentType?: "application/json" | "application/xml",
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.postNoteWithHttpInfo(
+      postNoteRequest,
+      requestContentType,
+      requestOptions,
+    );
+  }
+
+  /**
+   * Post a note in either JSON or XML (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async postNoteWithHttpInfo(
+    postNoteRequest: DeepInput<PostNoteRequest>,
+    requestContentType?: "application/json" | "application/xml",
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (postNoteRequest == null) {
+      throw new TypeError(
+        "Missing the required parameter 'postNoteRequest' when calling PetApi.postNote",
+      );
+    }
+    const path = `/notes`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    /* This operation declares more than one request content-type. The optional
+     * requestContentType selector lets the caller pick among the declared types; when
+     * omitted it defaults to the first declared type. The TypeScript signature
+     * already narrows requestContentType to the declared union, but a plain-JS or
+     * `as any` caller can bypass that compile-time check, so reject an
+     * unrecognised selector at runtime too — a typo must never ride the wire as
+     * an undeclared Content-Type (matching java/python and the other SDKs). */
+    const declaredContentTypes = ["application/json", "application/xml"];
+    if (
+      requestContentType != null &&
+      !declaredContentTypes.includes(requestContentType)
+    ) {
+      throw new TypeError(
+        `Unsupported request content-type '${requestContentType}' for postNote; declared types are [${declaredContentTypes.join(", ")}]`,
+      );
+    }
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      postNoteRequest,
+      [],
+      requestContentType ?? "application/json",
+      null,
+      NO_AUTH,
+      false,
+      undefined,
+      "postNote",
+      requestOptions,
+      undefined,
+      "postNote",
+      "/notes",
+      "PostNoteRequest",
     );
   }
 

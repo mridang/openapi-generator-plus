@@ -10,7 +10,7 @@ AllCops:
   SuggestExtensions: false
 
 # The cops below are the only ones turned off. No generated file carries a
-# `# rubocop:disable` of any kind, so every other cop runs over lib/ and test/
+# `# rubocop:disable` of any kind, so every other cop runs over lib/{{#generateTests}} and test/{{/generateTests}}
 # and a new violation fails the build. Each entry names one cop and says why
 # the generated shape cannot satisfy it; anything a generation-time
 # `rubocop -A` pass can correct is corrected there instead of being listed.

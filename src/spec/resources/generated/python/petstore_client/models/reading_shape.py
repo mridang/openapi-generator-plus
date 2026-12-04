@@ -86,7 +86,7 @@ class ReadingShape(ApiModel):
         return ObjectSerializer()._deserialize_composed(data, cls)
 
     @model_serializer(mode="wrap")
-    def encode_wire_value(self, handler: Any, info: SerializationInfo) -> Any:
+    def _encode_wire_value(self, handler: Any, info: SerializationInfo) -> Any:
         """Writes the union as its wire value when it is a property of another model."""
         context = info.context if isinstance(info.context, dict) else {}
         return self.anyof_merged_dump(exact_numbers=bool(context.get("exact_numbers")))

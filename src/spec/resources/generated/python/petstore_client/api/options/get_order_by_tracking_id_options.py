@@ -10,7 +10,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pydantic import AwareDatetime
 from typing import Optional, Mapping
+import uuid
 from petstore_client.transport_options import _validated_call_headers
 
 
@@ -31,6 +33,8 @@ class GetOrderByTrackingIdOptions:
     may hold only URL query characters and complete percent-encodings.
     """
 
+    session_id: uuid.UUID
+    since: AwareDatetime
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None
     max_retries: Optional[int] = None

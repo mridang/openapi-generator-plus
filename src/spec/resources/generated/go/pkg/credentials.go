@@ -50,6 +50,8 @@ type Credentials struct {
 	DeviceAuth Authenticator
 	/* AdoptionAuth authenticates the adoptionAuth security scheme. */
 	AdoptionAuth Authenticator
+	/* PkceAuth authenticates the pkceAuth security scheme. */
+	PkceAuth Authenticator
 	/* AdoptionClientAuth authenticates the adoptionClientAuth security scheme. */
 	AdoptionClientAuth Authenticator
 	/* SsoAuth authenticates the ssoAuth security scheme. */
@@ -106,6 +108,9 @@ func (c Credentials) bySchemeId() map[string]Authenticator {
 	}
 	if c.AdoptionAuth != nil {
 		set["adoptionAuth"] = c.AdoptionAuth
+	}
+	if c.PkceAuth != nil {
+		set["pkceAuth"] = c.PkceAuth
 	}
 	if c.AdoptionClientAuth != nil {
 		set["adoptionClientAuth"] = c.AdoptionClientAuth

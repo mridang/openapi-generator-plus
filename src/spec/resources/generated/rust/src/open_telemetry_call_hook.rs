@@ -218,7 +218,7 @@ fn error_type_of(outcome: &CallOutcome<'_>) -> Option<String> {
     Some(token.to_string())
 }
 
-/* These tests live in-crate (rather than under tests/) because the adapter is
+/* These tests live in-crate (rather than in a separate test directory) because the adapter is
  * a feature-gated module of the crate; they install the OpenTelemetry SDK with
  * in-memory exporters, so run the suite with `--all-features`. */
 #[cfg(test)]

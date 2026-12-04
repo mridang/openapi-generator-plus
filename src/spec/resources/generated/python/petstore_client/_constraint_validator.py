@@ -30,6 +30,7 @@ from petstore_client.models.pet_offset_page import PetOffsetPage
 from petstore_client.models.pet_page_number_page import PetPageNumberPage
 from petstore_client.models.pet_passport import PetPassport
 from petstore_client.models.pet_with_owner import PetWithOwner
+from petstore_client.models.price_bounds import PriceBounds
 
 _PATTERNS: Dict[str, Optional[Pattern[str]]] = {}
 
@@ -297,6 +298,15 @@ def _check_pet_with_owner(value: Any, prefix: str) -> None:
             _refuse(path, "must match the pattern ^(?!admin)[a-z']+$")
 
 
+def _check_price_bounds(value: Any, prefix: str) -> None:
+    """Check a value of the PriceBounds model."""
+    field_value = getattr(value, "amount", None)
+    if field_value is not None:
+        path = _join(prefix, "amount")
+        if _is_number(field_value) and field_value <= 0:
+            _refuse(path, "must be greater than 0")
+
+
 _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     Allowance: _check_allowance,
     AllowanceTier: _check_allowance_tier,
@@ -312,4 +322,5 @@ _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     PetPageNumberPage: _check_pet_page_number_page,
     PetPassport: _check_pet_passport,
     PetWithOwner: _check_pet_with_owner,
+    PriceBounds: _check_price_bounds,
 }

@@ -746,10 +746,10 @@ module Petstore::Client
 
       # Find purchase order by tracking id
       # @param tracking_id [String]
-      # @param options [GetOrderByTrackingIdOptions] per-call options: the optional timeout, headers and max_retries
+      # @param options [GetOrderByTrackingIdOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [Order]
       # @raise [ApiError] if fails to make API call
-      def get_order_by_tracking_id(tracking_id, options = nil)
+      def get_order_by_tracking_id(tracking_id, options)
         result = get_order_by_tracking_id_with_http_info(tracking_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
@@ -769,7 +769,7 @@ module Petstore::Client
 
       # @return [ApiResult]
       # @raise [ApiError] if fails to make API call
-      def get_order_by_tracking_id_with_http_info(tracking_id, options = nil)
+      def get_order_by_tracking_id_with_http_info(tracking_id, options)
         if tracking_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'tracking_id' when calling StoreApi.get_order_by_tracking_id"
@@ -780,10 +780,41 @@ module Petstore::Client
                 "Missing the required parameter 'tracking_id' when calling StoreApi.get_order_by_tracking_id"
         end
 
+        if options.nil? || options.session_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
+        end
+
+        if options.session_id == ''
+          raise ArgumentError,
+                "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
+        end
+
+        if options.nil? || options.since.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'since' when calling StoreApi.get_order_by_tracking_id"
+        end
+
         path = '/store/order/by-tracking/{trackingId}'
         path = path.gsub('{trackingId}', ::Petstore::Client::ValueSerializer.serialize_styled('trackingId', ::Petstore::Client::ObjectSerializer.validate_uuid(tracking_id), :path, 'String', nil, 'simple', false).to_s)
         # @type var query_params: Hash[String, untyped]
         query_params = {}
+        unless options.nil? || options.session_id.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'sessionId', ::Petstore::Client::ObjectSerializer.validate_uuid(options.session_id), 'String', nil, 'form', true,
+              false
+            )
+          )
+        end
+        unless options.nil? || options.since.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'since', options.since, 'Time', nil, 'form', true,
+              false
+            )
+          )
+        end
         # @type var header_params: Hash[String, String]
         header_params = {}
         request_body = nil

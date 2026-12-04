@@ -21,7 +21,8 @@ type ReservationReceipt struct {
 	// Example: rcpt-77
 	ReceiptCode string `json:"receiptCode"`
 	// Example: 2030-01-01T00:00:00Z
-	ExpiresAt DateTime `json:"expiresAt"`
+	ExpiresAt DateTime         `json:"expiresAt"`
+	Treatment *TreatmentChoice `json:"treatment,omitempty"`
 }
 
 // Equal reports whether this ReservationReceipt is value-equal to other.
@@ -61,6 +62,18 @@ func (o ReservationReceipt) WithReceiptCode(value string) ReservationReceipt {
 // WithExpiresAt returns a copy of the model with ExpiresAt replaced; the receiver is unchanged.
 func (o ReservationReceipt) WithExpiresAt(value DateTime) ReservationReceipt {
 	o.ExpiresAt = value
+	return o
+}
+
+// WithTreatment returns a copy of the model with Treatment replaced; the receiver is unchanged.
+func (o ReservationReceipt) WithTreatment(value TreatmentChoice) ReservationReceipt {
+	o.Treatment = &value
+	return o
+}
+
+// WithoutTreatment returns a copy of the model with Treatment left unset; the receiver is unchanged.
+func (o ReservationReceipt) WithoutTreatment() ReservationReceipt {
+	o.Treatment = nil
 	return o
 }
 
@@ -104,6 +117,11 @@ func (o *ReservationReceipt) UnmarshalJSON(data []byte) error {
 			return fmt.Errorf("required field 'expiresAt' must not be null in ReservationReceipt")
 		}
 		if err := unmarshalValue(value, &out.ExpiresAt); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["treatment"]; ok {
+		if err := unmarshalValue(value, &out.Treatment); err != nil {
 			return err
 		}
 	}

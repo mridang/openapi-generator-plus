@@ -100,7 +100,7 @@ fn inject_context(cx: &opentelemetry::Context, headers: &mut HashMap<String, Str
     });
 }
 
-/* These tests live in-crate (rather than under tests/) because
+/* These tests live in-crate (rather than in a separate test directory) because
  * `trace_context_util` is a crate-private module and is therefore not
  * reachable from the external integration-test crate. */
 #[cfg(test)]

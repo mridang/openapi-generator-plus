@@ -11,11 +11,11 @@
 {{#vendorExtensions.op.optionsParamRequired}}
 {{#queryParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
         guard {{^vendorExtensions.param.queryRequiredNullable}}!options.{{paramName}}.isEmpty{{/vendorExtensions.param.queryRequiredNullable}}{{#vendorExtensions.param.queryRequiredNullable}}options.{{paramName}}?.isEmpty != true{{/vendorExtensions.param.queryRequiredNullable}} else {
             throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{#isDate}}
         guard {{^vendorExtensions.param.queryRequiredNullable}}!options.{{paramName}}.isEmpty{{/vendorExtensions.param.queryRequiredNullable}}{{#vendorExtensions.param.queryRequiredNullable}}options.{{paramName}}?.isEmpty != true{{/vendorExtensions.param.queryRequiredNullable}} else {
             throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
@@ -25,11 +25,11 @@
 {{/queryParams}}
 {{#headerParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{#isDate}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
@@ -39,11 +39,11 @@
 {{/headerParams}}
 {{#formParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{#isDate}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
@@ -53,11 +53,11 @@
 {{/formParams}}
 {{#cookieParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{#isDate}}
         guard !options.{{paramName}}.isEmpty else {
             throw ConfigurationError.invalidArgument("Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}")

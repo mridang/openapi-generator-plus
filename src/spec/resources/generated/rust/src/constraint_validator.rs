@@ -90,6 +90,15 @@ impl Constrained for f64 {
     }
 }
 
+/// A `format: decimal` value is read as its number, the same `f64` the bounds
+/// are stored as, so a decimal bound and a decimal value compare on one scale.
+impl Constrained for rust_decimal::Decimal {
+    fn view(&self) -> Option<View<'_>> {
+        use rust_decimal::prelude::ToPrimitive;
+        Some(View::Number(self.to_f64().unwrap_or(f64::NAN)))
+    }
+}
+
 impl<T> Constrained for Vec<T> {
     fn view(&self) -> Option<View<'_>> {
         Some(View::Size(self.len()))
@@ -514,6 +523,21 @@ impl Validated for crate::models::PetWithOwner {
     }
 }
 
+impl Validated for crate::models::PriceBounds {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+        {
+            const CHECKS: &[Check] = &[Check {
+                kind: Kind::ExclusiveMinimum,
+                limit: 0.0,
+                pattern: "",
+                rule: "must be greater than 0",
+            }];
+            check(&self.amount, &join(path, "amount"), CHECKS)?;
+        }
+        Ok(())
+    }
+}
+
 /// Checks a request body against the validation keywords of its schema and of
 /// every model it holds, depth first in declaration order, and returns the
 /// first violation. A body that is not a model with a keyword, or a list of
@@ -643,6 +667,15 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::PetWithOwner>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::PriceBounds>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::PriceBounds>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::PriceBounds>>() {
         return model.validate("");
     }
     Ok(())

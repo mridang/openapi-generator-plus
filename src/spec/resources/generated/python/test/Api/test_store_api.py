@@ -10,6 +10,9 @@ from typing import Any, Dict
 from petstore_client.api_http_response import ApiHttpResponse, ResponseHeaders
 from pydantic import SecretStr
 from petstore_client.api.options.get_by_swatch_options import GetBySwatchOptions
+from petstore_client.api.options.get_order_by_tracking_id_options import (
+    GetOrderByTrackingIdOptions,
+)
 from petstore_client.api.options.get_memo_response_headers import GetMemoResponseHeaders
 from petstore_client.api.options.search_store_options import SearchStoreOptions
 from petstore_client.api.store_api import StoreApi
@@ -416,11 +419,15 @@ class TestStoreApiFixtureOperations:
         api, seen = _recording_server('{"id":1}')
 
         await api.get_order_by_tracking_id(
-            uuid.UUID("E621E1F8-C36C-495A-93FC-0C247A3E6E5F")
+            uuid.UUID("E621E1F8-C36C-495A-93FC-0C247A3E6E5F"),
+            GetOrderByTrackingIdOptions(
+                session_id=uuid.UUID("1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED"),
+                since=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            ),
         )
 
         assert (
-            seen["path"]
+            urlsplit(seen["path"]).path
             == "/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f"
         )
 

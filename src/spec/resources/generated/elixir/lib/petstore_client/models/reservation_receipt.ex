@@ -16,7 +16,8 @@ defmodule PetstoreClient.Models.ReservationReceipt do
 
   @type t :: %__MODULE__{
           receipt_code: String.t(),
-          expires_at: DateTime.t()
+          expires_at: DateTime.t(),
+          treatment: PetstoreClient.Models.TreatmentChoice.t() | nil
         }
 
   @enforce_keys [
@@ -25,7 +26,8 @@ defmodule PetstoreClient.Models.ReservationReceipt do
   ]
   defstruct [
     :receipt_code,
-    :expires_at
+    :expires_at,
+    :treatment
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -33,7 +35,8 @@ defmodule PetstoreClient.Models.ReservationReceipt do
   def attribute_map do
     %{
       receipt_code: "receiptCode",
-      expires_at: "expiresAt"
+      expires_at: "expiresAt",
+      treatment: "treatment"
     }
   end
 
@@ -48,7 +51,8 @@ defmodule PetstoreClient.Models.ReservationReceipt do
   def json_key_order do
     [
       "receiptCode",
-      "expiresAt"
+      "expiresAt",
+      "treatment"
     ]
   end
 
@@ -100,7 +104,8 @@ defmodule PetstoreClient.Models.ReservationReceipt do
   def openapi_types do
     %{
       receipt_code: "String.t()",
-      expires_at: "DateTime.t()"
+      expires_at: "DateTime.t()",
+      treatment: "TreatmentChoice"
     }
   end
 end

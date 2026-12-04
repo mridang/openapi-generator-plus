@@ -692,6 +692,13 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET": "env-value",
         "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI": "env-value",
       ])
+    _ = try PkceAuthAuthorizationCodeAuthenticator(
+      host: "https://api.example.com", clientId: nil, clientSecret: nil, redirectUri: nil,
+      environment: [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID": "env-value",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET": "env-value",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI": "env-value",
+      ])
     _ = try AdoptionClientAuthClientCredentialsAuthenticator(
       host: "https://api.example.com", clientId: nil, clientSecret: nil,
       environment: [
@@ -748,6 +755,9 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     _ = try DeviceAuthDeviceAuthorizationAuthenticator(
       host: "https://api.example.com", clientId: "explicit-value", environment: [:])
     _ = try AdoptionAuthAuthorizationCodeAuthenticator(
+      host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
+      redirectUri: "explicit-value", environment: [:])
+    _ = try PkceAuthAuthorizationCodeAuthenticator(
       host: "https://api.example.com", clientId: "explicit-value", clientSecret: "explicit-value",
       redirectUri: "explicit-value", environment: [:])
     _ = try AdoptionClientAuthClientCredentialsAuthenticator(
@@ -863,6 +873,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     do {
       let hostAlone: (String) throws -> AdoptionAuthAuthorizationCodeAuthenticator = {
         try AdoptionAuthAuthorizationCodeAuthenticator(host: $0)
+      }
+      _ = hostAlone
+    }
+    do {
+      let hostAlone: (String) throws -> PkceAuthAuthorizationCodeAuthenticator = {
+        try PkceAuthAuthorizationCodeAuthenticator(host: $0)
       }
       _ = hostAlone
     }
@@ -1041,6 +1057,16 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       )
       #expect(throws: missing) {
         _ = try AdoptionAuthAuthorizationCodeAuthenticator(
+          host: "https://api.example.com", clientId: nil, clientSecret: nil, redirectUri: nil,
+          environment: [:])
+      }
+    }
+    do {
+      let missing = ConfigurationError.invalidArgument(
+        "Missing the credential 'clientId': pass it, or set the SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID environment variable"
+      )
+      #expect(throws: missing) {
+        _ = try PkceAuthAuthorizationCodeAuthenticator(
           host: "https://api.example.com", clientId: nil, clientSecret: nil, redirectUri: nil,
           environment: [:])
       }
@@ -1512,6 +1538,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       BrowserAuthImplicitAuthenticator.self,
       DeviceAuthDeviceAuthorizationAuthenticator.self,
       AdoptionAuthAuthorizationCodeAuthenticator.self,
+      PkceAuthAuthorizationCodeAuthenticator.self,
       AdoptionClientAuthClientCredentialsAuthenticator.self,
       SsoAuthAuthenticator.self,
     ]
@@ -1571,6 +1598,10 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(
       declared.contains {
         ObjectIdentifier($0) == ObjectIdentifier(AdoptionAuthAuthorizationCodeAuthenticator.self)
+      })
+    #expect(
+      declared.contains {
+        ObjectIdentifier($0) == ObjectIdentifier(PkceAuthAuthorizationCodeAuthenticator.self)
       })
     #expect(
       declared.contains {
@@ -2549,6 +2580,26 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
       items: { _ in nil }, next: { _ in nil }, hasMore: { _ in nil })
   }
 
+  public func postNote(
+    postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?
+  ) async throws {
+    let parts: [String] = []
+    var call = "postNote(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func postNoteWithHTTPInfo(
+    postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = []
+    var call = "postNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
   public func setPetAvatar(
     petId: Int64, body: BodySource, options: SetPetAvatarOptions?, requestContentType: String?
   ) async throws {
@@ -3167,26 +3218,26 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
-  public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions?)
+  public func getOrderByTrackingId(trackingId: UUID, options: GetOrderByTrackingIdOptions)
     async throws -> Order
   {
     let parts: [String] = [
       String(describing: trackingId)
     ]
     var call = "getOrderByTrackingId(" + parts.joined(separator: ",") + ")"
-    call += options == nil ? " options=none" : " options=set"
+    call += " options=set"
     record(call)
     throw NotFoundError(message: "missing")
   }
 
   public func getOrderByTrackingIdWithHTTPInfo(
-    trackingId: UUID, options: GetOrderByTrackingIdOptions?
+    trackingId: UUID, options: GetOrderByTrackingIdOptions
   ) async throws -> ApiResult<Order> {
     let parts: [String] = [
       String(describing: trackingId)
     ]
     var call = "getOrderByTrackingIdWithHTTPInfo(" + parts.joined(separator: ",") + ")"
-    call += options == nil ? " options=none" : " options=set"
+    call += " options=set"
     record(call)
     throw NotFoundError(message: "missing")
   }
@@ -3641,6 +3692,8 @@ private func environmentClient(
     #expect(petListed.contains("listPetsAfter"))
     #expect(petListed.contains("listPetsAfterWithHTTPInfo"))
     #expect(petListed.contains("listPetsAfterPages"))
+    #expect(petListed.contains("postNote"))
+    #expect(petListed.contains("postNoteWithHTTPInfo"))
     #expect(petListed.contains("setPetAvatar"))
     #expect(petListed.contains("setPetAvatarWithHTTPInfo"))
     #expect(petListed.contains("setPetAvatarThumbnail"))

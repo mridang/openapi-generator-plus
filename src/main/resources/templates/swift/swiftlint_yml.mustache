@@ -6,7 +6,9 @@
 # hand-written source) — that is a path scope, not a rule relaxation.
 excluded:
   - .build
+{{#generateTests}}
   - Tests/Fixtures
   - Tests/Spec
+{{/generateTests}}
 
 reporter: "xcode"

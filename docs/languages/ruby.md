@@ -40,7 +40,7 @@ The model classes declare their attributes as `Types::Any.optional`, and the rea
 
 ## Dependencies
 
-The gemspec declares these runtime dependencies: `base64` (~> 0.3), `bigdecimal` (~> 3.1), `dry-struct` (~> 1.6), `dry-types` (~> 1.7), `faraday` (~> 2.0), `iso8601` (~> 0.13), `json` (~> 2.6), `set` (~> 1.1) and `tod` (~> 3.1). `base64`, `json` and `set` are declared explicitly because Ruby is moving them out of the default install.
+The generated `sig/faraday.rbs` stub gives Steep Faraday's types without a gem RBS collection, and it is emitted for every gem, so the gem type-checks on its own. The gemspec declares these runtime dependencies: `base64` (~> 0.3), `bigdecimal` (~> 3.1), `dry-struct` (~> 1.6), `dry-types` (~> 1.7), `faraday` (~> 2.0), `iso8601` (~> 0.13), `json` (~> 2.6), `set` (~> 1.1) and `tod` (~> 3.1). `base64`, `json` and `set` are declared explicitly because Ruby is moving them out of the default install.
 
 Response decompression for `br` and `zstd` is optional. The `Gemfile` puts `brotli` (~> 0.5) and `zstd-ruby` (~> 1.5) in an `optional` group. The client requires them inside `begin`/`rescue` and offers a codec in `Accept-Encoding` only when it loaded. Both are C extensions with no precompiled musl build, so install them on a glibc platform if you want them.
 

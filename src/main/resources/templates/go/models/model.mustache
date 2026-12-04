@@ -457,7 +457,7 @@ func (o {{classname}}) GetAdditionalProperties() map[string]{{#vendorExtensions.
 {{/isAdditionalPropertiesTrue}}
 {{#hasVars}}
 // New{{classname}} creates a new {{classname}} instance.
-func New{{classname}}({{#requiredVars}}{{nameInCamelCase}} {{#isNullable}}*{{/isNullable}}{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{^-last}}, {{/-last}}{{/requiredVars}}) *{{classname}} {
+func New{{classname}}({{#requiredVars}}{{#lambda.ctorParam}}{{nameInCamelCase}}{{/lambda.ctorParam}} {{#isNullable}}*{{/isNullable}}{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{^-last}}, {{/-last}}{{/requiredVars}}) *{{classname}} {
 {{#optionalVars}}
 {{#defaultValue}}
 	var default{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} = {{{defaultValue}}}
@@ -468,7 +468,7 @@ func New{{classname}}({{#requiredVars}}{{nameInCamelCase}} {{#isNullable}}*{{/is
 		AdditionalProperties: make(map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}}),
 {{/isAdditionalPropertiesTrue}}
 {{#requiredVars}}
-		{{name}}: {{nameInCamelCase}},
+		{{name}}: {{#lambda.ctorParam}}{{nameInCamelCase}}{{/lambda.ctorParam}},
 {{/requiredVars}}
 {{#optionalVars}}
 {{#defaultValue}}

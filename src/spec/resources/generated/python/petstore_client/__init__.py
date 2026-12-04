@@ -73,6 +73,7 @@ __all__ = [
     "OAuth2TokenException",
     "Account",
     "Adoption",
+    "AdoptionOutcome",
     "AdoptionResult",
     "Allowance",
     "AllowanceTier",
@@ -128,6 +129,8 @@ __all__ = [
     "Photo",
     "PhotoMetadata",
     "PhotoMetadataLocation",
+    "PostNoteRequest",
+    "PriceBounds",
     "Priority",
     "ProjectNotFound",
     "Rank",
@@ -141,6 +144,7 @@ __all__ = [
     "Reservation",
     "ReservationReceipt",
     "ReserveStockResponse",
+    "ReservedWordRequired",
     "Result",
     "Roster",
     "Sensors",
@@ -160,6 +164,7 @@ __all__ = [
     "Swatch",
     "Tag",
     "Tier",
+    "TreatmentChoice",
     "TreatmentRecord",
     "TreeNode",
     "Truck",
@@ -256,6 +261,9 @@ from petstore_client.models.account import (
 )
 from petstore_client.models.adoption import (
     Adoption as Adoption,
+)
+from petstore_client.models.adoption_outcome import (
+    AdoptionOutcome as AdoptionOutcome,
 )
 from petstore_client.models.adoption_result import (
     AdoptionResult as AdoptionResult,
@@ -422,6 +430,12 @@ from petstore_client.models.photo_metadata import (
 from petstore_client.models.photo_metadata_location import (
     PhotoMetadataLocation as PhotoMetadataLocation,
 )
+from petstore_client.models.post_note_request import (
+    PostNoteRequest as PostNoteRequest,
+)
+from petstore_client.models.price_bounds import (
+    PriceBounds as PriceBounds,
+)
 from petstore_client.models.priority import (
     Priority as Priority,
 )
@@ -460,6 +474,9 @@ from petstore_client.models.reservation_receipt import (
 )
 from petstore_client.models.reserve_stock_response import (
     ReserveStockResponse as ReserveStockResponse,
+)
+from petstore_client.models.reserved_word_required import (
+    ReservedWordRequired as ReservedWordRequired,
 )
 from petstore_client.models.result import (
     Result as Result,
@@ -517,6 +534,9 @@ from petstore_client.models.tag import (
 )
 from petstore_client.models.tier import (
     Tier as Tier,
+)
+from petstore_client.models.treatment_choice import (
+    TreatmentChoice as TreatmentChoice,
 )
 from petstore_client.models.treatment_record import (
     TreatmentRecord as TreatmentRecord,

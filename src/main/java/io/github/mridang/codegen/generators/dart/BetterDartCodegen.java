@@ -971,7 +971,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     @SuppressWarnings("unchecked")
     static boolean[] tagConstraintNullability(@Nullable final Object constraintModels) {
-        final boolean[] kinds = new boolean[4];
+        final boolean[] kinds = new boolean[5];
         if (!(constraintModels instanceof List)) {
             return kinds;
         }
@@ -985,12 +985,25 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 final Object prop = view.get("prop");
                 view.put("dartNonNull", prop instanceof CodegenProperty
                         && ((CodegenProperty) prop).required && !((CodegenProperty) prop).isNullable);
+                final boolean decimal = prop instanceof CodegenProperty && Boolean.TRUE.equals(
+                        ((CodegenProperty) prop).vendorExtensions.get("isDecimalNumber"));
                 final Object checks = view.get("checks");
                 if (!(checks instanceof List)) {
                     continue;
                 }
                 for (final Object check : (List<Object>) checks) {
                     final Map<String, Object> c = (Map<String, Object>) check;
+                    // A Decimal field compares only with a Decimal, so its bound is one too.
+                    final boolean bound = Boolean.TRUE.equals(c.get("isMinimum"))
+                            || Boolean.TRUE.equals(c.get("isMaximum"))
+                            || Boolean.TRUE.equals(c.get("isExclusiveMinimum"))
+                            || Boolean.TRUE.equals(c.get("isExclusiveMaximum"));
+                    if (bound && decimal) {
+                        c.put("comparand", "Decimal.parse('" + c.get("limit") + "')");
+                        kinds[4] = true;
+                    } else {
+                        c.put("comparand", String.valueOf(c.get("limit")));
+                    }
                     kinds[0] |= Boolean.TRUE.equals(c.get("isPattern"));
                     kinds[1] |= Boolean.TRUE.equals(c.get("isMultipleOf"));
                     kinds[2] |= Boolean.TRUE.equals(c.get("isMinLength"))
@@ -1280,6 +1293,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("dartConstraintHasMultipleOf", constraintKinds[1]);
         additionalProperties.put("dartConstraintHasMinSize", constraintKinds[2]);
         additionalProperties.put("dartConstraintHasMaxSize", constraintKinds[3]);
+        additionalProperties.put("dartConstraintHasDecimal", constraintKinds[4]);
         return result;
     }
 
@@ -2143,8 +2157,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + scopes
                             + ", environment: environment";
         } else if ("OAuth2PasswordAuthenticator".equals(spec.baseClass())) {
+            // An absent refresh URL is omitted, so the base class's null default applies.
             final String refreshArg =
-                    spec.refreshUrl() != null ? "'" + spec.refreshUrl() + "'" : "null";
+                    spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
             imports = List.of("oauth2_password_authenticator.dart");
             constructorSig =
                     "required String host, String? clientId, String? clientSecret, "
@@ -2153,14 +2168,15 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             superCall =
                     "host: host, clientId: clientId, clientSecret: clientSecret, tokenUrl: '"
                             + spec.tokenUrl()
-                            + "', refreshUrl: "
+                            + "'"
                             + refreshArg
                             + ", username: username, password: password, scopes: "
                             + scopes
                             + ", environment: environment";
         } else if ("OAuth2AuthorizationCodeAuthenticator".equals(spec.baseClass())) {
+            // An absent refresh URL is omitted, so the base class's null default applies.
             final String refreshArg =
-                    spec.refreshUrl() != null ? "'" + spec.refreshUrl() + "'" : "null";
+                    spec.refreshUrl() != null ? ", refreshUrl: '" + spec.refreshUrl() + "'" : "";
             imports = List.of("oauth2_authorization_code_authenticator.dart");
             constructorSig =
                     "required String host, String? clientId, String? clientSecret, "
@@ -2173,7 +2189,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                             + spec.tokenUrl()
                             + "', redirectUri: redirectUri, scopes: "
                             + scopes
-                            + ", refreshUrl: "
                             + refreshArg
                             + ", environment: environment";
         } else if ("OAuth2ImplicitAuthenticator".equals(spec.baseClass())) {

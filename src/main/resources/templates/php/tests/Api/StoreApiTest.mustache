@@ -10,6 +10,7 @@ namespace {{invokerPackage}}\Test\Api;
 
 use {{invokerPackage}}\ResponseHeaders;
 use {{invokerPackage}}\Api\Options\GetInventoryOptions;
+use {{invokerPackage}}\Api\Options\GetOrderByTrackingIdOptions;
 use {{invokerPackage}}\Api\Options\GetMemoResponseHeaders;
 use {{invokerPackage}}\Api\StoreApi;
 use {{invokerPackage}}\ApiResult;
@@ -498,15 +499,26 @@ test('get By Swatch omits the optional query parameter and header when they are 
 test('test get order by tracking id puts the lowercase uuid in the path', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
-    $api->getOrderByTrackingId(\Symfony\Component\Uid\Uuid::fromString('123E4567-E89B-12D3-A456-426614174000'));
+    $api->getOrderByTrackingId(
+        \Symfony\Component\Uid\Uuid::fromString('123E4567-E89B-12D3-A456-426614174000'),
+        new GetOrderByTrackingIdOptions(
+            \Symfony\Component\Uid\Uuid::fromString('1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED'),
+            new \DateTime('2026-01-01T00:00:00Z'),
+        ),
+    );
 
-    expect($captured->url)->toBe('http://localhost:9999/store/order/by-tracking/123e4567-e89b-12d3-a456-426614174000');
+    expect($captured->url)->toStartWith('http://localhost:9999/store/order/by-tracking/123e4567-e89b-12d3-a456-426614174000?');
 })->group('operations124');
 
 test('get Order By Tracking Id rejects a malformed uuid before sending a request', function (): void {
     [$api, $captured] = newCapturingStoreApi();
 
-    expect(fn () => $api->getOrderByTrackingId(\Symfony\Component\Uid\Uuid::fromString('not-a-uuid')))
+    $options = new GetOrderByTrackingIdOptions(
+        \Symfony\Component\Uid\Uuid::fromString('1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED'),
+        new \DateTime('2026-01-01T00:00:00Z'),
+    );
+
+    expect(fn () => $api->getOrderByTrackingId(\Symfony\Component\Uid\Uuid::fromString('not-a-uuid'), $options))
         ->toThrow(\InvalidArgumentException::class);
     expect($captured->url)->toBe('');
 })->group('operations111');
@@ -714,7 +726,12 @@ test('a success response is decoded by the decoder for the status code actually 
 test('a UUID not in canonical form is refused with a type error when built or as a parameter', function (): void {
     $api = newStoreApiForMock(200, 'application/json', '{}');
 
-    expect(fn () => callUnchecked($api, 'getOrderByTrackingId', 'not-a-uuid'))->toThrow(\TypeError::class);
+    $options = new GetOrderByTrackingIdOptions(
+        \Symfony\Component\Uid\Uuid::fromString('1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED'),
+        new \DateTime('2026-01-01T00:00:00Z'),
+    );
+
+    expect(fn () => callUnchecked($api, 'getOrderByTrackingId', 'not-a-uuid', $options))->toThrow(\TypeError::class);
     expect(fn () => newUnchecked(Order::class, ['trackingId' => 'not-a-uuid']))->toThrow(\TypeError::class);
 })->group('misc085');
 

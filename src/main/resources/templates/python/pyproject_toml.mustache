@@ -49,8 +49,10 @@ opentelemetry = [
 
 [dependency-groups]
 dev = [
+{{#generateTests}}
     "pytest>=7.0.0",
     "pytest-asyncio>=0.21.0",
+{{/generateTests}}
     # The optional compression extra is installed in dev so the test suite
     # exercises the br/zstd decompression paths (they are optional at runtime).
     "brotli>=1.0.0",
@@ -65,7 +67,9 @@ dev = [
     # conftest.py imports docker itself to join the containers to one network.
     "docker>=7.0.0",
 {{/generateTests}}
+{{#generateTests}}
     "pytest-cov>=4.0.0",
+{{/generateTests}}
     "pip-audit>=2.7",
     # tomllib joined the standard library in Python 3.11; the tests read the
     # manifest through the backport on 3.10, and mypy checks that branch too.
@@ -112,6 +116,7 @@ python_version = "3.10"
 module = ["brotli"]
 ignore_missing_imports = true
 
+{{#generateTests}}
 [tool.pytest.ini_options]
 cache_dir = ".pytest"
 testpaths = ["test", "spec"]
@@ -119,3 +124,4 @@ python_files = "test_*.py *_spec.py"
 asyncio_mode = "auto"
 markers = ["bhv(id): the parity catalogue behaviour id the test covers"]
 addopts = "--cov={{packageName}} --cov-report=xml:.out/coverage.xml --cov-report=term-missing --junitxml=.out/reports/junit.xml"
+{{/generateTests}}

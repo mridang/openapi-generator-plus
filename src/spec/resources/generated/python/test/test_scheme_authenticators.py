@@ -182,6 +182,18 @@ SCHEMES: List[Tuple[str, str, List[Tuple[str, str]], bool, bool, bool]] = [
         False,
     ),
     (
+        "petstore_client.auth.oauth.pkce_auth_authorization_code_authenticator",
+        "PkceAuthAuthorizationCodeAuthenticator",
+        [
+            ("client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID"),
+            ("client_secret", "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET"),
+            ("redirect_uri", "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI"),
+        ],
+        False,
+        False,
+        False,
+    ),
+    (
         "petstore_client.auth.oauth.adoption_client_auth_client_credentials_authenticator",
         "AdoptionClientAuthClientCredentialsAuthenticator",
         [
@@ -803,6 +815,16 @@ FLOW_SCHEMES: List[Tuple[str, str, str, List[Tuple[str, str]]]] = [
                 "redirect_uri",
                 "SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI",
             ),
+        ],
+    ),
+    (
+        "authorization_code",
+        "petstore_client.auth.oauth.pkce_auth_authorization_code_authenticator",
+        "PkceAuthAuthorizationCodeAuthenticator",
+        [
+            ("client_id", "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID"),
+            ("client_secret", "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET"),
+            ("redirect_uri", "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI"),
         ],
     ),
     (

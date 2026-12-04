@@ -92,6 +92,15 @@ impl Constrained for f64 {
     }
 }
 
+/// A `format: decimal` value is read as its number, the same `f64` the bounds
+/// are stored as, so a decimal bound and a decimal value compare on one scale.
+impl Constrained for rust_decimal::Decimal {
+    fn view(&self) -> Option<View<'_>> {
+        use rust_decimal::prelude::ToPrimitive;
+        Some(View::Number(self.to_f64().unwrap_or(f64::NAN)))
+    }
+}
+
 impl<T> Constrained for Vec<T> {
     fn view(&self) -> Option<View<'_>> {
         Some(View::Size(self.len()))

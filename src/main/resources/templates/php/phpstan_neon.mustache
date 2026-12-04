@@ -1,7 +1,9 @@
-includes:
+includes:{{^emitUnitTests}} []{{/emitUnitTests}}
+{{#emitUnitTests}}
   # Teach phpstan about Pest's functions (test(), expect(), beforeEach(),
   # etc.) so the test suite is analysed along with the SDK.
   - vendor/mrpunyapal/peststan/extension.neon
+{{/emitUnitTests}}
 
 parameters:
   level: 9
@@ -13,7 +15,8 @@ parameters:
     - .
   excludePaths:
     - vendor
-  ignoreErrors:
+  ignoreErrors:{{^emitUnitTests}} []{{/emitUnitTests}}
+{{#emitUnitTests}}
     # Known peststan gaps, scoped to the test tree so lib/ keeps full
     # checking.
     # peststan does not narrow `expect($v)->toBeResource()` back onto $v, so
@@ -43,3 +46,4 @@ parameters:
     -
       identifier: pest.expectation.redundant
       path: tests/*
+{{/emitUnitTests}}

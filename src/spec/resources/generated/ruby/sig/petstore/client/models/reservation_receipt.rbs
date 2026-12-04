@@ -11,5 +11,6 @@ module Petstore::Client::Models
     def with: (**untyped) -> ReservationReceipt
     attr_reader receipt_code: String
     attr_reader expires_at: Time
+    attr_reader treatment: TreatmentChoice?
   end
 end

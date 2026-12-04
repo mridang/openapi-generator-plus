@@ -352,7 +352,7 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
   @callback get_order_by_tracking_id(
               PetstoreClient.Api.StoreApi.t(),
               String.t(),
-              PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t() | nil,
+              PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t(),
               keyword()
             ) ::
               {:ok, PetstoreClient.Models.Order.t()} | {:error, Exception.t()}
@@ -360,7 +360,7 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
   @callback get_order_by_tracking_id!(
               PetstoreClient.Api.StoreApi.t(),
               String.t(),
-              PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t() | nil,
+              PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t(),
               keyword()
             ) ::
               PetstoreClient.Models.Order.t()
@@ -368,7 +368,7 @@ defmodule PetstoreClient.Api.StoreApiBehaviour do
   @callback get_order_by_tracking_id_with_http_info(
               PetstoreClient.Api.StoreApi.t(),
               String.t(),
-              PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t() | nil,
+              PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t(),
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
@@ -2733,7 +2733,7 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `tracking_id` - String.t()
 
-    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
@@ -2748,12 +2748,12 @@ defmodule PetstoreClient.Api.StoreApi do
   @spec get_order_by_tracking_id(
           t(),
           String.t(),
-          PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t() | nil,
+          PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t(),
           keyword()
         ) ::
           {:ok, PetstoreClient.Models.Order.t()} | {:error, Exception.t()}
   @impl true
-  def get_order_by_tracking_id(%__MODULE__{} = api, tracking_id, options \\ nil, opts \\ []) do
+  def get_order_by_tracking_id(%__MODULE__{} = api, tracking_id, options, opts \\ []) do
     case get_order_by_tracking_id_with_http_info(api, tracking_id, options, opts) do
       # convenience-empty-body-handling: a body-returning operation that
       # comes back with no decodable body surfaces a typed ApiError rather
@@ -2782,12 +2782,12 @@ defmodule PetstoreClient.Api.StoreApi do
   @spec get_order_by_tracking_id!(
           t(),
           String.t(),
-          PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t() | nil,
+          PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t(),
           keyword()
         ) ::
           PetstoreClient.Models.Order.t()
   @impl true
-  def get_order_by_tracking_id!(%__MODULE__{} = api, tracking_id, options \\ nil, opts \\ []) do
+  def get_order_by_tracking_id!(%__MODULE__{} = api, tracking_id, options, opts \\ []) do
     case get_order_by_tracking_id(api, tracking_id, options, opts) do
       {:ok, data} -> data
       {:error, error} -> raise error
@@ -2800,7 +2800,7 @@ defmodule PetstoreClient.Api.StoreApi do
   @spec get_order_by_tracking_id_with_http_info(
           t(),
           String.t(),
-          PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t() | nil,
+          PetstoreClient.Api.Options.GetOrderByTrackingIdOptions.t(),
           keyword()
         ) ::
           {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
@@ -2808,7 +2808,7 @@ defmodule PetstoreClient.Api.StoreApi do
   def get_order_by_tracking_id_with_http_info(
         %__MODULE__{} = api,
         tracking_id,
-        options \\ nil,
+        options,
         opts \\ []
       ) do
     # `opts` carries only the keys this operation reads: the per-call settings
@@ -2836,6 +2836,26 @@ defmodule PetstoreClient.Api.StoreApi do
             "Missing the required parameter 'tracking_id' when calling StoreApi.get_order_by_tracking_id"
     end
 
+    # required-nested-param-validation: this query param is REQUIRED. A nil
+    # Options struct, a nil value, or an empty string is treated as missing and
+    # raises before any HTTP call rather than silently omitting the parameter.
+    # A required nullable param is the exception: a nil value is sent as an
+    # empty value, so only a nil Options struct or an empty string is refused.
+    if is_nil(options) or is_nil(options.session_id) or options.session_id == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'session_id' when calling StoreApi.get_order_by_tracking_id"
+    end
+
+    # required-nested-param-validation: this query param is REQUIRED. A nil
+    # Options struct, a nil value, or an empty string is treated as missing and
+    # raises before any HTTP call rather than silently omitting the parameter.
+    # A required nullable param is the exception: a nil value is sent as an
+    # empty value, so only a nil Options struct or an empty string is refused.
+    if is_nil(options) or is_nil(options.since) or options.since == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'since' when calling StoreApi.get_order_by_tracking_id"
+    end
+
     path = "/store/order/by-tracking/{trackingId}"
 
     path =
@@ -2855,6 +2875,51 @@ defmodule PetstoreClient.Api.StoreApi do
       )
 
     query_params = []
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.session_id) and options.session_id != [] do
+        query_params ++
+          [
+            {"sessionId",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "sessionId",
+                 PetstoreClient.ObjectSerializer.encode_uuid_param(options.session_id),
+                 :query,
+                 "String.t()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.since) and options.since != [] do
+        query_params ++
+          [
+            {"since",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "since",
+                 options.since,
+                 :query,
+                 "DateTime.t()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
     header_params = %{}
     request_body = nil
 

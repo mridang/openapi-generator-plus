@@ -113,6 +113,10 @@ final class ConstraintValidator
             self::checkPetWithOwner($value, $prefix);
             return;
         }
+        if ($value instanceof \PetstoreClient\Models\PriceBounds) {
+            self::checkPriceBounds($value, $prefix);
+            return;
+        }
     }
 
     /**
@@ -515,6 +519,22 @@ final class ConstraintValidator
             if (!self::matches($property, '/^(?!admin)[a-z\']+$/u')) {
                 self::refuse($path, 'must match the pattern ^(?!admin)[a-z\']+$');
             }
+        }
+    }
+
+    /**
+     * Check a value of the PriceBounds model.
+     *
+     * @param \PetstoreClient\Models\PriceBounds $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    private static function checkPriceBounds(\PetstoreClient\Models\PriceBounds $value, string $prefix): void
+    {
+        $property = $value->amount;
+        $path = self::join($prefix, 'amount');
+        if ($property->isLessThanOrEqualTo(\Brick\Math\BigDecimal::of('0'))) {
+            self::refuse($path, 'must be greater than 0');
         }
     }
 }

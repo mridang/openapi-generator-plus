@@ -57,6 +57,8 @@ internal object ConstraintValidator {
                 { value, prefix -> validatePetPassport(value as com.example.petstore.models.PetPassport, prefix) },
             com.example.petstore.models.PetWithOwner::class to
                 { value, prefix -> validatePetWithOwner(value as com.example.petstore.models.PetWithOwner, prefix) },
+            com.example.petstore.models.PriceBounds::class to
+                { value, prefix -> validatePriceBounds(value as com.example.petstore.models.PriceBounds, prefix) },
         )
 
     /**
@@ -205,6 +207,13 @@ internal object ConstraintValidator {
         minLength(model.nickname, 2, prefix, "nickname", "must be at least 2 characters long")
         maxLength(model.nickname, 8, prefix, "nickname", "must be at most 8 characters long")
         pattern(model.nickname, "^(?!admin)[a-z']+\$", prefix, "nickname", "must match the pattern ^(?!admin)[a-z']+\$")
+    }
+
+    private fun validatePriceBounds(
+        model: com.example.petstore.models.PriceBounds,
+        prefix: String,
+    ) {
+        exclusiveMinimum(model.amount, 0.0, prefix, "amount", "must be greater than 0")
     }
 
     private fun refused(

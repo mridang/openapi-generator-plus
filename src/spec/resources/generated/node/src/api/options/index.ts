@@ -22,6 +22,7 @@ export * from "./upload-pet-certificate-options.js";
 export * from "./upload-pet-document-options.js";
 export * from "./get-by-swatch-options.js";
 export * from "./get-native-values-options.js";
+export * from "./get-order-by-tracking-id-options.js";
 export * from "./get-stock-item-options.js";
 export * from "./search-store-options.js";
 export * from "./watch-orders-options.js";

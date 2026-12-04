@@ -12,6 +12,7 @@ from __future__ import annotations
 from pydantic import ConfigDict, Field
 from pydantic import StrictStr
 from petstore_client._types import ApiModel, hash_model
+from typing import Optional
 
 
 class ReservationReceipt(ApiModel):
@@ -23,6 +24,7 @@ class ReservationReceipt(ApiModel):
     receipt_code: StrictStr = Field(alias="receiptCode")
     # Example: 2030-01-01T00:00:00Z
     expires_at: OffsetDateTime = Field(alias="expiresAt")
+    treatment: Optional[TreatmentChoice] = Field(default=None, alias="treatment")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -39,5 +41,6 @@ class ReservationReceipt(ApiModel):
 
 
 from petstore_client._types import OffsetDateTime
+from petstore_client.models.treatment_choice import TreatmentChoice
 
 ReservationReceipt.model_rebuild(raise_errors=False)

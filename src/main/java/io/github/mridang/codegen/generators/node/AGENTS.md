@@ -83,7 +83,7 @@ Where: `readme.mustache`, `models/model.mustache`.
 Test: golden README and `test/metadata.test.mustache`.
 
 ### allOf with a discriminator uses class inheritance (S4, 2026-11-16)
-Rule: the allOf parent with a discriminator is a base class that subtypes extend; a model reused in two unions is never re-parented, unions are type aliases or interfaces.
+Rule: the allOf parent with a discriminator is a base class that subtypes extend; a model reused in two unions is never re-parented, a oneOf of models is a type alias plus a wrapper class, so the alias is never referenced as a value (a bare alias fails tsc with TS2693); a union of primitives or arrays stays a plain alias. An operation whose success responses return such a wrapper builds each success through the wrapper (`new Wrapper(...)`), never a bare variant, so the declared return type holds.
 Why: a class has one parent. Inheritance only where the schema is allOf plus discriminator.
 Where: `models/model.mustache`, `BetterNodeCodegen.setsDiscriminatorDefaultOnChildren`, `demotesDiscriminatorFromRequiredVars`.
 Landed (#104): the base class carries `DISCRIMINATOR_PROPERTY` and `DISCRIMINATOR_MAPPING`, and `ObjectSerializer.deserialize` routes a decode of the base (own static property, since subtypes inherit statics) to the subtype the value names; a missing or unlisted value throws `SerializationError` naming it. Not done: a property typed as the base inside another model is still decoded as the base by class-transformer (`@Type`), not routed.

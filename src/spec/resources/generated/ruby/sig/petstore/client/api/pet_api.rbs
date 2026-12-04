@@ -139,6 +139,8 @@ module Petstore::Client
       def list_pets_after: (?Options::ListPetsAfterOptions? options) -> Models::PetAfterPage
       def list_pets_after_with_http_info: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::ApiResult[Models::PetAfterPage]
       def list_pets_after_pages: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, String]
+      def post_note: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options, ?request_content_type: String?) -> void
+      def post_note_with_http_info: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[nil]
       def set_pet_avatar: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarOptions? options, ?request_content_type: String?) -> void
       def set_pet_avatar_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[nil]
       def set_pet_avatar_thumbnail: (Integer pet_id, Models::SetPetAvatarThumbnailRequest set_pet_avatar_thumbnail_request, ?Options::SetPetAvatarThumbnailOptions? options) -> void
@@ -228,6 +230,8 @@ module Petstore::Client
       def list_pets_after: (?Options::ListPetsAfterOptions? options) -> Models::PetAfterPage
       def list_pets_after_with_http_info: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::ApiResult[Models::PetAfterPage]
       def list_pets_after_pages: (?Options::ListPetsAfterOptions? options) -> ::Petstore::Client::Paginator[Models::Pet, String]
+      def post_note: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options, ?request_content_type: String?) -> void
+      def post_note_with_http_info: (Models::PostNoteRequest post_note_request, ?Options::PostNoteOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[nil]
       def set_pet_avatar: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarOptions? options, ?request_content_type: String?) -> void
       def set_pet_avatar_with_http_info: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarOptions? options, ?request_content_type: String?) -> ::Petstore::Client::ApiResult[nil]
       def set_pet_avatar_thumbnail: (Integer pet_id, Models::SetPetAvatarThumbnailRequest set_pet_avatar_thumbnail_request, ?Options::SetPetAvatarThumbnailOptions? options) -> void

@@ -1179,6 +1179,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final List<CodegenOperation> ops =
                     (List<CodegenOperation>) operations.get("operation");
             if (ops != null) {
+                markWrappedSuccessResponses(ops, allModels);
                 boolean hasEnums = false;
                 boolean hasBinaryStream = false;
                 boolean hasBinaryUpload = false;
@@ -1311,6 +1312,40 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             op.returnBaseType = sse ? "SseStream" : "JsonLinesStream";
         }
         return binary;
+    }
+
+    /**
+     * A multi-2xx operation whose return type is a oneOf wrapper class builds each success row through
+     * that wrapper, so the declared return type holds the wrapper and never a bare variant (TS2740).
+     * Each row carries {@code wrapsReturn} and, when it wraps, {@code wrapClass}; the template reads them.
+     */
+    static void markWrappedSuccessResponses(
+            final List<CodegenOperation> ops, final List<ModelMap> allModels) {
+        final Set<String> wrapperNames = new HashSet<>();
+        for (final ModelMap modelMap : allModels) {
+            if (modelMap.getModel() != null && Boolean.TRUE.equals(modelMap.get("wrapsOneOf"))) {
+                wrapperNames.add(modelMap.getModel().classname);
+            }
+        }
+        for (final CodegenOperation op : ops) {
+            final Object marked = op.vendorExtensions.get("op");
+            if (!(marked instanceof Map) || op.returnType == null) {
+                continue;
+            }
+            final Object rows = ((Map<?, ?>) marked).get("successResponses");
+            if (!(rows instanceof List)) {
+                continue;
+            }
+            final boolean wraps = wrapperNames.contains(op.returnType);
+            for (final Object row : (List<?>) rows) {
+                @SuppressWarnings("unchecked")
+                final Map<String, Object> successRow = (Map<String, Object>) row;
+                successRow.put("wrapsReturn", wraps);
+                if (wraps) {
+                    successRow.put("wrapClass", op.returnType);
+                }
+            }
+        }
     }
 
     /**
@@ -2504,10 +2539,30 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         markTupleReferences(result);
+        final Set<String> modelNames = new HashSet<>();
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                if (modelMap.getModel() != null) {
+                    modelNames.add(modelMap.getModel().classname);
+                }
+            }
+        }
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                if (model == null || model.vars == null) {
+                if (model == null) {
+                    continue;
+                }
+                /* A oneOf is a wrapper class when it has a discriminator, or when every variant is a
+                 * generated model. Any other union (a union of primitives or arrays) stays a type alias:
+                 * the wrapper's per-variant accessors need a class to test with instanceof. */
+                modelMap.put(
+                        "wrapsOneOf",
+                        model.discriminator != null
+                                || (model.oneOf != null
+                                        && !model.oneOf.isEmpty()
+                                        && modelNames.containsAll(model.oneOf)));
+                if (model.vars == null) {
                     continue;
                 }
                 final boolean nestsModel = model.vars.stream().anyMatch(BetterNodeCodegen::nestsModel);

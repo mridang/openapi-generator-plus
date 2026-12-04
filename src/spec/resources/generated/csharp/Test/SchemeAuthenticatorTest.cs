@@ -415,6 +415,24 @@ public sealed class SchemeAuthenticatorTest
                 }
             );
         }
+        foreach (string variable in PkceAuthAuthorizationCodeAuthenticatorVariables)
+        {
+            WithEnvironment(
+                Complete(
+                    PkceAuthAuthorizationCodeAuthenticatorVariables,
+                    PkceAuthAuthorizationCodeAuthenticatorFields,
+                    variable,
+                    ""
+                ),
+                () =>
+                {
+                    var ex = Assert.Throws<InvalidOperationException>(() =>
+                        new PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator(Host)
+                    );
+                    Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
+                }
+            );
+        }
         foreach (string variable in AdoptionClientAuthClientCredentialsAuthenticatorVariables)
         {
             WithEnvironment(
@@ -929,6 +947,26 @@ public sealed class SchemeAuthenticatorTest
         );
         WithEnvironment(
             Complete(
+                PkceAuthAuthorizationCodeAuthenticatorVariables,
+                PkceAuthAuthorizationCodeAuthenticatorFields
+            ),
+            () =>
+            {
+                var auth = new PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator(
+                    Host,
+                    clientId: ExplicitValue("clientId"),
+                    clientSecret: ExplicitValue("clientSecret"),
+                    redirectUri: ExplicitUri
+                );
+                Assert.Contains(
+                    "ClientId=" + ExplicitValue("clientId"),
+                    auth.ToString(),
+                    StringComparison.Ordinal
+                );
+            }
+        );
+        WithEnvironment(
+            Complete(
                 AdoptionClientAuthClientCredentialsAuthenticatorVariables,
                 AdoptionClientAuthClientCredentialsAuthenticatorFields
             ),
@@ -1162,6 +1200,20 @@ public sealed class SchemeAuthenticatorTest
     ];
 
     private static readonly string[] AdoptionAuthAuthorizationCodeAuthenticatorFields =
+    [
+        "clientId",
+        "clientSecret",
+        "redirectUri",
+    ];
+
+    private static readonly string[] PkceAuthAuthorizationCodeAuthenticatorVariables =
+    [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI",
+    ];
+
+    private static readonly string[] PkceAuthAuthorizationCodeAuthenticatorFields =
     [
         "clientId",
         "clientSecret",
@@ -1425,6 +1477,25 @@ public sealed class SchemeAuthenticatorTest
                         new PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator(
                             Host
                         );
+                    Assert.Contains(
+                        "ClientId=" + EnvValue("clientId"),
+                        auth.ToString(),
+                        StringComparison.Ordinal
+                    );
+                }
+            );
+        }
+        {
+            WithEnvironment(
+                Complete(
+                    PkceAuthAuthorizationCodeAuthenticatorVariables,
+                    PkceAuthAuthorizationCodeAuthenticatorFields
+                ),
+                () =>
+                {
+                    var auth = new PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator(
+                        Host
+                    );
                     Assert.Contains(
                         "ClientId=" + EnvValue("clientId"),
                         auth.ToString(),
@@ -1781,6 +1852,28 @@ public sealed class SchemeAuthenticatorTest
                             clientSecret: ExplicitValue("clientSecret"),
                             redirectUri: ExplicitUri
                         );
+                    Assert.Contains(
+                        "ClientId=" + ExplicitValue("clientId"),
+                        auth.ToString(),
+                        StringComparison.Ordinal
+                    );
+                }
+            );
+        }
+        {
+            WithEnvironment(
+                Complete(
+                    PkceAuthAuthorizationCodeAuthenticatorVariables,
+                    PkceAuthAuthorizationCodeAuthenticatorFields
+                ),
+                () =>
+                {
+                    var auth = new PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator(
+                        Host,
+                        clientId: ExplicitValue("clientId"),
+                        clientSecret: ExplicitValue("clientSecret"),
+                        redirectUri: ExplicitUri
+                    );
                     Assert.Contains(
                         "ClientId=" + ExplicitValue("clientId"),
                         auth.ToString(),
@@ -2257,6 +2350,28 @@ public sealed class SchemeAuthenticatorTest
                 );
             }
         }
+        {
+            foreach (string variable in PkceAuthAuthorizationCodeAuthenticatorVariables)
+            {
+                WithEnvironment(
+                    Complete(
+                        PkceAuthAuthorizationCodeAuthenticatorVariables,
+                        PkceAuthAuthorizationCodeAuthenticatorFields,
+                        variable,
+                        ""
+                    ),
+                    () =>
+                    {
+                        var ex = Assert.Throws<InvalidOperationException>(() =>
+                            new PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator(
+                                Host
+                            )
+                        );
+                        Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
+                    }
+                );
+            }
+        }
     }
 
     [Fact(
@@ -2613,6 +2728,28 @@ public sealed class SchemeAuthenticatorTest
                     {
                         var ex = Assert.Throws<InvalidOperationException>(() =>
                             new PetstoreClient.Auth.OAuth.AdoptionAuthAuthorizationCodeAuthenticator(
+                                Host
+                            )
+                        );
+                        Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
+                    }
+                );
+            }
+        }
+        {
+            foreach (string variable in PkceAuthAuthorizationCodeAuthenticatorVariables)
+            {
+                WithEnvironment(
+                    Complete(
+                        PkceAuthAuthorizationCodeAuthenticatorVariables,
+                        PkceAuthAuthorizationCodeAuthenticatorFields,
+                        variable,
+                        null
+                    ),
+                    () =>
+                    {
+                        var ex = Assert.Throws<InvalidOperationException>(() =>
+                            new PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator(
                                 Host
                             )
                         );
@@ -3000,6 +3137,28 @@ public sealed class SchemeAuthenticatorTest
             }
         }
         {
+            foreach (string variable in PkceAuthAuthorizationCodeAuthenticatorVariables)
+            {
+                WithEnvironment(
+                    Complete(
+                        PkceAuthAuthorizationCodeAuthenticatorVariables,
+                        PkceAuthAuthorizationCodeAuthenticatorFields,
+                        variable,
+                        null
+                    ),
+                    () =>
+                    {
+                        var ex = Assert.Throws<InvalidOperationException>(() =>
+                            new PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator(
+                                Host
+                            )
+                        );
+                        Assert.Contains(variable, ex.Message, StringComparison.Ordinal);
+                    }
+                );
+            }
+        }
+        {
             foreach (string variable in AdoptionClientAuthClientCredentialsAuthenticatorVariables)
             {
                 WithEnvironment(
@@ -3378,6 +3537,29 @@ public sealed class SchemeAuthenticatorTest
         string url = auth.BuildAuthorizationUrl().OriginalString;
 
         string[] scopes = ["adoptions:read", "adoptions:write"];
+        Assert.StartsWith("https://auth.example.com/authorize", url, StringComparison.Ordinal);
+        foreach (string scope in scopes)
+        {
+            Assert.Contains(Uri.EscapeDataString(scope), url, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact(
+        DisplayName = "PkceAuthAuthorizationCodeAuthenticator scheme wrapper sends the spec scopes and urls"
+    )]
+    [Trait("bhv", "authoauthtwoauthcode020")]
+    public void PkceAuthAuthorizationCodeAuthenticatorSchemeWrapperSendsTheSpecScopesAndUrls()
+    {
+        var auth = new PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator(
+            Host,
+            clientId: ExplicitValue("clientId"),
+            clientSecret: ExplicitValue("clientSecret"),
+            redirectUri: ExplicitUri
+        );
+
+        string url = auth.BuildAuthorizationUrl().OriginalString;
+
+        string[] scopes = ["pets:read"];
         Assert.StartsWith("https://auth.example.com/authorize", url, StringComparison.Ordinal);
         foreach (string scope in scopes)
         {

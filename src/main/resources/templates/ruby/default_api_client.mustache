@@ -144,7 +144,14 @@ module {{moduleName}}
     end
     private_constant :StrictEof
 
-    EXTRA_SENSITIVE_HEADER_NAMES = %w[{{#apiKeyHeaderNames}} {{nameLower}}{{/apiKeyHeaderNames}}].freeze
+{{^apiKeyHeaderNames}}
+    # An empty literal needs its type stated, or Steep reports it (Ruby::UnannotatedEmptyCollection).
+    EXTRA_SENSITIVE_HEADER_NAMES = (
+      [] #: Array[String]
+    ).freeze
+{{/apiKeyHeaderNames}}
+{{#apiKeyHeaderNames}}{{#-first}}    EXTRA_SENSITIVE_HEADER_NAMES = %w[{{/-first}}{{nameLower}}{{^-last}} {{/-last}}{{#-last}}].freeze
+{{/-last}}{{/apiKeyHeaderNames}}
 
     # BaseApi builds the query string itself, with the per-parameter style,
     # explode and allowReserved rules already applied, and hands Faraday the

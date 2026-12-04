@@ -1015,6 +1015,30 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
             ) ::
               PetstoreClient.Paginator.t()
 
+  @callback post_note(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Models.PostNoteRequest.t(),
+              PetstoreClient.Api.Options.PostNoteOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback post_note!(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Models.PostNoteRequest.t(),
+              PetstoreClient.Api.Options.PostNoteOptions.t() | nil,
+              keyword()
+            ) ::
+              nil
+
+  @callback post_note_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Models.PostNoteRequest.t(),
+              PetstoreClient.Api.Options.PostNoteOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback set_pet_avatar(
               PetstoreClient.Api.PetApi.t(),
               integer(),
@@ -6784,6 +6808,150 @@ defmodule PetstoreClient.Api.PetApi do
       fn page -> page.last_id end,
       fn page -> page.has_more end,
       "/pet/after"
+    )
+  end
+
+  @doc """
+  Post a note in either JSON or XML
+
+  ## Parameters
+    * `post_note_request` - PostNoteRequest
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list. Supports `:content_type` (select the request content-type among the declared types `application/json`, `application/xml`; defaults to `application/json`).
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec post_note(
+          t(),
+          PetstoreClient.Models.PostNoteRequest.t(),
+          PetstoreClient.Api.Options.PostNoteOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def post_note(%__MODULE__{} = api, post_note_request, options \\ nil, opts \\ []) do
+    case post_note_with_http_info(api, post_note_request, options, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `post_note`. Raises on error.
+  """
+  @spec post_note!(
+          t(),
+          PetstoreClient.Models.PostNoteRequest.t(),
+          PetstoreClient.Api.Options.PostNoteOptions.t() | nil,
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def post_note!(%__MODULE__{} = api, post_note_request, options \\ nil, opts \\ []) do
+    case post_note(api, post_note_request, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `post_note` but returns the full `ApiResult`.
+  """
+  @spec post_note_with_http_info(
+          t(),
+          PetstoreClient.Models.PostNoteRequest.t(),
+          PetstoreClient.Api.Options.PostNoteOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def post_note_with_http_info(%__MODULE__{} = api, post_note_request, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [
+        :timeout,
+        :headers,
+        :max_retries,
+        :raw_query,
+        :cancellation_token,
+        :content_type
+      ])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # Operation declared `security: []` — no auth applied even if the client
+    # has a default authenticator configured (OpenAPI 3.0 spec). Pass the
+    # BaseApi no-auth SENTINEL (not nil) so BaseApi suppresses the client
+    # credential instead of falling back to it; nil would re-acquire the
+    # client-level authenticator and leak the credential on this unauthenticated
+    # operation.
+    auth = PetstoreClient.Api.BaseApi.no_auth()
+
+    if is_nil(post_note_request) do
+      raise ArgumentError,
+            "Missing the required parameter 'post_note_request' when calling PetApi.post_note"
+    end
+
+    path = "/notes"
+    query_params = []
+    header_params = %{}
+
+    request_body =
+      PetstoreClient.ObjectSerializer.prepare_body(
+        post_note_request,
+        PetstoreClient.Models.PostNoteRequest
+      )
+
+    # multiple-declared-consumes: this operation declares more than one request
+    # content-type (application/json, application/xml). The caller MAY select among the declared
+    # types via the optional `:content_type` key in `opts`; when omitted it
+    # defaults to the FIRST declared content-type ("application/json"), so existing
+    # callers keep sending the first type unchanged. An unrecognised value is
+    # rejected so a typo cannot send an undeclared Content-Type on the wire.
+    declared_content_types = ["application/json", "application/xml"]
+
+    content_type =
+      case Keyword.get(opts, :content_type) do
+        nil ->
+          "application/json"
+
+        selected ->
+          if selected in declared_content_types do
+            selected
+          else
+            raise ArgumentError,
+                  "Unsupported request content-type '#{selected}' for post_note; " <>
+                    "declared types are [#{Enum.join(declared_content_types, ", ")}]"
+          end
+      end
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      content_type,
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"postNote", "/notes"}),
+      %{}
     )
   end
 

@@ -249,9 +249,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         cliOptions.add(CliOption.newBoolean("generateTests",
                 "Whether to generate the full test suite — spec-independent unit "
                         + "tests plus the petstore-coupled API/model tests used to "
-                        + "validate the generator against the golden fixtures "
-                        + "(default: true).")
-                .defaultValue("true"));
+                        + "validate the generator against the golden fixtures. Off by default, "
+                        + "so a client generated from any other spec ships no petstore-coupled "
+                        + "test (default: false).")
+                .defaultValue("false"));
         cliOptions.add(CliOption.newBoolean("generateUnitTests",
                 "Whether to generate only the spec-independent unit tests "
                         + "(serializer, transport, header-selector, configuration, "
@@ -595,6 +596,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     Boolean.parseBoolean(additionalProperties.get("generateUnitTests").toString());
         }
         additionalProperties.put("generateUnitTests", generateUnitTests);
+        additionalProperties.put("emitUnitTests", emitUnitTests());
         additionalProperties.put("hasOpenTelemetryAdapter", hasOpenTelemetryAdapter());
 
         if (additionalProperties.containsKey("generateExamples")) {
@@ -2074,6 +2076,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Names a constructor parameter after its property, escaping it when the property name is a
+     * reserved word: a required {@code type} or {@code event} property is a parameter the Go and
+     * C# constructors cannot declare under its own name.
+     *
+     * @param name the property's camel-case name
+     * @return the parameter name, escaped when it is reserved
+     */
+    public String constructorParameterName(String name) {
+        return isReservedWord(name) ? escapeReservedWord(name) : name;
+    }
+
+    /**
      * Names an inline enum after its property, without the escape that {@link #escapeReservedWord}
      * puts on a reserved-word property: the {@code _} prefix (the {@code object} property becomes
      * {@code _object}, and its enum is {@code ObjectEnum}, not {@code _objectEnum}), the {@code r#}
@@ -3497,6 +3511,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         "doubleQuoted",
                         (fragment, writer) ->
                                 writer.write(toDoubleQuotedLiteral(fragment.execute())))
+                .put(
+                        "ctorParam",
+                        (fragment, writer) ->
+                                writer.write(constructorParameterName(fragment.execute().trim())))
                 .put(
                         "singleLine",
                         (fragment, writer) -> writer.write(singleLineText(fragment.execute())))

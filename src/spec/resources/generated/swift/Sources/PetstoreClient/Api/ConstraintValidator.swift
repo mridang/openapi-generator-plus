@@ -147,6 +147,14 @@ extension Float: ConstraintReadable {
   var constraintView: ConstraintView? { .number(Double(self)) }
 }
 
+/// A `format: decimal` value is read as its number, the same `Double` the bounds
+/// are stored as, so a decimal bound and a decimal value compare on one scale.
+extension ExactDecimal: ConstraintReadable {
+  var constraintView: ConstraintView? {
+    .number(NSDecimalNumber(decimal: decimalValue).doubleValue)
+  }
+}
+
 extension Array: ConstraintReadable {
   var constraintView: ConstraintView? { .size(count) }
 }
@@ -496,5 +504,26 @@ extension PetWithOwner: ConstraintValidated {
     try ConstraintValidator.check(
       self.nickname, path: ConstraintValidator.join(path, "nickname"),
       checks: Self.constraintChecks.first { $0.name == "nickname" }?.checks ?? [])
+  }
+}
+
+extension PriceBounds: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
+    (
+      "amount",
+      [
+        ConstraintCheck(
+          .exclusiveMinimum,
+          limit: 0,
+          rule: "must be greater than 0")
+      ]
+    )
+  ]
+
+  func validateConstraints(path: String) throws {
+    try ConstraintValidator.check(
+      self.amount, path: ConstraintValidator.join(path, "amount"),
+      checks: Self.constraintChecks.first { $0.name == "amount" }?.checks ?? [])
   }
 }

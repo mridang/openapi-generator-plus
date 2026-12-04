@@ -256,7 +256,7 @@ describe 'Client' do
     keywords = Petstore::Client::Petstore.instance_method(:initialize).parameters
                                                   .filter_map { |kind, name| name if kind == :key }
 
-    _(keywords).must_equal %i[pet_store_basic admin_basic archive_digest pet_store_bearer service_token api_key_header internal_api_key api_key_query session_cookie api_key machine_auth legacy_auth user_auth browser_auth device_auth adoption_auth adoption_client_auth sso_auth call_hook clock]
+    _(keywords).must_equal %i[pet_store_basic admin_basic archive_digest pet_store_bearer service_token api_key_header internal_api_key api_key_query session_cookie api_key machine_auth legacy_auth user_auth browser_auth device_auth adoption_auth pkce_auth adoption_client_auth sso_auth call_hook clock]
   end
 
   # bhv: lifecycle030
@@ -637,6 +637,10 @@ describe 'Client' do
     _(listed).must_include 'list_pets_after_with_http_info'
     _(group).must_respond_to :list_pets_after
     _(group).must_respond_to :list_pets_after_with_http_info
+    _(listed).must_include 'post_note'
+    _(listed).must_include 'post_note_with_http_info'
+    _(group).must_respond_to :post_note
+    _(group).must_respond_to :post_note_with_http_info
     _(listed).must_include 'set_pet_avatar'
     _(listed).must_include 'set_pet_avatar_with_http_info'
     _(group).must_respond_to :set_pet_avatar

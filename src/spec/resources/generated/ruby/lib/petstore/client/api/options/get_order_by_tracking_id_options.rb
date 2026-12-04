@@ -23,10 +23,14 @@ module Petstore::Client
       # +raw_query+: Query text appended after the encoded query parameters
       # exactly as written, for a parameter the specification does not declare.
       # It may hold only URL query characters and complete percent-encodings.
+      # @param session_id [String]
+      # @param since [Time]
       class GetOrderByTrackingIdOptions
-        attr_reader :timeout, :headers, :max_retries, :raw_query
+        attr_reader :session_id, :since, :timeout, :headers, :max_retries, :raw_query
 
-        def initialize(timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
+        def initialize(session_id:, since:, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
+          @session_id = session_id
+          @since = since
           @timeout = timeout
           @headers = headers&.dup&.freeze
           @max_retries = max_retries

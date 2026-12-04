@@ -17,38 +17,38 @@
 {{/pathParams}}
 {{#queryParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
         if ($options->{{paramName}} === '') {
             throw new \InvalidArgumentException("Missing the required parameter '{{baseName}}' when calling {{classname}}.{{operationId}}");
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{/required}}
 {{/queryParams}}
 {{#headerParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
         if ($options->{{paramName}} === '') {
             throw new \InvalidArgumentException("Missing the required parameter '{{baseName}}' when calling {{classname}}.{{operationId}}");
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{/required}}
 {{/headerParams}}
 {{#formParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
         if ($options->{{paramName}} === '') {
             throw new \InvalidArgumentException("Missing the required parameter '{{baseName}}' when calling {{classname}}.{{operationId}}");
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{/required}}
 {{/formParams}}
 {{#cookieParams}}
 {{#required}}
-{{#isString}}
+{{#isString}}{{^isUuid}}
         if ($options->{{paramName}} === '') {
             throw new \InvalidArgumentException("Missing the required parameter '{{baseName}}' when calling {{classname}}.{{operationId}}");
         }
-{{/isString}}
+{{/isUuid}}{{/isString}}
 {{/required}}
 {{/cookieParams}}
         $path = '{{{path}}}';

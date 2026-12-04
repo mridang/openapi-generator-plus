@@ -45,6 +45,7 @@ import com.example.petstore.api.options.ListPetNotesOptions;
 import com.example.petstore.api.options.ListPetOffsetsOptions;
 import com.example.petstore.api.options.ListPetPageNumbersOptions;
 import com.example.petstore.api.options.ListPetsAfterOptions;
+import com.example.petstore.api.options.PostNoteOptions;
 import com.example.petstore.api.options.SetPetAvatarOptions;
 import com.example.petstore.api.options.SetPetAvatarThumbnailOptions;
 import com.example.petstore.api.options.SetPetPreferencesOptions;
@@ -68,6 +69,7 @@ import com.example.petstore.models.PetPageNumberPage;
 import com.example.petstore.models.PetPassport;
 import com.example.petstore.models.PetTreatment;
 import com.example.petstore.models.Photo;
+import com.example.petstore.models.PostNoteRequest;
 import com.example.petstore.models.SetPetAvatarThumbnailRequest;
 import java.time.LocalDate;
 import java.util.List;
@@ -1880,6 +1882,91 @@ public interface PetApiInterface {
   default Paginator<Pet, String> listPetsAfterPages() {
     return listPetsAfterPages(null);
   }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param postNoteRequest (required)
+   * @throws ApiException if fails to make API call
+   */
+  default void postNote(PostNoteRequest postNoteRequest) {
+    postNote(postNoteRequest, null);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param postNoteRequest (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<Void> postNoteWithHttpInfo(PostNoteRequest postNoteRequest) {
+    return postNoteWithHttpInfo(postNoteRequest, null);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * @param postNoteRequest (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   */
+  void postNote(PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options);
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Overload that selects the request content-type among the types this operation declares
+   * ({@code application/json}, {@code application/xml}). The selected value is sent as the {@code
+   * Content-Type} request header. Passing {@code null} defaults to the first declared type,
+   * matching the overload without a selector.
+   *
+   * @param postNoteRequest (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param requestContentType the request content-type to send, or {@code null} for the default
+   * @throws ApiException if fails to make API call
+   */
+  void postNote(
+      PostNoteRequest postNoteRequest,
+      @Nullable PostNoteOptions options,
+      @Nullable String requestContentType);
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Overload that selects the request content-type among the types this operation declares
+   * ({@code application/json}, {@code application/xml}). The selected value is sent as the {@code
+   * Content-Type} request header. Passing {@code null} defaults to the first declared type.
+   *
+   * @param postNoteRequest (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param requestContentType the request content-type to send, or {@code null} for the default
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Void> postNoteWithHttpInfo(
+      PostNoteRequest postNoteRequest,
+      @Nullable PostNoteOptions options,
+      @Nullable String requestContentType);
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * @param postNoteRequest (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Void> postNoteWithHttpInfo(
+      PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options);
 
   /**
    * Set the pet's profile photo

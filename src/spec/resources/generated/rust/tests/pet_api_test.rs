@@ -3844,6 +3844,35 @@ impl PetApiTrait for FakePetApi {
             futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
         })
     }
+    fn post_note(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("post_note( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn post_note_with_http_info(
+        &self,
+        post_note_request: PostNoteRequest,
+        options: Option<&PostNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "post_note_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn set_pet_avatar(
         &self,
         pet_id: i64,

@@ -318,6 +318,7 @@ class TestClientSchemeCredentials:
             "browser_auth",
             "device_auth",
             "adoption_auth",
+            "pkce_auth",
             "adoption_client_auth",
             "sso_auth",
         ]
@@ -343,6 +344,7 @@ class TestClientSchemeCredentials:
             "browser_auth",
             "device_auth",
             "adoption_auth",
+            "pkce_auth",
             "adoption_client_auth",
             "sso_auth",
         ]:
@@ -431,6 +433,11 @@ class TestClientSchemeCredentials:
         client = Client(adoption_auth=held)
 
         assert _schemes(client) == {"adoptionAuth": held}
+        held = BearerAuthenticator("https://pkce_auth.example.com", "tok")
+
+        client = Client(pkce_auth=held)
+
+        assert _schemes(client) == {"pkceAuth": held}
         held = BearerAuthenticator("https://adoption_client_auth.example.com", "tok")
 
         client = Client(adoption_client_auth=held)
@@ -931,6 +938,8 @@ class TestMocking:
         assert "list_pet_page_numbers_with_http_info" in pet_listed
         assert "list_pets_after" in pet_listed
         assert "list_pets_after_with_http_info" in pet_listed
+        assert "post_note" in pet_listed
+        assert "post_note_with_http_info" in pet_listed
         assert "set_pet_avatar" in pet_listed
         assert "set_pet_avatar_with_http_info" in pet_listed
         assert "set_pet_avatar_thumbnail" in pet_listed

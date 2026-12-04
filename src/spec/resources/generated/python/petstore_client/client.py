@@ -70,7 +70,7 @@ class Client:
 
     Takes credentials and optionally :class:`TransportOptions`, then exposes
     each API group as a typed property. Each security scheme of the API has one
-    optional credential, a keyword argument named after the scheme (``pet_store_basic``, ``admin_basic``, ``archive_digest``, ``pet_store_bearer``, ``service_token``, ``api_key_header``, ``internal_api_key``, ``api_key_query``, ``session_cookie``, ``api_key``, ``machine_auth``, ``legacy_auth``, ``user_auth``, ``browser_auth``, ``device_auth``, ``adoption_auth``, ``adoption_client_auth``, ``sso_auth``).
+    optional credential, a keyword argument named after the scheme (``pet_store_basic``, ``admin_basic``, ``archive_digest``, ``pet_store_bearer``, ``service_token``, ``api_key_header``, ``internal_api_key``, ``api_key_query``, ``session_cookie``, ``api_key``, ``machine_auth``, ``legacy_auth``, ``user_auth``, ``browser_auth``, ``device_auth``, ``adoption_auth``, ``pkce_auth``, ``adoption_client_auth``, ``sso_auth``).
     An operation uses the credential of the first scheme its spec lists that
     you configured; there is no per-call override. A single ``authenticator``
     is the default for an operation none of whose schemes you configured. If a
@@ -122,6 +122,7 @@ class Client:
         browser_auth: Optional[Authenticator] = None,
         device_auth: Optional[Authenticator] = None,
         adoption_auth: Optional[Authenticator] = None,
+        pkce_auth: Optional[Authenticator] = None,
         adoption_client_auth: Optional[Authenticator] = None,
         sso_auth: Optional[Authenticator] = None,
     ) -> None:
@@ -169,6 +170,7 @@ class Client:
             browser_auth: The credential of the ``browserAuth`` security scheme.
             device_auth: The credential of the ``deviceAuth`` security scheme.
             adoption_auth: The credential of the ``adoptionAuth`` security scheme.
+            pkce_auth: The credential of the ``pkceAuth`` security scheme.
             adoption_client_auth: The credential of the ``adoptionClientAuth`` security scheme.
             sso_auth: The credential of the ``ssoAuth`` security scheme.
 
@@ -208,6 +210,8 @@ class Client:
             schemes["deviceAuth"] = device_auth
         if adoption_auth is not None:
             schemes["adoptionAuth"] = adoption_auth
+        if pkce_auth is not None:
+            schemes["pkceAuth"] = pkce_auth
         if adoption_client_auth is not None:
             schemes["adoptionClientAuth"] = adoption_client_auth
         if sso_auth is not None:

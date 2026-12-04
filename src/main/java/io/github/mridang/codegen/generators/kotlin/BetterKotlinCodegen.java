@@ -1341,18 +1341,20 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         // so only `java.*` mappings (java.time/java.math/java.io/java.net) are
         // emitted; List/Map/Set map to kotlin.collections and are skipped.
         final Set<String> extraImports = new LinkedHashSet<>();
+        boolean usesUuid = false;
         for (final CodegenParameter p : optionsParams) {
             if (p.dataType != null && p.dataType.contains("BodySource")) {
                 extraImports.add(invokerPackage + ".BodySource");
             }
             for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
-                if (!mapping.getValue().startsWith("java.")) {
+                if (!mapping.getValue().startsWith("java.") && !mapping.getValue().startsWith("kotlin.uuid.")) {
                     continue;
                 }
                 if (typeReferencesName(p.dataType, mapping.getKey())
                         || (p.items != null
                                 && typeReferencesName(p.items.dataType, mapping.getKey()))) {
                     extraImports.add(mapping.getValue());
+                    usesUuid |= mapping.getValue().startsWith("kotlin.uuid.");
                 }
             }
         }
@@ -1376,6 +1378,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         context.put("hasModelImports", !modelTypes.isEmpty());
         context.put("extraImports", new ArrayList<>(extraImports));
         context.put("hasExtraImports", !extraImports.isEmpty());
+        context.put("usesUuid", usesUuid);
         return renderOptionsTemplate("api/options.mustache", context);
     }
 

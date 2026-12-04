@@ -514,7 +514,7 @@ public class StoreApi : BaseApi, IStoreApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.QuerySwatch != null)
+        if (options != null && options.QuerySwatch is not null)
         {
             queryParams["querySwatch"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -530,7 +530,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        if (options != null && options.PreferredSwatch != null)
+        if (options != null && options.PreferredSwatch is not null)
         {
             headerParams["Preferred-Swatch"] = (string)
                 ValueSerializer.SerializeStyled(
@@ -1229,7 +1229,7 @@ public class StoreApi : BaseApi, IStoreApi
         string path = "/store/native-values";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Address4 != null)
+        if (options != null && options.Address4 is not null)
         {
             queryParams["address4"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -1244,7 +1244,7 @@ public class StoreApi : BaseApi, IStoreApi
                 false
             );
         }
-        if (options != null && options.Delay != null)
+        if (options != null && options.Delay is not null)
         {
             queryParams["delay"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -1259,7 +1259,7 @@ public class StoreApi : BaseApi, IStoreApi
                 false
             );
         }
-        if (options != null && options.Amount != null)
+        if (options != null && options.Amount is not null)
         {
             queryParams["amount"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -1275,7 +1275,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        if (options != null && options.XAddress6 != null)
+        if (options != null && options.XAddress6 is not null)
         {
             headerParams["X-Address6"] = (string)
                 ValueSerializer.SerializeStyled(
@@ -1416,13 +1416,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// Find purchase order by tracking id
     /// </summary>
     /// <param name="trackingId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async Task<Order> GetOrderByTrackingIdAsync(
         Guid trackingId,
-        GetOrderByTrackingIdOptions? options = null,
+        GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     )
     {
@@ -1460,16 +1460,44 @@ public class StoreApi : BaseApi, IStoreApi
     /// Find purchase order by tracking id (with HTTP info)
     /// </summary>
     /// <param name="trackingId"></param>
-    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async Task<ApiResult<Order>> GetOrderByTrackingIdWithHttpInfoAsync(
         Guid trackingId,
-        GetOrderByTrackingIdOptions? options = null,
+        GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     )
     {
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+            RequireOption(
+                null,
+                nameof(options) + ".SessionId",
+                "Missing the required parameter 'sessionId' when calling StoreApi.GetOrderByTrackingId"
+            );
+            RequireOption(
+                null,
+                nameof(options) + ".Since",
+                "Missing the required parameter 'since' when calling StoreApi.GetOrderByTrackingId"
+            );
+        }
+        ArgumentNullException.ThrowIfNull(options);
+        RequireOption(
+            options.SessionId,
+            nameof(options) + "." + nameof(options.SessionId),
+            "Missing the required parameter 'sessionId' when calling StoreApi.GetOrderByTrackingId"
+        );
+
+        RequireOption(
+            options.Since,
+            nameof(options) + "." + nameof(options.Since),
+            "Missing the required parameter 'since' when calling StoreApi.GetOrderByTrackingId"
+        );
+
         string path = "/store/order/by-tracking/{trackingId}";
         path = path.Replace(
             "{" + nameof(trackingId) + "}",
@@ -1487,6 +1515,36 @@ public class StoreApi : BaseApi, IStoreApi
         );
 
         Dictionary<string, object?> queryParams = [];
+        if (options != null && (object?)options.SessionId is not null)
+        {
+            queryParams["sessionId"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "sessionId",
+                    options.SessionId,
+                    "query",
+                    "Guid",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        if (options != null && (object?)options.Since is not null)
+        {
+            queryParams["since"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "since",
+                    options.Since,
+                    "query",
+                    "DateTimeOffset",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
         Dictionary<string, string> headerParams = [];
         return await InvokeApiForResultAsync<Order>(
                 "GET",
@@ -1563,7 +1621,7 @@ public class StoreApi : BaseApi, IStoreApi
         string path = "/store/stock-item";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.AsOf != null)
+        if (options != null && options.AsOf is not null)
         {
             queryParams["asOf"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2560,14 +2618,14 @@ public class StoreApi : BaseApi, IStoreApi
         string path = "/store/search";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Q != null)
+        if (options != null && options.Q is not null)
         {
             /* A content-encoded query value is the same compact JSON a
              * request body would carry (SDK converters, wire names, no HTML
              * or non-ASCII escaping); a failure is a SerializationException. */
             queryParams["q"] = Serializer.Serialize(options.Q);
         }
-        if (options != null && options.Labels != null)
+        if (options != null && options.Labels is not null)
         {
             queryParams["labels"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2582,7 +2640,7 @@ public class StoreApi : BaseApi, IStoreApi
                 false
             );
         }
-        if (options != null && options.At != null)
+        if (options != null && options.At is not null)
         {
             queryParams["at"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2598,7 +2656,7 @@ public class StoreApi : BaseApi, IStoreApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        if (options != null && options.XFilter != null)
+        if (options != null && options.XFilter is not null)
         {
             headerParams["X-Filter"] = SerializeContentParameter(options.XFilter, "header");
         }
@@ -2830,7 +2888,7 @@ public class StoreApi : BaseApi, IStoreApi
         string path = "/store/orders/events";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Status != null)
+        if (options != null && options.Status is not null)
         {
             queryParams["status"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(

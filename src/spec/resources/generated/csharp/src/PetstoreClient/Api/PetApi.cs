@@ -767,7 +767,7 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["file"] = options.File;
-        if (options != null && options.Caption != null)
+        if (options != null && options.Caption is not null)
         {
             formBody["caption"] = new ValueSerializer.EncodedPart(
                 options.Caption,
@@ -937,7 +937,7 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, object?> queryParams = [];
         Dictionary<string, string> headerParams = [];
         List<string> cookieParts = [];
-        if (options != null && options.ApiKey != null)
+        if (options != null && options.ApiKey is not null)
         {
             /* RFC 6265 header-injection guard. An operation-level cookie
                parameter (in: cookie) is interpolated straight into the
@@ -1267,7 +1267,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/findByStatus";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Status != null)
+        if (options != null && options.Status is not null)
         {
             queryParams["status"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -1282,7 +1282,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.Filter != null)
+        if (options != null && options.Filter is not null)
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
                 "filter",
@@ -1293,7 +1293,7 @@ public class PetApi : BaseApi, IPetApi
                 queryParams[entry.Key] = entry.Value;
             }
         }
-        if (options != null && options.BornAfter != null)
+        if (options != null && options.BornAfter is not null)
         {
             queryParams["bornAfter"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -1308,7 +1308,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.N2ndPage != null)
+        if (options != null && options.N2ndPage is not null)
         {
             queryParams["2ndPage"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -1324,7 +1324,7 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        if (options != null && options.ReportDate != null)
+        if (options != null && options.ReportDate is not null)
         {
             headerParams["Report-Date"] = (string)
                 ValueSerializer.SerializeStyled(
@@ -1988,19 +1988,22 @@ public class PetApi : BaseApi, IPetApi
             nameof(options) + "." + nameof(options.Category),
             "Missing the required parameter 'category' when calling PetApi.GetPetByName"
         );
-        if (options.Category.Length == 0)
+
+        if (options.Category.ToString().Length == 0)
         {
             throw new ArgumentException(
                 "Missing the required parameter 'category' when calling PetApi.GetPetByName",
                 nameof(options) + "." + nameof(options.Category)
             );
         }
+
         RequireOption(
             options.XCorrelationId,
             nameof(options) + "." + nameof(options.XCorrelationId),
             "Missing the required parameter 'xCorrelationId' when calling PetApi.GetPetByName"
         );
-        if (options.XCorrelationId.Length == 0)
+
+        if (options.XCorrelationId.ToString().Length == 0)
         {
             throw new ArgumentException(
                 "Missing the required parameter 'xCorrelationId' when calling PetApi.GetPetByName",
@@ -2024,7 +2027,7 @@ public class PetApi : BaseApi, IPetApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Category != null)
+        if (options != null && (object?)options.Category is not null)
         {
             queryParams["category"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2040,7 +2043,7 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        if (options != null && options.XCorrelationId != null)
+        if (options != null && (object?)options.XCorrelationId is not null)
         {
             headerParams["X-Correlation-Id"] = (string)
                 ValueSerializer.SerializeStyled(
@@ -2141,6 +2144,7 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         ArgumentNullException.ThrowIfNull(options);
+
         if (options.Note is { Length: 0 })
         {
             throw new ArgumentException(
@@ -2148,6 +2152,7 @@ public class PetApi : BaseApi, IPetApi
                 nameof(options) + "." + nameof(options.Note)
             );
         }
+
         string path = "/pet/byNote";
 
         Dictionary<string, object?> queryParams = [];
@@ -2518,7 +2523,8 @@ public class PetApi : BaseApi, IPetApi
             nameof(options) + "." + nameof(options.Session),
             "Missing the required parameter 'session' when calling PetApi.GetPetSummary"
         );
-        if (options.Session.Length == 0)
+
+        if (options.Session.ToString().Length == 0)
         {
             throw new ArgumentException(
                 "Missing the required parameter 'session' when calling PetApi.GetPetSummary",
@@ -2556,7 +2562,7 @@ public class PetApi : BaseApi, IPetApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Days != null)
+        if (options != null && options.Days is not null)
         {
             queryParams["days"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2573,7 +2579,7 @@ public class PetApi : BaseApi, IPetApi
         }
         Dictionary<string, string> headerParams = [];
         List<string> cookieParts = [];
-        if (options != null && options.Session != null)
+        if (options != null && (object?)options.Session is not null)
         {
             /* RFC 6265 header-injection guard. An operation-level cookie
                parameter (in: cookie) is interpolated straight into the
@@ -2735,7 +2741,7 @@ public class PetApi : BaseApi, IPetApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Colors != null)
+        if (options != null && options.Colors is not null)
         {
             queryParams["colors"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2750,7 +2756,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.Sizes != null)
+        if (options != null && options.Sizes is not null)
         {
             queryParams["sizes"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2765,7 +2771,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.Filter != null)
+        if (options != null && options.Filter is not null)
         {
             queryParams["filter"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2780,7 +2786,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.Revision != null)
+        if (options != null && options.Revision is not null)
         {
             queryParams["revision"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2795,7 +2801,7 @@ public class PetApi : BaseApi, IPetApi
                 true
             );
         }
-        if (options != null && options.Criteria != null)
+        if (options != null && options.Criteria is not null)
         {
             queryParams["criteria"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2810,7 +2816,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.CriteriaCsv != null)
+        if (options != null && options.CriteriaCsv is not null)
         {
             queryParams["criteriaCsv"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2825,7 +2831,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.CriteriaDeep != null)
+        if (options != null && options.CriteriaDeep is not null)
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
                 "criteriaDeep",
@@ -2836,7 +2842,7 @@ public class PetApi : BaseApi, IPetApi
                 queryParams[entry.Key] = entry.Value;
             }
         }
-        if (options != null && options.Fingerprint != null)
+        if (options != null && options.Fingerprint is not null)
         {
             queryParams["fingerprint"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2852,7 +2858,7 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        if (options != null && options.XCriteria != null)
+        if (options != null && options.XCriteria is not null)
         {
             headerParams["X-Criteria"] = (string)
                 ValueSerializer.SerializeStyled(
@@ -2865,7 +2871,7 @@ public class PetApi : BaseApi, IPetApi
                     false
                 )!;
         }
-        if (options != null && options.XFingerprint != null)
+        if (options != null && options.XFingerprint is not null)
         {
             headerParams["X-Fingerprint"] = (string)
                 ValueSerializer.SerializeStyled(
@@ -3070,7 +3076,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/archive";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Cursor != null)
+        if (options != null && options.Cursor is not null)
         {
             queryParams["cursor"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -3164,7 +3170,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/catalog";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Limit != null)
+        if (options != null && options.Limit is not null)
         {
             queryParams["limit"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -3179,7 +3185,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.Cursor != null)
+        if (options != null && options.Cursor is not null)
         {
             queryParams["cursor"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -3305,7 +3311,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/events";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Since != null)
+        if (options != null && options.Since is not null)
         {
             queryParams["since"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -3437,7 +3443,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/feed";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Limit != null)
+        if (options != null && options.Limit is not null)
         {
             queryParams["limit"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -3564,7 +3570,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/matches";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Cursor != null)
+        if (options != null && options.Cursor is not null)
         {
             queryParams["cursor"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -3667,7 +3673,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/next";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Limit != null)
+        if (options != null && options.Limit is not null)
         {
             queryParams["limit"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -3795,7 +3801,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/notes";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Pos != null)
+        if (options != null && options.Pos is not null)
         {
             queryParams["pos"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -3921,7 +3927,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/offsets";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Offset != null)
+        if (options != null && options.Offset is not null)
         {
             queryParams["offset"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -3936,7 +3942,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.Limit != null)
+        if (options != null && options.Limit is not null)
         {
             queryParams["limit"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -4063,7 +4069,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/pages";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Page != null)
+        if (options != null && options.Page is not null)
         {
             queryParams["page"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -4078,7 +4084,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.PerPage != null)
+        if (options != null && options.PerPage is not null)
         {
             queryParams["per_page"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -4205,7 +4211,7 @@ public class PetApi : BaseApi, IPetApi
         string path = "/pet/after";
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.StartingAfter != null)
+        if (options != null && options.StartingAfter is not null)
         {
             queryParams["starting_after"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -4220,7 +4226,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.Limit != null)
+        if (options != null && options.Limit is not null)
         {
             queryParams["limit"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -4290,6 +4296,88 @@ public class PetApi : BaseApi, IPetApi
             "/pet/after",
             cancellationToken
         );
+    }
+
+    /// <summary>
+    /// Post a note in either JSON or XML
+    /// </summary>
+    /// <param name="postNoteRequest"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (application/json, application/xml). Defaults to the first declared type when null.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task PostNoteAsync(
+        PostNoteRequest postNoteRequest,
+        PostNoteOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = PostNoteWithHttpInfoAsync(
+            postNoteRequest,
+            options,
+            requestContentType,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Post a note in either JSON or XML (with HTTP info)
+    /// </summary>
+    /// <param name="postNoteRequest"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="requestContentType">Optional request Content-Type, chosen from the operation's declared content-types (application/json, application/xml). Defaults to the first declared type when null.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<ApiResult<object?>> PostNoteWithHttpInfoAsync(
+        PostNoteRequest postNoteRequest,
+        PostNoteOptions? options = null,
+        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/notes";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        /* Multi-consume operation: reject an unrecognised requestContentType
+         * client-side so a typo never rides the wire as an undeclared
+         * Content-Type (matching java/elixir and the other SDKs); null defaults
+         * to the first declared type. */
+        string effectiveRequestContentType = "application/json";
+        if (requestContentType != null)
+        {
+            string[] declaredContentTypes = { "application/json", "application/xml" };
+            if (System.Array.IndexOf(declaredContentTypes, requestContentType) < 0)
+            {
+                throw new System.ArgumentException(
+                    $"Unsupported request content-type '{requestContentType}' for PostNote; declared types are [{string.Join(", ", declaredContentTypes)}]"
+                );
+            }
+            effectiveRequestContentType = requestContentType;
+        }
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                postNoteRequest,
+                [],
+                effectiveRequestContentType,
+                null,
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.PostNote",
+                operationId: "postNote",
+                urlTemplate: "/notes",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -4560,7 +4648,8 @@ public class PetApi : BaseApi, IPetApi
             nameof(options) + "." + nameof(options.Nickname),
             "Missing the required parameter 'nickname' when calling PetApi.SetPetPreferences"
         );
-        if (options.Nickname.Length == 0)
+
+        if (options.Nickname.ToString().Length == 0)
         {
             throw new ArgumentException(
                 "Missing the required parameter 'nickname' when calling PetApi.SetPetPreferences",
@@ -4587,43 +4676,43 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["nickname"] = options.Nickname;
-        if (options != null && options.Tags != null)
+        if (options != null && options.Tags is not null)
         {
             formBody["tags"] = options.Tags;
         }
-        if (options != null && options.Note != null)
+        if (options != null && options.Note is not null)
         {
             formBody["note"] = options.Note;
         }
-        if (options != null && options.RenewalDate != null)
+        if (options != null && options.RenewalDate is not null)
         {
             formBody["renewalDate"] = options.RenewalDate;
         }
-        if (options != null && options.Reminder != null)
+        if (options != null && options.Reminder is not null)
         {
             formBody["reminder"] = options.Reminder;
         }
-        if (options != null && options.IntervalDays != null)
+        if (options != null && options.IntervalDays is not null)
         {
             formBody["intervalDays"] = options.IntervalDays;
         }
-        if (options != null && options.Ratio != null)
+        if (options != null && options.Ratio is not null)
         {
             formBody["ratio"] = options.Ratio;
         }
-        if (options != null && options.Urgent != null)
+        if (options != null && options.Urgent is not null)
         {
             formBody["urgent"] = options.Urgent;
         }
-        if (options != null && options.Snooze != null)
+        if (options != null && options.Snooze is not null)
         {
             formBody["snooze"] = options.Snooze;
         }
-        if (options != null && options.Route != null)
+        if (options != null && options.Route is not null)
         {
             formBody["route"] = new ValueSerializer.AllowReservedValue(options.Route);
         }
-        if (options != null && options.Aliases != null)
+        if (options != null && options.Aliases is not null)
         {
             formBody["aliases"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -4990,27 +5079,27 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["file"] = options.File;
-        if (options != null && options.DocumentType != null)
+        if (options != null && options.DocumentType is not null)
         {
             formBody["documentType"] = options.DocumentType;
         }
-        if (options != null && options.Notes != null)
+        if (options != null && options.Notes is not null)
         {
             formBody["notes"] = options.Notes;
         }
-        if (options != null && options.IsPrimary != null)
+        if (options != null && options.IsPrimary is not null)
         {
             formBody["isPrimary"] = options.IsPrimary;
         }
-        if (options != null && options.PageCount != null)
+        if (options != null && options.PageCount is not null)
         {
             formBody["pageCount"] = options.PageCount;
         }
-        if (options != null && options.TakenAt != null)
+        if (options != null && options.TakenAt is not null)
         {
             formBody["takenAt"] = options.TakenAt;
         }
-        if (options != null && options.Swatch != null)
+        if (options != null && options.Swatch is not null)
         {
             formBody["swatch"] = options.Swatch;
         }

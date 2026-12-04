@@ -10,6 +10,7 @@
 # import models into model package
 from petstore_client.models.account import Account as Account
 from petstore_client.models.adoption import Adoption as Adoption
+from petstore_client.models.adoption_outcome import AdoptionOutcome as AdoptionOutcome
 from petstore_client.models.adoption_result import AdoptionResult as AdoptionResult
 from petstore_client.models.allowance import Allowance as Allowance
 from petstore_client.models.allowance_tier import AllowanceTier as AllowanceTier
@@ -73,6 +74,8 @@ from petstore_client.models.photo_metadata import PhotoMetadata as PhotoMetadata
 from petstore_client.models.photo_metadata_location import (
     PhotoMetadataLocation as PhotoMetadataLocation,
 )
+from petstore_client.models.post_note_request import PostNoteRequest as PostNoteRequest
+from petstore_client.models.price_bounds import PriceBounds as PriceBounds
 from petstore_client.models.priority import Priority as Priority
 from petstore_client.models.project_not_found import ProjectNotFound as ProjectNotFound
 from petstore_client.models.rank import Rank as Rank
@@ -95,6 +98,9 @@ from petstore_client.models.reservation_receipt import (
 )
 from petstore_client.models.reserve_stock_response import (
     ReserveStockResponse as ReserveStockResponse,
+)
+from petstore_client.models.reserved_word_required import (
+    ReservedWordRequired as ReservedWordRequired,
 )
 from petstore_client.models.result import Result as Result
 from petstore_client.models.roster import Roster as Roster
@@ -119,6 +125,7 @@ from petstore_client.models.surgery import Surgery as Surgery
 from petstore_client.models.swatch import Swatch as Swatch
 from petstore_client.models.tag import Tag as Tag
 from petstore_client.models.tier import Tier as Tier
+from petstore_client.models.treatment_choice import TreatmentChoice as TreatmentChoice
 from petstore_client.models.treatment_record import TreatmentRecord as TreatmentRecord
 from petstore_client.models.tree_node import TreeNode as TreeNode
 from petstore_client.models.truck import Truck as Truck

@@ -79,7 +79,7 @@ HTTP is the JDK's own `java.net.http.HttpClient`, so there is no HTTP library to
 | `clientClassName` | `Client` | name of the client facade |
 | `errorPrefix` | `OpenAPI` | prefix of the root error type; Java appends `Exception` |
 | `envVarPrefix` | the API title without a trailing `SDK`, in upper snake case, else `API` | prefix of the environment variables the per-scheme authenticators read their credentials from |
-| `generateTests` | `true` | emit the full test suite, including the spec-coupled tests |
+| `generateTests` | `false` | emit the full test suite, including the petstore-coupled tests (the golden only; a client never needs it) |
 | `generateUnitTests` | `false` | emit only the spec-independent unit tests |
 
 ## Idioms

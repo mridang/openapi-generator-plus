@@ -456,6 +456,7 @@ class TestReadmeAndSkillsText:
             "browser_auth",
             "device_auth",
             "adoption_auth",
+            "pkce_auth",
             "adoption_client_auth",
             "sso_auth",
         ]:
@@ -943,6 +944,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.pet_api",
             "PetApi",
+            "post_note",
+            "PostNoteOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
             "set_pet_avatar",
             "SetPetAvatarOptions",
             True,
@@ -1141,7 +1149,7 @@ class TestEveryOperationTakesOptions:
             "StoreApi",
             "get_order_by_tracking_id",
             "GetOrderByTrackingIdOptions",
-            True,
+            False,
         ),
         (
             "petstore_client.api.store_api",
