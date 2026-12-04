@@ -73,9 +73,9 @@ export interface StoreApiInterface {
     account: DeepInput<Account>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Account>>;
-  deleteOrder(orderId: number, requestOptions?: RequestOptions): Promise<void>;
+  deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>;
   deleteOrderWithHttpInfo(
-    orderId: number,
+    orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   exportOrdersStream(
@@ -145,11 +145,11 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<NativeValues>>;
   getOrderById(
-    orderId: number,
+    orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<Order>;
   getOrderByIdWithHttpInfo(
-    orderId: number,
+    orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>>;
   getOrderByTrackingId(
@@ -345,7 +345,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async deleteOrder(
-    orderId: number,
+    orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<void> {
     await this.deleteOrderWithHttpInfo(orderId, requestOptions);
@@ -359,7 +359,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async deleteOrderWithHttpInfo(
-    orderId: number,
+    orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
     if (orderId == null) {
@@ -375,7 +375,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
           "orderId",
           orderId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,
@@ -1204,7 +1204,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getOrderById(
-    orderId: number,
+    orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<Order> {
     const getOrderByIdResult = await this.getOrderByIdWithHttpInfo(
@@ -1234,7 +1234,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @throws NotFoundError on HTTP 404
    */
   async getOrderByIdWithHttpInfo(
-    orderId: number,
+    orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Order>> {
     if (orderId == null) {
@@ -1250,7 +1250,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
           "orderId",
           orderId,
           "path",
-          "number",
+          "bigint",
           null,
           "simple",
           false,

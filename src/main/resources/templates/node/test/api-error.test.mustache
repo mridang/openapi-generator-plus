@@ -313,7 +313,7 @@ describe('ApiError', () => {
       const typed = err.getTypedErrorBody(Category);
       expect(typed).not.toBeNull();
       expect(typed).toBeInstanceOf(Category);
-      expect(typed!.id).toBe(42);
+      expect(typed!.id).toBe(42n);
       expect(typed!.name).toBe('Dogs');
     });
 
@@ -364,7 +364,7 @@ describe('ApiError', () => {
       );
       const typed = err.getTypedErrorBody(Category);
       expect(typed).not.toBeNull();
-      expect(typed!.id).toBe(1);
+      expect(typed!.id).toBe(1n);
       expect(typed!.name).toBe('Cat');
       expect(typed as unknown as Record<string, unknown>).not.toHaveProperty('extra');
     });

@@ -9,7 +9,7 @@ export interface UploadPetDocumentOptions {
   readonly documentType?: string;
   readonly notes?: string;
   readonly isPrimary?: boolean;
-  readonly pageCount?: number;
+  readonly pageCount?: bigint;
   readonly takenAt?: Date;
   readonly swatch?: Swatch;
 }

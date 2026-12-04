@@ -1,6 +1,8 @@
 package io.github.mridang.codegen.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
@@ -35,6 +37,27 @@ class NormalizeIntegerWidthRuleTest extends BaseRuleTest<NormalizeIntegerWidthRu
         assertEquals(
                 "int64", nn(nn(api.getComponents().getSchemas().get("C")).getItems()).getFormat());
         assertEquals(null, nn(api.getComponents().getSchemas().get("D")).getFormat());
+    }
+
+    @Test
+    @DisplayName("only the integers the rule rewrites are reported as unformatted")
+    void rewrittenIntegersAreRemembered() {
+        final OpenAPI api =
+                new OpenAPIV3Parser()
+                        .readContents(
+                                "openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths: {}\n"
+                                        + "components:\n  schemas:\n"
+                                        + "    A: {type: integer}\n"
+                                        + "    B: {type: integer, format: int32}\n"
+                                        + "    E: {type: integer, format: int64}\n",
+                                null,
+                                null)
+                        .getOpenAPI();
+        rule.apply(api, Map.of(), logger);
+
+        assertTrue(NormalizeIntegerWidthRule.isUnformattedInteger(nn(api.getComponents().getSchemas().get("A"))));
+        assertFalse(NormalizeIntegerWidthRule.isUnformattedInteger(nn(api.getComponents().getSchemas().get("B"))));
+        assertFalse(NormalizeIntegerWidthRule.isUnformattedInteger(nn(api.getComponents().getSchemas().get("E"))));
     }
 
     private static <T> T nn(@Nullable T value) {

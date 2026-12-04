@@ -273,7 +273,7 @@ describe("Metadata", () => {
       ) as Roster;
       const category: Category | undefined = roster.additionalProperties["a"];
       expect(category).toBeInstanceOf(Category);
-      expect(category?.id).toBe(1);
+      expect(category?.id).toBe(1n);
       expect(category?.name).toBe("x");
       expect(() =>
         ObjectSerializer.deserialize({ a: { id: "x" } }, Roster),
@@ -438,7 +438,7 @@ describe("Metadata", () => {
         )?.get,
       ).toBeDefined();
       expect(
-        "additionalProperties" in new Category({ id: 1, name: "Dogs" }),
+        "additionalProperties" in new Category({ id: 1n, name: "Dogs" }),
       ).toBe(false);
     });
 

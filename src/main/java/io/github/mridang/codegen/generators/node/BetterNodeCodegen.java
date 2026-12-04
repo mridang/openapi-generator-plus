@@ -4,6 +4,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -115,7 +116,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         apiTemplateFiles.put("api/apis.mustache", ".ts");
 
         typeMapping.put("integer", "number");
-        typeMapping.put("long", "number");
+        // `format: int64` is a bigint (#270): a JavaScript number cannot hold every int64, and
+        // the bigint is decoded from the exact source digits. An unformatted integer is
+        // rewritten to int64 by NormalizeIntegerWidthRule and kept as a number (getSchemaType).
+        typeMapping.put("long", "bigint");
         typeMapping.put("float", "number");
         typeMapping.put("double", "number");
         // `number` (no format) and `decimal` map to decimal.js's `Decimal`
@@ -184,7 +188,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         Arrays.asList(
                                 "number", "boolean", "string", "object", "any", "unknown",
                                 "void", "undefined", "null", "Array", "Set", "Uint8Array", "UUID",
-                                "URI", "Email", "Decimal",
+                                "URI", "Email", "Decimal", "bigint",
                                 // 4.8 — Temporal.* types come from `temporal-polyfill`,
                                 // not from generated models, so the model-import filter
                                 // must not treat them as model classes.
@@ -811,6 +815,25 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return toStringLiteral(date.toString());
     }
 
+    /**
+     * An int64 default is a bigint literal ({@code 10n}), an unformatted integer (kept a number)
+     * keeps the shared literal.
+     */
+    @Override
+    @Nullable
+    protected String formatScalarDefault(final Schema<?> resolved, final Object value) {
+        if (!ModelUtils.isLongSchema(resolved)
+                || NormalizeIntegerWidthRule.isUnformattedInteger(resolved)
+                || !(value instanceof Number)) {
+            return null;
+        }
+        try {
+            return new java.math.BigDecimal(String.valueOf(value)).toBigIntegerExact() + "n";
+        } catch (ArithmeticException e) {
+            return null;
+        }
+    }
+
     /** A {@code Date} parsed from the RFC 3339 text. */
     @Override
     protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
@@ -1022,6 +1045,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public String getSchemaType(Schema schema) {
         final String type = super.getSchemaType(schema);
+        /* An unformatted integer was given int64 by NormalizeIntegerWidthRule; #270 keeps it a number. */
+        if ("bigint".equals(type) && NormalizeIntegerWidthRule.isUnformattedInteger(schema)) {
+            return "number";
+        }
         return SHADOWING_MODEL_NAMES.contains(type) ? toModelName(type) : type;
     }
 
@@ -1172,6 +1199,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                     (List<CodegenOperation>) operations.get("operation");
             if (decimalOps != null) {
                 decimalOps.forEach(BetterNodeCodegen::markDecimalReturn);
+                decimalOps.forEach(op -> {
+                    if (op.returnProperty != null) {
+                        markBigint(op.returnProperty);
+                    }
+                });
             }
             collectBrandImports(operations, objs);
 
@@ -2431,6 +2463,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final List<?> rows = (List<?>) declared;
         final List<Map<String, Object>> headers = new ArrayList<>();
         boolean usesInteger = false;
+        boolean usesInt64 = false;
         boolean usesNumber = false;
         boolean usesBoolean = false;
         boolean usesDateTime = false;
@@ -2445,7 +2478,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             final String kind = String.valueOf(header.get("kind"));
             final String itemType;
             final String parser;
-            if ("integer".equals(kind) || "long".equals(kind)) {
+            if ("long".equals(kind) && "bigint".equals(String.valueOf(header.get("itemDataType")))) {
+                itemType = "bigint";
+                parser = "parseInt64Header";
+                usesInt64 = true;
+            } else if ("integer".equals(kind) || "long".equals(kind)) {
                 itemType = "number";
                 parser = "parseIntegerHeader";
                 usesInteger = true;
@@ -2479,10 +2516,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         context.put("operationId", op.operationId);
         context.put("headers", headers);
         context.put("usesInteger", usesInteger);
+        context.put("usesInt64", usesInt64);
         context.put("usesNumber", usesNumber);
         context.put("usesBoolean", usesBoolean);
         context.put("usesDateTime", usesDateTime);
-        context.put("usesParser", usesInteger || usesNumber || usesBoolean || usesDateTime);
+        context.put("usesParser", usesInteger || usesInt64 || usesNumber || usesBoolean || usesDateTime);
         final String content = renderOptionsTemplate("api/response_headers.mustache", context);
         final String fileName = NamingConvention.KEBAB_CASE.apply(className);
         final String filePath =
@@ -2619,6 +2657,20 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         .anyMatch(v -> Boolean.TRUE.equals(v.vendorExtensions.get("isStringDecimal")))) {
                     serializerImports.add("decodeStringDecimal");
                 }
+                if (model.vars.stream()
+                        .anyMatch(v -> Boolean.TRUE.equals(v.vendorExtensions.get("isBigint")))) {
+                    serializerImports.add("decodeInt64Field");
+                }
+                /* Only an array, set or map of int64 values reads its elements through ObjectSerializer;
+                 * a model with just scalar int64 fields would import it unused. */
+                if (model.vars.stream()
+                        .anyMatch(v -> Boolean.TRUE.equals(v.vendorExtensions.get("hasBigint"))
+                                && !Boolean.TRUE.equals(v.vendorExtensions.get("isBigint")))) {
+                    if (!serializerImports.contains("ObjectSerializer")) {
+                        serializerImports.add("ObjectSerializer");
+                    }
+                    serializerImports.add("decodeWithSource");
+                }
                 if (model.vars.stream().anyMatch(BetterNodeCodegen::isPlainDate)) {
                     serializerImports.add("plainDate");
                 }
@@ -2635,6 +2687,30 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return result;
+    }
+
+    /**
+     * Flags every {@code bigint} leaf of a property (the property itself, or the items of an
+     * array, set or map) as {@code isBigint}, which the model and response templates read,
+     * since mustache cannot compare a type name. A bare integer default is written as a bigint
+     * literal ({@code 10n}). An unformatted integer is a number and is not flagged.
+     *
+     * @param property the property, parameter or response leaf to mark
+     */
+    static void markBigint(@Nullable final CodegenProperty property) {
+        if (property == null) {
+            return;
+        }
+        if ("bigint".equals(property.dataType) && !property.isContainer) {
+            property.vendorExtensions.put("isBigint", true);
+            if (property.defaultValue != null && property.defaultValue.matches("-?\\d+")) {
+                property.defaultValue = property.defaultValue + "n";
+            }
+        }
+        if (property.dataType != null && property.dataType.contains("bigint")) {
+            property.vendorExtensions.put("hasBigint", true);
+        }
+        markBigint(property.items);
     }
 
     /** Whether the property is a number-shaped decimal carried as a decimal.js Decimal. */
@@ -2813,6 +2889,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 || Boolean.TRUE.equals(ext.get("isPlainNumberDecimal"))
                 || Boolean.TRUE.equals(ext.get("isPlainNumberDecimalArray"))
                 || Boolean.TRUE.equals(ext.get("isStringDecimal"))
+                || Boolean.TRUE.equals(ext.get("hasBigint"))
                 || prop.isByteArray
                 || prop.isDateTime
                 || (prop.isArray && prop.items != null && prop.items.isByteArray);
@@ -2887,6 +2964,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             property.dataType = (property.dataType != null && property.dataType.startsWith("Set<")
                     ? "Set<" : "Array<") + enumType + ">";
         }
+        markBigint(property);
         if ("time".equals(property.dataFormat)) {
             property.vendorExtensions.put("isTimeFormat", true);
         }

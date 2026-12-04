@@ -1898,6 +1898,7 @@ PetstoreClient.Models.Pet: public System.Uri? HomepageUrl { get; init; }
 PetstoreClient.Models.Pet: public System.ValueTuple<double, double, string>? Location { get; init; }
 PetstoreClient.Models.Pet: public decimal? WeightKg { get; init; }
 PetstoreClient.Models.Pet: public long? Id { get; init; }
+PetstoreClient.Models.Pet: public long? MicrochipId { get; init; }
 PetstoreClient.Models.Pet: public override bool Equals(object? obj)
 PetstoreClient.Models.Pet: public override int GetHashCode()
 PetstoreClient.Models.Pet: public override string ToString()
@@ -2083,6 +2084,7 @@ PetstoreClient.Models.PetWithOwner: public System.Uri? HomepageUrl { get; init; 
 PetstoreClient.Models.PetWithOwner: public System.ValueTuple<double, double, string>? Location { get; init; }
 PetstoreClient.Models.PetWithOwner: public decimal? WeightKg { get; init; }
 PetstoreClient.Models.PetWithOwner: public long? Id { get; init; }
+PetstoreClient.Models.PetWithOwner: public long? MicrochipId { get; init; }
 PetstoreClient.Models.PetWithOwner: public override bool Equals(object? obj)
 PetstoreClient.Models.PetWithOwner: public override int GetHashCode()
 PetstoreClient.Models.PetWithOwner: public override string ToString()

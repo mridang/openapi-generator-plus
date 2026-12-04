@@ -1890,7 +1890,7 @@ PetstoreClient\Models\Parcel::public function isPacket(): bool
 PetstoreClient\Models\Parcel::public static function build(mixed $data): PetstoreClient\Models\Parcel
 PetstoreClient\Models\Parcel::public static function fromLetter(PetstoreClient\Models\Letter $value): PetstoreClient\Models\Parcel
 PetstoreClient\Models\Parcel::public static function fromPacket(PetstoreClient\Models\Packet $value): PetstoreClient\Models\Parcel
-PetstoreClient\Models\Pet::public function __construct(string $name, Ds\Set $photoUrls, ?int $id = NULL, ?PetstoreClient\Models\Category $category = NULL, ?Ds\Vector $tags = NULL, ?PetstoreClient\Models\PetStatusEnum $status = NULL, ?PetstoreClient\Models\GeoPoint $location = NULL, ?string $homepageUrl = NULL, ?string $thumbnailRef = NULL, ?string $linkTemplate = NULL, ?string $ownerEmail = NULL, ?float $weightKg = NULL, ?string $nickname = NULL) [doc $photoUrls: Ds\Set<string>; $tags: Ds\Vector<PetstoreClient\Models\Tag>|null]
+PetstoreClient\Models\Pet::public function __construct(string $name, Ds\Set $photoUrls, ?int $id = NULL, ?int $microchipId = NULL, ?PetstoreClient\Models\Category $category = NULL, ?Ds\Vector $tags = NULL, ?PetstoreClient\Models\PetStatusEnum $status = NULL, ?PetstoreClient\Models\GeoPoint $location = NULL, ?string $homepageUrl = NULL, ?string $thumbnailRef = NULL, ?string $linkTemplate = NULL, ?string $ownerEmail = NULL, ?float $weightKg = NULL, ?string $nickname = NULL) [doc $photoUrls: Ds\Set<string>; $tags: Ds\Vector<PetstoreClient\Models\Tag>|null]
 PetstoreClient\Models\Pet::public function __toString(): string
 PetstoreClient\Models\Pet::public function equals(mixed $other): bool
 PetstoreClient\Models\Pet::public function hash(): mixed
@@ -1899,6 +1899,7 @@ PetstoreClient\Models\Pet::public function withHomepageUrl(?string $homepageUrl)
 PetstoreClient\Models\Pet::public function withId(?int $id): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withLinkTemplate(?string $linkTemplate): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withLocation(?PetstoreClient\Models\GeoPoint $location): PetstoreClient\Models\Pet
+PetstoreClient\Models\Pet::public function withMicrochipId(?int $microchipId): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withName(string $name): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withNickname(?string $nickname): PetstoreClient\Models\Pet
 PetstoreClient\Models\Pet::public function withOwnerEmail(?string $ownerEmail): PetstoreClient\Models\Pet
@@ -1913,6 +1914,7 @@ PetstoreClient\Models\Pet::public readonly ?PetstoreClient\Models\GeoPoint $loca
 PetstoreClient\Models\Pet::public readonly ?PetstoreClient\Models\PetStatusEnum $status
 PetstoreClient\Models\Pet::public readonly ?float $weightKg
 PetstoreClient\Models\Pet::public readonly ?int $id
+PetstoreClient\Models\Pet::public readonly ?int $microchipId
 PetstoreClient\Models\Pet::public readonly ?string $homepageUrl
 PetstoreClient\Models\Pet::public readonly ?string $linkTemplate
 PetstoreClient\Models\Pet::public readonly ?string $nickname
@@ -2051,7 +2053,7 @@ PetstoreClient\Models\PetTreatment::public function isSurgery(): bool
 PetstoreClient\Models\PetTreatment::public static function build(mixed $data): PetstoreClient\Models\PetTreatment
 PetstoreClient\Models\PetTreatment::public static function fromMedication(PetstoreClient\Models\Medication $value): PetstoreClient\Models\PetTreatment
 PetstoreClient\Models\PetTreatment::public static function fromSurgery(PetstoreClient\Models\Surgery $value): PetstoreClient\Models\PetTreatment
-PetstoreClient\Models\PetWithOwner::public function __construct(string $name, Ds\Set $photoUrls, string $ownerName, ?int $id = NULL, ?PetstoreClient\Models\Category $category = NULL, ?Ds\Vector $tags = NULL, ?PetstoreClient\Models\PetWithOwnerStatusEnum $status = NULL, ?PetstoreClient\Models\GeoPoint $location = NULL, ?string $homepageUrl = NULL, ?string $thumbnailRef = NULL, ?string $linkTemplate = NULL, ?string $ownerEmail = NULL, ?float $weightKg = NULL, ?string $nickname = NULL) [doc $photoUrls: Ds\Set<string>; $tags: Ds\Vector<PetstoreClient\Models\Tag>|null]
+PetstoreClient\Models\PetWithOwner::public function __construct(string $name, Ds\Set $photoUrls, string $ownerName, ?int $id = NULL, ?int $microchipId = NULL, ?PetstoreClient\Models\Category $category = NULL, ?Ds\Vector $tags = NULL, ?PetstoreClient\Models\PetWithOwnerStatusEnum $status = NULL, ?PetstoreClient\Models\GeoPoint $location = NULL, ?string $homepageUrl = NULL, ?string $thumbnailRef = NULL, ?string $linkTemplate = NULL, ?string $ownerEmail = NULL, ?float $weightKg = NULL, ?string $nickname = NULL) [doc $photoUrls: Ds\Set<string>; $tags: Ds\Vector<PetstoreClient\Models\Tag>|null]
 PetstoreClient\Models\PetWithOwner::public function __toString(): string
 PetstoreClient\Models\PetWithOwner::public function equals(mixed $other): bool
 PetstoreClient\Models\PetWithOwner::public function hash(): mixed
@@ -2060,6 +2062,7 @@ PetstoreClient\Models\PetWithOwner::public function withHomepageUrl(?string $hom
 PetstoreClient\Models\PetWithOwner::public function withId(?int $id): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withLinkTemplate(?string $linkTemplate): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withLocation(?PetstoreClient\Models\GeoPoint $location): PetstoreClient\Models\PetWithOwner
+PetstoreClient\Models\PetWithOwner::public function withMicrochipId(?int $microchipId): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withName(string $name): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withNickname(?string $nickname): PetstoreClient\Models\PetWithOwner
 PetstoreClient\Models\PetWithOwner::public function withOwnerEmail(?string $ownerEmail): PetstoreClient\Models\PetWithOwner
@@ -2075,6 +2078,7 @@ PetstoreClient\Models\PetWithOwner::public readonly ?PetstoreClient\Models\GeoPo
 PetstoreClient\Models\PetWithOwner::public readonly ?PetstoreClient\Models\PetWithOwnerStatusEnum $status
 PetstoreClient\Models\PetWithOwner::public readonly ?float $weightKg
 PetstoreClient\Models\PetWithOwner::public readonly ?int $id
+PetstoreClient\Models\PetWithOwner::public readonly ?int $microchipId
 PetstoreClient\Models\PetWithOwner::public readonly ?string $homepageUrl
 PetstoreClient\Models\PetWithOwner::public readonly ?string $linkTemplate
 PetstoreClient\Models\PetWithOwner::public readonly ?string $nickname

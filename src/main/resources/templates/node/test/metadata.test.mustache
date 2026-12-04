@@ -207,7 +207,7 @@ describe('Metadata', () => {
       const roster = ObjectSerializer.deserialize({ label: 'l', a: { id: 1, name: 'x' } }, Roster) as Roster;
       const category: Category | undefined = roster.additionalProperties['a'];
       expect(category).toBeInstanceOf(Category);
-      expect(category?.id).toBe(1);
+      expect(category?.id).toBe(1n);
       expect(category?.name).toBe('x');
       expect(() => ObjectSerializer.deserialize({ a: { id: 'x' } }, Roster)).toThrow(SerializationError);
     });
@@ -321,7 +321,7 @@ describe('Metadata', () => {
     // bhv: models022
     test('a generated model whose schema allows undeclared properties reports that it does', () => {
       expect(Object.getOwnPropertyDescriptor(Metadata.prototype, 'additionalProperties')?.get).toBeDefined();
-      expect('additionalProperties' in new Category({ id: 1, name: 'Dogs' })).toBe(false);
+      expect('additionalProperties' in new Category({ id: 1n, name: 'Dogs' })).toBe(false);
     });
 
     // bhv: langnode088

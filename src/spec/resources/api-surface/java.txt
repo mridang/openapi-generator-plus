@@ -2964,6 +2964,7 @@ com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder id(java.lang.Long)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder linkTemplate(java.lang.String)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder location(com.example.petstore.models.GeoPoint)
+com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder microchipId(java.lang.Long)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder name(java.lang.String)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder nickname(java.lang.String)
 com.example.petstore.models.Pet$Builder: public com.example.petstore.models.Pet$Builder ownerEmail(java.lang.String)
@@ -2987,6 +2988,7 @@ com.example.petstore.models.Pet: public final com.example.petstore.models.Catego
 com.example.petstore.models.Pet: public final com.example.petstore.models.GeoPoint location
 com.example.petstore.models.Pet: public final com.example.petstore.models.Pet$StatusEnum status
 com.example.petstore.models.Pet: public final java.lang.Long id
+com.example.petstore.models.Pet: public final java.lang.Long microchipId
 com.example.petstore.models.Pet: public final java.lang.String linkTemplate
 com.example.petstore.models.Pet: public final java.lang.String name
 com.example.petstore.models.Pet: public final java.lang.String nickname
@@ -3149,6 +3151,7 @@ com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.mo
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder id(java.lang.Long)
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder linkTemplate(java.lang.String)
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder location(com.example.petstore.models.GeoPoint)
+com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder microchipId(java.lang.Long)
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder name(java.lang.String)
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder nickname(java.lang.String)
 com.example.petstore.models.PetWithOwner$Builder: public com.example.petstore.models.PetWithOwner$Builder ownerEmail(java.lang.String)
@@ -3173,6 +3176,7 @@ com.example.petstore.models.PetWithOwner: public final com.example.petstore.mode
 com.example.petstore.models.PetWithOwner: public final com.example.petstore.models.GeoPoint location
 com.example.petstore.models.PetWithOwner: public final com.example.petstore.models.PetWithOwner$StatusEnum status
 com.example.petstore.models.PetWithOwner: public final java.lang.Long id
+com.example.petstore.models.PetWithOwner: public final java.lang.Long microchipId
 com.example.petstore.models.PetWithOwner: public final java.lang.String linkTemplate
 com.example.petstore.models.PetWithOwner: public final java.lang.String name
 com.example.petstore.models.PetWithOwner: public final java.lang.String nickname

@@ -82,6 +82,9 @@ func (v PetWithOwnerStatusEnum) MarshalJSON() ([]byte, error) {
 type PetWithOwner struct {
 	// Example: 10
 	Id *int64 `json:"id,omitempty"`
+	/* MicrochipId Factory serial number, beyond the exact range of a JavaScript number */
+	// Example: 9007199254740993
+	MicrochipId *int64 `json:"microchipId,omitempty"`
 	/* Name The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes. */
 	// Example: doggie
 	Name      string      `json:"name"`
@@ -148,6 +151,18 @@ func (o PetWithOwner) WithId(value int64) PetWithOwner {
 // WithoutId returns a copy of the model with Id left unset; the receiver is unchanged.
 func (o PetWithOwner) WithoutId() PetWithOwner {
 	o.Id = nil
+	return o
+}
+
+// WithMicrochipId returns a copy of the model with MicrochipId replaced; the receiver is unchanged.
+func (o PetWithOwner) WithMicrochipId(value int64) PetWithOwner {
+	o.MicrochipId = &value
+	return o
+}
+
+// WithoutMicrochipId returns a copy of the model with MicrochipId left unset; the receiver is unchanged.
+func (o PetWithOwner) WithoutMicrochipId() PetWithOwner {
+	o.MicrochipId = nil
 	return o
 }
 
@@ -319,6 +334,11 @@ func (o *PetWithOwner) UnmarshalJSON(data []byte) error {
 	var out PetWithOwner
 	if value, ok := members["id"]; ok {
 		if err := unmarshalValue(value, &out.Id); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["microchipId"]; ok {
+		if err := unmarshalValue(value, &out.MicrochipId); err != nil {
 			return err
 		}
 	}

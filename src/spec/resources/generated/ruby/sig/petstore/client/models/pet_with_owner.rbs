@@ -18,6 +18,7 @@ module Petstore::Client::Models
     def to_s: () -> String
     def with: (**untyped) -> PetWithOwner
     attr_reader id: Integer?
+    attr_reader microchip_id: Integer?
     attr_reader name: String
     attr_reader category: Category?
     attr_reader photo_urls: Set[String]

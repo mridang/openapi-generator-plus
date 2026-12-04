@@ -359,6 +359,7 @@ field petstore/pkg/models.Pet.HomepageUrl *string `json:"homepageUrl,omitempty"`
 field petstore/pkg/models.Pet.Id *int64 `json:"id,omitempty"`
 field petstore/pkg/models.Pet.LinkTemplate *string `json:"linkTemplate,omitempty"`
 field petstore/pkg/models.Pet.Location *petstore/pkg/models.GeoPoint `json:"location,omitempty"`
+field petstore/pkg/models.Pet.MicrochipId *int64 `json:"microchipId,omitempty"`
 field petstore/pkg/models.Pet.Name string `json:"name"`
 field petstore/pkg/models.Pet.Nickname *string `json:"nickname,omitempty"`
 field petstore/pkg/models.Pet.OwnerEmail *string `json:"ownerEmail,omitempty"`
@@ -399,6 +400,7 @@ field petstore/pkg/models.PetWithOwner.HomepageUrl *string `json:"homepageUrl,om
 field petstore/pkg/models.PetWithOwner.Id *int64 `json:"id,omitempty"`
 field petstore/pkg/models.PetWithOwner.LinkTemplate *string `json:"linkTemplate,omitempty"`
 field petstore/pkg/models.PetWithOwner.Location *petstore/pkg/models.GeoPoint `json:"location,omitempty"`
+field petstore/pkg/models.PetWithOwner.MicrochipId *int64 `json:"microchipId,omitempty"`
 field petstore/pkg/models.PetWithOwner.Name string `json:"name"`
 field petstore/pkg/models.PetWithOwner.Nickname *string `json:"nickname,omitempty"`
 field petstore/pkg/models.PetWithOwner.OwnerEmail *string `json:"ownerEmail,omitempty"`
@@ -1881,6 +1883,7 @@ method (petstore/pkg/models.Pet).WithHomepageUrl(string) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithId(int64) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithLinkTemplate(string) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithLocation(petstore/pkg/models.GeoPoint) petstore/pkg/models.Pet
+method (petstore/pkg/models.Pet).WithMicrochipId(int64) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithName(string) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithNickname(string) petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithOwnerEmail(string) petstore/pkg/models.Pet
@@ -1894,6 +1897,7 @@ method (petstore/pkg/models.Pet).WithoutHomepageUrl() petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithoutId() petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithoutLinkTemplate() petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithoutLocation() petstore/pkg/models.Pet
+method (petstore/pkg/models.Pet).WithoutMicrochipId() petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithoutNickname() petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithoutOwnerEmail() petstore/pkg/models.Pet
 method (petstore/pkg/models.Pet).WithoutStatus() petstore/pkg/models.Pet
@@ -1999,6 +2003,7 @@ method (petstore/pkg/models.PetWithOwner).WithHomepageUrl(string) petstore/pkg/m
 method (petstore/pkg/models.PetWithOwner).WithId(int64) petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithLinkTemplate(string) petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithLocation(petstore/pkg/models.GeoPoint) petstore/pkg/models.PetWithOwner
+method (petstore/pkg/models.PetWithOwner).WithMicrochipId(int64) petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithName(string) petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithNickname(string) petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithOwnerEmail(string) petstore/pkg/models.PetWithOwner
@@ -2013,6 +2018,7 @@ method (petstore/pkg/models.PetWithOwner).WithoutHomepageUrl() petstore/pkg/mode
 method (petstore/pkg/models.PetWithOwner).WithoutId() petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithoutLinkTemplate() petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithoutLocation() petstore/pkg/models.PetWithOwner
+method (petstore/pkg/models.PetWithOwner).WithoutMicrochipId() petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithoutNickname() petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithoutOwnerEmail() petstore/pkg/models.PetWithOwner
 method (petstore/pkg/models.PetWithOwner).WithoutStatus() petstore/pkg/models.PetWithOwner

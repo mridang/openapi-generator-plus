@@ -227,6 +227,62 @@ function rawDecimal(text: string): unknown {
 }
 
 /**
+ * #270 — write an int64 bigint as a bare JSON number: its own digits (no quotes, no
+ * exponent) through JSON.rawJSON, which the serialize replacer returns and JSON.stringify
+ * writes verbatim. Node 21 or newer provides it; the SDK floor is Node 22.
+ */
+function rawInt64(value: bigint): unknown {
+  const rawJson = (JSON as unknown as { rawJSON?: (t: string) => unknown })
+    .rawJSON;
+  if (typeof rawJson !== "function") {
+    throw new SerializationError(
+      "JSON.rawJSON is required to write an int64 bigint (Node 21 or newer)",
+    );
+  }
+  if (value < INT64_MIN || value > INT64_MAX) {
+    throw new SerializationError(
+      `${value.toString()} is outside the int64 range and cannot be written as an int64`,
+    );
+  }
+  return rawJson(value.toString());
+}
+
+/**
+ * Whether JSON.parse hands its reviver the source text of a number (the TC39 json-parse-with-source
+ * proposal, Node 21 and newer, Chromium 114 and newer). Without it an int64 above 2^53 cannot be
+ * read exactly, so the bigint leaf refuses it rather than reading the rounded double.
+ */
+const JSON_SOURCE_TEXT: boolean = (() => {
+  let supported = false;
+  JSON.parse(
+    "1",
+    (_key: string, value: unknown, context?: { source?: string }) => {
+      supported = context?.source === "1";
+      return value;
+    },
+  );
+  return supported;
+})();
+
+/** The smallest and the largest int64 values (#270). */
+const INT64_MIN = -(2n ** 63n);
+const INT64_MAX = 2n ** 63n - 1n;
+
+/**
+ * The exact int64 that a JSON number's source text (or, when no source was recorded, the
+ * double's own text) holds: plain integer digits only, so a fraction or an exponent is refused
+ * even when the number is whole (D54), and so is a value outside [-2^63, 2^63-1]. Read from the
+ * text, never from the double, so 9007199254740993 keeps every digit.
+ */
+function int64FromText(text: string): bigint | undefined {
+  if (!/^-?(?:0|[1-9]\d*)$/.test(text)) {
+    return undefined;
+  }
+  const value = BigInt(text);
+  return value < INT64_MIN || value > INT64_MAX ? undefined : value;
+}
+
+/**
  * 2.5 (plain-object request bodies) — global registry of every property name
  * that is a `type: number` (no-format) Decimal field, aggregated across all
  * generated models.
@@ -888,6 +944,63 @@ export function decodePlainNumberArray(
 }
 
 /**
+ * Decode an int64 scalar field of a wire object to its exact bigint (#270), from the number's
+ * source text. A value that is not a JSON number, or that the exact reader refuses (a fraction,
+ * an exponent, out of range), is returned as it arrived, so the model's own validation names the
+ * field and the wrong value; only a runtime with no source-text access refuses it here, since
+ * the double cannot be read exactly.
+ *
+ * @param obj the wire object that holds the field
+ * @param wireName the field's wire name
+ * @returns the bigint, or the raw value when it is not an exact int64
+ * @throws SerializationError when the runtime has no source-text access and the double is unsafe
+ */
+export function decodeInt64Field(obj: unknown, wireName: string): unknown {
+  if (obj === null || typeof obj !== "object") {
+    return undefined;
+  }
+  const raw = (obj as Record<string, unknown>)[wireName];
+  if (typeof raw !== "number") {
+    return raw;
+  }
+  const exact = int64FromText(recordedSource(obj, wireName) ?? String(raw));
+  if (exact !== undefined) {
+    return exact;
+  }
+  if (!JSON_SOURCE_TEXT && !Number.isSafeInteger(raw)) {
+    throw new SerializationError(
+      `${wireName} cannot be read exactly: this runtime has no JSON.parse source-text access`,
+    );
+  }
+  return raw;
+}
+
+/**
+ * Decode one field of a wire object through `read` with the number source text the
+ * JSON.parse reviver recorded for it (#270), so an int64 field, or an array or map of them,
+ * reads its exact digits. Used by the model `@Transform` of a field that holds a bigint.
+ *
+ * @param obj the wire object that holds the field
+ * @param wireName the field's wire name
+ * @param read decodes the field's raw value
+ * @returns the decoded value, or the value itself when it is null or absent
+ */
+export function decodeWithSource<T>(
+  obj: unknown,
+  wireName: string,
+  read: (raw: unknown) => T,
+): unknown {
+  if (obj === null || typeof obj !== "object") {
+    return undefined;
+  }
+  const raw = (obj as Record<string, unknown>)[wireName];
+  if (raw === null || raw === undefined) {
+    return raw;
+  }
+  return withPendingSource(recordedSource(obj, wireName), () => read(raw));
+}
+
+/**
  * The source text of the number being read as a container element or as a
  * whole response body. {@link ObjectSerializer.deserializeArray} and
  * {@link ObjectSerializer.deserializeMap} set it around each element, and
@@ -1261,6 +1374,13 @@ export class ObjectSerializer {
          * literal in the registry built from every model's set.
          */
         const original = (this as Record<string, unknown>)[_key];
+        /**
+         * #270 — an int64 is a bigint: write its digits as a bare JSON number through
+         * JSON.rawJSON, so the value is exact and never a quoted string.
+         */
+        if (typeof original === "bigint") {
+          return rawInt64(original);
+        }
         if (isDecimal(original)) {
           if (!original.isFinite()) {
             throw new SerializationError(
@@ -1941,6 +2061,7 @@ export class ObjectSerializer {
     kind:
       | "int32"
       | "int64"
+      | "bigint"
       | "double"
       | "boolean"
       | "string"
@@ -1965,6 +2086,32 @@ export class ObjectSerializer {
         );
       }
       return value as T;
+    }
+    if (kind === "bigint") {
+      /* #270 — an int64 field is a bigint built from the number's exact source text (the reviver
+       * records it when a double cannot hold the digits), so no digit passes through a double. */
+      if (typeof value !== "number") {
+        throw new SerializationError(
+          `Expected int64 but received: ${typeof value}`,
+        );
+      }
+      if (
+        pendingNumberSource === undefined &&
+        !Number.isSafeInteger(value) &&
+        !JSON_SOURCE_TEXT
+      ) {
+        throw new SerializationError(
+          "This runtime has no JSON.parse source-text access, so an int64 above 2^53 cannot be read exactly",
+        );
+      }
+      const text = pendingNumberSource ?? String(value);
+      const exact = int64FromText(text);
+      if (exact === undefined) {
+        throw new SerializationError(
+          "Expected an int64 integer within [-2^63, 2^63-1] but received: number",
+        );
+      }
+      return exact as T;
     }
     if (kind === "byte") {
       if (typeof value !== "string") {

@@ -134,8 +134,8 @@ describe("StoreApi", () => {
   // bhv: operations117
   test("placing an order returns the placed order", async () => {
     const order = new Order({
-      id: 1,
-      petId: 12345,
+      id: 1n,
+      petId: 12345n,
       quantity: 1,
       shipDate: new Date(),
       status: OrderStatusEnum.Placed,
@@ -180,8 +180,8 @@ describe("StoreApi", () => {
   // bhv: operations119
   test("place order with http info", async () => {
     const order = new Order({
-      id: 1,
-      petId: 12345,
+      id: 1n,
+      petId: 12345n,
       quantity: 1,
       shipDate: new Date(),
       status: OrderStatusEnum.Placed,
@@ -198,7 +198,7 @@ describe("StoreApi", () => {
 
   // bhv: operations104
   test("getting an order by id returns that order", async () => {
-    const result = await api.getOrderById(1);
+    const result = await api.getOrderById(1n);
 
     expect(result).toBeDefined();
     expect(result.id).toBeDefined();
@@ -206,7 +206,7 @@ describe("StoreApi", () => {
 
   // bhv: operations105
   test("get order by id with http info", async () => {
-    const result = await api.getOrderByIdWithHttpInfo(1);
+    const result = await api.getOrderByIdWithHttpInfo(1n);
 
     expect(result).toBeDefined();
     expect(result.statusCode).toBeGreaterThanOrEqual(200);
@@ -216,7 +216,7 @@ describe("StoreApi", () => {
 
   // bhv: operations099
   test("deleting an order sends the delete request", async () => {
-    await api.deleteOrder(1);
+    await api.deleteOrder(1n);
   });
 });
 
@@ -262,7 +262,7 @@ describe("StoreApi nested container deserialization", () => {
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(2);
       expect(result[0]!["a"]).toBeInstanceOf(Category);
-      expect(result[0]!["a"]!.id).toBe(1);
+      expect(result[0]!["a"]!.id).toBe(1n);
       expect(result[0]!["a"]!.name).toBe("Dogs");
       expect(result[1]!["b"]).toBeInstanceOf(Category);
       expect(result[1]!["b"]!.name).toBe("Cats");
@@ -460,7 +460,7 @@ describe("StoreApi response shapes", () => {
     try {
       const result = await mockApi.reserveStock();
       expect(result).toBeInstanceOf(ReserveStockResponse);
-      expect(result.asReservation()?.reservationId).toBe(31);
+      expect(result.asReservation()?.reservationId).toBe(31n);
     } finally {
       close();
     }
@@ -476,7 +476,7 @@ describe("StoreApi response shapes", () => {
     try {
       const result = await mockApi.reserveStock();
       expect(result).toBeInstanceOf(ReserveStockResponse);
-      expect(result.asReservation()?.reservationId).toBe(7);
+      expect(result.asReservation()?.reservationId).toBe(7n);
     } finally {
       close();
     }
@@ -520,7 +520,7 @@ describe("StoreApi response shapes", () => {
     try {
       const result = await okApi.reserveStock();
       expect(result).toBeInstanceOf(ReserveStockResponse);
-      expect(result.asReservation()?.reservationId).toBe(31);
+      expect(result.asReservation()?.reservationId).toBe(31n);
     } finally {
       closeOk();
     }
@@ -582,7 +582,7 @@ describe("StoreApi response shapes", () => {
       expect(result.retries).toBe(7);
       expect(result.label).toBeNull();
       expect(result.mode).toBe(DefaultsModeEnum.Medium);
-      expect(result.ceiling).toBe(9000000000);
+      expect(result.ceiling).toBe(9000000000n);
     } finally {
       close();
     }
@@ -635,7 +635,7 @@ describe("StoreApi response shapes", () => {
 
       expect(JSON.parse(sentBody)).toEqual({ username: "u", password: "p" });
       expect(result).toBeInstanceOf(Account);
-      expect(result.id).toBe(7);
+      expect(result.id).toBe(7n);
       expect(result.password).toBe("p");
     } finally {
       server.close();
@@ -979,7 +979,7 @@ describe("StoreApi error dispatch through the typed status routes", () => {
           .build(),
       );
 
-      const error = await statusApi.getOrderById(1).catch((e: unknown) => e);
+      const error = await statusApi.getOrderById(1n).catch((e: unknown) => e);
 
       expect((error as Error).constructor).toBe(expected);
       expect((error as ClientError).statusCode).toBe(status);
@@ -996,7 +996,7 @@ describe("StoreApi", () => {
       '{"message":"Order not found"}',
     );
     try {
-      await expect(mockApi.getOrderById(99999)).rejects.toBeInstanceOf(
+      await expect(mockApi.getOrderById(99999n)).rejects.toBeInstanceOf(
         NotFoundError,
       );
     } finally {
@@ -1013,8 +1013,8 @@ describe("StoreApi", () => {
     );
     try {
       const order = new Order({
-        id: 1,
-        petId: 12345,
+        id: 1n,
+        petId: 12345n,
         quantity: 1,
         shipDate: new Date(),
         status: OrderStatusEnum.Placed,
@@ -1036,7 +1036,7 @@ describe("StoreApi", () => {
       '{"message":"Order not found"}',
     );
     try {
-      await expect(mockApi.deleteOrder(99999)).rejects.toBeInstanceOf(
+      await expect(mockApi.deleteOrder(99999n)).rejects.toBeInstanceOf(
         NotFoundError,
       );
     } finally {

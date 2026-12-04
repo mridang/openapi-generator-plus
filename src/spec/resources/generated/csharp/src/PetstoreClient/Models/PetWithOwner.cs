@@ -111,6 +111,13 @@ public record PetWithOwner : global::System.Text.Json.Serialization.IJsonOnDeser
     public long? Id { get; init; }
 
     /// <summary>
+    /// Factory serial number, beyond the exact range of a JavaScript number
+    /// </summary>
+    /// <example>9007199254740993</example>
+    [JsonPropertyName("microchipId")]
+    public long? MicrochipId { get; init; }
+
+    /// <summary>
     /// The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// </summary>
     /// <example>doggie</example>
@@ -233,6 +240,7 @@ public record PetWithOwner : global::System.Text.Json.Serialization.IJsonOnDeser
             && (
                 ReferenceEquals(this, other)
                 || EqualityComparer<long?>.Default.Equals(this.Id, other.Id)
+                    && EqualityComparer<long?>.Default.Equals(this.MicrochipId, other.MicrochipId)
                     && EqualityComparer<string>.Default.Equals(this.Name, other.Name)
                     && EqualityComparer<Category?>.Default.Equals(this.Category, other.Category)
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
@@ -268,6 +276,7 @@ public record PetWithOwner : global::System.Text.Json.Serialization.IJsonOnDeser
     {
         HashCode hash = default;
         hash.Add(this.Id);
+        hash.Add(this.MicrochipId);
         hash.Add(this.Name);
         hash.Add(this.Category);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.PhotoUrls));
@@ -290,6 +299,8 @@ public record PetWithOwner : global::System.Text.Json.Serialization.IJsonOnDeser
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Id=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Id));
+        sb.Append(", MicrochipId=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.MicrochipId));
         sb.Append(", Name=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Name));
         sb.Append(", Category=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Category));

@@ -58,6 +58,7 @@ defmodule PetstoreClient.Models.Pet do
 
   @type t :: %__MODULE__{
           id: integer() | nil,
+          microchip_id: integer() | nil,
           name: String.t(),
           category: PetstoreClient.Models.Category.t() | nil,
           photo_urls: MapSet.t(String.t()),
@@ -78,6 +79,7 @@ defmodule PetstoreClient.Models.Pet do
   ]
   defstruct [
     :id,
+    :microchip_id,
     :name,
     :category,
     :photo_urls,
@@ -97,6 +99,7 @@ defmodule PetstoreClient.Models.Pet do
   def attribute_map do
     %{
       id: "id",
+      microchip_id: "microchipId",
       name: "name",
       category: "category",
       photo_urls: "photoUrls",
@@ -123,6 +126,7 @@ defmodule PetstoreClient.Models.Pet do
   def json_key_order do
     [
       "id",
+      "microchipId",
       "name",
       "category",
       "photoUrls",
@@ -186,6 +190,7 @@ defmodule PetstoreClient.Models.Pet do
   def openapi_types do
     %{
       id: "integer()",
+      microchip_id: "integer()",
       name: "String.t()",
       category: "Category",
       photo_urls: "MapSet.t(String.t())",

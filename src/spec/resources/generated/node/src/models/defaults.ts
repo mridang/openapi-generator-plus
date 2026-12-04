@@ -17,6 +17,7 @@ import {
   ObjectSerializer,
   decodePlainNumber,
   decodePlainNumberArray,
+  decodeInt64Field,
   plainDate,
 } from "../object-serializer.js";
 import { Decimal } from "../brand.js";
@@ -107,7 +108,11 @@ export class Defaults {
   @Expose({ name: "weight" })
   readonly weight?: number = 2;
   @Expose({ name: "ceiling" })
-  readonly ceiling?: number = 9000000000;
+  /* An int64 is a bigint: decode reads its exact digits from the JSON source text, never a rounded double. */
+  @Transform(({ obj }) => decodeInt64Field(obj, "ceiling"), {
+    toClassOnly: true,
+  })
+  readonly ceiling?: bigint = 9000000000n;
   @Expose({ name: "enabled" })
   readonly enabled?: boolean = true;
   @Expose({ name: "tags" })
@@ -136,7 +141,7 @@ export class Defaults {
     { toClassOnly: true },
   )
   readonly categories?: Array<Category> = [
-    new Category({ id: 1, name: "first" }),
+    new Category({ id: 1n, name: "first" }),
   ];
   @Expose({ name: "modes" })
   readonly modes?: Array<DefaultsModesEnum> = [
@@ -213,7 +218,7 @@ export class Defaults {
       this.weight = 2;
     }
     if (this.ceiling === undefined) {
-      this.ceiling = 9000000000;
+      this.ceiling = 9000000000n;
     }
     if (this.enabled === undefined) {
       this.enabled = true;
@@ -237,7 +242,7 @@ export class Defaults {
       this.stamps = [new Date("2024-01-02T03:04:05.000+00:00")];
     }
     if (this.categories === undefined) {
-      this.categories = [new Category({ id: 1, name: "first" })];
+      this.categories = [new Category({ id: 1n, name: "first" })];
     }
     if (this.modes === undefined) {
       this.modes = [DefaultsModesEnum.Low, DefaultsModesEnum.High];
@@ -340,17 +345,23 @@ export class Defaults {
     if (this.weight != null && !Number.isFinite(this.weight)) {
       throw new TypeError(`weight must be a finite number, got ${this.weight}`);
     }
-    if (this.ceiling != null && typeof this.ceiling !== "number") {
+    if (
+      this.ceiling != null &&
+      typeof this.ceiling !== "bigint" &&
+      typeof this.ceiling !== "number"
+    ) {
       throw new TypeError(
         `ceiling must be a number, got ${typeof this.ceiling}`,
       );
     }
-    if (
-      this.ceiling != null &&
-      typeof this.ceiling === "number" &&
-      !Number.isInteger(this.ceiling)
-    ) {
+    if (this.ceiling != null && typeof this.ceiling === "number") {
       throw new TypeError(`ceiling must be an integer, got ${this.ceiling}`);
+    }
+    if (
+      typeof this.ceiling === "bigint" &&
+      (this.ceiling < -(2n ** 63n) || this.ceiling > 2n ** 63n - 1n)
+    ) {
+      throw new TypeError(`ceiling is outside the 64-bit integer range`);
     }
     if (this.enabled != null && typeof this.enabled !== "boolean") {
       throw new TypeError(
