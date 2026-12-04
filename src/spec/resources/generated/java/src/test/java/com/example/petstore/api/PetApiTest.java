@@ -1542,7 +1542,7 @@ class PetApiTest {
   @Test
   @Tag("operations151")
   @DisplayName("a passport in a second media type with the same schema decodes to the same model")
-  void aPassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel() throws Exception {
+  void passportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel() throws Exception {
     PetPassport result = api.getPetPassport(1L);
     assertNotNull(result);
   }

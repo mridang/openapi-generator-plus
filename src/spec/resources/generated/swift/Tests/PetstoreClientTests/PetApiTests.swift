@@ -353,7 +353,7 @@ final class PetApiTests {
   @Test("a passport in a second media type with the same schema decodes to the same model")
   func testAPassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel() async throws {
     let api = petApiForIntegration()
-    let result = try await api.getPetPassport(id: 1)
+    let result = try await api.getPetPassport(petId: 1)
     #expect(result.pet != nil)
   }
 
