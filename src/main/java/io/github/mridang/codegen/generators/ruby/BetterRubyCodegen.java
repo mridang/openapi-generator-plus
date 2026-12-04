@@ -239,7 +239,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     /** {@inheritDoc} */
     @Override
     protected String getFormatterDockerImage() {
-        return "ruby:3.2@sha256:d3bcbd845d26ae1efafcc987f641aa9ac796267b9b857e0f196a2b05070c8330";
+        return "ruby:4.0@sha256:34cb94836236c710488cf96895df06baedd934d4b313a164d26854794d5912d9";
     }
 
     /** {@inheritDoc} */
