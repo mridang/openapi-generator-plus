@@ -42,6 +42,7 @@ from ..auth.authenticator import Authenticator
 from ..errors import ApiException
 from .options.create_account_options import CreateAccountOptions
 from .options.delete_order_options import DeleteOrderOptions
+from .options.export_order_lines_options import ExportOrderLinesOptions
 from .options.export_orders_options import ExportOrdersOptions
 from .options.export_orders_sequence_options import ExportOrdersSequenceOptions
 from .options.get_audit_trail_options import GetAuditTrailOptions
@@ -71,6 +72,7 @@ from .options.search_store_options import SearchStoreOptions
 from .options.submit_allowance_options import SubmitAllowanceOptions
 from .options.trace_memo_options import TraceMemoOptions
 from .options.watch_notices_options import WatchNoticesOptions
+from .options.watch_order_envelopes_options import WatchOrderEnvelopesOptions
 from .options.watch_orders_options import WatchOrdersOptions
 
 
@@ -130,6 +132,14 @@ class StoreApiProtocol(Protocol):
         options: Optional[DeleteOrderOptions] = None,
     ) -> "ApiResult[None]":
         """The ``delete_order`` operation with its status code, headers and body."""
+        ...
+
+    async def export_order_lines_stream(
+        self,
+        options: Optional[ExportOrderLinesOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
+    ) -> JsonLinesStream[Order]:
+        """The ``export_order_lines_stream`` operation: its JSON Lines items as a stream."""
         ...
 
     async def export_orders_stream(
@@ -544,6 +554,14 @@ class StoreApiProtocol(Protocol):
         """The ``watch_notices_stream`` operation: its server-sent events as a stream."""
         ...
 
+    async def watch_order_envelopes_stream(
+        self,
+        options: Optional[WatchOrderEnvelopesOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
+    ) -> SseStream[Order]:
+        """The ``watch_order_envelopes_stream`` operation: its server-sent events as a stream."""
+        ...
+
     async def watch_orders_stream(
         self,
         options: Optional[WatchOrdersOptions] = None,
@@ -695,6 +713,38 @@ class StoreApi(BaseApi):
             operation_id="deleteOrder",
             url_template="/store/order/{orderId}",
             request_options=options,
+        )
+
+    async def export_order_lines_stream(
+        self,
+        options: Optional[ExportOrderLinesOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
+    ) -> JsonLinesStream[Order]:
+        """Exports every order as JSON Lines, with an item schema beside the array schema
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
+        :return: JsonLinesStream[Order]
+        :raises ApiException: if the first request fails
+        """
+        path = "/store/orders/lines"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_json_lines(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/x-ndjson"],
+            "application/json",
+            NO_AUTH,
+            operation_name="export_order_lines",
+            operation_id="exportOrderLines",
+            url_template="/store/orders/lines",
+            request_options=options,
+            item_type="Order",
+            stream_options=stream_options,
         )
 
     async def export_orders_stream(
@@ -2626,6 +2676,38 @@ class StoreApi(BaseApi):
             operation_id="watchNotices",
             url_template="/store/notices",
             request_options=options,
+            stream_options=stream_options,
+        )
+
+    async def watch_order_envelopes_stream(
+        self,
+        options: Optional[WatchOrderEnvelopesOptions] = None,
+        stream_options: Optional[StreamOptions] = None,
+    ) -> SseStream[Order]:
+        """Streams order changes as server-sent events whose data is JSON
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :param stream_options: the stream settings: idle timeout, reconnects, reconnect delay, last event id and the longest line or event
+        :return: SseStream[Order]
+        :raises ApiException: if the first request fails
+        """
+        path = "/store/orders/envelopes"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_sse(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["text/event-stream"],
+            "application/json",
+            NO_AUTH,
+            operation_name="watch_order_envelopes",
+            operation_id="watchOrderEnvelopes",
+            url_template="/store/orders/envelopes",
+            request_options=options,
+            item_type="Order",
             stream_options=stream_options,
         )
 

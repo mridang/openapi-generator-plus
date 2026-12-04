@@ -73,6 +73,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Create an adoption request
+   * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    * @param adoption  (required)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Adoption
@@ -141,6 +142,7 @@ export class AdoptionsApi extends BaseApi implements AdoptionsApiInterface {
 
   /**
    * Fetch the decision on an adoption
+   * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
    * @param adoptionId  (required)
    * @param options options for query, header, form, and cookie parameters
    * @param options.maxFee Highest fee in USD the caller will pay (optional)

@@ -39,6 +39,8 @@ public class StoreApi : BaseApi, IStoreApi
 {
     private static readonly string[] CreateAccountAccepts = ["application/json"];
 
+    private static readonly string[] ExportOrderLinesAccepts = ["application/x-ndjson"];
+
     private static readonly string[] ExportOrdersAccepts = ["application/x-ndjson"];
 
     private static readonly string[] ExportOrdersSequenceAccepts = ["application/json-seq"];
@@ -88,6 +90,8 @@ public class StoreApi : BaseApi, IStoreApi
     private static readonly string[] SearchStoreAccepts = ["application/json"];
 
     private static readonly string[] WatchNoticesAccepts = ["text/event-stream"];
+
+    private static readonly string[] WatchOrderEnvelopesAccepts = ["text/event-stream"];
 
     private static readonly string[] WatchOrdersAccepts = ["text/event-stream"];
 
@@ -269,6 +273,46 @@ public class StoreApi : BaseApi, IStoreApi
                 operationName: "StoreApi.DeleteOrder",
                 operationId: "deleteOrder",
                 urlTemplate: "/store/order/{orderId}",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Exports every order as JSON Lines, with an item schema beside the array schema
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<JsonLinesStream<Order>> ExportOrderLinesStreamAsync(
+        ExportOrderLinesOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/orders/lines";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForJsonLinesAsync<Order>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                ExportOrderLinesAccepts,
+                "application/json",
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.ExportOrderLines",
+                operationId: "exportOrderLines",
+                urlTemplate: "/store/orders/lines",
+                streamOptions: streamOptions,
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,
                 maxRetries: options?.MaxRetries,
@@ -2862,6 +2906,47 @@ public class StoreApi : BaseApi, IStoreApi
                 urlTemplate: "/store/notices",
                 terminator: null,
                 text: true,
+                streamOptions: streamOptions,
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Streams order changes as server-sent events whose data is JSON
+    /// </summary>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="streamOptions">The stream settings (idle timeout, reconnects, last event id, size limit), or null for the defaults.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<SseStream<Order>> WatchOrderEnvelopesStreamAsync(
+        WatchOrderEnvelopesOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/store/orders/envelopes";
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForSseAsync<Order>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                WatchOrderEnvelopesAccepts,
+                "application/json",
+                NoAuth.Instance,
+                cancellationToken: cancellationToken,
+                operationName: "StoreApi.WatchOrderEnvelopes",
+                operationId: "watchOrderEnvelopes",
+                urlTemplate: "/store/orders/envelopes",
+                terminator: null,
                 streamOptions: streamOptions,
                 timeout: options?.Timeout,
                 extraHeaders: options?.Headers,

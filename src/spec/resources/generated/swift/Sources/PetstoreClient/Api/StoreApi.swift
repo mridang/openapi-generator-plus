@@ -150,6 +150,46 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return try await invokeAPIForEmptyResult(params)
   }
 
+  /// Exports every order as JSON Lines, with an item schema beside the array schema
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  public func exportOrderLinesStream(
+    options: ExportOrderLinesOptions? = nil, streamOptions: StreamOptions? = nil
+  ) async throws -> JsonLinesStream<Order> {
+
+    let path = "/store/orders/lines"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/x-ndjson"],
+      contentType: "application/json",
+      returnType: "JsonLinesStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.exportOrderLines",
+      operationId: "exportOrderLines",
+      urlTemplate: "/store/orders/lines",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForJsonLines(
+      params, streamOptions: streamOptions,
+      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
+  }
+
   /// Exports every order as JSON Lines
   ///
   /// - Parameters:
@@ -1845,6 +1885,46 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
     return try await invokeAPIForSse(
       params, streamOptions: streamOptions,
       decode: { (text: String) -> String in text })
+  }
+
+  /// Streams order changes as server-sent events whose data is JSON
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///   - streamOptions: The stream settings (`idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`), or nil for the defaults.
+  public func watchOrderEnvelopesStream(
+    options: WatchOrderEnvelopesOptions? = nil, streamOptions: StreamOptions? = nil
+  ) async throws -> SseStream<Order> {
+
+    let path = "/store/orders/envelopes"
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["text/event-stream"],
+      contentType: "application/json",
+      returnType: "SseStream<Order>",
+      auth: BaseApi.noAuthSentinel,
+      operation: "StoreApi.watchOrderEnvelopes",
+      operationId: "watchOrderEnvelopes",
+      urlTemplate: "/store/orders/envelopes",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForSse(
+      params, streamOptions: streamOptions,
+      decode: { try BaseApi.decodeStreamItem($0, as: Order.self) })
   }
 
   /// Streams order changes as server-sent events

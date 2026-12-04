@@ -22,6 +22,12 @@
     </Or>
     <Bug pattern="IMPROPER_UNICODE"/>
   </Match>
+  <!-- Media types are ASCII tokens (RFC 9110): lower-casing one with Locale.ROOT
+       to pick its named variant is safe. -->
+  <Match>
+    <Class name="io.github.mridang.codegen.generators.MediaTypeVariants"/>
+    <Bug pattern="IMPROPER_UNICODE"/>
+  </Match>
   <!-- HTTP header names are ASCII tokens (RFC 9110): lower-casing one with Locale.ROOT
        to compare it with the reserved names is safe. -->
   <Match>

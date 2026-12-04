@@ -67,6 +67,7 @@ type StoreApiInterface interface {
 	CreateAccountWithHTTPInfo(ctx context.Context, account Account, callOptions ...RequestOption) (*ApiResult[Account], error)
 	DeleteOrder(ctx context.Context, orderId int64, callOptions ...RequestOption) error
 	DeleteOrderWithHTTPInfo(ctx context.Context, orderId int64, callOptions ...RequestOption) (*ApiResult[any], error)
+	ExportOrderLinesStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	ExportOrdersStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	ExportOrdersSequenceStream(ctx context.Context, callOptions ...RequestOption) (*JsonLinesStream[Order], error)
 	GetAuditTrail(ctx context.Context, options *opts.GetAuditTrailOptions, callOptions ...RequestOption) (*ApiResponse, error)
@@ -122,6 +123,7 @@ type StoreApiInterface interface {
 	TraceMemo(ctx context.Context, memoId string, callOptions ...RequestOption) error
 	TraceMemoWithHTTPInfo(ctx context.Context, memoId string, callOptions ...RequestOption) (*ApiResult[any], error)
 	WatchNoticesStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[string], error)
+	WatchOrderEnvelopesStream(ctx context.Context, callOptions ...RequestOption) (*SseStream[Order], error)
 	WatchOrdersStream(ctx context.Context, options *opts.WatchOrdersOptions, callOptions ...RequestOption) (*SseStream[Order], error)
 }
 
@@ -338,6 +340,54 @@ func (a *StoreApi) DeleteOrderWithHTTPInfo(ctx context.Context, orderId int64, c
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
+}
+
+// ExportOrderLinesStream Exports every order as JSON Lines, with an item schema beside the array schema
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithIdleTimeout and WithMaxEventBytes.
+//
+// The call returns once the response headers arrive: range over the stream's
+// All method to read it, and Close it when you stop early.
+//
+// GET /store/orders/lines
+func (a *StoreApi) ExportOrderLinesStream(ctx context.Context, callOptions ...RequestOption) (_ *JsonLinesStream[Order], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/orders/lines"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	params := invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "exportOrderLines",
+		urlTemplate:  "/store/orders/lines",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/x-ndjson"},
+		contentType:  "application/json",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	}
+	return invokeJsonLines(a.baseApi, params, decodeItem[Order], false)
 }
 
 // ExportOrdersStream Exports every order as JSON Lines
@@ -3893,6 +3943,54 @@ func (a *StoreApi) WatchNoticesStream(ctx context.Context, callOptions ...Reques
 		schemeGroups: [][]string{},
 	}
 	return invokeSse(a.baseApi, params, decodeText, nil)
+}
+
+// WatchOrderEnvelopesStream Streams order changes as server-sent events whose data is JSON
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries, WithIdleTimeout and WithMaxEventBytes, and for the reconnections WithMaxReconnects, WithReconnectDelay and WithLastEventID.
+//
+// The call returns once the response headers arrive: range over the stream's
+// All method to read it, and Close it when you stop early.
+//
+// GET /store/orders/envelopes
+func (a *StoreApi) WatchOrderEnvelopesStream(ctx context.Context, callOptions ...RequestOption) (_ *SseStream[Order], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+
+	path := "/store/orders/envelopes"
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	params := invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "watchOrderEnvelopes",
+		urlTemplate:  "/store/orders/envelopes",
+		call:         call,
+		order:        []string{},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"text/event-stream"},
+		contentType:  "application/json",
+		auth:         noAuth,
+		schemes:      []string{},
+		schemeGroups: [][]string{},
+	}
+	return invokeSse(a.baseApi, params, decodeItem[Order], nil)
 }
 
 // WatchOrdersStream Streams order changes as server-sent events

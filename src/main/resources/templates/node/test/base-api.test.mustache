@@ -1175,7 +1175,7 @@ describe('BaseApi', () => {
   });
 
   // The image/png variant of setPetAvatar (D261) sends its own declared type.
-  // bhv: operations071
+  // bhv: operations150
   test('set pet avatar as png sends the image/png variant', async () => {
     const payload = Buffer.from([0x89, 0x50, 0x4E, 0x47]);
     const pngClient = new CapturingApiClient();

@@ -289,26 +289,9 @@ class TestPetApi:
 
     @pytest.mark.bhv("operations070")
     async def test_setting_a_pet_avatar_uploads_the_avatar_bytes(self) -> None:
-        await self.api.set_pet_avatar(1, BodySource.of(b"\xff\xd8\xff"))
+        await self.api.set_pet_avatar_jpeg(1, BodySource.of(b"\xff\xd8\xff"))
 
         assert True
-
-    @pytest.mark.bhv("operations076")
-    async def test_set_pet_avatar_rejects_an_unrecognised_request_content_type(
-        self,
-    ) -> None:
-        # An unknown request_content_type must be rejected client-side (ValueError),
-        # not passed onto the wire as an undeclared Content-Type.
-        with pytest.raises(ValueError) as excinfo:
-            await self.api.set_pet_avatar(
-                1,
-                BodySource.of(b"\xff\xd8\xff"),
-                request_content_type="application/unknown-type",
-            )
-        assert str(excinfo.value) == (
-            "Unsupported request content-type 'application/unknown-type' for "
-            "set_pet_avatar; declared types are [image/jpeg, image/png, application/json]"
-        )
 
     @pytest.mark.bhv("operations073")
     async def test_set_pet_avatar_streams_raw_bytes_with_declared_content_type(
@@ -344,34 +327,25 @@ class TestPetApi:
         config = Configuration.builder().base_url(f"http://127.0.0.1:{port}").build()
         api = PetApi(config=config)
 
-        await api.set_pet_avatar(1, BodySource.of(payload))
+        await api.set_pet_avatar_jpeg(1, BodySource.of(payload))
 
         assert captured.get("body") == payload
         assert captured.get("content_type") == "image/jpeg"
 
-    @pytest.mark.bhv("operations071")
-    async def test_set_pet_avatar_honours_the_selected_request_content_type(
+    @pytest.mark.bhv("operations150")
+    async def test_set_pet_avatar_png_sends_the_png_variant_with_its_content_type(
         self,
     ) -> None:
-        # setPetAvatar (PUT /pet/{petId}/avatar) declares request content types
-        # image/jpeg, image/png and application/json. The generated method now
-        # exposes an OPTIONAL request_content_type selector. Assert two cases:
-        #   (1) Called WITHOUT a selector, the request carries the FIRST declared
-        #       content type (image/jpeg) — backward compatible.
-        #   (2) Called WITH the selector set to 'image/png' and the same raw
-        #       bytes, the request carries Content-Type: image/png (NOT jpeg).
+        # setPetAvatarPng is the image/png variant of setPetAvatar (D261): it takes the same raw
+        # body source and sends the declared image/png Content-Type, not the plain method's JSON.
         payload = b"\x89PNG\r\n\x1a\n"  # PNG signature
-        captured: List[Dict[str, Any]] = []
+        captured: Dict[str, Any] = {}
 
         class Handler(BaseHTTPRequestHandler):
             def do_PUT(self) -> None:
                 length = int(self.headers.get("Content-Length", 0))
-                captured.append(
-                    {
-                        "body": self.rfile.read(length),
-                        "content_type": self.headers.get("Content-Type"),
-                    }
-                )
+                captured["body"] = self.rfile.read(length)
+                captured["content_type"] = self.headers.get("Content-Type")
                 self.send_response(200)
                 self.end_headers()
 
@@ -380,30 +354,17 @@ class TestPetApi:
 
         server = HTTPServer(("127.0.0.1", 0), Handler)
         port = server.server_address[1]
-
-        def serve_twice() -> None:
-            server.handle_request()
-            server.handle_request()
-
-        thread = threading.Thread(target=serve_twice)
+        thread = threading.Thread(target=server.handle_request)
         thread.daemon = True
         thread.start()
 
         config = Configuration.builder().base_url(f"http://127.0.0.1:{port}").build()
         api = PetApi(config=config)
 
-        # (1) No selector — defaults to the first declared content type.
-        await api.set_pet_avatar(1, BodySource.of(payload))
-        # (2) Selector set to image/png — overrides the Content-Type header.
-        await api.set_pet_avatar(
-            1, BodySource.of(payload), request_content_type="image/png"
-        )
+        await api.set_pet_avatar_png(1, BodySource.of(payload))
 
-        assert len(captured) == 2
-        assert captured[0]["body"] == payload
-        assert captured[0]["content_type"] == "image/jpeg"
-        assert captured[1]["body"] == payload
-        assert captured[1]["content_type"] == "image/png"
+        assert captured.get("body") == payload
+        assert captured.get("content_type") == "image/png"
 
     @pytest.mark.bhv("operations850")
     async def test_upload_pet_scan_sends_the_chosen_type_inside_the_declared_media_range(
@@ -544,90 +505,6 @@ class TestPetApi:
 
         assert result is not None
         assert isinstance(result, ApiResponse)
-
-    @pytest.mark.bhv("operations093")
-    async def test_upload_pet_document_rejects_an_undeclared_request_content_type(
-        self,
-    ) -> None:
-        # uploadPetDocument (POST /pet/{petId}/documents) declares TWO request
-        # content types: multipart/form-data AND application/octet-stream. The
-        # generated method exposes an OPTIONAL request_content_type selector.
-        # Assert two cases by capturing the outbound Content-Type and raw body:
-        #   (1) Selecting application/octet-stream sends the file's RAW bytes
-        #       with Content-Type: application/octet-stream — NO multipart
-        #       envelope, NO boundary, NOT base64. The text metadata parts
-        #       (documentType, notes) have no place on the wire for a raw
-        #       stream and are dropped.
-        #   (2) Called WITHOUT a selector it defaults to the FIRST declared
-        #       type (multipart/form-data) and still sends a multipart body —
-        #       guards against over-correcting the octet-stream fix.
-        file_bytes = b"\x00\x01\x02PDFraw\xff"
-        captured: List[Dict[str, Any]] = []
-
-        class Handler(BaseHTTPRequestHandler):
-            def do_POST(self) -> None:
-                length = int(self.headers.get("Content-Length", 0))
-                captured.append(
-                    {
-                        "body": self.rfile.read(length),
-                        "content_type": self.headers.get("Content-Type"),
-                    }
-                )
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.end_headers()
-                self.wfile.write(b"{}")
-
-            def log_message(self, format: str, *args: object) -> None:
-                pass
-
-        server = HTTPServer(("127.0.0.1", 0), Handler)
-        port = server.server_address[1]
-
-        def serve_twice() -> None:
-            server.handle_request()
-            server.handle_request()
-
-        thread = threading.Thread(target=serve_twice)
-        thread.daemon = True
-        thread.start()
-
-        config = Configuration.builder().base_url(f"http://127.0.0.1:{port}").build()
-        api = PetApi(config=config)
-
-        # (1) Select application/octet-stream — raw bytes, no multipart.
-        await api.upload_pet_document(
-            1,
-            UploadPetDocumentOptions(
-                file=BodySource.of(file_bytes), document_type="x", notes="y"
-            ),
-            request_content_type="application/octet-stream",
-        )
-        # (2) No selector — defaults to multipart/form-data.
-        await api.upload_pet_document(
-            1,
-            UploadPetDocumentOptions(
-                file=BodySource.of(file_bytes), document_type="x", notes="y"
-            ),
-        )
-
-        assert len(captured) == 2
-
-        octet = captured[0]
-        assert octet["content_type"] == "application/octet-stream"
-        # The body is the file's RAW bytes — byte-for-byte, no envelope.
-        assert octet["body"] == file_bytes
-        # Hard guard against over-correction: no multipart framing whatsoever.
-        assert b"multipart" not in (octet["content_type"] or "").encode()
-        assert b"boundary" not in (octet["content_type"] or "").encode()
-        assert b"Content-Disposition" not in octet["body"]
-
-        multipart = captured[1]
-        assert (multipart["content_type"] or "").startswith("multipart/form-data")
-        assert b"boundary=" in (multipart["content_type"] or "").encode()
-        # The multipart envelope carries the file part and is NOT the bare bytes.
-        assert b"Content-Disposition" in multipart["body"]
-        assert multipart["body"] != file_bytes
 
     @pytest.mark.bhv("operations095")
     async def test_upload_pet_document_sends_primitive_fields_as_plain_text_parts(
@@ -877,6 +754,42 @@ class TestPetApi:
         assert result is not None
         assert isinstance(result, PetPassport)
 
+    @pytest.mark.bhv("operations151")
+    async def test_a_passport_in_a_second_media_type_with_the_same_schema_decodes_to_the_same_model(
+        self,
+    ) -> None:
+        # D261: application/json and application/vnd.petstore.passport+json share one schema, so
+        # the one method decodes the body whichever Content-Type the server sends.
+        body = b'{"thumbnail": "dGVzdC10aHVtYm5haWw="}'
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                self.send_response(200)
+                self.send_header(
+                    "Content-Type", "application/vnd.petstore.passport+json"
+                )
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, format: str, *args: object) -> None:
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.handle_request)
+        thread.daemon = True
+        thread.start()
+
+        config = (
+            Configuration.builder()
+            .base_url(f"http://127.0.0.1:{server.server_address[1]}")
+            .build()
+        )
+        result = await PetApi(config=config).get_pet_passport(1)
+        server.server_close()
+
+        assert isinstance(result, PetPassport)
+
     @pytest.mark.bhv("operations058")
     async def test_getting_a_pet_tag_returns_the_tag(self) -> None:
         result = await self.api.get_pet_tag(
@@ -1122,24 +1035,6 @@ class TestPetApi:
             )
         )
         assert captured["path"].startswith("/pet/byName/a..b?")
-
-    @pytest.mark.bhv("operations072")
-    async def test_set_pet_avatar_sends_the_bytes_verbatim_under_the_json_selector(
-        self,
-    ) -> None:
-        client = _RecordingApiClient()
-        api = PetApi(
-            api_client=client,
-            config=Configuration.builder().base_url("http://localhost").build(),
-        )
-        await api.set_pet_avatar(
-            1,
-            BodySource.of(b"\xff\xd8\xff\xe0"),
-            request_content_type="application/json",
-        )
-        assert isinstance(client.body, BodySource)
-        assert b"".join(client.body.open()) == b"\xff\xd8\xff\xe0"
-        assert client.headers.get("Content-Type") == "application/json"
 
     @pytest.mark.bhv("operations077")
     async def test_set_pet_avatar_thumbnail_still_sends_a_byte_body_as_a_base64_json_string(
@@ -1490,13 +1385,7 @@ class TestPetApi:
             config=Configuration.builder().base_url("http://localhost").build(),
         )
         file_bytes = b"\x00\x01PDF\xff"
-        await api.upload_pet_document(
-            1,
-            UploadPetDocumentOptions(
-                file=BodySource.of(file_bytes), document_type="x", notes="y"
-            ),
-            request_content_type="application/octet-stream",
-        )
+        await api.upload_pet_document_octet(1, BodySource.of(file_bytes))
         assert isinstance(client.body, BodySource)
         assert b"".join(client.body.open()) == file_bytes
         assert client.headers.get("Content-Type") == "application/octet-stream"

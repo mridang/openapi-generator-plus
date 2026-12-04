@@ -12,6 +12,7 @@ module Petstore::Client
       def create_account_with_http_info: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::ApiResult[Models::Account]
       def delete_order: (Integer order_id, ?Options::DeleteOrderOptions? options) -> void
       def delete_order_with_http_info: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def export_order_lines_stream: (?Options::ExportOrderLinesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_stream: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_sequence_stream: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def get_audit_trail: (?Options::GetAuditTrailOptions? options) -> Models::ApiResponse
@@ -67,6 +68,7 @@ module Petstore::Client
       def trace_memo: (String memo_id, ?Options::TraceMemoOptions? options) -> void
       def trace_memo_with_http_info: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def watch_notices_stream: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
+      def watch_order_envelopes_stream: (?Options::WatchOrderEnvelopesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
       def watch_orders_stream: (?Options::WatchOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
     end
     class StoreApi < BaseApi
@@ -75,6 +77,7 @@ module Petstore::Client
       def create_account_with_http_info: (Models::Account account, ?Options::CreateAccountOptions? options) -> ::Petstore::Client::ApiResult[Models::Account]
       def delete_order: (Integer order_id, ?Options::DeleteOrderOptions? options) -> void
       def delete_order_with_http_info: (Integer order_id, ?Options::DeleteOrderOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def export_order_lines_stream: (?Options::ExportOrderLinesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_stream: (?Options::ExportOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def export_orders_sequence_stream: (?Options::ExportOrdersSequenceOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::JsonLinesStream
       def get_audit_trail: (?Options::GetAuditTrailOptions? options) -> Models::ApiResponse
@@ -130,6 +133,7 @@ module Petstore::Client
       def trace_memo: (String memo_id, ?Options::TraceMemoOptions? options) -> void
       def trace_memo_with_http_info: (String memo_id, ?Options::TraceMemoOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def watch_notices_stream: (?Options::WatchNoticesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
+      def watch_order_envelopes_stream: (?Options::WatchOrderEnvelopesOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
       def watch_orders_stream: (?Options::WatchOrdersOptions? options, ?::Petstore::Client::StreamOptions? stream_options) -> ::Petstore::Client::SseStream
     end
   end

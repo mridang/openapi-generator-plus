@@ -57,6 +57,7 @@
         <type fullname="PetstoreClient.Models.PetCriteria" preserve="all" />
         <type fullname="PetstoreClient.Models.PetEventPage" preserve="all" />
         <type fullname="PetstoreClient.Models.PetFood" preserve="all" />
+        <type fullname="PetstoreClient.Models.PetLabel" preserve="all" />
         <type fullname="PetstoreClient.Models.PetMatchPage" preserve="all" />
         <type fullname="PetstoreClient.Models.PetNextUrlPage" preserve="all" />
         <type fullname="PetstoreClient.Models.PetNotePage" preserve="all" />

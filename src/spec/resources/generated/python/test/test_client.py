@@ -876,6 +876,10 @@ class TestMocking:
         assert pet_group is client.pet
         assert "add_pet" in pet_listed
         assert "add_pet_with_http_info" in pet_listed
+        assert "add_pet_label" in pet_listed
+        assert "add_pet_label_with_http_info" in pet_listed
+        assert "add_pet_label_form" in pet_listed
+        assert "add_pet_label_form_with_http_info" in pet_listed
         assert "add_pet_photos" in pet_listed
         assert "add_pet_photos_with_http_info" in pet_listed
         assert "add_pet_treatment" in pet_listed
@@ -938,8 +942,16 @@ class TestMocking:
         assert "list_pets_after_with_http_info" in pet_listed
         assert "post_note" in pet_listed
         assert "post_note_with_http_info" in pet_listed
+        assert "post_note_xml" in pet_listed
+        assert "post_note_xml_with_http_info" in pet_listed
+        assert "read_pet_as_machine" in pet_listed
+        assert "read_pet_as_machine_with_http_info" in pet_listed
         assert "set_pet_avatar" in pet_listed
         assert "set_pet_avatar_with_http_info" in pet_listed
+        assert "set_pet_avatar_jpeg" in pet_listed
+        assert "set_pet_avatar_jpeg_with_http_info" in pet_listed
+        assert "set_pet_avatar_png" in pet_listed
+        assert "set_pet_avatar_png_with_http_info" in pet_listed
         assert "set_pet_avatar_thumbnail" in pet_listed
         assert "set_pet_avatar_thumbnail_with_http_info" in pet_listed
         assert "set_pet_preferences" in pet_listed
@@ -950,6 +962,8 @@ class TestMocking:
         assert "upload_pet_certificate_with_http_info" in pet_listed
         assert "upload_pet_document" in pet_listed
         assert "upload_pet_document_with_http_info" in pet_listed
+        assert "upload_pet_document_octet" in pet_listed
+        assert "upload_pet_document_octet_with_http_info" in pet_listed
         assert "upload_pet_scan" in pet_listed
         assert "upload_pet_scan_with_http_info" in pet_listed
         problems_group: ProblemsApiProtocol = client.problems
@@ -974,6 +988,7 @@ class TestMocking:
         assert "create_account_with_http_info" in store_listed
         assert "delete_order" in store_listed
         assert "delete_order_with_http_info" in store_listed
+        assert "export_order_lines_stream" in store_listed
         assert "export_orders_stream" in store_listed
         assert "export_orders_sequence_stream" in store_listed
         assert "get_audit_trail" in store_listed
@@ -1029,6 +1044,7 @@ class TestMocking:
         assert "trace_memo" in store_listed
         assert "trace_memo_with_http_info" in store_listed
         assert "watch_notices_stream" in store_listed
+        assert "watch_order_envelopes_stream" in store_listed
         assert "watch_orders_stream" in store_listed
         client.close()
 

@@ -794,7 +794,7 @@ class PetApiTest {
         }
 
         @Test
-        @Tag("operations071")
+        @Tag("operations150")
         @DisplayName("set pet avatar as png sends the image/png variant")
         fun testSetPetAvatarAsPngSendsTheImagePngVariant() {
             var capturedContentType: String? = null
@@ -818,7 +818,7 @@ class PetApiTest {
         }
 
         @Test
-        @Tag("operations076")
+        @Tag("operations151")
         @DisplayName("a passport in a second media type with the same schema decodes to the same model")
         fun testAPassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel() {
             val result = runBlocking { api.getPetPassport(1L) }

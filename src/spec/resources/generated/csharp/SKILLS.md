@@ -370,9 +370,9 @@ using PetstoreClient.Api.Options;
 
 public static class JsonLinesFeed
 {
-    public static async Task ReadAsync(Client client, ExportOrdersOptions? options)
+    public static async Task ReadAsync(Client client, ExportOrderLinesOptions? options)
     {
-        await using JsonLinesStream<Order> feed = await client.Store.ExportOrdersStreamAsync(options);
+        await using JsonLinesStream<Order> feed = await client.Store.ExportOrderLinesStreamAsync(options);
         await foreach (Order item in feed)
         {
             Console.WriteLine(item);

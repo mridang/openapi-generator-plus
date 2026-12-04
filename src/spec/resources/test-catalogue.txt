@@ -389,11 +389,12 @@ operations067 | GetPetTag sends object-valued query and header parameters in the
 operations068 | GetPetTag serializes optional array query params as styled values
 operations069 | Serializes format:date query and header parameters as YYYY-MM-DD
 operations070 | Setting a pet avatar uploads the avatar bytes
-operations071 | Set pet avatar as PNG sends the image/png variant
+operations071 | Set pet avatar honours the selected request content type
+operations072 | Set pet avatar sends the bytes verbatim under the json selector
 operations073 | Set pet avatar streams raw bytes with declared content type
 operations074 | Setting a pet avatar thumbnail uploads the thumbnail bytes
 operations075 | Set_pet_preferences serialises the date-time form field in the canonical form
-operations076 | A passport in a second media type with the same schema decodes to the same model
+operations076 | SetPetAvatar rejects an unrecognised request content-type
 operations077 | SetPetAvatarThumbnail still sends a byte body as a base64 json string
 operations078 | Test add pet uses configured credentials when no scheme credential is held
 operations079 | Test add pet uses the credential of the scheme the spec requires
@@ -410,6 +411,7 @@ operations089 | Uploading a multipart mock sends the parts and returns the resul
 operations090 | Uploading a pet certificate sends the certificate and returns the result
 operations091 | Uploading a pet document sends the document and returns the result
 operations092 | Upload pet document octet stream selection sends raw bytes not multipart
+operations093 | Upload pet document rejects an undeclared request content type
 operations094 | UploadPetDocument default selection still sends a multipart body
 operations095 | UploadPetDocument sends primitive fields as plain text parts
 operations096 | An operation without parameters or security takes per call headers
@@ -1121,6 +1123,8 @@ operations139 | A time query parameter keeps its fractional seconds when non-zer
 skills001 | The skills guide names the root error and the error types that are siblings of the API error
 operations147 | Multipart parts are built and sent in declaration order | multi
 operations148 | An operation uses the first scheme of its security requirement that the client holds
+operations150 | Set pet avatar as PNG sends the image/png variant
+operations151 | A passport in a second media type with the same schema decodes to the same model
 skills002 | The skills guide documents the retries in its configuration section
 operations153 | An operation with no chosen server is sent to the client base URL
 serializationobject189 | Mutually recursive models decode from nested JSON

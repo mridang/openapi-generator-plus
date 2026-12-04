@@ -255,7 +255,7 @@ class PetApiTest {
   @DisplayName("setting a pet avatar uploads the avatar bytes")
   void settingAPetAvatarUploadsTheAvatarBytes() throws Exception {
     BodySource fakeImageData = BodySource.of("fake-image-data".getBytes(StandardCharsets.UTF_8));
-    api.setPetAvatar(1L, fakeImageData);
+    api.setPetAvatarJpeg(1L, fakeImageData);
 
     assertThat(true).isTrue();
   }
@@ -1507,7 +1507,7 @@ class PetApiTest {
     // high-bit byte (0xFF) that a JSON encoder would mangle.
     byte[] payload = new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0};
 
-    petApi.setPetAvatar(1L, BodySource.of(payload));
+    petApi.setPetAvatarJpeg(1L, BodySource.of(payload));
 
     // The SDK hands the transport the body source unchanged.
     assertNotNull(capturing.capturedBody);
@@ -1526,41 +1526,26 @@ class PetApiTest {
   }
 
   @Test
-  @Tag("operations071")
-  @DisplayName("set pet avatar honours the selected request content type")
-  void setPetAvatarHonoursTheSelectedRequestContentType() throws Exception {
-    // setPetAvatar declares three request content-types
-    // (image/jpeg, image/png, application/json). The optional
-    // content-type selector must let the caller pick among them, with the
-    // chosen value sent as the Content-Type header. Omitting the selector
-    // must default to the FIRST declared type (image/jpeg) so existing
-    // call sites keep behaving exactly as before.
+  @Tag("operations150")
+  @DisplayName("set pet avatar as png sends the image/png variant")
+  void setPetAvatarAsPngSendsTheImagePngVariant() throws Exception {
     Configuration config = Configuration.builder().baseUrl("http://localhost").build();
+    byte[] payload = new byte[] {(byte) 0x89, (byte) 0x50, (byte) 0x4E, (byte) 0x47};
 
-    // The same raw bytes are used in both cases; only the selector differs.
-    byte[] payload = new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0};
-
-    // (1) No selector -> first declared content-type (image/jpeg).
-    CapturingApiClient defaultCapture = new CapturingApiClient();
-    PetApi defaultApi = new PetApi(defaultCapture, config);
-    defaultApi.setPetAvatar(1L, BodySource.of(payload));
-    assertNotNull(defaultCapture.capturedHeaders);
-    assertThat(defaultCapture.capturedHeaders).containsEntry("Content-Type", "image/jpeg");
-
-    // (2) Selector set to image/png -> Content-Type is image/png, not jpeg.
     CapturingApiClient pngCapture = new CapturingApiClient();
     PetApi pngApi = new PetApi(pngCapture, config);
-    pngApi.setPetAvatar(1L, BodySource.of(payload), null, "image/png");
+    pngApi.setPetAvatarPng(1L, BodySource.of(payload));
     assertNotNull(pngCapture.capturedHeaders);
     assertThat(pngCapture.capturedHeaders).containsEntry("Content-Type", "image/png");
-
-    // The raw bytes are unchanged regardless of the selected content-type.
     assertThat(pngCapture.capturedBody).isInstanceOf(BodySource.class);
-    byte[] wireBytes =
-        ((BodySource) java.util.Objects.requireNonNull(pngCapture.capturedBody))
-            .open()
-            .readAllBytes();
-    assertThat(wireBytes).isEqualTo(payload);
+  }
+
+  @Test
+  @Tag("operations151")
+  @DisplayName("a passport in a second media type with the same schema decodes to the same model")
+  void aPassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel() throws Exception {
+    PetPassport result = api.getPetPassport(1L);
+    assertNotNull(result);
   }
 
   @Test
@@ -1622,28 +1607,6 @@ class PetApiTest {
     } finally {
       server.stop(0);
     }
-  }
-
-  @Test
-  @Tag("operations072")
-  @DisplayName("set pet avatar sends the bytes verbatim under the json selector")
-  void setPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector() throws Exception {
-    // A format:binary body is never routed through the JSON serializer:
-    // the application/json selector only changes the Content-Type.
-    Configuration config = Configuration.builder().baseUrl("http://localhost").build();
-    byte[] payload = new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0};
-    CapturingApiClient jsonCapture = new CapturingApiClient();
-    PetApi jsonApi = new PetApi(jsonCapture, config);
-
-    jsonApi.setPetAvatar(1L, BodySource.of(payload), null, "application/json");
-
-    assertThat(jsonCapture.capturedHeaders).containsEntry("Content-Type", "application/json");
-    assertThat(jsonCapture.capturedBody).isInstanceOf(BodySource.class);
-    byte[] wireBytes =
-        ((BodySource) java.util.Objects.requireNonNull(jsonCapture.capturedBody))
-            .open()
-            .readAllBytes();
-    assertThat(wireBytes).isEqualTo(payload);
   }
 
   @Test
@@ -2043,48 +2006,6 @@ class PetApiTest {
     petApi.setPetAvatarThumbnail(1L, new SetPetAvatarThumbnailRequest(new byte[] {1, 2, 3, 4}));
 
     assertThat(capturing.capturedBody).isEqualTo("\"AQIDBA==\"");
-  }
-
-  @Test
-  @Tag("operations076")
-  @DisplayName("set pet avatar rejects an unrecognised request content type")
-  void setPetAvatarRejectsAnUnrecognisedRequestContentType() throws Exception {
-    CapturingApiClient capturing = new CapturingApiClient();
-    PetApi petApi =
-        new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
-
-    assertThatThrownBy(
-            () ->
-                petApi.setPetAvatar(
-                    1L, BodySource.of(new byte[] {1}), null, "application/unknown-type"))
-        .isExactlyInstanceOf(IllegalArgumentException.class)
-        .hasMessage(
-            "Unsupported request content-type 'application/unknown-type' for"
-                + " setPetAvatar; declared types are"
-                + " [image/jpeg, image/png, application/json]");
-    assertThat(capturing.capturedUrl).isNull();
-  }
-
-  @Test
-  @Tag("operations093")
-  @DisplayName("upload pet document rejects an undeclared request content type")
-  void uploadPetDocumentRejectsAnUndeclaredRequestContentType() throws Exception {
-    CapturingApiClient capturing = new CapturingApiClient();
-    PetApi petApi =
-        new PetApi(capturing, Configuration.builder().baseUrl("http://localhost").build());
-
-    assertThatThrownBy(
-            () ->
-                petApi.uploadPetDocument(
-                    1L,
-                    new UploadPetDocumentOptions(BodySource.of(new byte[] {1})),
-                    "application/unknown-type"))
-        .isExactlyInstanceOf(IllegalArgumentException.class)
-        .hasMessage(
-            "Unsupported request content-type 'application/unknown-type' for"
-                + " uploadPetDocument; declared types are"
-                + " [multipart/form-data, application/octet-stream]");
-    assertThat(capturing.capturedUrl).isNull();
   }
 
   private static final class SummaryRecording implements ApiClient {

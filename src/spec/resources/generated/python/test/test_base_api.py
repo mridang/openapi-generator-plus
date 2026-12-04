@@ -2912,8 +2912,10 @@ class TestBodySerialization:
             api_client=DefaultApiClient(), config=Configuration(base_url=server.url)
         )
 
-        await api.set_pet_avatar(1, BodySource.of(bytes([1, 2, 3])))
-        await api.set_pet_avatar(1, BodySource.once(io.BytesIO(bytes([4, 5, 6])), 3))
+        await api.set_pet_avatar_jpeg(1, BodySource.of(bytes([1, 2, 3])))
+        await api.set_pet_avatar_jpeg(
+            1, BodySource.once(io.BytesIO(bytes([4, 5, 6])), 3)
+        )
 
         assert server.bodies == ["\x01\x02\x03", "\x04\x05\x06"]
 

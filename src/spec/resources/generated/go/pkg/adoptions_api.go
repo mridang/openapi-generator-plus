@@ -54,6 +54,7 @@ type AdoptionsApiInterface interface {
 var _ AdoptionsApiInterface = (*AdoptionsApi)(nil)
 
 // CreateAdoption Create an adoption request
+// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: Options for this operation; it has no parameters of its own, so pass nil.
@@ -184,6 +185,7 @@ func (a *AdoptionsApi) CreateAdoptionWithHTTPInfo(ctx context.Context, adoption 
 }
 
 // GetAdoption Fetch the decision on an adoption
+// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
 //
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param options: Options for query, header, form, and cookie parameters.

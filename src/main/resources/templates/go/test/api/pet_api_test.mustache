@@ -497,7 +497,7 @@ func TestPetApi_GettingAPetPassportReturnsThePassportWithItsFields(t *testing.T)
 
 // The image/png variant of setPetAvatar (D261) sends its own declared type with
 // the raw bytes, and not the plain method's JSON body.
-// bhv: operations071
+// bhv: operations150
 func TestPetApi_SetPetAvatarPngSendsTheImagePngVariant(t *testing.T) {
 	t.Parallel()
 	payload := []byte{0x89, 0x50, 0x4E, 0x47}
@@ -540,7 +540,7 @@ func TestPetApi_SetPetAvatarPngSendsTheImagePngVariant(t *testing.T) {
 
 // A response in a second media type that shares the schema of the first decodes
 // to the same model whichever Content-Type comes back (D261).
-// bhv: operations076
+// bhv: operations151
 func TestPetApi_APassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel(t *testing.T) {
 	t.Parallel()
 	body := []byte(`{"thumbnail":"dGVzdC10aHVtYm5haWw="}`)

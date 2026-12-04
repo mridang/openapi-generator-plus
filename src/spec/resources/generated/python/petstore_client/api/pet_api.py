@@ -21,6 +21,7 @@ from petstore_client.models.pet_after_page import PetAfterPage
 from petstore_client.models.pet_archive_page import PetArchivePage
 from petstore_client.models.pet_catalog_page import PetCatalogPage
 from petstore_client.models.pet_event_page import PetEventPage
+from petstore_client.models.pet_label import PetLabel
 from petstore_client.models.pet_match_page import PetMatchPage
 from petstore_client.models.pet_next_url_page import PetNextUrlPage
 from petstore_client.models.pet_note_page import PetNotePage
@@ -30,6 +31,7 @@ from petstore_client.models.pet_passport import PetPassport
 from petstore_client.models.pet_treatment import PetTreatment
 from petstore_client.models.photo import Photo
 from petstore_client.models.post_note_request import PostNoteRequest
+from petstore_client.models.set_pet_avatar_request import SetPetAvatarRequest
 from petstore_client.models.set_pet_avatar_thumbnail_request import (
     SetPetAvatarThumbnailRequest,
 )
@@ -48,6 +50,8 @@ from ..value_serializer import ValueSerializer
 from ..auth.authenticator import Authenticator
 from ..errors import ApiException
 from .options.add_pet_options import AddPetOptions
+from .options.add_pet_label_options import AddPetLabelOptions
+from .options.add_pet_label_form_options import AddPetLabelFormOptions
 from .options.add_pet_photos_options import AddPetPhotosOptions
 from .options.add_pet_treatment_options import AddPetTreatmentOptions
 from .options.attach_pet_files_options import AttachPetFilesOptions
@@ -79,12 +83,17 @@ from .options.list_pet_offsets_options import ListPetOffsetsOptions
 from .options.list_pet_page_numbers_options import ListPetPageNumbersOptions
 from .options.list_pets_after_options import ListPetsAfterOptions
 from .options.post_note_options import PostNoteOptions
+from .options.post_note_xml_options import PostNoteXmlOptions
+from .options.read_pet_as_machine_options import ReadPetAsMachineOptions
 from .options.set_pet_avatar_options import SetPetAvatarOptions
+from .options.set_pet_avatar_jpeg_options import SetPetAvatarJpegOptions
+from .options.set_pet_avatar_png_options import SetPetAvatarPngOptions
 from .options.set_pet_avatar_thumbnail_options import SetPetAvatarThumbnailOptions
 from .options.set_pet_preferences_options import SetPetPreferencesOptions
 from .options.update_pet_options import UpdatePetOptions
 from .options.upload_pet_certificate_options import UploadPetCertificateOptions
 from .options.upload_pet_document_options import UploadPetDocumentOptions
+from .options.upload_pet_document_octet_options import UploadPetDocumentOctetOptions
 from .options.upload_pet_scan_options import UploadPetScanOptions
 
 
@@ -249,6 +258,40 @@ class PetApiProtocol(Protocol):
         options: Optional[AddPetOptions] = None,
     ) -> "ApiResult[Pet]":
         """The ``add_pet`` operation with its status code, headers and body."""
+        ...
+
+    async def add_pet_label(
+        self,
+        pet_id: StrictInt,
+        pet_label: PetLabel,
+        options: Optional[AddPetLabelOptions] = None,
+    ) -> None:
+        """The ``add_pet_label`` operation."""
+        ...
+
+    async def add_pet_label_with_http_info(
+        self,
+        pet_id: StrictInt,
+        pet_label: PetLabel,
+        options: Optional[AddPetLabelOptions] = None,
+    ) -> "ApiResult[None]":
+        """The ``add_pet_label`` operation with its status code, headers and body."""
+        ...
+
+    async def add_pet_label_form(
+        self,
+        pet_id: StrictInt,
+        options: AddPetLabelFormOptions,
+    ) -> None:
+        """The ``add_pet_label_form`` operation."""
+        ...
+
+    async def add_pet_label_form_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: AddPetLabelFormOptions,
+    ) -> "ApiResult[None]":
+        """The ``add_pet_label_form`` operation with its status code, headers and body."""
         ...
 
     async def add_pet_photos(
@@ -785,7 +828,6 @@ class PetApiProtocol(Protocol):
         self,
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
-        request_content_type: Optional[str] = None,
     ) -> None:
         """The ``post_note`` operation."""
         ...
@@ -794,17 +836,47 @@ class PetApiProtocol(Protocol):
         self,
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
-        request_content_type: Optional[str] = None,
     ) -> "ApiResult[None]":
         """The ``post_note`` operation with its status code, headers and body."""
+        ...
+
+    async def post_note_xml(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteXmlOptions] = None,
+    ) -> None:
+        """The ``post_note_xml`` operation."""
+        ...
+
+    async def post_note_xml_with_http_info(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteXmlOptions] = None,
+    ) -> "ApiResult[None]":
+        """The ``post_note_xml`` operation with its status code, headers and body."""
+        ...
+
+    async def read_pet_as_machine(
+        self,
+        pet_id: StrictInt,
+        options: Optional[ReadPetAsMachineOptions] = None,
+    ) -> Pet:
+        """The ``read_pet_as_machine`` operation."""
+        ...
+
+    async def read_pet_as_machine_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: Optional[ReadPetAsMachineOptions] = None,
+    ) -> "ApiResult[Pet]":
+        """The ``read_pet_as_machine`` operation with its status code, headers and body."""
         ...
 
     async def set_pet_avatar(
         self,
         pet_id: StrictInt,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
-        request_content_type: Optional[str] = None,
     ) -> None:
         """The ``set_pet_avatar`` operation."""
         ...
@@ -812,11 +884,46 @@ class PetApiProtocol(Protocol):
     async def set_pet_avatar_with_http_info(
         self,
         pet_id: StrictInt,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
-        request_content_type: Optional[str] = None,
     ) -> "ApiResult[None]":
         """The ``set_pet_avatar`` operation with its status code, headers and body."""
+        ...
+
+    async def set_pet_avatar_jpeg(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[SetPetAvatarJpegOptions] = None,
+    ) -> None:
+        """The ``set_pet_avatar_jpeg`` operation."""
+        ...
+
+    async def set_pet_avatar_jpeg_with_http_info(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[SetPetAvatarJpegOptions] = None,
+    ) -> "ApiResult[None]":
+        """The ``set_pet_avatar_jpeg`` operation with its status code, headers and body."""
+        ...
+
+    async def set_pet_avatar_png(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[SetPetAvatarPngOptions] = None,
+    ) -> None:
+        """The ``set_pet_avatar_png`` operation."""
+        ...
+
+    async def set_pet_avatar_png_with_http_info(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[SetPetAvatarPngOptions] = None,
+    ) -> "ApiResult[None]":
+        """The ``set_pet_avatar_png`` operation with its status code, headers and body."""
         ...
 
     async def set_pet_avatar_thumbnail(
@@ -891,7 +998,6 @@ class PetApiProtocol(Protocol):
         self,
         pet_id: StrictInt,
         options: UploadPetDocumentOptions,
-        request_content_type: Optional[str] = None,
     ) -> ApiResponse:
         """The ``upload_pet_document`` operation."""
         ...
@@ -900,9 +1006,26 @@ class PetApiProtocol(Protocol):
         self,
         pet_id: StrictInt,
         options: UploadPetDocumentOptions,
-        request_content_type: Optional[str] = None,
     ) -> "ApiResult[ApiResponse]":
         """The ``upload_pet_document`` operation with its status code, headers and body."""
+        ...
+
+    async def upload_pet_document_octet(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[UploadPetDocumentOctetOptions] = None,
+    ) -> ApiResponse:
+        """The ``upload_pet_document_octet`` operation."""
+        ...
+
+    async def upload_pet_document_octet_with_http_info(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[UploadPetDocumentOctetOptions] = None,
+    ) -> "ApiResult[ApiResponse]":
+        """The ``upload_pet_document_octet`` operation with its status code, headers and body."""
         ...
 
     async def upload_pet_scan(
@@ -1007,6 +1130,153 @@ class PetApi(BaseApi):
             operation_name="add_pet",
             operation_id="addPet",
             url_template="/pet",
+            request_options=options,
+        )
+
+    async def add_pet_label(
+        self,
+        pet_id: StrictInt,
+        pet_label: PetLabel,
+        options: Optional[AddPetLabelOptions] = None,
+    ) -> None:
+        """Add a label to a pet
+        Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+        :param pet_id:  (required)
+        :param pet_label:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        result = await self.add_pet_label_with_http_info(
+            pet_id,
+            pet_label,
+            options=options,
+        )
+
+        return result.data
+
+    async def add_pet_label_with_http_info(
+        self,
+        pet_id: StrictInt,
+        pet_label: PetLabel,
+        options: Optional[AddPetLabelOptions] = None,
+    ) -> "ApiResult[None]":
+        """Add a label to a pet (with HTTP info)
+        Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+        :param pet_id:  (required)
+        :param pet_label:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_label"
+            )
+
+        if pet_label is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_label' when calling PetApi.add_pet_label"
+            )
+
+        path = "/pet/{petId}/label"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = pet_label
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/json",
+            None,
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="add_pet_label",
+            operation_id="addPetLabel",
+            url_template="/pet/{petId}/label",
+            request_options=options,
+        )
+
+    async def add_pet_label_form(
+        self,
+        pet_id: StrictInt,
+        options: AddPetLabelFormOptions,
+    ) -> None:
+        """Add a label to a pet
+        Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+        :param pet_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        result = await self.add_pet_label_form_with_http_info(
+            pet_id,
+            options=options,
+        )
+
+        return result.data
+
+    async def add_pet_label_form_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: AddPetLabelFormOptions,
+    ) -> "ApiResult[None]":
+        """Add a label to a pet (with HTTP info)
+        Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+        :param pet_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_label_form"
+            )
+
+        if options is None or options.label is None or options.label == "":
+            raise ValueError(
+                "Missing the required parameter 'label' when calling PetApi.add_pet_label_form"
+            )
+
+        path = "/pet/{petId}/label"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body: Dict[str, Any] = {}
+        if options is not None:
+            body["label"] = options.label
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/x-www-form-urlencoded",
+            None,
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="add_pet_label_form",
+            operation_id="addPetLabel_form",
+            url_template="/pet/{petId}/label",
             request_options=options,
         )
 
@@ -1278,6 +1548,7 @@ class PetApi(BaseApi):
         options: Optional[CreateAdoptionOptions] = None,
     ) -> Adoption:
         """Create an adoption request
+        Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: Adoption
@@ -1307,6 +1578,7 @@ class PetApi(BaseApi):
         options: Optional[CreateAdoptionOptions] = None,
     ) -> "ApiResult[Adoption]":
         """Create an adoption request (with HTTP info)
+        Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
         :param adoption:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -1343,6 +1615,7 @@ class PetApi(BaseApi):
         options: Optional[DeletePetOptions] = None,
     ) -> None:
         """Deletes a pet
+        Requires the OAuth scopes `pets:write` of `machineAuth`.
         :param pet_id: Pet id to delete (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :raises ApiException: if fails to make API call
@@ -1361,6 +1634,7 @@ class PetApi(BaseApi):
         options: Optional[DeletePetOptions] = None,
     ) -> "ApiResult[None]":
         """Deletes a pet (with HTTP info)
+        Requires the OAuth scopes `pets:write` of `machineAuth`.
         :param pet_id: Pet id to delete (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -2436,7 +2710,7 @@ class PetApi(BaseApi):
             query_params,
             header_params,
             body,
-            ["application/json"],
+            ["application/json", "application/vnd.petstore.passport+json"],
             "application/json",
             "PetPassport",
             self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
@@ -4092,18 +4366,15 @@ class PetApi(BaseApi):
         self,
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
-        request_content_type: Optional[str] = None,
     ) -> None:
         """Post a note in either JSON or XML
         :param post_note_request:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``application/json``, ``application/xml``); defaults to the first declared type when omitted.
         :raises ApiException: if fails to make API call
         """
         result = await self.post_note_with_http_info(
             post_note_request,
             options=options,
-            request_content_type=request_content_type,
         )
 
         return result.data
@@ -4112,12 +4383,10 @@ class PetApi(BaseApi):
         self,
         post_note_request: PostNoteRequest,
         options: Optional[PostNoteOptions] = None,
-        request_content_type: Optional[str] = None,
     ) -> "ApiResult[None]":
         """Post a note in either JSON or XML (with HTTP info)
         :param post_note_request:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``application/json``, ``application/xml``); defaults to the first declared type when omitted.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         """
@@ -4130,22 +4399,6 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = post_note_request
-        # This operation declares more than one request content type. The
-        # optional request_content_type selector overrides the Content-Type
-        # header; when omitted it defaults to the first declared type. An
-        # unrecognised selector is rejected client-side (ValueError) so a typo
-        # never rides the wire as an undeclared Content-Type (matching
-        # java/elixir and the other SDKs), rather than being passed through.
-        _declared_consumes = ["application/json", "application/xml"]
-        if request_content_type is None:
-            content_type = "application/json"
-        elif request_content_type in _declared_consumes:
-            content_type = request_content_type
-        else:
-            raise ValueError(
-                f"Unsupported request content-type '{request_content_type}' for "
-                f"post_note; declared types are [{', '.join(_declared_consumes)}]"
-            )
         return await self._invoke_api_for_result(
             "POST",
             path,
@@ -4153,7 +4406,7 @@ class PetApi(BaseApi):
             header_params,
             body,
             [],
-            content_type,
+            "application/json",
             None,
             NO_AUTH,
             operation_name="post_note",
@@ -4162,27 +4415,156 @@ class PetApi(BaseApi):
             request_options=options,
         )
 
+    async def post_note_xml(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteXmlOptions] = None,
+    ) -> None:
+        """Post a note in either JSON or XML
+        :param post_note_request:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.post_note_xml_with_http_info(
+            post_note_request,
+            options=options,
+        )
+
+        return result.data
+
+    async def post_note_xml_with_http_info(
+        self,
+        post_note_request: PostNoteRequest,
+        options: Optional[PostNoteXmlOptions] = None,
+    ) -> "ApiResult[None]":
+        """Post a note in either JSON or XML (with HTTP info)
+        :param post_note_request:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if post_note_request is None:
+            raise ValueError(
+                "Missing the required parameter 'post_note_request' when calling PetApi.post_note_xml"
+            )
+
+        path = "/notes"
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = post_note_request
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/xml",
+            None,
+            NO_AUTH,
+            operation_name="post_note_xml",
+            operation_id="postNote_xml",
+            url_template="/notes",
+            request_options=options,
+        )
+
+    async def read_pet_as_machine(
+        self,
+        pet_id: StrictInt,
+        options: Optional[ReadPetAsMachineOptions] = None,
+    ) -> Pet:
+        """Reads a pet as a machine client
+        Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+        Requires the OAuth scopes `pets:read` of `machineAuth`.
+        :param pet_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: Pet
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        result = await self.read_pet_as_machine_with_http_info(
+            pet_id,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for read_pet_as_machine but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def read_pet_as_machine_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: Optional[ReadPetAsMachineOptions] = None,
+    ) -> "ApiResult[Pet]":
+        """Reads a pet as a machine client (with HTTP info)
+        Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+        Requires the OAuth scopes `pets:read` of `machineAuth`.
+        :param pet_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.read_pet_as_machine"
+            )
+
+        path = "/pet/{petId}/machine-read"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "Pet",
+            self._scheme_authenticator("machineAuth"),
+            operation_name="read_pet_as_machine",
+            operation_id="readPetAsMachine",
+            url_template="/pet/{petId}/machine-read",
+            request_options=options,
+        )
+
     async def set_pet_avatar(
         self,
         pet_id: StrictInt,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
-        request_content_type: Optional[str] = None,
     ) -> None:
         """Set the pet's profile photo
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
-        :param body:  (required)
+        :param set_pet_avatar_request:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/jpeg``, ``image/png``, ``application/json``); defaults to the first declared type when omitted.
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
         """
         result = await self.set_pet_avatar_with_http_info(
             pet_id,
-            body,
+            set_pet_avatar_request,
             options=options,
-            request_content_type=request_content_type,
         )
 
         return result.data
@@ -4190,16 +4572,14 @@ class PetApi(BaseApi):
     async def set_pet_avatar_with_http_info(
         self,
         pet_id: StrictInt,
-        body: BodySource,
+        set_pet_avatar_request: SetPetAvatarRequest,
         options: Optional[SetPetAvatarOptions] = None,
-        request_content_type: Optional[str] = None,
     ) -> "ApiResult[None]":
         """Set the pet's profile photo (with HTTP info)
         Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
         :param pet_id:  (required)
-        :param body:  (required)
+        :param set_pet_avatar_request:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``image/jpeg``, ``image/png``, ``application/json``); defaults to the first declared type when omitted.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -4209,9 +4589,84 @@ class PetApi(BaseApi):
                 "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar"
             )
 
+        if set_pet_avatar_request is None:
+            raise ValueError(
+                "Missing the required parameter 'set_pet_avatar_request' when calling PetApi.set_pet_avatar"
+            )
+
+        path = "/pet/{petId}/avatar"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = set_pet_avatar_request
+        return await self._invoke_api_for_result(
+            "PUT",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/json",
+            None,
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="set_pet_avatar",
+            operation_id="setPetAvatar",
+            url_template="/pet/{petId}/avatar",
+            request_options=options,
+        )
+
+    async def set_pet_avatar_jpeg(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[SetPetAvatarJpegOptions] = None,
+    ) -> None:
+        """Set the pet's profile photo
+        Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
+        :param pet_id:  (required)
+        :param body:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        result = await self.set_pet_avatar_jpeg_with_http_info(
+            pet_id,
+            body,
+            options=options,
+        )
+
+        return result.data
+
+    async def set_pet_avatar_jpeg_with_http_info(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[SetPetAvatarJpegOptions] = None,
+    ) -> "ApiResult[None]":
+        """Set the pet's profile photo (with HTTP info)
+        Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
+        :param pet_id:  (required)
+        :param body:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_jpeg"
+            )
+
         if body is None:
             raise ValueError(
-                "Missing the required parameter 'body' when calling PetApi.set_pet_avatar"
+                "Missing the required parameter 'body' when calling PetApi.set_pet_avatar_jpeg"
             )
 
         path = "/pet/{petId}/avatar"
@@ -4226,22 +4681,6 @@ class PetApi(BaseApi):
         query_params: Dict[str, Any] = {}
         header_params: Dict[str, str] = {}
         body = body
-        # This operation declares more than one request content type. The
-        # optional request_content_type selector overrides the Content-Type
-        # header; when omitted it defaults to the first declared type. An
-        # unrecognised selector is rejected client-side (ValueError) so a typo
-        # never rides the wire as an undeclared Content-Type (matching
-        # java/elixir and the other SDKs), rather than being passed through.
-        _declared_consumes = ["image/jpeg", "image/png", "application/json"]
-        if request_content_type is None:
-            content_type = "image/jpeg"
-        elif request_content_type in _declared_consumes:
-            content_type = request_content_type
-        else:
-            raise ValueError(
-                f"Unsupported request content-type '{request_content_type}' for "
-                f"set_pet_avatar; declared types are [{', '.join(_declared_consumes)}]"
-            )
         return await self._invoke_api_for_result(
             "PUT",
             path,
@@ -4249,12 +4688,88 @@ class PetApi(BaseApi):
             header_params,
             body,
             [],
-            content_type,
+            "image/jpeg",
             None,
             self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             raw_body=True,
-            operation_name="set_pet_avatar",
-            operation_id="setPetAvatar",
+            operation_name="set_pet_avatar_jpeg",
+            operation_id="setPetAvatar_jpeg",
+            url_template="/pet/{petId}/avatar",
+            request_options=options,
+        )
+
+    async def set_pet_avatar_png(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[SetPetAvatarPngOptions] = None,
+    ) -> None:
+        """Set the pet's profile photo
+        Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
+        :param pet_id:  (required)
+        :param body:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        result = await self.set_pet_avatar_png_with_http_info(
+            pet_id,
+            body,
+            options=options,
+        )
+
+        return result.data
+
+    async def set_pet_avatar_png_with_http_info(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[SetPetAvatarPngOptions] = None,
+    ) -> "ApiResult[None]":
+        """Set the pet's profile photo (with HTTP info)
+        Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes \\*/ early, and one that holds \"\"\" triple quotes.
+        :param pet_id:  (required)
+        :param body:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_png"
+            )
+
+        if body is None:
+            raise ValueError(
+                "Missing the required parameter 'body' when calling PetApi.set_pet_avatar_png"
+            )
+
+        path = "/pet/{petId}/avatar"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = body
+        return await self._invoke_api_for_result(
+            "PUT",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "image/png",
+            None,
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            raw_body=True,
+            operation_name="set_pet_avatar_png",
+            operation_id="setPetAvatar_png",
             url_template="/pet/{petId}/avatar",
             request_options=options,
         )
@@ -4630,13 +5145,11 @@ class PetApi(BaseApi):
         self,
         pet_id: StrictInt,
         options: UploadPetDocumentOptions,
-        request_content_type: Optional[str] = None,
     ) -> ApiResponse:
         """Attach a vet document or health record
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``multipart/form-data``, ``application/octet-stream``); defaults to the first declared type when omitted.
         :return: ApiResponse
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -4644,7 +5157,6 @@ class PetApi(BaseApi):
         result = await self.upload_pet_document_with_http_info(
             pet_id,
             options=options,
-            request_content_type=request_content_type,
         )
 
         if result.data is None:
@@ -4664,13 +5176,11 @@ class PetApi(BaseApi):
         self,
         pet_id: StrictInt,
         options: UploadPetDocumentOptions,
-        request_content_type: Optional[str] = None,
     ) -> "ApiResult[ApiResponse]":
         """Attach a vet document or health record (with HTTP info)
         Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
         :param pet_id:  (required)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :param request_content_type: overrides the request Content-Type header. Must be one of the declared request content types (``multipart/form-data``, ``application/octet-stream``); defaults to the first declared type when omitted.
         :return: ApiResult containing the response data, status code, raw body, and headers
         :raises ApiException: if fails to make API call
         :raises NotFoundException: on HTTP 404
@@ -4711,22 +5221,6 @@ class PetApi(BaseApi):
             body["takenAt"] = options.taken_at
         if options is not None and options.swatch is not None:
             body["swatch"] = options.swatch
-        # This operation declares more than one request content type. The
-        # optional request_content_type selector overrides the Content-Type
-        # header; when omitted it defaults to the first declared type. An
-        # unrecognised selector is rejected client-side (ValueError) so a typo
-        # never rides the wire as an undeclared Content-Type (matching
-        # java/elixir and the other SDKs), rather than being passed through.
-        _declared_consumes = ["multipart/form-data", "application/octet-stream"]
-        if request_content_type is None:
-            content_type = "multipart/form-data"
-        elif request_content_type in _declared_consumes:
-            content_type = request_content_type
-        else:
-            raise ValueError(
-                f"Unsupported request content-type '{request_content_type}' for "
-                f"upload_pet_document; declared types are [{', '.join(_declared_consumes)}]"
-            )
         return await self._invoke_api_for_result(
             "POST",
             path,
@@ -4734,11 +5228,99 @@ class PetApi(BaseApi):
             header_params,
             body,
             ["application/json"],
-            content_type,
+            "multipart/form-data",
             "ApiResponse",
             self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
             operation_name="upload_pet_document",
             operation_id="uploadPetDocument",
+            url_template="/pet/{petId}/documents",
+            request_options=options,
+        )
+
+    async def upload_pet_document_octet(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[UploadPetDocumentOctetOptions] = None,
+    ) -> ApiResponse:
+        """Attach a vet document or health record
+        Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+        :param pet_id:  (required)
+        :param body:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResponse
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        result = await self.upload_pet_document_octet_with_http_info(
+            pet_id,
+            body,
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for upload_pet_document_octet but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def upload_pet_document_octet_with_http_info(
+        self,
+        pet_id: StrictInt,
+        body: BodySource,
+        options: Optional[UploadPetDocumentOctetOptions] = None,
+    ) -> "ApiResult[ApiResponse]":
+        """Attach a vet document or health record (with HTTP info)
+        Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+        :param pet_id:  (required)
+        :param body:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_document_octet"
+            )
+
+        if body is None:
+            raise ValueError(
+                "Missing the required parameter 'body' when calling PetApi.upload_pet_document_octet"
+            )
+
+        path = "/pet/{petId}/documents"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = body
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/octet-stream",
+            "ApiResponse",
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            raw_body=True,
+            operation_name="upload_pet_document_octet",
+            operation_id="uploadPetDocument_octet",
             url_template="/pet/{petId}/documents",
             request_options=options,
         )

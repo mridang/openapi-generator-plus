@@ -78,6 +78,9 @@ export interface StoreApiInterface {
     orderId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  exportOrderLinesStream(
+    streamOptions?: StreamOptions,
+  ): Promise<JsonLinesStream<Order>>;
   exportOrdersStream(
     streamOptions?: StreamOptions,
   ): Promise<JsonLinesStream<Order>>;
@@ -248,6 +251,9 @@ export interface StoreApiInterface {
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>;
+  watchOrderEnvelopesStream(
+    streamOptions?: StreamOptions,
+  ): Promise<SseStream<Order>>;
   watchOrdersStream(
     options?: WatchOrdersOptions,
     streamOptions?: StreamOptions,
@@ -400,6 +406,38 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       undefined,
       "deleteOrder",
       "/store/order/{orderId}",
+    );
+  }
+
+  /**
+   * Exports every order as JSON Lines, with an item schema beside the array schema
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @return JsonLinesStream<Order> the open stream; close it when you stop early
+   * @throws {ApiError} if fails to make API call
+   */
+  async exportOrderLinesStream(
+    streamOptions?: StreamOptions,
+  ): Promise<JsonLinesStream<Order>> {
+    const path = `/store/orders/lines`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForJsonLines<Order>(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/x-ndjson"],
+      "application/json",
+      NO_AUTH,
+      false,
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      false,
+      streamOptions,
+      undefined,
+      "exportOrderLines",
+      "exportOrderLines",
+      "/store/orders/lines",
     );
   }
 
@@ -2411,6 +2449,38 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       "watchNotices",
       "watchNotices",
       "/store/notices",
+    );
+  }
+
+  /**
+   * Streams order changes as server-sent events whose data is JSON
+   * @param streamOptions optional stream settings: the per-call `signal`, `timeout`, `maxRetries` and `headers`, and `idleTimeout`, `maxReconnects`, `reconnectDelay`, `lastEventId` and `maxEventBytes`
+   * @return SseStream<Order> the open stream; close it when you stop early
+   * @throws {ApiError} if fails to make API call
+   */
+  async watchOrderEnvelopesStream(
+    streamOptions?: StreamOptions,
+  ): Promise<SseStream<Order>> {
+    const path = `/store/orders/envelopes`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForSse<Order>(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["text/event-stream"],
+      "application/json",
+      NO_AUTH,
+      false,
+      (json: unknown) => ObjectSerializer.deserialize(json, Order)!,
+      null,
+      streamOptions,
+      undefined,
+      "watchOrderEnvelopes",
+      "watchOrderEnvelopes",
+      "/store/orders/envelopes",
     );
   }
 

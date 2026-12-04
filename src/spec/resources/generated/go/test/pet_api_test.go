@@ -509,6 +509,72 @@ func TestPetApi_GettingAPetPassportReturnsThePassportWithItsFields(t *testing.T)
 	}
 }
 
+// The image/png variant of setPetAvatar (D261) sends its own declared type with
+// the raw bytes, and not the plain method's JSON body.
+// bhv: operations150
+func TestPetApi_SetPetAvatarPngSendsTheImagePngVariant(t *testing.T) {
+	t.Parallel()
+	payload := []byte{0x89, 0x50, 0x4E, 0x47}
+
+	var capturedContentType string
+	var capturedBody []byte
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		capturedContentType = r.Header.Get("Content-Type")
+		capturedBody, _ = io.ReadAll(r.Body)
+		w.WriteHeader(204)
+	}))
+	defer server.Close()
+
+	api := newPetApiForMock(t, server)
+	f, err := os.CreateTemp("", "pet-avatar-png-*")
+	if err != nil {
+		t.Fatalf("CreateTemp failed: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = f.Close()
+		_ = os.Remove(f.Name())
+	})
+	if _, err := f.Write(payload); err != nil {
+		t.Fatalf("write temp failed: %v", err)
+	}
+	if _, err := f.Seek(0, 0); err != nil {
+		t.Fatalf("seek temp failed: %v", err)
+	}
+
+	if err := api.SetPetAvatarPng(context.Background(), int64(1), petstore.BodyFromReader(f)); err != nil {
+		t.Fatalf("SetPetAvatarPng failed: %v", err)
+	}
+	if capturedContentType != "image/png" {
+		t.Errorf("expected Content-Type image/png, got %q", capturedContentType)
+	}
+	if !bytes.Equal(capturedBody, payload) {
+		t.Errorf("expected the raw bytes %v, got %v", payload, capturedBody)
+	}
+}
+
+// A response in a second media type that shares the schema of the first decodes
+// to the same model whichever Content-Type comes back (D261).
+// bhv: operations151
+func TestPetApi_APassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel(t *testing.T) {
+	t.Parallel()
+	body := []byte(`{"thumbnail":"dGVzdC10aHVtYm5haWw="}`)
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/vnd.petstore.passport+json")
+		w.WriteHeader(200)
+		_, _ = w.Write(body)
+	}))
+	defer server.Close()
+
+	api := newPetApiForMock(t, server)
+	result, err := api.GetPetPassport(context.Background(), int64(1))
+	if err != nil {
+		t.Fatalf("GetPetPassport failed: %v", err)
+	}
+	if result == nil {
+		t.Fatal("expected a decoded PetPassport, got nil")
+	}
+}
+
 // bhv: operations054
 func TestPetApi_GetPetPassportWithHttpInfo(t *testing.T) {
 	t.Parallel()
@@ -532,46 +598,8 @@ func TestPetApi_SettingAPetAvatarUploadsTheAvatarBytes(t *testing.T) {
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "fake-image-data")
 
-	if err := api.SetPetAvatar(context.Background(), int64(1), petstore.BodyFromReader(f)); err != nil {
+	if err := api.SetPetAvatarJpeg(context.Background(), int64(1), petstore.BodyFromReader(f)); err != nil {
 		t.Fatalf("SetPetAvatar failed: %v", err)
-	}
-}
-
-// An unrecognised request content-type selector is rejected client-side so a
-// typo never rides the wire as an undeclared Content-Type (it must not be
-// silently dropped in favour of the first declared type). The error is raised
-// before any HTTP call, so no reachable server is needed.
-// bhv: operations076
-func TestPetApi_SetPetAvatarRejectsAnUnrecognisedRequestContentType(t *testing.T) {
-	t.Parallel()
-	api := newPetApiForIntegration(t)
-	f := newTempFile(t, "fake-image-data")
-
-	err := api.SetPetAvatar(context.Background(), int64(1), petstore.BodyFromReader(f), petstore.WithRequestContentType("application/unknown-type"))
-	if err == nil {
-		t.Fatal("expected an error for an undeclared request content-type, got nil")
-	}
-	want := `unsupported request content-type "application/unknown-type" for SetPetAvatar; declared types are [image/jpeg, image/png, application/json]`
-	if err.Error() != want {
-		t.Errorf("expected %q, got %q", want, err.Error())
-	}
-}
-
-// The other multi-consumes operation rejects an undeclared selector the same
-// way, naming the types it does declare.
-// bhv: operations093
-func TestPetApi_UploadPetDocumentRejectsAnUndeclaredRequestContentType(t *testing.T) {
-	t.Parallel()
-	api := newPetApiForIntegration(t)
-	f := newTempFile(t, "fake-document-data")
-
-	_, err := api.UploadPetDocument(context.Background(), int64(1), &options.UploadPetDocumentOptions{File: petstore.BodyFromReader(f)}, petstore.WithRequestContentType("application/unknown-type"))
-	if err == nil {
-		t.Fatal("expected an error for an undeclared request content-type, got nil")
-	}
-	want := `unsupported request content-type "application/unknown-type" for UploadPetDocument; declared types are [multipart/form-data, application/octet-stream]`
-	if err.Error() != want {
-		t.Errorf("expected %q, got %q", want, err.Error())
 	}
 }
 
@@ -582,11 +610,11 @@ func TestPetApi_APerCallTimeoutOfZeroOrLessOrANegativeRetryCountIsRefusedBeforeS
 	api := newPetApiForIntegration(t)
 	f := newTempFile(t, "fake-image-data")
 
-	err := api.SetPetAvatar(context.Background(), int64(1), petstore.BodyFromReader(f), petstore.WithTimeout(0))
+	err := api.SetPetAvatarJpeg(context.Background(), int64(1), petstore.BodyFromReader(f), petstore.WithTimeout(0))
 	if !errors.Is(err, petstore.ErrInvalidTimeout) {
 		t.Errorf("expected ErrInvalidTimeout, got %v", err)
 	}
-	err = api.SetPetAvatar(context.Background(), int64(1), petstore.BodyFromReader(f), petstore.WithMaxRetries(-1))
+	err = api.SetPetAvatarJpeg(context.Background(), int64(1), petstore.BodyFromReader(f), petstore.WithMaxRetries(-1))
 	if !errors.Is(err, petstore.ErrInvalidMaxRetries) {
 		t.Errorf("expected ErrInvalidMaxRetries, got %v", err)
 	}
@@ -631,7 +659,7 @@ func TestPetApi_SetPetAvatarStreamsRawBytesWithDeclaredContentType(t *testing.T)
 		t.Fatalf("seek temp failed: %v", err)
 	}
 
-	if err := api.SetPetAvatar(context.Background(), int64(1), petstore.BodyFromReader(f)); err != nil {
+	if err := api.SetPetAvatarJpeg(context.Background(), int64(1), petstore.BodyFromReader(f)); err != nil {
 		t.Fatalf("SetPetAvatar failed: %v", err)
 	}
 
@@ -642,69 +670,6 @@ func TestPetApi_SetPetAvatarStreamsRawBytesWithDeclaredContentType(t *testing.T)
 	// (2) The Content-Type must be exactly the declared image/jpeg.
 	if capturedContentType != "image/jpeg" {
 		t.Errorf("expected Content-Type image/jpeg, got %q", capturedContentType)
-	}
-}
-
-// TestPetApi_SetPetAvatarHonoursSelectedRequestContentType is the canonical
-// optional-content-type-selector regression. setPetAvatar declares the request
-// content-types image/jpeg, image/png and application/json. The generated method
-// takes an OPTIONAL WithRequestContentType call option:
-//
-//	(1) Calling SetPetAvatar WITHOUT the option sends the FIRST declared
-//	    content-type (image/jpeg) — backward compatible with prior call sites.
-//	(2) Calling SetPetAvatar with the option set to "image/png" and the same
-//	    raw bytes sends Content-Type: image/png (NOT image/jpeg).
-//
-// bhv: operations071
-func TestPetApi_SetPetAvatarHonoursTheSelectedRequestContentType(t *testing.T) {
-	t.Parallel()
-	// The same raw bytes are sent in both cases; only the header changes.
-	payload := []byte{0xFF, 0xD8, 0xFF, 0xE0}
-
-	var capturedContentType string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		capturedContentType = r.Header.Get("Content-Type")
-		w.WriteHeader(200)
-	}))
-	defer server.Close()
-
-	api := newPetApiForMock(t, server)
-
-	// newTempFile resets the *os.File to the start so its contents stream as the
-	// raw request body; a fresh file is used per call to avoid a consumed reader.
-	makeFile := func() *os.File {
-		f, err := os.CreateTemp("", "pet-avatar-*")
-		if err != nil {
-			t.Fatalf("CreateTemp failed: %v", err)
-		}
-		t.Cleanup(func() {
-			_ = f.Close()
-			_ = os.Remove(f.Name())
-		})
-		if _, err := f.Write(payload); err != nil {
-			t.Fatalf("write temp failed: %v", err)
-		}
-		if _, err := f.Seek(0, 0); err != nil {
-			t.Fatalf("seek temp failed: %v", err)
-		}
-		return f
-	}
-
-	// (1) No selector -> first declared content-type (image/jpeg).
-	if err := api.SetPetAvatar(context.Background(), int64(1), petstore.BodyFromReader(makeFile())); err != nil {
-		t.Fatalf("SetPetAvatar (default content-type) failed: %v", err)
-	}
-	if capturedContentType != "image/jpeg" {
-		t.Errorf("expected default Content-Type image/jpeg, got %q", capturedContentType)
-	}
-
-	// (2) Selector "image/png" -> Content-Type: image/png (NOT image/jpeg).
-	capturedContentType = ""
-	if err := api.SetPetAvatar(context.Background(), int64(1), petstore.BodyFromReader(makeFile()), petstore.WithRequestContentType("image/png")); err != nil {
-		t.Fatalf("SetPetAvatar (image/png selector) failed: %v", err)
-	}
-	if capturedContentType != "image/png" {
-		t.Errorf("expected selected Content-Type image/png, got %q", capturedContentType)
 	}
 }
 
@@ -806,37 +771,6 @@ func TestPetApi_AMultipartFilePartIsStreamedFromASingleUseSource(t *testing.T) {
 	}
 	if !bytes.Contains(received, []byte("hello")) {
 		t.Errorf("expected the server to receive the caption")
-	}
-}
-
-// A format:binary body sent with the application/json selector still goes on
-// the wire as the caller's exact bytes: the selector changes only the
-// Content-Type header, never routes the bytes through the JSON serializer.
-// bhv: operations072
-func TestPetApi_SetPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector(t *testing.T) {
-	t.Parallel()
-	payload := []byte{0xFF, 0xD8, 0xFF, 0xE0}
-
-	var capturedBody []byte
-	var capturedContentType string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		capturedContentType = r.Header.Get("Content-Type")
-		capturedBody, _ = io.ReadAll(r.Body)
-		w.WriteHeader(200)
-	}))
-	defer server.Close()
-
-	api := newPetApiForMock(t, server)
-	f := newTempFile(t, string(payload))
-
-	if err := api.SetPetAvatar(context.Background(), int64(1), petstore.BodyFromReader(f), petstore.WithRequestContentType("application/json")); err != nil {
-		t.Fatalf("SetPetAvatar (application/json selector) failed: %v", err)
-	}
-	if !bytes.Equal(capturedBody, payload) {
-		t.Errorf("expected raw body bytes %v, got %v (string %q)", payload, capturedBody, string(capturedBody))
-	}
-	if capturedContentType != "application/json" {
-		t.Errorf("expected Content-Type application/json, got %q", capturedContentType)
 	}
 }
 
@@ -1453,7 +1387,7 @@ func TestPetApi_ANullRequiredNullableQueryParameterIsSentAsTheKeyWithAnEmptyValu
 		defer server.Close()
 
 		api := newPetApiForMock(t, server)
-		if err := api.SetPetAvatar(context.Background(), int64(1), petstore.BodyFromReader(strings.NewReader("raw-reader-bytes"))); err != nil {
+		if err := api.SetPetAvatarJpeg(context.Background(), int64(1), petstore.BodyFromReader(strings.NewReader("raw-reader-bytes"))); err != nil {
 			t.Fatalf("SetPetAvatar with a strings.Reader failed: %v", err)
 		}
 		if string(gotBody) != "raw-reader-bytes" {
@@ -1850,7 +1784,7 @@ func TestPetApi_TheSDKLeavesACallerSuppliedFileOrUploadStreamOpenAfterSendingThe
 	api := newPetApiForMock(t, server)
 
 	body := newTempFile(t, "raw-bytes")
-	if err := api.SetPetAvatar(context.Background(), int64(1), petstore.BodyFromReader(body)); err != nil {
+	if err := api.SetPetAvatarJpeg(context.Background(), int64(1), petstore.BodyFromReader(body)); err != nil {
 		t.Fatalf("SetPetAvatar failed: %v", err)
 	}
 	if _, err := body.Stat(); err != nil {

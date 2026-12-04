@@ -1690,7 +1690,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
   # existing call sites keep sending image/jpeg unchanged. With image/jpeg and
   # image/png both being raw binary bodies, switching the selector only changes
   # the outgoing Content-Type header — the same raw bytes are sent either way.
-  @tag bhv: "operations071"
+  @tag bhv: "operations150"
   test "set pet avatar as png sends the image/png variant" do
     payload = <<0x89, 0x50, 0x4E, 0x47>>
 
@@ -1706,7 +1706,7 @@ defmodule {{moduleName}}.Api.PetApiTest do
     Agent.stop(png_name)
   end
 
-  @tag bhv: "operations076"
+  @tag bhv: "operations151"
   test "a passport in a second media type with the same schema decodes to the same model" do
     body = ~s({"thumbnail": "dGVzdC10aHVtYm5haWw="})
     {:ok, name} = StubResponseApiClient.start(200, body, "application/vnd.petstore.passport+json")

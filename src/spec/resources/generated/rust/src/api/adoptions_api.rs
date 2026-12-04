@@ -76,6 +76,7 @@ impl AdoptionsApi {
     }
 
     /// Create an adoption request
+    /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
     /// * `options`: Options for query, header, form, and cookie parameters.
     pub async fn create_adoption(
         &self,
@@ -174,6 +175,7 @@ impl AdoptionsApi {
     }
 
     /// Fetch the decision on an adoption
+    /// Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
     /// * `max_fee`: Highest fee in USD the caller will pay
     /// * `options`: Options for query, header, form, and cookie parameters.
     /// # Errors

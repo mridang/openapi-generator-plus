@@ -496,7 +496,7 @@ describe {{moduleName}}::Api::PetApi do
     end
 
     # The image/png variant of setPetAvatar (D261) sends its own declared type.
-    # bhv: operations071
+    # bhv: operations150
     it 'set pet avatar as png sends the image/png variant' do
       api, server, thread, captured_body, captured_content_type = capture_avatar_request
       begin
@@ -510,7 +510,7 @@ describe {{moduleName}}::Api::PetApi do
       end
     end
 
-    # bhv: operations076
+    # bhv: operations151
     it 'a passport in a second media type with the same schema decodes to the same model' do
       result = @api.get_pet_passport(1)
       _(result).wont_be_nil

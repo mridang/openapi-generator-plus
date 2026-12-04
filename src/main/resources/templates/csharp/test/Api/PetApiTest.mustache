@@ -406,7 +406,7 @@ public class PetApiTest
     }
 
     [Fact(DisplayName = "set pet avatar as png sends the image/png variant")]
-    [Trait("bhv", "operations071")]
+    [Trait("bhv", "operations150")]
     public async Task SetPetAvatarAsPngSendsTheImagePngVariant()
     {
         var config = Configuration.Builder().BaseUrl("http://localhost").Build();
@@ -418,7 +418,7 @@ public class PetApiTest
     }
 
     [Fact(DisplayName = "a passport in a second media type with the same schema decodes to the same model")]
-    [Trait("bhv", "operations076")]
+    [Trait("bhv", "operations151")]
     public async Task APassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel()
     {
         var result = await _api.GetPetPassportAsync(1L);

@@ -159,6 +159,102 @@ a union, and the body is decoded as the schema of the status that arrived: `200`
 first, `201` as the second. Ask the union which one it holds with its `Is...()` and
 `As...()` members.
 
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+| `CreateAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `GetAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
+| `UploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `AddPet` | `POST /pet` | none |
+| `AddPetLabel` | `POST /pet/{petId}/label` | none |
+| `AddPetLabelForm` | `POST /pet/{petId}/label` | none |
+| `AddPetPhotos` | `POST /pet/{petId}/photos` | none |
+| `AddPetTreatment` | `POST /pet/{petId}/treatment` | none |
+| `AttachPetFiles` | `POST /pet/{petId}/attachments` | none |
+| `CreateAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
+| `DeletePet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
+| `DownloadPetDocument` | `GET /pet/{petId}/documents/{documentId}` | none |
+| `FindPetsBornOn` | `GET /pet/born-on/{bornOn}` | none |
+| `FindPetsByStatus` | `GET /pet/findByStatus` | none |
+| `GetExternalPetInfo` | `GET /pet/{petId}/external` | none |
+| `GetMultiServerPetInfo` | `GET /pet/{petId}/multi` | none |
+| `GetPetAvatar` | `GET /pet/{petId}/avatar` | none |
+| `GetPetAvatarThumbnail` | `GET /pet/{petId}/avatar/thumbnail` | none |
+| `GetPetById` | `GET /pet/{petId}` | none |
+| `GetPetByName` | `GET /pet/byName/{name}` | none |
+| `GetPetByNote` | `GET /pet/byNote` | none |
+| `GetPetPassport` | `GET /pet/{petId}/passport` | none |
+| `GetPetPhoto` | `GET /pet/{petId}/photos/{photoId}` | none |
+| `GetPetSummary` | `GET /pet/{petId}/summary/{asOf}` | none |
+| `GetPetTag` | `GET /pet/{petId}/tag/{tagName}` | none |
+| `GetStagingPetInfo` | `GET /pet/{petId}/staging` | none |
+| `ListPetArchive` | `GET /pet/archive` | none |
+| `ListPetCatalog` | `GET /pet/catalog` | none |
+| `ListPetEvents` | `GET /pet/events` | none |
+| `ListPetFeed` | `GET /pet/feed` | none |
+| `ListPetMatches` | `GET /pet/matches` | none |
+| `ListPetNextUrl` | `GET /pet/next` | none |
+| `ListPetNotes` | `GET /pet/notes` | none |
+| `ListPetOffsets` | `GET /pet/offsets` | none |
+| `ListPetPageNumbers` | `GET /pet/pages` | none |
+| `ListPetsAfter` | `GET /pet/after` | none |
+| `PostNote` | `POST /notes` | none |
+| `PostNoteXml` | `POST /notes` | none |
+| `ReadPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
+| `SetPetAvatar` | `PUT /pet/{petId}/avatar` | none |
+| `SetPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
+| `SetPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
+| `SetPetAvatarThumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
+| `SetPetPreferences` | `POST /pet/{petId}/preferences` | none |
+| `UpdatePet` | `PUT /pet/{petId}` | none |
+| `UploadPetCertificate` | `POST /pet/{petId}/certificate` | none |
+| `UploadPetDocument` | `POST /pet/{petId}/documents` | none |
+| `UploadPetDocumentOctet` | `POST /pet/{petId}/documents` | none |
+| `UploadPetScan` | `PUT /pet/{petId}/scan` | none |
+| `GetFallback` | `GET /fallbacks/{fallbackId}` | none |
+| `GetMember` | `GET /members/{memberId}` | none |
+| `GetProject` | `GET /projects/{projectId}` | none |
+| `GetRange` | `GET /ranges/{rangeId}` | none |
+| `GetUpstream` | `GET /upstreams/{upstreamId}` | none |
+| `TakeLock` | `PUT /locks/{lockId}` | none |
+| `CreateAccount` | `POST /store/account` | none |
+| `DeleteOrder` | `DELETE /store/order/{orderId}` | none |
+| `ExportOrderLines` | `GET /store/orders/lines` | none |
+| `ExportOrders` | `GET /store/orders/export` | none |
+| `ExportOrdersSequence` | `GET /store/orders/sequence` | none |
+| `GetAuditTrail` | `GET /store/audit` | none |
+| `GetBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
+| `GetDefaults` | `GET /store/defaults` | none |
+| `GetDepartment` | `GET /store/department` | none |
+| `GetGroupedCategories` | `GET /store/grouped-categories` | none |
+| `GetInventory` | `GET /store/inventory` | none |
+| `GetMatrix` | `GET /store/matrix` | none |
+| `GetMemo` | `GET /store/memos/{memoId}` | none |
+| `GetNativeAmount` | `GET /store/native-values/amount` | none |
+| `GetNativeValues` | `GET /store/native-values` | none |
+| `GetOrderById` | `GET /store/order/{orderId}` | none |
+| `GetOrderByTrackingId` | `GET /store/order/by-tracking/{trackingId}` | none |
+| `GetStockItem` | `GET /store/stock-item` | none |
+| `GetSwatch` | `GET /store/swatch` | none |
+| `GetSwatchGroups` | `GET /store/swatch-groups` | none |
+| `GetTimestampGroups` | `GET /store/timestamp-groups` | none |
+| `GetTree` | `GET /store/tree` | none |
+| `HeadMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
+| `ListNativeAmounts` | `GET /store/native-values/amounts` | none |
+| `OptionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
+| `PatchMemo` | `PATCH /store/memos/{memoId}/revisions` | none |
+| `PlaceOrder` | `POST /store/order` | none |
+| `ReserveStock` | `POST /store/reservation` | none |
+| `SearchStore` | `GET /store/search` | none |
+| `SubmitAllowance` | `POST /store/allowance` | none |
+| `TraceMemo` | `TRACE /store/memos/{memoId}/revisions` | none |
+| `WatchNotices` | `GET /store/notices` | none |
+| `WatchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
+| `WatchOrders` | `GET /store/orders/events` | none |
+
 ### Security schemes
 
 - `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
@@ -328,9 +424,9 @@ using PetstoreClient.Api.Options;
 
 public static class JsonLinesFeed
 {
-    public static async Task ReadAsync(Client client, ExportOrdersOptions? options)
+    public static async Task ReadAsync(Client client, ExportOrderLinesOptions? options)
     {
-        await using JsonLinesStream<Order> feed = await client.Store.ExportOrdersStreamAsync(options);
+        await using JsonLinesStream<Order> feed = await client.Store.ExportOrderLinesStreamAsync(options);
         await foreach (Order item in feed)
         {
             Console.WriteLine(item);

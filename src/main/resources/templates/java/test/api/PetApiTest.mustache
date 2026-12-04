@@ -1386,7 +1386,7 @@ class PetApiTest {
     }
 
     @Test
-    @Tag("operations071")
+    @Tag("operations150")
     @DisplayName("set pet avatar as png sends the image/png variant")
     void setPetAvatarAsPngSendsTheImagePngVariant() throws Exception {
         Configuration config = Configuration.builder().baseUrl("http://localhost").build();
@@ -1401,7 +1401,7 @@ class PetApiTest {
     }
 
     @Test
-    @Tag("operations076")
+    @Tag("operations151")
     @DisplayName("a passport in a second media type with the same schema decodes to the same model")
     void aPassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel() throws Exception {
         PetPassport result = api.getPetPassport(1L);

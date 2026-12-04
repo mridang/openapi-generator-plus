@@ -2012,7 +2012,7 @@ async fn passes_binary_body_as_is() {
     let api = PetApi::new(client.clone(), config, None);
     let image_bytes: Vec<u8> = vec![0xFF, 0xD8, 0xFF, 0xE0];
     let _ = api
-        .set_pet_avatar(1, BodySource::from(image_bytes.clone()), None, None)
+        .set_pet_avatar_jpeg(1, BodySource::from(image_bytes.clone()), None)
         .await;
     let body = client.captured_body.lock().unwrap();
     assert_eq!(
@@ -5967,7 +5967,7 @@ async fn a_streamed_upload_of_unknown_length_is_sent_chunked_and_arrives_intact(
     let body = BodySource::once(chunks_of(&["first ", "second ", "third"]));
 
     raw_server_api(&server, 0)
-        .set_pet_avatar(1, body, None, None)
+        .set_pet_avatar_jpeg(1, body, None)
         .await
         .expect("the upload succeeds");
 
@@ -5981,7 +5981,7 @@ async fn a_streamed_upload_of_unknown_length_is_sent_chunked_and_arrives_intact(
 
     let factory = BodySource::from_factory(|| chunks_of(&["a", "b"]));
     raw_server_api(&server, 0)
-        .set_pet_avatar(1, factory, None, None)
+        .set_pet_avatar_jpeg(1, factory, None)
         .await
         .expect("a factory is sent chunked too");
     assert!(server.heads()[1]
@@ -5999,18 +5999,17 @@ async fn a_streamed_upload_with_a_known_length_sends_content_length() {
     let path = std::env::temp_dir().join(format!("upload-{}.bin", std::process::id()));
     std::fs::write(&path, b"from a file").expect("a scratch file");
 
-    api.set_pet_avatar(1, BodySource::from(vec![1u8, 2, 3, 4]), None, None)
+    api.set_pet_avatar_jpeg(1, BodySource::from(vec![1u8, 2, 3, 4]), None)
         .await
         .expect("bytes");
-    api.set_pet_avatar(
+    api.set_pet_avatar_jpeg(
         1,
         BodySource::once(chunks_of(&["abc", "de"])).with_length(5),
-        None,
         None,
     )
     .await
     .expect("a stream of declared length");
-    api.set_pet_avatar(1, BodySource::from_path(&path), None, None)
+    api.set_pet_avatar_jpeg(1, BodySource::from_path(&path), None)
         .await
         .expect("a file");
     std::fs::remove_file(&path).expect("remove the scratch file");
@@ -6065,7 +6064,7 @@ async fn a_caller_supplied_upload_stream_is_never_closed_by_the_sdk() {
         });
 
     raw_server_api(&server, 0)
-        .set_pet_avatar(1, BodySource::once(wrapped), None, None)
+        .set_pet_avatar_jpeg(1, BodySource::once(wrapped), None)
         .await
         .expect("the upload succeeds");
 
@@ -6104,7 +6103,7 @@ async fn a_replayable_upload_is_rewound_and_retried_after_a_503_and_a_single_use
     });
 
     raw_server_api(&flaky, 2)
-        .set_pet_avatar(1, body, None, None)
+        .set_pet_avatar_jpeg(1, body, None)
         .await
         .expect("the retry succeeds");
 
@@ -6119,12 +6118,7 @@ async fn a_replayable_upload_is_rewound_and_retried_after_a_503_and_a_single_use
     let single_received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let refusing = upload_server(503, &single_received);
     let err = raw_server_api(&refusing, 2)
-        .set_pet_avatar(
-            1,
-            BodySource::once(chunks_of(&["only ", "once"])),
-            None,
-            None,
-        )
+        .set_pet_avatar_jpeg(1, BodySource::once(chunks_of(&["only ", "once"])), None)
         .await
         .expect_err("the 503 is the result");
 
@@ -6156,12 +6150,7 @@ async fn a_307_or_308_with_a_single_use_upload_is_refused_and_the_body_is_never_
         };
 
         let err = raw_server_api(&server, 0)
-            .set_pet_avatar(
-                1,
-                BodySource::once(chunks_of(&["single ", "use"])),
-                None,
-                None,
-            )
+            .set_pet_avatar_jpeg(1, BodySource::once(chunks_of(&["single ", "use"])), None)
             .await
             .expect_err("the redirect is refused");
 
@@ -6186,10 +6175,9 @@ async fn a_307_or_308_with_a_single_use_upload_is_refused_and_the_body_is_never_
             }
         });
         raw_server_api(&replayable, 0)
-            .set_pet_avatar(
+            .set_pet_avatar_jpeg(
                 1,
                 BodySource::from_factory(|| chunks_of(&["single ", "use"])),
-                None,
                 None,
             )
             .await
@@ -6205,19 +6193,14 @@ async fn a_one_shot_stream_body_is_not_replayed_on_retry_while_text_bytes_and_ab
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let busy = upload_server(503, &received);
     let _ = raw_server_api(&busy, 2)
-        .set_pet_avatar(
-            1,
-            BodySource::once(chunks_of(&["one ", "shot"])),
-            None,
-            None,
-        )
+        .set_pet_avatar_jpeg(1, BodySource::once(chunks_of(&["one ", "shot"])), None)
         .await
         .expect_err("a 503");
     assert_eq!(1, busy.hits(), "a one-shot stream is sent once");
 
     let bytes_busy = upload_server(503, &received);
     let _ = raw_server_api(&bytes_busy, 2)
-        .set_pet_avatar(1, BodySource::from(b"bytes".to_vec()), None, None)
+        .set_pet_avatar_jpeg(1, BodySource::from(b"bytes".to_vec()), None)
         .await
         .expect_err("a 503");
     assert_eq!(3, bytes_busy.hits(), "bytes are sent again for every retry");
@@ -6240,7 +6223,7 @@ async fn a_stream_body_is_never_retried() {
     let received = Arc::new(std::sync::Mutex::new(Vec::new()));
     let server = upload_server(503, &received);
     let err = raw_server_api(&server, 2)
-        .set_pet_avatar(1, BodySource::once(chunks_of(&["payload"])), None, None)
+        .set_pet_avatar_jpeg(1, BodySource::once(chunks_of(&["payload"])), None)
         .await
         .expect_err("a 503");
 
@@ -6270,7 +6253,7 @@ async fn a_streamed_request_body_is_sent_once_so_after_a_401_that_invalidates_th
     );
 
     let err = api
-        .set_pet_avatar(1, BodySource::once(chunks_of(&["payload"])), None, None)
+        .set_pet_avatar_jpeg(1, BodySource::once(chunks_of(&["payload"])), None)
         .await
         .expect_err("the 401 is the result");
 
@@ -6289,10 +6272,10 @@ async fn a_binary_upload_accepts_in_memory_bytes_and_a_stream_without_writing_a_
     let server = upload_server(200, &received);
     let api = raw_server_api(&server, 0);
 
-    api.set_pet_avatar(1, BodySource::from(vec![1u8, 2, 3]), None, None)
+    api.set_pet_avatar_jpeg(1, BodySource::from(vec![1u8, 2, 3]), None)
         .await
         .expect("the bytes are sent");
-    api.set_pet_avatar(
+    api.set_pet_avatar_jpeg(
         1,
         BodySource::once(futures_util::stream::iter(vec![Ok::<_, std::io::Error>(
             bytes::Bytes::from_static(&[4, 5, 6]),
@@ -6330,7 +6313,7 @@ async fn a_caller_supplied_stream_is_left_open_after_the_request_body_is_sent() 
         });
 
     raw_server_api(&server, 0)
-        .set_pet_avatar(1, BodySource::once(wrapped).with_length(8), None, None)
+        .set_pet_avatar_jpeg(1, BodySource::once(wrapped).with_length(8), None)
         .await
         .expect("the upload succeeds");
 

@@ -939,13 +939,13 @@ test('set pet avatar as png sends the image/png variant', function (): void {
     expect($captured->headers['Content-Type'] ?? '')->toBe('image/png');
 
     unlink($tmpFile);
-})->group('operations071');
+})->group('operations150');
 
 test('a passport in a second media type with the same schema decodes to the same model', function (): void {
     $result = $this->api->getPetPassport(1);
 
     expect($result)->toBeInstanceOf(PetPassport::class);
-})->group('operations076');
+})->group('operations151');
 
 // uploadPetScan declares its request body under image/* and its response under
 // */* (D216): the caller picks the concrete type inside the range,

@@ -417,7 +417,7 @@ use petstore::Client;
 async fn read_json_lines(
     client: &Client,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let mut feed = client.store.export_orders_stream(None, None).await?;
+    let mut feed = client.store.export_order_lines_stream(None, None).await?;
     while let Some(item) = feed.next().await {
         println!("{:?}", item?);
     }

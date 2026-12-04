@@ -419,18 +419,7 @@ describe Petstore::Client::Api::PetApi do
   describe '#set_pet_avatar' do
     # bhv: operations070
     it 'setting a pet avatar uploads the avatar bytes' do
-      @api.set_pet_avatar(1, Petstore::Client::BodySource.of("\xFF\xD8\xFF"))
-    end
-
-    # bhv: operations076
-    it 'set Pet Avatar rejects an unrecognised request content type' do
-      # An unknown content-type selector must be rejected client-side, not
-      # silently dropped in favour of the first declared type.
-      error = assert_raises(ArgumentError) do
-        @api.set_pet_avatar(1, Petstore::Client::BodySource.of("\xFF\xD8\xFF"), request_content_type: 'application/unknown-type')
-      end
-      _(error.message).must_include "Unsupported request content-type 'application/unknown-type' for "
-      _(error.message).must_match(/; declared types are \[[^"'\]]+(, [^"'\]]+)*\]\z/)
+      @api.set_pet_avatar_jpeg(1, Petstore::Client::BodySource.of("\xFF\xD8\xFF"))
     end
 
     # Canonical regression (finding C1): setPetAvatar declares a request body of
@@ -483,7 +472,7 @@ describe Petstore::Client::Api::PetApi do
         # (0xFF) and the non-printable run make every wrong encoding distinct
         # from the raw form.
         raw = "\xFF\xD8\xFF\xE0".b
-        api.set_pet_avatar(1, Petstore::Client::BodySource.of(raw))
+        api.set_pet_avatar_jpeg(1, Petstore::Client::BodySource.of(raw))
 
         request_content_type = captured_content_type.pop
         sent = captured_body.pop.b
@@ -506,13 +495,14 @@ describe Petstore::Client::Api::PetApi do
       end
     end
 
-    # bhv: operations072
-    it 'set pet avatar sends the bytes verbatim under the json selector' do
+    # The image/png variant of setPetAvatar (D261) sends its own declared type.
+    # bhv: operations150
+    it 'set pet avatar as png sends the image/png variant' do
       api, server, thread, captured_body, captured_content_type = capture_avatar_request
       begin
-        raw = "\xFF\xD8\xFF\xE0".b
-        api.set_pet_avatar(1, Petstore::Client::BodySource.of(raw), request_content_type: 'application/json')
-        _(captured_content_type.pop).must_equal 'application/json'
+        raw = "\x89PNG\r\n\x1A\n".b
+        api.set_pet_avatar_png(1, Petstore::Client::BodySource.of(raw))
+        _(captured_content_type.pop).must_equal 'image/png'
         _(captured_body.pop.b).must_equal raw
       ensure
         server.close
@@ -520,44 +510,10 @@ describe Petstore::Client::Api::PetApi do
       end
     end
 
-    # Canonical regression: setPetAvatar declares THREE request content-types
-    # (image/jpeg, image/png, application/json). Before the optional
-    # `request_content_type:` selector the wire Content-Type always collapsed to the
-    # first declared type (image/jpeg) and image/png was unreachable. The
-    # selector lets the caller choose among the declared types while staying
-    # backward compatible: an unspecified request_content_type still sends the first.
-    # bhv: operations071
-    it 'set pet avatar honours the selected request content type' do
-      # (1) Backward compatible — no selector sends the FIRST declared type.
-      api, server, thread, _captured_body, captured_content_type = capture_avatar_request
-      begin
-        raw = "\x89PNG\r\n\x1A\n".b
-        api.set_pet_avatar(1, Petstore::Client::BodySource.of(raw))
-        _(captured_content_type.pop).must_equal 'image/jpeg'
-      ensure
-        server.close
-        thread.join(2)
-      end
-
-      # (2) Selector set to image/png sends Content-Type: image/png for the
-      # same raw bytes — NOT image/jpeg.
-      api, server, thread, captured_body, captured_content_type = capture_avatar_request
-      begin
-        raw = "\x89PNG\r\n\x1A\n".b
-        api.set_pet_avatar(1, Petstore::Client::BodySource.of(raw), request_content_type: 'image/png')
-
-        request_content_type = captured_content_type.pop
-        sent = captured_body.pop.b
-
-        _(request_content_type).must_equal 'image/png'
-        _(request_content_type).wont_equal 'image/jpeg'
-        # The raw bytes still hit the wire unchanged — the selector only swaps
-        # the Content-Type header, it does not re-encode the body.
-        _(sent).must_equal raw
-      ensure
-        server.close
-        thread.join(2)
-      end
+    # bhv: operations151
+    it 'a passport in a second media type with the same schema decodes to the same model' do
+      result = @api.get_pet_passport(1)
+      _(result).wont_be_nil
     end
   end
 
@@ -733,24 +689,6 @@ describe Petstore::Client::Api::PetApi do
       result = @api.upload_pet_certificate(1, options)
 
       _(result).wont_be_nil
-    end
-  end
-
-  describe '#upload_pet_document undeclared request content type' do
-    # bhv: operations093
-    it 'upload pet document rejects an undeclared request content type' do
-      error = assert_raises(ArgumentError) do
-        @api.upload_pet_document(
-          1,
-          Petstore::Client::Api::Options::UploadPetDocumentOptions.new(
-            file: Petstore::Client::BodySource.once(StringIO.new('doc-data')),
-            document_type: 'vaccination_record',
-            notes: 'Annual checkup'
-          ),
-          request_content_type: 'application/unknown-type'
-        )
-      end
-      _(error.message).must_include "Unsupported request content-type 'application/unknown-type' for "
     end
   end
 

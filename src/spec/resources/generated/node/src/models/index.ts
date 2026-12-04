@@ -55,6 +55,7 @@ export * from "./pet-catalog-page.js";
 export * from "./pet-criteria.js";
 export * from "./pet-event-page.js";
 export * from "./pet-food.js";
+export * from "./pet-label.js";
 export * from "./pet-match-page.js";
 export * from "./pet-next-url-page.js";
 export * from "./pet-note-page.js";

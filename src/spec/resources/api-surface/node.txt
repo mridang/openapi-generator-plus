@@ -11,6 +11,7 @@ Account.static readonly __requiredNullableFields: ReadonlySet<string>
 Account.static readonly __stringDecimalFields: ReadonlySet<string>
 Account.static readonly __uuidFields: ReadonlySet<string>
 Account.with(patch: Partial<Account>): Account
+AddPetLabelFormOptions.readonly label: string
 AddPetPhotosOptions.readonly files: BodySource[]
 AddPetPhotosOptions.readonly metadata: PhotoMetadata
 AdminBasicAuthenticator.constructor(host: string, username?: string, password?: string)
@@ -972,6 +973,10 @@ PetAfterPage.static readonly __stringDecimalFields: ReadonlySet<string>
 PetAfterPage.static readonly __uuidFields: ReadonlySet<string>
 PetAfterPage.with(patch: Partial<PetAfterPage>): PetAfterPage
 PetApi.addPet(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.addPetLabel(petId: bigint, petLabel: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<void>
+PetApi.addPetLabelForm(petId: bigint, options: AddPetLabelFormOptions, requestOptions?: RequestOptions): Promise<void>
+PetApi.addPetLabelFormWithHttpInfo(petId: bigint, options: AddPetLabelFormOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApi.addPetLabelWithHttpInfo(petId: bigint, petLabel: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.addPetPhotos(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<Array<Photo>>
 PetApi.addPetPhotosWithHttpInfo(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Photo>>>
 PetApi.addPetTreatment(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<PetTreatment>
@@ -1042,8 +1047,10 @@ PetApi.listPetPageNumbersWithHttpInfo(options?: ListPetPageNumbersOptions, reque
 PetApi.listPetsAfter(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<PetAfterPage>
 PetApi.listPetsAfterPages(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Paginator<Pet, string>
 PetApi.listPetsAfterWithHttpInfo(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetAfterPage>>
-PetApi.postNote(postNoteRequest: DeepInput<PostNoteRequest>, requestContentType?: "application/json" | "application/xml", requestOptions?: RequestOptions): Promise<void>
-PetApi.postNoteWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestContentType?: "application/json" | "application/xml", requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApi.postNote(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApi.postNoteWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApi.postNoteXml(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApi.postNoteXmlWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
 PetApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
 PetApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
@@ -1056,21 +1063,33 @@ PetApi.protected readonly headerSelector: HeaderSelector
 PetApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
 PetApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
 PetApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
-PetApi.setPetAvatar(petId: bigint, body: BodySource, requestContentType?: "image/jpeg" | "image/png" | "application/json", requestOptions?: RequestOptions): Promise<void>
+PetApi.readPetAsMachine(petId: bigint, requestOptions?: RequestOptions): Promise<Pet>
+PetApi.readPetAsMachineWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.setPetAvatar(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApi.setPetAvatarJpeg(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+PetApi.setPetAvatarJpegWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApi.setPetAvatarPng(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+PetApi.setPetAvatarPngWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.setPetAvatarThumbnail(petId: bigint, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<void>
 PetApi.setPetAvatarThumbnailWithHttpInfo(petId: bigint, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<ApiResult<void>>
-PetApi.setPetAvatarWithHttpInfo(petId: bigint, body: BodySource, requestContentType?: "image/jpeg" | "image/png" | "application/json", requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApi.setPetAvatarWithHttpInfo(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.setPetPreferences(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApi.setPetPreferencesWithHttpInfo(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApi.updatePet(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
 PetApi.updatePetWithHttpInfo(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
 PetApi.uploadPetCertificate(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApi.uploadPetCertificateWithHttpInfo(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
-PetApi.uploadPetDocument(petId: bigint, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResponse>
-PetApi.uploadPetDocumentWithHttpInfo(petId: bigint, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.uploadPetDocument(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApi.uploadPetDocumentOctet(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApi.uploadPetDocumentOctetWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApi.uploadPetDocumentWithHttpInfo(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApi.uploadPetScan(petId: bigint, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApi.uploadPetScanWithHttpInfo(petId: bigint, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetApiInterface.addPet(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.addPetLabel(petId: bigint, petLabel: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.addPetLabelForm(petId: bigint, options: AddPetLabelFormOptions, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.addPetLabelFormWithHttpInfo(petId: bigint, options: AddPetLabelFormOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApiInterface.addPetLabelWithHttpInfo(petId: bigint, petLabel: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.addPetPhotos(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<Array<Photo>>
 PetApiInterface.addPetPhotosWithHttpInfo(petId: bigint, options: AddPetPhotosOptions, requestOptions?: RequestOptions): Promise<ApiResult<Array<Photo>>>
 PetApiInterface.addPetTreatment(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<PetTreatment>
@@ -1140,20 +1159,30 @@ PetApiInterface.listPetPageNumbersWithHttpInfo(options?: ListPetPageNumbersOptio
 PetApiInterface.listPetsAfter(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<PetAfterPage>
 PetApiInterface.listPetsAfterPages(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Paginator<Pet, string>
 PetApiInterface.listPetsAfterWithHttpInfo(options?: ListPetsAfterOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetAfterPage>>
-PetApiInterface.postNote(postNoteRequest: DeepInput<PostNoteRequest>, requestContentType?: "application/json" | "application/xml", requestOptions?: RequestOptions): Promise<void>
-PetApiInterface.postNoteWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestContentType?: "application/json" | "application/xml", requestOptions?: RequestOptions): Promise<ApiResult<void>>
-PetApiInterface.setPetAvatar(petId: bigint, body: BodySource, requestContentType?: "image/jpeg" | "image/png" | "application/json", requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.postNote(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.postNoteWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApiInterface.postNoteXml(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.postNoteXmlWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApiInterface.readPetAsMachine(petId: bigint, requestOptions?: RequestOptions): Promise<Pet>
+PetApiInterface.readPetAsMachineWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.setPetAvatar(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.setPetAvatarJpeg(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.setPetAvatarJpegWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApiInterface.setPetAvatarPng(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.setPetAvatarPngWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.setPetAvatarThumbnail(petId: bigint, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.setPetAvatarThumbnailWithHttpInfo(petId: bigint, setPetAvatarThumbnailRequest: DeepInput<SetPetAvatarThumbnailRequest> | null, requestOptions?: RequestOptions): Promise<ApiResult<void>>
-PetApiInterface.setPetAvatarWithHttpInfo(petId: bigint, body: BodySource, requestContentType?: "image/jpeg" | "image/png" | "application/json", requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApiInterface.setPetAvatarWithHttpInfo(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.setPetPreferences(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApiInterface.setPetPreferencesWithHttpInfo(petId: bigint, options: SetPetPreferencesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApiInterface.updatePet(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<Pet>
 PetApiInterface.updatePetWithHttpInfo(petId: bigint, pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
 PetApiInterface.uploadPetCertificate(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApiInterface.uploadPetCertificateWithHttpInfo(petId: bigint, options: UploadPetCertificateOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
-PetApiInterface.uploadPetDocument(petId: bigint, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResponse>
-PetApiInterface.uploadPetDocumentWithHttpInfo(petId: bigint, options: UploadPetDocumentOptions, requestContentType?: "multipart/form-data" | "application/octet-stream", requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.uploadPetDocument(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApiInterface.uploadPetDocumentOctet(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResponse>
+PetApiInterface.uploadPetDocumentOctetWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
+PetApiInterface.uploadPetDocumentWithHttpInfo(petId: bigint, options: UploadPetDocumentOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApiInterface.uploadPetScan(petId: bigint, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ByteStream>
 PetApiInterface.uploadPetScanWithHttpInfo(petId: bigint, body: BodySource, requestContentType?: string, requestOptions?: RequestOptions): Promise<ApiResult<ByteStream>>
 PetArchivePage.__validate(): void
@@ -1214,6 +1243,17 @@ PetFood.isWetFood(): boolean
 PetFood.static readonly DISCRIMINATOR_MAPPING: Record<string, string>
 PetFood.static readonly DISCRIMINATOR_PROPERTY: "foodType"
 PetFood.static readonly ONE_OF_SCHEMAS: string[]
+PetLabel.__validate(): void
+PetLabel.constructor(data?: Partial<PetLabel>)
+PetLabel.equals(other: unknown): boolean
+PetLabel.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PetLabel.readonly label: string
+PetLabel.static readonly __decimalFields: ReadonlySet<string>
+PetLabel.static readonly __propertyNames: ReadonlySet<string>
+PetLabel.static readonly __requiredNullableFields: ReadonlySet<string>
+PetLabel.static readonly __stringDecimalFields: ReadonlySet<string>
+PetLabel.static readonly __uuidFields: ReadonlySet<string>
+PetLabel.with(patch: Partial<PetLabel>): PetLabel
 PetMatchPage.__validate(): void
 PetMatchPage.constructor(data?: Partial<PetMatchPage>)
 PetMatchPage.equals(other: unknown): boolean
@@ -1777,6 +1817,7 @@ StoreApi.createAccount(account: DeepInput<Account>, requestOptions?: RequestOpti
 StoreApi.createAccountWithHttpInfo(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<ApiResult<Account>>
 StoreApi.deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>
 StoreApi.deleteOrderWithHttpInfo(orderId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+StoreApi.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApi.getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>
@@ -1844,11 +1885,13 @@ StoreApi.submitAllowanceWithHttpInfo(allowance: DeepInput<Allowance>, requestOpt
 StoreApi.traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApi.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApi.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
+StoreApi.watchOrderEnvelopesStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
 StoreApi.watchOrdersStream(options?: WatchOrdersOptions, streamOptions?: StreamOptions): Promise<SseStream<Order>>
 StoreApiInterface.createAccount(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<Account>
 StoreApiInterface.createAccountWithHttpInfo(account: DeepInput<Account>, requestOptions?: RequestOptions): Promise<ApiResult<Account>>
 StoreApiInterface.deleteOrder(orderId: bigint, requestOptions?: RequestOptions): Promise<void>
 StoreApiInterface.deleteOrderWithHttpInfo(orderId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+StoreApiInterface.exportOrderLinesStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.exportOrdersSequenceStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.exportOrdersStream(streamOptions?: StreamOptions): Promise<JsonLinesStream<Order>>
 StoreApiInterface.getAuditTrail(requestOptions?: RequestOptions): Promise<ApiResponse>
@@ -1904,6 +1947,7 @@ StoreApiInterface.submitAllowanceWithHttpInfo(allowance: DeepInput<Allowance>, r
 StoreApiInterface.traceMemo(memoId: string, requestOptions?: RequestOptions): Promise<void>
 StoreApiInterface.traceMemoWithHttpInfo(memoId: string, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 StoreApiInterface.watchNoticesStream(streamOptions?: StreamOptions): Promise<SseStream<string>>
+StoreApiInterface.watchOrderEnvelopesStream(streamOptions?: StreamOptions): Promise<SseStream<Order>>
 StoreApiInterface.watchOrdersStream(options?: WatchOrdersOptions, streamOptions?: StreamOptions): Promise<SseStream<Order>>
 StreamError.constructor(message: string, options?: ApiErrorOptions)
 StreamOptions.readonly idleTimeout?: number | null | undefined
@@ -2230,6 +2274,7 @@ class PetCatalogPage
 class PetCriteria
 class PetEventPage
 class PetFood
+class PetLabel
 class PetMatchPage
 class PetNextUrlPage
 class PetNotePage
@@ -2341,6 +2386,7 @@ function isHttpAwareAuthenticator(auth: Authenticator): auth is HttpAwareAuthent
 function isUuid(value: unknown): value is UUID
 function opentelemetry/createOpenTelemetryCallHook(options?: OpenTelemetryCallHookOptions): CallHook
 function uuid(value: string): UUID
+interface AddPetLabelFormOptions
 interface AddPetPhotosOptions
 interface AdoptionsApiInterface
 interface ApiClient

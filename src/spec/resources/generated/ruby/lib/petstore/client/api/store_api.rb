@@ -132,6 +132,32 @@ module Petstore::Client
         )
       end
 
+      # Exports every order as JSON Lines, with an item schema beside the array schema
+      # @param options [ExportOrderLinesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
+      # @return [JsonLinesStream] the open stream; close it when you stop early
+      # @raise [ApiError] if fails to make API call
+      def export_order_lines_stream(options = nil, stream_options = nil)
+        path = '/store/orders/lines'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_json_lines(
+          :GET, path, query_params, header_params, request_body,
+          ['application/x-ndjson'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.export_order_lines',
+          spec_operation_id: 'exportOrderLines',
+          url_template: '/store/orders/lines',
+          request_options: options,
+          item_type: 'Order',
+          stream_options: stream_options
+        )
+      end
+
       # Exports every order as JSON Lines
       # @param options [ExportOrdersOptions] per-call options: the optional timeout, headers and max_retries
       # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
@@ -1538,6 +1564,33 @@ module Petstore::Client
           url_template: '/store/notices',
           request_options: options,
           item_type: nil,
+          terminator: nil,
+          stream_options: stream_options
+        )
+      end
+
+      # Streams order changes as server-sent events whose data is JSON
+      # @param options [WatchOrderEnvelopesOptions] per-call options: the optional timeout, headers and max_retries
+      # @param stream_options [StreamOptions, nil] the stream settings (idle timeout, reconnects, event size), or nil for the defaults
+      # @return [SseStream] the open stream; close it when you stop early
+      # @raise [ApiError] if fails to make API call
+      def watch_order_envelopes_stream(options = nil, stream_options = nil)
+        path = '/store/orders/envelopes'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_sse(
+          :GET, path, query_params, header_params, request_body,
+          ['text/event-stream'],
+          'application/json',
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'StoreApi.watch_order_envelopes',
+          spec_operation_id: 'watchOrderEnvelopes',
+          url_template: '/store/orders/envelopes',
+          request_options: options,
+          item_type: 'Order',
           terminator: nil,
           stream_options: stream_options
         )

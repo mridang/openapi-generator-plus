@@ -179,7 +179,7 @@ describe("PetApi", () => {
   test("setting a pet avatar uploads the avatar bytes", async () => {
     const body = Buffer.from([0xff, 0xd8, 0xff]);
 
-    await api.setPetAvatar(1, BodySource.of(body));
+    await api.setPetAvatarJpeg(1, BodySource.of(body));
   });
 
   // bhv: operations045
@@ -354,7 +354,7 @@ describe("PetApi", () => {
     );
     const payload = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
 
-    await capturingApi.setPetAvatar(1, BodySource.of(payload));
+    await capturingApi.setPetAvatarJpeg(1, BodySource.of(payload));
 
     expect(capturedBody).toBeInstanceOf(BodySource);
     const opened = await (capturedBody as BodySource).open();
@@ -654,6 +654,14 @@ describe("PetApi", () => {
     expect(result.pet).toBeDefined();
     expect(result.thumbnail).toBeDefined();
     expect(result.scans).toBeDefined();
+  });
+
+  // bhv: operations151
+  test("a passport in a second media type with the same schema decodes to the same model", async () => {
+    const result = await api.getPetPassport(1);
+
+    expect(result).toBeDefined();
+    expect(result.pet).toBeDefined();
   });
 
   // bhv: operations025
@@ -1578,23 +1586,6 @@ describe("PetApi request content-type selector", () => {
     }
   });
 
-  // bhv: operations072
-  test("set pet avatar sends the bytes verbatim under the json selector", async () => {
-    const { api, getCapture, close } = await captureRawBody();
-    try {
-      const bytes = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
-      await api
-        .setPetAvatar(1, BodySource.of(bytes), "application/json")
-        .catch(() => undefined);
-
-      const { body, requestContentType } = getCapture();
-      expect(requestContentType).toBe("application/json");
-      expect(body.equals(bytes)).toBe(true);
-    } finally {
-      close();
-    }
-  });
-
   // bhv: operations077
   test("set Pet Avatar Thumbnail still sends a byte body as a base64 json string", async () => {
     const { api, getCapture, close } = await captureRawBody();
@@ -2370,44 +2361,6 @@ describe("PetApi against a recording client", () => {
     expect(recorded[0]!.headers["X-Criteria"]).toBeUndefined();
   });
 
-  // bhv: operations076
-  test("set Pet Avatar rejects an unrecognised request content type", async () => {
-    const undeclared: string = "application/unknown-type";
-    const error = await recordingApi
-      .setPetAvatar(
-        1,
-        BodySource.of(Buffer.from([1])),
-        undeclared as "image/png",
-      )
-      .catch((e: unknown) => e);
-
-    expect((error as Error).constructor).toBe(TypeError);
-    expect((error as Error).message).toBe(
-      "Unsupported request content-type 'application/unknown-type' for setPetAvatar; declared types are [image/jpeg, image/png, application/json]",
-    );
-    expect(recorded).toHaveLength(0);
-  });
-
-  // bhv: operations093
-  test("upload pet document rejects an undeclared request content type", async () => {
-    const undeclared: string = "application/unknown-type";
-    const error = await recordingApi
-      .uploadPetDocument(
-        1,
-        {
-          file: BodySource.of(Buffer.from([1])),
-          documentType: UploadPetDocumentDocumentTypeEnum.HealthCertificate,
-        },
-        undeclared as "multipart/form-data",
-      )
-      .catch((e: unknown) => e);
-
-    expect((error as Error).constructor).toBe(TypeError);
-    expect((error as Error).message).toBe(
-      "Unsupported request content-type 'application/unknown-type' for uploadPetDocument; declared types are [multipart/form-data, application/octet-stream]",
-    );
-    expect(recorded).toHaveLength(0);
-  });
   // bhv: misc123
   test("a cookie value already percent encoded by the caller reaches the wire unchanged", async () => {
     for (const value of ["abc123", "a%20b%3Bc", "a=b", "x/y:z"]) {
@@ -2761,8 +2714,8 @@ describe("PetApi misc behaviours", () => {
       },
     });
 
-    await api.setPetAvatar(1, BodySource.of(new Uint8Array([1, 2, 3])));
-    await api.setPetAvatar(1, BodySource.once(stream));
+    await api.setPetAvatarJpeg(1, BodySource.of(new Uint8Array([1, 2, 3])));
+    await api.setPetAvatarJpeg(1, BodySource.once(stream));
 
     expect(seenBodies).toEqual([
       Buffer.from([1, 2, 3]),

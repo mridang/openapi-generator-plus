@@ -33,6 +33,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 {
     /**
      * Create an adoption request
+     * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
@@ -108,6 +109,7 @@ class AdoptionsApi extends BaseApi implements AdoptionsApiInterface
 
     /**
      * Fetch the decision on an adoption
+     * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * @param GetAdoptionOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded

@@ -236,6 +236,110 @@ module Petstore::Client
         )
       end
 
+      # Add a label to a pet
+      # Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+      # @param pet_id [Integer]
+      # @param pet_label [PetLabel]
+      # @param options [AddPetLabelOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [nil]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def add_pet_label(pet_id, pet_label, options = nil)
+        add_pet_label_with_http_info(pet_id, pet_label, options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def add_pet_label_with_http_info(pet_id, pet_label, options = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_label"
+        end
+
+        if pet_label.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_label' when calling PetApi.add_pet_label"
+        end
+
+        path = '/pet/{petId}/label'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet_label, 'PetLabel')
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.add_pet_label',
+          spec_operation_id: 'addPetLabel',
+          url_template: '/pet/{petId}/label',
+          request_options: options
+        )
+      end
+
+      # Add a label to a pet
+      # Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+      # @param pet_id [Integer]
+      # @param options [AddPetLabelFormOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [nil]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def add_pet_label_form(pet_id, options)
+        add_pet_label_form_with_http_info(pet_id, options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def add_pet_label_form_with_http_info(pet_id, options)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.add_pet_label_form"
+        end
+
+        if options.nil? || options.label.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'label' when calling PetApi.add_pet_label_form"
+        end
+
+        if options.label == ''
+          raise ArgumentError,
+                "Missing the required parameter 'label' when calling PetApi.add_pet_label_form"
+        end
+
+        path = '/pet/{petId}/label'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # @type var request_body: Hash[String, untyped]
+        request_body = {}
+        request_body['label'] = options.label
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          [],
+          'application/x-www-form-urlencoded',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.add_pet_label_form',
+          spec_operation_id: 'addPetLabel_form',
+          url_template: '/pet/{petId}/label',
+          request_options: options
+        )
+      end
+
       # Add photos to the pet's gallery
       # Uploads one or more photos with structured metadata. The metadata part is serialised as JSON within the multipart body.
       # @param pet_id [Integer]
@@ -427,6 +531,7 @@ module Petstore::Client
       end
 
       # Create an adoption request
+      # Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
       # @param adoption [Adoption]
       # @param options [CreateAdoptionOptions] per-call options: the optional timeout, headers and max_retries
       # @return [Adoption]
@@ -483,6 +588,7 @@ module Petstore::Client
       end
 
       # Deletes a pet
+      # Requires the OAuth scopes `pets:write` of `machineAuth`.
       # @param pet_id [Integer] Pet id to delete
       # @param options [DeletePetOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
       # @return [nil]
@@ -1208,7 +1314,7 @@ module Petstore::Client
         request_body = nil
         invoke_api_for_result(
           :GET, path, query_params, header_params, request_body,
-          ['application/json'],
+          ['application/json', 'application/vnd.petstore.passport+json'],
           'application/json',
           'PetPassport',
           scheme_authenticator('petStoreBasic', 'petStoreBearer'),
@@ -2298,16 +2404,15 @@ module Petstore::Client
       # Post a note in either JSON or XML
       # @param post_note_request [PostNoteRequest]
       # @param options [PostNoteOptions] per-call options: the optional timeout, headers and max_retries
-      # @param request_content_type [String, nil] selects the request Content-Type among the declared types (application/json, application/xml); defaults to 'application/json' when nil
       # @return [nil]
       # @raise [ApiError] if fails to make API call
-      def post_note(post_note_request, options = nil, request_content_type: nil)
-        post_note_with_http_info(post_note_request, options, request_content_type: request_content_type).data
+      def post_note(post_note_request, options = nil)
+        post_note_with_http_info(post_note_request, options).data
       end
 
       # @return [ApiResult]
       # @raise [ApiError] if fails to make API call
-      def post_note_with_http_info(post_note_request, options = nil, request_content_type: nil)
+      def post_note_with_http_info(post_note_request, options = nil)
         if post_note_request.nil?
           raise ArgumentError,
                 "Missing the required parameter 'post_note_request' when calling PetApi.post_note"
@@ -2325,29 +2430,10 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(post_note_request, 'PostNoteRequest')
-        # This operation declares multiple request content-types. The optional
-        # `request_content_type:` selector lets the caller choose among the declared
-        # types; when nil it defaults to the first declared type. An
-        # unrecognised selector is rejected client-side so a typo never rides
-        # the wire as an undeclared Content-Type (matching java/elixir and the
-        # other SDKs), rather than being silently dropped.
-        # NOTE: this only changes the Content-Type header — the caller must still
-        # supply a body the selected content-type accepts.
-        declared_consumes = ['application/json', 'application/xml']
-        resolved_content_type =
-          if request_content_type.nil?
-            declared_consumes.first
-          elsif declared_consumes.include?(request_content_type)
-            request_content_type
-          else
-            raise ArgumentError,
-                  "Unsupported request content-type '#{request_content_type}' for " \
-                  "post_note; declared types are [#{declared_consumes.join(', ')}]"
-          end
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           [],
-          resolved_content_type,
+          'application/json',
           nil,
           ::Petstore::Client::Api::BaseApi::NO_AUTH,
           operation_id: 'PetApi.post_note',
@@ -2357,31 +2443,179 @@ module Petstore::Client
         )
       end
 
-      # Set the pet's profile photo
-      # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
-      # @param pet_id [Integer]
-      # @param body [BodySource]
-      # @param options [SetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries
-      # @param request_content_type [String, nil] selects the request Content-Type among the declared types (image/jpeg, image/png, application/json); defaults to 'image/jpeg' when nil
+      # Post a note in either JSON or XML
+      # @param post_note_request [PostNoteRequest]
+      # @param options [PostNoteXmlOptions] per-call options: the optional timeout, headers and max_retries
       # @return [nil]
       # @raise [ApiError] if fails to make API call
+      def post_note_xml(post_note_request, options = nil)
+        post_note_xml_with_http_info(post_note_request, options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      def post_note_xml_with_http_info(post_note_request, options = nil)
+        if post_note_request.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'post_note_request' when calling PetApi.post_note_xml"
+        end
+
+        path = '/notes'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(post_note_request, 'PostNoteRequest')
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          [],
+          'application/xml',
+          nil,
+          ::Petstore::Client::Api::BaseApi::NO_AUTH,
+          operation_id: 'PetApi.post_note_xml',
+          spec_operation_id: 'postNote_xml',
+          url_template: '/notes',
+          request_options: options
+        )
+      end
+
+      # Reads a pet as a machine client
+      # Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+      # Requires the OAuth scopes `pets:read` of `machineAuth`.
+      # @param pet_id [Integer]
+      # @param options [ReadPetAsMachineOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [Pet]
+      # @raise [ApiError] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
-      def set_pet_avatar(pet_id, body, options = nil, request_content_type: nil)
-        set_pet_avatar_with_http_info(pet_id, body, options, request_content_type: request_content_type).data
+      def read_pet_as_machine(pet_id, options = nil)
+        result = read_pet_as_machine_with_http_info(pet_id, options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiError instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiError.new(
+            message: 'Expected a response body for read_pet_as_machine but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
       end
 
       # @return [ApiResult]
       # @raise [ApiError] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
-      def set_pet_avatar_with_http_info(pet_id, body, options = nil, request_content_type: nil)
+      def read_pet_as_machine_with_http_info(pet_id, options = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.read_pet_as_machine"
+        end
+
+        path = '/pet/{petId}/machine-read'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'Pet',
+          scheme_authenticator('machineAuth'),
+          operation_id: 'PetApi.read_pet_as_machine',
+          spec_operation_id: 'readPetAsMachine',
+          url_template: '/pet/{petId}/machine-read',
+          request_options: options
+        )
+      end
+
+      # Set the pet's profile photo
+      # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
+      # @param pet_id [Integer]
+      # @param set_pet_avatar_request [SetPetAvatarRequest]
+      # @param options [SetPetAvatarOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [nil]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def set_pet_avatar(pet_id, set_pet_avatar_request, options = nil)
+        set_pet_avatar_with_http_info(pet_id, set_pet_avatar_request, options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def set_pet_avatar_with_http_info(pet_id, set_pet_avatar_request, options = nil)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar"
         end
 
+        if set_pet_avatar_request.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'set_pet_avatar_request' when calling PetApi.set_pet_avatar"
+        end
+
+        path = '/pet/{petId}/avatar'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(set_pet_avatar_request, 'SetPetAvatarRequest')
+        invoke_api_for_result(
+          :PUT, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.set_pet_avatar',
+          spec_operation_id: 'setPetAvatar',
+          url_template: '/pet/{petId}/avatar',
+          request_options: options
+        )
+      end
+
+      # Set the pet's profile photo
+      # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
+      # @param pet_id [Integer]
+      # @param body [BodySource]
+      # @param options [SetPetAvatarJpegOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [nil]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def set_pet_avatar_jpeg(pet_id, body, options = nil)
+        set_pet_avatar_jpeg_with_http_info(pet_id, body, options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def set_pet_avatar_jpeg_with_http_info(pet_id, body, options = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_jpeg"
+        end
+
         if body.nil?
           raise ArgumentError,
-                "Missing the required parameter 'body' when calling PetApi.set_pet_avatar"
+                "Missing the required parameter 'body' when calling PetApi.set_pet_avatar_jpeg"
         end
 
         path = '/pet/{petId}/avatar'
@@ -2397,34 +2631,68 @@ module Petstore::Client
         # (primitives, plain models) and for discriminated / model-ref unions,
         # whose resolved value already serializes correctly.
         request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(body, 'BodySource')
-        # This operation declares multiple request content-types. The optional
-        # `request_content_type:` selector lets the caller choose among the declared
-        # types; when nil it defaults to the first declared type. An
-        # unrecognised selector is rejected client-side so a typo never rides
-        # the wire as an undeclared Content-Type (matching java/elixir and the
-        # other SDKs), rather than being silently dropped.
-        # NOTE: this only changes the Content-Type header — the caller must still
-        # supply a body the selected content-type accepts.
-        declared_consumes = ['image/jpeg', 'image/png', 'application/json']
-        resolved_content_type =
-          if request_content_type.nil?
-            declared_consumes.first
-          elsif declared_consumes.include?(request_content_type)
-            request_content_type
-          else
-            raise ArgumentError,
-                  "Unsupported request content-type '#{request_content_type}' for " \
-                  "set_pet_avatar; declared types are [#{declared_consumes.join(', ')}]"
-          end
         invoke_api_for_result(
           :PUT, path, query_params, header_params, request_body,
           [],
-          resolved_content_type,
+          'image/jpeg',
           nil,
           scheme_authenticator('petStoreBasic', 'petStoreBearer'),
           raw_body: true,
-          operation_id: 'PetApi.set_pet_avatar',
-          spec_operation_id: 'setPetAvatar',
+          operation_id: 'PetApi.set_pet_avatar_jpeg',
+          spec_operation_id: 'setPetAvatar_jpeg',
+          url_template: '/pet/{petId}/avatar',
+          request_options: options
+        )
+      end
+
+      # Set the pet's profile photo
+      # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
+      # @param pet_id [Integer]
+      # @param body [BodySource]
+      # @param options [SetPetAvatarPngOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [nil]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def set_pet_avatar_png(pet_id, body, options = nil)
+        set_pet_avatar_png_with_http_info(pet_id, body, options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def set_pet_avatar_png_with_http_info(pet_id, body, options = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.set_pet_avatar_png"
+        end
+
+        if body.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'body' when calling PetApi.set_pet_avatar_png"
+        end
+
+        path = '/pet/{petId}/avatar'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(body, 'BodySource')
+        invoke_api_for_result(
+          :PUT, path, query_params, header_params, request_body,
+          [],
+          'image/png',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          raw_body: true,
+          operation_id: 'PetApi.set_pet_avatar_png',
+          spec_operation_id: 'setPetAvatar_png',
           url_template: '/pet/{petId}/avatar',
           request_options: options
         )
@@ -2699,12 +2967,11 @@ module Petstore::Client
       # Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
       # @param pet_id [Integer]
       # @param options [UploadPetDocumentOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
-      # @param request_content_type [String, nil] selects the request Content-Type among the declared types (multipart/form-data, application/octet-stream); defaults to 'multipart/form-data' when nil
       # @return [ApiResponse]
       # @raise [ApiError] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
-      def upload_pet_document(pet_id, options, request_content_type: nil)
-        result = upload_pet_document_with_http_info(pet_id, options, request_content_type: request_content_type)
+      def upload_pet_document(pet_id, options)
+        result = upload_pet_document_with_http_info(pet_id, options)
         # This operation declares a non-void return type. When the server
         # responds with an empty/undecodable body (204, empty 200), the
         # unwrapped convenience method has no value to return. Surface this
@@ -2724,7 +2991,7 @@ module Petstore::Client
       # @return [ApiResult]
       # @raise [ApiError] if fails to make API call
       # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
-      def upload_pet_document_with_http_info(pet_id, options, request_content_type: nil)
+      def upload_pet_document_with_http_info(pet_id, options)
         if pet_id.nil?
           raise ArgumentError,
                 "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_document"
@@ -2750,33 +3017,81 @@ module Petstore::Client
         request_body['pageCount'] = options.page_count unless options.page_count.nil?
         request_body['takenAt'] = options.taken_at unless options.taken_at.nil?
         request_body['swatch'] = options.swatch unless options.swatch.nil?
-        # This operation declares multiple request content-types. The optional
-        # `request_content_type:` selector lets the caller choose among the declared
-        # types; when nil it defaults to the first declared type. An
-        # unrecognised selector is rejected client-side so a typo never rides
-        # the wire as an undeclared Content-Type (matching java/elixir and the
-        # other SDKs), rather than being silently dropped.
-        # NOTE: this only changes the Content-Type header — the caller must still
-        # supply a body the selected content-type accepts.
-        declared_consumes = ['multipart/form-data', 'application/octet-stream']
-        resolved_content_type =
-          if request_content_type.nil?
-            declared_consumes.first
-          elsif declared_consumes.include?(request_content_type)
-            request_content_type
-          else
-            raise ArgumentError,
-                  "Unsupported request content-type '#{request_content_type}' for " \
-                  "upload_pet_document; declared types are [#{declared_consumes.join(', ')}]"
-          end
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],
-          resolved_content_type,
+          'multipart/form-data',
           'ApiResponse',
           scheme_authenticator('petStoreBasic', 'petStoreBearer'),
           operation_id: 'PetApi.upload_pet_document',
           spec_operation_id: 'uploadPetDocument',
+          url_template: '/pet/{petId}/documents',
+          request_options: options
+        )
+      end
+
+      # Attach a vet document or health record
+      # Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+      # @param pet_id [Integer]
+      # @param body [BodySource]
+      # @param options [UploadPetDocumentOctetOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [ApiResponse]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def upload_pet_document_octet(pet_id, body, options = nil)
+        result = upload_pet_document_octet_with_http_info(pet_id, body, options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiError instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiError.new(
+            message: 'Expected a response body for upload_pet_document_octet but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def upload_pet_document_octet_with_http_info(pet_id, body, options = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.upload_pet_document_octet"
+        end
+
+        if body.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'body' when calling PetApi.upload_pet_document_octet"
+        end
+
+        path = '/pet/{petId}/documents'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(body, 'BodySource')
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/octet-stream',
+          'ApiResponse',
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          raw_body: true,
+          operation_id: 'PetApi.upload_pet_document_octet',
+          spec_operation_id: 'uploadPetDocument_octet',
           url_template: '/pet/{petId}/documents',
           request_options: options
         )

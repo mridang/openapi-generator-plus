@@ -389,7 +389,7 @@ import (
 )
 
 func readItems(ctx context.Context, client *petstore.Client) error {
-	feed, err := client.Store.ExportOrdersStream(ctx)
+	feed, err := client.Store.ExportOrderLinesStream(ctx)
 	if err != nil {
 		return err
 	}

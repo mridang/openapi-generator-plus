@@ -312,7 +312,7 @@ final class PetApiTests {
     }
 
     // The image/png variant of setPetAvatar (D261) sends its own declared type.
-    // bhv: operations071
+    // bhv: operations150
     @Test("set pet avatar as png sends the image/png variant")
     func testSetPetAvatarAsPngSendsTheImagePngVariant() async throws {
         let imageData = Data([0x89, 0x50, 0x4E, 0x47])
@@ -329,7 +329,7 @@ final class PetApiTests {
             "the png variant must send image/png, got: \(pngClient.lastHeaders["Content-Type"] ?? "nil")")
     }
 
-    // bhv: operations076
+    // bhv: operations151
     @Test("a passport in a second media type with the same schema decodes to the same model")
     func testAPassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel() async throws {
         let api = petApiForIntegration()

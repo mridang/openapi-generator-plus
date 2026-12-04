@@ -395,9 +395,9 @@ import { Client } from "petstore-client";
 
 async function readFeed(
   client: Client,
-  ...args: Parameters<Client["store"]["exportOrdersStream"]>
+  ...args: Parameters<Client["store"]["exportOrderLinesStream"]>
 ): Promise<void> {
-  const feed = await client.store.exportOrdersStream(...args);
+  const feed = await client.store.exportOrderLinesStream(...args);
   try {
     for await (const item of feed) {
       console.log(item);

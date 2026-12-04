@@ -96,6 +96,8 @@ mod pet_event_page;
 pub use pet_event_page::*;
 mod pet_food;
 pub use pet_food::*;
+mod pet_label;
+pub use pet_label::*;
 mod pet_match_page;
 pub use pet_match_page::*;
 mod pet_next_url_page;

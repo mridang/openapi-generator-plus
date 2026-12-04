@@ -734,6 +734,10 @@ public sealed class ClientTest : IDisposable
         var PetListed = typeof(IPetApi).GetMethods().Select(m => m.Name).ToHashSet();
         Assert.Contains("AddPetAsync", PetListed);
         Assert.Contains("AddPetWithHttpInfoAsync", PetListed);
+        Assert.Contains("AddPetLabelAsync", PetListed);
+        Assert.Contains("AddPetLabelWithHttpInfoAsync", PetListed);
+        Assert.Contains("AddPetLabelFormAsync", PetListed);
+        Assert.Contains("AddPetLabelFormWithHttpInfoAsync", PetListed);
         Assert.Contains("AddPetPhotosAsync", PetListed);
         Assert.Contains("AddPetPhotosWithHttpInfoAsync", PetListed);
         Assert.Contains("AddPetTreatmentAsync", PetListed);
@@ -796,8 +800,16 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("ListPetsAfterWithHttpInfoAsync", PetListed);
         Assert.Contains("PostNoteAsync", PetListed);
         Assert.Contains("PostNoteWithHttpInfoAsync", PetListed);
+        Assert.Contains("PostNoteXmlAsync", PetListed);
+        Assert.Contains("PostNoteXmlWithHttpInfoAsync", PetListed);
+        Assert.Contains("ReadPetAsMachineAsync", PetListed);
+        Assert.Contains("ReadPetAsMachineWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetAvatarAsync", PetListed);
         Assert.Contains("SetPetAvatarWithHttpInfoAsync", PetListed);
+        Assert.Contains("SetPetAvatarJpegAsync", PetListed);
+        Assert.Contains("SetPetAvatarJpegWithHttpInfoAsync", PetListed);
+        Assert.Contains("SetPetAvatarPngAsync", PetListed);
+        Assert.Contains("SetPetAvatarPngWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetAvatarThumbnailAsync", PetListed);
         Assert.Contains("SetPetAvatarThumbnailWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetPreferencesAsync", PetListed);
@@ -808,6 +820,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("UploadPetCertificateWithHttpInfoAsync", PetListed);
         Assert.Contains("UploadPetDocumentAsync", PetListed);
         Assert.Contains("UploadPetDocumentWithHttpInfoAsync", PetListed);
+        Assert.Contains("UploadPetDocumentOctetAsync", PetListed);
+        Assert.Contains("UploadPetDocumentOctetWithHttpInfoAsync", PetListed);
         Assert.Contains("UploadPetScanAsync", PetListed);
         Assert.Contains("UploadPetScanWithHttpInfoAsync", PetListed);
         Assert.True(typeof(IProblemsApi).IsAssignableFrom(typeof(ProblemsApi)));
@@ -830,6 +844,7 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("CreateAccountWithHttpInfoAsync", StoreListed);
         Assert.Contains("DeleteOrderAsync", StoreListed);
         Assert.Contains("DeleteOrderWithHttpInfoAsync", StoreListed);
+        Assert.Contains("ExportOrderLinesStreamAsync", StoreListed);
         Assert.Contains("ExportOrdersStreamAsync", StoreListed);
         Assert.Contains("ExportOrdersSequenceStreamAsync", StoreListed);
         Assert.Contains("GetAuditTrailAsync", StoreListed);
@@ -885,6 +900,7 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("TraceMemoAsync", StoreListed);
         Assert.Contains("TraceMemoWithHttpInfoAsync", StoreListed);
         Assert.Contains("WatchNoticesStreamAsync", StoreListed);
+        Assert.Contains("WatchOrderEnvelopesStreamAsync", StoreListed);
         Assert.Contains("WatchOrdersStreamAsync", StoreListed);
     }
 

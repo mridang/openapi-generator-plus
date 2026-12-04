@@ -18,6 +18,7 @@ import com.example.petstore.SseStream;
 import com.example.petstore.StreamOptions;
 import com.example.petstore.api.options.CreateAccountOptions;
 import com.example.petstore.api.options.DeleteOrderOptions;
+import com.example.petstore.api.options.ExportOrderLinesOptions;
 import com.example.petstore.api.options.ExportOrdersOptions;
 import com.example.petstore.api.options.ExportOrdersSequenceOptions;
 import com.example.petstore.api.options.GetAuditTrailOptions;
@@ -47,6 +48,7 @@ import com.example.petstore.api.options.SearchStoreOptions;
 import com.example.petstore.api.options.SubmitAllowanceOptions;
 import com.example.petstore.api.options.TraceMemoOptions;
 import com.example.petstore.api.options.WatchNoticesOptions;
+import com.example.petstore.api.options.WatchOrderEnvelopesOptions;
 import com.example.petstore.api.options.WatchOrdersOptions;
 import com.example.petstore.auth.Authenticator;
 import com.example.petstore.errors.ApiException;
@@ -78,6 +80,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   private static final java.lang.reflect.Type createAccountTypeRef =
       new TypeReference<Account>() {}.getType();
+
+  private static final java.lang.reflect.Type exportOrderLinesItemType =
+      new TypeReference<Order>() {}.getType();
 
   private static final java.lang.reflect.Type exportOrdersItemType =
       new TypeReference<Order>() {}.getType();
@@ -150,6 +155,9 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
 
   private static final java.lang.reflect.Type searchStoreTypeRef =
       new TypeReference<List<Order>>() {}.getType();
+
+  private static final java.lang.reflect.Type watchOrderEnvelopesItemType =
+      new TypeReference<Order>() {}.getType();
 
   private static final java.lang.reflect.Type watchOrdersItemType =
       new TypeReference<Order>() {}.getType();
@@ -409,6 +417,48 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "deleteOrder",
         "/store/order/{orderId}",
         callRawQuery);
+  }
+
+  /**
+   * Exports every order as JSON Lines, with an item schema beside the array schema
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public JsonLinesStream<Order> exportOrderLinesStream(
+      @Nullable ExportOrderLinesOptions options, @Nullable StreamOptions streamOptions) {
+    String path = "/store/orders/lines";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForJsonLines(
+        "exportOrderLines",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"application/x-ndjson"},
+        "application/json",
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        "exportOrderLines",
+        "/store/orders/lines",
+        callRawQuery,
+        exportOrderLinesItemType,
+        streamOptions,
+        false);
   }
 
   /**
@@ -3004,6 +3054,48 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
         "/store/notices",
         callRawQuery,
         null,
+        null,
+        streamOptions);
+  }
+
+  /**
+   * Streams order changes as server-sent events whose data is JSON
+   *
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @param streamOptions the stream settings, or {@code null} for the defaults
+   * @return the open stream; close it when you stop early
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public SseStream<Order> watchOrderEnvelopesStream(
+      @Nullable WatchOrderEnvelopesOptions options, @Nullable StreamOptions streamOptions) {
+    String path = "/store/orders/envelopes";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForSse(
+        "watchOrderEnvelopes",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"text/event-stream"},
+        "application/json",
+        NO_AUTH,
+        callTimeout,
+        callMaxRetries,
+        null,
+        "watchOrderEnvelopes",
+        "/store/orders/envelopes",
+        callRawQuery,
+        watchOrderEnvelopesItemType,
         null,
         streamOptions);
   }

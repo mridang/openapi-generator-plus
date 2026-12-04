@@ -14,6 +14,8 @@ import com.example.petstore.ApiResult;
 import com.example.petstore.BodySource;
 import com.example.petstore.ByteStream;
 import com.example.petstore.Paginator;
+import com.example.petstore.api.options.AddPetLabelFormOptions;
+import com.example.petstore.api.options.AddPetLabelOptions;
 import com.example.petstore.api.options.AddPetOptions;
 import com.example.petstore.api.options.AddPetPhotosOptions;
 import com.example.petstore.api.options.AddPetTreatmentOptions;
@@ -46,11 +48,16 @@ import com.example.petstore.api.options.ListPetOffsetsOptions;
 import com.example.petstore.api.options.ListPetPageNumbersOptions;
 import com.example.petstore.api.options.ListPetsAfterOptions;
 import com.example.petstore.api.options.PostNoteOptions;
+import com.example.petstore.api.options.PostNoteXmlOptions;
+import com.example.petstore.api.options.ReadPetAsMachineOptions;
+import com.example.petstore.api.options.SetPetAvatarJpegOptions;
 import com.example.petstore.api.options.SetPetAvatarOptions;
+import com.example.petstore.api.options.SetPetAvatarPngOptions;
 import com.example.petstore.api.options.SetPetAvatarThumbnailOptions;
 import com.example.petstore.api.options.SetPetPreferencesOptions;
 import com.example.petstore.api.options.UpdatePetOptions;
 import com.example.petstore.api.options.UploadPetCertificateOptions;
+import com.example.petstore.api.options.UploadPetDocumentOctetOptions;
 import com.example.petstore.api.options.UploadPetDocumentOptions;
 import com.example.petstore.api.options.UploadPetScanOptions;
 import com.example.petstore.errors.ApiException;
@@ -61,6 +68,7 @@ import com.example.petstore.models.PetAfterPage;
 import com.example.petstore.models.PetArchivePage;
 import com.example.petstore.models.PetCatalogPage;
 import com.example.petstore.models.PetEventPage;
+import com.example.petstore.models.PetLabel;
 import com.example.petstore.models.PetMatchPage;
 import com.example.petstore.models.PetNextUrlPage;
 import com.example.petstore.models.PetNotePage;
@@ -70,6 +78,7 @@ import com.example.petstore.models.PetPassport;
 import com.example.petstore.models.PetTreatment;
 import com.example.petstore.models.Photo;
 import com.example.petstore.models.PostNoteRequest;
+import com.example.petstore.models.SetPetAvatarRequest;
 import com.example.petstore.models.SetPetAvatarThumbnailRequest;
 import java.time.LocalDate;
 import java.util.List;
@@ -136,6 +145,88 @@ public interface PetApiInterface {
    * @throws com.example.petstore.errors.BadRequestException on HTTP 400
    */
   ApiResult<Pet> addPetWithHttpInfo(Pet pet, @Nullable AddPetOptions options);
+
+  /**
+   * Add a label to a pet
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param petLabel (required)
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default void addPetLabel(Long petId, PetLabel petLabel) {
+    addPetLabel(petId, petLabel, null);
+  }
+
+  /**
+   * Add a label to a pet
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param petLabel (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ApiResult<Void> addPetLabelWithHttpInfo(Long petId, PetLabel petLabel) {
+    return addPetLabelWithHttpInfo(petId, petLabel, null);
+  }
+
+  /**
+   * Add a label to a pet Adds one label to the pet. The same body is accepted as JSON or as an
+   * application/x-www-form-urlencoded form.
+   *
+   * @param petId (required)
+   * @param petLabel (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  void addPetLabel(Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options);
+
+  /**
+   * Add a label to a pet Adds one label to the pet. The same body is accepted as JSON or as an
+   * application/x-www-form-urlencoded form.
+   *
+   * @param petId (required)
+   * @param petLabel (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResult<Void> addPetLabelWithHttpInfo(
+      Long petId, PetLabel petLabel, @Nullable AddPetLabelOptions options);
+
+  /**
+   * Add a label to a pet Adds one label to the pet. The same body is accepted as JSON or as an
+   * application/x-www-form-urlencoded form.
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  void addPetLabelForm(Long petId, AddPetLabelFormOptions options);
+
+  /**
+   * Add a label to a pet Adds one label to the pet. The same body is accepted as JSON or as an
+   * application/x-www-form-urlencoded form.
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResult<Void> addPetLabelFormWithHttpInfo(Long petId, AddPetLabelFormOptions options);
 
   /**
    * Add photos to the pet's gallery Uploads one or more photos with structured metadata. The
@@ -271,7 +362,7 @@ public interface PetApiInterface {
   }
 
   /**
-   * Create an adoption request
+   * Create an adoption request Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    *
    * @param adoption (required)
    * @param options options carrying the per-call timeout, retry count, headers and raw query
@@ -323,7 +414,7 @@ public interface PetApiInterface {
   }
 
   /**
-   * Deletes a pet
+   * Deletes a pet Requires the OAuth scopes `pets:write` of `machineAuth`.
    *
    * @param petId Pet id to delete (required)
    * @param options options for query, header, form, and cookie parameters
@@ -1924,42 +2015,6 @@ public interface PetApiInterface {
   /**
    * Post a note in either JSON or XML
    *
-   * <p>Overload that selects the request content-type among the types this operation declares
-   * ({@code application/json}, {@code application/xml}). The selected value is sent as the {@code
-   * Content-Type} request header. Passing {@code null} defaults to the first declared type,
-   * matching the overload without a selector.
-   *
-   * @param postNoteRequest (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param requestContentType the request content-type to send, or {@code null} for the default
-   * @throws ApiException if fails to make API call
-   */
-  void postNote(
-      PostNoteRequest postNoteRequest,
-      @Nullable PostNoteOptions options,
-      @Nullable String requestContentType);
-
-  /**
-   * Post a note in either JSON or XML
-   *
-   * <p>Overload that selects the request content-type among the types this operation declares
-   * ({@code application/json}, {@code application/xml}). The selected value is sent as the {@code
-   * Content-Type} request header. Passing {@code null} defaults to the first declared type.
-   *
-   * @param postNoteRequest (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param requestContentType the request content-type to send, or {@code null} for the default
-   * @return the API result wrapping no body
-   * @throws ApiException if fails to make API call
-   */
-  ApiResult<Void> postNoteWithHttpInfo(
-      PostNoteRequest postNoteRequest,
-      @Nullable PostNoteOptions options,
-      @Nullable String requestContentType);
-
-  /**
-   * Post a note in either JSON or XML
-   *
    * @param postNoteRequest (required)
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping no body
@@ -1969,6 +2024,112 @@ public interface PetApiInterface {
       PostNoteRequest postNoteRequest, @Nullable PostNoteOptions options);
 
   /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param postNoteRequest (required)
+   * @throws ApiException if fails to make API call
+   */
+  default void postNoteXml(PostNoteRequest postNoteRequest) {
+    postNoteXml(postNoteRequest, null);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param postNoteRequest (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<Void> postNoteXmlWithHttpInfo(PostNoteRequest postNoteRequest) {
+    return postNoteXmlWithHttpInfo(postNoteRequest, null);
+  }
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * @param postNoteRequest (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   */
+  void postNoteXml(PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options);
+
+  /**
+   * Post a note in either JSON or XML
+   *
+   * @param postNoteRequest (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Void> postNoteXmlWithHttpInfo(
+      PostNoteRequest postNoteRequest, @Nullable PostNoteXmlOptions options);
+
+  /**
+   * Reads a pet as a machine client
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @return {@code Pet}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default Pet readPetAsMachine(Long petId) {
+    return readPetAsMachine(petId, null);
+  }
+
+  /**
+   * Reads a pet as a machine client
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @return the API result wrapping {@code Pet}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ApiResult<Pet> readPetAsMachineWithHttpInfo(Long petId) {
+    return readPetAsMachineWithHttpInfo(petId, null);
+  }
+
+  /**
+   * Reads a pet as a machine client Requires the pets:read scope of the machine scheme; deletePet
+   * requires pets:write of the same scheme. Requires the OAuth scopes `pets:read` of `machineAuth`.
+   *
+   * @param petId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code Pet}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  Pet readPetAsMachine(Long petId, @Nullable ReadPetAsMachineOptions options);
+
+  /**
+   * Reads a pet as a machine client Requires the pets:read scope of the machine scheme; deletePet
+   * requires pets:write of the same scheme.
+   *
+   * @param petId (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code Pet}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResult<Pet> readPetAsMachineWithHttpInfo(
+      Long petId, @Nullable ReadPetAsMachineOptions options);
+
+  /**
    * Set the pet's profile photo
    *
    * <p>Convenience overload that omits the optional {@code options} argument; any optional
@@ -1976,12 +2137,12 @@ public interface PetApiInterface {
    * client's configured settings apply.
    *
    * @param petId (required)
-   * @param body (required)
+   * @param setPetAvatarRequest (required)
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
-  default void setPetAvatar(Long petId, BodySource body) {
-    setPetAvatar(petId, body, null);
+  default void setPetAvatar(Long petId, SetPetAvatarRequest setPetAvatarRequest) {
+    setPetAvatar(petId, setPetAvatarRequest, null);
   }
 
   /**
@@ -1992,13 +2153,14 @@ public interface PetApiInterface {
    * client's configured settings apply.
    *
    * @param petId (required)
-   * @param body (required)
+   * @param setPetAvatarRequest (required)
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
-  default ApiResult<Void> setPetAvatarWithHttpInfo(Long petId, BodySource body) {
-    return setPetAvatarWithHttpInfo(petId, body, null);
+  default ApiResult<Void> setPetAvatarWithHttpInfo(
+      Long petId, SetPetAvatarRequest setPetAvatarRequest) {
+    return setPetAvatarWithHttpInfo(petId, setPetAvatarRequest, null);
   }
 
   /**
@@ -2008,55 +2170,76 @@ public interface PetApiInterface {
    * and one that holds """ triple quotes.
    *
    * @param petId (required)
-   * @param body (required)
+   * @param setPetAvatarRequest (required)
    * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @throws ApiException if fails to make API call
-   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
-   */
-  void setPetAvatar(Long petId, BodySource body, @Nullable SetPetAvatarOptions options);
-
-  /**
-   * Set the pet's profile photo
-   *
-   * <p>Overload that selects the request content-type among the types this operation declares
-   * ({@code image/jpeg}, {@code image/png}, {@code application/json}). The selected value is sent
-   * as the {@code Content-Type} request header. Passing {@code null} defaults to the first declared
-   * type, matching the overload without a selector.
-   *
-   * @param petId (required)
-   * @param body (required)
-   * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param requestContentType the request content-type to send, or {@code null} for the default
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   void setPetAvatar(
-      Long petId,
-      BodySource body,
-      @Nullable SetPetAvatarOptions options,
-      @Nullable String requestContentType);
+      Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options);
 
   /**
-   * Set the pet's profile photo
-   *
-   * <p>Overload that selects the request content-type among the types this operation declares
-   * ({@code image/jpeg}, {@code image/png}, {@code application/json}). The selected value is sent
-   * as the {@code Content-Type} request header. Passing {@code null} defaults to the first declared
-   * type.
+   * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
+   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
+   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
+   * and one that holds """ triple quotes.
    *
    * @param petId (required)
-   * @param body (required)
+   * @param setPetAvatarRequest (required)
    * @param options options carrying the per-call timeout, retry count, headers and raw query
-   * @param requestContentType the request content-type to send, or {@code null} for the default
    * @return the API result wrapping no body
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
   ApiResult<Void> setPetAvatarWithHttpInfo(
-      Long petId,
-      BodySource body,
-      @Nullable SetPetAvatarOptions options,
-      @Nullable String requestContentType);
+      Long petId, SetPetAvatarRequest setPetAvatarRequest, @Nullable SetPetAvatarOptions options);
+
+  /**
+   * Set the pet's profile photo
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default void setPetAvatarJpeg(Long petId, BodySource body) {
+    setPetAvatarJpeg(petId, body, null);
+  }
+
+  /**
+   * Set the pet's profile photo
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ApiResult<Void> setPetAvatarJpegWithHttpInfo(Long petId, BodySource body) {
+    return setPetAvatarJpegWithHttpInfo(petId, body, null);
+  }
+
+  /**
+   * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
+   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
+   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
+   * and one that holds """ triple quotes.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  void setPetAvatarJpeg(Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options);
 
   /**
    * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
@@ -2071,8 +2254,71 @@ public interface PetApiInterface {
    * @throws ApiException if fails to make API call
    * @throws com.example.petstore.errors.NotFoundException on HTTP 404
    */
-  ApiResult<Void> setPetAvatarWithHttpInfo(
-      Long petId, BodySource body, @Nullable SetPetAvatarOptions options);
+  ApiResult<Void> setPetAvatarJpegWithHttpInfo(
+      Long petId, BodySource body, @Nullable SetPetAvatarJpegOptions options);
+
+  /**
+   * Set the pet's profile photo
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default void setPetAvatarPng(Long petId, BodySource body) {
+    setPetAvatarPng(petId, body, null);
+  }
+
+  /**
+   * Set the pet's profile photo
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ApiResult<Void> setPetAvatarPngWithHttpInfo(Long petId, BodySource body) {
+    return setPetAvatarPngWithHttpInfo(petId, body, null);
+  }
+
+  /**
+   * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
+   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
+   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
+   * and one that holds """ triple quotes.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  void setPetAvatarPng(Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options);
+
+  /**
+   * Set the pet's profile photo Accepts either raw image bytes (image/jpeg or image/png) or a JSON
+   * envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line
+   * that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early,
+   * and one that holds """ triple quotes.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResult<Void> setPetAvatarPngWithHttpInfo(
+      Long petId, BodySource body, @Nullable SetPetAvatarPngOptions options);
 
   /**
    * Set the pet's avatar thumbnail as base64
@@ -2268,42 +2514,6 @@ public interface PetApiInterface {
   ApiResponse uploadPetDocument(Long petId, UploadPetDocumentOptions options);
 
   /**
-   * Attach a vet document or health record
-   *
-   * <p>Overload that selects the request content-type among the types this operation declares
-   * ({@code multipart/form-data}, {@code application/octet-stream}). The selected value is sent as
-   * the {@code Content-Type} request header. Passing {@code null} defaults to the first declared
-   * type, matching the overload without a selector.
-   *
-   * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestContentType the request content-type to send, or {@code null} for the default
-   * @return {@code ApiResponse}
-   * @throws ApiException if fails to make API call
-   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
-   */
-  ApiResponse uploadPetDocument(
-      Long petId, UploadPetDocumentOptions options, @Nullable String requestContentType);
-
-  /**
-   * Attach a vet document or health record
-   *
-   * <p>Overload that selects the request content-type among the types this operation declares
-   * ({@code multipart/form-data}, {@code application/octet-stream}). The selected value is sent as
-   * the {@code Content-Type} request header. Passing {@code null} defaults to the first declared
-   * type.
-   *
-   * @param petId (required)
-   * @param options options for query, header, form, and cookie parameters
-   * @param requestContentType the request content-type to send, or {@code null} for the default
-   * @return the API result wrapping {@code ApiResponse}
-   * @throws ApiException if fails to make API call
-   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
-   */
-  ApiResult<ApiResponse> uploadPetDocumentWithHttpInfo(
-      Long petId, UploadPetDocumentOptions options, @Nullable String requestContentType);
-
-  /**
    * Attach a vet document or health record Accepts either a multipart upload with document
    * classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer
    * to stream bytes directly.
@@ -2316,6 +2526,70 @@ public interface PetApiInterface {
    */
   ApiResult<ApiResponse> uploadPetDocumentWithHttpInfo(
       Long petId, UploadPetDocumentOptions options);
+
+  /**
+   * Attach a vet document or health record
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ApiResponse uploadPetDocumentOctet(Long petId, BodySource body) {
+    return uploadPetDocumentOctet(petId, body, null);
+  }
+
+  /**
+   * Attach a vet document or health record
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @return the API result wrapping {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  default ApiResult<ApiResponse> uploadPetDocumentOctetWithHttpInfo(Long petId, BodySource body) {
+    return uploadPetDocumentOctetWithHttpInfo(petId, body, null);
+  }
+
+  /**
+   * Attach a vet document or health record Accepts either a multipart upload with document
+   * classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer
+   * to stream bytes directly.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResponse uploadPetDocumentOctet(
+      Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options);
+
+  /**
+   * Attach a vet document or health record Accepts either a multipart upload with document
+   * classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer
+   * to stream bytes directly.
+   *
+   * @param petId (required)
+   * @param body (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping {@code ApiResponse}
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResult<ApiResponse> uploadPetDocumentOctetWithHttpInfo(
+      Long petId, BodySource body, @Nullable UploadPetDocumentOctetOptions options);
 
   /**
    * Upload a scan of the pet's paperwork

@@ -47,6 +47,7 @@ class AdoptionsApi :
 
     /**
      * Create an adoption request
+     * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param adoption  (required)
      * @param options the per-call timeout, headers, maxRetries and rawQuery
      * @return Adoption
@@ -101,6 +102,7 @@ class AdoptionsApi :
 
     /**
      * Fetch the decision on an adoption
+     * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * @param adoptionId  (required)
      * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
      * @return AdoptionResult

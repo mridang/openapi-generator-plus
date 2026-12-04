@@ -280,6 +280,78 @@ impl StoreApi {
         self.base.invoke_api_for_empty_result(params).await
     }
 
+    /// Exports every order as JSON Lines, with an item schema beside the array schema
+    ///
+    /// The response is returned as a stream that is read as it arrives; the call
+    /// returns once the response headers have arrived, and a status that is not a
+    /// success raises the usual typed error. There is no buffered form of this
+    /// operation.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `stream_options`: the stream settings, or `None` for the defaults.
+    pub async fn export_order_lines_stream(
+        &self,
+        options: Option<&ExportOrderLinesOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<JsonLinesStream<Order>, crate::Error> {
+        self.export_order_lines_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the export_order_lines operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn export_order_lines_invoke(
+        &self,
+        options: Option<&ExportOrderLinesOptions>,
+
+        request_content_type: Option<&str>,
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<JsonLinesStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/orders/lines".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.export_order_lines",
+            method: "GET",
+            path: &path,
+            operation_id: "exportOrderLines",
+            url_template: "/store/orders/lines",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/x-ndjson"],
+            content_type: request_content_type,
+            return_type: "JsonLinesStream<Order>",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        /* A JSON Lines response is returned as a stream of decoded items, not
+         * read yet; the call returns once the response headers have arrived. */
+        self.base
+            .invoke_api_for_json_lines::<Order>(params, stream_options, false, false)
+            .await
+    }
+
     /// Exports every order as JSON Lines
     ///
     /// The response is returned as a stream that is read as it arrives; the call
@@ -3434,6 +3506,79 @@ impl StoreApi {
             .await
     }
 
+    /// Streams order changes as server-sent events whose data is JSON
+    ///
+    /// The response is returned as a stream that is read as it arrives; the call
+    /// returns once the response headers have arrived, and a status that is not a
+    /// success raises the usual typed error. There is no buffered form of this
+    /// operation.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// * `stream_options`: the stream settings, or `None` for the defaults.
+    pub async fn watch_order_envelopes_stream(
+        &self,
+        options: Option<&WatchOrderEnvelopesOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<SseStream<Order>, crate::Error> {
+        self.watch_order_envelopes_invoke(options, None, stream_options)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the watch_order_envelopes operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn watch_order_envelopes_invoke(
+        &self,
+        options: Option<&WatchOrderEnvelopesOptions>,
+
+        request_content_type: Option<&str>,
+        stream_options: Option<&StreamOptions>,
+    ) -> Result<SseStream<Order>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/store/orders/envelopes".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "StoreApi.watch_order_envelopes",
+            method: "GET",
+            path: &path,
+            operation_id: "watchOrderEnvelopes",
+            url_template: "/store/orders/envelopes",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["text/event-stream"],
+            content_type: request_content_type,
+            return_type: "SseStream<Order>",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* security-none suppression: this operation is declared
+             * `security: []` (explicitly unauthenticated). Pass the no-auth
+             * sentinel — NOT None — so BaseApi suppresses auth entirely rather
+             * than falling back to the client-level authenticator, which would
+             * leak the client credential on reflect-style endpoints. */
+            auth: Some(crate::api::base_api::no_auth_sentinel()),
+        };
+
+        /* An event stream is returned as a stream of events that reconnects when
+         * the connection is lost; the call returns once the response headers of
+         * the first connection have arrived. */
+        self.base
+            .invoke_api_for_sse::<Order>(params, None, stream_options, None, false)
+            .await
+    }
+
     /// Streams order changes as server-sent events
     ///
     /// The response is returned as a stream that is read as it arrives; the call
@@ -3563,6 +3708,12 @@ pub trait StoreApiTrait {
         order_id: i64,
         options: Option<&DeleteOrderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn export_order_lines_stream(
+        &self,
+        options: Option<&ExportOrderLinesOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>>;
     fn export_orders_stream(
         &self,
         options: Option<&ExportOrdersOptions>,
@@ -3827,6 +3978,12 @@ pub trait StoreApiTrait {
 
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<String>, crate::Error>>;
+    fn watch_order_envelopes_stream(
+        &self,
+        options: Option<&WatchOrderEnvelopesOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>>;
     fn watch_orders_stream(
         &self,
         options: Option<&WatchOrdersOptions>,
@@ -3865,6 +4022,14 @@ impl StoreApiTrait for StoreApi {
         options: Option<&DeleteOrderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         StoreApi::delete_order_with_http_info(self, order_id, options)
+    }
+    fn export_order_lines_stream(
+        &self,
+        options: Option<&ExportOrderLinesOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<JsonLinesStream<Order>, crate::Error>> {
+        StoreApi::export_order_lines_stream(self, options, stream_options)
     }
     fn export_orders_stream(
         &self,
@@ -4268,6 +4433,14 @@ impl StoreApiTrait for StoreApi {
         stream_options: Option<&StreamOptions>,
     ) -> impl Future<Output = Result<SseStream<String>, crate::Error>> {
         StoreApi::watch_notices_stream(self, options, stream_options)
+    }
+    fn watch_order_envelopes_stream(
+        &self,
+        options: Option<&WatchOrderEnvelopesOptions>,
+
+        stream_options: Option<&StreamOptions>,
+    ) -> impl Future<Output = Result<SseStream<Order>, crate::Error>> {
+        StoreApi::watch_order_envelopes_stream(self, options, stream_options)
     }
     fn watch_orders_stream(
         &self,

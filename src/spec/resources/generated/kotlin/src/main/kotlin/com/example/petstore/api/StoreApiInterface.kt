@@ -17,6 +17,7 @@ import com.example.petstore.SseStream
 import com.example.petstore.StreamOptions
 import com.example.petstore.api.options.CreateAccountOptions
 import com.example.petstore.api.options.DeleteOrderOptions
+import com.example.petstore.api.options.ExportOrderLinesOptions
 import com.example.petstore.api.options.ExportOrdersOptions
 import com.example.petstore.api.options.ExportOrdersSequenceOptions
 import com.example.petstore.api.options.GetAuditTrailOptions
@@ -46,6 +47,7 @@ import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.api.options.SubmitAllowanceOptions
 import com.example.petstore.api.options.TraceMemoOptions
 import com.example.petstore.api.options.WatchNoticesOptions
+import com.example.petstore.api.options.WatchOrderEnvelopesOptions
 import com.example.petstore.api.options.WatchOrdersOptions
 import com.example.petstore.models.Account
 import com.example.petstore.models.Allowance
@@ -96,6 +98,12 @@ interface StoreApiInterface {
         orderId: Long,
         options: DeleteOrderOptions? = null,
     ): ApiResult<Unit>
+
+    /** The `exportOrderLines` operation as a stream; it has no buffered form. */
+    suspend fun exportOrderLinesStream(
+        options: ExportOrderLinesOptions? = null,
+        streamOptions: StreamOptions? = null,
+    ): JsonLinesStream<Order>
 
     /** The `exportOrders` operation as a stream; it has no buffered form. */
     suspend fun exportOrdersStream(
@@ -346,6 +354,12 @@ interface StoreApiInterface {
         options: WatchNoticesOptions? = null,
         streamOptions: StreamOptions? = null,
     ): SseStream<String>
+
+    /** The `watchOrderEnvelopes` operation as a stream; it has no buffered form. */
+    suspend fun watchOrderEnvelopesStream(
+        options: WatchOrderEnvelopesOptions? = null,
+        streamOptions: StreamOptions? = null,
+    ): SseStream<Order>
 
     /** The `watchOrders` operation as a stream; it has no buffered form. */
     suspend fun watchOrdersStream(

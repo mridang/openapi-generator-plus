@@ -29,6 +29,7 @@ interface AdoptionsApiInterface
 {
     /**
      * Create an adoption request
+     * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
      * @param CreateAdoptionOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
@@ -45,6 +46,7 @@ interface AdoptionsApiInterface
 
     /**
      * Fetch the decision on an adoption
+     * Requires the OAuth scopes `adoptions:read` of `adoptionClientAuth`.
      * @param GetAdoptionOptions|null $options Options for query, header, form, and cookie parameters
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's

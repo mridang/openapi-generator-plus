@@ -20,6 +20,7 @@ import com.example.petstore.StreamOptions
 import com.example.petstore.ValueSerializer
 import com.example.petstore.api.options.CreateAccountOptions
 import com.example.petstore.api.options.DeleteOrderOptions
+import com.example.petstore.api.options.ExportOrderLinesOptions
 import com.example.petstore.api.options.ExportOrdersOptions
 import com.example.petstore.api.options.ExportOrdersSequenceOptions
 import com.example.petstore.api.options.GetAuditTrailOptions
@@ -49,6 +50,7 @@ import com.example.petstore.api.options.SearchStoreOptions
 import com.example.petstore.api.options.SubmitAllowanceOptions
 import com.example.petstore.api.options.TraceMemoOptions
 import com.example.petstore.api.options.WatchNoticesOptions
+import com.example.petstore.api.options.WatchOrderEnvelopesOptions
 import com.example.petstore.api.options.WatchOrdersOptions
 import com.example.petstore.auth.Authenticator
 import com.example.petstore.auth.NoAuth
@@ -211,6 +213,44 @@ class StoreApi :
             callRawQuery = callRawQuery,
             operationId = "deleteOrder",
             urlTemplate = "/store/order/{orderId}",
+        )
+    }
+
+    /**
+     * Exports every order as JSON Lines, with an item schema beside the array schema
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param streamOptions the stream settings, or null for the defaults
+     * @return the open stream; close it when you stop early
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun exportOrderLinesStream(
+        options: ExportOrderLinesOptions?,
+        streamOptions: StreamOptions?,
+    ): JsonLinesStream<Order> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        var path = "/store/orders/lines"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForJsonLines<Order>(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/x-ndjson"),
+            "application/json",
+            NoAuth,
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "exportOrderLines",
+            urlTemplate = "/store/orders/lines",
+            decoder = { objectSerializer.deserialize<Order>(it) },
+            streamOptions = streamOptions,
         )
     }
 
@@ -1740,6 +1780,45 @@ class StoreApi :
             operationId = "watchNotices",
             urlTemplate = "/store/notices",
             decoder = null,
+            terminator = null,
+            streamOptions = streamOptions,
+        )
+    }
+
+    /**
+     * Streams order changes as server-sent events whose data is JSON
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @param streamOptions the stream settings, or null for the defaults
+     * @return the open stream; close it when you stop early
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun watchOrderEnvelopesStream(
+        options: WatchOrderEnvelopesOptions?,
+        streamOptions: StreamOptions?,
+    ): SseStream<Order> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        var path = "/store/orders/envelopes"
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForSse<Order>(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("text/event-stream"),
+            "application/json",
+            NoAuth,
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "watchOrderEnvelopes",
+            urlTemplate = "/store/orders/envelopes",
+            decoder = { objectSerializer.deserialize<Order>(it) },
             terminator = null,
             streamOptions = streamOptions,
         )

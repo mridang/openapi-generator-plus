@@ -343,7 +343,7 @@ async fn get_pet_passport_with_http_info() {
 }
 
 #[tokio::test]
-/* bhv: operations071 */
+/* bhv: operations150 */
 async fn set_pet_avatar_png_sends_the_png_variant_with_its_content_type() {
     let api = new_pet_api_for_integration();
     let png_bytes: Vec<u8> = vec![0x89, 0x50, 0x4E, 0x47];
@@ -352,7 +352,7 @@ async fn set_pet_avatar_png_sends_the_png_variant_with_its_content_type() {
 }
 
 #[tokio::test]
-/* bhv: operations076 */
+/* bhv: operations151 */
 async fn a_passport_in_a_second_media_type_with_the_same_schema_decodes_to_the_same_model() {
     let api = new_pet_api_for_integration();
     let result = api.get_pet_passport(1, None).await;

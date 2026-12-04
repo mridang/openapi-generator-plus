@@ -34,6 +34,36 @@ public interface IPetApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>AddPetLabel</c> operation.</summary>
+    Task AddPetLabelAsync(
+        long petId,
+        PetLabel petLabel,
+        AddPetLabelOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>AddPetLabel</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<object?>> AddPetLabelWithHttpInfoAsync(
+        long petId,
+        PetLabel petLabel,
+        AddPetLabelOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>AddPetLabelForm</c> operation.</summary>
+    Task AddPetLabelFormAsync(
+        long petId,
+        AddPetLabelFormOptions options,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>AddPetLabelForm</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<object?>> AddPetLabelFormWithHttpInfoAsync(
+        long petId,
+        AddPetLabelFormOptions options,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>AddPetPhotos</c> operation.</summary>
     Task<List<Photo>> AddPetPhotosAsync(
         long petId,
@@ -504,7 +534,6 @@ public interface IPetApi
     Task PostNoteAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
-        string? requestContentType = null,
         CancellationToken cancellationToken = default
     );
 
@@ -512,25 +541,82 @@ public interface IPetApi
     Task<ApiResult<object?>> PostNoteWithHttpInfoAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
-        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>PostNoteXml</c> operation.</summary>
+    Task PostNoteXmlAsync(
+        PostNoteRequest postNoteRequest,
+        PostNoteXmlOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>PostNoteXml</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<object?>> PostNoteXmlWithHttpInfoAsync(
+        PostNoteRequest postNoteRequest,
+        PostNoteXmlOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>ReadPetAsMachine</c> operation.</summary>
+    Task<Pet> ReadPetAsMachineAsync(
+        long petId,
+        ReadPetAsMachineOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>ReadPetAsMachine</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<Pet>> ReadPetAsMachineWithHttpInfoAsync(
+        long petId,
+        ReadPetAsMachineOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>SetPetAvatar</c> operation.</summary>
     Task SetPetAvatarAsync(
         long petId,
-        BodySource body,
+        SetPetAvatarRequest setPetAvatarRequest,
         SetPetAvatarOptions? options = null,
-        string? requestContentType = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>SetPetAvatar</c> operation with its status code, headers and body.</summary>
     Task<ApiResult<object?>> SetPetAvatarWithHttpInfoAsync(
         long petId,
-        BodySource body,
+        SetPetAvatarRequest setPetAvatarRequest,
         SetPetAvatarOptions? options = null,
-        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SetPetAvatarJpeg</c> operation.</summary>
+    Task SetPetAvatarJpegAsync(
+        long petId,
+        BodySource body,
+        SetPetAvatarJpegOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SetPetAvatarJpeg</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<object?>> SetPetAvatarJpegWithHttpInfoAsync(
+        long petId,
+        BodySource body,
+        SetPetAvatarJpegOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SetPetAvatarPng</c> operation.</summary>
+    Task SetPetAvatarPngAsync(
+        long petId,
+        BodySource body,
+        SetPetAvatarPngOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SetPetAvatarPng</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<object?>> SetPetAvatarPngWithHttpInfoAsync(
+        long petId,
+        BodySource body,
+        SetPetAvatarPngOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
@@ -598,7 +684,6 @@ public interface IPetApi
     Task<ApiResponse> UploadPetDocumentAsync(
         long petId,
         UploadPetDocumentOptions options,
-        string? requestContentType = null,
         CancellationToken cancellationToken = default
     );
 
@@ -606,7 +691,22 @@ public interface IPetApi
     Task<ApiResult<ApiResponse>> UploadPetDocumentWithHttpInfoAsync(
         long petId,
         UploadPetDocumentOptions options,
-        string? requestContentType = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>UploadPetDocumentOctet</c> operation.</summary>
+    Task<ApiResponse> UploadPetDocumentOctetAsync(
+        long petId,
+        BodySource body,
+        UploadPetDocumentOctetOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>UploadPetDocumentOctet</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<ApiResponse>> UploadPetDocumentOctetWithHttpInfoAsync(
+        long petId,
+        BodySource body,
+        UploadPetDocumentOctetOptions? options = null,
         CancellationToken cancellationToken = default
     );
 

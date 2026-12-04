@@ -550,6 +550,10 @@ class ClientTest {
     }
     assertTrue(petListed.contains("addPet"));
     assertTrue(petListed.contains("addPetWithHttpInfo"));
+    assertTrue(petListed.contains("addPetLabel"));
+    assertTrue(petListed.contains("addPetLabelWithHttpInfo"));
+    assertTrue(petListed.contains("addPetLabelForm"));
+    assertTrue(petListed.contains("addPetLabelFormWithHttpInfo"));
     assertTrue(petListed.contains("addPetPhotos"));
     assertTrue(petListed.contains("addPetPhotosWithHttpInfo"));
     assertTrue(petListed.contains("addPetTreatment"));
@@ -612,8 +616,16 @@ class ClientTest {
     assertTrue(petListed.contains("listPetsAfterWithHttpInfo"));
     assertTrue(petListed.contains("postNote"));
     assertTrue(petListed.contains("postNoteWithHttpInfo"));
+    assertTrue(petListed.contains("postNoteXml"));
+    assertTrue(petListed.contains("postNoteXmlWithHttpInfo"));
+    assertTrue(petListed.contains("readPetAsMachine"));
+    assertTrue(petListed.contains("readPetAsMachineWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatar"));
     assertTrue(petListed.contains("setPetAvatarWithHttpInfo"));
+    assertTrue(petListed.contains("setPetAvatarJpeg"));
+    assertTrue(petListed.contains("setPetAvatarJpegWithHttpInfo"));
+    assertTrue(petListed.contains("setPetAvatarPng"));
+    assertTrue(petListed.contains("setPetAvatarPngWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatarThumbnail"));
     assertTrue(petListed.contains("setPetAvatarThumbnailWithHttpInfo"));
     assertTrue(petListed.contains("setPetPreferences"));
@@ -624,6 +636,8 @@ class ClientTest {
     assertTrue(petListed.contains("uploadPetCertificateWithHttpInfo"));
     assertTrue(petListed.contains("uploadPetDocument"));
     assertTrue(petListed.contains("uploadPetDocumentWithHttpInfo"));
+    assertTrue(petListed.contains("uploadPetDocumentOctet"));
+    assertTrue(petListed.contains("uploadPetDocumentOctetWithHttpInfo"));
     assertTrue(petListed.contains("uploadPetScan"));
     assertTrue(petListed.contains("uploadPetScanWithHttpInfo"));
     assertTrue(
@@ -658,6 +672,7 @@ class ClientTest {
     assertTrue(storeListed.contains("createAccountWithHttpInfo"));
     assertTrue(storeListed.contains("deleteOrder"));
     assertTrue(storeListed.contains("deleteOrderWithHttpInfo"));
+    assertTrue(storeListed.contains("exportOrderLinesStream"));
     assertTrue(storeListed.contains("exportOrdersStream"));
     assertTrue(storeListed.contains("exportOrdersSequenceStream"));
     assertTrue(storeListed.contains("getAuditTrail"));
@@ -713,6 +728,7 @@ class ClientTest {
     assertTrue(storeListed.contains("traceMemo"));
     assertTrue(storeListed.contains("traceMemoWithHttpInfo"));
     assertTrue(storeListed.contains("watchNoticesStream"));
+    assertTrue(storeListed.contains("watchOrderEnvelopesStream"));
     assertTrue(storeListed.contains("watchOrdersStream"));
   }
 

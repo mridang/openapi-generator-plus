@@ -25,6 +25,7 @@ import '../models/pet_after_page.dart';
 import '../models/pet_archive_page.dart';
 import '../models/pet_catalog_page.dart';
 import '../models/pet_event_page.dart';
+import '../models/pet_label.dart';
 import '../models/pet_match_page.dart';
 import '../models/pet_next_url_page.dart';
 import '../models/pet_note_page.dart';
@@ -34,8 +35,11 @@ import '../models/pet_passport.dart';
 import '../models/pet_treatment.dart';
 import '../models/photo.dart';
 import '../models/post_note_request.dart';
+import '../models/set_pet_avatar_request.dart';
 import '../models/set_pet_avatar_thumbnail_request.dart';
 import 'options/add_pet_options.dart';
+import 'options/add_pet_label_options.dart';
+import 'options/add_pet_label_form_options.dart';
 import 'options/add_pet_photos_options.dart';
 import 'options/add_pet_treatment_options.dart';
 import 'options/attach_pet_files_options.dart';
@@ -67,12 +71,17 @@ import 'options/list_pet_offsets_options.dart';
 import 'options/list_pet_page_numbers_options.dart';
 import 'options/list_pets_after_options.dart';
 import 'options/post_note_options.dart';
+import 'options/post_note_xml_options.dart';
+import 'options/read_pet_as_machine_options.dart';
 import 'options/set_pet_avatar_options.dart';
+import 'options/set_pet_avatar_jpeg_options.dart';
+import 'options/set_pet_avatar_png_options.dart';
 import 'options/set_pet_avatar_thumbnail_options.dart';
 import 'options/set_pet_preferences_options.dart';
 import 'options/update_pet_options.dart';
 import 'options/upload_pet_certificate_options.dart';
 import 'options/upload_pet_document_options.dart';
+import 'options/upload_pet_document_octet_options.dart';
 import 'options/upload_pet_scan_options.dart';
 
 /// Abstract base class for per-operation server URLs for getExternalPetInfo.
@@ -265,6 +274,23 @@ abstract interface class PetApiInterface {
   Future<Pet> addPet(Pet pet, AddPetOptions? options);
 
   Future<ApiResult<Pet>> addPetWithHttpInfo(Pet pet, AddPetOptions? options);
+  Future<void> addPetLabel(
+    int petId,
+    PetLabel petLabel,
+    AddPetLabelOptions? options,
+  );
+
+  Future<ApiResult<void>> addPetLabelWithHttpInfo(
+    int petId,
+    PetLabel petLabel,
+    AddPetLabelOptions? options,
+  );
+  Future<void> addPetLabelForm(int petId, AddPetLabelFormOptions options);
+
+  Future<ApiResult<void>> addPetLabelFormWithHttpInfo(
+    int petId,
+    AddPetLabelFormOptions options,
+  );
   Future<List<Photo>> addPetPhotos(int petId, AddPetPhotosOptions options);
 
   Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(
@@ -574,28 +600,61 @@ abstract interface class PetApiInterface {
   Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options);
   Future<void> postNote(
     PostNoteRequest postNoteRequest,
-    PostNoteOptions? options, [
-    String? requestContentType,
-  ]);
+    PostNoteOptions? options,
+  );
 
   Future<ApiResult<void>> postNoteWithHttpInfo(
     PostNoteRequest postNoteRequest,
-    PostNoteOptions? options, [
-    String? requestContentType,
-  ]);
+    PostNoteOptions? options,
+  );
+  Future<void> postNoteXml(
+    PostNoteRequest postNoteRequest,
+    PostNoteXmlOptions? options,
+  );
+
+  Future<ApiResult<void>> postNoteXmlWithHttpInfo(
+    PostNoteRequest postNoteRequest,
+    PostNoteXmlOptions? options,
+  );
+  Future<Pet> readPetAsMachine(int petId, ReadPetAsMachineOptions? options);
+
+  Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
+    int petId,
+    ReadPetAsMachineOptions? options,
+  );
   Future<void> setPetAvatar(
     int petId,
-    BodySource body,
-    SetPetAvatarOptions? options, [
-    String? requestContentType,
-  ]);
+    SetPetAvatarRequest setPetAvatarRequest,
+    SetPetAvatarOptions? options,
+  );
 
   Future<ApiResult<void>> setPetAvatarWithHttpInfo(
     int petId,
+    SetPetAvatarRequest setPetAvatarRequest,
+    SetPetAvatarOptions? options,
+  );
+  Future<void> setPetAvatarJpeg(
+    int petId,
     BodySource body,
-    SetPetAvatarOptions? options, [
-    String? requestContentType,
-  ]);
+    SetPetAvatarJpegOptions? options,
+  );
+
+  Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(
+    int petId,
+    BodySource body,
+    SetPetAvatarJpegOptions? options,
+  );
+  Future<void> setPetAvatarPng(
+    int petId,
+    BodySource body,
+    SetPetAvatarPngOptions? options,
+  );
+
+  Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(
+    int petId,
+    BodySource body,
+    SetPetAvatarPngOptions? options,
+  );
   Future<void> setPetAvatarThumbnail(
     int petId,
     SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
@@ -634,15 +693,24 @@ abstract interface class PetApiInterface {
   );
   Future<ApiResponse> uploadPetDocument(
     int petId,
-    UploadPetDocumentOptions options, [
-    String? requestContentType,
-  ]);
+    UploadPetDocumentOptions options,
+  );
 
   Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
     int petId,
-    UploadPetDocumentOptions options, [
-    String? requestContentType,
-  ]);
+    UploadPetDocumentOptions options,
+  );
+  Future<ApiResponse> uploadPetDocumentOctet(
+    int petId,
+    BodySource body,
+    UploadPetDocumentOctetOptions? options,
+  );
+
+  Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(
+    int petId,
+    BodySource body,
+    UploadPetDocumentOctetOptions? options,
+  );
   Future<ByteStream> uploadPetScan(
     int petId,
     BodySource body,
@@ -730,6 +798,171 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+    );
+  }
+
+  /// Add a label to a pet
+  /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<void> addPetLabel(
+    int petId,
+    PetLabel petLabel,
+    AddPetLabelOptions? options,
+  ) async {
+    await addPetLabelWithHttpInfo(petId, petLabel, options);
+  }
+
+  /// Performs the addPetLabel operation and returns the full API result.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResult<void>> addPetLabelWithHttpInfo(
+    int petId,
+    PetLabel petLabel,
+    AddPetLabelOptions? options,
+  ) async {
+    var path = '/pet/{petId}/label';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object requestBody = petLabel;
+
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.addPetLabel',
+      operationId: 'addPetLabel',
+      urlTemplate: '/pet/{petId}/label',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+    );
+  }
+
+  /// Add a label to a pet
+  /// Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+  /// `label` The label text.
+  /// `options` options for query, header, form, and cookie parameters
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<void> addPetLabelForm(
+    int petId,
+    AddPetLabelFormOptions options,
+  ) async {
+    await addPetLabelFormWithHttpInfo(petId, options);
+  }
+
+  /// Performs the addPetLabelForm operation and returns the full API result.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResult<void>> addPetLabelFormWithHttpInfo(
+    int petId,
+    AddPetLabelFormOptions options,
+  ) async {
+    ArgumentError.checkNotNull(options.label, 'label');
+
+    if (options.label == '') {
+      throw ArgumentError(
+        "Missing the required parameter 'label' when calling PetApi.addPetLabelForm",
+      );
+    }
+
+    var path = '/pet/{petId}/label';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)
+     * so values reach the serializer in their native shape:
+     *   - a `List` stays a list, which the form-urlencoded encoder expands
+     *     into repeated keys (`tags=a&tags=b`) and the multipart builder
+     *     emits as repeated parts (form-array-repeated-keys);
+     *   - a binary file (`Uint8List`/`List<int>`) stays bytes so the
+     *     multipart builder routes it through the binary branch with a
+     *     filename-derived Content-Type instead of stringifying the bytes;
+     *   - a scalar is stringified at the edge by the serializer.
+     * Optional null/absent fields are never added, so they are omitted on
+     * the wire (form-optional-null-omitted). A form-urlencoded field whose
+     * Encoding Object sets style or explode is written with the query
+     * styling, and a multipart field whose Encoding Object declares a part
+     * Content-Type or part headers is wrapped by encodedPart. */
+    final formBody = <String, Object?>{};
+    formBody['label'] = options.label;
+    final Object requestBody = formBody;
+
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.addPetLabelForm',
+      operationId: 'addPetLabel_form',
+      urlTemplate: '/pet/{petId}/label',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/x-www-form-urlencoded',
+      returnType: '',
+      auth: null,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      cancellationToken: options.cancellationToken,
     );
   }
 
@@ -1053,6 +1286,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Create an adoption request
+  /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
   Future<Adoption> createAdoption(
@@ -1118,6 +1352,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Deletes a pet
+  /// Requires the OAuth scopes `pets:write` of `machineAuth`.
   /// `petId` Pet id to delete
   /// `apiKey` Session cookie used for authentication
   /// `options` options for query, header, form, and cookie parameters
@@ -2291,7 +2526,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       queryParams: queryParams,
       headerParams: headerParams,
       body: requestBody,
-      accepts: ['application/json'],
+      accepts: ['application/json', 'application/vnd.petstore.passport+json'],
       contentType: 'application/json',
       returnType: 'PetPassport',
       auth: null,
@@ -3926,19 +4161,17 @@ class PetApi extends BaseApi implements PetApiInterface {
   @override
   Future<void> postNote(
     PostNoteRequest postNoteRequest,
-    PostNoteOptions? options, [
-    String? requestContentType,
-  ]) async {
-    await postNoteWithHttpInfo(postNoteRequest, options, requestContentType);
+    PostNoteOptions? options,
+  ) async {
+    await postNoteWithHttpInfo(postNoteRequest, options);
   }
 
   /// Performs the postNote operation and returns the full API result.
   @override
   Future<ApiResult<void>> postNoteWithHttpInfo(
     PostNoteRequest postNoteRequest,
-    PostNoteOptions? options, [
-    String? requestContentType,
-  ]) async {
+    PostNoteOptions? options,
+  ) async {
     var path = '/notes';
 
     final queryParams = <String, Object?>{};
@@ -3946,16 +4179,6 @@ class PetApi extends BaseApi implements PetApiInterface {
     final headerParams = <String, String>{};
 
     final Object requestBody = postNoteRequest;
-    /* Reject an unrecognised requestContentType client-side so a typo never
-     * rides the wire as an undeclared Content-Type (matching java/elixir and
-     * the other SDKs); null defaults to the first declared type below. */
-    const declaredConsumes = ['application/json', 'application/xml'];
-    if (requestContentType != null &&
-        !declaredConsumes.contains(requestContentType)) {
-      throw ArgumentError(
-        "Unsupported request content-type '$requestContentType' for postNote; declared types are $declaredConsumes",
-      );
-    }
 
     return invokeApiForResult<void>(
       method: 'POST',
@@ -3967,9 +4190,215 @@ class PetApi extends BaseApi implements PetApiInterface {
       headerParams: headerParams,
       body: requestBody,
       accepts: [],
-      contentType: requestContentType ?? 'application/json',
+      contentType: 'application/json',
       returnType: '',
       auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+    );
+  }
+
+  /// Post a note in either JSON or XML
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  @override
+  Future<void> postNoteXml(
+    PostNoteRequest postNoteRequest,
+    PostNoteXmlOptions? options,
+  ) async {
+    await postNoteXmlWithHttpInfo(postNoteRequest, options);
+  }
+
+  /// Performs the postNoteXml operation and returns the full API result.
+  @override
+  Future<ApiResult<void>> postNoteXmlWithHttpInfo(
+    PostNoteRequest postNoteRequest,
+    PostNoteXmlOptions? options,
+  ) async {
+    var path = '/notes';
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object requestBody = postNoteRequest;
+
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.postNoteXml',
+      operationId: 'postNote_xml',
+      urlTemplate: '/notes',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/xml',
+      returnType: '',
+      auth: noAuth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+    );
+  }
+
+  /// Reads a pet as a machine client
+  /// Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+  /// Requires the OAuth scopes `pets:read` of `machineAuth`.
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<Pet> readPetAsMachine(
+    int petId,
+    ReadPetAsMachineOptions? options,
+  ) async {
+    final result = await readPetAsMachineWithHttpInfo(petId, options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as Pet` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message:
+            'Expected a response body for readPetAsMachine but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the readPetAsMachine operation and returns the full API result.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
+    int petId,
+    ReadPetAsMachineOptions? options,
+  ) async {
+    final Authenticator? auth = schemeAuthenticator(const ['machineAuth']);
+
+    var path = '/pet/{petId}/machine-read';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<Pet>(
+      method: 'GET',
+      operation: 'PetApi.readPetAsMachine',
+      operationId: 'readPetAsMachine',
+      urlTemplate: '/pet/{petId}/machine-read',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'Pet',
+      auth: auth,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+
+      deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+    );
+  }
+
+  /// Set the pet's profile photo
+  /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<void> setPetAvatar(
+    int petId,
+    SetPetAvatarRequest setPetAvatarRequest,
+    SetPetAvatarOptions? options,
+  ) async {
+    await setPetAvatarWithHttpInfo(petId, setPetAvatarRequest, options);
+  }
+
+  /// Performs the setPetAvatar operation and returns the full API result.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResult<void>> setPetAvatarWithHttpInfo(
+    int petId,
+    SetPetAvatarRequest setPetAvatarRequest,
+    SetPetAvatarOptions? options,
+  ) async {
+    var path = '/pet/{petId}/avatar';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object requestBody = setPetAvatarRequest;
+
+    return invokeApiForResult<void>(
+      method: 'PUT',
+      operation: 'PetApi.setPetAvatar',
+      operationId: 'setPetAvatar',
+      urlTemplate: '/pet/{petId}/avatar',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: null,
       timeout: options?.timeout,
       callHeaders: options?.headers,
       maxRetries: options?.maxRetries,
@@ -3983,24 +4412,22 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<void> setPetAvatar(
+  Future<void> setPetAvatarJpeg(
     int petId,
     BodySource body,
-    SetPetAvatarOptions? options, [
-    String? requestContentType,
-  ]) async {
-    await setPetAvatarWithHttpInfo(petId, body, options, requestContentType);
+    SetPetAvatarJpegOptions? options,
+  ) async {
+    await setPetAvatarJpegWithHttpInfo(petId, body, options);
   }
 
-  /// Performs the setPetAvatar operation and returns the full API result.
+  /// Performs the setPetAvatarJpeg operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<void>> setPetAvatarWithHttpInfo(
+  Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(
     int petId,
     BodySource body,
-    SetPetAvatarOptions? options, [
-    String? requestContentType,
-  ]) async {
+    SetPetAvatarJpegOptions? options,
+  ) async {
     var path = '/pet/{petId}/avatar';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -4029,28 +4456,90 @@ class PetApi extends BaseApi implements PetApiInterface {
     final headerParams = <String, String>{};
 
     final Object requestBody = body;
-    /* Reject an unrecognised requestContentType client-side so a typo never
-     * rides the wire as an undeclared Content-Type (matching java/elixir and
-     * the other SDKs); null defaults to the first declared type below. */
-    const declaredConsumes = ['image/jpeg', 'image/png', 'application/json'];
-    if (requestContentType != null &&
-        !declaredConsumes.contains(requestContentType)) {
-      throw ArgumentError(
-        "Unsupported request content-type '$requestContentType' for setPetAvatar; declared types are $declaredConsumes",
-      );
-    }
 
     return invokeApiForResult<void>(
       method: 'PUT',
-      operation: 'PetApi.setPetAvatar',
-      operationId: 'setPetAvatar',
+      operation: 'PetApi.setPetAvatarJpeg',
+      operationId: 'setPetAvatar_jpeg',
       urlTemplate: '/pet/{petId}/avatar',
       path: path,
       queryParams: queryParams,
       headerParams: headerParams,
       body: requestBody,
       accepts: [],
-      contentType: requestContentType ?? 'image/jpeg',
+      contentType: 'image/jpeg',
+      returnType: '',
+      rawBody: true,
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+    );
+  }
+
+  /// Set the pet's profile photo
+  /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<void> setPetAvatarPng(
+    int petId,
+    BodySource body,
+    SetPetAvatarPngOptions? options,
+  ) async {
+    await setPetAvatarPngWithHttpInfo(petId, body, options);
+  }
+
+  /// Performs the setPetAvatarPng operation and returns the full API result.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(
+    int petId,
+    BodySource body,
+    SetPetAvatarPngOptions? options,
+  ) async {
+    var path = '/pet/{petId}/avatar';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object requestBody = body;
+
+    return invokeApiForResult<void>(
+      method: 'PUT',
+      operation: 'PetApi.setPetAvatarPng',
+      operationId: 'setPetAvatar_png',
+      urlTemplate: '/pet/{petId}/avatar',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'image/png',
       returnType: '',
       rawBody: true,
       auth: null,
@@ -4490,14 +4979,9 @@ class PetApi extends BaseApi implements PetApiInterface {
   @override
   Future<ApiResponse> uploadPetDocument(
     int petId,
-    UploadPetDocumentOptions options, [
-    String? requestContentType,
-  ]) async {
-    final result = await uploadPetDocumentWithHttpInfo(
-      petId,
-      options,
-      requestContentType,
-    );
+    UploadPetDocumentOptions options,
+  ) async {
+    final result = await uploadPetDocumentWithHttpInfo(petId, options);
     final data = result.data;
     if (data == null) {
       /* Cross-cutting `convenience-empty-body-handling`: a body-returning
@@ -4521,9 +5005,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   @override
   Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
     int petId,
-    UploadPetDocumentOptions options, [
-    String? requestContentType,
-  ]) async {
+    UploadPetDocumentOptions options,
+  ) async {
     ArgumentError.checkNotNull(options.file, 'file');
 
     var path = '/pet/{petId}/documents';
@@ -4587,34 +5070,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     if (options.swatch != null) {
       formBody['swatch'] = options.swatch;
     }
-    /* multi-content-type-binary-body: this operation declares more than one
-     * request Content-Type — `multipart/form-data` AND a raw binary type
-     * (e.g. `application/octet-stream`). When the caller selects a
-     * non-multipart type, the wire body must be the single binary part's RAW
-     * bytes (Content-Type: application/octet-stream), NOT a multipart/form-data
-     * envelope and NOT the formBody Map (which base_api would JSON-stringify
-     * for a non-multipart content type). Only build the multipart Map when the
-     * effective content type is `multipart/form-data`; otherwise stream the
-     * binary field's bytes directly, mirroring the single-binary-body path
-     * used by setPetAvatar. */
-    final Object requestBody =
-        (requestContentType == null ||
-            requestContentType == 'multipart/form-data')
-        ? formBody
-        : options.file;
-    /* Reject an unrecognised requestContentType client-side so a typo never
-     * rides the wire as an undeclared Content-Type (matching java/elixir and
-     * the other SDKs); null defaults to the first declared type below. */
-    const declaredConsumes = [
-      'multipart/form-data',
-      'application/octet-stream',
-    ];
-    if (requestContentType != null &&
-        !declaredConsumes.contains(requestContentType)) {
-      throw ArgumentError(
-        "Unsupported request content-type '$requestContentType' for uploadPetDocument; declared types are $declaredConsumes",
-      );
-    }
+    final Object requestBody = formBody;
 
     return invokeApiForResult<ApiResponse>(
       method: 'POST',
@@ -4626,7 +5082,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       headerParams: headerParams,
       body: requestBody,
       accepts: ['application/json'],
-      contentType: requestContentType ?? 'multipart/form-data',
+      contentType: 'multipart/form-data',
       returnType: 'ApiResponse',
       auth: null,
       timeout: options.timeout,
@@ -4634,6 +5090,101 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
+
+      deserialize: (body) =>
+          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+    );
+  }
+
+  /// Attach a vet document or health record
+  /// Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResponse> uploadPetDocumentOctet(
+    int petId,
+    BodySource body,
+    UploadPetDocumentOctetOptions? options,
+  ) async {
+    final result = await uploadPetDocumentOctetWithHttpInfo(
+      petId,
+      body,
+      options,
+    );
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as ApiResponse` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message:
+            'Expected a response body for uploadPetDocumentOctet but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the uploadPetDocumentOctet operation and returns the full API result.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(
+    int petId,
+    BodySource body,
+    UploadPetDocumentOctetOptions? options,
+  ) async {
+    var path = '/pet/{petId}/documents';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object requestBody = body;
+
+    return invokeApiForResult<ApiResponse>(
+      method: 'POST',
+      operation: 'PetApi.uploadPetDocumentOctet',
+      operationId: 'uploadPetDocument_octet',
+      urlTemplate: '/pet/{petId}/documents',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/octet-stream',
+      returnType: 'ApiResponse',
+      rawBody: true,
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
 
       deserialize: (body) =>
           deserialize(body, ApiResponse.fromJson) as ApiResponse,

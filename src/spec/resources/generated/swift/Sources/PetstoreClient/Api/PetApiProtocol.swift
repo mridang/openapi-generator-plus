@@ -16,6 +16,12 @@ import Foundation
 public protocol PetApiProtocol: Sendable {
   func addPet(pet: Pet, options: AddPetOptions?) async throws -> Pet
   func addPetWithHTTPInfo(pet: Pet, options: AddPetOptions?) async throws -> ApiResult<Pet>
+  func addPetLabel(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?) async throws
+  func addPetLabelWithHTTPInfo(petId: Int64, petLabel: PetLabel, options: AddPetLabelOptions?)
+    async throws -> ApiResult<Void>
+  func addPetLabelForm(petId: Int64, options: AddPetLabelFormOptions) async throws
+  func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions) async throws
+    -> ApiResult<Void>
   func addPetPhotos(petId: Int64, options: AddPetPhotosOptions) async throws -> [Photo]
   func addPetPhotosWithHTTPInfo(petId: Int64, options: AddPetPhotosOptions) async throws
     -> ApiResult<[Photo]>
@@ -144,18 +150,30 @@ public protocol PetApiProtocol: Sendable {
     PetAfterPage
   >
   func listPetsAfterPages(options: ListPetsAfterOptions?) -> Paginator<Pet, String>
-  func postNote(
-    postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?)
-    async throws
-  func postNoteWithHTTPInfo(
-    postNoteRequest: PostNoteRequest, options: PostNoteOptions?, requestContentType: String?
-  ) async throws -> ApiResult<Void>
+  func postNote(postNoteRequest: PostNoteRequest, options: PostNoteOptions?) async throws
+  func postNoteWithHTTPInfo(postNoteRequest: PostNoteRequest, options: PostNoteOptions?)
+    async throws -> ApiResult<Void>
+  func postNoteXml(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions?) async throws
+  func postNoteXmlWithHTTPInfo(postNoteRequest: PostNoteRequest, options: PostNoteXmlOptions?)
+    async throws -> ApiResult<Void>
+  func readPetAsMachine(petId: Int64, options: ReadPetAsMachineOptions?) async throws -> Pet
+  func readPetAsMachineWithHTTPInfo(petId: Int64, options: ReadPetAsMachineOptions?) async throws
+    -> ApiResult<Pet>
   func setPetAvatar(
-    petId: Int64, body: BodySource, options: SetPetAvatarOptions?, requestContentType: String?)
+    petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?)
     async throws
   func setPetAvatarWithHTTPInfo(
-    petId: Int64, body: BodySource, options: SetPetAvatarOptions?, requestContentType: String?
+    petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
   ) async throws -> ApiResult<Void>
+  func setPetAvatarJpeg(petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions?)
+    async throws
+  func setPetAvatarJpegWithHTTPInfo(
+    petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions?
+  ) async throws -> ApiResult<Void>
+  func setPetAvatarPng(petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?)
+    async throws
+  func setPetAvatarPngWithHTTPInfo(petId: Int64, body: BodySource, options: SetPetAvatarPngOptions?)
+    async throws -> ApiResult<Void>
   func setPetAvatarThumbnail(
     petId: Int64, setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
     options: SetPetAvatarThumbnailOptions?) async throws
@@ -174,11 +192,15 @@ public protocol PetApiProtocol: Sendable {
     -> ApiResponse
   func uploadPetCertificateWithHTTPInfo(petId: Int64, options: UploadPetCertificateOptions)
     async throws -> ApiResult<ApiResponse>
-  func uploadPetDocument(
-    petId: Int64, options: UploadPetDocumentOptions, requestContentType: String?
+  func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions) async throws
+    -> ApiResponse
+  func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions) async throws
+    -> ApiResult<ApiResponse>
+  func uploadPetDocumentOctet(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
   ) async throws -> ApiResponse
-  func uploadPetDocumentWithHTTPInfo(
-    petId: Int64, options: UploadPetDocumentOptions, requestContentType: String?
+  func uploadPetDocumentOctetWithHTTPInfo(
+    petId: Int64, body: BodySource, options: UploadPetDocumentOctetOptions?
   ) async throws -> ApiResult<ApiResponse>
   func uploadPetScan(
     petId: Int64, body: BodySource, options: UploadPetScanOptions?, requestContentType: String?
@@ -198,6 +220,30 @@ extension PetApiProtocol {
   /// The `addPetWithHTTPInfo` operation with every optional parameter left out.
   public func addPetWithHTTPInfo(pet: Pet) async throws -> ApiResult<Pet> {
     try await addPetWithHTTPInfo(pet: pet, options: nil)
+  }
+
+  /// The `addPetLabel` operation with every optional parameter left out.
+  public func addPetLabel(petId: Int64, petLabel: PetLabel) async throws {
+    try await addPetLabel(petId: petId, petLabel: petLabel, options: nil)
+  }
+
+  /// The `addPetLabelWithHTTPInfo` operation with every optional parameter left out.
+  public func addPetLabelWithHTTPInfo(petId: Int64, petLabel: PetLabel) async throws -> ApiResult<
+    Void
+  > {
+    try await addPetLabelWithHTTPInfo(petId: petId, petLabel: petLabel, options: nil)
+  }
+
+  /// The `addPetLabelForm` operation with every optional parameter left out.
+  public func addPetLabelForm(petId: Int64, options: AddPetLabelFormOptions) async throws {
+    try await addPetLabelForm(petId: petId, options: options)
+  }
+
+  /// The `addPetLabelFormWithHTTPInfo` operation with every optional parameter left out.
+  public func addPetLabelFormWithHTTPInfo(petId: Int64, options: AddPetLabelFormOptions)
+    async throws -> ApiResult<Void>
+  {
+    try await addPetLabelFormWithHTTPInfo(petId: petId, options: options)
   }
 
   /// The `addPetPhotos` operation with every optional parameter left out.
@@ -566,27 +612,72 @@ extension PetApiProtocol {
 
   /// The `postNote` operation with every optional parameter left out.
   public func postNote(postNoteRequest: PostNoteRequest) async throws {
-    try await postNote(postNoteRequest: postNoteRequest, options: nil, requestContentType: nil)
+    try await postNote(postNoteRequest: postNoteRequest, options: nil)
   }
 
   /// The `postNoteWithHTTPInfo` operation with every optional parameter left out.
   public func postNoteWithHTTPInfo(postNoteRequest: PostNoteRequest) async throws -> ApiResult<Void>
   {
-    try await postNoteWithHTTPInfo(
-      postNoteRequest: postNoteRequest, options: nil, requestContentType: nil)
+    try await postNoteWithHTTPInfo(postNoteRequest: postNoteRequest, options: nil)
+  }
+
+  /// The `postNoteXml` operation with every optional parameter left out.
+  public func postNoteXml(postNoteRequest: PostNoteRequest) async throws {
+    try await postNoteXml(postNoteRequest: postNoteRequest, options: nil)
+  }
+
+  /// The `postNoteXmlWithHTTPInfo` operation with every optional parameter left out.
+  public func postNoteXmlWithHTTPInfo(postNoteRequest: PostNoteRequest) async throws -> ApiResult<
+    Void
+  > {
+    try await postNoteXmlWithHTTPInfo(postNoteRequest: postNoteRequest, options: nil)
+  }
+
+  /// The `readPetAsMachine` operation with every optional parameter left out.
+  public func readPetAsMachine(petId: Int64) async throws -> Pet {
+    try await readPetAsMachine(petId: petId, options: nil)
+  }
+
+  /// The `readPetAsMachineWithHTTPInfo` operation with every optional parameter left out.
+  public func readPetAsMachineWithHTTPInfo(petId: Int64) async throws -> ApiResult<Pet> {
+    try await readPetAsMachineWithHTTPInfo(petId: petId, options: nil)
   }
 
   /// The `setPetAvatar` operation with every optional parameter left out.
-  public func setPetAvatar(petId: Int64, body: BodySource) async throws {
-    try await setPetAvatar(petId: petId, body: body, options: nil, requestContentType: nil)
+  public func setPetAvatar(petId: Int64, setPetAvatarRequest: SetPetAvatarRequest) async throws {
+    try await setPetAvatar(petId: petId, setPetAvatarRequest: setPetAvatarRequest, options: nil)
   }
 
   /// The `setPetAvatarWithHTTPInfo` operation with every optional parameter left out.
-  public func setPetAvatarWithHTTPInfo(petId: Int64, body: BodySource) async throws -> ApiResult<
+  public func setPetAvatarWithHTTPInfo(petId: Int64, setPetAvatarRequest: SetPetAvatarRequest)
+    async throws -> ApiResult<Void>
+  {
+    try await setPetAvatarWithHTTPInfo(
+      petId: petId, setPetAvatarRequest: setPetAvatarRequest, options: nil)
+  }
+
+  /// The `setPetAvatarJpeg` operation with every optional parameter left out.
+  public func setPetAvatarJpeg(petId: Int64, body: BodySource) async throws {
+    try await setPetAvatarJpeg(petId: petId, body: body, options: nil)
+  }
+
+  /// The `setPetAvatarJpegWithHTTPInfo` operation with every optional parameter left out.
+  public func setPetAvatarJpegWithHTTPInfo(petId: Int64, body: BodySource) async throws
+    -> ApiResult<Void>
+  {
+    try await setPetAvatarJpegWithHTTPInfo(petId: petId, body: body, options: nil)
+  }
+
+  /// The `setPetAvatarPng` operation with every optional parameter left out.
+  public func setPetAvatarPng(petId: Int64, body: BodySource) async throws {
+    try await setPetAvatarPng(petId: petId, body: body, options: nil)
+  }
+
+  /// The `setPetAvatarPngWithHTTPInfo` operation with every optional parameter left out.
+  public func setPetAvatarPngWithHTTPInfo(petId: Int64, body: BodySource) async throws -> ApiResult<
     Void
   > {
-    try await setPetAvatarWithHTTPInfo(
-      petId: petId, body: body, options: nil, requestContentType: nil)
+    try await setPetAvatarPngWithHTTPInfo(petId: petId, body: body, options: nil)
   }
 
   /// The `setPetAvatarThumbnail` operation with every optional parameter left out.
@@ -647,14 +738,26 @@ extension PetApiProtocol {
   public func uploadPetDocument(petId: Int64, options: UploadPetDocumentOptions) async throws
     -> ApiResponse
   {
-    try await uploadPetDocument(petId: petId, options: options, requestContentType: nil)
+    try await uploadPetDocument(petId: petId, options: options)
   }
 
   /// The `uploadPetDocumentWithHTTPInfo` operation with every optional parameter left out.
   public func uploadPetDocumentWithHTTPInfo(petId: Int64, options: UploadPetDocumentOptions)
     async throws -> ApiResult<ApiResponse>
   {
-    try await uploadPetDocumentWithHTTPInfo(petId: petId, options: options, requestContentType: nil)
+    try await uploadPetDocumentWithHTTPInfo(petId: petId, options: options)
+  }
+
+  /// The `uploadPetDocumentOctet` operation with every optional parameter left out.
+  public func uploadPetDocumentOctet(petId: Int64, body: BodySource) async throws -> ApiResponse {
+    try await uploadPetDocumentOctet(petId: petId, body: body, options: nil)
+  }
+
+  /// The `uploadPetDocumentOctetWithHTTPInfo` operation with every optional parameter left out.
+  public func uploadPetDocumentOctetWithHTTPInfo(petId: Int64, body: BodySource) async throws
+    -> ApiResult<ApiResponse>
+  {
+    try await uploadPetDocumentOctetWithHTTPInfo(petId: petId, body: body, options: nil)
   }
 
   /// The `uploadPetScan` operation with every optional parameter left out.

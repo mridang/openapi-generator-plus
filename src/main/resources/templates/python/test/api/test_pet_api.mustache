@@ -295,7 +295,7 @@ class TestPetApi:
         assert captured.get('body') == payload
         assert captured.get('content_type') == 'image/jpeg'
 
-    @pytest.mark.bhv("operations071")
+    @pytest.mark.bhv("operations150")
     async def test_set_pet_avatar_png_sends_the_png_variant_with_its_content_type(self) -> None:
         # setPetAvatarPng is the image/png variant of setPetAvatar (D261): it takes the same raw
         # body source and sends the declared image/png Content-Type, not the plain method's JSON.
@@ -624,7 +624,7 @@ class TestPetApi:
         assert result is not None
         assert isinstance(result, PetPassport)
 
-    @pytest.mark.bhv("operations076")
+    @pytest.mark.bhv("operations151")
     async def test_a_passport_in_a_second_media_type_with_the_same_schema_decodes_to_the_same_model(self) -> None:
         # D261: application/json and application/vnd.petstore.passport+json share one schema, so
         # the one method decodes the body whichever Content-Type the server sends.

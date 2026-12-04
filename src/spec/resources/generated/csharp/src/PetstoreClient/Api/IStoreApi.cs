@@ -48,6 +48,13 @@ public interface IStoreApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>ExportOrderLines</c> operation as a stream of JSON Lines items.</summary>
+    Task<JsonLinesStream<Order>> ExportOrderLinesStreamAsync(
+        ExportOrderLinesOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>ExportOrders</c> operation as a stream of JSON Lines items.</summary>
     Task<JsonLinesStream<Order>> ExportOrdersStreamAsync(
         ExportOrdersOptions? options = null,
@@ -401,6 +408,13 @@ public interface IStoreApi
     /// <summary>The <c>WatchNotices</c> operation as a stream of server-sent events.</summary>
     Task<SseStream<string>> WatchNoticesStreamAsync(
         WatchNoticesOptions? options = null,
+        StreamOptions? streamOptions = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>WatchOrderEnvelopes</c> operation as a stream of server-sent events.</summary>
+    Task<SseStream<Order>> WatchOrderEnvelopesStreamAsync(
+        WatchOrderEnvelopesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );

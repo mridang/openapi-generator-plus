@@ -371,7 +371,7 @@ An operation whose success response is JSON Lines (`application/x-ndjson`, `appl
 ```elixir file
 defmodule ExportLines do
   def run(client, options) do
-    {:ok, stream} = PetstoreClient.Api.StoreApi.export_orders_stream(client.store, options)
+    {:ok, stream} = PetstoreClient.Api.StoreApi.export_order_lines_stream(client.store, options)
 
     try do
       Enum.each(stream, fn item -> IO.inspect(item) end)

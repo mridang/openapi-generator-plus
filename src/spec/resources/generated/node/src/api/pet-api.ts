@@ -28,6 +28,7 @@ import {
   PetArchivePage,
   PetCatalogPage,
   PetEventPage,
+  PetLabel,
   PetMatchPage,
   PetNextUrlPage,
   PetNotePage,
@@ -37,8 +38,10 @@ import {
   PetTreatment,
   Photo,
   PostNoteRequest,
+  SetPetAvatarRequest,
   SetPetAvatarThumbnailRequest,
 } from "../models/index.js";
+import type { AddPetLabelFormOptions } from "./options/add-pet-label-form-options.js";
 import type { AddPetPhotosOptions } from "./options/add-pet-photos-options.js";
 import type { AttachPetFilesOptions } from "./options/attach-pet-files-options.js";
 import type { DeletePetOptions } from "./options/delete-pet-options.js";
@@ -254,6 +257,26 @@ export interface PetApiInterface {
     pet: DeepInput<Pet>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  addPetLabel(
+    petId: bigint,
+    petLabel: DeepInput<PetLabel>,
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  addPetLabelWithHttpInfo(
+    petId: bigint,
+    petLabel: DeepInput<PetLabel>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
+  addPetLabelForm(
+    petId: bigint,
+    options: AddPetLabelFormOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  addPetLabelFormWithHttpInfo(
+    petId: bigint,
+    options: AddPetLabelFormOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
   addPetPhotos(
     petId: bigint,
     options: AddPetPhotosOptions,
@@ -562,24 +585,56 @@ export interface PetApiInterface {
   ): Paginator<Pet, string>;
   postNote(
     postNoteRequest: DeepInput<PostNoteRequest>,
-    requestContentType?: "application/json" | "application/xml",
     requestOptions?: RequestOptions,
   ): Promise<void>;
   postNoteWithHttpInfo(
     postNoteRequest: DeepInput<PostNoteRequest>,
-    requestContentType?: "application/json" | "application/xml",
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
+  postNoteXml(
+    postNoteRequest: DeepInput<PostNoteRequest>,
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  postNoteXmlWithHttpInfo(
+    postNoteRequest: DeepInput<PostNoteRequest>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
+  readPetAsMachine(
+    petId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<Pet>;
+  readPetAsMachineWithHttpInfo(
+    petId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Pet>>;
   setPetAvatar(
     petId: bigint,
-    body: BodySource,
-    requestContentType?: "image/jpeg" | "image/png" | "application/json",
+    setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
     requestOptions?: RequestOptions,
   ): Promise<void>;
   setPetAvatarWithHttpInfo(
     petId: bigint,
+    setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
+  setPetAvatarJpeg(
+    petId: bigint,
     body: BodySource,
-    requestContentType?: "image/jpeg" | "image/png" | "application/json",
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  setPetAvatarJpegWithHttpInfo(
+    petId: bigint,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
+  setPetAvatarPng(
+    petId: bigint,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  setPetAvatarPngWithHttpInfo(
+    petId: bigint,
+    body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   setPetAvatarThumbnail(
@@ -625,13 +680,21 @@ export interface PetApiInterface {
   uploadPetDocument(
     petId: bigint,
     options: UploadPetDocumentOptions,
-    requestContentType?: "multipart/form-data" | "application/octet-stream",
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse>;
   uploadPetDocumentWithHttpInfo(
     petId: bigint,
     options: UploadPetDocumentOptions,
-    requestContentType?: "multipart/form-data" | "application/octet-stream",
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ApiResponse>>;
+  uploadPetDocumentOctet(
+    petId: bigint,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResponse>;
+  uploadPetDocumentOctetWithHttpInfo(
+    petId: bigint,
+    body: BodySource,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>>;
   uploadPetScan(
@@ -727,6 +790,161 @@ export class PetApi extends BaseApi implements PetApiInterface {
       "addPet",
       "/pet",
       "Pet",
+    );
+  }
+
+  /**
+   * Add a label to a pet
+   * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+   * @param petId  (required)
+   * @param petLabel  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async addPetLabel(
+    petId: bigint,
+    petLabel: DeepInput<PetLabel>,
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.addPetLabelWithHttpInfo(petId, petLabel, requestOptions);
+  }
+
+  /**
+   * Add a label to a pet (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async addPetLabelWithHttpInfo(
+    petId: bigint,
+    petLabel: DeepInput<PetLabel>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.addPetLabel",
+      );
+    }
+    if (petLabel == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petLabel' when calling PetApi.addPetLabel",
+      );
+    }
+    let path = `/pet/{petId}/label`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      petLabel,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "addPetLabel",
+      requestOptions,
+      undefined,
+      "addPetLabel",
+      "/pet/{petId}/label",
+      "PetLabel",
+    );
+  }
+
+  /**
+   * Add a label to a pet
+   * Adds one label to the pet. The same body is accepted as JSON or as an application/x-www-form-urlencoded form.
+   * @param petId  (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.label The label text. (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async addPetLabelForm(
+    petId: bigint,
+    options: AddPetLabelFormOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.addPetLabelFormWithHttpInfo(petId, options, requestOptions);
+  }
+
+  /**
+   * Add a label to a pet (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async addPetLabelFormWithHttpInfo(
+    petId: bigint,
+    options: AddPetLabelFormOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.addPetLabelForm",
+      );
+    }
+    if (options?.label == null || options.label === "") {
+      throw new TypeError(
+        "Missing the required parameter 'label' when calling PetApi.addPetLabelForm",
+      );
+    }
+    let path = `/pet/{petId}/label`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    const formBody: Record<string, unknown> = {};
+    if (options?.label != null) {
+      formBody["label"] = options.label;
+    }
+
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      formBody,
+      [],
+      "application/x-www-form-urlencoded",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "addPetLabelForm",
+      requestOptions,
+      undefined,
+      "addPetLabel_form",
+      "/pet/{petId}/label",
     );
   }
 
@@ -1037,6 +1255,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Create an adoption request
+   * Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
    * @param adoption  (required)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return Adoption
@@ -1105,6 +1324,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
 
   /**
    * Deletes a pet
+   * Requires the OAuth scopes `pets:write` of `machineAuth`.
    * @param petId Pet id to delete (required)
    * @param options options for query, header, form, and cookie parameters
    * @param options.apiKey Session cookie used for authentication (optional)
@@ -2235,7 +2455,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
       queryParams,
       headerParams,
       null,
-      ["application/json"],
+      ["application/json", "application/vnd.petstore.passport+json"],
       "application/json",
       (json: unknown) => ObjectSerializer.deserialize(json, PetPassport)!,
       this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
@@ -3939,20 +4159,14 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Post a note in either JSON or XML
    * @param postNoteRequest  (required)
-   * @param requestContentType optional request Content-Type; one of application/json, application/xml. Defaults to the first declared type (application/json) when omitted.
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @throws {ApiError} if fails to make API call
    */
   async postNote(
     postNoteRequest: DeepInput<PostNoteRequest>,
-    requestContentType?: "application/json" | "application/xml",
     requestOptions?: RequestOptions,
   ): Promise<void> {
-    await this.postNoteWithHttpInfo(
-      postNoteRequest,
-      requestContentType,
-      requestOptions,
-    );
+    await this.postNoteWithHttpInfo(postNoteRequest, requestOptions);
   }
 
   /**
@@ -3962,7 +4176,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
    */
   async postNoteWithHttpInfo(
     postNoteRequest: DeepInput<PostNoteRequest>,
-    requestContentType?: "application/json" | "application/xml",
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
     if (postNoteRequest == null) {
@@ -3973,22 +4186,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
     const path = `/notes`;
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    /* This operation declares more than one request content-type. The optional
-     * requestContentType selector lets the caller pick among the declared types; when
-     * omitted it defaults to the first declared type. The TypeScript signature
-     * already narrows requestContentType to the declared union, but a plain-JS or
-     * `as any` caller can bypass that compile-time check, so reject an
-     * unrecognised selector at runtime too — a typo must never ride the wire as
-     * an undeclared Content-Type (matching java/python and the other SDKs). */
-    const declaredContentTypes = ["application/json", "application/xml"];
-    if (
-      requestContentType != null &&
-      !declaredContentTypes.includes(requestContentType)
-    ) {
-      throw new TypeError(
-        `Unsupported request content-type '${requestContentType}' for postNote; declared types are [${declaredContentTypes.join(", ")}]`,
-      );
-    }
     return await this.invokeApiForResult(
       "POST",
       path,
@@ -3996,7 +4193,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
       headerParams,
       postNoteRequest,
       [],
-      requestContentType ?? "application/json",
+      "application/json",
       null,
       NO_AUTH,
       false,
@@ -4011,25 +4208,157 @@ export class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /**
+   * Post a note in either JSON or XML
+   * @param postNoteRequest  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async postNoteXml(
+    postNoteRequest: DeepInput<PostNoteRequest>,
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.postNoteXmlWithHttpInfo(postNoteRequest, requestOptions);
+  }
+
+  /**
+   * Post a note in either JSON or XML (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async postNoteXmlWithHttpInfo(
+    postNoteRequest: DeepInput<PostNoteRequest>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (postNoteRequest == null) {
+      throw new TypeError(
+        "Missing the required parameter 'postNoteRequest' when calling PetApi.postNoteXml",
+      );
+    }
+    const path = `/notes`;
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      postNoteRequest,
+      [],
+      "application/xml",
+      null,
+      NO_AUTH,
+      false,
+      undefined,
+      "postNoteXml",
+      requestOptions,
+      undefined,
+      "postNote_xml",
+      "/notes",
+      "PostNoteRequest",
+    );
+  }
+
+  /**
+   * Reads a pet as a machine client
+   * Requires the pets:read scope of the machine scheme; deletePet requires pets:write of the same scheme.
+   * Requires the OAuth scopes `pets:read` of `machineAuth`.
+   * @param petId  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return Pet
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async readPetAsMachine(
+    petId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<Pet> {
+    const readPetAsMachineResult = await this.readPetAsMachineWithHttpInfo(
+      petId,
+      requestOptions,
+    );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiError, never a silently-cast `undefined`. */
+    if (readPetAsMachineResult.data == null) {
+      throw new ApiError(
+        readPetAsMachineResult.statusCode,
+        "Expected a response body for readPetAsMachine but received none",
+        readPetAsMachineResult.headers,
+        readPetAsMachineResult.rawBody,
+        null,
+      );
+    }
+    return readPetAsMachineResult.data as Pet;
+  }
+
+  /**
+   * Reads a pet as a machine client (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async readPetAsMachineWithHttpInfo(
+    petId: bigint,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<Pet>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.readPetAsMachine",
+      );
+    }
+    let path = `/pet/{petId}/machine-read`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "GET",
+      path,
+      queryParams,
+      headerParams,
+      null,
+      ["application/json"],
+      "application/json",
+      (json: unknown) => ObjectSerializer.deserialize(json, Pet)!,
+      this.resolveSchemeAuth(["machineAuth"]),
+      false,
+      "model",
+      "readPetAsMachine",
+      requestOptions,
+      undefined,
+      "readPetAsMachine",
+      "/pet/{petId}/machine-read",
+    );
+  }
+
+  /**
    * Set the pet's profile photo
    * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
    * @param petId  (required)
-   * @param body  (required)
-   * @param requestContentType optional request Content-Type; one of image/jpeg, image/png, application/json. Defaults to the first declared type (image/jpeg) when omitted.
+   * @param setPetAvatarRequest  (required)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @throws {ApiError} if fails to make API call
    * @throws NotFoundError on HTTP 404
    */
   async setPetAvatar(
     petId: bigint,
-    body: BodySource,
-    requestContentType?: "image/jpeg" | "image/png" | "application/json",
+    setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
     requestOptions?: RequestOptions,
   ): Promise<void> {
     await this.setPetAvatarWithHttpInfo(
       petId,
-      body,
-      requestContentType,
+      setPetAvatarRequest,
       requestOptions,
     );
   }
@@ -4042,8 +4371,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
    */
   async setPetAvatarWithHttpInfo(
     petId: bigint,
-    body: BodySource,
-    requestContentType?: "image/jpeg" | "image/png" | "application/json",
+    setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>> {
     if (petId == null) {
@@ -4051,9 +4379,9 @@ export class PetApi extends BaseApi implements PetApiInterface {
         "Missing the required parameter 'petId' when calling PetApi.setPetAvatar",
       );
     }
-    if (body == null) {
+    if (setPetAvatarRequest == null) {
       throw new TypeError(
-        "Missing the required parameter 'body' when calling PetApi.setPetAvatar",
+        "Missing the required parameter 'setPetAvatarRequest' when calling PetApi.setPetAvatar",
       );
     }
     let path = `/pet/{petId}/avatar`;
@@ -4072,26 +4400,81 @@ export class PetApi extends BaseApi implements PetApiInterface {
     );
     const queryParams: Record<string, unknown> = {};
     const headerParams: Record<string, string> = {};
-    /* This operation declares more than one request content-type. The optional
-     * requestContentType selector lets the caller pick among the declared types; when
-     * omitted it defaults to the first declared type. The TypeScript signature
-     * already narrows requestContentType to the declared union, but a plain-JS or
-     * `as any` caller can bypass that compile-time check, so reject an
-     * unrecognised selector at runtime too — a typo must never ride the wire as
-     * an undeclared Content-Type (matching java/python and the other SDKs). */
-    const declaredContentTypes = [
-      "image/jpeg",
-      "image/png",
+    return await this.invokeApiForResult(
+      "PUT",
+      path,
+      queryParams,
+      headerParams,
+      setPetAvatarRequest,
+      [],
       "application/json",
-    ];
-    if (
-      requestContentType != null &&
-      !declaredContentTypes.includes(requestContentType)
-    ) {
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "setPetAvatar",
+      requestOptions,
+      undefined,
+      "setPetAvatar",
+      "/pet/{petId}/avatar",
+      "SetPetAvatarRequest",
+    );
+  }
+
+  /**
+   * Set the pet's profile photo
+   * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
+   * @param petId  (required)
+   * @param body  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async setPetAvatarJpeg(
+    petId: bigint,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.setPetAvatarJpegWithHttpInfo(petId, body, requestOptions);
+  }
+
+  /**
+   * Set the pet's profile photo (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async setPetAvatarJpegWithHttpInfo(
+    petId: bigint,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (petId == null) {
       throw new TypeError(
-        `Unsupported request content-type '${requestContentType}' for setPetAvatar; declared types are [${declaredContentTypes.join(", ")}]`,
+        "Missing the required parameter 'petId' when calling PetApi.setPetAvatarJpeg",
       );
     }
+    if (body == null) {
+      throw new TypeError(
+        "Missing the required parameter 'body' when calling PetApi.setPetAvatarJpeg",
+      );
+    }
+    let path = `/pet/{petId}/avatar`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
     return await this.invokeApiForResult(
       "PUT",
       path,
@@ -4099,15 +4482,89 @@ export class PetApi extends BaseApi implements PetApiInterface {
       headerParams,
       body,
       [],
-      requestContentType ?? "image/jpeg",
+      "image/jpeg",
       null,
       this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
       true,
       undefined,
-      "setPetAvatar",
+      "setPetAvatarJpeg",
       requestOptions,
       undefined,
-      "setPetAvatar",
+      "setPetAvatar_jpeg",
+      "/pet/{petId}/avatar",
+    );
+  }
+
+  /**
+   * Set the pet's profile photo
+   * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
+   * @param petId  (required)
+   * @param body  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async setPetAvatarPng(
+    petId: bigint,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.setPetAvatarPngWithHttpInfo(petId, body, requestOptions);
+  }
+
+  /**
+   * Set the pet's profile photo (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async setPetAvatarPngWithHttpInfo(
+    petId: bigint,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.setPetAvatarPng",
+      );
+    }
+    if (body == null) {
+      throw new TypeError(
+        "Missing the required parameter 'body' when calling PetApi.setPetAvatarPng",
+      );
+    }
+    let path = `/pet/{petId}/avatar`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "PUT",
+      path,
+      queryParams,
+      headerParams,
+      body,
+      [],
+      "image/png",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      true,
+      undefined,
+      "setPetAvatarPng",
+      requestOptions,
+      undefined,
+      "setPetAvatar_png",
       "/pet/{petId}/avatar",
     );
   }
@@ -4558,7 +5015,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
    * @param options.pageCount  (optional)
    * @param options.takenAt  (optional)
    * @param options.swatch  (optional)
-   * @param requestContentType optional request Content-Type; one of multipart/form-data, application/octet-stream. Defaults to the first declared type (multipart/form-data) when omitted.
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return ApiResponse
    * @throws {ApiError} if fails to make API call
@@ -4567,13 +5023,11 @@ export class PetApi extends BaseApi implements PetApiInterface {
   async uploadPetDocument(
     petId: bigint,
     options: UploadPetDocumentOptions,
-    requestContentType?: "multipart/form-data" | "application/octet-stream",
     requestOptions?: RequestOptions,
   ): Promise<ApiResponse> {
     const uploadPetDocumentResult = await this.uploadPetDocumentWithHttpInfo(
       petId,
       options,
-      requestContentType,
       requestOptions,
     );
     /* convenience-empty-body-handling: a body-returning operation that
@@ -4600,7 +5054,6 @@ export class PetApi extends BaseApi implements PetApiInterface {
   async uploadPetDocumentWithHttpInfo(
     petId: bigint,
     options: UploadPetDocumentOptions,
-    requestContentType?: "multipart/form-data" | "application/octet-stream",
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<ApiResponse>> {
     if (petId == null) {
@@ -4651,49 +5104,15 @@ export class PetApi extends BaseApi implements PetApiInterface {
     if (options?.swatch != null) {
       formBody["swatch"] = options.swatch;
     }
-    /* This operation declares multiple request content types. The
-     * multipart/form-data envelope (formBody, a Record assembled above) is
-     * only correct when multipart/form-data is the selected Content-Type.
-     * For a binary single-part type (e.g. application/octet-stream) the wire
-     * body must be the RAW bytes of the binary part, NOT a multipart envelope
-     * and NOT a base64 string — mirror the raw-bytes path taken by an
-     * operation whose body is a single binary part. The
-     * transport decides multipart-vs-raw by inspecting the body's runtime
-     * type (a plain object becomes multipart; a Uint8Array is sent verbatim), so
-     * we hand it the Uint8Array directly when the caller did not pick multipart. */
-    const requestBody:
-      Record<string, unknown> | Uint8Array | Blob | BodySource | null =
-      (requestContentType ?? "multipart/form-data") === "multipart/form-data"
-        ? formBody
-        : (options?.file ?? null);
 
-    /* This operation declares more than one request content-type. The optional
-     * requestContentType selector lets the caller pick among the declared types; when
-     * omitted it defaults to the first declared type. The TypeScript signature
-     * already narrows requestContentType to the declared union, but a plain-JS or
-     * `as any` caller can bypass that compile-time check, so reject an
-     * unrecognised selector at runtime too — a typo must never ride the wire as
-     * an undeclared Content-Type (matching java/python and the other SDKs). */
-    const declaredContentTypes = [
-      "multipart/form-data",
-      "application/octet-stream",
-    ];
-    if (
-      requestContentType != null &&
-      !declaredContentTypes.includes(requestContentType)
-    ) {
-      throw new TypeError(
-        `Unsupported request content-type '${requestContentType}' for uploadPetDocument; declared types are [${declaredContentTypes.join(", ")}]`,
-      );
-    }
     return await this.invokeApiForResult(
       "POST",
       path,
       queryParams,
       headerParams,
-      requestBody,
+      formBody,
       ["application/json"],
-      requestContentType ?? "multipart/form-data",
+      "multipart/form-data",
       (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
       this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
       false,
@@ -4702,6 +5121,99 @@ export class PetApi extends BaseApi implements PetApiInterface {
       requestOptions,
       undefined,
       "uploadPetDocument",
+      "/pet/{petId}/documents",
+    );
+  }
+
+  /**
+   * Attach a vet document or health record
+   * Accepts either a multipart upload with document classification fields, or a raw octet-stream for server-to-server and CLI clients that prefer to stream bytes directly.
+   * @param petId  (required)
+   * @param body  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @return ApiResponse
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async uploadPetDocumentOctet(
+    petId: bigint,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResponse> {
+    const uploadPetDocumentOctetResult =
+      await this.uploadPetDocumentOctetWithHttpInfo(
+        petId,
+        body,
+        requestOptions,
+      );
+    /* convenience-empty-body-handling: a body-returning operation that
+     * receives no decodable body (204 / empty / null) must surface a
+     * typed ApiError, never a silently-cast `undefined`. */
+    if (uploadPetDocumentOctetResult.data == null) {
+      throw new ApiError(
+        uploadPetDocumentOctetResult.statusCode,
+        "Expected a response body for uploadPetDocumentOctet but received none",
+        uploadPetDocumentOctetResult.headers,
+        uploadPetDocumentOctetResult.rawBody,
+        null,
+      );
+    }
+    return uploadPetDocumentOctetResult.data as ApiResponse;
+  }
+
+  /**
+   * Attach a vet document or health record (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async uploadPetDocumentOctetWithHttpInfo(
+    petId: bigint,
+    body: BodySource,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<ApiResponse>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.uploadPetDocumentOctet",
+      );
+    }
+    if (body == null) {
+      throw new TypeError(
+        "Missing the required parameter 'body' when calling PetApi.uploadPetDocumentOctet",
+      );
+    }
+    let path = `/pet/{petId}/documents`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      body,
+      ["application/json"],
+      "application/octet-stream",
+      (json: unknown) => ObjectSerializer.deserialize(json, ApiResponse)!,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      true,
+      "model",
+      "uploadPetDocumentOctet",
+      requestOptions,
+      undefined,
+      "uploadPetDocument_octet",
       "/pet/{petId}/documents",
     );
   }

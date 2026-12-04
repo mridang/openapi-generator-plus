@@ -257,3 +257,51 @@ dart | misc241 | Dart has no time-of-day type: a format: time property is a Stri
 go | operations111 | the trackingId path parameter is typed uuid.UUID, so a non-canonical value cannot be passed to GetOrderByTrackingId; a non-canonical wire value is refused when a model is decoded (misc085)
 go | auth042 | Go has no optional parameters and the zero value of a string is the empty string, so a credential constructor cannot tell an explicitly passed empty string from an omitted one; the environment is read for both (bhv authapikey021)
 go | misc060 | the API-key authenticator takes a fixed key (NewApiKeyAuthenticator) or a provider (NewApiKeyAuthenticatorWithProvider) through separate constructors, so no call can pass both; the same reason as authbearer026
+csharp | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+csharp | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+csharp | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+csharp | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+dart | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+dart | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+dart | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+dart | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+elixir | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+elixir | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+elixir | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+elixir | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+go | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+go | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+go | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+go | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+java | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+java | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+java | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+java | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+kotlin | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+kotlin | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+kotlin | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+kotlin | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+node | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+node | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+node | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+node | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+php | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+php | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+php | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+php | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+python | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+python | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+python | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+python | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+ruby | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+ruby | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+ruby | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+ruby | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+rust | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+rust | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+rust | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+rust | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject
+swift | operations071 | One method per request media type replaces the content-type selector, so there is no selector that could be honoured; the PNG variant that replaces it is operations150
+swift | operations072 | The avatar has no application/json method after one method per request media type, so no call sends the bytes under a json selector; the byte body is covered by operations070
+swift | operations076 | One method per request media type replaces the content-type selector, so an unrecognised selector cannot be sent; the passport decode is operations151
+swift | operations093 | One method per request media type replaces the content-type selector, so an undeclared selector cannot be sent and there is nothing to reject

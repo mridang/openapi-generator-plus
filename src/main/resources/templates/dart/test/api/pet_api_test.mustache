@@ -460,7 +460,7 @@ void main() {
      *       (image/jpeg) — backward compatible; and
      *   (2) passing 'image/png' with the same raw bytes sends Content-Type
      *       image/png, NOT image/jpeg. */
-    test('set pet avatar as png sends the image/png variant', tags: ['operations071'], () async {
+    test('set pet avatar as png sends the image/png variant', tags: ['operations150'], () async {
       final captured = <String?>[];
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
@@ -486,7 +486,7 @@ void main() {
       }
     });
 
-    test('a passport in a second media type with the same schema decodes to the same model', tags: ['operations076'], () async {
+    test('a passport in a second media type with the same schema decodes to the same model', tags: ['operations151'], () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       server.listen((request) async {
         await request.drain<void>();

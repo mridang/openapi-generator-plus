@@ -452,61 +452,30 @@ public class PetApiTest
     public async Task SettingAPetAvatarUploadsTheAvatarBytes()
     {
         var imageData = BodySource.Of(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10 });
-        await _api.SetPetAvatarAsync(1L, imageData);
+        await _api.SetPetAvatarJpegAsync(1L, imageData);
         Assert.True(true);
     }
 
-    [Fact(DisplayName = "set pet avatar rejects an unrecognised request content type")]
-    [Trait("bhv", "operations076")]
-    public async Task SetPetAvatarRejectsAnUnrecognisedRequestContentType()
+    [Fact(DisplayName = "set pet avatar as png sends the image/png variant")]
+    [Trait("bhv", "operations150")]
+    public async Task SetPetAvatarAsPngSendsTheImagePngVariant()
     {
-        // An unknown requestContentType must be rejected client-side
-        // (ArgumentException), not passed onto the wire as an undeclared type.
-        var imageData = BodySource.Of(new byte[] { 0xFF, 0xD8, 0xFF });
-        var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
-            _api.SetPetAvatarAsync(1L, imageData, requestContentType: "application/unknown-type")
-        );
-        Assert.Equal(
-            "Unsupported request content-type 'application/unknown-type' for SetPetAvatar;"
-                + " declared types are [image/jpeg, image/png, application/json]",
-            ex.Message
-        );
-    }
-
-    [Fact(DisplayName = "set pet avatar honours the selected request content type")]
-    [Trait("bhv", "operations071")]
-    public async Task SetPetAvatarHonoursTheSelectedRequestContentType()
-    {
-        // setPetAvatar declares THREE request content-types — image/jpeg,
-        // image/png and application/json. The operation previously collapsed
-        // to the first declared type (image/jpeg) with no way to reach the
-        // others. The optional requestContentType selector lets the caller
-        // pick among the declared types; the chosen value becomes the request
-        // Content-Type header (set by HeaderSelector before SendRequestAsync,
-        // so the captured headers carry it). image/jpeg and image/png share
-        // the same raw-binary body, so the same bytes are sent for both — only
-        // the header changes. Canonical cross-SDK regression.
         var config = Configuration.Builder().BaseUrl("http://localhost").Build();
-
-        // (1) No selector → backward-compatible: the FIRST declared type.
-        var defaultClient = new HeaderCapturingApiClient();
-        var defaultApi = new PetApi(defaultClient, config);
-        await defaultApi.SetPetAvatarAsync(
-            1L,
-            BodySource.Of(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 })
-        );
-        Assert.Equal("image/jpeg", defaultClient.CapturedHeaders["Content-Type"]);
-
-        // (2) Selector = image/png with the same raw bytes → Content-Type
-        // image/png, NOT image/jpeg.
         var pngClient = new HeaderCapturingApiClient();
         var pngApi = new PetApi(pngClient, config);
-        await pngApi.SetPetAvatarAsync(
-            1L,
-            BodySource.Of(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }),
-            requestContentType: "image/png"
-        );
+        await pngApi.SetPetAvatarPngAsync(1L, BodySource.Of(new byte[] { 0x89, 0x50, 0x4E, 0x47 }));
         Assert.Equal("image/png", pngClient.CapturedHeaders["Content-Type"]);
+    }
+
+    [Fact(
+        DisplayName = "a passport in a second media type with the same schema decodes to the same model"
+    )]
+    [Trait("bhv", "operations151")]
+    public async Task APassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel()
+    {
+        var result = await _api.GetPetPassportAsync(1L);
+        Assert.NotNull(result);
+        Assert.IsType<PetPassport>(result);
     }
 
     private static readonly string[] ScanContentTypes = ["image/webp", "application/octet-stream"];
@@ -614,7 +583,7 @@ public class PetApiTest
         var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
         byte[] payload = { 0xFF, 0xD8, 0xFF, 0xE0 };
 
-        await api.SetPetAvatarAsync(1L, BodySource.Of(payload));
+        await api.SetPetAvatarJpegAsync(1L, BodySource.Of(payload));
 
         BodySource sent = Assert.IsType<BodySource>(client.CapturedBody);
         using MemoryStream copy = new();
@@ -624,29 +593,6 @@ public class PetApiTest
         }
         Assert.Equal(payload, copy.ToArray());
         Assert.Equal("image/jpeg", client.CapturedHeaders["Content-Type"]);
-    }
-
-    [Fact(DisplayName = "set pet avatar sends the bytes verbatim under the json selector")]
-    [Trait("bhv", "operations072")]
-    public async Task SetPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector()
-    {
-        var client = new HeaderAndBodyCapturingApiClient();
-        var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
-
-        await api.SetPetAvatarAsync(
-            1L,
-            BodySource.Of(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }),
-            requestContentType: "application/json"
-        );
-
-        BodySource sent = Assert.IsType<BodySource>(client.CapturedBody);
-        using MemoryStream copy = new();
-        using (Stream opened = sent.Open())
-        {
-            await opened.CopyToAsync(copy);
-        }
-        Assert.Equal(new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 }, copy.ToArray());
-        Assert.Equal("application/json", client.CapturedHeaders["Content-Type"]);
     }
 
     [Fact(
@@ -2337,7 +2283,7 @@ public class PetApiTest
         var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
 
         var ex = await Assert.ThrowsAnyAsync<ApiException>(() =>
-            api.SetPetAvatarAsync(
+            api.SetPetAvatarJpegAsync(
                 1L,
                 BodySource.Once(new MemoryStream(System.Text.Encoding.UTF8.GetBytes("payload")))
             )
@@ -2360,8 +2306,8 @@ public class PetApiTest
         );
         var api = new PetApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
 
-        await api.SetPetAvatarAsync(1L, BodySource.Of(AvatarBytes));
-        await api.SetPetAvatarAsync(1L, BodySource.Once(new MemoryStream(StreamedAvatarBytes)));
+        await api.SetPetAvatarJpegAsync(1L, BodySource.Of(AvatarBytes));
+        await api.SetPetAvatarJpegAsync(1L, BodySource.Once(new MemoryStream(StreamedAvatarBytes)));
 
         Assert.Equal(AvatarBytes, handler.Bodies[0]);
         Assert.Equal(StreamedAvatarBytes, handler.Bodies[1]);
@@ -2536,23 +2482,6 @@ public class PetApiTest
             mockApi.GetPetByIdAsync(1L)
         );
         Assert.Contains("Failed to deserialize JSON", ex.Message, StringComparison.Ordinal);
-    }
-
-    [Fact(DisplayName = "upload pet document rejects an undeclared request content type")]
-    [Trait("bhv", "operations093")]
-    public async Task UploadPetDocumentRejectsAnUndeclaredRequestContentType()
-    {
-        // A JSON-typed operation answered with a non-JSON Content-Type fails
-        // with the canonical message, naming the operation and not the model.
-        var mockApi = NewPetApiForMock(200, "text/plain", "plain words");
-
-        var ex = await Assert.ThrowsAsync<PetstoreClient.Errors.SerializationException>(() =>
-            mockApi.GetPetByIdAsync(1L)
-        );
-        Assert.Equal(
-            "Unexpected response Content-Type 'text/plain' for PetApi.GetPetById: expected a JSON body",
-            ex.Message
-        );
     }
 
     [Fact(DisplayName = "error handling raises the server error for a failing pet call")]
