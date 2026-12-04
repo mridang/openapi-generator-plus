@@ -216,7 +216,21 @@ start_mock() {
   return 1
 }
 
+# A run that crashed earlier can leave containers or networks behind; remove them so they cannot
+# hold the disk or collide with this run. Containers go first, because a network with an attached
+# container cannot be removed.
+remove_leftovers() {
+  local id
+  for id in $(docker ps -aq --filter label=com.mridang.openapi.benchmark=1); do
+    docker rm -f "$id" > /dev/null 2>&1 || true
+  done
+  for id in $(docker network ls -q --filter label=com.mridang.openapi.benchmark=1); do
+    docker network rm "$id" > /dev/null 2>&1 || true
+  done
+}
+
 if [ "$mode" = smoke ]; then
+  remove_leftovers
   trap cleanup EXIT
   start_mock
 fi
