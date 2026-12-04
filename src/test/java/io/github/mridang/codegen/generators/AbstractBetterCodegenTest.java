@@ -257,6 +257,25 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a required container property gets the imports its collection default names")
+    void requiredContainerPropertyGetsItsCollectionImports() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        final CodegenModel model = new CodegenModel();
+        model.name = "Lobby";
+        model.classname = "Lobby";
+        final CodegenProperty metadata = new CodegenProperty();
+        metadata.name = "metadata";
+        metadata.baseName = "metadata";
+        metadata.dataType = "Map<String, String>";
+        metadata.isContainer = true;
+        model.requiredVars.add(metadata);
+
+        codegen.postProcessModels(modelsMapOf(model));
+
+        assertTrue(model.imports.contains("HashMap"), model.imports.toString());
+    }
+
+    @Test
     @DisplayName("server enum constants are legal upper-snake identifiers")
     void serverEnumConstantNames() {
         assertEquals("US", AbstractBetterCodegen.serverEnumConstantName("us"));
