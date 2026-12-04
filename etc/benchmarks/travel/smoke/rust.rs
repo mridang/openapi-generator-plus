@@ -47,7 +47,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         has_bicycle: Some(true),
         has_dog: Some(true),
     };
-    match client.bookings.create_booking(body, None).await {
+    match client.bookings.create_booking(body, None, None).await {
         Ok(created) => results.push(report(
             "create booking with a typed body",
             !created.passenger_name.is_empty(),
