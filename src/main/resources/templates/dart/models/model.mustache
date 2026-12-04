@@ -1490,7 +1490,7 @@ class {{classname}} {
 {{#composedSchemas}}
 {{#oneOf}}
     try {
-      return {{classname}}._({{{dataType}}}.fromJson(json));
+      return {{classname}}._({{{vendorExtensions.dartVariantDecode}}});
     } catch (_) {}
 {{/oneOf}}
 {{/composedSchemas}}

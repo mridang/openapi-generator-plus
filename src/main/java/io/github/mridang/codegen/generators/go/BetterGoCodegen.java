@@ -488,36 +488,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         additionalProperties.put(
                 "goVarName",
                 (Mustache.Lambda)
-                        (fragment, writer) -> {
-                            String type = fragment.execute().trim();
-                            String clean = type.replace("*", "");
-                            int sliceDepth = 0;
-                            while (clean.startsWith("[]")) {
-                                clean = clean.substring(2);
-                                sliceDepth++;
-                            }
-                            if (!clean.isEmpty()) {
-                                clean =
-                                        Character.toLowerCase(clean.charAt(0))
-                                                + clean.substring(1);
-                            }
-                            for (int i = 0; i < sliceDepth; i++) {
-                                clean += "Slice";
-                            }
-                            if (!clean.matches("[A-Za-z_][A-Za-z0-9_]*")) {
-                                // A map or other composite type (an OAS 3.1 type array
-                                // of array and object) is no identifier: name it after
-                                // its variant, as the constructors are.
-                                final String variant = variantName(type);
-                                clean = variant.isEmpty()
-                                        ? ""
-                                        : Character.toLowerCase(variant.charAt(0)) + variant.substring(1);
-                            }
-                            if (clean.isEmpty()) {
-                                clean = "val";
-                            }
-                            writer.write(clean);
-                        });
+                        (fragment, writer) -> writer.write(goVarName(fragment.execute())));
 
         additionalProperties.put(
                 "goVariantName",
@@ -1104,6 +1075,41 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     .append(part.substring(1).toLowerCase(Locale.ROOT));
         }
         return out.toString();
+    }
+
+    /**
+     * Names the local variable that unmarshals one oneOf branch. A predeclared identifier such as
+     * {@code string} is never used as the name, since the local would shadow the type it is
+     * declared with.
+     */
+    String goVarName(final String type) {
+        final String trimmed = type.trim();
+        final String clean = trimmed.replace("*", "");
+        int sliceDepth = 0;
+        String name = clean;
+        while (name.startsWith("[]")) {
+            name = name.substring(2);
+            sliceDepth++;
+        }
+        if (!name.isEmpty()) {
+            name = Character.toLowerCase(name.charAt(0)) + name.substring(1);
+        }
+        for (int i = 0; i < sliceDepth; i++) {
+            name += "Slice";
+        }
+        if (!name.matches("[A-Za-z_][A-Za-z0-9_]*")) {
+            // A map or other composite type (an OAS 3.1 type array of array and object) is no
+            // identifier: name it after its variant, as the constructors are.
+            final String variant = variantName(trimmed);
+            name = variant.isEmpty() ? "" : Character.toLowerCase(variant.charAt(0)) + variant.substring(1);
+        }
+        if (name.isEmpty()) {
+            name = "val";
+        }
+        if (reservedWords.contains(name)) {
+            name = name + "Value";
+        }
+        return name;
     }
 
     /**
