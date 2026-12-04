@@ -35,6 +35,11 @@ class HealthApi extends BaseApi implements HealthApiInterface {
 
   /// Reports that the service is up, with a body that names no model
   /// `options` options carrying the per-call timeout, headers and retry budget
+  ///
+  /// Response 200 example: Example
+  /// ```json
+  /// pong
+  /// ```
   @override
   Future<String> pingHealth(PingHealthOptions? options) async {
     final result = await pingHealthWithHttpInfo(options);

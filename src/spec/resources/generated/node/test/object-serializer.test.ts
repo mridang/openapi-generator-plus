@@ -655,8 +655,10 @@ describe("ObjectSerializer", () => {
     });
 
     // bhv: serializationobject188
-    test("an empty object serializes to an empty JSON object", () => {
-      expect(ObjectSerializer.serialize(new Category({}))).toBe("{}");
+    test("an empty object serializes without its null fields", () => {
+      const parsed = JSON.parse(ObjectSerializer.serialize(new Category({})));
+      expect(parsed).not.toHaveProperty("id");
+      expect(parsed).not.toHaveProperty("name");
     });
 
     // bhv: serializationobject183

@@ -44,6 +44,9 @@ export class HealthApi extends BaseApi implements HealthApiInterface {
 
   /**
    * Reports that the service is up, with a body that names no model
+   *
+   * Response 200 example: Example
+   * pong
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return string
    * @throws {ApiError} if fails to make API call

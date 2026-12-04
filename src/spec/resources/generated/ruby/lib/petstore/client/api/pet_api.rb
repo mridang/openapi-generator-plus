@@ -326,7 +326,7 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['label'] = options.label
+        request_body['label'] = options&.label
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           [],
@@ -392,8 +392,8 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['files'] = options.files
-        request_body['metadata'] = ::Petstore::Client::ValueSerializer.encoded_part(options.metadata, 'application/json', [])
+        request_body['files'] = options&.files
+        request_body['metadata'] = ::Petstore::Client::ValueSerializer.encoded_part(options&.metadata, 'application/json', [])
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],
@@ -555,7 +555,7 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['file'] = options.file
+        request_body['file'] = options&.file
         request_body['caption'] = ::Petstore::Client::ValueSerializer.encoded_part(options.caption, 'text/markdown', [['X-Caption-Format', 'commonmark']]) unless options.nil? || options.caption.nil?
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
@@ -2690,7 +2690,7 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['Url'] = options.url
+        request_body['Url'] = options&.url
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           [],
@@ -2966,7 +2966,7 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['nickname'] = options.nickname
+        request_body['nickname'] = options&.nickname
         request_body['tags'] = options.tags unless options.nil? || options.tags.nil?
         request_body['note'] = options.note unless options.nil? || options.note.nil?
         request_body['renewalDate'] = options.renewal_date unless options.nil? || options.renewal_date.nil?
@@ -3113,7 +3113,7 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['file'] = options.file
+        request_body['file'] = options&.file
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],
@@ -3174,7 +3174,7 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['file'] = options.file
+        request_body['file'] = options&.file
         request_body['documentType'] = options.document_type unless options.nil? || options.document_type.nil?
         request_body['notes'] = options.notes unless options.nil? || options.notes.nil?
         request_body['isPrimary'] = options.is_primary unless options.nil? || options.is_primary.nil?

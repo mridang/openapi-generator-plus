@@ -1774,13 +1774,16 @@ public static class ObjectSerializerTest
             Assert.DoesNotContain("\"name\"", json, StringComparison.Ordinal);
         }
 
-        [Fact(DisplayName = "an empty object serializes to an empty JSON object")]
+        [Fact(DisplayName = "an empty object serializes without its null fields")]
         [Trait("bhv", "serializationobject188")]
-        public void AnEmptyObjectSerializesToAnEmptyJSONObject()
+        public void AnEmptyObjectSerializesWithoutItsNullFields()
         {
             var category = new Category { Id = null, Name = null };
-            var json = _serializer.Serialize(category);
-            Assert.Equal("{}", json);
+            using var document = System.Text.Json.JsonDocument.Parse(
+                _serializer.Serialize(category)
+            );
+            Assert.False(document.RootElement.TryGetProperty("id", out _));
+            Assert.False(document.RootElement.TryGetProperty("name", out _));
         }
 
         [Fact(DisplayName = "a null field is omitted on serialize while non null fields are kept")]

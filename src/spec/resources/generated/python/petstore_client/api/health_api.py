@@ -65,6 +65,9 @@ class HealthApi(BaseApi):
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: StrictStr
         :raises ApiException: if fails to make API call
+
+        Response 200 example: Example
+        # >>> pong
         """
         result = await self.ping_health_with_http_info(
             options=options,

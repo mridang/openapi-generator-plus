@@ -32,6 +32,9 @@ class HealthApi extends BaseApi implements HealthApiInterface
 {
     /**
      * Reports that the service is up, with a body that names no model
+     *
+     * Response 200 example: Example
+     * pong
      * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded

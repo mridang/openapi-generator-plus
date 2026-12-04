@@ -26,6 +26,11 @@ public final class HealthApi: BaseApi, HealthApiProtocol, @unchecked Sendable {
   ///
   /// - Parameters:
   ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// Response 200 example: Example
+  /// ```json
+  /// pong
+  /// ```
   public func pingHealth(options: PingHealthOptions? = nil) async throws -> String {
     let result = try await pingHealthWithHTTPInfo(options: options)
     guard let data = result.data else {

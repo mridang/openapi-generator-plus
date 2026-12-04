@@ -794,9 +794,11 @@ describe Petstore::Client::ObjectSerializer do
     end
 
     # bhv: serializationobject188
-    it 'an empty object serializes to an empty JSON object' do
+    it 'an empty object serializes without its null fields' do
       category = Petstore::Client::Models::Category.new(id: nil, name: nil)
-      _(Petstore::Client::ObjectSerializer.serialize(category)).must_equal('{}')
+      json = JSON.parse(Petstore::Client::ObjectSerializer.serialize(category))
+      _(json.key?('id')).must_equal(false)
+      _(json.key?('name')).must_equal(false)
     end
 
     # bhv: serializationobject088

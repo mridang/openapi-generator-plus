@@ -109,6 +109,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
   /**
    * Reports that the service is up, with a body that names no model
    *
+   * <p>Response 200 example: Example {@code pong}
+   *
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return {@code String}
    * @throws ApiException if fails to make API call
@@ -120,6 +122,8 @@ public class HealthApi extends BaseApi implements HealthApiInterface {
 
   /**
    * Reports that the service is up, with a body that names no model
+   *
+   * <p>Response 200 example: Example {@code pong}
    *
    * @param options options carrying the per-call timeout, retry count, headers and raw query
    * @return the API result wrapping {@code String}

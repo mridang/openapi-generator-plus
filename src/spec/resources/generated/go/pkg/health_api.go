@@ -49,6 +49,9 @@ var _ HealthApiInterface = (*HealthApi)(nil)
 // param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
 // param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
 //
+// Response 200 example: Example
+// pong
+//
 // GET /health/ping
 func (a *HealthApi) PingHealth(ctx context.Context, callOptions ...RequestOption) (string, error) {
 	var empty string

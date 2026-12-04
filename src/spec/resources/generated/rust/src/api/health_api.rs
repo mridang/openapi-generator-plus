@@ -76,6 +76,11 @@ impl HealthApi {
 
     /// Reports that the service is up, with a body that names no model
     /// * `options`: Options for query, header, form, and cookie parameters.
+    ///
+    /// Response 200 example: Example
+    /// ```json
+    /// pong
+    /// ```
     pub async fn ping_health(
         &self,
         options: Option<&PingHealthOptions>,

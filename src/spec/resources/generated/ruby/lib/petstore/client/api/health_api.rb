@@ -22,6 +22,9 @@ module Petstore::Client
 
       # Reports that the service is up, with a body that names no model
       # @param options [PingHealthOptions] per-call options: the optional timeout, headers and max_retries
+      #
+      # Response 200 example: Example
+      # pong
       # @return [String]
       # @raise [ApiError] if fails to make API call
       def ping_health(options = nil)

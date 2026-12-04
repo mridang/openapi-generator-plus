@@ -27,6 +27,9 @@ interface HealthApiInterface
 {
     /**
      * Reports that the service is up, with a body that names no model
+     *
+     * Response 200 example: Example
+     * pong
      * @param PingHealthOptions|null $options Options carrying the per-call timeout, headers and retry count
      * @throws \PetstoreClient\Errors\ApiException
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's

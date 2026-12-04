@@ -41,6 +41,9 @@ class HealthApi :
 
     /**
      * Reports that the service is up, with a body that names no model
+     *
+     * Response 200 example: Example
+     * `pong`
      * @param options the per-call timeout, headers, maxRetries and rawQuery
      * @return String
      * @throws ApiException if fails to make API call

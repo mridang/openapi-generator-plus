@@ -51,6 +51,11 @@ public class HealthApi : BaseApi, IHealthApi
     /// </summary>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    ///
+    /// <example>
+    /// <para>Response 200 example: Example</para>
+    /// <para>pong</para>
+    /// </example>
     /// <returns><![CDATA[string]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async Task<string> PingHealthAsync(
@@ -89,6 +94,11 @@ public class HealthApi : BaseApi, IHealthApi
     /// </summary>
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    ///
+    /// <example>
+    /// <para>Response 200 example: Example</para>
+    /// <para>pong</para>
+    /// </example>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     public async Task<ApiResult<string>> PingHealthWithHttpInfoAsync(

@@ -8,7 +8,7 @@ import java.net.URI
 class RegisterPetWebhookOptions(
     val callbackUri: URI,
     val urlParam: URI,
-    val filter: @Contextual Any? = null,
+    val filter: Any? = null,
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's
      * `TransportOptions.timeout`; null keeps the client's setting.
