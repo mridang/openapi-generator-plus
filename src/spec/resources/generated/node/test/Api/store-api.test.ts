@@ -25,8 +25,8 @@ import {
   PhotoMetadata,
   PhotoMetadataLocation,
   Priority,
-  Reservation,
   ReservationReceipt,
+  ReserveStockResponse,
   Swatch,
   TreeNode,
 } from "../../src/models/index.js";
@@ -459,8 +459,8 @@ describe("StoreApi response shapes", () => {
     );
     try {
       const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(Reservation);
-      expect((result as Reservation).reservationId).toBe(31);
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservation()?.reservationId).toBe(31);
     } finally {
       close();
     }
@@ -475,8 +475,8 @@ describe("StoreApi response shapes", () => {
     );
     try {
       const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(Reservation);
-      expect((result as Reservation).reservationId).toBe(7);
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservation()?.reservationId).toBe(7);
     } finally {
       close();
     }
@@ -519,8 +519,8 @@ describe("StoreApi response shapes", () => {
     );
     try {
       const result = await okApi.reserveStock();
-      expect(result).toBeInstanceOf(Reservation);
-      expect((result as Reservation).reservationId).toBe(31);
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservation()?.reservationId).toBe(31);
     } finally {
       closeOk();
     }
@@ -531,8 +531,8 @@ describe("StoreApi response shapes", () => {
     );
     try {
       const result = await createdApi.reserveStock();
-      expect(result).toBeInstanceOf(ReservationReceipt);
-      expect((result as ReservationReceipt).receiptCode).toBe("R-1");
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservationReceipt()?.receiptCode).toBe("R-1");
     } finally {
       closeCreated();
     }
@@ -561,8 +561,8 @@ describe("StoreApi response shapes", () => {
     );
     try {
       const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(ReservationReceipt);
-      expect((result as ReservationReceipt).receiptCode).toBe("R-1");
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservationReceipt()?.receiptCode).toBe("R-1");
     } finally {
       close();
     }
@@ -1102,7 +1102,8 @@ describe("StoreApi misc behaviours", () => {
     );
     try {
       const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(ReservationReceipt);
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservationReceipt()).toBeInstanceOf(ReservationReceipt);
     } finally {
       close();
     }

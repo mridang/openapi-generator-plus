@@ -7,7 +7,7 @@ import { GetMemoResponseHeaders } from '../../src/api/options/index{{importFileE
 import { Configuration } from '../../src/configuration{{importFileExtension}}';
 import { DefaultApiClient } from '../../src/default-api-client{{importFileExtension}}';
 import { TransportOptions } from '../../src/transport-options{{importFileExtension}}';
-import { Account, Availability, Defaults, DefaultsModeEnum, Order, OrderStatusEnum, Category, PhotoMetadata, PhotoMetadataLocation, Priority, Reservation, ReservationReceipt, Swatch, TreeNode } from '../../src/models/index{{importFileExtension}}';
+import { Account, Availability, Defaults, DefaultsModeEnum, Order, OrderStatusEnum, Category, PhotoMetadata, PhotoMetadataLocation, Priority, ReservationReceipt, ReserveStockResponse, Swatch, TreeNode } from '../../src/models/index{{importFileExtension}}';
 import { BadGatewayError, BadRequestError, ClientError, ConflictError, ForbiddenError, InternalServerError, NotFoundError, SerializationError, UnauthorizedError, UnprocessableEntityError } from '../../src/errors/index{{importFileExtension}}';
 
 import { uuid, type UUID } from '../../src/brand{{importFileExtension}}';
@@ -347,8 +347,8 @@ describe('StoreApi response shapes', () => {
     const { api: mockApi, close } = await createMockServer(200, 'application/json', '{"reservationId":31,"quantity":4}');
     try {
       const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(Reservation);
-      expect((result as Reservation).reservationId).toBe(31);
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservation()?.reservationId).toBe(31);
     } finally {
       close();
     }
@@ -359,8 +359,8 @@ describe('StoreApi response shapes', () => {
     const { api: mockApi, close } = await createMockServer(202, 'application/json', '{"reservationId":7,"quantity":2}');
     try {
       const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(Reservation);
-      expect((result as Reservation).reservationId).toBe(7);
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservation()?.reservationId).toBe(7);
     } finally {
       close();
     }
@@ -395,8 +395,8 @@ describe('StoreApi response shapes', () => {
     );
     try {
       const result = await okApi.reserveStock();
-      expect(result).toBeInstanceOf(Reservation);
-      expect((result as Reservation).reservationId).toBe(31);
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservation()?.reservationId).toBe(31);
     } finally {
       closeOk();
     }
@@ -407,8 +407,8 @@ describe('StoreApi response shapes', () => {
     );
     try {
       const result = await createdApi.reserveStock();
-      expect(result).toBeInstanceOf(ReservationReceipt);
-      expect((result as ReservationReceipt).receiptCode).toBe('R-1');
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservationReceipt()?.receiptCode).toBe('R-1');
     } finally {
       closeCreated();
     }
@@ -433,8 +433,8 @@ describe('StoreApi response shapes', () => {
     const { api: mockApi, close } = await createMockServer(201, 'application/json', '{"receiptCode":"R-1","expiresAt":"2030-01-01T00:00:00Z"}');
     try {
       const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(ReservationReceipt);
-      expect((result as ReservationReceipt).receiptCode).toBe('R-1');
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservationReceipt()?.receiptCode).toBe('R-1');
     } finally {
       close();
     }
@@ -871,7 +871,8 @@ describe('StoreApi misc behaviours', () => {
     );
     try {
       const result = await mockApi.reserveStock();
-      expect(result).toBeInstanceOf(ReservationReceipt);
+      expect(result).toBeInstanceOf(ReserveStockResponse);
+      expect(result.asReservationReceipt()).toBeInstanceOf(ReservationReceipt);
     } finally {
       close();
     }
