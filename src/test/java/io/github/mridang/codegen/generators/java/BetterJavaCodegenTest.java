@@ -6,16 +6,23 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.openapitools.codegen.CodegenComposedSchemas;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
 import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.security.OAuthFlow;
+import io.swagger.v3.oas.models.security.OAuthFlows;
+import io.swagger.v3.oas.models.security.Scopes;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Unit tests for {@link BetterJavaCodegen}: the generator identity, naming conventions and
@@ -498,4 +505,63 @@ class BetterJavaCodegenTest {
     org.junit.jupiter.api.Assertions.assertNull(
         new BetterJavaCodegen().formatUnionDefault("Level", 0, "List<String>", "x"));
   }
+
+    /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
+    private static final class MultiFlowRenderer extends BetterJavaCodegen {
+        List<String> renderEachFlow(String schemeId, SecurityScheme scheme) {
+            return buildSchemeAuthSpecs(schemeId, scheme).stream()
+                    .map(this::renderSchemeAuthenticator)
+                    .collect(java.util.stream.Collectors.toList());
+        }
+    }
+
+    /* D190 - a flow after the first gets its own class, which renders the metadata URL too. */
+    @Test
+    void everyFlowAuthenticatorOfAMetadataSchemeRendersTheMetadataUrl(@TempDir final Path dir)
+            throws IOException {
+        final String metadataUrl = "https://id.example.com/.well-known/oauth-authorization-server";
+        final Path spec = dir.resolve("openapi.yaml");
+        Files.writeString(
+                spec,
+                "openapi: 3.2.0\n"
+                        + "components:\n"
+                        + "  securitySchemes:\n"
+                        + "    machine:\n"
+                        + "      type: oauth2\n"
+                        + "      oauth2MetadataUrl: " + metadataUrl + "\n"
+                        + "      flows:\n"
+                        + "        clientCredentials:\n"
+                        + "          tokenUrl: https://id.example.com/token\n"
+                        + "          scopes:\n"
+                        + "            read: Read\n"
+                        + "        password:\n"
+                        + "          tokenUrl: https://id.example.com/token\n"
+                        + "          scopes:\n"
+                        + "            read: Read\n");
+        final MultiFlowRenderer codegen = new MultiFlowRenderer();
+        codegen.setInputSpec(spec.toString());
+        codegen.setOutputDir(dir.resolve("out").toString());
+        codegen.additionalProperties().put("envVarPrefix", "Acme SDK");
+        codegen.processOpts();
+        final SecurityScheme machine =
+                new SecurityScheme()
+                        .type(SecurityScheme.Type.OAUTH2)
+                        .flows(
+                                new OAuthFlows()
+                                        .clientCredentials(flow())
+                                        .password(flow()));
+        final List<String> sources = codegen.renderEachFlow("machine", machine);
+        assertEquals(2, sources.size());
+        for (final String source : sources) {
+            assertTrue(
+                    source.contains("METADATA_URL = \"" + metadataUrl + "\";"),
+                    source);
+        }
+    }
+
+    private static OAuthFlow flow() {
+        return new OAuthFlow()
+                .tokenUrl("https://id.example.com/token")
+                .scopes(new Scopes().addString("read", "Read"));
+    }
 }

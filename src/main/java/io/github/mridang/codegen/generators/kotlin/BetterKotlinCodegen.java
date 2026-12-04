@@ -1127,9 +1127,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", buildKotlinSuperArgs(spec, envNames));
-        if (spec.isPrimary()) {
-            recordOAuth2MetadataUrl(ctx);
-        }
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary());
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1138,14 +1136,18 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /**
      * Adds the escaped {@code oauth2MetadataUrlLiteral} to a scheme context that declares a metadata
-     * URL and lists the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
+     * URL, for every flow's class (the template reads it there), and lists only the primary
+     * authenticator of the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
      */
-    private void recordOAuth2MetadataUrl(final Map<String, Object> ctx) {
+    private void recordOAuth2MetadataUrl(final Map<String, Object> ctx, final boolean primary) {
         if (!Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))) {
             return;
         }
         final String literal = escapeKotlinString((String) ctx.get("oauth2MetadataUrl"));
         ctx.put("oauth2MetadataUrlLiteral", literal);
+        if (!primary) {
+            return;
+        }
         final Map<String, Object> entry = new HashMap<>();
         entry.put("qualifiedClassName", ctx.get("package") + "." + ctx.get("className"));
         entry.put("oauth2MetadataUrlLiteral", literal);

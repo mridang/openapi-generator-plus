@@ -418,4 +418,60 @@ class BetterKotlinCodegenTest {
         assertFalse(template.contains("as {{modelPackage}}."));
         assertTrue(template.contains("import {{modelPackage}}.{{classname}}"));
     }
+
+    /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
+    private static final class MultiFlowRenderer extends BetterKotlinCodegen {
+        java.util.List<String> renderEachFlow(String schemeId, io.swagger.v3.oas.models.security.SecurityScheme scheme) {
+            return buildSchemeAuthSpecs(schemeId, scheme).stream()
+                    .map(this::renderSchemeAuthenticator)
+                    .collect(java.util.stream.Collectors.toList());
+        }
+    }
+
+    /* D190 - a flow after the first gets its own class, which renders the metadata URL too. */
+    @Test
+    void everyFlowAuthenticatorOfAMetadataSchemeRendersTheMetadataUrl(
+            @TempDir final java.nio.file.Path dir) throws java.io.IOException {
+        final String metadataUrl = "https://id.example.com/.well-known/oauth-authorization-server";
+        final java.nio.file.Path spec = dir.resolve("openapi.yaml");
+        java.nio.file.Files.writeString(
+                spec,
+                "openapi: 3.2.0\n"
+                        + "components:\n"
+                        + "  securitySchemes:\n"
+                        + "    machine:\n"
+                        + "      type: oauth2\n"
+                        + "      oauth2MetadataUrl: " + metadataUrl + "\n"
+                        + "      flows:\n"
+                        + "        clientCredentials:\n"
+                        + "          tokenUrl: https://id.example.com/token\n"
+                        + "          scopes:\n"
+                        + "            read: Read\n"
+                        + "        password:\n"
+                        + "          tokenUrl: https://id.example.com/token\n"
+                        + "          scopes:\n"
+                        + "            read: Read\n");
+        final MultiFlowRenderer codegen = new MultiFlowRenderer();
+        codegen.setInputSpec(spec.toString());
+        codegen.setOutputDir(dir.resolve("out").toString());
+        codegen.processOpts();
+        final io.swagger.v3.oas.models.security.SecurityScheme machine =
+                new io.swagger.v3.oas.models.security.SecurityScheme()
+                        .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.OAUTH2)
+                        .flows(
+                                new io.swagger.v3.oas.models.security.OAuthFlows()
+                                        .clientCredentials(metadataFlow())
+                                        .password(metadataFlow()));
+        final java.util.List<String> sources = codegen.renderEachFlow("machine", machine);
+        assertEquals(2, sources.size());
+        for (final String source : sources) {
+            assertTrue(source.contains(metadataUrl), source);
+        }
+    }
+
+    private static io.swagger.v3.oas.models.security.OAuthFlow metadataFlow() {
+        return new io.swagger.v3.oas.models.security.OAuthFlow()
+                .tokenUrl("https://id.example.com/token")
+                .scopes(new io.swagger.v3.oas.models.security.Scopes().addString("read", "Read"));
+    }
 }
