@@ -170,10 +170,7 @@ final class OAuth2TokenManager
                 $refreshParams['client_secret'] = $params['client_secret'];
             }
             try {
-                $this->fetchToken($refreshUrl ?? $tokenUrl, $refreshParams, $extraHeaders);
-                if ($this->accessToken !== null) {
-                    return $this->accessToken;
-                }
+                return $this->fetchToken($refreshUrl ?? $tokenUrl, $refreshParams, $extraHeaders);
             } catch (OpenAPIException) {
                 /* Refresh failed (e.g. refresh token revoked or expired).
                  * Every SDK failure (OAuth2ServerException, OAuth2TokenException,
@@ -181,12 +178,7 @@ final class OAuth2TokenManager
                  * re-running the original grant below. */
             }
         }
-        $this->fetchToken($tokenUrl, $params, $extraHeaders);
-        if ($this->accessToken === null) {
-            throw new OAuth2TokenException('Token fetch did not return an access token');
-        }
-
-        return $this->accessToken;
+        return $this->fetchToken($tokenUrl, $params, $extraHeaders);
     }
 
     /**
@@ -226,11 +218,7 @@ final class OAuth2TokenManager
         $this->refreshToken = null;
         $this->tokenExpiry = null;
         try {
-            $this->fetchToken($tokenUrl, $params, $extraHeaders);
-            $token = $this->accessToken;
-            if ($token === null) {
-                throw new OAuth2TokenException('Token fetch did not return an access token');
-            }
+            $token = $this->fetchToken($tokenUrl, $params, $extraHeaders);
             if ($idTokenCheck instanceof \Closure) {
                 $idTokenCheck($this->lastIdToken);
             }
@@ -300,7 +288,7 @@ final class OAuth2TokenManager
      * @param array<string, string> $params       the request body parameters
      * @param array<string, string> $extraHeaders additional HTTP headers
      */
-    private function fetchToken(string $tokenUrl, array $params, array $extraHeaders = []): void
+    private function fetchToken(string $tokenUrl, array $params, array $extraHeaders = []): string
     {
         $responseText = $this->postForm($tokenUrl, $params, $extraHeaders);
 
@@ -327,7 +315,8 @@ final class OAuth2TokenManager
         if ($tokenType !== null && (!is_string($tokenType) || strcasecmp($tokenType, 'bearer') !== 0)) {
             throw new OAuth2TokenException('Unsupported token_type in token response');
         }
-        $this->accessToken = $responseBody['access_token'];
+        $accessToken = $responseBody['access_token'];
+        $this->accessToken = $accessToken;
         $idToken = $responseBody['id_token'] ?? null;
         $this->lastIdToken = $idToken === null ? null : (is_string($idToken) ? $idToken : '');
         if (isset($responseBody['refresh_token']) && is_string($responseBody['refresh_token']) && $responseBody['refresh_token'] !== '') {
@@ -355,6 +344,8 @@ final class OAuth2TokenManager
              * expiry left by an earlier grant must not outlive it. */
             $this->tokenExpiry = null;
         }
+
+        return $accessToken;
     }
 
     /**
