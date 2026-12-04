@@ -334,6 +334,22 @@ func example() {
 A new operation in the API adds a method to the interface, so a fake that implements the whole interface stops compiling after you regenerate; embed the interface so only the operation you fake is written.
 
 {{#hasSecuritySchemeDescriptions}}
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+{{#operation}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.op.hasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.op.hasScopeSummary}}{{^vendorExtensions.op.hasScopeSummary}}none{{/vendorExtensions.op.hasScopeSummary}} |
+{{/operation}}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+
 ### Security schemes
 
 {{#securitySchemeDescriptions}}

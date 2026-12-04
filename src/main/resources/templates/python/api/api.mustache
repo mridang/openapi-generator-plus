@@ -201,6 +201,9 @@ class {{classname}}(BaseApi):
 {{#notes}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+        {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/vendorExtensions.op.responseSummaries}}
@@ -303,6 +306,9 @@ class {{classname}}(BaseApi):
 {{#notes}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+        {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/vendorExtensions.op.responseSummaries}}
@@ -415,6 +421,9 @@ class {{classname}}(BaseApi):
 {{#notes}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+        {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
         {{#lambda.pyStar}}{{{.}}}{{/lambda.pyStar}}
 {{/vendorExtensions.op.responseSummaries}}

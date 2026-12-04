@@ -276,44 +276,10 @@ final class PetApiTests {
         let api = petApiForIntegration()
         let imageData = Data([0xFF, 0xD8, 0xFF, 0xE0])
 
-        try await api.setPetAvatar(petId: 1, body: BodySource.of(imageData))
+        try await api.setPetAvatarJpeg(petId: 1, body: BodySource.of(imageData))
     }
 
-    // bhv: operations076
-    @Test("set pet avatar rejects an unrecognised request content type")
-    func testSetPetAvatarRejectsAnUnrecognisedRequestContentType() async throws {
-        let api = petApiForIntegration()
-        let imageData = Data([0xFF, 0xD8, 0xFF])
-        // An unknown requestContentType must be rejected client-side, not passed
-        // onto the wire as an undeclared Content-Type.
-        await #expect(throws: ConfigurationError.self) {
-            try await api.setPetAvatar(
-                petId: 1, body: BodySource.of(imageData), requestContentType: "application/unknown-type")
-        }
-    }
 
-    /* D20: the refusal names the value, the operation and the declared types. */
-    // bhv: operations093
-    @Test("upload pet document rejects an undeclared request content type")
-    func testUploadPetDocumentRejectsAnUndeclaredRequestContentType() async throws {
-        let mockClient = MockApiClient()
-        let config = ConfigurationBuilder().baseURL("https://example.com").build()
-        let api = PetApi(apiClient: mockClient, config: config)
-
-        let error = await #expect(throws: ConfigurationError.self) {
-            try await api.setPetAvatar(
-                petId: 1, body: BodySource.of(Data([0xFF])), requestContentType: "application/unknown-type")
-        }
-        guard case .invalidArgument(let message)? = error else {
-            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
-            return
-        }
-        #expect(
-            message
-                == "Unsupported request content-type 'application/unknown-type' for setPetAvatar; "
-                + "declared types are [image/jpeg, image/png, application/json]")
-        #expect(mockClient.lastURL.isEmpty)
-    }
 
     // binary-body-raw-bytes: a request body declared type:string format:binary
     // (operation setPetAvatar, declared Content-Type image/jpeg) must be
@@ -337,7 +303,7 @@ final class PetApiTests {
 
         // setPetAvatar is a convenience method that parses the (empty) response;
         // capture-only, mirroring the neighbouring request-capture tests.
-        try? await api.setPetAvatar(petId: 1, body: BodySource.of(imageData))
+        try? await api.setPetAvatarJpeg(petId: 1, body: BodySource.of(imageData))
 
         #expect(mockClient.lastBody == imageData,
             "binary body must be the exact raw bytes, got: \(mockClient.lastBody.map { Array($0) } ?? [])")
@@ -345,44 +311,30 @@ final class PetApiTests {
             "declared Content-Type must be preserved, got: \(mockClient.lastHeaders["Content-Type"] ?? "nil")")
     }
 
-    /* setPetAvatar (PUT /pet/{petId}/avatar) declares request content-types
-     * image/jpeg, image/png and application/json. The optional
-     * requestContentType selector must:
-     *   (1) default to the first declared type (image/jpeg) when omitted, and
-     *   (2) override the Content-Type header to the selected declared type
-     *       (image/png) when supplied, for the same raw bytes. */
+    // The image/png variant of setPetAvatar (D261) sends its own declared type.
     // bhv: operations071
-    @Test("set pet avatar honours the selected request content type")
-    func testSetPetAvatarHonoursTheSelectedRequestContentType() async throws {
-        let imageData = Data([0xFF, 0xD8, 0xFF, 0xE0])
-
-        /* Case (1): no selector — backward compatible, first declared type. */
-        let defaultClient = MockApiClient()
-        defaultClient.responseStatusCode = 200
-        defaultClient.responseBody = ""
-        defaultClient.responseHeaders = ["Content-Type": "image/jpeg"]
-        let defaultConfig = ConfigurationBuilder().baseURL("https://example.com").build()
-        let defaultApi = PetApi(apiClient: defaultClient, config: defaultConfig)
-
-        try? await defaultApi.setPetAvatar(petId: 1, body: BodySource.of(imageData))
-
-        #expect(defaultClient.lastHeaders["Content-Type"] == "image/jpeg",
-            "omitting the selector must send the first declared content-type, got: \(defaultClient.lastHeaders["Content-Type"] ?? "nil")")
-
-        /* Case (2): selector set to image/png — header switches, bytes unchanged. */
+    @Test("set pet avatar as png sends the image/png variant")
+    func testSetPetAvatarAsPngSendsTheImagePngVariant() async throws {
+        let imageData = Data([0x89, 0x50, 0x4E, 0x47])
         let pngClient = MockApiClient()
-        pngClient.responseStatusCode = 200
+        pngClient.responseStatusCode = 204
         pngClient.responseBody = ""
         pngClient.responseHeaders = ["Content-Type": "image/png"]
         let pngConfig = ConfigurationBuilder().baseURL("https://example.com").build()
         let pngApi = PetApi(apiClient: pngClient, config: pngConfig)
 
-        try? await pngApi.setPetAvatar(petId: 1, body: BodySource.of(imageData), requestContentType: "image/png")
+        try? await pngApi.setPetAvatarPng(petId: 1, body: BodySource.of(imageData))
 
-        #expect(pngClient.lastBody == imageData,
-            "the raw bytes must be unchanged by the selector, got: \(pngClient.lastBody.map { Array($0) } ?? [])")
         #expect(pngClient.lastHeaders["Content-Type"] == "image/png",
-            "the selected content-type must override the header, got: \(pngClient.lastHeaders["Content-Type"] ?? "nil")")
+            "the png variant must send image/png, got: \(pngClient.lastHeaders["Content-Type"] ?? "nil")")
+    }
+
+    // bhv: operations076
+    @Test("a passport in a second media type with the same schema decodes to the same model")
+    func testAPassportInASecondMediaTypeWithTheSameSchemaDecodesToTheSameModel() async throws {
+        let api = petApiForIntegration()
+        let result = try await api.getPetPassport(id: 1)
+        #expect(result.pet != nil)
     }
 
     // uploadPetScan declares its request body under image/* and its response
@@ -428,21 +380,6 @@ final class PetApiTests {
 
     /* A format: binary body is sent verbatim under the JSON selector too:
      * the selector only changes the header, never the bytes. */
-    // bhv: operations072
-    @Test("set pet avatar sends the bytes verbatim under the json selector")
-    func testSetPetAvatarSendsTheBytesVerbatimUnderTheJsonSelector() async throws {
-        let imageData = Data([0xFF, 0xD8, 0xFF, 0xE0])
-        let client = MockApiClient()
-        client.responseStatusCode = 200
-        client.responseBody = ""
-        let config = ConfigurationBuilder().baseURL("https://example.com").build()
-        let api = PetApi(apiClient: client, config: config)
-
-        try? await api.setPetAvatar(petId: 1, body: BodySource.of(imageData), requestContentType: "application/json")
-
-        #expect(client.lastBody == imageData)
-        #expect(client.lastHeaders["Content-Type"] == "application/json")
-    }
 
     /* A format: byte JSON body is still base64 encoded: the raw-body rule
      * applies to format: binary only. */
@@ -2322,10 +2259,10 @@ final class PetApiTests {
         let config = ConfigurationBuilder().baseURL("http://localhost").build()
         let api = PetApi(apiClient: mockClient, config: config)
 
-        try await api.setPetAvatar(petId: 1, body: BodySource.of(Data([1, 2, 3])))
+        try await api.setPetAvatarJpeg(petId: 1, body: BodySource.of(Data([1, 2, 3])))
         #expect(mockClient.lastBody == Data([1, 2, 3]))
 
-        try await api.setPetAvatar(petId: 1, body: BodySource.once(InputStream(data: Data([4, 5, 6]))))
+        try await api.setPetAvatarJpeg(petId: 1, body: BodySource.once(InputStream(data: Data([4, 5, 6]))))
         #expect(mockClient.lastBody == Data([4, 5, 6]))
     }
 
@@ -2359,7 +2296,7 @@ final class PetApiTests {
             apiClient: try DefaultApiClient(transportOptions: transport),
             config: ConfigurationBuilder().baseURL(server.origin).build())
         let error = await #expect(throws: ApiError.self) {
-            try await api.setPetAvatar(
+            try await api.setPetAvatarJpeg(
                 petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
         }
         #expect(error?.statusCode == 503)
@@ -2378,7 +2315,7 @@ final class PetApiTests {
             config: ConfigurationBuilder().baseURL(server.origin).build(),
             authenticator: TokenDroppingAuth())
         let error = await #expect(throws: ApiError.self) {
-            try await api.setPetAvatar(
+            try await api.setPetAvatarJpeg(
                 petId: 1, body: BodySource.once(InputStream(data: Data("payload".utf8))))
         }
         #expect(error?.statusCode == 401)

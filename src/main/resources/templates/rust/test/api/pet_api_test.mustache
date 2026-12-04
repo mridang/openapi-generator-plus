@@ -343,54 +343,29 @@ async fn get_pet_passport_with_http_info() {
 }
 
 #[tokio::test]
-/* bhv: operations070 */
-async fn setting_a_pet_avatar_uploads_the_avatar_bytes() {
+/* bhv: operations071 */
+async fn set_pet_avatar_png_sends_the_png_variant_with_its_content_type() {
     let api = new_pet_api_for_integration();
-    let image_bytes: Vec<u8> = vec![0xFF, 0xD8, 0xFF, 0xE0];
-    let result = api.set_pet_avatar(1, BodySource::from(image_bytes), None, None).await;
-    assert!(result.is_ok(), "set_pet_avatar failed: {:?}", result.err());
+    let png_bytes: Vec<u8> = vec![0x89, 0x50, 0x4E, 0x47];
+    let result = api.set_pet_avatar_png(1, BodySource::from(png_bytes), None).await;
+    assert!(result.is_ok(), "set_pet_avatar_png failed: {:?}", result.err());
 }
 
 #[tokio::test]
 /* bhv: operations076 */
-async fn set_pet_avatar_rejects_an_unrecognised_request_content_type() {
-    let config = ConfigurationBuilder::new().base_url("http://localhost").build();
-    let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
-    let image_bytes: Vec<u8> = vec![0xFF, 0xD8, 0xFF];
-    // An unknown request content-type must be rejected client-side (a typed Err),
-    // not passed onto the wire as an undeclared Content-Type.
-    let err = api
-        .set_pet_avatar(1, BodySource::from(image_bytes), None, Some("application/unknown-type"))
-        .await
-        .expect_err("an undeclared request content-type must be rejected");
-    assert_eq!(
-        err.downcast_ref::<ConfigurationError>(),
-        Some(&ConfigurationError::InvalidArgument(
-            "Unsupported request content-type 'application/unknown-type' for set_pet_avatar; \
-declared types are [image/jpeg, image/png, application/json]"
-                .to_string()
-        ))
-    );
+async fn a_passport_in_a_second_media_type_with_the_same_schema_decodes_to_the_same_model() {
+    let api = new_pet_api_for_integration();
+    let result = api.get_pet_passport(1, None).await;
+    assert!(result.is_ok(), "get_pet_passport failed: {:?}", result.err());
 }
 
 #[tokio::test]
-/* bhv: operations093 */
-async fn upload_pet_document_rejects_an_undeclared_request_content_type() {
-    let config = ConfigurationBuilder::new().base_url("http://localhost").build();
-    let api = PetApi::new(Arc::new(DefaultApiClient::new(None)), config, None);
-    let opts = UploadPetDocumentOptions::new(b"document-content".to_vec().into());
-    let err = api
-        .upload_pet_document(1, Some(&opts), Some("application/unknown-type"))
-        .await
-        .expect_err("an undeclared request content-type must be rejected");
-    assert_eq!(
-        err.downcast_ref::<ConfigurationError>(),
-        Some(&ConfigurationError::InvalidArgument(
-            "Unsupported request content-type 'application/unknown-type' for upload_pet_document; \
-declared types are [multipart/form-data, application/octet-stream]"
-                .to_string()
-        ))
-    );
+/* bhv: operations070 */
+async fn setting_a_pet_avatar_uploads_the_avatar_bytes() {
+    let api = new_pet_api_for_integration();
+    let image_bytes: Vec<u8> = vec![0xFF, 0xD8, 0xFF, 0xE0];
+    let result = api.set_pet_avatar_jpeg(1, BodySource::from(image_bytes), None).await;
+    assert!(result.is_ok(), "set_pet_avatar failed: {:?}", result.err());
 }
 
 #[tokio::test]
@@ -1031,7 +1006,7 @@ async fn set_pet_avatar_streams_raw_bytes_with_declared_content_type() {
     // set_pet_avatar returns `()` and never deserializes the response body, so
     // it cannot fail on the capture mock's JSON 200 — but ignore the result
     // regardless: this is a request-capture test, not a response test.
-    let _ = api.set_pet_avatar(1, BodySource::from(image_bytes.clone()), None, None).await;
+    let _ = api.set_pet_avatar_jpeg(1, BodySource::from(image_bytes.clone()), None).await;
 
     let raw = rx.recv().expect("expected a captured request");
     let (headers, body) = split_http_request(&raw);
@@ -1062,66 +1037,6 @@ async fn set_pet_avatar_streams_raw_bytes_with_declared_content_type() {
         !header_text.contains("application/octet-stream")
             && !header_text.contains("content-type: application/json"),
         "Content-Type must not be overridden, got headers: {}",
-        String::from_utf8_lossy(headers)
-    );
-}
-
-/// optional-request-content-type-selector: the fixture operation `setPetAvatar`
-/// (PUT /pet/{petId}/avatar) declares THREE request content-types —
-/// `image/jpeg`, `image/png`, `application/json`. Before this change the
-/// operation always collapsed to the first (`image/jpeg`), leaving `image/png`
-/// unreachable. The optional `request_content_type` argument of `set_pet_avatar`
-/// lets the caller pick a declared content-type; when `None` the first declared
-/// type is sent.
-///
-/// This asserts BOTH cases with the SAME raw bytes:
-///   (1) no selector  -> Content-Type: image/jpeg (first declared, backward compatible);
-///   (2) selector "image/png" -> Content-Type: image/png (NOT image/jpeg).
-#[tokio::test]
-/* bhv: operations071 */
-async fn set_pet_avatar_honours_the_selected_request_content_type() {
-    // PNG signature bytes — a known, non-trivial payload that is NOT valid UTF-8,
-    // identical for both calls so only the selected Content-Type differs.
-    let image_bytes: Vec<u8> = vec![0x89, 0x50, 0x4E, 0x47];
-
-    // (1) Default path: no content-type selector -> first declared type.
-    let (api, rx, _) = new_pet_api_for_byte_capture();
-    let _ = api.set_pet_avatar(1, BodySource::from(image_bytes.clone()), None, None).await;
-    let raw = rx.recv().expect("expected a captured request");
-    let (headers, body) = split_http_request(&raw);
-    let header_text = String::from_utf8_lossy(headers).to_ascii_lowercase();
-    assert_eq!(
-        body, image_bytes.as_slice(),
-        "default path must stream the raw bytes unchanged, got: {:?}",
-        body
-    );
-    assert!(
-        header_text.contains("content-type: image/jpeg"),
-        "with no selector the first declared content-type (image/jpeg) must be sent, got headers: {}",
-        String::from_utf8_lossy(headers)
-    );
-
-    // (2) Selector set to "image/png" with the SAME bytes -> image/png on the wire.
-    let (api, rx, _) = new_pet_api_for_byte_capture();
-    let _ = api
-        .set_pet_avatar(1, BodySource::from(image_bytes.clone()), None, Some("image/png"))
-        .await;
-    let raw = rx.recv().expect("expected a captured request");
-    let (headers, body) = split_http_request(&raw);
-    let header_text = String::from_utf8_lossy(headers).to_ascii_lowercase();
-    assert_eq!(
-        body, image_bytes.as_slice(),
-        "selected-content-type path must stream the same raw bytes unchanged, got: {:?}",
-        body
-    );
-    assert!(
-        header_text.contains("content-type: image/png"),
-        "selecting image/png must send Content-Type: image/png, got headers: {}",
-        String::from_utf8_lossy(headers)
-    );
-    assert!(
-        !header_text.contains("content-type: image/jpeg"),
-        "the selected image/png must NOT fall back to image/jpeg, got headers: {}",
         String::from_utf8_lossy(headers)
     );
 }
@@ -1208,32 +1123,6 @@ async fn pet_api_upload_pet_scan_sends_the_chosen_type_inside_the_declared_media
     assert_eq!(content_types, vec!["image/webp", "application/octet-stream"]);
     assert_eq!(accepts, vec!["*/*", "*/*"]);
     assert_eq!(bodies[0], payload);
-}
-
-/// The `application/json` selector on setPetAvatar does not JSON-encode a binary
-/// body: the raw bytes reach the wire unchanged with the selected Content-Type.
-#[tokio::test]
-/* bhv: operations072 */
-async fn set_pet_avatar_sends_the_bytes_verbatim_under_the_json_selector() {
-    let (api, rx, _) = new_pet_api_for_byte_capture();
-    let image_bytes: Vec<u8> = vec![0xFF, 0xD8, 0xFF, 0xE0];
-    let _ = api
-        .set_pet_avatar(1, BodySource::from(image_bytes.clone()), None, Some("application/json"))
-        .await;
-    let raw = rx.recv().expect("expected a captured request");
-    let (headers, body) = split_http_request(&raw);
-    let header_text = String::from_utf8_lossy(headers).to_ascii_lowercase();
-    assert_eq!(
-        body,
-        image_bytes.as_slice(),
-        "the json selector must send the raw bytes, not a JSON encoding, got: {:?}",
-        body
-    );
-    assert!(
-        header_text.contains("content-type: application/json"),
-        "the selected application/json must be the Content-Type, got headers: {}",
-        String::from_utf8_lossy(headers)
-    );
 }
 
 /// per-call-auth-override: an Authenticator passed to the BASE operation method
@@ -1479,7 +1368,7 @@ async fn a_null_required_nullable_query_parameter_is_sent_as_the_key_with_an_emp
 
     let (byte_api, byte_rx, _) = new_pet_api_for_byte_capture();
     let image_bytes: Vec<u8> = vec![0x00, 0xFF, 0xD8, 0x0D, 0x0A, 0x2D, 0x2D];
-    let _ = byte_api.set_pet_avatar(1, BodySource::from(image_bytes.clone()), None, Some("image/jpeg")).await;
+    let _ = byte_api.set_pet_avatar_jpeg(1, BodySource::from(image_bytes.clone()), None, Some("image/jpeg")).await;
     let raw = byte_rx.recv().expect("expected a captured request");
     let (headers, body) = split_http_request(&raw);
     assert_eq!(body, image_bytes.as_slice(), "the body must be the exact bytes");

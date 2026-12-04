@@ -135,6 +135,9 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#notes}}
     /// <remarks>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</remarks>
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+    /// <para>{{{vendorExtensions.op.scopesNote}}}</para>
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
 {{#-first}}
     /// <remarks>
@@ -266,6 +269,9 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{#notes}}
     /// <remarks>{{#lambda.escapeXml}}{{{.}}}{{/lambda.escapeXml}}</remarks>
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+    /// <para>{{{vendorExtensions.op.scopesNote}}}</para>
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
 {{#-first}}
     /// <remarks>

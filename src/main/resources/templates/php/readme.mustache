@@ -124,6 +124,22 @@ function {{operationId}}WithinTwoSeconds({{clientClassName}} $client): void
 `timeout` and `maxRetries` need the bundled transport or a subclass of `AbstractApiClient`; a transport you wrote yourself against `ApiClient` sends the headers and ignores the other two.
 
 {{#hasSecuritySchemeDescriptions}}
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+{{#operation}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.op.hasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.op.hasScopeSummary}}{{^vendorExtensions.op.hasScopeSummary}}none{{/vendorExtensions.op.hasScopeSummary}} |
+{{/operation}}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+
 ### Security schemes
 
 {{#securitySchemeDescriptions}}

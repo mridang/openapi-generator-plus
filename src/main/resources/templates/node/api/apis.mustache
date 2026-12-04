@@ -168,6 +168,9 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#notes}}
    * {{&notes}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+   * {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
    * {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
 {{/vendorExtensions.op.responseSummaries}}
@@ -272,6 +275,9 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#notes}}
    * {{&notes}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+   * {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
    * {{#lambda.tsComment}}{{{.}}}{{/lambda.tsComment}}
 {{/vendorExtensions.op.responseSummaries}}

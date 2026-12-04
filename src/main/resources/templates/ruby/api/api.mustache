@@ -98,6 +98,9 @@ module {{moduleName}}
 {{#notes}}
       # {{#lambda.rubyDocComment}}{{{notes}}}{{/lambda.rubyDocComment}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+      # {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
       # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
 {{/vendorExtensions.op.responseSummaries}}
@@ -129,6 +132,9 @@ module {{moduleName}}
 {{#notes}}
       # {{#lambda.rubyDocComment}}{{{notes}}}{{/lambda.rubyDocComment}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+      # {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
       # {{#lambda.rubyDocComment}}{{{.}}}{{/lambda.rubyDocComment}}
 {{/vendorExtensions.op.responseSummaries}}

@@ -398,6 +398,22 @@ The span is named with the operation id, has kind client and carries `http.reque
 
 {{#hasClientSchemes}}
 {{#hasSecuritySchemeDescriptions}}
+### Operations and OAuth scopes
+
+Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
+
+| Operation | Method and path | OAuth scopes |
+| --- | --- | --- |
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+{{#operation}}
+| `{{operationId}}` | `{{httpMethod}} {{{path}}}` | {{#vendorExtensions.op.hasScopeSummary}}{{{vendorExtensions.op.scopeSummary}}}{{/vendorExtensions.op.hasScopeSummary}}{{^vendorExtensions.op.hasScopeSummary}}none{{/vendorExtensions.op.hasScopeSummary}} |
+{{/operation}}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+
 ### Security schemes
 
 {{#securitySchemeDescriptions}}

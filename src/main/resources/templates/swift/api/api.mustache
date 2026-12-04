@@ -81,6 +81,9 @@ public final class {{classname}}: BaseApi, {{classname}}Protocol, @unchecked Sen
 {{#notes}}
     /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+    /// {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
     /// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
 {{/vendorExtensions.op.responseSummaries}}

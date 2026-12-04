@@ -6,6 +6,9 @@
 {{#vendorExtensions.op.responseSummaries}}
      * {{#lambda.javadocDescription}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.javadocDescription}}
 {{/vendorExtensions.op.responseSummaries}}
+{{#vendorExtensions.op.hasScopeSummary}}
+     * {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{>api/operation_doc_examples}}
 {{>api/operation_doc_args}}
 {{>api/operation_doc_options}}

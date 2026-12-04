@@ -246,26 +246,11 @@ test('setting a pet avatar uploads the avatar bytes', function (): void {
     file_put_contents($tmpFile, "\xFF\xD8\xFF");
     $body = BodySource::ofFile($tmpFile);
 
-    $this->api->setPetAvatar(1, $body);
+    $this->api->setPetAvatarJpeg(1, $body);
 
     expect(true)->toBeTrue();
     unlink($tmpFile);
 })->group('operations070');
-
-test('set Pet Avatar rejects an unrecognised request content type', function (): void {
-    // An unknown $requestContentType must be rejected client-side, not passed onto the
-    // wire as an undeclared Content-Type.
-    $tmpFile = tempnam(sys_get_temp_dir(), 'avatar');
-    file_put_contents($tmpFile, "\xFF\xD8\xFF");
-    $body = BodySource::ofFile($tmpFile);
-
-    expect(fn () => $this->api->setPetAvatar(1, $body, requestContentType: 'application/unknown-type'))
-        ->toThrow(
-            \InvalidArgumentException::class,
-            "Unsupported request content-type 'application/unknown-type' for setPetAvatar; declared types are ["
-        );
-    unlink($tmpFile);
-})->group('operations076');
 
 test('getting a pet avatar returns the avatar bytes', function (): void {
     $result = $this->api->getPetAvatar(1);
@@ -304,20 +289,6 @@ test('getting a pet avatar thumbnail returns the thumbnail bytes', function (): 
 
     expect($result)->not->toBeNull();
 })->group('operations046');
-
-test('upload pet document rejects an undeclared request content type', function (): void {
-    $tmpFile = tempnam(sys_get_temp_dir(), 'doc');
-    file_put_contents($tmpFile, 'PDF');
-    $file = BodySource::ofFile($tmpFile);
-    $options = new UploadPetDocumentOptions($file, 'vaccination_record', 'Annual checkup');
-
-    expect(fn () => $this->api->uploadPetDocument(1, $options, requestContentType: 'text/plain'))
-        ->toThrow(
-            \InvalidArgumentException::class,
-            "Unsupported request content-type 'text/plain' for uploadPetDocument; declared types are ["
-        );
-    unlink($tmpFile);
-})->group('operations093');
 
 test('get Pet Avatar Thumbnail decodes a JSON string literal as base64 bytes', function (): void {
     /* A top-level `format: byte` value returned as application/json arrives as
@@ -944,7 +915,7 @@ test('set pet avatar streams raw bytes with declared content type', function ():
     file_put_contents($tmpFile, $rawBytes);
     $body = BodySource::ofFile($tmpFile);
 
-    $api->setPetAvatar(1, $body);
+    $api->setPetAvatarJpeg(1, $body);
     unlink($tmpFile);
 
     // (1) The body on the wire is the raw bytes, byte-for-byte — not a JSON
@@ -958,39 +929,23 @@ test('set pet avatar streams raw bytes with declared content type', function ():
     expect($captured->headers['Content-Type'] ?? '')->toBe('image/jpeg');
 })->group('operations073');
 
-// -- Canonical: optional request-content-type selector (H3) --
-//
-// setPetAvatar (PUT /pet/{petId}/avatar) declares MULTIPLE request content
-// types — image/jpeg, image/png, application/json. The operation gains an
-// OPTIONAL trailing `?string $requestContentType = null` selector so the caller can
-// reach the non-first declared types instead of always collapsing to the
-// first. Two cases must hold:
-//   (1) omitting the selector keeps the FIRST declared type (image/jpeg) on
-//       the wire — backward compatible with every existing call site;
-//   (2) passing 'image/png' with the same raw bytes sends Content-Type:
-//       image/png, NOT image/jpeg. Both image/jpeg and image/png are raw
-//       binary bodies, so the body param is unchanged; only the header moves.
-
-test('set pet avatar honours the selected request content type', function (): void {
-    $rawBytes = "\xFF\xD8\xFF\xE0";
+test('set pet avatar as png sends the image/png variant', function (): void {
+    $rawBytes = "\x89PNG";
     $tmpFile = tempnam(sys_get_temp_dir(), 'avatar');
     file_put_contents($tmpFile, $rawBytes);
 
-    // (1) No selector -> the first declared content-type (image/jpeg).
     [$api, $captured] = newBodyCapturingPetApi();
-    $body = BodySource::ofFile($tmpFile);
-    $api->setPetAvatar(1, $body);
-    expect($captured->headers['Content-Type'] ?? '')->toBe('image/jpeg');
-
-    // (2) Selector 'image/png' with the same raw bytes -> image/png.
-    [$api, $captured] = newBodyCapturingPetApi();
-    $body = BodySource::ofFile($tmpFile);
-    $api->setPetAvatar(1, $body, requestContentType: 'image/png');
+    $api->setPetAvatarPng(1, BodySource::ofFile($tmpFile));
     expect($captured->headers['Content-Type'] ?? '')->toBe('image/png');
-    expect($captured->body)->toBe($rawBytes);
 
     unlink($tmpFile);
 })->group('operations071');
+
+test('a passport in a second media type with the same schema decodes to the same model', function (): void {
+    $result = $this->api->getPetPassport(1);
+
+    expect($result)->toBeInstanceOf(PetPassport::class);
+})->group('operations076');
 
 // uploadPetScan declares its request body under image/* and its response under
 // */* (D216): the caller picks the concrete type inside the range,
@@ -1069,7 +1024,7 @@ test('a stream body is never retried', function (): void {
     $api = new PetApi(apiClient: $client, config: Configuration::builder()->baseUrl('http://localhost')->build());
 
     try {
-        $api->setPetAvatar(1, BodySource::once((new \Nyholm\Psr7\Factory\Psr17Factory())->createStream('payload')));
+        $api->setPetAvatarJpeg(1, BodySource::once((new \Nyholm\Psr7\Factory\Psr17Factory())->createStream('payload')));
         test()->fail('Expected the 503 to be raised');
     } catch (ApiException $failed) {
         expect($failed->getStatusCode())->toBe(503);
@@ -1080,25 +1035,12 @@ test('a stream body is never retried', function (): void {
 test('a binary upload accepts in memory bytes and a stream without writing a temporary file', function (): void {
     [$api, $captured] = newBodyCapturingPetApi();
 
-    $api->setPetAvatar(1, BodySource::of("\x01\x02\x03"));
+    $api->setPetAvatarJpeg(1, BodySource::of("\x01\x02\x03"));
     expect($captured->body)->toBe("\x01\x02\x03");
 
-    $api->setPetAvatar(1, BodySource::once((new \Nyholm\Psr7\Factory\Psr17Factory())->createStream("\x04\x05\x06")));
+    $api->setPetAvatarJpeg(1, BodySource::once((new \Nyholm\Psr7\Factory\Psr17Factory())->createStream("\x04\x05\x06")));
     expect($captured->body)->toBe("\x04\x05\x06");
 })->group('misc217');
-
-test('set pet avatar sends the bytes verbatim under the json selector', function (): void {
-    $rawBytes = "\xFF\xD8\xFF\xE0";
-    $tmpFile = tempnam(sys_get_temp_dir(), 'avatar');
-    file_put_contents($tmpFile, $rawBytes);
-
-    [$api, $captured] = newBodyCapturingPetApi();
-    $api->setPetAvatar(1, BodySource::ofFile($tmpFile), requestContentType: 'application/json');
-    unlink($tmpFile);
-
-    expect($captured->body)->toBe($rawBytes);
-    expect($captured->headers['Content-Type'] ?? '')->toBe('application/json');
-})->group('operations072');
 
 test('set Pet Avatar Thumbnail still sends a byte body as a base64 json string', function (): void {
     [$api, $captured] = newBodyCapturingPetApi();

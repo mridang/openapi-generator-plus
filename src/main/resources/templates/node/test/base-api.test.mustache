@@ -1174,44 +1174,21 @@ describe('BaseApi', () => {
     expect(client.capturedBody).toBeDefined();
   });
 
-  // Optional request-content-type selector. setPetAvatar declares THREE
-  // request content-types (image/jpeg, image/png, application/json). Without a
-  // selector the operation collapses to the first declared type and the others
-  // are unreachable. The new OPTIONAL trailing `contentType` parameter lets the
-  // caller pick among the declared types; omitting it keeps the first declared
-  // type (image/jpeg) for backward compatibility. image/jpeg and image/png
-  // share the same raw-binary body, so the same payload is reused for both.
+  // The image/png variant of setPetAvatar (D261) sends its own declared type.
   // bhv: operations071
-  test('set pet avatar honours the selected request content type', async () => {
-    const payload = Buffer.from([0xFF, 0xD8, 0xFF, 0xE0]);
-
-    // (1) No selector -> first declared content-type (image/jpeg), unchanged.
-    const defaultClient = new CapturingApiClient();
-    const defaultApi = new PetApi(
-      defaultClient,
-      new Configuration({ baseUrl: 'http://localhost' }),
-    );
-    try {
-      await defaultApi.setPetAvatar(1, BodySource.of(payload));
-    } catch {
-      // setPetAvatar returns void; the capturing client returns '{}' so nothing
-      // should throw, but stay capture-only regardless.
-    }
-    expect(defaultClient.capturedHeaders['Content-Type']).toBe('image/jpeg');
-
-    // (2) Selector set to image/png with the same bytes -> image/png header.
+  test('set pet avatar as png sends the image/png variant', async () => {
+    const payload = Buffer.from([0x89, 0x50, 0x4E, 0x47]);
     const pngClient = new CapturingApiClient();
     const pngApi = new PetApi(
       pngClient,
       new Configuration({ baseUrl: 'http://localhost' }),
     );
     try {
-      await pngApi.setPetAvatar(1, BodySource.of(payload), 'image/png');
+      await pngApi.setPetAvatarPng(1, BodySource.of(payload));
     } catch {
       // capture-only, as above.
     }
     expect(pngClient.capturedHeaders['Content-Type']).toBe('image/png');
-    expect(pngClient.capturedHeaders['Content-Type']).not.toBe('image/jpeg');
   });
 
   // Octet-stream raw-body parity. uploadPetDocument declares TWO request

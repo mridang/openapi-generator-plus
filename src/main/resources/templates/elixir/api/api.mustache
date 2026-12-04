@@ -175,6 +175,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   {{{.}}}
   {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+
+  {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
   {{#vendorExtensions.op.responseSummaries}}
 
   {{#lambda.elixirHeredoc}}{{{.}}}{{/lambda.elixirHeredoc}}
@@ -826,6 +830,10 @@ defmodule {{moduleName}}.Api.{{classname}} do
 
   {{{.}}}
   {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+
+  {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
   {{#vendorExtensions.op.responseSummaries}}
 
   {{#lambda.elixirHeredoc}}{{{.}}}{{/lambda.elixirHeredoc}}

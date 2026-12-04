@@ -132,6 +132,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#notes}}
   /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+  /// {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
   /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
 {{/vendorExtensions.op.responseSummaries}}
@@ -233,6 +236,9 @@ class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{#notes}}
   /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
 {{/notes}}
+{{#vendorExtensions.op.hasScopeSummary}}
+  /// {{{vendorExtensions.op.scopesNote}}}
+{{/vendorExtensions.op.hasScopeSummary}}
 {{#vendorExtensions.op.responseSummaries}}
   /// {{#lambda.dartDocLines}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.dartDocLines}}
 {{/vendorExtensions.op.responseSummaries}}
