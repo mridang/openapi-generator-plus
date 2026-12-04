@@ -151,7 +151,6 @@ module Petstore::Client
     end
     private_constant :StrictEof
 
-    # @type const EXTRA_SENSITIVE_HEADER_NAMES: Array[String]
     EXTRA_SENSITIVE_HEADER_NAMES = %w[x-api-key x-internal-key x-legacy-key].freeze
 
     # BaseApi builds the query string itself, with the per-parameter style,
