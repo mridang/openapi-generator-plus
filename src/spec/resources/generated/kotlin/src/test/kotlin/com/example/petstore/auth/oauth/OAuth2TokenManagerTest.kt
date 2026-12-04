@@ -1030,6 +1030,7 @@ class OAuth2TokenManagerTest {
     fun tokenEndpointErrorResponseParsedToTypedError() {
         // RFC 6749 §5.2: a 4xx response with a JSON error object must surface
         // as a typed OAuth2ServerException carrying code/description/uri.
+        @Suppress("ktlint:standard:max-line-length")
         val client = FakeApiClient()
         client.enqueue(
             """{"error":"invalid_grant","error_description":"refresh token expired","error_uri":"https://docs.example.com/errors/invalid_grant"}""",

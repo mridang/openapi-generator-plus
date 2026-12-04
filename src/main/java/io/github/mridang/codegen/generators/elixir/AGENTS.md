@@ -209,6 +209,10 @@ Rule: every API group has an interface and the client has one where the language
 - No per-field example or description in model docs; the `@moduledoc` carries the model description, named examples and the deprecated-field note.
 - Webhooks, callbacks, XML bodies, Link Objects and mutual TLS are out of scope (S11). OpenAPI 3.1 and 3.2 support is tracked in epics #96 and #49 with sub-issues; 3.2 documents load through the shared parser extension (D150).
 
+## Line length (the guard in AbstractBetterCodegen)
+
+Rule: a generated line longer than 120 characters in `lib/` or `test/` is marked after the formatter runs, by `AbstractBetterCodegen.enforceMaxLineLength()`, with `# credo:disable-for-next-line Credo.Check.Readability.MaxLineLength` on the line above, indented like the line. The limit is the one `.credo.exs` sets. Nothing else in the file changes, and no global Credo check is switched off.
+
 ## Build-breaking rules
 
 - Generated code is compiled with `--warnings-as-errors` in `ElixirLintingSpec`, so an unused variable, alias or import fails the build; comments are `#` only.

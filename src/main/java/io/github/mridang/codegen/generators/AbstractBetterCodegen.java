@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
+import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,6 +49,7 @@ import java.util.Set;
 import java.util.EnumSet;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.apache.commons.text.StringEscapeUtils;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenDiscriminator;
@@ -10292,6 +10294,92 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         reconcileSignatureFilesManifest();
         runFormatterInDocker(getFormatterDockerImage(), getFormatterCommands());
+        enforceMaxLineLength();
+    }
+
+    /**
+     * The longest line, in characters, that the language's linter accepts. {@link #enforceMaxLineLength()}
+     * does nothing where this is zero, the default, so a language that does not enforce a limit (or has not
+     * declared one) is never touched.
+     *
+     * @return the line limit, or 0 when no limit is enforced
+     */
+    protected int maxLineLength() {
+        return 0;
+    }
+
+    /**
+     * Marks one line that is longer than {@link #maxLineLength()} so that the language's linter accepts
+     * that line and no other. Called with the whole file, so a mark can sit on the declaration that
+     * contains the line. The result may only insert lines (a long line then sits lower by the number
+     * inserted), and it must return the lines unchanged when the line already carries its mark.
+     *
+     * @param relativePath the file's path under the output directory, with forward slashes
+     * @param lines the file's lines, without their line terminators
+     * @param index the zero-based index of the long line in {@code lines}
+     * @return the lines with the mark applied, or {@code null} when the file is not one the language
+     *     lints, in which case the guard leaves it as it is
+     */
+    @Nullable
+    protected List<String> markLongLine(String relativePath, List<String> lines, int index) {
+        return null;
+    }
+
+    /**
+     * Runs after the formatter, so no later pass can undo a mark. Every file under the output
+     * directory is read as text, and each line still longer than {@link #maxLineLength()} is handed to
+     * {@link #markLongLine}. A file that is not text, or that the language does not claim, is not
+     * rewritten; a file that is rewritten differs only by the marks.
+     */
+    void enforceMaxLineLength() {
+        final int limit = maxLineLength();
+        if (limit <= 0) {
+            return;
+        }
+        final Path root = Path.of(getOutputDir());
+        final List<Path> files;
+        try (Stream<Path> walk = Files.walk(root)) {
+            files = walk.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot list the generated files in " + root, e);
+        }
+        for (Path file : files) {
+            final String relativePath = root.relativize(file).toString().replace('\\', '/');
+            markLongLinesOf(relativePath, file, limit);
+        }
+    }
+
+    private void markLongLinesOf(String relativePath, Path file, int limit) {
+        final List<String> original;
+        try {
+            original = List.of(Files.readString(file, StandardCharsets.UTF_8).split("\n", -1));
+        } catch (MalformedInputException e) {
+            return;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read " + file, e);
+        }
+        List<String> current = original;
+        int i = 0;
+        while (i < current.size()) {
+            if (current.get(i).length() <= limit) {
+                i++;
+                continue;
+            }
+            final int before = current.size();
+            final List<String> marked = markLongLine(relativePath, current, i);
+            if (marked == null) {
+                return;
+            }
+            current = List.copyOf(marked);
+            i += current.size() - before + 1;
+        }
+        if (!current.equals(original)) {
+            try {
+                Files.writeString(file, String.join("\n", current), StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new UncheckedIOException("Cannot write " + file, e);
+            }
+        }
     }
 
     /**

@@ -199,4 +199,40 @@ class BetterElixirCodegenTest {
 
     assertThat(objs.get("petGroup")).isSameAs(pet);
   }
+
+  /* Credo reads the directive on the line above, indented like the line it covers. */
+  @Test
+  void aLongLineInLibIsMarkedForNextLineWithItsIndentation() {
+    BetterElixirCodegen codegen = new BetterElixirCodegen();
+    String longLine = "    " + "x".repeat(130);
+
+    assertThat(codegen.markLongLine("lib/sdk/api.ex", List.of("defmodule Sdk do", longLine), 1))
+        .containsExactly(
+            "defmodule Sdk do",
+            "    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength",
+            longLine);
+  }
+
+  @Test
+  void aLongLineAlreadyMarkedIsLeftAsItIs() {
+    BetterElixirCodegen codegen = new BetterElixirCodegen();
+    List<String> lines =
+        List.of(
+            "    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength",
+            "    " + "x".repeat(130));
+
+    assertThat(codegen.markLongLine("lib/sdk/api.ex", lines, 1)).isEqualTo(lines);
+  }
+
+  @Test
+  void aFileOutsideLibAndTestIsNotClaimed() {
+    BetterElixirCodegen codegen = new BetterElixirCodegen();
+
+    assertThat(codegen.markLongLine("mix.exs", List.of("x".repeat(130)), 0)).isNull();
+  }
+
+  @Test
+  void theLimitIsCredosMaxLineLength() {
+    assertThat(new BetterElixirCodegen().maxLineLength()).isEqualTo(120);
+  }
 }

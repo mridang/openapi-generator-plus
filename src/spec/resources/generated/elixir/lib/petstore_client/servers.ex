@@ -51,11 +51,13 @@ defmodule PetstoreClient.Servers do
     %PetstoreClient.ServerConfiguration{
       url_template: "https://{environment}.example.com/api/{version}",
       description:
+        # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
         "Main API server with variables\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds \"\"\" triple quotes.",
       variables: %{
         "environment" => %PetstoreClient.ServerVariable{
           default_value: "api",
           description:
+            # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
             "API environment\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds \"\"\" triple quotes.",
           enum_values: ["api", "staging", "sandbox"]
         },

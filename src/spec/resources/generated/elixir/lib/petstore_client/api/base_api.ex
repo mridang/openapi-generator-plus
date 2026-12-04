@@ -1634,6 +1634,7 @@ defmodule PetstoreClient.Api.BaseApi do
   # An exploded object parameter: one `name=value` pair per property.
   defp query_string_pairs(_k, {:exploded_object, pairs}, allow_reserved) do
     Enum.map(pairs, fn {name, value} ->
+      # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
       "#{encode_query_component(name)}=#{encode_query_value(PetstoreClient.ObjectSerializer.to_query_value(value, nil), allow_reserved)}"
     end)
   end

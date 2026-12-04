@@ -242,16 +242,23 @@ defmodule PetstoreClient.TransportOptions do
     * `:default_headers` - Transport-level default headers.
     * `:inject_request_id` - Whether to auto-inject an X-Request-ID header.
     * `:max_retries` - How many times a failed call is retried (`2` by default, `0` for none).
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `:idle_timeout` - The longest a streamed response body may stay silent, in milliseconds (`60_000` by default; `0` or `nil` disables it).
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `:max_response_bytes` - The most bytes read of a buffered response body, raw or decompressed, or `nil` for no limit; a body that passes it raises `ResponseTooLargeError`.
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `:content_decoders` - Response decoders for `Content-Encoding` names the SDK has no codec for, as a list of `{name, decoder}` pairs (or a map) where a decoder takes the encoded body bytes and returns the decoded bytes; a name is matched without regard to case and a later pair replaces an earlier one of the same name.
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `:req_options` - Extra `Req.new/1` options (a custom `:adapter` or `:plug`); the SDK's own settings win. Redirect following is the SDK's job, so `redirect: true` is refused.
     * `:cancellation_token` - A client-level `CancellationToken` that cancels every call of the client, or `nil`.
 
   ## Raises
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     `ArgumentError` if `:max_retries` is not a non-negative integer, if `:idle_timeout` is negative or not an integer or `nil`, if the proxy URL is not a valid URL with an http or https scheme and a host,
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     if `:timeout` is zero or negative, if `:max_response_bytes` is not a positive integer or `nil`, if a `:content_decoders` name is not an HTTP token or is `identity`, if `:req_options` is not a keyword list, if it carries `redirect: true`
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     (the SDK manages redirects itself), or if it carries `:connect_options` or `:finch` while `proxy`, `ca_cert_path` or `verify_ssl: false` is set, or if `:cancellation_token` is not a `CancellationToken` or `nil`.
 
   """
@@ -266,6 +273,7 @@ defmodule PetstoreClient.TransportOptions do
 
     unless is_atom(result.clock) and not is_nil(result.clock) do
       raise ArgumentError,
+            # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
             "Invalid clock: must be a module implementing #{inspect(PetstoreClient.Clock)} (got #{inspect(result.clock)})"
     end
 
@@ -276,6 +284,7 @@ defmodule PetstoreClient.TransportOptions do
     unless is_nil(result.idle_timeout) or
              (is_integer(result.idle_timeout) and result.idle_timeout >= 0) do
       raise ArgumentError,
+            # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
             "Invalid idle_timeout: must be a non-negative number of milliseconds or nil (got #{inspect(result.idle_timeout)})"
     end
 
@@ -323,6 +332,7 @@ defmodule PetstoreClient.TransportOptions do
     unless is_nil(result.cancellation_token) or
              is_struct(result.cancellation_token, PetstoreClient.CancellationToken) do
       raise ArgumentError,
+            # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
             "Invalid cancellation_token: must be a #{inspect(PetstoreClient.CancellationToken)} or nil (got #{inspect(result.cancellation_token)})"
     end
 

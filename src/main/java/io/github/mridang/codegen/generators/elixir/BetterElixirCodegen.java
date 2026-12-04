@@ -572,6 +572,37 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return new String[] {"mix format " + inputs, "mix format " + inputs};
     }
 
+    /** The line limit Credo's MaxLineLength check enforces in .credo.exs. */
+    @Override
+    protected int maxLineLength() {
+        return 120;
+    }
+
+    /**
+     * Marks a line that Credo would flag with a {@code credo:disable-for-next-line} comment above it.
+     * Credo checks {@code lib/} and {@code test/} only, so those are the files claimed; mix.exs and the rest
+     * are left as they are.
+     */
+    @Override
+    @Nullable
+    protected List<String> markLongLine(String relativePath, List<String> lines, int index) {
+        if (!(relativePath.startsWith("lib/") || relativePath.startsWith("test/"))
+                || !(relativePath.endsWith(".ex") || relativePath.endsWith(".exs"))) {
+            return null;
+        }
+        final List<String> marked = new ArrayList<>(lines);
+        if (index > 0 && lines.get(index - 1).trim().equals(CREDO_MAX_LINE_LENGTH_DISABLE)) {
+            return marked;
+        }
+        final String line = lines.get(index);
+        final String indent = line.substring(0, line.length() - line.stripLeading().length());
+        marked.add(index, indent + CREDO_MAX_LINE_LENGTH_DISABLE);
+        return marked;
+    }
+
+    private static final String CREDO_MAX_LINE_LENGTH_DISABLE =
+            "# credo:disable-for-next-line Credo.Check.Readability.MaxLineLength";
+
     /** {@inheritDoc} */
     @Override
     protected Set<String> getNumericDataTypes() {

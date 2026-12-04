@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.kotlin;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;
@@ -473,5 +474,76 @@ class BetterKotlinCodegenTest {
         return new io.swagger.v3.oas.models.security.OAuthFlow()
                 .tokenUrl("https://id.example.com/token")
                 .scopes(new io.swagger.v3.oas.models.security.Scopes().addString("read", "Read"));
+    }
+
+    /* A long value on a continuation line is suppressed on the val that holds it. */
+    @Test
+    void aLongContinuationLineIsSuppressedOnItsDeclaration() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        List<String> lines =
+                List.of("class Api {", "    val entry =", "        listOf(\"" + "x".repeat(150) + "\")", "}");
+
+        assertEquals(
+                List.of(
+                        "class Api {",
+                        "    @Suppress(\"ktlint:standard:max-line-length\")",
+                        "    val entry =",
+                        "        listOf(\"" + "x".repeat(150) + "\")",
+                        "}"),
+                codegen.markLongLine("src/main/kotlin/Api.kt", lines, 2));
+    }
+
+    /* ktlint wants an empty line between a declaration and an annotated one that follows it. */
+    @Test
+    void theAnnotatedDeclarationKeepsAnEmptyLineFromThePreviousDeclaration() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        String longValue = "    val entry = \"" + "x".repeat(150) + "\"";
+        List<String> lines = List.of("class Api {", "    val first = 1", longValue, "}");
+
+        assertEquals(
+                List.of(
+                        "class Api {",
+                        "    val first = 1",
+                        "",
+                        "    @Suppress(\"ktlint:standard:max-line-length\")",
+                        longValue,
+                        "}"),
+                codegen.markLongLine("src/main/kotlin/Api.kt", lines, 2));
+    }
+
+    /* A long KDoc line belongs to the declaration below it, not the one above. */
+    @Test
+    void aLongCommentLineIsSuppressedOnTheDeclarationBelowIt() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        List<String> lines =
+                List.of(
+                        "    val first = 1",
+                        "    /** " + "x".repeat(150) + " */",
+                        "    val second = 2");
+
+        assertEquals(
+                List.of(
+                        "    val first = 1",
+                        "    /** " + "x".repeat(150) + " */",
+                        "    @Suppress(\"ktlint:standard:max-line-length\")",
+                        "    val second = 2"),
+                codegen.markLongLine("src/main/kotlin/Api.kt", lines, 1));
+    }
+
+    @Test
+    void aLineAlreadySuppressedIsLeftAsItIs() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        List<String> lines =
+                List.of(
+                        "    @Suppress(\"ktlint:standard:max-line-length\")",
+                        "    val entry = \"" + "x".repeat(150) + "\"");
+
+        assertEquals(lines, codegen.markLongLine("src/main/kotlin/Api.kt", lines, 1));
+    }
+
+    @Test
+    void aFileThatIsNotKotlinIsNotClaimed() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        assertNull(codegen.markLongLine("README.md", List.of("x".repeat(150)), 0));
     }
 }
