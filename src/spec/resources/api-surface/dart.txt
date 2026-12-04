@@ -35,6 +35,19 @@ Account::final String username
 Account::final String? password
 Account::final int? id
 Account::int get hashCode
+AddPetLabelFormOptions::AddPetLabelFormOptions({required String label, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AddPetLabelFormOptions::final CancellationToken? cancellationToken
+AddPetLabelFormOptions::final Map<String, String>? headers
+AddPetLabelFormOptions::final String label
+AddPetLabelFormOptions::final String? rawQuery
+AddPetLabelFormOptions::final int? maxRetries
+AddPetLabelFormOptions::final int? timeout
+AddPetLabelOptions::AddPetLabelOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+AddPetLabelOptions::final CancellationToken? cancellationToken
+AddPetLabelOptions::final Map<String, String>? headers
+AddPetLabelOptions::final String? rawQuery
+AddPetLabelOptions::final int? maxRetries
+AddPetLabelOptions::final int? timeout
 AddPetOptions::AddPetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 AddPetOptions::final CancellationToken? cancellationToken
 AddPetOptions::final Map<String, String>? headers
@@ -621,6 +634,12 @@ Employee::bool ==(Object other)
 Employee::final Department? department
 Employee::final String name
 Employee::int get hashCode
+ExportOrderLinesOptions::ExportOrderLinesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ExportOrderLinesOptions::final CancellationToken? cancellationToken
+ExportOrderLinesOptions::final Map<String, String>? headers
+ExportOrderLinesOptions::final String? rawQuery
+ExportOrderLinesOptions::final int? maxRetries
+ExportOrderLinesOptions::final int? timeout
 ExportOrdersOptions::ExportOrdersOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 ExportOrdersOptions::final CancellationToken? cancellationToken
 ExportOrdersOptions::final Map<String, String>? headers
@@ -1364,12 +1383,14 @@ PetApi::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions
 PetApi::Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options)
 PetApi::Future<ApiResponse> setPetPreferences(int petId, SetPetPreferencesOptions options)
 PetApi::Future<ApiResponse> uploadPetCertificate(int petId, UploadPetCertificateOptions options)
-PetApi::Future<ApiResponse> uploadPetDocument(int petId, UploadPetDocumentOptions options, [String? requestContentType])
+PetApi::Future<ApiResponse> uploadPetDocument(int petId, UploadPetDocumentOptions options)
+PetApi::Future<ApiResponse> uploadPetDocumentOctet(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
 PetApi::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
 PetApi::Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(int petId, AttachPetFilesOptions options)
 PetApi::Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(int petId, SetPetPreferencesOptions options)
 PetApi::Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(int petId, UploadPetCertificateOptions options)
-PetApi::Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, UploadPetDocumentOptions options, [String? requestContentType])
+PetApi::Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
+PetApi::Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, UploadPetDocumentOptions options)
 PetApi::Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApi::Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(int petId, GetPetAvatarOptions? options)
 PetApi::Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(int petId, int photoId, GetPetPhotoOptions? options)
@@ -1386,6 +1407,7 @@ PetApi::Future<ApiResult<Pet>> getPetByNameWithHttpInfo(String name, GetPetByNam
 PetApi::Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(GetPetByNoteOptions options)
 PetApi::Future<ApiResult<Pet>> getPetTagWithHttpInfo(int petId, String tagName, GetPetTagOptions? options)
 PetApi::Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options)
+PetApi::Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(int petId, ReadPetAsMachineOptions? options)
 PetApi::Future<ApiResult<Pet>> updatePetWithHttpInfo(int petId, Pet pet, UpdatePetOptions? options)
 PetApi::Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(ListPetsAfterOptions? options)
 PetApi::Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(ListPetArchiveOptions? options)
@@ -1400,10 +1422,15 @@ PetApi::Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(int petId, Get
 PetApi::Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options)
 PetApi::Future<ApiResult<String>> getPetSummaryWithHttpInfo(int petId, DateTime asOf, GetPetSummaryOptions options)
 PetApi::Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(int petId, GetPetAvatarThumbnailOptions? options)
+PetApi::Future<ApiResult<void>> addPetLabelFormWithHttpInfo(int petId, AddPetLabelFormOptions options)
+PetApi::Future<ApiResult<void>> addPetLabelWithHttpInfo(int petId, PetLabel petLabel, AddPetLabelOptions? options)
 PetApi::Future<ApiResult<void>> deletePetWithHttpInfo(int petId, DeletePetOptions? options)
-PetApi::Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteOptions? options, [String? requestContentType])
+PetApi::Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteOptions? options)
+PetApi::Future<ApiResult<void>> postNoteXmlWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
+PetApi::Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(int petId, BodySource body, SetPetAvatarJpegOptions? options)
+PetApi::Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApi::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
-PetApi::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, BodySource body, SetPetAvatarOptions? options, [String? requestContentType])
+PetApi::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
 PetApi::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApi::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
 PetApi::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
@@ -1420,6 +1447,7 @@ PetApi::Future<Pet> getPetByName(String name, GetPetByNameOptions options)
 PetApi::Future<Pet> getPetByNote(GetPetByNoteOptions options)
 PetApi::Future<Pet> getPetTag(int petId, String tagName, GetPetTagOptions? options)
 PetApi::Future<Pet> getStagingPetInfo(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options)
+PetApi::Future<Pet> readPetAsMachine(int petId, ReadPetAsMachineOptions? options)
 PetApi::Future<Pet> updatePet(int petId, Pet pet, UpdatePetOptions? options)
 PetApi::Future<PetAfterPage> listPetsAfter(ListPetsAfterOptions? options)
 PetApi::Future<PetArchivePage> listPetArchive(ListPetArchiveOptions? options)
@@ -1434,9 +1462,14 @@ PetApi::Future<PetPassport> getPetPassport(int petId, GetPetPassportOptions? opt
 PetApi::Future<PetTreatment> addPetTreatment(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options)
 PetApi::Future<String> getPetSummary(int petId, DateTime asOf, GetPetSummaryOptions options)
 PetApi::Future<Uint8List> getPetAvatarThumbnail(int petId, GetPetAvatarThumbnailOptions? options)
+PetApi::Future<void> addPetLabel(int petId, PetLabel petLabel, AddPetLabelOptions? options)
+PetApi::Future<void> addPetLabelForm(int petId, AddPetLabelFormOptions options)
 PetApi::Future<void> deletePet(int petId, DeletePetOptions? options)
-PetApi::Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? options, [String? requestContentType])
-PetApi::Future<void> setPetAvatar(int petId, BodySource body, SetPetAvatarOptions? options, [String? requestContentType])
+PetApi::Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? options)
+PetApi::Future<void> postNoteXml(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
+PetApi::Future<void> setPetAvatar(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
+PetApi::Future<void> setPetAvatarJpeg(int petId, BodySource body, SetPetAvatarJpegOptions? options)
+PetApi::Future<void> setPetAvatarPng(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApi::Future<void> setPetAvatarThumbnail(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
 PetApi::Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options)
 PetApi::Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options)
@@ -1451,12 +1484,14 @@ PetApiInterface::Future<Adoption> createAdoption(Adoption adoption, CreateAdopti
 PetApiInterface::Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options)
 PetApiInterface::Future<ApiResponse> setPetPreferences(int petId, SetPetPreferencesOptions options)
 PetApiInterface::Future<ApiResponse> uploadPetCertificate(int petId, UploadPetCertificateOptions options)
-PetApiInterface::Future<ApiResponse> uploadPetDocument(int petId, UploadPetDocumentOptions options, [String? requestContentType])
+PetApiInterface::Future<ApiResponse> uploadPetDocument(int petId, UploadPetDocumentOptions options)
+PetApiInterface::Future<ApiResponse> uploadPetDocumentOctet(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
 PetApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options)
 PetApiInterface::Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(int petId, AttachPetFilesOptions options)
 PetApiInterface::Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(int petId, SetPetPreferencesOptions options)
 PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(int petId, UploadPetCertificateOptions options)
-PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, UploadPetDocumentOptions options, [String? requestContentType])
+PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(int petId, BodySource body, UploadPetDocumentOctetOptions? options)
+PetApiInterface::Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, UploadPetDocumentOptions options)
 PetApiInterface::Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApiInterface::Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(int petId, GetPetAvatarOptions? options)
 PetApiInterface::Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(int petId, int photoId, GetPetPhotoOptions? options)
@@ -1473,6 +1508,7 @@ PetApiInterface::Future<ApiResult<Pet>> getPetByNameWithHttpInfo(String name, Ge
 PetApiInterface::Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(GetPetByNoteOptions options)
 PetApiInterface::Future<ApiResult<Pet>> getPetTagWithHttpInfo(int petId, String tagName, GetPetTagOptions? options)
 PetApiInterface::Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options)
+PetApiInterface::Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(int petId, ReadPetAsMachineOptions? options)
 PetApiInterface::Future<ApiResult<Pet>> updatePetWithHttpInfo(int petId, Pet pet, UpdatePetOptions? options)
 PetApiInterface::Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(ListPetsAfterOptions? options)
 PetApiInterface::Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(ListPetArchiveOptions? options)
@@ -1487,10 +1523,15 @@ PetApiInterface::Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(int p
 PetApiInterface::Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options)
 PetApiInterface::Future<ApiResult<String>> getPetSummaryWithHttpInfo(int petId, DateTime asOf, GetPetSummaryOptions options)
 PetApiInterface::Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(int petId, GetPetAvatarThumbnailOptions? options)
+PetApiInterface::Future<ApiResult<void>> addPetLabelFormWithHttpInfo(int petId, AddPetLabelFormOptions options)
+PetApiInterface::Future<ApiResult<void>> addPetLabelWithHttpInfo(int petId, PetLabel petLabel, AddPetLabelOptions? options)
 PetApiInterface::Future<ApiResult<void>> deletePetWithHttpInfo(int petId, DeletePetOptions? options)
-PetApiInterface::Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteOptions? options, [String? requestContentType])
+PetApiInterface::Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteOptions? options)
+PetApiInterface::Future<ApiResult<void>> postNoteXmlWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
+PetApiInterface::Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(int petId, BodySource body, SetPetAvatarJpegOptions? options)
+PetApiInterface::Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
-PetApiInterface::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, BodySource body, SetPetAvatarOptions? options, [String? requestContentType])
+PetApiInterface::Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
 PetApiInterface::Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options)
 PetApiInterface::Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options)
 PetApiInterface::Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options)
@@ -1507,6 +1548,7 @@ PetApiInterface::Future<Pet> getPetByName(String name, GetPetByNameOptions optio
 PetApiInterface::Future<Pet> getPetByNote(GetPetByNoteOptions options)
 PetApiInterface::Future<Pet> getPetTag(int petId, String tagName, GetPetTagOptions? options)
 PetApiInterface::Future<Pet> getStagingPetInfo(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options)
+PetApiInterface::Future<Pet> readPetAsMachine(int petId, ReadPetAsMachineOptions? options)
 PetApiInterface::Future<Pet> updatePet(int petId, Pet pet, UpdatePetOptions? options)
 PetApiInterface::Future<PetAfterPage> listPetsAfter(ListPetsAfterOptions? options)
 PetApiInterface::Future<PetArchivePage> listPetArchive(ListPetArchiveOptions? options)
@@ -1521,9 +1563,14 @@ PetApiInterface::Future<PetPassport> getPetPassport(int petId, GetPetPassportOpt
 PetApiInterface::Future<PetTreatment> addPetTreatment(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options)
 PetApiInterface::Future<String> getPetSummary(int petId, DateTime asOf, GetPetSummaryOptions options)
 PetApiInterface::Future<Uint8List> getPetAvatarThumbnail(int petId, GetPetAvatarThumbnailOptions? options)
+PetApiInterface::Future<void> addPetLabel(int petId, PetLabel petLabel, AddPetLabelOptions? options)
+PetApiInterface::Future<void> addPetLabelForm(int petId, AddPetLabelFormOptions options)
 PetApiInterface::Future<void> deletePet(int petId, DeletePetOptions? options)
-PetApiInterface::Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? options, [String? requestContentType])
-PetApiInterface::Future<void> setPetAvatar(int petId, BodySource body, SetPetAvatarOptions? options, [String? requestContentType])
+PetApiInterface::Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? options)
+PetApiInterface::Future<void> postNoteXml(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
+PetApiInterface::Future<void> setPetAvatar(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
+PetApiInterface::Future<void> setPetAvatarJpeg(int petId, BodySource body, SetPetAvatarJpegOptions? options)
+PetApiInterface::Future<void> setPetAvatarPng(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApiInterface::Future<void> setPetAvatarThumbnail(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
 PetApiInterface::Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options)
 PetApiInterface::Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options)
@@ -1583,6 +1630,14 @@ PetFood::bool ==(Object other)
 PetFood::bool get isDryFood
 PetFood::bool get isWetFood
 PetFood::int get hashCode
+PetLabel::Map<String, dynamic> toJson()
+PetLabel::PetLabel copyWith({String? label})
+PetLabel::PetLabel({required String label})
+PetLabel::PetLabel.fromJson(Map<String, dynamic> json)
+PetLabel::String toString()
+PetLabel::bool ==(Object other)
+PetLabel::final String label
+PetLabel::int get hashCode
 PetMatchPage::Map<String, dynamic> toJson()
 PetMatchPage::PetMatchPage copyWith({Object? pets = copyUnset, Object? owners = copyUnset, Object? nextCursor = copyUnset})
 PetMatchPage::PetMatchPage({List<Pet>? pets, List<String>? owners, String? nextCursor})
@@ -1749,6 +1804,12 @@ PostNoteRequest::String toString()
 PostNoteRequest::bool ==(Object other)
 PostNoteRequest::final String text
 PostNoteRequest::int get hashCode
+PostNoteXmlOptions::PostNoteXmlOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+PostNoteXmlOptions::final CancellationToken? cancellationToken
+PostNoteXmlOptions::final Map<String, String>? headers
+PostNoteXmlOptions::final String? rawQuery
+PostNoteXmlOptions::final int? maxRetries
+PostNoteXmlOptions::final int? timeout
 PriceBounds::Map<String, dynamic> toJson()
 PriceBounds::PriceBounds copyWith({Decimal? amount}) [uses decimal:Decimal]
 PriceBounds::PriceBounds({required Decimal amount}) [uses decimal:Decimal]
@@ -1811,6 +1872,12 @@ Rank::enum value medium
 Rank::final int value
 Rank::int toJson()
 Rank::static Rank fromJson(int value)
+ReadPetAsMachineOptions::ReadPetAsMachineOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ReadPetAsMachineOptions::final CancellationToken? cancellationToken
+ReadPetAsMachineOptions::final Map<String, String>? headers
+ReadPetAsMachineOptions::final String? rawQuery
+ReadPetAsMachineOptions::final int? maxRetries
+ReadPetAsMachineOptions::final int? timeout
 Reading::Map<String, dynamic> toJson()
 Reading::Reading copyWith({ReadingLevel? level, Object? shape = copyUnset, Object? inlineLevel = copyUnset, Object? nothing = copyUnset})
 Reading::Reading({required ReadingLevel level, ReadingShape? shape, ReadingInlineLevel? inlineLevel, Object? nothing})
@@ -2024,12 +2091,24 @@ ServerVariable::int get hashCode
 ServiceTokenAuthenticator::ServiceTokenAuthenticator({required String host, String? token, FutureOr<String> Function()? tokenProvider, Map<String, String>? environment})
 ServiceUnavailableException::ServiceUnavailableException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 SessionCookieAuthenticator::SessionCookieAuthenticator({required String host, String? apiKey, String Function()? apiKeyProvider, Map<String, String>? environment})
+SetPetAvatarJpegOptions::SetPetAvatarJpegOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SetPetAvatarJpegOptions::final CancellationToken? cancellationToken
+SetPetAvatarJpegOptions::final Map<String, String>? headers
+SetPetAvatarJpegOptions::final String? rawQuery
+SetPetAvatarJpegOptions::final int? maxRetries
+SetPetAvatarJpegOptions::final int? timeout
 SetPetAvatarOptions::SetPetAvatarOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 SetPetAvatarOptions::final CancellationToken? cancellationToken
 SetPetAvatarOptions::final Map<String, String>? headers
 SetPetAvatarOptions::final String? rawQuery
 SetPetAvatarOptions::final int? maxRetries
 SetPetAvatarOptions::final int? timeout
+SetPetAvatarPngOptions::SetPetAvatarPngOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SetPetAvatarPngOptions::final CancellationToken? cancellationToken
+SetPetAvatarPngOptions::final Map<String, String>? headers
+SetPetAvatarPngOptions::final String? rawQuery
+SetPetAvatarPngOptions::final int? maxRetries
+SetPetAvatarPngOptions::final int? timeout
 SetPetAvatarRequest::Map<String, dynamic> toJson()
 SetPetAvatarRequest::SetPetAvatarRequest copyWith({Uint8List? data, String? mimeType})
 SetPetAvatarRequest::SetPetAvatarRequest({required Uint8List data, required String mimeType})
@@ -2177,6 +2256,7 @@ StoreApi::Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOptions? op
 StoreApi::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApi::Future<Defaults> getDefaults(GetDefaultsOptions? options)
 StoreApi::Future<Department> getDepartment(GetDepartmentOptions? options)
+StoreApi::Future<JsonLinesStream<Order>> exportOrderLinesStream(ExportOrderLinesOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<JsonLinesStream<Order>> exportOrdersSequenceStream(ExportOrdersSequenceOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<JsonLinesStream<Order>> exportOrdersStream(ExportOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<List<Decimal>> listNativeAmounts(ListNativeAmountsOptions? options) [uses decimal:Decimal]
@@ -2193,6 +2273,7 @@ StoreApi::Future<Order> getOrderById(int orderId, GetOrderByIdOptions? options)
 StoreApi::Future<Order> getOrderByTrackingId(UuidValue trackingId, GetOrderByTrackingIdOptions options)
 StoreApi::Future<Order> placeOrder(Order? order, PlaceOrderOptions? options)
 StoreApi::Future<ReserveStockResponse> reserveStock(ReserveStockOptions? options)
+StoreApi::Future<SseStream<Order>> watchOrderEnvelopesStream(WatchOrderEnvelopesOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<SseStream<Order>> watchOrdersStream(WatchOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<SseStream<String>> watchNoticesStream(WatchNoticesOptions? options, [StreamOptions? streamOptions])
 StoreApi::Future<StockItem> getStockItem(GetStockItemOptions? options)
@@ -2238,6 +2319,7 @@ StoreApiInterface::Future<Category> getBySwatch(Swatch pathSwatch, GetBySwatchOp
 StoreApiInterface::Future<Decimal> getNativeAmount(GetNativeAmountOptions? options) [uses decimal:Decimal]
 StoreApiInterface::Future<Defaults> getDefaults(GetDefaultsOptions? options)
 StoreApiInterface::Future<Department> getDepartment(GetDepartmentOptions? options)
+StoreApiInterface::Future<JsonLinesStream<Order>> exportOrderLinesStream(ExportOrderLinesOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrdersSequenceStream(ExportOrdersSequenceOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<JsonLinesStream<Order>> exportOrdersStream(ExportOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<List<Decimal>> listNativeAmounts(ListNativeAmountsOptions? options) [uses decimal:Decimal]
@@ -2254,6 +2336,7 @@ StoreApiInterface::Future<Order> getOrderById(int orderId, GetOrderByIdOptions? 
 StoreApiInterface::Future<Order> getOrderByTrackingId(UuidValue trackingId, GetOrderByTrackingIdOptions options)
 StoreApiInterface::Future<Order> placeOrder(Order? order, PlaceOrderOptions? options)
 StoreApiInterface::Future<ReserveStockResponse> reserveStock(ReserveStockOptions? options)
+StoreApiInterface::Future<SseStream<Order>> watchOrderEnvelopesStream(WatchOrderEnvelopesOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<SseStream<Order>> watchOrdersStream(WatchOrdersOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<SseStream<String>> watchNoticesStream(WatchNoticesOptions? options, [StreamOptions? streamOptions])
 StoreApiInterface::Future<StockItem> getStockItem(GetStockItemOptions? options)
@@ -2485,6 +2568,12 @@ UploadPetCertificateOptions::final Map<String, String>? headers
 UploadPetCertificateOptions::final String? rawQuery
 UploadPetCertificateOptions::final int? maxRetries
 UploadPetCertificateOptions::final int? timeout
+UploadPetDocumentOctetOptions::UploadPetDocumentOctetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+UploadPetDocumentOctetOptions::final CancellationToken? cancellationToken
+UploadPetDocumentOctetOptions::final Map<String, String>? headers
+UploadPetDocumentOctetOptions::final String? rawQuery
+UploadPetDocumentOctetOptions::final int? maxRetries
+UploadPetDocumentOctetOptions::final int? timeout
 UploadPetDocumentOptions::UploadPetDocumentOptions({required BodySource file, String? documentType, String? notes, bool? isPrimary, int? pageCount, DateTime? takenAt, Swatch? swatch, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 UploadPetDocumentOptions::final BodySource file
 UploadPetDocumentOptions::final CancellationToken? cancellationToken
@@ -2536,6 +2625,12 @@ WatchNoticesOptions::final Map<String, String>? headers
 WatchNoticesOptions::final String? rawQuery
 WatchNoticesOptions::final int? maxRetries
 WatchNoticesOptions::final int? timeout
+WatchOrderEnvelopesOptions::WatchOrderEnvelopesOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+WatchOrderEnvelopesOptions::final CancellationToken? cancellationToken
+WatchOrderEnvelopesOptions::final Map<String, String>? headers
+WatchOrderEnvelopesOptions::final String? rawQuery
+WatchOrderEnvelopesOptions::final int? maxRetries
+WatchOrderEnvelopesOptions::final int? timeout
 WatchOrdersOptions::WatchOrdersOptions({String? status, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 WatchOrdersOptions::final CancellationToken? cancellationToken
 WatchOrdersOptions::final Map<String, String>? headers
@@ -2580,6 +2675,8 @@ abstract interface class PetApiInterface
 abstract interface class ProblemsApiInterface
 abstract interface class StoreApiInterface
 class Account
+class AddPetLabelFormOptions
+class AddPetLabelOptions
 class AddPetOptions
 class AddPetPhotosOptions
 class AddPetTreatmentOptions
@@ -2639,6 +2736,7 @@ class DownloadPetDocumentOptions
 class DryFood
 class EdgeCases
 class Employee
+class ExportOrderLinesOptions
 class ExportOrdersOptions
 class ExportOrdersSequenceOptions
 class FindPetsBornOnOptions
@@ -2751,6 +2849,7 @@ class PetCatalogPage
 class PetCriteria
 class PetEventPage
 class PetFood
+class PetLabel
 class PetMatchPage
 class PetNextUrlPage
 class PetNotePage
@@ -2769,10 +2868,12 @@ class PkceAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class PlaceOrderOptions
 class PostNoteOptions
 class PostNoteRequest
+class PostNoteXmlOptions
 class PriceBounds
 class ProblemsApi extends BaseApi implements ProblemsApiInterface
 class ProjectNotFound
 class ProjectNotFoundException extends NotFoundException
+class ReadPetAsMachineOptions
 class Reading
 class ReadingInlineLevel
 class ReadingLevel
@@ -2800,7 +2901,9 @@ class ServerVariable
 class ServiceTokenAuthenticator extends BearerAuthenticator
 class ServiceUnavailableException extends ServerException
 class SessionCookieAuthenticator extends ApiKeyAuthenticator
+class SetPetAvatarJpegOptions
 class SetPetAvatarOptions
+class SetPetAvatarPngOptions
 class SetPetAvatarRequest
 class SetPetAvatarThumbnailOptions
 class SetPetAvatarThumbnailRequest
@@ -2839,6 +2942,7 @@ class UnsupportedMediaTypeException extends ClientException
 class UpdatePetOptions
 class UploadAdoptionContractOptions
 class UploadPetCertificateOptions
+class UploadPetDocumentOctetOptions
 class UploadPetDocumentOptions
 class UploadPetScanOptions
 class UpstreamFailure
@@ -2846,6 +2950,7 @@ class UpstreamFailureException extends ServerException
 class UserAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
 class UuidValue
 class WatchNoticesOptions
+class WatchOrderEnvelopesOptions
 class WatchOrdersOptions
 class WetFood
 const List<ServerConfiguration> allServers

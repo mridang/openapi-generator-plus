@@ -9,11 +9,7 @@
 
 import { Coverage } from "./coverage.js";
 import { Expose, Type, Transform } from "class-transformer";
-import {
-  decodePlainNumber,
-  ObjectSerializer,
-  decodeInt64Field,
-} from "../object-serializer.js";
+import { decodePlainNumber, decodeInt64Field } from "../object-serializer.js";
 import { UUID } from "../brand.js";
 import { Decimal } from "../brand.js";
 
