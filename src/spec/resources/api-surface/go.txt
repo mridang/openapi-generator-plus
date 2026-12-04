@@ -436,6 +436,7 @@ field petstore/pkg/models.Reservation.Quantity int32 `json:"quantity"`
 field petstore/pkg/models.Reservation.ReservationId int64 `json:"reservationId"`
 field petstore/pkg/models.ReservationReceipt.ExpiresAt petstore/pkg/models.DateTime `json:"expiresAt"`
 field petstore/pkg/models.ReservationReceipt.ReceiptCode string `json:"receiptCode"`
+field petstore/pkg/models.ReservationReceipt.Treatment *petstore/pkg/models.TreatmentChoice `json:"treatment,omitempty"`
 field petstore/pkg/models.ReservedWordRequired.Event string `json:"event"`
 field petstore/pkg/models.ReservedWordRequired.Type string `json:"type"`
 field petstore/pkg/models.Result.Ok *bool `json:"ok,omitempty"`
@@ -744,6 +745,7 @@ func petstore/pkg/models.NewLetter() *petstore/pkg/models.Letter
 func petstore/pkg/models.NewLetterParcel(petstore/pkg/models.Letter) petstore/pkg/models.Parcel
 func petstore/pkg/models.NewMedication(string) *petstore/pkg/models.Medication
 func petstore/pkg/models.NewMedicationPetTreatment(petstore/pkg/models.Medication) petstore/pkg/models.PetTreatment
+func petstore/pkg/models.NewMedicationTreatmentChoice(petstore/pkg/models.Medication) petstore/pkg/models.TreatmentChoice
 func petstore/pkg/models.NewMedicationTreatmentRecord(petstore/pkg/models.Medication) petstore/pkg/models.TreatmentRecord
 func petstore/pkg/models.NewMemberNotFound() *petstore/pkg/models.MemberNotFound
 func petstore/pkg/models.NewMemo(string) *petstore/pkg/models.Memo
@@ -810,8 +812,10 @@ func petstore/pkg/models.NewStringSliceReadingShape([]string) petstore/pkg/model
 func petstore/pkg/models.NewSubscription(petstore/pkg/models.Rank) *petstore/pkg/models.Subscription
 func petstore/pkg/models.NewSurgery(string) *petstore/pkg/models.Surgery
 func petstore/pkg/models.NewSurgeryPetTreatment(petstore/pkg/models.Surgery) petstore/pkg/models.PetTreatment
+func petstore/pkg/models.NewSurgeryTreatmentChoice(petstore/pkg/models.Surgery) petstore/pkg/models.TreatmentChoice
 func petstore/pkg/models.NewSurgeryTreatmentRecord(petstore/pkg/models.Surgery) petstore/pkg/models.TreatmentRecord
 func petstore/pkg/models.NewTag() *petstore/pkg/models.Tag
+func petstore/pkg/models.NewTreatmentChoice(any) petstore/pkg/models.TreatmentChoice
 func petstore/pkg/models.NewTreatmentRecord(...any) petstore/pkg/models.TreatmentRecord
 func petstore/pkg/models.NewTreeNode(string) *petstore/pkg/models.TreeNode
 func petstore/pkg/models.NewTruck(string) *petstore/pkg/models.Truck
@@ -1398,6 +1402,8 @@ method (*petstore/pkg/models.Swatch).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Tag).Equal(*petstore/pkg/models.Tag) bool
 method (*petstore/pkg/models.Tag).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Tier).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.TreatmentChoice).Equal(*petstore/pkg/models.TreatmentChoice) bool
+method (*petstore/pkg/models.TreatmentChoice).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TreatmentRecord).Equal(*petstore/pkg/models.TreatmentRecord) bool
 method (*petstore/pkg/models.TreatmentRecord).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.TreeNode).Equal(*petstore/pkg/models.TreeNode) bool
@@ -2113,6 +2119,8 @@ method (petstore/pkg/models.ReservationReceipt).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ReservationReceipt).String() string
 method (petstore/pkg/models.ReservationReceipt).WithExpiresAt(petstore/pkg/models.DateTime) petstore/pkg/models.ReservationReceipt
 method (petstore/pkg/models.ReservationReceipt).WithReceiptCode(string) petstore/pkg/models.ReservationReceipt
+method (petstore/pkg/models.ReservationReceipt).WithTreatment(petstore/pkg/models.TreatmentChoice) petstore/pkg/models.ReservationReceipt
+method (petstore/pkg/models.ReservationReceipt).WithoutTreatment() petstore/pkg/models.ReservationReceipt
 method (petstore/pkg/models.ReserveStockResponse).ActualInstance() any
 method (petstore/pkg/models.ReserveStockResponse).AsReservation() (petstore/pkg/models.Reservation, bool)
 method (petstore/pkg/models.ReserveStockResponse).AsReservationReceipt() (petstore/pkg/models.ReservationReceipt, bool)
@@ -2231,6 +2239,12 @@ method (petstore/pkg/models.Tag).WithoutName() petstore/pkg/models.Tag
 method (petstore/pkg/models.Tier).IsValid() bool
 method (petstore/pkg/models.Tier).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Tier).String() string
+method (petstore/pkg/models.TreatmentChoice).ActualInstance() any
+method (petstore/pkg/models.TreatmentChoice).AsMedication() (petstore/pkg/models.Medication, bool)
+method (petstore/pkg/models.TreatmentChoice).AsSurgery() (petstore/pkg/models.Surgery, bool)
+method (petstore/pkg/models.TreatmentChoice).IsMedication() bool
+method (petstore/pkg/models.TreatmentChoice).IsSurgery() bool
+method (petstore/pkg/models.TreatmentChoice).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.TreatmentRecord).ActualInstance() any
 method (petstore/pkg/models.TreatmentRecord).AsMedication() (petstore/pkg/models.Medication, bool)
 method (petstore/pkg/models.TreatmentRecord).AsSurgery() (petstore/pkg/models.Surgery, bool)
@@ -2763,6 +2777,7 @@ type petstore/pkg/models.Surgery struct
 type petstore/pkg/models.Swatch string
 type petstore/pkg/models.Tag struct
 type petstore/pkg/models.Tier string
+type petstore/pkg/models.TreatmentChoice struct
 type petstore/pkg/models.TreatmentRecord struct
 type petstore/pkg/models.TreeNode struct
 type petstore/pkg/models.Truck struct

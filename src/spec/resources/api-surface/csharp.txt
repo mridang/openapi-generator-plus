@@ -2283,6 +2283,7 @@ PetstoreClient.Models.ReservationReceipt: protected virtual System.Type Equality
 PetstoreClient.Models.ReservationReceipt: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.ReservationReceipt: public .ctor()
 PetstoreClient.Models.ReservationReceipt: public .ctor(string receiptCode, System.DateTimeOffset expiresAt)
+PetstoreClient.Models.ReservationReceipt: public PetstoreClient.Models.TreatmentChoice? Treatment { get; init; }
 PetstoreClient.Models.ReservationReceipt: public override bool Equals(object? obj)
 PetstoreClient.Models.ReservationReceipt: public override int GetHashCode()
 PetstoreClient.Models.ReservationReceipt: public override string ToString()
@@ -2524,6 +2525,17 @@ PetstoreClient.Models.Tag: public virtual bool Equals(PetstoreClient.Models.Tag?
 PetstoreClient.Models.Tier: Large = 2
 PetstoreClient.Models.Tier: Medium = 1
 PetstoreClient.Models.Tier: Small = 0
+PetstoreClient.Models.TreatmentChoice: public .ctor(object value)
+PetstoreClient.Models.TreatmentChoice: public PetstoreClient.Models.Medication? AsMedication()
+PetstoreClient.Models.TreatmentChoice: public PetstoreClient.Models.Surgery? AsSurgery()
+PetstoreClient.Models.TreatmentChoice: public bool Equals(PetstoreClient.Models.TreatmentChoice? other)
+PetstoreClient.Models.TreatmentChoice: public bool IsMedication()
+PetstoreClient.Models.TreatmentChoice: public bool IsSurgery()
+PetstoreClient.Models.TreatmentChoice: public object? ActualInstance { get; }
+PetstoreClient.Models.TreatmentChoice: public override bool Equals(object? obj)
+PetstoreClient.Models.TreatmentChoice: public override int GetHashCode()
+PetstoreClient.Models.TreatmentChoice: public static PetstoreClient.Models.TreatmentChoice FromMedication(PetstoreClient.Models.Medication value)
+PetstoreClient.Models.TreatmentChoice: public static PetstoreClient.Models.TreatmentChoice FromSurgery(PetstoreClient.Models.Surgery value)
 PetstoreClient.Models.TreatmentRecord: public .ctor(System.Collections.Generic.IReadOnlyList<object> matchedInstances)
 PetstoreClient.Models.TreatmentRecord: public .ctor(object value)
 PetstoreClient.Models.TreatmentRecord: public PetstoreClient.Models.Medication? AsMedication()
@@ -2794,6 +2806,7 @@ public class PetstoreClient.Models.ReadingLevel : System.IEquatable<PetstoreClie
 public class PetstoreClient.Models.ReadingShape : System.IEquatable<PetstoreClient.Models.ReadingShape>
 public class PetstoreClient.Models.ReserveStockResponse : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.ReserveStockResponse>
 public class PetstoreClient.Models.SetPetAvatarThumbnailRequest : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.SetPetAvatarThumbnailRequest>
+public class PetstoreClient.Models.TreatmentChoice : PetstoreClient.IOneOfWrapper, System.IEquatable<PetstoreClient.Models.TreatmentChoice>
 public class PetstoreClient.Models.TreatmentRecord : System.IEquatable<PetstoreClient.Models.TreatmentRecord>
 public delegate PetstoreClient.Errors.ApiException PetstoreClient.Errors.ErrorFactory(string requestMethod, string requestPath, int statusCode, PetstoreClient.ResponseHeaders responseHeaders, string responseBody)
 public enum PetstoreClient.Auth.ApiKeyLocation : int
