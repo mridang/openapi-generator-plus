@@ -3891,6 +3891,16 @@ components:
           postcode:
             type: string
 
+    # A type: string schema whose oneOf members are all constants is one enum (the JSON Schema
+    # enum idiom written as oneOf). Not referenced by an operation.
+    FulfilmentState:
+      type: string
+      oneOf:
+        - const: pending
+          title: Pending
+        - const: shipped
+          title: Shipped
+
     # Discriminator defaultMapping (#87, D187): a payload whose kind is missing or not in
     # the mapping decodes as the default variant, Letter. defaultMapping is an OpenAPI 3.2
     # field; the parser drops it, so the generator reads it from the raw document, and

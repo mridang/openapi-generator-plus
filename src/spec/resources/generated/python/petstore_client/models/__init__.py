@@ -39,6 +39,7 @@ from petstore_client.models.edge_cases import EdgeCases as EdgeCases
 from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.error import Error as Error
 from petstore_client.models.freeform import Freeform as Freeform
+from petstore_client.models.fulfilment_state import FulfilmentState as FulfilmentState
 from petstore_client.models.geo_point import GeoPoint as GeoPoint
 from petstore_client.models.ledger import Ledger as Ledger
 from petstore_client.models.letter import Letter as Letter
