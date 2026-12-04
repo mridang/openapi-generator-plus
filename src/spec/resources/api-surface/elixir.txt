@@ -511,7 +511,7 @@
 @type PetstoreClient.Models.RejectedRequest.t() :: %PetstoreClient.Models.RejectedRequest{code: integer() | nil, message: String.t() | nil}
 @type PetstoreClient.Models.RequiredNullable.t() :: %PetstoreClient.Models.RequiredNullable{note: String.t() | nil}
 @type PetstoreClient.Models.Reservation.t() :: %PetstoreClient.Models.Reservation{quantity: integer(), reservation_id: integer()}
-@type PetstoreClient.Models.ReservationReceipt.t() :: %PetstoreClient.Models.ReservationReceipt{expires_at: DateTime.t(), receipt_code: String.t()}
+@type PetstoreClient.Models.ReservationReceipt.t() :: %PetstoreClient.Models.ReservationReceipt{expires_at: DateTime.t(), receipt_code: String.t(), treatment: PetstoreClient.Models.TreatmentChoice.t() | nil}
 @type PetstoreClient.Models.ReserveStockResponse.t() :: term()
 @type PetstoreClient.Models.ReservedWordRequired.t() :: %PetstoreClient.Models.ReservedWordRequired{event: String.t(), type: String.t()}
 @type PetstoreClient.Models.Result.t() :: %PetstoreClient.Models.Result{ok: boolean() | nil}
@@ -534,6 +534,7 @@
 @type PetstoreClient.Models.Swatch.t() :: :red | :green | :blue
 @type PetstoreClient.Models.Tag.t() :: %PetstoreClient.Models.Tag{id: integer() | nil, name: String.t() | nil}
 @type PetstoreClient.Models.Tier.t() :: :small | :medium | :large
+@type PetstoreClient.Models.TreatmentChoice.t() :: term()
 @type PetstoreClient.Models.TreatmentRecord.t() :: term()
 @type PetstoreClient.Models.TreeNode.t() :: %PetstoreClient.Models.TreeNode{child: t() | nil, value: String.t()}
 @type PetstoreClient.Models.Truck.t() :: %PetstoreClient.Models.Truck{payload_kg: integer() | nil, plate: String.t(), vehicle_type: String.t()}
@@ -1614,6 +1615,14 @@ def PetstoreClient.Models.Tier.large/0
 def PetstoreClient.Models.Tier.medium/0
 def PetstoreClient.Models.Tier.small/0
 def PetstoreClient.Models.Tier.value/1 (t()) :: String.t()
+def PetstoreClient.Models.TreatmentChoice.as_medication/1 (t()) :: PetstoreClient.Models.Medication.t() | nil
+def PetstoreClient.Models.TreatmentChoice.as_surgery/1 (t()) :: PetstoreClient.Models.Surgery.t() | nil
+def PetstoreClient.Models.TreatmentChoice.build/1 (term()) :: term()
+def PetstoreClient.Models.TreatmentChoice.from_medication/1 (PetstoreClient.Models.Medication.t()) :: PetstoreClient.Models.Medication.t()
+def PetstoreClient.Models.TreatmentChoice.from_surgery/1 (PetstoreClient.Models.Surgery.t()) :: PetstoreClient.Models.Surgery.t()
+def PetstoreClient.Models.TreatmentChoice.medication?/1 (t()) :: boolean()
+def PetstoreClient.Models.TreatmentChoice.openapi_one_of/0 () :: [atom(), ...]
+def PetstoreClient.Models.TreatmentChoice.surgery?/1 (t()) :: boolean()
 def PetstoreClient.Models.TreatmentRecord.actual_instance/1 (t()) :: term()
 def PetstoreClient.Models.TreatmentRecord.as_medication/1 (t()) :: PetstoreClient.Models.Medication.t() | nil
 def PetstoreClient.Models.TreatmentRecord.as_surgery/1 (t()) :: PetstoreClient.Models.Surgery.t() | nil
@@ -2023,6 +2032,7 @@ defmodule PetstoreClient.Models.Surgery
 defmodule PetstoreClient.Models.Swatch
 defmodule PetstoreClient.Models.Tag
 defmodule PetstoreClient.Models.Tier
+defmodule PetstoreClient.Models.TreatmentChoice
 defmodule PetstoreClient.Models.TreatmentRecord
 defmodule PetstoreClient.Models.TreeNode
 defmodule PetstoreClient.Models.Truck
@@ -2149,7 +2159,7 @@ defstruct PetstoreClient.Models.PetWithOwner [:category, :homepage_url, :id, :li
 defstruct PetstoreClient.Models.PriceBounds [:amount]
 defstruct PetstoreClient.Models.RejectedAdoption [:adoption_id, :outcome, :reason]
 defstruct PetstoreClient.Models.Reservation [:quantity, :reservation_id]
-defstruct PetstoreClient.Models.ReservationReceipt [:expires_at, :receipt_code]
+defstruct PetstoreClient.Models.ReservationReceipt [:expires_at, :receipt_code, :treatment]
 defstruct PetstoreClient.Models.Surgery [:duration_minutes, :notes, :procedure_name]
 defstruct PetstoreClient.Models.WetFood [:food_type, :volume_ml]
 defstruct PetstoreClient.Page [:items, :next_cursor, :result]

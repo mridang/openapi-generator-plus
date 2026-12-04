@@ -3366,9 +3366,11 @@ com.example.petstore.models.Reservation: public static com.example.petstore.mode
 com.example.petstore.models.ReservationReceipt$Builder: public com.example.petstore.models.ReservationReceipt build()
 com.example.petstore.models.ReservationReceipt$Builder: public com.example.petstore.models.ReservationReceipt$Builder expiresAt(java.time.OffsetDateTime)
 com.example.petstore.models.ReservationReceipt$Builder: public com.example.petstore.models.ReservationReceipt$Builder receiptCode(java.lang.String)
+com.example.petstore.models.ReservationReceipt$Builder: public com.example.petstore.models.ReservationReceipt$Builder treatment(com.example.petstore.models.TreatmentChoice)
 com.example.petstore.models.ReservationReceipt: public boolean equals(java.lang.Object)
 com.example.petstore.models.ReservationReceipt: public com.example.petstore.models.ReservationReceipt$Builder toBuilder()
 com.example.petstore.models.ReservationReceipt: public com.example.petstore.models.ReservationReceipt(java.lang.String, java.time.OffsetDateTime)
+com.example.petstore.models.ReservationReceipt: public final com.example.petstore.models.TreatmentChoice treatment
 com.example.petstore.models.ReservationReceipt: public final java.lang.String receiptCode
 com.example.petstore.models.ReservationReceipt: public final java.time.OffsetDateTime expiresAt
 com.example.petstore.models.ReservationReceipt: public int hashCode()
@@ -3604,6 +3606,16 @@ com.example.petstore.models.Tier: public static com.example.petstore.models.Tier
 com.example.petstore.models.Tier: public static final com.example.petstore.models.Tier LARGE
 com.example.petstore.models.Tier: public static final com.example.petstore.models.Tier MEDIUM
 com.example.petstore.models.Tier: public static final com.example.petstore.models.Tier SMALL
+com.example.petstore.models.TreatmentChoice: public boolean equals(java.lang.Object)
+com.example.petstore.models.TreatmentChoice: public boolean isMedication()
+com.example.petstore.models.TreatmentChoice: public boolean isSurgery()
+com.example.petstore.models.TreatmentChoice: public com.example.petstore.models.TreatmentChoice(java.lang.Object)
+com.example.petstore.models.TreatmentChoice: public int hashCode()
+com.example.petstore.models.TreatmentChoice: public java.lang.Object getActualInstance()
+com.example.petstore.models.TreatmentChoice: public java.util.Optional<com.example.petstore.models.Medication> asMedication()
+com.example.petstore.models.TreatmentChoice: public java.util.Optional<com.example.petstore.models.Surgery> asSurgery()
+com.example.petstore.models.TreatmentChoice: public static com.example.petstore.models.TreatmentChoice ofMedication(com.example.petstore.models.Medication)
+com.example.petstore.models.TreatmentChoice: public static com.example.petstore.models.TreatmentChoice ofSurgery(com.example.petstore.models.Surgery)
 com.example.petstore.models.TreatmentRecord: public boolean equals(java.lang.Object)
 com.example.petstore.models.TreatmentRecord: public boolean isMedication()
 com.example.petstore.models.TreatmentRecord: public boolean isSurgery()
@@ -3807,6 +3819,7 @@ public class com.example.petstore.models.StrictTag
 public class com.example.petstore.models.Subscription
 public class com.example.petstore.models.Surgery
 public class com.example.petstore.models.Tag
+public class com.example.petstore.models.TreatmentChoice
 public class com.example.petstore.models.TreatmentRecord
 public class com.example.petstore.models.TreeNode
 public class com.example.petstore.models.Truck extends com.example.petstore.models.Vehicle

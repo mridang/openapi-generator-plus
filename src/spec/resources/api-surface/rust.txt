@@ -209,6 +209,7 @@ enum petstore::models::Stage
 enum petstore::models::SubscriptionIntervalEnum
 enum petstore::models::Swatch
 enum petstore::models::Tier
+enum petstore::models::TreatmentChoice
 enum petstore::models::Vehicle
 field petstore::CallInfo::clock: Arc<dyn petstore::Clock>
 field petstore::CallInfo::method: String
@@ -866,6 +867,7 @@ field petstore::models::Reservation::quantity: i32
 field petstore::models::Reservation::reservation_id: i64
 field petstore::models::ReservationReceipt::expires_at: petstore::date_time::DateTime
 field petstore::models::ReservationReceipt::receipt_code: String
+field petstore::models::ReservationReceipt::treatment: Option<petstore::models::TreatmentChoice>
 field petstore::models::ReservedWordRequired::event: String
 field petstore::models::ReservedWordRequired::type: String
 field petstore::models::Roster::additional_properties: HashMap<String, petstore::models::Category>
@@ -2208,6 +2210,7 @@ fn petstore::models::Reservation::with_reservation_id(self, i64) -> Self
 fn petstore::models::ReservationReceipt::new(String, petstore::date_time::DateTime) -> Self
 fn petstore::models::ReservationReceipt::with_expires_at(self, petstore::date_time::DateTime) -> Self
 fn petstore::models::ReservationReceipt::with_receipt_code(self, String) -> Self
+fn petstore::models::ReservationReceipt::with_treatment(self, petstore::models::TreatmentChoice) -> Self
 fn petstore::models::ReservedWordRequired::new(String, String) -> Self
 fn petstore::models::ReservedWordRequired::with_event(self, String) -> Self
 fn petstore::models::ReservedWordRequired::with_type(self, String) -> Self
@@ -2558,6 +2561,7 @@ impl Clone for petstore::models::Surgery
 impl Clone for petstore::models::Swatch
 impl Clone for petstore::models::Tag
 impl Clone for petstore::models::Tier
+impl Clone for petstore::models::TreatmentChoice
 impl Clone for petstore::models::TreatmentRecord
 impl Clone for petstore::models::TreeNode
 impl Clone for petstore::models::Truck
@@ -2861,6 +2865,7 @@ impl Debug for petstore::models::Surgery
 impl Debug for petstore::models::Swatch
 impl Debug for petstore::models::Tag
 impl Debug for petstore::models::Tier
+impl Debug for petstore::models::TreatmentChoice
 impl Debug for petstore::models::TreatmentRecord
 impl Debug for petstore::models::TreeNode
 impl Debug for petstore::models::Truck
@@ -3386,6 +3391,7 @@ impl PartialEq for petstore::models::Surgery
 impl PartialEq for petstore::models::Swatch
 impl PartialEq for petstore::models::Tag
 impl PartialEq for petstore::models::Tier
+impl PartialEq for petstore::models::TreatmentChoice
 impl PartialEq for petstore::models::TreatmentRecord
 impl PartialEq for petstore::models::TreeNode
 impl PartialEq for petstore::models::Truck
@@ -3512,6 +3518,7 @@ impl StructuralPartialEq for petstore::models::Surgery
 impl StructuralPartialEq for petstore::models::Swatch
 impl StructuralPartialEq for petstore::models::Tag
 impl StructuralPartialEq for petstore::models::Tier
+impl StructuralPartialEq for petstore::models::TreatmentChoice
 impl StructuralPartialEq for petstore::models::TreatmentRecord
 impl StructuralPartialEq for petstore::models::TreeNode
 impl StructuralPartialEq for petstore::models::Truck
@@ -3787,6 +3794,7 @@ impl serde::Serialize for petstore::models::Surgery
 impl serde::Serialize for petstore::models::Swatch
 impl serde::Serialize for petstore::models::Tag
 impl serde::Serialize for petstore::models::Tier
+impl serde::Serialize for petstore::models::TreatmentChoice
 impl serde::Serialize for petstore::models::TreatmentRecord
 impl serde::Serialize for petstore::models::TreeNode
 impl serde::Serialize for petstore::models::Truck
@@ -3900,6 +3908,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Surgery
 impl<'de> serde::Deserialize<'de> for petstore::models::Swatch
 impl<'de> serde::Deserialize<'de> for petstore::models::Tag
 impl<'de> serde::Deserialize<'de> for petstore::models::Tier
+impl<'de> serde::Deserialize<'de> for petstore::models::TreatmentChoice
 impl<'de> serde::Deserialize<'de> for petstore::models::TreatmentRecord
 impl<'de> serde::Deserialize<'de> for petstore::models::TreeNode
 impl<'de> serde::Deserialize<'de> for petstore::models::Truck
@@ -4502,5 +4511,7 @@ variant petstore::models::Swatch::Red
 variant petstore::models::Tier::Large
 variant petstore::models::Tier::Medium
 variant petstore::models::Tier::Small
+variant petstore::models::TreatmentChoice::Medication(petstore::models::Medication)
+variant petstore::models::TreatmentChoice::Surgery(petstore::models::Surgery)
 variant petstore::models::Vehicle::Car(petstore::models::Car)
 variant petstore::models::Vehicle::Truck(petstore::models::Truck)

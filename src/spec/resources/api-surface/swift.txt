@@ -2898,12 +2898,13 @@ PetstoreClient.ReservationReceipt: conforms to Swift.Equatable
 PetstoreClient.ReservationReceipt: conforms to Swift.Hashable
 PetstoreClient.ReservationReceipt: conforms to Swift.Sendable
 PetstoreClient.ReservationReceipt: conforms to Swift.SendableMetatype
-PetstoreClient.ReservationReceipt: func copy(receiptCode: String? = nil, expiresAt: Date? = nil) -> ReservationReceipt
+PetstoreClient.ReservationReceipt: func copy(receiptCode: String? = nil, expiresAt: Date? = nil, treatment: TreatmentChoice?? = .none) -> ReservationReceipt
 PetstoreClient.ReservationReceipt: func encode(to: any Encoder) throws
 PetstoreClient.ReservationReceipt: init(from: any Decoder) throws
-PetstoreClient.ReservationReceipt: init(receiptCode: String, expiresAt: Date)
+PetstoreClient.ReservationReceipt: init(receiptCode: String, expiresAt: Date, treatment: TreatmentChoice? = nil)
 PetstoreClient.ReservationReceipt: let expiresAt: Date
 PetstoreClient.ReservationReceipt: let receiptCode: String
+PetstoreClient.ReservationReceipt: let treatment: TreatmentChoice?
 PetstoreClient.ReserveStockOptions: conforms to Swift.Sendable
 PetstoreClient.ReserveStockOptions: conforms to Swift.SendableMetatype
 PetstoreClient.ReserveStockOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -3678,6 +3679,27 @@ PetstoreClient.TransportOptionsBuilder: @discardableResult func userAgent(_: Str
 PetstoreClient.TransportOptionsBuilder: @discardableResult func verifySsl(_: Bool) -> TransportOptionsBuilder
 PetstoreClient.TransportOptionsBuilder: func build() throws -> TransportOptions
 PetstoreClient.TransportOptionsBuilder: init()
+PetstoreClient.TreatmentChoice: conforms to Swift.Copyable
+PetstoreClient.TreatmentChoice: conforms to Swift.Decodable
+PetstoreClient.TreatmentChoice: conforms to Swift.Encodable
+PetstoreClient.TreatmentChoice: conforms to Swift.Equatable
+PetstoreClient.TreatmentChoice: conforms to Swift.Hashable
+PetstoreClient.TreatmentChoice: conforms to Swift.Sendable
+PetstoreClient.TreatmentChoice: conforms to Swift.SendableMetatype
+PetstoreClient.TreatmentChoice: func actualInstance() -> Any
+PetstoreClient.TreatmentChoice: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.TreatmentChoice: func encode(to: any Encoder) throws
+PetstoreClient.TreatmentChoice: func hash(into: inout Hasher)
+PetstoreClient.TreatmentChoice: init(_: Medication)
+PetstoreClient.TreatmentChoice: init(_: Surgery)
+PetstoreClient.TreatmentChoice: init(from: any Decoder) throws
+PetstoreClient.TreatmentChoice: static func == (: TreatmentChoice,: TreatmentChoice) -> Bool
+PetstoreClient.TreatmentChoice: static func fromMedication(_: Medication) -> TreatmentChoice
+PetstoreClient.TreatmentChoice: static func fromSurgery(_: Surgery) -> TreatmentChoice
+PetstoreClient.TreatmentChoice: var asMedication: Medication? { get }
+PetstoreClient.TreatmentChoice: var asSurgery: Surgery? { get }
+PetstoreClient.TreatmentChoice: var isMedication: Bool { get }
+PetstoreClient.TreatmentChoice: var isSurgery: Bool { get }
 PetstoreClient.TreatmentRecord: conforms to Swift.Copyable
 PetstoreClient.TreatmentRecord: conforms to Swift.Decodable
 PetstoreClient.TreatmentRecord: conforms to Swift.Encodable
@@ -4203,6 +4225,7 @@ PetstoreClient: struct SystemClock
 PetstoreClient: struct Tag
 PetstoreClient: struct TakeLockOptions
 PetstoreClient: struct TraceMemoOptions
+PetstoreClient: struct TreatmentChoice
 PetstoreClient: struct TreatmentRecord
 PetstoreClient: struct TreeNode
 PetstoreClient: struct Truck

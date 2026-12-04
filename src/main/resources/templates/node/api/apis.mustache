@@ -397,14 +397,14 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
       {{#vendorExtensions.op.hasMultiple2xx}}(json: unknown, statusCode: number): {{{returnType}}} => {
 {{#vendorExtensions.op.successResponses}}
         if ({{#isRange}}statusCode >= 200 && statusCode < 300{{/isRange}}{{^isRange}}statusCode === {{statusCode}}{{/isRange}}) {
-          return ObjectSerializer.deserialize(json, {{{returnType}}})!;
+          return {{#wrapsReturn}}new {{wrapClass}}(ObjectSerializer.deserialize(json, {{{returnType}}})!){{/wrapsReturn}}{{^wrapsReturn}}ObjectSerializer.deserialize(json, {{{returnType}}})!{{/wrapsReturn}};
         }
 {{/vendorExtensions.op.successResponses}}
         /* An undeclared success status decodes as the union return type: the
          * first member, in declaration order, that the body decodes as wins. */
         const candidates: Array<(value: unknown) => unknown> = [
 {{#vendorExtensions.op.successResponses}}
-          (value: unknown) => ObjectSerializer.deserialize(value, {{{returnType}}}),
+          (value: unknown) => {{#wrapsReturn}}new {{wrapClass}}(ObjectSerializer.deserialize(value, {{{returnType}}})!){{/wrapsReturn}}{{^wrapsReturn}}ObjectSerializer.deserialize(value, {{{returnType}}}){{/wrapsReturn}},
 {{/vendorExtensions.op.successResponses}}
         ];
         let lastError: unknown;

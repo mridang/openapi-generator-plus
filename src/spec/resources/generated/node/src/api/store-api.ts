@@ -2123,17 +2123,26 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
       "application/json",
       (json: unknown, statusCode: number): ReserveStockResponse => {
         if (statusCode === 200) {
-          return ObjectSerializer.deserialize(json, Reservation)!;
+          return new ReserveStockResponse(
+            ObjectSerializer.deserialize(json, Reservation)!,
+          );
         }
         if (statusCode === 201) {
-          return ObjectSerializer.deserialize(json, ReservationReceipt)!;
+          return new ReserveStockResponse(
+            ObjectSerializer.deserialize(json, ReservationReceipt)!,
+          );
         }
         /* An undeclared success status decodes as the union return type: the
          * first member, in declaration order, that the body decodes as wins. */
         const candidates: Array<(value: unknown) => unknown> = [
-          (value: unknown) => ObjectSerializer.deserialize(value, Reservation),
           (value: unknown) =>
-            ObjectSerializer.deserialize(value, ReservationReceipt),
+            new ReserveStockResponse(
+              ObjectSerializer.deserialize(value, Reservation)!,
+            ),
+          (value: unknown) =>
+            new ReserveStockResponse(
+              ObjectSerializer.deserialize(value, ReservationReceipt)!,
+            ),
         ];
         let lastError: unknown;
         for (const decode of candidates) {
