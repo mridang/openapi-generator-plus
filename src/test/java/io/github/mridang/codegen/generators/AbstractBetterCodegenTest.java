@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -20,6 +21,7 @@ import io.github.mridang.codegen.generators.ruby.BetterRubyCodegen;
 import io.github.mridang.codegen.generators.rust.BetterRustCodegen;
 import io.github.mridang.codegen.generators.swift.BetterSwiftCodegen;
 import java.io.IOException;
+import javax.annotation.Nullable;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -2664,5 +2666,63 @@ class AbstractBetterCodegenTest {
     @SuppressWarnings("unchecked")
     private static Map<String, Object> paramDecorator(CodegenParameter param) {
         return Objects.requireNonNull((Map<String, Object>) param.vendorExtensions.get("param"));
+    }
+
+    /** A Kotlin codegen with a limit of {@code limit} that marks a long line with a comment above it. */
+    private static AbstractBetterCodegen markingCodegen(int limit, Path outputDir) {
+        AbstractBetterCodegen codegen =
+                new BetterKotlinCodegen() {
+                    @Override
+                    protected int maxLineLength() {
+                        return limit;
+                    }
+
+                    @Override
+                    @Nullable
+                    protected List<String> markLongLine(
+                            String relativePath, List<String> lines, int index) {
+                        if (!relativePath.endsWith(".kt")) {
+                            return null;
+                        }
+                        final List<String> marked = new ArrayList<>(lines);
+                        marked.add(index, "// MARK");
+                        return marked;
+                    }
+                };
+        codegen.setOutputDir(outputDir.toString());
+        return codegen;
+    }
+
+    @Test
+    void theLineGuardMarksEachLongLineOfAClaimedFileAndNoOtherLine(@TempDir Path dir)
+            throws IOException {
+        Files.writeString(dir.resolve("Api.kt"), "short\nlong line here\nshort\nlong again\n");
+        Files.writeString(dir.resolve("README.md"), "long line here\n");
+
+        markingCodegen(5, dir).enforceMaxLineLength();
+
+        assertEquals(
+                "short\n// MARK\nlong line here\nshort\n// MARK\nlong again\n",
+                Files.readString(dir.resolve("Api.kt")));
+        assertEquals("long line here\n", Files.readString(dir.resolve("README.md")));
+    }
+
+    @Test
+    void theLineGuardLeavesAFileThatIsNotTextAlone(@TempDir Path dir) throws IOException {
+        byte[] binary = {(byte) 0xC3, (byte) 0x28};
+        Files.write(dir.resolve("Blob.kt"), binary);
+
+        markingCodegen(1, dir).enforceMaxLineLength();
+
+        assertArrayEquals(binary, Files.readAllBytes(dir.resolve("Blob.kt")));
+    }
+
+    @Test
+    void theLineGuardDoesNothingWhereNoLimitIsEnforced(@TempDir Path dir) throws IOException {
+        Files.writeString(dir.resolve("Api.kt"), "a line that is long\n");
+
+        markingCodegen(0, dir).enforceMaxLineLength();
+
+        assertEquals("a line that is long\n", Files.readString(dir.resolve("Api.kt")));
     }
 }

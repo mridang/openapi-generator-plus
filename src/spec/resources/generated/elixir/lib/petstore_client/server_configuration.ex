@@ -97,6 +97,7 @@ defmodule PetstoreClient.ServerConfiguration do
 
         if var.enum_values != [] and value not in var.enum_values do
           raise ArgumentError,
+                # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
                 "Invalid value '#{value}' for server variable '#{var_name}'. Allowed values: [#{Enum.join(var.enum_values, ", ")}]"
         end
 

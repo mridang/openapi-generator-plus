@@ -10,6 +10,7 @@
 
 defmodule PetstoreClient.Models.Pet do
   @moduledoc """
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   A pet in the store. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
 
   **Deprecated field** `status` — this property is deprecated.

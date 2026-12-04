@@ -76,11 +76,13 @@ defmodule PetstoreClient.ConstraintValidator do
        do: check_pet_store_catalog_entry_batch_of_revision_history_entries(value, prefix)
 
   defp validate_value(
+         # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
          %PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields{} =
            value,
          prefix
        ),
        do:
+         # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
          check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
            value,
            prefix
@@ -323,6 +325,7 @@ defmodule PetstoreClient.ConstraintValidator do
   end
 
   # Checks the properties of the model in declaration order.
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   defp check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
          value,
          prefix

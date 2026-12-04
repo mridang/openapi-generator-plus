@@ -353,6 +353,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     server = %PetstoreClient.ServerConfiguration{url_template: "http://other.example.com"}
 
     assert_raise ArgumentError,
+                 # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
                  ~r/unknown keys \[:server\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :cancellation_token\]/,
                  fn -> PetstoreClient.Api.PetApi.update_pet(api, 1, pet, nil, server: server) end
   end
@@ -360,6 +361,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   @tag bhv: "langelixir082"
   test "a misspelt content type option is rejected rather than ignored", %{api: api} do
     assert_raise ArgumentError,
+                 # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
                  ~r/unknown keys \[:contnet_type\] in .*, the allowed keys are: \[:timeout, :headers, :max_retries, :raw_query, :cancellation_token\]/,
                  fn ->
                    PetstoreClient.Api.PetApi.set_pet_avatar_jpeg(
@@ -394,6 +396,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     }
 
     assert_raise ArgumentError,
+                 # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
                  ~s(Invalid value 'attacker.net/x#' for server variable 'environment'. Allowed values: [staging, sandbox]),
                  fn -> PetstoreClient.Api.GetStagingPetInfoServer.StagingServer.url(server) end
   end
@@ -1082,6 +1085,7 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   @tag bhv: "options800"
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   test "a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message" do
     for raw_query <- ["a b", "a#b", "%zz", "caf\u00E9"] do
       {api, name} = raw_query_api()
@@ -3282,6 +3286,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     def record_pet_catalog_entry(
           _api,
           pet_id,
+          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
           _pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
           _options \\ nil,
           _opts \\ []
@@ -3294,6 +3299,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     def record_pet_catalog_entry!(
           _api,
           pet_id,
+          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
           _pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
           _options \\ nil,
           _opts \\ []
@@ -3306,6 +3312,7 @@ defmodule PetstoreClient.Api.PetApiTest do
     def record_pet_catalog_entry_with_http_info(
           _api,
           pet_id,
+          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
           _pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
           _options \\ nil,
           _opts \\ []

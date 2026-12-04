@@ -1025,6 +1025,7 @@ defmodule PetstoreClient.ObjectSerializer do
   # format: ipv4 and format: ipv6 - the plain text of an address, read into the `:inet`
   # tuple. A prefix length, a zone id, brackets, surrounding whitespace, a leading zero
   # and an address of the other family are refused, which `:inet` alone would accept.
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   @ipv4_regex ~r/\A(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(?:\.(?:25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}\z/
   @ipv6_regex ~r/\A[0-9A-Fa-f:.]+\z/
 

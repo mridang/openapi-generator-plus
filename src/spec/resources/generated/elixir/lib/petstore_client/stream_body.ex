@@ -35,6 +35,7 @@ defmodule PetstoreClient.StreamBody do
 
   @type t :: %__MODULE__{owner: pid()}
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   @typedoc "What opening a body takes: the Req request, the options of this hop, the idle timeout and the owners table of the client."
   @type spec :: %{
           required(:req) => term(),

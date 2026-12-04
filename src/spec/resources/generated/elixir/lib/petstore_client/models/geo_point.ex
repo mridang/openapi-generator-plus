@@ -36,6 +36,7 @@ defmodule PetstoreClient.Models.GeoPoint do
   end
 
   @doc """
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   Decodes a JSON array into the tuple. An array of any other length raises `SerializationError`, and so does a value that is not an array.
   """
   @spec build(term()) :: t()
@@ -59,6 +60,7 @@ defmodule PetstoreClient.Models.GeoPoint do
   end
 
   @doc """
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   Encodes the tuple as a JSON array of its elements in index order. A tuple of any other arity raises `SerializationError`.
   """
   @spec serialize(t()) :: [term()]

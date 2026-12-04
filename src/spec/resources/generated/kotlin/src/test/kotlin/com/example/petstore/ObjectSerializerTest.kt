@@ -4286,6 +4286,7 @@ class ObjectSerializerTest {
         @Tag("enums011")
         @DisplayName("a description with comment terminators or interpolation sigils still compiles")
         fun hostileDescriptionStaysAComment() {
+            @Suppress("ktlint:standard:max-line-length")
             val source = modelSource("Tier")
             assertTrue(
                 source.contains(

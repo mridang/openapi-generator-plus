@@ -805,6 +805,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -932,6 +933,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -1110,12 +1112,14 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Exports every order as JSON Lines, with an item schema beside the array schema
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   The success response is JSON Lines: the result is an `Enumerable` of the decoded items, one per line. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
 
   ## Parameters
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_event_bytes`.
 
   ## Returns
@@ -1221,12 +1225,14 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Exports every order as JSON Lines
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   The success response is JSON Lines: the result is an `Enumerable` of the decoded items, one per line. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
 
   ## Parameters
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_event_bytes`.
 
   ## Returns
@@ -1332,12 +1338,14 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Exports every order as a JSON text sequence
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   The success response is JSON Lines: the result is an `Enumerable` of the decoded items, one per line. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
 
   ## Parameters
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_event_bytes`.
 
   ## Returns
@@ -1400,6 +1408,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -1506,10 +1515,12 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `path_swatch` - Swatch
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -1695,6 +1706,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -1802,6 +1814,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -1909,6 +1922,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -2024,6 +2038,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -2131,6 +2146,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -2243,6 +2259,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list. Supports `:server` (per-call server override).
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   Response 200 example: A short memo
@@ -2408,6 +2425,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -2519,10 +2537,12 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -2727,6 +2747,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -2872,10 +2893,12 @@ defmodule PetstoreClient.Api.StoreApi do
   ## Parameters
     * `tracking_id` - String.t()
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -3087,10 +3110,12 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -3221,6 +3246,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -3328,6 +3354,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -3443,6 +3470,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -3558,6 +3586,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -3672,6 +3701,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -3797,6 +3827,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -3919,6 +3950,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -4052,6 +4084,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   Request body example: A short memo
@@ -4214,6 +4247,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -4333,6 +4367,7 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Reserve stock, answering with the existing or a new reservation
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   Answers 200 with the existing Reservation, or 201 with a ReservationReceipt for a newly created one; the two success bodies have different schemas.
 
   ## Parameters
@@ -4341,6 +4376,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -4451,10 +4487,12 @@ defmodule PetstoreClient.Api.StoreApi do
 
   ## Parameters
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -4627,6 +4665,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -4742,6 +4781,7 @@ defmodule PetstoreClient.Api.StoreApi do
 
     * `opts` - Keyword list.
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -4913,12 +4953,14 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Streams plain text notices as server-sent events
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   The success response is a server-sent events feed: the result is an `Enumerable` of `PetstoreClient.ServerSentEvent` structs. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
 
   ## Parameters
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`, `:max_event_bytes`.
 
   ## Returns
@@ -5031,12 +5073,14 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Streams order changes as server-sent events whose data is JSON
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   The success response is a server-sent events feed: the result is an `Enumerable` of `PetstoreClient.ServerSentEvent` structs. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
 
   ## Parameters
 
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`, `:max_event_bytes`.
 
   ## Returns
@@ -5172,12 +5216,15 @@ defmodule PetstoreClient.Api.StoreApi do
   @doc """
   Streams order changes as server-sent events
 
+  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   The success response is a server-sent events feed: the result is an `Enumerable` of `PetstoreClient.ServerSentEvent` structs. The first request is sent by this call and a failure of it is the `{:error, exception}`; a failure while reading raises. Close the stream with `close/1` when you stop early.
 
   ## Parameters
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
+    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `opts` - Keyword list. The per-call settings `:timeout`, `:headers`, `:max_retries`, `:raw_query` and `:cancellation_token`, and the stream settings `:idle_timeout`, `:max_reconnects`, `:reconnect_delay`, `:last_event_id`, `:max_event_bytes`.
 
   ## Returns

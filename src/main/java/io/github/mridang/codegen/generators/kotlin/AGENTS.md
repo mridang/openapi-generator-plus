@@ -331,6 +331,10 @@ Rule: every API group has an interface and the client has one where the language
 - Redirect refusals, the too-many-redirects message, `Invalid timeout` and the serializer messages now use the D16, D77 and D15 wording.
 - Not classified: D68 (a model missing required properties cannot be built) is marked "Needs user" for java, node and rust and "already canonical" for kotlin; the owner has not decided it.
 
+## Line length (the guard in AbstractBetterCodegen)
+
+Rule: a generated line longer than 140 characters is marked after the formatter runs, by `AbstractBetterCodegen.enforceMaxLineLength()`, so the formatter cannot undo the mark. ktlint 1.x has no comment directive, so `BetterKotlinCodegen.markLongLine` puts `@Suppress("ktlint:standard:max-line-length")` on the declaration containing the line, and a comment line is marked on the declaration below it. The limit is ktlint_official's default and is declared by `maxLineLength()`. Nothing else in the file changes, and no global rule is switched off.
+
 ## Build-breaking rules
 
 - ktlint 1.5.0 in `ktlint_official` style runs as `gradle ktlintCheck` with `ignoreFailures=false`; `.editorconfig` is the formatter configuration and any template change must produce ktlint-clean output.
