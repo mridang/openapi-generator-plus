@@ -1032,7 +1032,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
             } finally {
                 $this->retryDeadline = null;
             }
-            if (!$failure instanceof \PetstoreClient\Errors\NetworkException && $response !== null && !$this->isRetryableStatus($response->statusCode)) {
+            if (!$failure instanceof \PetstoreClient\Errors\NetworkException && !$this->isRetryableStatus($response->statusCode)) {
                 return $response;
             }
             if ($attempt >= $maxRetries) {
@@ -1055,8 +1055,7 @@ abstract class AbstractApiClient implements ApiClient, StreamingApiClient
         if ($failure instanceof \PetstoreClient\Errors\NetworkException) {
             throw $failure;
         }
-        /* The loop only leaves with a response or a failure. */
-        assert($response !== null);
+
         return $response;
     }
 
