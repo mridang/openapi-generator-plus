@@ -3493,17 +3493,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 modelMap.put("isUnevaluatedPropertiesFalse", true);
             }
             stripPrimitiveParent(model);
-            // requiredVars and optionalVars are copies that postProcessModelProperty never
-            // visits, so a required container property (whose default names its collection
-            // type) gets its container imports here too.
-            if (!model.isEnum) {
-                for (final CodegenProperty prop : model.requiredVars) {
-                    addContainerPropertyImports(model, prop);
-                }
-                for (final CodegenProperty prop : model.optionalVars) {
-                    addContainerPropertyImports(model, prop);
-                }
-            }
             // Filter the OpenAPI Generator sentinel ghost-enum value
             // ("UnknownDefaultOpenApi" = "11184809") that upstream injects
             // into every string enum. It is not part of the spec and
@@ -4079,7 +4068,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (property.isEnum) {
                 model.imports.addAll(getEnumPropertyImports());
             }
-            addContainerPropertyImports(model, property);
+            if (property.isContainer) {
+                if (property.isArray) {
+                    if (property.getUniqueItems()) {
+                        model.imports.addAll(getUniqueArrayPropertyImports());
+                    } else {
+                        model.imports.addAll(getArrayPropertyImports());
+                    }
+                }
+                if (property.isMap) {
+                    model.imports.addAll(getMapPropertyImports());
+                }
+            }
         }
 
         // Gap 16: Example value sanitization (Python)
@@ -4088,27 +4088,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
 
         markNativeFormats(property);
-    }
-
-    /**
-     * Adds the imports a container property needs: the collection type of an array or map, which
-     * a default value such as {@code new HashMap<>()} also names.
-     */
-    private void addContainerPropertyImports(final CodegenModel model, final CodegenProperty property) {
-        /* An OAS 3.1 nullable container ({@code type: [object, "null"]}) can reach here with its
-         * collection flag unset while its declared type is still the collection, so the type
-         * name is checked too. */
-        final String type = property.dataType == null ? "" : property.dataType;
-        if (property.isArray || type.startsWith("List<") || type.startsWith("Set<")) {
-            if (property.getUniqueItems() || type.startsWith("Set<")) {
-                model.imports.addAll(getUniqueArrayPropertyImports());
-            } else {
-                model.imports.addAll(getArrayPropertyImports());
-            }
-        }
-        if (property.isMap || type.startsWith("Map<")) {
-            model.imports.addAll(getMapPropertyImports());
-        }
     }
 
     /**
