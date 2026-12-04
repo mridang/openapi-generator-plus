@@ -1609,19 +1609,19 @@ public class ValueSerializerTest
     {
         var category = new Category { Id = 3, Name = "lab" };
         Assert.Equal(
-            ";id=3;name=lab",
+            ";id=3;name=lab;type=standard",
             ValueSerializer.SerializeStyled("c", category, "query", "object", null, "matrix", true)
         );
         Assert.Equal(
-            ";c=id,3,name,lab",
+            ";c=id,3,name,lab,type,standard",
             ValueSerializer.SerializeStyled("c", category, "query", "object", null, "matrix", false)
         );
         Assert.Equal(
-            ".id=3.name=lab",
+            ".id=3.name=lab.type=standard",
             ValueSerializer.SerializeStyled("c", category, "query", "object", null, "label", true)
         );
         Assert.Equal(
-            ".id,3,name,lab",
+            ".id,3,name,lab,type,standard",
             ValueSerializer.SerializeStyled("c", category, "query", "object", null, "label", false)
         );
     }
@@ -1630,8 +1630,8 @@ public class ValueSerializerTest
         DisplayName = "an object valued parameter in a delimited style alternates keys and values joined by the delimiter"
     )]
     [Trait("bhv", "serialization016")]
-    [InlineData("spaceDelimited", "id 3 name lab")]
-    [InlineData("pipeDelimited", "id|3|name|lab")]
+    [InlineData("spaceDelimited", "id 3 name lab type standard")]
+    [InlineData("pipeDelimited", "id|3|name|lab|type|standard")]
     public void AnObjectValuedParameterInADelimitedStyleAlternatesKeysAndValuesJoinedByTheDelimiter(
         string style,
         string expected

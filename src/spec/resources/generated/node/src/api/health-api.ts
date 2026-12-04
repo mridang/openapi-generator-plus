@@ -14,7 +14,6 @@ import type { Authenticator } from "../auth/authenticator.js";
 import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
 import { Configuration } from "../configuration.js";
-import { ObjectSerializer } from "../object-serializer.js";
 
 /**
  * The contract of {@link HealthApi}: every operation of the Health API group and its

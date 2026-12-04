@@ -1115,7 +1115,10 @@ describe("ObjectSerializer", () => {
       const json = ObjectSerializer.serialize(
         new Category({ id: null as unknown as bigint, name: "Dogs" }),
       );
-      expect(JSON.parse(json)).toStrictEqual({ name: "Dogs" });
+      expect(JSON.parse(json)).toStrictEqual({
+        name: "Dogs",
+        type: "standard",
+      });
     });
 
     // bhv: serialization066
@@ -3653,6 +3656,7 @@ describe("model with (copy)", () => {
     expect(JSON.parse(ObjectSerializer.serialize(copy))).toEqual({
       id: 1,
       name: "Cats",
+      type: "standard",
     });
   });
 });

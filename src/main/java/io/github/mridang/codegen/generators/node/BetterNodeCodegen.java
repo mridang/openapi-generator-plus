@@ -1301,6 +1301,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             addPagedItemImports(objs, imports);
         }
         objs.put("usesValueSerializer", usesValueSerializer(objs));
+        objs.put("usesObjectSerializer", usesObjectSerializer(objs));
         return objs;
     }
 
@@ -1630,6 +1631,63 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return named;
+    }
+
+    /**
+     * Whether any operation decodes a response or encodes a parameter through
+     * ObjectSerializer: a response that is a list, a map, a model, an enum, bytes,
+     * a decimal or a big integer, a response with several success statuses, a streamed
+     * model, and every parameter sent as JSON content. A plain primitive response and
+     * plain parameters never name ObjectSerializer, so the import is emitted only when
+     * one of these is present.
+     */
+    @SuppressWarnings("unchecked")
+    private static boolean usesObjectSerializer(OperationsMap objs) {
+        final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
+        if (operations == null || operations.get("operation") == null) {
+            return false;
+        }
+        for (final CodegenOperation op : (List<CodegenOperation>) operations.get("operation")) {
+            if (returnsSerialized(op) || Boolean.TRUE.equals(nodeOpFlag(op, "streamIsModel"))) {
+                return true;
+            }
+            for (final List<CodegenParameter> params
+                    : List.of(op.pathParams, op.queryParams, op.headerParams, op.cookieParams)) {
+                for (final CodegenParameter p : params) {
+                    if (p.getContent() != null && !p.getContent().isEmpty()) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean returnsSerialized(CodegenOperation op) {
+        if (op.returnType == null
+                || Boolean.TRUE.equals(nodeOpFlag(op, "streamsBinary"))
+                || Boolean.TRUE.equals(nodeOpFlag(op, "streamsSse"))
+                || Boolean.TRUE.equals(nodeOpFlag(op, "streamsJsonLines"))) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(nodeOpFlag(op, "hasMultiple2xx"))
+                || !op.returnTypeIsPrimitive
+                || op.returnContainer != null) {
+            return true;
+        }
+        final CodegenProperty leaf = op.returnProperty;
+        return leaf != null
+                && (leaf.isEnumRef
+                        || leaf.isByteArray
+                        || leaf.isBinary
+                        || Boolean.TRUE.equals(leaf.vendorExtensions.get("isDecimalLeaf"))
+                        || Boolean.TRUE.equals(leaf.vendorExtensions.get("isBigint")));
+    }
+
+    @Nullable
+    private static Object nodeOpFlag(CodegenOperation op, String key) {
+        final Object marked = op.vendorExtensions.get("op");
+        return marked instanceof Map ? ((Map<?, ?>) marked).get(key) : null;
     }
 
     /**

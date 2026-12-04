@@ -1899,14 +1899,15 @@ mod tests {
     #[test]
     /* bhv: serializationobject202 */
     fn a_null_field_is_omitted_on_serialize_while_non_null_fields_are_kept() {
-        /* Category has an optional `name` and an optional `id`. A None `name` is
-         * left out of the wire form, and the `id` that is set is kept. */
+        /* Category has an optional `name`, an optional `id` and a `type` with a schema
+         * default. A None `name` is left out of the wire form; the set `id` and the
+         * defaulted `type` are kept. */
         let cat = crate::models::Category {
             id: Some(3),
             ..Default::default()
         };
         let json = object_serializer::serialize(&cat).expect("serialize must succeed");
-        assert_eq!(r#"{"id":3}"#, json);
+        assert_eq!(r#"{"id":3,"type":"standard"}"#, json);
     }
 
     #[test]
@@ -2750,6 +2751,7 @@ mod tests {
         let category = Category {
             id: Some(0),
             name: Some("".to_string()),
+            ..Default::default()
         };
         let json = object_serializer::serialize(&category).expect("serialization failed");
         assert!(
@@ -3424,6 +3426,7 @@ mod tests {
         let category = crate::models::Category {
             id: Some(1),
             name: Some("dogs".to_string()),
+            ..Default::default()
         };
         let pairs = object_query_pairs(&category, "form", true)
             .expect("a model serializes")
@@ -3432,12 +3435,13 @@ mod tests {
             pairs,
             vec![
                 ("id".to_string(), "1".to_string()),
-                ("name".to_string(), "dogs".to_string())
+                ("name".to_string(), "dogs".to_string()),
+                ("type".to_string(), "standard".to_string()),
             ]
         );
         let simple = object_serializer::stringify_param(&category, "simple", false)
             .expect("a model serializes");
-        assert_eq!(simple, "id,1,name,dogs");
+        assert_eq!(simple, "id,1,name,dogs,type,standard");
     }
 
     #[test]

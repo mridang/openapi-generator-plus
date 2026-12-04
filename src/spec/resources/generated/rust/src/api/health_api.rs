@@ -22,10 +22,6 @@ use crate::api_result::ApiResult;
 use crate::auth::Authenticator;
 use crate::configuration::Configuration;
 use crate::errors::api_error::ApiError;
-use crate::models::*;
-use crate::object_serializer;
-use crate::value_serializer;
-use crate::value_serializer::SerializedValue;
 
 /// HealthApi provides methods for the Health API group.
 /// Liveness of the service, with no model in its operations
