@@ -34,9 +34,10 @@ public record NativeValues
     /// serializer, so they are safe to trim.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public NativeValues(Dictionary<string, string>? labels)
+    public NativeValues(Dictionary<string, string>? labels, Dictionary<string, long> counters)
     {
         this.Labels = labels;
+        this.Counters = counters;
     }
 
     /// <example>192.0.2.1</example>
@@ -95,6 +96,9 @@ public record NativeValues
     [JsonPropertyName("aliases")]
     public Dictionary<string, string>? Aliases { get; init; }
 
+    [JsonPropertyName("counters")]
+    public Dictionary<string, long> Counters { get; init; } = new() { };
+
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
@@ -138,6 +142,10 @@ public record NativeValues
                         this.Aliases,
                         other.Aliases
                     )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Counters,
+                        other.Counters
+                    )
             );
     }
 
@@ -158,6 +166,7 @@ public record NativeValues
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Labels));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Tags));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Aliases));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Counters));
         return hash.ToHashCode();
     }
 
@@ -190,6 +199,8 @@ public record NativeValues
         sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
         sb.Append(", Aliases=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
+        sb.Append(", Counters=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Counters));
         sb.Append('}');
         return sb.ToString();
     }

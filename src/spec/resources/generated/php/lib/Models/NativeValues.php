@@ -99,8 +99,13 @@ class NativeValues implements \Ds\Hashable, \Stringable
     #[SerializedName('aliases')]
     public readonly ?\Ds\Map $aliases;
 
+    /** @var \Ds\Map<string, int> */
+    #[SerializedName('counters')]
+    public readonly \Ds\Map $counters;
+
     /**
      * @param \Ds\Map<string, string>|null $labels
+     * @param \Ds\Map<string, int>|null $counters
      * @param \Ds\Vector<string>|null $addresses
      * @param \Ds\Vector<\Brick\Math\BigDecimal>|null $amounts
      * @param \Ds\Vector<string>|null $tags
@@ -108,6 +113,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
      */
     public function __construct(
         ?\Ds\Map $labels,
+        ?\Ds\Map $counters = null,
         ?string $address4 = null,
         ?string $address6 = null,
         ?\Ds\Vector $addresses = null,
@@ -136,6 +142,9 @@ class NativeValues implements \Ds\Hashable, \Stringable
         $this->labels = $labels;
         $this->tags = $tags;
         $this->aliases = $aliases;
+        /** @var \Ds\Map<string, int> $countersDefault */
+        $countersDefault = new \Ds\Map([]);
+        $this->counters = $counters ?? $countersDefault;
     }
 
     /**
@@ -145,6 +154,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -168,6 +178,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $address6,
             addresses: $this->addresses,
@@ -193,6 +204,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $addresses,
@@ -216,6 +228,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -239,6 +252,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -264,6 +278,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -287,6 +302,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -310,6 +326,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -333,6 +350,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -356,6 +374,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -379,6 +398,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -404,6 +424,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -429,6 +450,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -454,6 +476,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     {
         return new self(
             labels: $this->labels,
+            counters: $this->counters,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -467,6 +490,32 @@ class NativeValues implements \Ds\Hashable, \Stringable
             contact: $this->contact,
             tags: $this->tags,
             aliases: $aliases,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with counters replaced. This model is not changed.
+     *
+     * @param \Ds\Map<string, int> $counters
+     */
+    public function withCounters(\Ds\Map $counters): self
+    {
+        return new self(
+            labels: $this->labels,
+            counters: $counters,
+            address4: $this->address4,
+            address6: $this->address6,
+            addresses: $this->addresses,
+            homepage: $this->homepage,
+            amount: $this->amount,
+            amounts: $this->amounts,
+            ledger: $this->ledger,
+            wait: $this->wait,
+            since: $this->since,
+            host: $this->host,
+            contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 

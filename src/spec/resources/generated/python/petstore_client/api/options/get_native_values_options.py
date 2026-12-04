@@ -40,6 +40,7 @@ class GetNativeValuesOptions:
     delay: Optional[ProtobufDuration] = None
     amount: Optional[JsonNumber] = None
     wait: Optional[StrictBool] = None
+    to_string: Optional[StrictBool] = None
     x_address6: Optional[Ipv6Address] = None
     timeout: Optional[int] = None
     headers: Optional[Mapping[str, str]] = None

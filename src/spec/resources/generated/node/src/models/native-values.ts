@@ -56,6 +56,7 @@ export class NativeValues {
     "labels",
     "tags",
     "aliases",
+    "counters",
   ]);
 
   /**
@@ -151,6 +152,8 @@ export class NativeValues {
   readonly tags?: Array<string> | null;
   @Expose({ name: "aliases" })
   readonly aliases?: { [key: string]: string } | null;
+  @Expose({ name: "counters" })
+  readonly counters: { [key: string]: number } = {};
 
   constructor(data?: Partial<NativeValues>) {
     Object.assign(
@@ -159,6 +162,9 @@ export class NativeValues {
         Object.entries(data ?? {}).filter(([key]) => key !== "__proto__"),
       ),
     );
+    if (this.counters === undefined) {
+      this.counters = {};
+    }
     if (Array.isArray(this.addresses)) {
       this.addresses = Object.freeze([
         ...this.addresses,
@@ -167,8 +173,19 @@ export class NativeValues {
     if (Array.isArray(this.amounts)) {
       this.amounts = Object.freeze([...this.amounts]) as typeof this.amounts;
     }
+    if (this.labels != null && typeof this.labels === "object") {
+      this.labels = Object.freeze({ ...this.labels }) as typeof this.labels;
+    }
     if (Array.isArray(this.tags)) {
       this.tags = Object.freeze([...this.tags]) as typeof this.tags;
+    }
+    if (this.aliases != null && typeof this.aliases === "object") {
+      this.aliases = Object.freeze({ ...this.aliases }) as typeof this.aliases;
+    }
+    if (this.counters != null && typeof this.counters === "object") {
+      this.counters = Object.freeze({
+        ...this.counters,
+      }) as typeof this.counters;
     }
   }
 
@@ -188,6 +205,9 @@ export class NativeValues {
     {
       if (this.labels === undefined) {
         throw new TypeError("labels is required");
+      }
+      if (this.counters == null) {
+        throw new TypeError("counters is required");
       }
     }
     if (this.address4 != null && typeof this.address4 !== "string") {
@@ -433,6 +453,14 @@ export class NativeValues {
     }
     if (
       !NativeValues.__deepEquals(this.aliases, (other as NativeValues).aliases)
+    ) {
+      return false;
+    }
+    if (
+      !NativeValues.__deepEquals(
+        this.counters,
+        (other as NativeValues).counters,
+      )
     ) {
       return false;
     }

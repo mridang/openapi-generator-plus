@@ -1120,6 +1120,7 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
    * @param options.delay  (optional)
    * @param options.amount  (optional)
    * @param options.wait  (optional)
+   * @param options.toString  (optional)
    * @param options.xAddress6  (optional)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
    * @return NativeValues
@@ -1206,6 +1207,20 @@ export class StoreApi extends BaseApi implements StoreApiInterface {
         ValueSerializer.serializeStyled(
           "wait",
           options.wait,
+          "query",
+          "boolean",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    if (options?.toString != null) {
+      queryParams["toString"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "toString",
+          options.toString,
           "query",
           "boolean",
           null,

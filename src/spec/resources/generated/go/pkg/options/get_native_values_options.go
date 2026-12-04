@@ -15,5 +15,6 @@ type GetNativeValuesOptions struct {
 	Delay     *time.Duration
 	Amount    *decimal.Decimal
 	Wait      *bool
+	ToString  *bool
 	XAddress6 *netip.Addr
 }

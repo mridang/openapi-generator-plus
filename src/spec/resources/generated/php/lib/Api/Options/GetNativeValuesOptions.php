@@ -34,6 +34,7 @@ class GetNativeValuesOptions
         public readonly ?\DateInterval $delay = null,
         public readonly ?\Brick\Math\BigDecimal $amount = null,
         public readonly ?bool $wait = null,
+        public readonly ?bool $toString = null,
         public readonly ?string $xAddress6 = null,
         public readonly ?int $timeout = null,
         public readonly ?array $headers = null,

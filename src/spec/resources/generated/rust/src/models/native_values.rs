@@ -72,20 +72,34 @@ pub struct NativeValues {
      * value) and is always written on encode, as null when the value is None. */
     #[serde(
         rename = "labels",
-        deserialize_with = "crate::object_serializer::required_nullable::deserialize"
+        deserialize_with = "crate::object_serializer::required_nullable::deserialize",
+        serialize_with = "crate::object_serializer::sorted_map::option"
     )]
     pub labels: Option<std::collections::HashMap<String, String>>,
     #[serde(rename = "tags", skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
-    #[serde(rename = "aliases", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        rename = "aliases",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::object_serializer::sorted_map::option"
+    )]
     pub aliases: Option<std::collections::HashMap<String, String>>,
+    #[serde(
+        rename = "counters",
+        serialize_with = "crate::object_serializer::sorted_map::serialize"
+    )]
+    pub counters: std::collections::HashMap<String, i64>,
 }
 
 impl NativeValues {
     /// Creates a new NativeValues instance with required parameters.
-    pub fn new(labels: Option<std::collections::HashMap<String, String>>) -> Self {
+    pub fn new(
+        labels: Option<std::collections::HashMap<String, String>>,
+        counters: std::collections::HashMap<String, i64>,
+    ) -> Self {
         Self {
             labels,
+            counters,
             address4: None,
             address6: None,
             addresses: None,
@@ -214,6 +228,14 @@ impl NativeValues {
     /// clone to keep the original.
     pub fn with_aliases(mut self, aliases: std::collections::HashMap<String, String>) -> Self {
         self.aliases = Some(aliases);
+        self
+    }
+
+    /// Returns this value with `counters` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_counters(mut self, counters: std::collections::HashMap<String, i64>) -> Self {
+        self.counters = counters;
         self
     }
 }

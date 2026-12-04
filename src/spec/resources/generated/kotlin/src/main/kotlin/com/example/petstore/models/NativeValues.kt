@@ -124,6 +124,11 @@ data class NativeValues(
     @SerialName("aliases")
     @com.example.petstore.WritesNull
     val aliases: Map<String, String>? = null,
+    /**
+     * The `counters` property.
+     */
+    @SerialName("counters")
+    val counters: Map<String, Long>,
 ) {
     /* Kotlin's synthesized data-class equals/hashCode compare Array and
      * ByteArray by reference identity (and List<ByteArray> bottoms out in
@@ -169,6 +174,7 @@ data class NativeValues(
         if (labels != other.labels) return false
         if (tags != other.tags) return false
         if (aliases != other.aliases) return false
+        if (counters != other.counters) return false
         return true
     }
 
@@ -188,6 +194,7 @@ data class NativeValues(
         result = 31 * result + (labels?.hashCode() ?: 0)
         result = 31 * result + (tags?.hashCode() ?: 0)
         result = 31 * result + (aliases?.hashCode() ?: 0)
+        result = 31 * result + counters.hashCode()
         return result
     }
 
@@ -213,6 +220,7 @@ data class NativeValues(
             "labels=" + renderForToString(labels),
             "tags=" + renderForToString(tags),
             "aliases=" + renderForToString(aliases),
+            "counters=" + renderForToString(counters),
         ).joinToString(", ", "NativeValues(", ")")
 
     private fun renderForToString(value: Any?): String =

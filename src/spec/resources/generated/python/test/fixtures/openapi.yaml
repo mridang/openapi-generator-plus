@@ -2214,6 +2214,11 @@ paths:
           in: query
           schema:
             type: boolean
+        # Object's toString() is the same clash for a query parameter named toString.
+        - name: toString
+          in: query
+          schema:
+            type: boolean
       responses:
         '200':
           description: Successful operation
@@ -3974,6 +3979,7 @@ components:
       type: object
       required:
         - labels
+        - counters
       properties:
         address4:
           type: string
@@ -4035,6 +4041,12 @@ components:
           type: [object, "null"]
           additionalProperties:
             type: string
+        # A required map with a default: the default names the collection type in every language.
+        counters:
+          type: object
+          additionalProperties:
+            type: integer
+          default: {}
 
     EdgeCases:
       type: object

@@ -36,7 +36,8 @@ module Petstore::Client
         contact: 'contact',
         labels: 'labels',
         tags: 'tags',
-        aliases: 'aliases'
+        aliases: 'aliases',
+        counters: 'counters'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -59,7 +60,8 @@ module Petstore::Client
         contact: 'String',
         labels: 'Hash<String, String>',
         tags: 'Array<String>',
-        aliases: 'Hash<String, String>'
+        aliases: 'Hash<String, String>',
+        counters: 'Hash<String, Integer>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -165,6 +167,7 @@ module Petstore::Client
       attribute :labels, Types::Any
       attribute :tags, Types::Any.optional.meta(omittable: true)
       attribute :aliases, Types::Any.optional.meta(omittable: true)
+      attribute :counters, Types::Required.default({}.freeze)
     end
   end
 end

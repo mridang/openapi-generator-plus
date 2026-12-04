@@ -23,5 +23,6 @@ module Petstore::Client::Models
     attr_reader labels: Hash[String, String]
     attr_reader tags: Array[String]?
     attr_reader aliases: Hash[String, String]?
+    attr_reader counters: Hash[String, Integer]
   end
 end

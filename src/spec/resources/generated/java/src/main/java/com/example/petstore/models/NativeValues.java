@@ -138,13 +138,18 @@ public class NativeValues {
       com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
   public final Map<String, String> aliases;
 
+  /** The {@code counters} property. */
+  @JsonProperty("counters")
+  public final Map<String, Long> counters;
+
   /**
    * Creates an instance with all required properties.
    *
    * @param labels the {@code labels} property
+   * @param counters the {@code counters} property
    */
-  public NativeValues(@Nullable Map<String, String> labels) {
-    this(new Builder().labels(labels));
+  public NativeValues(@Nullable Map<String, String> labels, Map<String, Long> counters) {
+    this(new Builder().labels(labels).counters(counters));
   }
 
   /* The one place an instance is made, so the required properties are checked for the
@@ -181,6 +186,10 @@ public class NativeValues {
         builder.aliases == null
             ? null
             : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.aliases));
+    this.counters =
+        java.util.Collections.unmodifiableMap(
+            new java.util.LinkedHashMap<>(
+                java.util.Objects.requireNonNull(builder.counters, "counters is required")));
   }
 
   /**
@@ -215,6 +224,7 @@ public class NativeValues {
     builder.labelsIsSet = true;
     builder.tags = this.tags;
     builder.aliases = this.aliases;
+    builder.counters = this.counters;
     return builder;
   }
 
@@ -242,6 +252,9 @@ public class NativeValues {
     private boolean labelsIsSet;
     @Nullable private List<String> tags;
     @Nullable private Map<String, String> aliases;
+
+    @Nullable
+    private Map<String, Long> counters = new java.util.HashMap<>(java.util.Map.ofEntries());
 
     private Builder() {}
 
@@ -437,6 +450,21 @@ public class NativeValues {
       return this;
     }
 
+    /**
+     * Sets the "counters" property.
+     *
+     * @param counters the new value
+     * @return this builder
+     */
+    @JsonProperty("counters")
+    public Builder counters(Map<String, Long> counters) {
+      this.counters =
+          counters == null
+              ? null
+              : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(counters));
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {
       if (!labelsIsSet) {
@@ -482,7 +510,8 @@ public class NativeValues {
         && java.util.Objects.equals(this.contact, other.contact)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.labels, other.labels)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.tags, other.tags)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.aliases, other.aliases);
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.aliases, other.aliases)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.counters, other.counters);
   }
 
   @Override
@@ -501,7 +530,8 @@ public class NativeValues {
         contact,
         com.example.petstore.ObjectSerializer.structuralHashCode(labels),
         com.example.petstore.ObjectSerializer.structuralHashCode(tags),
-        com.example.petstore.ObjectSerializer.structuralHashCode(aliases));
+        com.example.petstore.ObjectSerializer.structuralHashCode(aliases),
+        com.example.petstore.ObjectSerializer.structuralHashCode(counters));
   }
 
   @Override
@@ -525,6 +555,8 @@ public class NativeValues {
     sb.append(", tags=").append(com.example.petstore.ObjectSerializer.structuralToString(tags));
     sb.append(", aliases=")
         .append(com.example.petstore.ObjectSerializer.structuralToString(aliases));
+    sb.append(", counters=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(counters));
     sb.append("}");
     return sb.toString();
   }

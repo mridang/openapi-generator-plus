@@ -50,6 +50,8 @@ class NativeValues {
 
   final Map<String, String>? aliases;
 
+  final Map<String, int> counters;
+
   const NativeValues({
     this.address4,
     this.address6,
@@ -65,6 +67,7 @@ class NativeValues {
     required this.labels,
     this.tags,
     this.aliases,
+    this.counters = const <String, int>{},
   });
 
   /// Creates a [NativeValues] from a JSON map.
@@ -74,6 +77,16 @@ class NativeValues {
     if (!json.containsKey('labels')) {
       throw SerializationException(
         "Missing required field 'labels' for NativeValues",
+      );
+    }
+    /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
+       non-null on the wire. An absent key reads as null in Dart, so this
+       single guard covers both the missing and explicitly-null cases. We
+       raise the SDK's own SerializationException (not an incidental cast/TypeError)
+       so callers see a uniform, catchable wire-shape failure. */
+    if (json['counters'] == null) {
+      throw SerializationException(
+        "Missing required field 'counters' for NativeValues",
       );
     }
     try {
@@ -119,13 +132,15 @@ class NativeValues {
 
         contact: json['contact'] as String?,
 
-        labels: json['labels'] as Map<String, String>?,
-
+        labels: (json['labels'] as Map<String, dynamic>?)
+            ?.cast<String, String>(),
         tags: json['tags'] != null
             ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
             : null,
-
-        aliases: json['aliases'] as Map<String, String>?,
+        aliases: (json['aliases'] as Map<String, dynamic>?)
+            ?.cast<String, String>(),
+        counters: (json['counters'] as Map<String, dynamic>)
+            .cast<String, int>(),
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for NativeValues: $e', e);
@@ -180,6 +195,9 @@ class NativeValues {
     if (aliases != null) {
       json['aliases'] = aliases;
     }
+
+    json['counters'] = counters;
+
     return json;
   }
 
@@ -203,6 +221,7 @@ class NativeValues {
     Object? labels = copyUnset,
     Object? tags = copyUnset,
     Object? aliases = copyUnset,
+    Map<String, int>? counters,
   }) {
     return NativeValues(
       address4: copyField<String>(address4, this.address4),
@@ -219,6 +238,7 @@ class NativeValues {
       labels: copyField<Map<String, String>>(labels, this.labels),
       tags: copyField<List<String>>(tags, this.tags),
       aliases: copyField<Map<String, String>>(aliases, this.aliases),
+      counters: counters ?? this.counters,
     );
   }
 
@@ -241,9 +261,10 @@ class NativeValues {
         since == other.since &&
         host == other.host &&
         contact == other.contact &&
-        labels == other.labels &&
+        const DeepCollectionEquality().equals(labels, other.labels) &&
         const DeepCollectionEquality().equals(tags, other.tags) &&
-        aliases == other.aliases;
+        const DeepCollectionEquality().equals(aliases, other.aliases) &&
+        const DeepCollectionEquality().equals(counters, other.counters);
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -264,9 +285,10 @@ class NativeValues {
     since,
     host,
     contact,
-    labels,
+    const DeepCollectionEquality().hash(labels),
     const DeepCollectionEquality().hash(tags),
-    aliases,
+    const DeepCollectionEquality().hash(aliases),
+    const DeepCollectionEquality().hash(counters),
   ]);
 
   /// Dumps every field; lists, maps
@@ -275,5 +297,5 @@ class NativeValues {
   /// unchanged.
   @override
   String toString() =>
-      'NativeValues(address4: $address4, address6: $address6, addresses: $addresses, homepage: $homepage, amount: $amount, amounts: $amounts, ledger: $ledger, wait: $wait, since: $since, host: $host, contact: $contact, labels: $labels, tags: $tags, aliases: $aliases)';
+      'NativeValues(address4: $address4, address6: $address6, addresses: $addresses, homepage: $homepage, amount: $amount, amounts: $amounts, ledger: $ledger, wait: $wait, since: $since, host: $host, contact: $contact, labels: $labels, tags: $tags, aliases: $aliases, counters: $counters)';
 }

@@ -11,6 +11,8 @@ class GetNativeValuesOptions {
 
   final bool? wait;
 
+  final bool? toString;
+
   final String? xAddress6;
 
   /// End-to-end timeout in milliseconds for this call only. When non-null it
@@ -43,6 +45,7 @@ class GetNativeValuesOptions {
     this.delay,
     this.amount,
     this.wait,
+    this.toString,
     this.xAddress6,
     this.timeout,
     this.headers,

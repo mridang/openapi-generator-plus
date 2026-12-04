@@ -1230,6 +1230,17 @@ class StoreApi extends BaseApi implements StoreApiInterface
                 true,
             ));
         }
+        if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->toString !== null) {
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'toString', ValueSerializer::serializeStyled(
+                'toString',
+                $options->toString,
+                'query',
+                'bool',
+                null,
+                'form',
+                true,
+            ));
+        }
         $headerParams = [];
         if ($options instanceof \PetstoreClient\Api\Options\GetNativeValuesOptions && $options->xAddress6 !== null) {
             /** @var string $headerValue */

@@ -28,7 +28,8 @@ defmodule PetstoreClient.Models.NativeValues do
           contact: String.t() | nil,
           labels: %{String.t() => String.t()} | nil,
           tags: [String.t()] | nil,
-          aliases: %{String.t() => String.t()} | nil
+          aliases: %{String.t() => String.t()} | nil,
+          counters: %{String.t() => integer()}
         }
 
   @enforce_keys [
@@ -48,7 +49,8 @@ defmodule PetstoreClient.Models.NativeValues do
     :contact,
     :labels,
     :tags,
-    :aliases
+    :aliases,
+    counters: %{}
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -68,7 +70,8 @@ defmodule PetstoreClient.Models.NativeValues do
       contact: "contact",
       labels: "labels",
       tags: "tags",
-      aliases: "aliases"
+      aliases: "aliases",
+      counters: "counters"
     }
   end
 
@@ -95,7 +98,8 @@ defmodule PetstoreClient.Models.NativeValues do
       "contact",
       "labels",
       "tags",
-      "aliases"
+      "aliases",
+      "counters"
     ]
   end
 
@@ -159,7 +163,8 @@ defmodule PetstoreClient.Models.NativeValues do
       contact: "String.t()",
       labels: "%{String.t() => String.t()}",
       tags: "[String.t()]",
-      aliases: "%{String.t() => String.t()}"
+      aliases: "%{String.t() => String.t()}",
+      counters: "%{String.t() => integer()}"
     }
   end
 end

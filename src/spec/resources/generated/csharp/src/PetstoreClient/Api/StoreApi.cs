@@ -1333,6 +1333,21 @@ public class StoreApi : BaseApi, IStoreApi
                 false
             );
         }
+        if (options != null && options.ToString is not null)
+        {
+            queryParams["toString"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "toString",
+                    options.ToString,
+                    "query",
+                    "bool",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
         Dictionary<string, string> headerParams = [];
         if (options != null && options.XAddress6 is not null)
         {

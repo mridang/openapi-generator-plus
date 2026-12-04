@@ -832,6 +832,12 @@ public final class StoreApi: BaseApi, StoreApiProtocol, @unchecked Sendable {
           "wait", value: val, location: "query", schemaType: "Bool", collectionFormat: "",
           style: "form", explode: true), allowReserved: false)
     }
+    if let options = options, let val = options.toString {
+      queryParams["toString"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "toString", value: val, location: "query", schemaType: "Bool", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
 
     var headerParams: [String: String] = [:]
     if let options = options, let val = options.xAddress6 {

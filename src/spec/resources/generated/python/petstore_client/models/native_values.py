@@ -10,7 +10,7 @@
 from __future__ import annotations
 
 from pydantic import ConfigDict, Field, SerializationInfo, model_serializer
-from pydantic import StrictStr
+from pydantic import StrictInt, StrictStr
 from petstore_client._types import ApiModel, hash_model
 from typing import Any, Callable, Dict, List, Optional
 
@@ -43,6 +43,7 @@ class NativeValues(ApiModel):
     labels: Optional[Dict[str, StrictStr]] = Field(alias="labels")
     tags: Optional[List[StrictStr]] = Field(default=None, alias="tags")
     aliases: Optional[Dict[str, StrictStr]] = Field(default=None, alias="aliases")
+    counters: Dict[str, StrictInt] = Field(alias="counters", default={})
 
     @model_serializer(mode="wrap")
     def _write_required_nullable(
