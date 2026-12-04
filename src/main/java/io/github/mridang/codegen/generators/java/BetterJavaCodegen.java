@@ -335,8 +335,10 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         postProcessFile(Path.of(filePath).toFile(), "source");
     }
 
-    /* javadoc requires a summary sentence before the @param tags (-Werror, MissingSummary);
-     * an operation with only a description, or nothing, gets a generated one. */
+    /**
+     * Gives an operation with no summary a generated one. A Javadoc block needs a summary
+     * sentence before its block tags, so an empty summary would fail the build under -Werror.
+     */
     static void ensureSummary(CodegenOperation op) {
         if (op.summary == null || op.summary.isBlank()) {
             op.summary = "Calls " + op.operationId + ".";

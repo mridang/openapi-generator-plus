@@ -1048,7 +1048,7 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["file"] = options.File;
-        if (options != null && options.Caption is not null)
+        if (options.Caption is not null)
         {
             formBody["caption"] = new ValueSerializer.EncodedPart(
                 options.Caption,
@@ -2312,7 +2312,7 @@ public class PetApi : BaseApi, IPetApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && (object?)options.Category is not null)
+        if ((object?)options.Category is not null)
         {
             queryParams["category"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2328,7 +2328,7 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        if (options != null && (object?)options.XCorrelationId is not null)
+        if ((object?)options.XCorrelationId is not null)
         {
             headerParams["X-Correlation-Id"] = (string)
                 ValueSerializer.SerializeStyled(
@@ -2847,7 +2847,7 @@ public class PetApi : BaseApi, IPetApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Days is not null)
+        if (options.Days is not null)
         {
             queryParams["days"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2864,7 +2864,7 @@ public class PetApi : BaseApi, IPetApi
         }
         Dictionary<string, string> headerParams = [];
         List<string> cookieParts = [];
-        if (options != null && (object?)options.Session is not null)
+        if ((object?)options.Session is not null)
         {
             /* RFC 6265 header-injection guard. An operation-level cookie
                parameter (in: cookie) is interpolated straight into the
@@ -4984,7 +4984,7 @@ public class PetApi : BaseApi, IPetApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && (object?)options.CallbackUri is not null)
+        if ((object?)options.CallbackUri is not null)
         {
             queryParams["callbackUri"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -4999,7 +4999,7 @@ public class PetApi : BaseApi, IPetApi
                 false
             );
         }
-        if (options != null && options.Filter is not null)
+        if (options.Filter is not null)
         {
             queryParams["filter"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -5483,43 +5483,43 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["nickname"] = options.Nickname;
-        if (options != null && options.Tags is not null)
+        if (options.Tags is not null)
         {
             formBody["tags"] = options.Tags;
         }
-        if (options != null && options.Note is not null)
+        if (options.Note is not null)
         {
             formBody["note"] = options.Note;
         }
-        if (options != null && options.RenewalDate is not null)
+        if (options.RenewalDate is not null)
         {
             formBody["renewalDate"] = options.RenewalDate;
         }
-        if (options != null && options.Reminder is not null)
+        if (options.Reminder is not null)
         {
             formBody["reminder"] = options.Reminder;
         }
-        if (options != null && options.IntervalDays is not null)
+        if (options.IntervalDays is not null)
         {
             formBody["intervalDays"] = options.IntervalDays;
         }
-        if (options != null && options.Ratio is not null)
+        if (options.Ratio is not null)
         {
             formBody["ratio"] = options.Ratio;
         }
-        if (options != null && options.Urgent is not null)
+        if (options.Urgent is not null)
         {
             formBody["urgent"] = options.Urgent;
         }
-        if (options != null && options.Snooze is not null)
+        if (options.Snooze is not null)
         {
             formBody["snooze"] = options.Snooze;
         }
-        if (options != null && options.Route is not null)
+        if (options.Route is not null)
         {
             formBody["route"] = new ValueSerializer.AllowReservedValue(options.Route);
         }
-        if (options != null && options.Aliases is not null)
+        if (options.Aliases is not null)
         {
             formBody["aliases"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -5881,27 +5881,27 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["file"] = options.File;
-        if (options != null && options.DocumentType is not null)
+        if (options.DocumentType is not null)
         {
             formBody["documentType"] = options.DocumentType;
         }
-        if (options != null && options.Notes is not null)
+        if (options.Notes is not null)
         {
             formBody["notes"] = options.Notes;
         }
-        if (options != null && options.IsPrimary is not null)
+        if (options.IsPrimary is not null)
         {
             formBody["isPrimary"] = options.IsPrimary;
         }
-        if (options != null && options.PageCount is not null)
+        if (options.PageCount is not null)
         {
             formBody["pageCount"] = options.PageCount;
         }
-        if (options != null && options.TakenAt is not null)
+        if (options.TakenAt is not null)
         {
             formBody["takenAt"] = options.TakenAt;
         }
-        if (options != null && options.Swatch is not null)
+        if (options.Swatch is not null)
         {
             formBody["swatch"] = options.Swatch;
         }

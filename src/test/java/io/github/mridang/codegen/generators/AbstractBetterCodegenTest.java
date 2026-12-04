@@ -2588,6 +2588,27 @@ class AbstractBetterCodegenTest {
         assertFalse(Boolean.TRUE.equals(paramDecorator(uri).get("stringTyped")));
     }
 
+    @Test
+    void stampsWhetherTheOptionsArgumentMayBeNullOnEachOptionsParameter() {
+        final CodegenParameter query = new CodegenParameter();
+        query.vendorExtensions.put("param", new HashMap<String, Object>());
+        final CodegenParameter form = new CodegenParameter();
+        form.vendorExtensions.put("param", new HashMap<String, Object>());
+        final CodegenOperation required = new CodegenOperation();
+        required.queryParams = new ArrayList<>(List.of(query));
+        required.formParams = new ArrayList<>(List.of(form));
+        required.vendorExtensions.put("op", new HashMap<>(Map.of("optionsParamRequired", true)));
+
+        AbstractBetterCodegen.stampOptionsNullable(required);
+        assertAll(
+                () -> assertEquals(false, paramDecorator(query).get("optionsNullable")),
+                () -> assertEquals(false, paramDecorator(form).get("optionsNullable")));
+
+        required.vendorExtensions.put("op", new HashMap<>(Map.of("optionsParamRequired", false)));
+        AbstractBetterCodegen.stampOptionsNullable(required);
+        assertEquals(true, paramDecorator(query).get("optionsNullable"));
+    }
+
     @SuppressWarnings("unchecked")
     private static Map<String, Object> paramDecorator(CodegenParameter param) {
         return Objects.requireNonNull((Map<String, Object>) param.vendorExtensions.get("param"));

@@ -7111,6 +7111,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 && openAPI.getOpenapi().trim().startsWith("3.2.");
     }
 
+    /**
+     * Copies whether the operation's Options argument may be null onto each of its
+     * query, header, form and cookie parameters as {@code vendorExtensions.param.optionsNullable}.
+     * A template iterating those parameters cannot see the operation decorator, and a language
+     * with flow-sensitive null analysis (C#) must not test a non-null Options for null: the test
+     * makes every later unguarded {@code options.X} a possible null dereference.
+     */
+    static void stampOptionsNullable(CodegenOperation op) {
+        final Object decorator = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+        final boolean required = decorator instanceof Map
+                && Boolean.TRUE.equals(((Map<?, ?>) decorator).get("optionsParamRequired"));
+        for (final List<CodegenParameter> params :
+                Arrays.asList(op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            if (params == null) {
+                continue;
+            }
+            for (final CodegenParameter p : params) {
+                final Object d = p.vendorExtensions == null ? null : p.vendorExtensions.get("param");
+                if (d instanceof Map) {
+                    @SuppressWarnings("unchecked")
+                    final Map<String, Object> m = (Map<String, Object>) d;
+                    m.put("optionsNullable", !required);
+                }
+            }
+        }
+    }
+
     /** Runs {@link #populateParameterDecorators} over every entry of a list. */
     private void populateParameterDecoratorsForList(List<CodegenParameter> params) {
         if (params == null) {
@@ -8590,6 +8617,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     if (op.bodyParam != null) {
                         populateParameterDecorators(op.bodyParam);
                     }
+                    stampOptionsNullable(op);
                 }
             }
             putErrorSchemaImports(objs, ops);
