@@ -2324,22 +2324,24 @@ com/example/petstore/models/Pet$StatusEnum: public static fun values ()[Lcom/exa
 com/example/petstore/models/Pet: public final fun component1 ()Ljava/lang/Long;
 com/example/petstore/models/Pet: public final fun component10 ()Ljava/lang/String;
 com/example/petstore/models/Pet: public final fun component11 ()Ljava/lang/String;
-com/example/petstore/models/Pet: public final fun component12 ()Ljava/math/BigDecimal;
-com/example/petstore/models/Pet: public final fun component13 ()Ljava/lang/String;
-com/example/petstore/models/Pet: public final fun component2 ()Ljava/lang/String;
-com/example/petstore/models/Pet: public final fun component3 ()Lcom/example/petstore/models/Category;
-com/example/petstore/models/Pet: public final fun component4 ()Ljava/util/Set;
-com/example/petstore/models/Pet: public final fun component5 ()Ljava/util/List;
-com/example/petstore/models/Pet: public final fun component6 ()Lcom/example/petstore/models/Pet$StatusEnum;
-com/example/petstore/models/Pet: public final fun component7 ()Lcom/example/petstore/models/GeoPoint;
-com/example/petstore/models/Pet: public final fun component8 ()Ljava/net/URI;
-com/example/petstore/models/Pet: public final fun component9 ()Ljava/lang/String;
-com/example/petstore/models/Pet: public final fun copy (Ljava/lang/Long;Ljava/lang/String;Lcom/example/petstore/models/Category;Ljava/util/Set;Ljava/util/List;Lcom/example/petstore/models/Pet$StatusEnum;Lcom/example/petstore/models/GeoPoint;Ljava/net/URI;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/math/BigDecimal;Ljava/lang/String;)Lcom/example/petstore/models/Pet;
+com/example/petstore/models/Pet: public final fun component12 ()Ljava/lang/String;
+com/example/petstore/models/Pet: public final fun component13 ()Ljava/math/BigDecimal;
+com/example/petstore/models/Pet: public final fun component14 ()Ljava/lang/String;
+com/example/petstore/models/Pet: public final fun component2 ()Ljava/lang/Long;
+com/example/petstore/models/Pet: public final fun component3 ()Ljava/lang/String;
+com/example/petstore/models/Pet: public final fun component4 ()Lcom/example/petstore/models/Category;
+com/example/petstore/models/Pet: public final fun component5 ()Ljava/util/Set;
+com/example/petstore/models/Pet: public final fun component6 ()Ljava/util/List;
+com/example/petstore/models/Pet: public final fun component7 ()Lcom/example/petstore/models/Pet$StatusEnum;
+com/example/petstore/models/Pet: public final fun component8 ()Lcom/example/petstore/models/GeoPoint;
+com/example/petstore/models/Pet: public final fun component9 ()Ljava/net/URI;
+com/example/petstore/models/Pet: public final fun copy (Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lcom/example/petstore/models/Category;Ljava/util/Set;Ljava/util/List;Lcom/example/petstore/models/Pet$StatusEnum;Lcom/example/petstore/models/GeoPoint;Ljava/net/URI;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/math/BigDecimal;Ljava/lang/String;)Lcom/example/petstore/models/Pet;
 com/example/petstore/models/Pet: public final fun getCategory ()Lcom/example/petstore/models/Category;
 com/example/petstore/models/Pet: public final fun getHomepageUrl ()Ljava/net/URI;
 com/example/petstore/models/Pet: public final fun getId ()Ljava/lang/Long;
 com/example/petstore/models/Pet: public final fun getLinkTemplate ()Ljava/lang/String;
 com/example/petstore/models/Pet: public final fun getLocation ()Lcom/example/petstore/models/GeoPoint;
+com/example/petstore/models/Pet: public final fun getMicrochipId ()Ljava/lang/Long;
 com/example/petstore/models/Pet: public final fun getName ()Ljava/lang/String;
 com/example/petstore/models/Pet: public final fun getNickname ()Ljava/lang/String;
 com/example/petstore/models/Pet: public final fun getOwnerEmail ()Ljava/lang/String;
@@ -2348,7 +2350,7 @@ com/example/petstore/models/Pet: public final fun getStatus ()Lcom/example/petst
 com/example/petstore/models/Pet: public final fun getTags ()Ljava/util/List;
 com/example/petstore/models/Pet: public final fun getThumbnailRef ()Ljava/lang/String;
 com/example/petstore/models/Pet: public final fun getWeightKg ()Ljava/math/BigDecimal;
-com/example/petstore/models/Pet: public fun <init> (Ljava/lang/Long;Ljava/lang/String;Lcom/example/petstore/models/Category;Ljava/util/Set;Ljava/util/List;Lcom/example/petstore/models/Pet$StatusEnum;Lcom/example/petstore/models/GeoPoint;Ljava/net/URI;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/math/BigDecimal;Ljava/lang/String;)V
+com/example/petstore/models/Pet: public fun <init> (Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lcom/example/petstore/models/Category;Ljava/util/Set;Ljava/util/List;Lcom/example/petstore/models/Pet$StatusEnum;Lcom/example/petstore/models/GeoPoint;Ljava/net/URI;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/math/BigDecimal;Ljava/lang/String;)V
 com/example/petstore/models/Pet: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Pet: public fun hashCode ()I
 com/example/petstore/models/Pet: public fun toString ()Ljava/lang/String;
@@ -2538,23 +2540,25 @@ com/example/petstore/models/PetWithOwner$StatusEnum: public static fun values ()
 com/example/petstore/models/PetWithOwner: public final fun component1 ()Ljava/lang/Long;
 com/example/petstore/models/PetWithOwner: public final fun component10 ()Ljava/lang/String;
 com/example/petstore/models/PetWithOwner: public final fun component11 ()Ljava/lang/String;
-com/example/petstore/models/PetWithOwner: public final fun component12 ()Ljava/math/BigDecimal;
-com/example/petstore/models/PetWithOwner: public final fun component13 ()Ljava/lang/String;
+com/example/petstore/models/PetWithOwner: public final fun component12 ()Ljava/lang/String;
+com/example/petstore/models/PetWithOwner: public final fun component13 ()Ljava/math/BigDecimal;
 com/example/petstore/models/PetWithOwner: public final fun component14 ()Ljava/lang/String;
-com/example/petstore/models/PetWithOwner: public final fun component2 ()Ljava/lang/String;
-com/example/petstore/models/PetWithOwner: public final fun component3 ()Lcom/example/petstore/models/Category;
-com/example/petstore/models/PetWithOwner: public final fun component4 ()Ljava/util/Set;
-com/example/petstore/models/PetWithOwner: public final fun component5 ()Ljava/util/List;
-com/example/petstore/models/PetWithOwner: public final fun component6 ()Lcom/example/petstore/models/PetWithOwner$StatusEnum;
-com/example/petstore/models/PetWithOwner: public final fun component7 ()Lcom/example/petstore/models/GeoPoint;
-com/example/petstore/models/PetWithOwner: public final fun component8 ()Ljava/net/URI;
-com/example/petstore/models/PetWithOwner: public final fun component9 ()Ljava/lang/String;
-com/example/petstore/models/PetWithOwner: public final fun copy (Ljava/lang/Long;Ljava/lang/String;Lcom/example/petstore/models/Category;Ljava/util/Set;Ljava/util/List;Lcom/example/petstore/models/PetWithOwner$StatusEnum;Lcom/example/petstore/models/GeoPoint;Ljava/net/URI;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/math/BigDecimal;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/models/PetWithOwner;
+com/example/petstore/models/PetWithOwner: public final fun component15 ()Ljava/lang/String;
+com/example/petstore/models/PetWithOwner: public final fun component2 ()Ljava/lang/Long;
+com/example/petstore/models/PetWithOwner: public final fun component3 ()Ljava/lang/String;
+com/example/petstore/models/PetWithOwner: public final fun component4 ()Lcom/example/petstore/models/Category;
+com/example/petstore/models/PetWithOwner: public final fun component5 ()Ljava/util/Set;
+com/example/petstore/models/PetWithOwner: public final fun component6 ()Ljava/util/List;
+com/example/petstore/models/PetWithOwner: public final fun component7 ()Lcom/example/petstore/models/PetWithOwner$StatusEnum;
+com/example/petstore/models/PetWithOwner: public final fun component8 ()Lcom/example/petstore/models/GeoPoint;
+com/example/petstore/models/PetWithOwner: public final fun component9 ()Ljava/net/URI;
+com/example/petstore/models/PetWithOwner: public final fun copy (Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lcom/example/petstore/models/Category;Ljava/util/Set;Ljava/util/List;Lcom/example/petstore/models/PetWithOwner$StatusEnum;Lcom/example/petstore/models/GeoPoint;Ljava/net/URI;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/math/BigDecimal;Ljava/lang/String;Ljava/lang/String;)Lcom/example/petstore/models/PetWithOwner;
 com/example/petstore/models/PetWithOwner: public final fun getCategory ()Lcom/example/petstore/models/Category;
 com/example/petstore/models/PetWithOwner: public final fun getHomepageUrl ()Ljava/net/URI;
 com/example/petstore/models/PetWithOwner: public final fun getId ()Ljava/lang/Long;
 com/example/petstore/models/PetWithOwner: public final fun getLinkTemplate ()Ljava/lang/String;
 com/example/petstore/models/PetWithOwner: public final fun getLocation ()Lcom/example/petstore/models/GeoPoint;
+com/example/petstore/models/PetWithOwner: public final fun getMicrochipId ()Ljava/lang/Long;
 com/example/petstore/models/PetWithOwner: public final fun getName ()Ljava/lang/String;
 com/example/petstore/models/PetWithOwner: public final fun getNickname ()Ljava/lang/String;
 com/example/petstore/models/PetWithOwner: public final fun getOwnerEmail ()Ljava/lang/String;
@@ -2564,7 +2568,7 @@ com/example/petstore/models/PetWithOwner: public final fun getStatus ()Lcom/exam
 com/example/petstore/models/PetWithOwner: public final fun getTags ()Ljava/util/List;
 com/example/petstore/models/PetWithOwner: public final fun getThumbnailRef ()Ljava/lang/String;
 com/example/petstore/models/PetWithOwner: public final fun getWeightKg ()Ljava/math/BigDecimal;
-com/example/petstore/models/PetWithOwner: public fun <init> (Ljava/lang/Long;Ljava/lang/String;Lcom/example/petstore/models/Category;Ljava/util/Set;Ljava/util/List;Lcom/example/petstore/models/PetWithOwner$StatusEnum;Lcom/example/petstore/models/GeoPoint;Ljava/net/URI;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/math/BigDecimal;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/models/PetWithOwner: public fun <init> (Ljava/lang/Long;Ljava/lang/Long;Ljava/lang/String;Lcom/example/petstore/models/Category;Ljava/util/Set;Ljava/util/List;Lcom/example/petstore/models/PetWithOwner$StatusEnum;Lcom/example/petstore/models/GeoPoint;Ljava/net/URI;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/math/BigDecimal;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/models/PetWithOwner: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/PetWithOwner: public fun hashCode ()I
 com/example/petstore/models/PetWithOwner: public fun toString ()Ljava/lang/String;

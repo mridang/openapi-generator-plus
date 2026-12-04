@@ -782,6 +782,7 @@ field petstore::models::Pet::homepage_url: Option<String>
 field petstore::models::Pet::id: Option<i64>
 field petstore::models::Pet::link_template: Option<String>
 field petstore::models::Pet::location: Option<petstore::models::GeoPoint>
+field petstore::models::Pet::microchip_id: Option<i64>
 field petstore::models::Pet::name: String
 field petstore::models::Pet::nickname: Option<String>
 field petstore::models::Pet::owner_email: Option<String>
@@ -824,6 +825,7 @@ field petstore::models::PetWithOwner::homepage_url: Option<String>
 field petstore::models::PetWithOwner::id: Option<i64>
 field petstore::models::PetWithOwner::link_template: Option<String>
 field petstore::models::PetWithOwner::location: Option<petstore::models::GeoPoint>
+field petstore::models::PetWithOwner::microchip_id: Option<i64>
 field petstore::models::PetWithOwner::name: String
 field petstore::models::PetWithOwner::nickname: Option<String>
 field petstore::models::PetWithOwner::owner_email: Option<String>
@@ -2104,6 +2106,7 @@ fn petstore::models::Pet::with_homepage_url(self, String) -> Self
 fn petstore::models::Pet::with_id(self, i64) -> Self
 fn petstore::models::Pet::with_link_template(self, String) -> Self
 fn petstore::models::Pet::with_location(self, petstore::models::GeoPoint) -> Self
+fn petstore::models::Pet::with_microchip_id(self, i64) -> Self
 fn petstore::models::Pet::with_name(self, String) -> Self
 fn petstore::models::Pet::with_nickname(self, String) -> Self
 fn petstore::models::Pet::with_owner_email(self, String) -> Self
@@ -2157,6 +2160,7 @@ fn petstore::models::PetWithOwner::with_homepage_url(self, String) -> Self
 fn petstore::models::PetWithOwner::with_id(self, i64) -> Self
 fn petstore::models::PetWithOwner::with_link_template(self, String) -> Self
 fn petstore::models::PetWithOwner::with_location(self, petstore::models::GeoPoint) -> Self
+fn petstore::models::PetWithOwner::with_microchip_id(self, i64) -> Self
 fn petstore::models::PetWithOwner::with_name(self, String) -> Self
 fn petstore::models::PetWithOwner::with_nickname(self, String) -> Self
 fn petstore::models::PetWithOwner::with_owner_email(self, String) -> Self

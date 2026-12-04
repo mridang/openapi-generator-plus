@@ -1330,8 +1330,8 @@ PatchMemoResponseHeaders::final int? xRevision
 PayloadTooLargeException::PayloadTooLargeException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 PaymentRequiredException::PaymentRequiredException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 Pet::Map<String, dynamic> toJson()
-Pet::Pet copyWith({Object? id = copyUnset, String? name, Object? category = copyUnset, Set<String>? photoUrls, Object? tags = copyUnset, Object? status = copyUnset, Object? location = copyUnset, Object? homepageUrl = copyUnset, Object? thumbnailRef = copyUnset, Object? linkTemplate = copyUnset, Object? ownerEmail = copyUnset, Object? weightKg = copyUnset, Object? nickname = copyUnset})
-Pet::Pet({int? id, required String name, Category? category, required Set<String> photoUrls, List<Tag>? tags, PetStatusEnum? status, (double, double, String)? location, String? homepageUrl, String? thumbnailRef, String? linkTemplate, String? ownerEmail, double? weightKg, String? nickname})
+Pet::Pet copyWith({Object? id = copyUnset, Object? microchipId = copyUnset, String? name, Object? category = copyUnset, Set<String>? photoUrls, Object? tags = copyUnset, Object? status = copyUnset, Object? location = copyUnset, Object? homepageUrl = copyUnset, Object? thumbnailRef = copyUnset, Object? linkTemplate = copyUnset, Object? ownerEmail = copyUnset, Object? weightKg = copyUnset, Object? nickname = copyUnset})
+Pet::Pet({int? id, int? microchipId, required String name, Category? category, required Set<String> photoUrls, List<Tag>? tags, PetStatusEnum? status, (double, double, String)? location, String? homepageUrl, String? thumbnailRef, String? linkTemplate, String? ownerEmail, double? weightKg, String? nickname})
 Pet::Pet.fromJson(Map<String, dynamic> json)
 Pet::String toString()
 Pet::bool ==(Object other)
@@ -1348,6 +1348,7 @@ Pet::final String? ownerEmail
 Pet::final String? thumbnailRef
 Pet::final double? weightKg
 Pet::final int? id
+Pet::final int? microchipId
 Pet::int get hashCode
 PetAfterPage::Map<String, dynamic> toJson()
 PetAfterPage::PetAfterPage copyWith({Object? data = copyUnset, Object? hasMore = copyUnset, Object? lastId = copyUnset})
@@ -1666,8 +1667,8 @@ PetTreatment::bool get isMedication
 PetTreatment::bool get isSurgery
 PetTreatment::int get hashCode
 PetWithOwner::Map<String, dynamic> toJson()
-PetWithOwner::PetWithOwner copyWith({Object? id = copyUnset, String? name, Object? category = copyUnset, Set<String>? photoUrls, Object? tags = copyUnset, Object? status = copyUnset, Object? location = copyUnset, Object? homepageUrl = copyUnset, Object? thumbnailRef = copyUnset, Object? linkTemplate = copyUnset, Object? ownerEmail = copyUnset, Object? weightKg = copyUnset, Object? nickname = copyUnset, String? ownerName})
-PetWithOwner::PetWithOwner({int? id, required String name, Category? category, required Set<String> photoUrls, List<Tag>? tags, PetWithOwnerStatusEnum? status, (double, double, String)? location, String? homepageUrl, String? thumbnailRef, String? linkTemplate, String? ownerEmail, double? weightKg, String? nickname, required String ownerName})
+PetWithOwner::PetWithOwner copyWith({Object? id = copyUnset, Object? microchipId = copyUnset, String? name, Object? category = copyUnset, Set<String>? photoUrls, Object? tags = copyUnset, Object? status = copyUnset, Object? location = copyUnset, Object? homepageUrl = copyUnset, Object? thumbnailRef = copyUnset, Object? linkTemplate = copyUnset, Object? ownerEmail = copyUnset, Object? weightKg = copyUnset, Object? nickname = copyUnset, String? ownerName})
+PetWithOwner::PetWithOwner({int? id, int? microchipId, required String name, Category? category, required Set<String> photoUrls, List<Tag>? tags, PetWithOwnerStatusEnum? status, (double, double, String)? location, String? homepageUrl, String? thumbnailRef, String? linkTemplate, String? ownerEmail, double? weightKg, String? nickname, required String ownerName})
 PetWithOwner::PetWithOwner.fromJson(Map<String, dynamic> json)
 PetWithOwner::String toString()
 PetWithOwner::bool ==(Object other)
@@ -1685,6 +1686,7 @@ PetWithOwner::final String? ownerEmail
 PetWithOwner::final String? thumbnailRef
 PetWithOwner::final double? weightKg
 PetWithOwner::final int? id
+PetWithOwner::final int? microchipId
 PetWithOwner::int get hashCode
 PetWithOwnerStatusEnum::PetWithOwnerStatusEnum(String value)
 PetWithOwnerStatusEnum::String toJson()

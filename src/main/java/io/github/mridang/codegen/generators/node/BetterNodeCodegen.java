@@ -2658,19 +2658,18 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                     serializerImports.add("decodeStringDecimal");
                 }
                 if (model.vars.stream()
-                        .anyMatch(v -> Boolean.TRUE.equals(v.vendorExtensions.get("hasBigint")))) {
+                        .anyMatch(v -> Boolean.TRUE.equals(v.vendorExtensions.get("isBigint")))) {
+                    serializerImports.add("decodeInt64Field");
+                }
+                /* Only an array, set or map of int64 values reads its elements through ObjectSerializer;
+                 * a model with just scalar int64 fields would import it unused. */
+                if (model.vars.stream()
+                        .anyMatch(v -> Boolean.TRUE.equals(v.vendorExtensions.get("hasBigint"))
+                                && !Boolean.TRUE.equals(v.vendorExtensions.get("isBigint")))) {
                     if (!serializerImports.contains("ObjectSerializer")) {
                         serializerImports.add("ObjectSerializer");
                     }
-                    if (model.vars.stream()
-                            .anyMatch(v -> Boolean.TRUE.equals(v.vendorExtensions.get("isBigint")))) {
-                        serializerImports.add("decodeInt64Field");
-                    }
-                    if (model.vars.stream()
-                            .anyMatch(v -> Boolean.TRUE.equals(v.vendorExtensions.get("hasBigint"))
-                                    && !Boolean.TRUE.equals(v.vendorExtensions.get("isBigint")))) {
-                        serializerImports.add("decodeWithSource");
-                    }
+                    serializerImports.add("decodeWithSource");
                 }
                 if (model.vars.stream().anyMatch(BetterNodeCodegen::isPlainDate)) {
                     serializerImports.add("plainDate");

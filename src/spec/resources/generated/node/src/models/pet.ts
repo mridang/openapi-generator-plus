@@ -14,7 +14,6 @@ import { Expose, Type, Transform } from "class-transformer";
 import {
   reattachAdditionalProperties,
   decodePlainNumber,
-  ObjectSerializer,
   decodeInt64Field,
 } from "../object-serializer.js";
 import { URI } from "../brand.js";

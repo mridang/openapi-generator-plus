@@ -1497,6 +1497,7 @@ Petstore::Client::Models::Pet#attribute homepage_url?: String
 Petstore::Client::Models::Pet#attribute id?: Integer
 Petstore::Client::Models::Pet#attribute link_template?: String
 Petstore::Client::Models::Pet#attribute location?: GeoPoint
+Petstore::Client::Models::Pet#attribute microchip_id?: Integer
 Petstore::Client::Models::Pet#attribute name: String
 Petstore::Client::Models::Pet#attribute nickname?: String
 Petstore::Client::Models::Pet#attribute owner_email?: String
@@ -1666,6 +1667,7 @@ Petstore::Client::Models::PetWithOwner#attribute homepage_url?: String
 Petstore::Client::Models::PetWithOwner#attribute id?: Integer
 Petstore::Client::Models::PetWithOwner#attribute link_template?: String
 Petstore::Client::Models::PetWithOwner#attribute location?: GeoPoint
+Petstore::Client::Models::PetWithOwner#attribute microchip_id?: Integer
 Petstore::Client::Models::PetWithOwner#attribute name: String
 Petstore::Client::Models::PetWithOwner#attribute nickname?: String
 Petstore::Client::Models::PetWithOwner#attribute owner_email?: String
