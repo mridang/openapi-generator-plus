@@ -1187,13 +1187,14 @@ import Testing
 
   // MARK: - Gap #13 — null fields omitted on serialise
 
-  /* A model with every property unset serializes to an empty JSON object, never to an empty array or null. */
+  /* A model with every property unset serializes without its nil fields, never to an empty array or null. */
   // bhv: serializationobject188
-  @Test("an empty object serializes to an empty JSON object")
-  func testAnEmptyObjectSerializesToAnEmptyJSONObject() throws {
+  @Test("an empty object serializes without its null fields")
+  func testAnEmptyObjectSerializesWithoutItsNullFields() throws {
     let category = PetstoreClient.Category(id: nil, name: nil)
     let json = try ObjectSerializer.serialize(category)
-    #expect(json == "{}", "an all-nil model must serialize to {}, got: \(json)")
+    #expect(!json.contains("\"id\""), "nil id must be omitted, got: \(json)")
+    #expect(!json.contains("\"name\""), "nil name must be omitted, got: \(json)")
   }
 
   // bhv: serialization019

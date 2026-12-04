@@ -855,8 +855,12 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
   describe "serialize/1" do
     @tag bhv: "serializationobject188"
-    test "an empty object serializes to an empty JSON object" do
+    test "an empty object serializes without its null fields" do
       assert PetstoreClient.ObjectSerializer.serialize(%{}) == "{}"
+      category = %PetstoreClient.Models.Category{id: nil, name: nil}
+      data = Jason.decode!(PetstoreClient.ObjectSerializer.serialize(category))
+      refute Map.has_key?(data, "id")
+      refute Map.has_key?(data, "name")
     end
 
     @tag bhv: "serializationobject152"
