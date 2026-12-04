@@ -168,6 +168,22 @@ class OpenApi32ParserExtensionTest {
     }
 
     @Test
+    @DisplayName("a streamed media type with both schema and itemSchema keeps the item and warns")
+    void itemSchemaWinsOverSchemaOnAStream() throws IOException {
+        final ObjectNode root = (ObjectNode) Json.mapper().readTree(
+                "{\"openapi\":\"3.2.0\",\"paths\":{\"/x\":{\"get\":{\"responses\":{\"200\":"
+                        + "{\"description\":\"ok\",\"content\":{\"application/x-ndjson\":"
+                        + "{\"schema\":{\"type\":\"string\"},\"itemSchema\":{\"type\":\"integer\"}}}}}}}}}");
+
+        OpenApi32ParserExtension.toParsable(root, null);
+
+        final JsonNode media = root.at("/paths/~1x/get/responses/200/content/application~1x-ndjson");
+        assertEquals("integer", media.get("schema").get("type").asText());
+        assertFalse(media.has("itemSchema"));
+        assertEquals(1, root.get(OpenApi32ParserExtension.LOADER_WARNINGS).size());
+    }
+
+    @Test
     @DisplayName("dataValue and a JSON serializedValue become the example value")
     @SuppressWarnings("unchecked")
     void exampleValuesAreRead() throws URISyntaxException {

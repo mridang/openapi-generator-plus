@@ -807,7 +807,16 @@ A top-level server given as a relative reference, such as `/`, `./v1` or `v1`, i
 ## D259: Every OAuth2 flow a scheme declares gets an authenticator
 
 A security scheme that declares several OAuth2 flows used to get an authenticator only for the first flow, in the order client credentials, password, authorization code, implicit and device authorization, and the others were dropped with a warning. Each declared flow now gets its own authenticator class, named after the scheme and the flow (for example `PkceAuthAuthorizationCodeAuthenticator` and `PkceAuthImplicitAuthenticator`), built from the same template as the other per-flow authenticators. The first flow in the order above is still the scheme's primary authenticator, which the client takes as the credential for that scheme, so the names and the client constructors of a single-flow scheme are unchanged. The additional classes are new public types in each SDK.
+
+## D260: Server-sent event data is typed by its contentSchema, and a streamed media type reads itemSchema
+
+**Context.** Issue [#269](https://github.com/mridang/openapi-generator-plus/issues/269) asked how a `text/event-stream` response types its events. A streamed media type that declared both `schema` and `itemSchema` silently used `schema`, because the loader kept it and dropped `itemSchema`. The reading rule per OpenAPI version is in [streaming.md](design/streaming.md) section 4.1.1.
+
+**Decision.** For a `text/event-stream` response the schema is read as the event envelope only when it has a `data` property. When `data` declares a JSON `contentMediaType` (`application/json` or a `+json` type) with a `contentSchema`, each event's data is decoded into that model; otherwise `data` is a string. A schema with no `data` property is the event data itself, so the stream is typed by that schema: `watchOrders` in the petstore fixture is a stream of `Order` in every SDK. In a streamed media type (JSON Lines, JSON text sequences, server-sent events) that declares both `schema` and an item schema, the item schema is used and `schema` is ignored with a generation-time warning. The item schema is `itemSchema` in OpenAPI 3.2 and `x-oai-itemSchema` in 3.0 and 3.1. The rule is `StreamedMediaTypeRule`, run from `SpecPreChecks` before the stock normaliser.
+
+**Consequences.** A document whose event envelope has a `data` property gets typed events from its `contentSchema`; a document whose event schema is the payload itself keeps its type. The petstore fixture gains `watchOrderEnvelopes` (typed events) and `exportOrderLines` (a JSON Lines response with `schema` and `x-oai-itemSchema`), and the goldens of all twelve SDKs are regenerated. The warning names the media type, and `-DstrictSpec=true` fails the run on it.
 ||||||| merged common ancestors
+||||||| parent of 9c64998b2 (feat(generator): type SSE data by contentSchema and read itemSchema for streams)
 
 ## Models are not validated when you build them
 
