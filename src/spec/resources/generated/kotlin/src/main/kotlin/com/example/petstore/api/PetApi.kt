@@ -3157,7 +3157,7 @@ class PetApi :
             ValueSerializer.putQuery(
                 queryParams,
                 "filter",
-                ValueSerializer.serializeStyled("filter", options.filter, "query", "@Contextual Any", null, "form", true),
+                ValueSerializer.serializeStyled("filter", options.filter, "query", "Any", null, "form", true),
                 false,
             )
         }
