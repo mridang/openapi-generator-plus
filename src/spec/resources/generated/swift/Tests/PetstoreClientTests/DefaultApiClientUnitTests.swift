@@ -1739,10 +1739,9 @@ import Testing
     #expect(text(try await take(2, from: &iterator)) == "ab")
     let cancelledAt = Date()
     token.cancel()
-    let error = await #expect(throws: CancellationError.self) {
+    await #expect(throws: CancellationError.self) {
       _ = try await iterator.next()
     }
-    #expect(!(error is NetworkTimeoutError))
     #expect(
       Date().timeIntervalSince(cancelledAt) < 5, "the read ended by the token and not by a timeout")
     #expect(await server.waitForClientGone(), "the connection was aborted")
