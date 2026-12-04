@@ -924,6 +924,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         additionalProperties.put("clientSchemes", javaClientSchemes(openAPI));
     }
 
+    @Override
+    protected String accessorName(final String paramName) {
+        return objectMethodSafeName(paramName);
+    }
+
     /**
      * Object's methods a zero-argument accessor must not take: wait, notify, notifyAll and
      * getClass are final, and hashCode, toString, clone and finalize would clash with the
@@ -941,7 +946,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
      * @return the accessor name
      */
     static String objectMethodSafeName(final String name) {
-        return OBJECT_METHOD_NAMES.contains(name) ? name + "Value" : name;
+        return name != null && OBJECT_METHOD_NAMES.contains(name) ? name + "Value" : name;
     }
 
     /** Names the client builder itself declares, so a scheme setter never takes one of them. */
