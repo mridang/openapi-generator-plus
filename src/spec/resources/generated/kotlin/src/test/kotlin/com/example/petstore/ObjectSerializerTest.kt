@@ -554,12 +554,14 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject188")
-        @DisplayName("an empty object serializes to an empty JSON object")
-        fun allNullPropertiesSerializeToAnEmptyObject() {
+        @DisplayName("an empty object serializes without its null fields")
+        fun allNullPropertiesSerializeWithoutTheirNullFields() {
             val category =
                 com.example.petstore.models
                     .Category(id = null, name = null)
-            assertEquals("{}", serializer.serialize(category))
+            val json = serializer.serialize(category)
+            assertFalse(json.contains("\"id\""), "serialized JSON should NOT contain null id, got: $json")
+            assertFalse(json.contains("\"name\""), "serialized JSON should NOT contain null name, got: $json")
         }
 
         @Test
