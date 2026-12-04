@@ -336,6 +336,7 @@ describe 'gem manifest' do
 
   # set-gem-shadows-core: Set is core since Ruby 3.2, so the gemspec must not
   # pull in the set gem, which would shadow the core class on Ruby 4.0.
+  # bhv: langruby101
   it 'the set gem is not a dependency because Set is core' do
     gemspec_path = File.join(File.expand_path('..', File.dirname(__FILE__)), '{{gemName}}.gemspec')
 
@@ -345,6 +346,7 @@ describe 'gem manifest' do
 
   # minimum-ruby-4: the gem declares Ruby 4.0 as its floor, so Ruby 3.4 is
   # refused at install time.
+  # bhv: langruby102
   it 'requires Ruby 4.0 or later' do
     gemspec_path = File.join(File.expand_path('..', File.dirname(__FILE__)), '{{gemName}}.gemspec')
 
