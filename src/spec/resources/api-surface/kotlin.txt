@@ -2231,6 +2231,16 @@ com/example/petstore/models/Freeform: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/Freeform: public fun hashCode ()I
 com/example/petstore/models/Freeform: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Freeform: public static final field Companion Lcom/example/petstore/models/Freeform$Companion;
+com/example/petstore/models/FulfilmentState$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/FulfilmentState;
+com/example/petstore/models/FulfilmentState$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/FulfilmentState: public final fun getValue ()Ljava/lang/String;
+com/example/petstore/models/FulfilmentState: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/FulfilmentState: public static final field Companion Lcom/example/petstore/models/FulfilmentState$Companion;
+com/example/petstore/models/FulfilmentState: public static final field PENDING Lcom/example/petstore/models/FulfilmentState;
+com/example/petstore/models/FulfilmentState: public static final field SHIPPED Lcom/example/petstore/models/FulfilmentState;
+com/example/petstore/models/FulfilmentState: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/FulfilmentState: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/FulfilmentState;
+com/example/petstore/models/FulfilmentState: public static fun values ()[Lcom/example/petstore/models/FulfilmentState;
 com/example/petstore/models/GeoPoint$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/GeoPoint: public final fun component1 ()D
 com/example/petstore/models/GeoPoint: public final fun component2 ()D
@@ -3629,6 +3639,8 @@ public final class com/example/petstore/models/Employee
 public final class com/example/petstore/models/Employee$Companion
 public final class com/example/petstore/models/Freeform
 public final class com/example/petstore/models/Freeform$Companion
+public final class com/example/petstore/models/FulfilmentState : java/lang/Enum
+public final class com/example/petstore/models/FulfilmentState$Companion
 public final class com/example/petstore/models/GeoPoint
 public final class com/example/petstore/models/GeoPoint$Companion
 public final class com/example/petstore/models/Ledger

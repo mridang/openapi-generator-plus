@@ -1436,6 +1436,11 @@ Petstore::Client::Models::Freeform::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Freeform::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Freeform::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Freeform::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::FulfilmentState.all_vars()
+Petstore::Client::Models::FulfilmentState.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::FulfilmentState::PENDING = "pending"
+Petstore::Client::Models::FulfilmentState::SHIPPED = "shipped"
+Petstore::Client::Models::FulfilmentState::VALUES = ["pending", "shipped"]
 Petstore::Client::Models::GeoPoint#item0() [doc return: Object]
 Petstore::Client::Models::GeoPoint#item1() [doc return: Object]
 Petstore::Client::Models::GeoPoint#item2() [doc return: Object]
@@ -2614,6 +2619,7 @@ class Petstore::Client::Models::EdgeCases::PhaseEnum
 class Petstore::Client::Models::Employee < Dry::Struct
 class Petstore::Client::Models::Error < Dry::Struct
 class Petstore::Client::Models::Freeform < Dry::Struct
+class Petstore::Client::Models::FulfilmentState
 class Petstore::Client::Models::GeoPoint < Data
 class Petstore::Client::Models::Ledger < Dry::Struct
 class Petstore::Client::Models::Letter < Dry::Struct

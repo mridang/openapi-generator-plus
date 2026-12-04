@@ -4,9 +4,6 @@
 
 package {{invokerPackage}}
 
-{{#roundTripModels}}
-import {{modelPackage}}.{{classname}}
-{{/roundTripModels}}
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -4661,7 +4658,7 @@ class ObjectSerializerTest {
         val models: List<Pair<String, (String) -> Any?>> = listOf(
 {{#roundTripModels}}
             "{{classname}}" to { json: String ->
-                serializer.deserialize<{{classname}}>(json)
+                serializer.deserialize<{{modelPackage}}.{{classname}}>(json)
             },
 {{/roundTripModels}}
         )

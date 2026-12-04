@@ -516,6 +516,7 @@
 @type PetstoreClient.Models.Employee.t() :: %PetstoreClient.Models.Employee{department: PetstoreClient.Models.Department.t() | nil, name: String.t()}
 @type PetstoreClient.Models.Error.t() :: %PetstoreClient.Models.Error{code: integer() | nil, message: String.t() | nil}
 @type PetstoreClient.Models.Freeform.t() :: %PetstoreClient.Models.Freeform{additional_properties: %{required(String.t()) => any()}, label: String.t() | nil}
+@type PetstoreClient.Models.FulfilmentState.t() :: :pending | :shipped
 @type PetstoreClient.Models.GeoPoint.t() :: {float(), float(), String.t()}
 @type PetstoreClient.Models.Ledger.t() :: %PetstoreClient.Models.Ledger{entry_id: integer(), entry_ids: [integer()] | nil}
 @type PetstoreClient.Models.Letter.t() :: %PetstoreClient.Models.Letter{kind: String.t(), pages: integer() | nil, route: PetstoreClient.Models.LetterRoute.t() | nil}
@@ -1278,6 +1279,11 @@ def PetstoreClient.Models.Freeform.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.Freeform.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Freeform.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Freeform.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.FulfilmentState.all_values/0 () :: [t(), ...]
+def PetstoreClient.Models.FulfilmentState.from_value/1 (term()) :: t() | {:error, term()}
+def PetstoreClient.Models.FulfilmentState.pending/0
+def PetstoreClient.Models.FulfilmentState.shipped/0
+def PetstoreClient.Models.FulfilmentState.value/1 (t()) :: String.t()
 def PetstoreClient.Models.GeoPoint.build/1 (term()) :: t()
 def PetstoreClient.Models.GeoPoint.serialize/1 (t()) :: [term()]
 def PetstoreClient.Models.GeoPoint.tuple_arity/0 () :: 3
@@ -2091,6 +2097,7 @@ defmodule PetstoreClient.Models.EdgeCases.PhaseEnum
 defmodule PetstoreClient.Models.Employee
 defmodule PetstoreClient.Models.Error
 defmodule PetstoreClient.Models.Freeform
+defmodule PetstoreClient.Models.FulfilmentState
 defmodule PetstoreClient.Models.GeoPoint
 defmodule PetstoreClient.Models.Ledger
 defmodule PetstoreClient.Models.Letter

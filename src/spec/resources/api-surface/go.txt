@@ -45,6 +45,8 @@ const petstore/pkg/models.DefaultsModesEnumMedium petstore/pkg/models.DefaultsMo
 const petstore/pkg/models.EdgeCasesPhaseEnumInStock petstore/pkg/models.EdgeCasesPhaseEnum = "In-Stock"
 const petstore/pkg/models.EdgeCasesPhaseEnumOUTOFSTOCK petstore/pkg/models.EdgeCasesPhaseEnum = "OUT_OF_STOCK"
 const petstore/pkg/models.EdgeCasesPhaseEnumOnHold petstore/pkg/models.EdgeCasesPhaseEnum = "on-hold"
+const petstore/pkg/models.FulfilmentStatePending petstore/pkg/models.FulfilmentState = "pending"
+const petstore/pkg/models.FulfilmentStateShipped petstore/pkg/models.FulfilmentState = "shipped"
 const petstore/pkg/models.OrderStatusEnumApproved petstore/pkg/models.OrderStatusEnum = "approved"
 const petstore/pkg/models.OrderStatusEnumDelivered petstore/pkg/models.OrderStatusEnum = "delivered"
 const petstore/pkg/models.OrderStatusEnumPlaced petstore/pkg/models.OrderStatusEnum = "placed"
@@ -715,6 +717,7 @@ func petstore/pkg/models.AllCoverageValues() []petstore/pkg/models.Coverage
 func petstore/pkg/models.AllDefaultsModeEnumValues() []petstore/pkg/models.DefaultsModeEnum
 func petstore/pkg/models.AllDefaultsModesEnumValues() []petstore/pkg/models.DefaultsModesEnum
 func petstore/pkg/models.AllEdgeCasesPhaseEnumValues() []petstore/pkg/models.EdgeCasesPhaseEnum
+func petstore/pkg/models.AllFulfilmentStateValues() []petstore/pkg/models.FulfilmentState
 func petstore/pkg/models.AllOrderStatusEnumValues() []petstore/pkg/models.OrderStatusEnum
 func petstore/pkg/models.AllPetStatusEnumValues() []petstore/pkg/models.PetStatusEnum
 func petstore/pkg/models.AllPetWithOwnerStatusEnumValues() []petstore/pkg/models.PetWithOwnerStatusEnum
@@ -1321,6 +1324,7 @@ method (*petstore/pkg/models.Error).Equal(*petstore/pkg/models.Error) bool
 method (*petstore/pkg/models.Error).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Freeform).Equal(*petstore/pkg/models.Freeform) bool
 method (*petstore/pkg/models.Freeform).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.FulfilmentState).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Ledger).Equal(*petstore/pkg/models.Ledger) bool
 method (*petstore/pkg/models.Ledger).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Letter).Equal(*petstore/pkg/models.Letter) bool
@@ -1836,6 +1840,9 @@ method (petstore/pkg/models.Freeform).String() string
 method (petstore/pkg/models.Freeform).WithAdditionalProperties(map[string]any) petstore/pkg/models.Freeform
 method (petstore/pkg/models.Freeform).WithLabel(string) petstore/pkg/models.Freeform
 method (petstore/pkg/models.Freeform).WithoutLabel() petstore/pkg/models.Freeform
+method (petstore/pkg/models.FulfilmentState).IsValid() bool
+method (petstore/pkg/models.FulfilmentState).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.FulfilmentState).String() string
 method (petstore/pkg/models.Ledger).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Ledger).String() string
 method (petstore/pkg/models.Ledger).WithEntryId(int64) petstore/pkg/models.Ledger
@@ -2809,6 +2816,7 @@ type petstore/pkg/models.EdgeCasesPhaseEnum string
 type petstore/pkg/models.Employee struct
 type petstore/pkg/models.Error struct
 type petstore/pkg/models.Freeform struct
+type petstore/pkg/models.FulfilmentState string
 type petstore/pkg/models.GeoPoint = petstore/pkg/tuple.Tuple3[float64, float64, string]
 type petstore/pkg/models.Ledger struct
 type petstore/pkg/models.Letter struct

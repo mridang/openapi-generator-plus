@@ -1854,6 +1854,8 @@ PetstoreClient.Models.Freeform: public static bool op_Equality(PetstoreClient.Mo
 PetstoreClient.Models.Freeform: public static bool op_Inequality(PetstoreClient.Models.Freeform? left, PetstoreClient.Models.Freeform? right)
 PetstoreClient.Models.Freeform: public string? Label { get; init; }
 PetstoreClient.Models.Freeform: public virtual bool Equals(PetstoreClient.Models.Freeform? other)
+PetstoreClient.Models.FulfilmentState: Pending = 0
+PetstoreClient.Models.FulfilmentState: Shipped = 1
 PetstoreClient.Models.Ledger: protected .ctor(PetstoreClient.Models.Ledger original)
 PetstoreClient.Models.Ledger: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Ledger: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
@@ -2984,6 +2986,7 @@ public enum PetstoreClient.Models.Coverage : int
 public enum PetstoreClient.Models.Defaults.ModeEnum : int
 public enum PetstoreClient.Models.Defaults.ModesEnum : int
 public enum PetstoreClient.Models.EdgeCases.PhaseEnum : int
+public enum PetstoreClient.Models.FulfilmentState : int
 public enum PetstoreClient.Models.Order.StatusEnum : int
 public enum PetstoreClient.Models.Pet.StatusEnum : int
 public enum PetstoreClient.Models.PetWithOwner.StatusEnum : int

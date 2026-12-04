@@ -218,6 +218,7 @@ enum petstore::models::Coverage
 enum petstore::models::DefaultsModeEnum
 enum petstore::models::DefaultsModesEnum
 enum petstore::models::EdgeCasesPhaseEnum
+enum petstore::models::FulfilmentState
 enum petstore::models::OrderStatusEnum
 enum petstore::models::Parcel
 enum petstore::models::PetFood
@@ -2240,6 +2241,7 @@ fn petstore::models::Error::with_message(self, String) -> Self
 fn petstore::models::Freeform::new() -> Self
 fn petstore::models::Freeform::with_additional_properties(self, HashMap<String, petstore::JsonValue>) -> Self
 fn petstore::models::Freeform::with_label(self, String) -> Self
+fn petstore::models::FulfilmentState::all_values() -> Vec<petstore::models::FulfilmentState>
 fn petstore::models::Ledger::new(i64) -> Self
 fn petstore::models::Ledger::with_entry_id(self, i64) -> Self
 fn petstore::models::Ledger::with_entry_ids(self, Vec<i64>) -> Self
@@ -2704,6 +2706,7 @@ impl Clone for petstore::models::EdgeCasesPhaseEnum
 impl Clone for petstore::models::Employee
 impl Clone for petstore::models::Error
 impl Clone for petstore::models::Freeform
+impl Clone for petstore::models::FulfilmentState
 impl Clone for petstore::models::Ledger
 impl Clone for petstore::models::Letter
 impl Clone for petstore::models::Medication
@@ -3025,6 +3028,7 @@ impl Debug for petstore::models::EdgeCasesPhaseEnum
 impl Debug for petstore::models::Employee
 impl Debug for petstore::models::Error
 impl Debug for petstore::models::Freeform
+impl Debug for petstore::models::FulfilmentState
 impl Debug for petstore::models::Ledger
 impl Debug for petstore::models::Letter
 impl Debug for petstore::models::Medication
@@ -3240,6 +3244,7 @@ impl Default for petstore::models::EdgeCasesPhaseEnum
 impl Default for petstore::models::Employee
 impl Default for petstore::models::Error
 impl Default for petstore::models::Freeform
+impl Default for petstore::models::FulfilmentState
 impl Default for petstore::models::Ledger
 impl Default for petstore::models::Letter
 impl Default for petstore::models::Medication
@@ -3383,6 +3388,7 @@ impl Display for petstore::models::Color
 impl Display for petstore::models::Coverage
 impl Display for petstore::models::DefaultsModeEnum
 impl Display for petstore::models::EdgeCasesPhaseEnum
+impl Display for petstore::models::FulfilmentState
 impl Display for petstore::models::OrderStatusEnum
 impl Display for petstore::models::PetStatusEnum
 impl Display for petstore::models::PetWithOwnerStatusEnum
@@ -3412,6 +3418,7 @@ impl Eq for petstore::models::Coverage
 impl Eq for petstore::models::DefaultsModeEnum
 impl Eq for petstore::models::DefaultsModesEnum
 impl Eq for petstore::models::EdgeCasesPhaseEnum
+impl Eq for petstore::models::FulfilmentState
 impl Eq for petstore::models::OrderStatusEnum
 impl Eq for petstore::models::PetStatusEnum
 impl Eq for petstore::models::PetWithOwnerStatusEnum
@@ -3570,6 +3577,7 @@ impl PartialEq for petstore::models::EdgeCasesPhaseEnum
 impl PartialEq for petstore::models::Employee
 impl PartialEq for petstore::models::Error
 impl PartialEq for petstore::models::Freeform
+impl PartialEq for petstore::models::FulfilmentState
 impl PartialEq for petstore::models::Ledger
 impl PartialEq for petstore::models::Letter
 impl PartialEq for petstore::models::Medication
@@ -3700,6 +3708,7 @@ impl StructuralPartialEq for petstore::models::EdgeCasesPhaseEnum
 impl StructuralPartialEq for petstore::models::Employee
 impl StructuralPartialEq for petstore::models::Error
 impl StructuralPartialEq for petstore::models::Freeform
+impl StructuralPartialEq for petstore::models::FulfilmentState
 impl StructuralPartialEq for petstore::models::Ledger
 impl StructuralPartialEq for petstore::models::Letter
 impl StructuralPartialEq for petstore::models::Medication
@@ -3983,6 +3992,7 @@ impl serde::Serialize for petstore::models::EdgeCasesPhaseEnum
 impl serde::Serialize for petstore::models::Employee
 impl serde::Serialize for petstore::models::Error
 impl serde::Serialize for petstore::models::Freeform
+impl serde::Serialize for petstore::models::FulfilmentState
 impl serde::Serialize for petstore::models::Ledger
 impl serde::Serialize for petstore::models::Letter
 impl serde::Serialize for petstore::models::Medication
@@ -4100,6 +4110,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::EdgeCasesPhaseEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Employee
 impl<'de> serde::Deserialize<'de> for petstore::models::Error
 impl<'de> serde::Deserialize<'de> for petstore::models::Freeform
+impl<'de> serde::Deserialize<'de> for petstore::models::FulfilmentState
 impl<'de> serde::Deserialize<'de> for petstore::models::Ledger
 impl<'de> serde::Deserialize<'de> for petstore::models::Letter
 impl<'de> serde::Deserialize<'de> for petstore::models::Medication
@@ -4755,6 +4766,8 @@ variant petstore::models::DefaultsModesEnum::Medium
 variant petstore::models::EdgeCasesPhaseEnum::InStock
 variant petstore::models::EdgeCasesPhaseEnum::OUTOFSTOCK
 variant petstore::models::EdgeCasesPhaseEnum::OnHold
+variant petstore::models::FulfilmentState::Pending
+variant petstore::models::FulfilmentState::Shipped
 variant petstore::models::OrderStatusEnum::Approved
 variant petstore::models::OrderStatusEnum::Delivered
 variant petstore::models::OrderStatusEnum::Placed

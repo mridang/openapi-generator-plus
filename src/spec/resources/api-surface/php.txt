@@ -1877,6 +1877,13 @@ PetstoreClient\Models\Freeform::public function withAdditionalProperties(Ds\Map 
 PetstoreClient\Models\Freeform::public function withLabel(?string $label): PetstoreClient\Models\Freeform
 PetstoreClient\Models\Freeform::public readonly ?string $label
 PetstoreClient\Models\Freeform::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,mixed>]
+PetstoreClient\Models\FulfilmentState::case PENDING = 'pending'
+PetstoreClient\Models\FulfilmentState::case SHIPPED = 'shipped'
+PetstoreClient\Models\FulfilmentState::public readonly string $name
+PetstoreClient\Models\FulfilmentState::public readonly string $value
+PetstoreClient\Models\FulfilmentState::public static function cases(): array
+PetstoreClient\Models\FulfilmentState::public static function from(string|int $value): static
+PetstoreClient\Models\FulfilmentState::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\GeoPoint::public const ELEMENT_TYPES = [ 0 => 'float', 1 => 'float', 2 => 'string']
 PetstoreClient\Models\GeoPoint::public function __construct(promoted float $item0, promoted float $item1, promoted string $item2)
 PetstoreClient\Models\GeoPoint::public function equals(mixed $other): bool
@@ -3057,6 +3064,7 @@ enum PetstoreClient\Models\Coverage: string
 enum PetstoreClient\Models\DefaultsModeEnum: string
 enum PetstoreClient\Models\DefaultsModesEnum: string
 enum PetstoreClient\Models\EdgeCasesPhaseEnum: string
+enum PetstoreClient\Models\FulfilmentState: string
 enum PetstoreClient\Models\OrderStatusEnum: string
 enum PetstoreClient\Models\PetStatusEnum: string
 enum PetstoreClient\Models\PetWithOwnerStatusEnum: string

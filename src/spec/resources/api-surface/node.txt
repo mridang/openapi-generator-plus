@@ -2425,6 +2425,7 @@ const DefaultsModeEnum: { readonly Low: "low"; readonly Medium: "medium"; readon
 const DefaultsModesEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
 const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-hold"; readonly OUTOFSTOCK: "OUT_OF_STOCK"; }
 const FindPetsByStatusStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
+const FulfilmentState: { readonly Pending: "pending"; readonly Shipped: "shipped"; }
 const GetMultiServerPetInfoServerChannel: { readonly A_B: "a&b"; readonly IT_S: "it's"; }
 const GetMultiServerPetInfoServerMirrorRegion: { readonly US: "us"; readonly EU: "eu"; }
 const GetMultiServerPetInfoServerRegionalRegion: { readonly US: "us"; readonly EU: "eu"; readonly AP: "ap"; }
@@ -2530,6 +2531,7 @@ type Email = string & { readonly __brand: "Email" }
 type ErrorSchemaFactory = (statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; },) => ApiError
 type ErrorSchemas = Readonly< Partial<Record<string, ErrorSchemaFactory>> >
 type FindPetsByStatusStatusEnum = (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum]
+type FulfilmentState = (typeof FulfilmentState)[keyof typeof FulfilmentState]
 type GeoPoint = [number, number, string]
 type GetMultiServerPetInfoServerChannel = (typeof GetMultiServerPetInfoServerChannel)[keyof typeof GetMultiServerPetInfoServerChannel]
 type GetMultiServerPetInfoServerMirrorRegion = (typeof GetMultiServerPetInfoServerMirrorRegion)[keyof typeof GetMultiServerPetInfoServerMirrorRegion]

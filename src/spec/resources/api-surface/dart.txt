@@ -691,6 +691,13 @@ Freeform::String toString()
 Freeform::bool ==(Object other)
 Freeform::final String? label
 Freeform::int get hashCode
+FulfilmentState::FulfilmentState(String value)
+FulfilmentState::String toJson()
+FulfilmentState::String toString()
+FulfilmentState::enum value pending
+FulfilmentState::enum value shipped
+FulfilmentState::final String value
+FulfilmentState::static FulfilmentState fromJson(String value)
 GatewayTimeoutException::GatewayTimeoutException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 GetAdoptionOptions::GetAdoptionOptions({double? maxFee, double? minFee, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetAdoptionOptions::final CancellationToken? cancellationToken
@@ -3043,6 +3050,7 @@ enum Coverage
 enum DefaultsModeEnum
 enum DefaultsModesEnum
 enum EdgeCasesPhaseEnum
+enum FulfilmentState
 enum GetMultiServerPetInfoServerChannel
 enum GetMultiServerPetInfoServerMirrorRegion
 enum GetMultiServerPetInfoServerRegionalRegion

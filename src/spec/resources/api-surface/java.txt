@@ -2991,6 +2991,13 @@ com.example.petstore.models.Freeform: public int hashCode()
 com.example.petstore.models.Freeform: public java.lang.String toString()
 com.example.petstore.models.Freeform: public java.util.Map<java.lang.String, java.lang.Object> getAdditionalProperties()
 com.example.petstore.models.Freeform: public static com.example.petstore.models.Freeform$Builder builder()
+com.example.petstore.models.FulfilmentState: public java.lang.String getValue()
+com.example.petstore.models.FulfilmentState: public java.lang.String toString()
+com.example.petstore.models.FulfilmentState: public static com.example.petstore.models.FulfilmentState fromValue(java.lang.String)
+com.example.petstore.models.FulfilmentState: public static com.example.petstore.models.FulfilmentState valueOf(java.lang.String)
+com.example.petstore.models.FulfilmentState: public static com.example.petstore.models.FulfilmentState[] values()
+com.example.petstore.models.FulfilmentState: public static final com.example.petstore.models.FulfilmentState PENDING
+com.example.petstore.models.FulfilmentState: public static final com.example.petstore.models.FulfilmentState SHIPPED
 com.example.petstore.models.GeoPoint: public com.example.petstore.models.GeoPoint(java.lang.Double, java.lang.Double, java.lang.String)
 com.example.petstore.models.GeoPoint: public final boolean equals(java.lang.Object)
 com.example.petstore.models.GeoPoint: public final int hashCode()
@@ -4276,6 +4283,7 @@ public final class com.example.petstore.models.EdgeCases$Builder
 public final class com.example.petstore.models.EdgeCases$PhaseEnum extends java.lang.Enum<com.example.petstore.models.EdgeCases$PhaseEnum>
 public final class com.example.petstore.models.Employee$Builder
 public final class com.example.petstore.models.Freeform$Builder
+public final class com.example.petstore.models.FulfilmentState extends java.lang.Enum<com.example.petstore.models.FulfilmentState>
 public final class com.example.petstore.models.GeoPoint extends java.lang.Record
 public final class com.example.petstore.models.Ledger$Builder
 public final class com.example.petstore.models.Letter$Builder

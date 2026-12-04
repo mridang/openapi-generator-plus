@@ -191,6 +191,7 @@ class petstore_client.models.edge_cases.EdgeCases(petstore_client._types.ApiMode
 class petstore_client.models.employee.Employee(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.error.Error(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.freeform.Freeform(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.fulfilment_state.FulfilmentState(str, enum.Enum)
 class petstore_client.models.ledger.Ledger(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.letter.Letter(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.medication.Medication(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -322,6 +323,7 @@ export petstore_client.Employee = petstore_client.models.employee.Employee
 export petstore_client.Error = petstore_client.models.error.Error
 export petstore_client.ForbiddenException = petstore_client.errors.forbidden_exception.ForbiddenException
 export petstore_client.Freeform = petstore_client.models.freeform.Freeform
+export petstore_client.FulfilmentState = petstore_client.models.fulfilment_state.FulfilmentState
 export petstore_client.GatewayTimeoutException = petstore_client.errors.gateway_timeout_exception.GatewayTimeoutException
 export petstore_client.GeoPoint = petstore_client.GeoPoint
 export petstore_client.GoneException = petstore_client.errors.gone_exception.GoneException
@@ -626,6 +628,7 @@ export petstore_client.models.EdgeCases = petstore_client.models.edge_cases.Edge
 export petstore_client.models.Employee = petstore_client.models.employee.Employee
 export petstore_client.models.Error = petstore_client.models.error.Error
 export petstore_client.models.Freeform = petstore_client.models.freeform.Freeform
+export petstore_client.models.FulfilmentState = petstore_client.models.fulfilment_state.FulfilmentState
 export petstore_client.models.Ledger = petstore_client.models.ledger.Ledger
 export petstore_client.models.Letter = petstore_client.models.letter.Letter
 export petstore_client.models.Medication = petstore_client.models.medication.Medication
@@ -2646,6 +2649,12 @@ petstore_client.models.freeform.Freeform.additional_properties: dict[str, Any]
 petstore_client.models.freeform.Freeform.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.freeform.Freeform.label: str | None
 petstore_client.models.freeform.Freeform.model_config: dict
+petstore_client.models.fulfilment_state.FulfilmentState.PENDING = 'pending'
+petstore_client.models.fulfilment_state.FulfilmentState.SHIPPED = 'shipped'
+petstore_client.models.fulfilment_state.FulfilmentState.__format__(self, format_spec)
+petstore_client.models.fulfilment_state.FulfilmentState.__new__(cls, value)
+petstore_client.models.fulfilment_state.FulfilmentState.__repr__(self)
+petstore_client.models.fulfilment_state.FulfilmentState.__str__(self) -> str
 petstore_client.models.ledger.Ledger.__init__(self, /, **data: Any) -> None
 petstore_client.models.ledger.Ledger.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.ledger.Ledger.entry_id: int (alias 'entryId')
