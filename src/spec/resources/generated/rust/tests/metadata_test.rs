@@ -877,7 +877,10 @@ fn the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_lit
     let quickstart = read_root_file("examples/quickstart.rs");
     let readme = read_root_file("README.md");
 
-    for name in ["PETSTORE_BASE_URL", "PETSTORE_ACCESS_TOKEN"] {
+    for name in [
+        "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN",
+    ] {
         assert!(
             quickstart.contains(&format!("std::env::var(\"{name}\")")),
             "the quickstart reads {name}"

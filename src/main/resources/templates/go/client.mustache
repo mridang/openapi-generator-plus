@@ -158,12 +158,12 @@ func New{{clientClassName}}(authenticator Authenticator, transportOptions *Trans
 // credential per security scheme (see Credentials). Each operation uses the
 // credential of the scheme its spec requires, so a credential is never sent to
 // an operation that does not accept its scheme. The host is the API base URL: the
-// value you pass wins, then the environment variable {{envVarPrefix}}_BASE_URL, and an
+// value you pass wins, then the environment variable {{envBaseUrlVariable}}, and an
 // empty value counts as unset. It returns ErrMissingCredential when the host
 // cannot be resolved. Credentials that need the transport (OAuth2, OpenID
 // Connect) get the client's own, like the authenticator of New{{clientClassName}}.
 func New{{clientClassName}}WithCredentials(host string, credentials Credentials, transportOptions *TransportOptions, options ...ClientOption) (*{{clientClassName}}, error) {
-	resolvedHost, err := auth.ResolveCredential(host, "{{envVarPrefix}}_BASE_URL", "host")
+	resolvedHost, err := auth.ResolveCredential(host, "{{envBaseUrlVariable}}", "host")
 	if err != nil {
 		return nil, err
 	}
@@ -225,7 +225,7 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 //
 // The host is the API base URL and the accessToken is the Bearer token. Each is
 // resolved once, here: the value you pass wins, then the environment variable
-// {{envVarPrefix}}_BASE_URL for the host and {{envVarPrefix}}_TOKEN for the token; an
+// {{envBaseUrlVariable}} for the host and {{envTokenVariable}} for the token; an
 // empty value counts as unset. The optional transport options carry the HTTP
 // transport configuration (proxy, TLS, timeouts, etc.).
 //
@@ -234,11 +234,11 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 // auth.ErrInvalidBearerToken when the token contains a character that cannot
 // be sent in a header.
 func New{{clientClassName}}WithToken(host, accessToken string, transportOptions *TransportOptions, options ...ClientOption) (*{{clientClassName}}, error) {
-	resolvedHost, err := auth.ResolveCredential(host, "{{envVarPrefix}}_BASE_URL", "host")
+	resolvedHost, err := auth.ResolveCredential(host, "{{envBaseUrlVariable}}", "host")
 	if err != nil {
 		return nil, err
 	}
-	resolvedToken, err := auth.ResolveCredential(accessToken, "{{envVarPrefix}}_TOKEN", "access token")
+	resolvedToken, err := auth.ResolveCredential(accessToken, "{{envTokenVariable}}", "access token")
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", err, auth.ErrInvalidBearerToken)
 	}
@@ -258,7 +258,7 @@ func New{{clientClassName}}WithToken(host, accessToken string, transportOptions 
 // ErrMissingCredential when it cannot be resolved, and
 // auth.ErrInvalidBearerToken when the provider is nil.
 func New{{clientClassName}}WithTokenProvider(host string, provider auth.TokenProvider, transportOptions *TransportOptions, options ...ClientOption) (*{{clientClassName}}, error) {
-	resolvedHost, err := auth.ResolveCredential(host, "{{envVarPrefix}}_BASE_URL", "host")
+	resolvedHost, err := auth.ResolveCredential(host, "{{envBaseUrlVariable}}", "host")
 	if err != nil {
 		return nil, err
 	}

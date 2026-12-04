@@ -28,13 +28,13 @@ fn from_environment(field: &str) -> Option<String> {
         .filter(|value| !value.is_empty())
 }
 
-/// The API host: the argument, then `{{envPrefix}}_BASE_URL`.
+/// The API host: the argument, then `{{envBaseUrlVariable}}`.
 fn resolve_host(host: Option<&str>) -> Result<String, ConfigurationError> {
     match host {
         Some(host) => Ok(host.to_string()),
         None => from_environment("BASE_URL").ok_or_else(|| {
             ConfigurationError::InvalidArgument(
-                "The API host is required: pass host or set {{envPrefix}}_BASE_URL".to_string(),
+                "The API host is required: pass host or set {{envBaseUrlVariable}}".to_string(),
             )
         }),
     }
@@ -207,7 +207,7 @@ impl {{clientClassName}} {
     ///
     /// Each value is resolved the same way: the argument you pass wins, then
     /// the environment variable, read once here. `host` falls back to
-    /// `{{envPrefix}}_BASE_URL` and `access_token` to `{{envPrefix}}_ACCESS_TOKEN`;
+    /// `{{envBaseUrlVariable}}` and `access_token` to `{{envTokenVariable}}`;
     /// an empty variable counts as unset. `transport_options` is optional HTTP
     /// transport configuration (proxy, TLS, timeouts, etc.).
     ///
@@ -224,9 +224,9 @@ impl {{clientClassName}} {
         let host = resolve_host(host)?;
         let access_token = match access_token {
             Some(token) => token.to_string(),
-            None => from_environment("ACCESS_TOKEN").ok_or_else(|| {
+            None => from_environment("TOKEN").ok_or_else(|| {
                 ConfigurationError::InvalidArgument(
-                    "The access token is required: pass access_token or token_provider, or set {{envPrefix}}_ACCESS_TOKEN"
+                    "The access token is required: pass access_token or token_provider, or set {{envTokenVariable}}"
                         .to_string(),
                 )
             })?,

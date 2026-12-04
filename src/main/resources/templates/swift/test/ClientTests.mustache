@@ -309,8 +309,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     @Test("a client built without a token reads it from the environment")
     func testAClientBuiltWithoutATokenReadsItFromTheEnvironment() async throws {
         let client = try environmentClient(environment: [
-            "{{envVarPrefix}}_HOST": "https://env.example.com",
-            "{{envVarPrefix}}_TOKEN": "env-token",
+            "{{envBaseUrlVariable}}": "https://env.example.com",
+            "{{envTokenVariable}}": "env-token",
         ])
         let auth = try #require(firstApiAuthenticator(of: client))
         #expect(auth.host() == "https://env.example.com")
@@ -323,8 +323,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         let client = try environmentClient(
             host: "https://explicit.example.com", token: "explicit-token",
             environment: [
-                "{{envVarPrefix}}_HOST": "https://env.example.com",
-                "{{envVarPrefix}}_TOKEN": "env-token",
+                "{{envBaseUrlVariable}}": "https://env.example.com",
+                "{{envTokenVariable}}": "env-token",
             ])
         let auth = try #require(firstApiAuthenticator(of: client))
         #expect(auth.host() == "https://explicit.example.com")
@@ -335,17 +335,17 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     @Test("an empty environment token counts as unset and construction fails naming the variable")
     func testAnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable() {
         #expect(throws: ConfigurationError.invalidArgument(
-            "No API host: pass host or set the {{envVarPrefix}}_HOST environment variable")
+            "No API host: pass host or set the {{envBaseUrlVariable}} environment variable")
         ) {
             _ = try environmentClient(environment: [
-                "{{envVarPrefix}}_HOST": "", "{{envVarPrefix}}_TOKEN": "env-token",
+                "{{envBaseUrlVariable}}": "", "{{envTokenVariable}}": "env-token",
             ])
         }
         #expect(throws: ConfigurationError.invalidArgument(
-            "No credential: pass token or tokenProvider, or set the {{envVarPrefix}}_TOKEN environment variable")
+            "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable")
         ) {
             _ = try environmentClient(environment: [
-                "{{envVarPrefix}}_HOST": "https://env.example.com", "{{envVarPrefix}}_TOKEN": "",
+                "{{envBaseUrlVariable}}": "https://env.example.com", "{{envTokenVariable}}": "",
             ])
         }
     }
@@ -356,8 +356,8 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         let client = try environmentClient(
             token: "explicit-token",
             environment: [
-                "{{envVarPrefix}}_HOST": "https://env.example.com",
-                "{{envVarPrefix}}_TOKEN": "env-token",
+                "{{envBaseUrlVariable}}": "https://env.example.com",
+                "{{envTokenVariable}}": "env-token",
             ])
         let auth = try #require(firstApiAuthenticator(of: client))
         #expect(try await auth.authHeaders() == ["Authorization": "Bearer explicit-token"])
@@ -370,7 +370,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
             _ = try environmentClient(host: "https://explicit.example.com", environment: [:])
         }
         #expect(error == ConfigurationError.invalidArgument(
-            "No credential: pass token or tokenProvider, or set the {{envVarPrefix}}_TOKEN environment variable"))
+            "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable"))
     }
 
     /* An authenticator with no token, no environment value and a nil provider is refused at construction. */
@@ -382,24 +382,24 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
                 host: "https://explicit.example.com", token: nil, tokenProvider: nil, environment: [:])
         }
         #expect(error == ConfigurationError.invalidArgument(
-            "No credential: pass token or tokenProvider, or set the {{envVarPrefix}}_TOKEN environment variable"))
+            "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable"))
     }
 
     // bhv: config025
     @Test("an empty base URL or token environment value counts as unset and fails naming it")
     func testAnEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt() {
         #expect(throws: ConfigurationError.invalidArgument(
-            "No API host: pass host or set the {{envVarPrefix}}_HOST environment variable")
+            "No API host: pass host or set the {{envBaseUrlVariable}} environment variable")
         ) {
             _ = try environmentClient(environment: [
-                "{{envVarPrefix}}_HOST": "", "{{envVarPrefix}}_TOKEN": "env-token",
+                "{{envBaseUrlVariable}}": "", "{{envTokenVariable}}": "env-token",
             ])
         }
         #expect(throws: ConfigurationError.invalidArgument(
-            "No credential: pass token or tokenProvider, or set the {{envVarPrefix}}_TOKEN environment variable")
+            "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable")
         ) {
             _ = try environmentClient(environment: [
-                "{{envVarPrefix}}_HOST": "https://env.example.com", "{{envVarPrefix}}_TOKEN": "",
+                "{{envBaseUrlVariable}}": "https://env.example.com", "{{envTokenVariable}}": "",
             ])
         }
     }
@@ -424,7 +424,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         let counter = TokenCounter()
         let client = try environmentClient(
             host: "https://explicit.example.com", tokenProvider: { counter.next() },
-            environment: ["{{envVarPrefix}}_TOKEN": "env-token"])
+            environment: ["{{envTokenVariable}}": "env-token"])
         let auth = try #require(firstApiAuthenticator(of: client))
         #expect(try await auth.authHeaders() == ["Authorization": "Bearer provided-1"])
         #expect(try await auth.authHeaders() == ["Authorization": "Bearer provided-2"])
@@ -473,12 +473,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
         #expect(throws: ConfigurationError.self) {
             _ = try environmentClient(
                 host: "https://empty-068.example.com",
-                environment: ["{{envVarPrefix}}_TOKEN": ""])
+                environment: ["{{envTokenVariable}}": ""])
         }
         #expect(throws: ConfigurationError.self) {
             _ = try environmentClient(
                 host: "https://empty-068.example.com", token: "",
-                environment: ["{{envVarPrefix}}_TOKEN": "env-token"])
+                environment: ["{{envTokenVariable}}": "env-token"])
         }
     }
 
@@ -1221,8 +1221,8 @@ private func environmentClient(
     @Test("a client built without a host or token takes each from the environment when not passed")
     func testAClientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed() async throws {
         let client = try environmentClient(host: nil, token: nil, environment: [
-            "{{envVarPrefix}}_HOST": "https://env.example.com",
-            "{{envVarPrefix}}_TOKEN": "env-token",
+            "{{envBaseUrlVariable}}": "https://env.example.com",
+            "{{envTokenVariable}}": "env-token",
         ])
         let auth = try #require(firstApiAuthenticator(of: client))
         #expect(auth.host() == "https://env.example.com")

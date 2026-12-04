@@ -240,7 +240,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "lifecycle028"
   test "an explicit host and token win over the environment" do
-    name = "{{envVarPrefix}}_TOKEN"
+    name = "{{envTokenVariable}}"
     System.put_env(name, "env-token")
     on_exit(fn -> System.delete_env(name) end)
 
@@ -253,7 +253,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "lifecycle032"
   test "a token passed to the client is preferred to the one in the environment" do
-    name = "{{envVarPrefix}}_TOKEN"
+    name = "{{envTokenVariable}}"
     System.put_env(name, "env-token")
     on_exit(fn -> System.delete_env(name) end)
 
@@ -601,7 +601,7 @@ defmodule {{moduleName}}.ClientTest do
 
   @tag bhv: "misc207"
   test "a credential not passed to the constructor is read from the matching environment variable" do
-    name = "{{envVarPrefix}}_TOKEN"
+    name = "{{envTokenVariable}}"
     System.put_env(name, "from-env")
     on_exit(fn -> System.delete_env(name) end)
 

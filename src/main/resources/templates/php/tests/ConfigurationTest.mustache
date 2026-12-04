@@ -536,7 +536,7 @@ test('the quickstart reads the host and token from the environment and holds no 
     $quickstart = examplesRootFile('examples/quickstart.php');
     $readme = examplesRootFile('README.md');
 
-    foreach (['{{envVarPrefix}}_BASE_URL', '{{envVarPrefix}}_TOKEN'] as $name) {
+    foreach (['{{envBaseUrlVariable}}', '{{envTokenVariable}}'] as $name) {
         expect($quickstart)->toContain("getenv('" . $name . "')");
         expect($readme)->toContain($name);
     }

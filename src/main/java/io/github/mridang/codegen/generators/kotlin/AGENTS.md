@@ -269,6 +269,12 @@ Why: repository policy is to escape every Kotlin keyword, soft included; the rou
 Where: `src/main/resources/reserved-words/kotlin.txt`.
 Test: `KotlinReservedWordsSpec`.
 
+### Modifier keywords are not escaped (#265)
+Rule: the modifier keywords (`data`, `value`, `open`, `enum`, `internal`, ...) are removed from `reserved-words/kotlin.txt`; the hard keywords and the soft keywords stay escaped.
+Why: a modifier is meaningful only before a declaration, so `val data: ByteArray` is legal, and the escape turned a schema property `data` into `_data` for users. Soft keywords stay escaped because the `file` decision above keeps every soft keyword.
+Where: `src/main/resources/reserved-words/kotlin.txt`, and the keyword source `src/test/resources/scripts/kotlin_keywords.kts`, which lists hard and soft keywords only.
+Test: `BetterKotlinCodegenTest.modifierKeywordsAreNotEscapedButSoftKeywordsAre`; `KotlinReservedWordsSpec`.
+
 ### Free-form null retention is not aligned (closed audit item)
 Rule: kotlin and ruby strip null entries nested inside free-form model values while java retains them; this is closed as forced, not a defect.
 Why: aligning needs per-field metadata the schema does not carry, and it is reachable only through a petstore free-form-map edge.

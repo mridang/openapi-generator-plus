@@ -167,16 +167,16 @@ fn close_on_a_client_with_a_supplied_transport_leaves_that_transport_usable() {
  * The tests share the process environment, so they run one at a time. */
 static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
-const BASE_URL_VAR: &str = "{{envPrefix}}_BASE_URL";
-const ACCESS_TOKEN_VAR: &str = "{{envPrefix}}_ACCESS_TOKEN";
+const BASE_URL_VAR: &str = "{{envBaseUrlVariable}}";
+const TOKEN_VAR: &str = "{{envTokenVariable}}";
 
 fn with_environment<R>(base_url: Option<&str>, access_token: Option<&str>, body: impl FnOnce() -> R) -> R {
     let _guard = ENV_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
     let saved = [
         (BASE_URL_VAR, std::env::var(BASE_URL_VAR).ok()),
-        (ACCESS_TOKEN_VAR, std::env::var(ACCESS_TOKEN_VAR).ok()),
+        (TOKEN_VAR, std::env::var(TOKEN_VAR).ok()),
     ];
-    for (name, value) in [(BASE_URL_VAR, base_url), (ACCESS_TOKEN_VAR, access_token)] {
+    for (name, value) in [(BASE_URL_VAR, base_url), (TOKEN_VAR, access_token)] {
         match value {
             Some(value) => std::env::set_var(name, value),
             None => std::env::remove_var(name),
@@ -252,11 +252,11 @@ fn a_token_passed_to_the_client_is_preferred_to_the_one_in_the_environment() {
 fn fails_when_the_client_is_built_with_no_token_and_no_variable() {
     with_environment(None, Some("env-token"), || {
         let text = invalid_argument_text({{clientClassName}}::with_token(None, None, None));
-        assert!(text.contains("The API host is required: pass host or set {{envPrefix}}_BASE_URL"), "{}", text);
+        assert!(text.contains("The API host is required: pass host or set {{envBaseUrlVariable}}"), "{}", text);
     });
     with_environment(Some("{{{basePath}}}"), None, || {
         let text = invalid_argument_text({{clientClassName}}::with_token(None, None, None));
-        assert!(text.contains("{{envPrefix}}_ACCESS_TOKEN"), "{}", text);
+        assert!(text.contains("{{envTokenVariable}}"), "{}", text);
     });
 }
 
@@ -265,11 +265,11 @@ fn fails_when_the_client_is_built_with_no_token_and_no_variable() {
 fn an_empty_base_url_or_token_environment_value_counts_as_unset_and_fails_naming_it() {
     with_environment(Some(""), Some("env-token"), || {
         let text = invalid_argument_text({{clientClassName}}::with_token(None, None, None));
-        assert!(text.contains("{{envPrefix}}_BASE_URL"), "{}", text);
+        assert!(text.contains("{{envBaseUrlVariable}}"), "{}", text);
     });
     with_environment(Some("{{{basePath}}}"), Some(""), || {
         let text = invalid_argument_text({{clientClassName}}::with_token(None, None, None));
-        assert!(text.contains("{{envPrefix}}_ACCESS_TOKEN"), "{}", text);
+        assert!(text.contains("{{envTokenVariable}}"), "{}", text);
     });
 }
 
@@ -278,7 +278,7 @@ fn an_empty_base_url_or_token_environment_value_counts_as_unset_and_fails_naming
 fn an_environment_credential_that_is_set_but_empty_counts_as_unset_and_an_empty_value_is_refused() {
     with_environment(Some("{{{basePath}}}"), Some(""), || {
         let text = invalid_argument_text({{clientClassName}}::with_token(None, None, None));
-        assert!(text.contains("{{envPrefix}}_ACCESS_TOKEN"), "{}", text);
+        assert!(text.contains("{{envTokenVariable}}"), "{}", text);
     });
     with_environment(Some("{{{basePath}}}"), Some("env-token"), || {
         let text = invalid_argument_text({{clientClassName}}::with_token(None, Some(""), None));
@@ -296,7 +296,7 @@ fn with_token_fails_when_no_token_provider_or_environment_variable_gives_one() {
     with_environment(None, None, || {
         let provider: TokenProvider = std::sync::Arc::new(|| Ok("provider-token".to_string()));
         let text = invalid_argument_text({{clientClassName}}::with_token_provider(None, provider, None));
-        assert!(text.contains("{{envPrefix}}_BASE_URL"), "{}", text);
+        assert!(text.contains("{{envBaseUrlVariable}}"), "{}", text);
     });
 }
 
@@ -437,11 +437,11 @@ fn a_client_built_without_a_required_host_or_token_fails_at_once_with_a_missing_
 fn when_a_credential_is_found_nowhere_the_error_names_the_variable_that_should_supply_it() {
     with_environment(None, Some("env-token"), || {
         let text = invalid_argument_text({{clientClassName}}::with_token(None, None, None));
-        assert!(text.contains("The API host is required: pass host or set {{envPrefix}}_BASE_URL"), "{}", text);
+        assert!(text.contains("The API host is required: pass host or set {{envBaseUrlVariable}}"), "{}", text);
     });
     with_environment(Some("{{{basePath}}}"), None, || {
         let text = invalid_argument_text({{clientClassName}}::with_token(None, None, None));
-        assert!(text.contains("{{envPrefix}}_ACCESS_TOKEN"), "{}", text);
+        assert!(text.contains("{{envTokenVariable}}"), "{}", text);
     });
 }
 
@@ -469,11 +469,11 @@ fn a_credential_not_passed_to_the_constructor_is_read_from_the_matching_environm
 fn an_environment_variable_set_to_an_empty_value_is_treated_as_unset_by_the_implicit_authenticator() {
     with_environment(Some(""), Some("env-token"), || {
         let text = invalid_argument_text({{clientClassName}}::with_token(None, None, None));
-        assert!(text.contains("{{envPrefix}}_BASE_URL"), "{}", text);
+        assert!(text.contains("{{envBaseUrlVariable}}"), "{}", text);
     });
     with_environment(Some("{{{basePath}}}"), Some(""), || {
         let text = invalid_argument_text({{clientClassName}}::with_token(None, None, None));
-        assert!(text.contains("{{envPrefix}}_ACCESS_TOKEN"), "{}", text);
+        assert!(text.contains("{{envTokenVariable}}"), "{}", text);
     });
 }
 
@@ -690,10 +690,10 @@ async fn the_call_hook_reaches_every_api_group_of_the_client() {
 #[test]
 /* bhv: misc187 */
 fn a_client_built_without_a_host_or_token_takes_each_from_the_environment_when_not_passed() {
-    std::env::set_var("{{envPrefix}}_BASE_URL", "https://env.example.com");
-    std::env::set_var("{{envPrefix}}_ACCESS_TOKEN", "env-token");
+    std::env::set_var("{{envBaseUrlVariable}}", "https://env.example.com");
+    std::env::set_var("{{envTokenVariable}}", "env-token");
     let built = {{clientClassName}}::with_token(None, None, None);
-    std::env::remove_var("{{envPrefix}}_BASE_URL");
-    std::env::remove_var("{{envPrefix}}_ACCESS_TOKEN");
+    std::env::remove_var("{{envBaseUrlVariable}}");
+    std::env::remove_var("{{envTokenVariable}}");
     built.expect("the environment supplies both the host and the token");
 }

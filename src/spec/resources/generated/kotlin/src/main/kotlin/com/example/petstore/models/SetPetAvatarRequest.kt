@@ -23,7 +23,7 @@ data class SetPetAvatarRequest(
      * Base64-encoded image data
      */
     @SerialName("data")
-    val _data: ByteArray,
+    val data: ByteArray,
     /**
      * The `mimeType` property.
      *
@@ -44,14 +44,14 @@ data class SetPetAvatarRequest(
         if (this === other) return true
         if (other == null || this::class != other::class) return false
         other as SetPetAvatarRequest
-        if (!_data.contentEquals(other._data)) return false
+        if (!data.contentEquals(other.data)) return false
         if (mimeType != other.mimeType) return false
         return true
     }
 
     override fun hashCode(): Int {
         var result = 0
-        result = 31 * result + _data.contentHashCode()
+        result = 31 * result + data.contentHashCode()
         result = 31 * result + mimeType.hashCode()
         return result
     }
@@ -64,7 +64,7 @@ data class SetPetAvatarRequest(
    * property prints as `***`. */
     override fun toString(): String =
         listOf(
-            "_data=" + renderForToString(_data),
+            "data=" + renderForToString(data),
             "mimeType=" + renderForToString(mimeType),
         ).joinToString(", ", "SetPetAvatarRequest(", ")")
 

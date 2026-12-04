@@ -132,7 +132,7 @@ class TestClientCredentials:
         environment.set(
             "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "https://env.example.com"
         )
-        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 
         client = Client.with_token("https://arg.example.com", "arg-token")
 
@@ -143,7 +143,7 @@ class TestClientCredentials:
     def test_a_token_passed_to_the_client_is_preferred_to_the_one_in_the_environment(
         self, environment: Any
     ) -> None:
-        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 
         client = Client.with_token("https://arg.example.com", "arg-token")
 
@@ -156,7 +156,7 @@ class TestClientCredentials:
         environment.set(
             "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "https://env.example.com"
         )
-        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 
         client = Client.with_token()
 
@@ -167,10 +167,10 @@ class TestClientCredentials:
     def test_reads_the_token_from_the_environment_when_none_is_passed(
         self, environment: Any
     ) -> None:
-        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "first")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "first")
         client = Client.with_token("https://arg.example.com")
 
-        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "second")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "second")
 
         assert _authorization(client) == "Bearer first"
 
@@ -178,11 +178,9 @@ class TestClientCredentials:
     def test_an_empty_environment_token_counts_as_unset_and_construction_fails_naming_the_variable(
         self, environment: Any
     ) -> None:
-        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "")
 
-        with pytest.raises(
-            ValueError, match="SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN"
-        ):
+        with pytest.raises(ValueError, match="SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"):
             Client.with_token("https://arg.example.com")
 
     @pytest.mark.bhv("lifecycle013")
@@ -208,7 +206,7 @@ class TestClientCredentials:
         self, environment: Any
     ) -> None:
         environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
-        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN")
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
 
         with pytest.raises(ValueError):
             Client.with_token(access_token="arg-token")
@@ -233,7 +231,7 @@ class TestClientCredentials:
     def test_with_token_fails_when_no_token_provider_or_environment_variable_gives_one(
         self, environment: Any
     ) -> None:
-        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN")
+        environment.unset("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
 
         client = Client.with_token(
             "https://arg.example.com", token_provider=lambda: "live"
@@ -255,7 +253,7 @@ class TestClientCredentials:
         environment.set(
             "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL", "https://env.example.com"
         )
-        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN", "env-token")
+        environment.set("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN", "env-token")
 
         client = Client.with_token()
 

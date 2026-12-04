@@ -34,4 +34,4 @@ examples: install
 	bundle exec steep check --group=examples
 
 examples-run: examples
-	{{envVarPrefix}}_BASE_URL="$(API_BASE_URL)" {{envVarPrefix}}_TOKEN=placeholder bundle exec ruby -Ilib examples/quickstart.rb
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder bundle exec ruby -Ilib examples/quickstart.rb

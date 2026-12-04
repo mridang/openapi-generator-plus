@@ -554,8 +554,8 @@ void main() {
       final readme = rootFile('README.md');
 
       for (final name in [
-        '{{envVarPrefix}}_BASE_URL',
-        '{{envVarPrefix}}_TOKEN',
+        '{{envBaseUrlVariable}}',
+        '{{envTokenVariable}}',
       ]) {
         expect(quickstart, contains("Platform.environment['$name']"));
         expect(readme, contains(name));

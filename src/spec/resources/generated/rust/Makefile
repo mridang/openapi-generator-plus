@@ -31,4 +31,4 @@ examples:
 	cargo build --examples
 
 examples-run: examples
-	PETSTORE_BASE_URL="$(API_BASE_URL)" PETSTORE_ACCESS_TOKEN=placeholder cargo run --example quickstart
+	SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL="$(API_BASE_URL)" SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN=placeholder cargo run --example quickstart

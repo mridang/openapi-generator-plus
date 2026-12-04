@@ -1,5 +1,5 @@
-String host = System.getenv("{{envVarPrefix}}_BASE_URL");
-String token = System.getenv("{{envVarPrefix}}_ACCESS_TOKEN");
+String host = System.getenv("{{envBaseUrlVariable}}");
+String token = System.getenv("{{envTokenVariable}}");
 {{#hasExampleOperation}}
 try ({{clientClassName}} client = {{clientClassName}}.withToken(host, token)) {
 {{#exampleOperation}}

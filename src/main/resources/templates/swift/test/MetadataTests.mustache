@@ -529,7 +529,7 @@ import Testing
     func testTheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential() throws {
         let quickstart = try rootFile("examples/quickstart.swift")
         let text = try readme()
-        for name in ["{{envVarPrefix}}_BASE_URL", "{{envVarPrefix}}_TOKEN"] {
+        for name in ["{{envBaseUrlVariable}}", "{{envTokenVariable}}"] {
             #expect(quickstart.contains("environment[\"\(name)\"]"))
             #expect(text.contains(name))
         }

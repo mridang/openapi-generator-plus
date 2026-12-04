@@ -20,10 +20,10 @@ import kotlinx.serialization.UseSerializers
 @Serializable
 data class TreeNode(
     /**
-     * The `_value` property.
+     * The `value` property.
      */
     @SerialName("value")
-    val _value: String,
+    val value: String,
     /**
      * The `child` property.
      */

@@ -116,7 +116,7 @@ describe('{{clientClassName}}', () => {
   });
 
   describe('withToken credentials', () => {
-    const variable = '{{envVarPrefix}}_TOKEN';
+    const variable = '{{envTokenVariable}}';
     const saved = process.env[variable];
     afterEach(() => {
       if (saved === undefined) {
@@ -966,7 +966,7 @@ describe('generated documentation', () => {
   test('the quickstart reads the host and token from the environment and holds no literal credential', () => {
     const readme = rootFile('README.md');
 
-    for (const name of ['{{envVarPrefix}}_BASE_URL', '{{envVarPrefix}}_TOKEN']) {
+    for (const name of ['{{envBaseUrlVariable}}', '{{envTokenVariable}}']) {
       expect(quickstart).toContain(`process.env.${name}`);
       expect(readme).toContain(name);
     }

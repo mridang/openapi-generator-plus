@@ -24,7 +24,7 @@ implementation 'com.example.petstore:petstore-client:1.0.0'
 import com.example.petstore.Client;
 
 String host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
-String token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN");
+String token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
 try (Client client = Client.withToken(host, token)) {
     var result = client.store.getDefaults();
     System.out.println(result);

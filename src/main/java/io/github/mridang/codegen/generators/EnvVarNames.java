@@ -78,6 +78,28 @@ public final class EnvVarNames {
     }
 
     /**
+     * The variable that holds the API base URL: {@code {prefix}_BASE_URL}. Every language reads
+     * the host from this one name, so the quickstart, the README and the client agree.
+     *
+     * @param prefix the prefix from {@link #prefix(String)}
+     * @return the base URL variable name
+     */
+    public static String baseUrlVariable(String prefix) {
+        return prefix + "_BASE_URL";
+    }
+
+    /**
+     * The variable that holds the bearer token: {@code {prefix}_TOKEN}. This is the name of the
+     * token field of a bearer scheme too, so {@code with_token} and the scheme agree.
+     *
+     * @param prefix the prefix from {@link #prefix(String)}
+     * @return the token variable name
+     */
+    public static String tokenVariable(String prefix) {
+        return prefix + "_TOKEN";
+    }
+
+    /**
      * Computes the environment variable of every credential field of every scheme.
      *
      * @param prefix the prefix from {@link #prefix(String)}

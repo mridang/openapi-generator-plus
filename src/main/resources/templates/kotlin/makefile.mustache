@@ -23,4 +23,4 @@ examples:
 	gradle compileTestKotlinJvm --console=plain
 
 examples-run: examples
-	{{envVarPrefix}}_BASE_URL="$(API_BASE_URL)" {{envVarPrefix}}_TOKEN=placeholder gradle runQuickstart --console=plain -q
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder gradle runQuickstart --console=plain -q

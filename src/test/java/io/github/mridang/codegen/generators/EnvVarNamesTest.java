@@ -30,6 +30,13 @@ class EnvVarNamesTest {
   }
 
   @Test
+  @DisplayName("every language reads the host and the token from the same two names")
+  void baseUrlAndTokenNamesAreTheSameInEveryLanguage() {
+    assertEquals("TRAIN_TRAVEL_API_BASE_URL", EnvVarNames.baseUrlVariable("TRAIN_TRAVEL_API"));
+    assertEquals("TRAIN_TRAVEL_API_TOKEN", EnvVarNames.tokenVariable("TRAIN_TRAVEL_API"));
+  }
+
+  @Test
   @DisplayName("an empty prefix becomes API and a leading digit is guarded")
   void prefixIsAlwaysAUsableVariableStart() {
     assertEquals("SWAGGER_PETSTORE", EnvVarNames.prefix("Swagger Petstore"));

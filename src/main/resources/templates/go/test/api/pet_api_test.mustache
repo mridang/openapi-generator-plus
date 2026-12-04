@@ -2358,7 +2358,7 @@ func TestPetApi_AnOperationThatDeclaresNoSecurityRequirementSendsNoCredentialOnT
 // argument, then the environment variable, then ErrMissingCredential.
 // bhv: lifecycle039
 func TestPetApi_AClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_BASE_URL", "")
+	t.Setenv("{{envBaseUrlVariable}}", "")
 	client, err := {{packageName}}.New{{clientClassName}}WithCredentials("", {{packageName}}.Credentials{}, nil)
 	if !errors.Is(err, {{packageName}}.ErrMissingCredential) || client != nil {
 		t.Errorf("expected ErrMissingCredential and no client, got %v %v", client, err)
@@ -2885,9 +2885,9 @@ func TestPetApi_AnOperationAcceptsPerCallRequestOptionsAlongsideItsOtherArgument
 
 // bhv: config025
 func TestPetApi_AnEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_BASE_URL", "")
+	t.Setenv("{{envBaseUrlVariable}}", "")
 	client, err := {{packageName}}.New{{clientClassName}}WithCredentials("", {{packageName}}.Credentials{}, nil)
-	if err == nil || !strings.Contains(err.Error(), "{{envVarPrefix}}_BASE_URL") || client != nil {
+	if err == nil || !strings.Contains(err.Error(), "{{envBaseUrlVariable}}") || client != nil {
 		t.Errorf("expected construction to fail naming the missing variable, got %v %v", client, err)
 	}
 }

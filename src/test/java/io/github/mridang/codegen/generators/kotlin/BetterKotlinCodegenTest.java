@@ -37,6 +37,16 @@ class BetterKotlinCodegenTest {
         assertEquals("ModelException", codegen.toModelName("Exception"));
     }
 
+    /* A modifier keyword such as data or value is a legal identifier, so a property with that name keeps it. */
+    @Test
+    void modifierKeywordsAreNotEscapedButSoftKeywordsAre() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+
+        assertEquals("data", codegen.toVarName("data"));
+        assertEquals("value", codegen.toVarName("value"));
+        assertEquals("_file", codegen.toVarName("file"));
+    }
+
     @Test
     void keywordEnumEntriesDropTheEscapeUnderscore() {
         BetterKotlinCodegen codegen = new BetterKotlinCodegen();

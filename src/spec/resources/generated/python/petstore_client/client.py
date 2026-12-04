@@ -267,7 +267,7 @@ class Client:
         Each credential is resolved once, here, in this order: the argument
         you pass, then the environment variable (an empty value counts as
         unset). ``host`` falls back to ``SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL`` and
-        ``access_token`` to ``SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN``. Instead of a
+        ``access_token`` to ``SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN``. Instead of a
         static token you can pass ``token_provider``, a callable that returns
         the current token and runs for every request.
 
@@ -302,14 +302,12 @@ class Client:
             )
         else:
             resolved_token = (
-                access_token
-                if access_token is not None
-                else _from_environment("ACCESS_TOKEN")
+                access_token if access_token is not None else _from_environment("TOKEN")
             )
             if resolved_token is None:
                 raise ValueError(
                     "The access token is required: pass access_token or token_provider, "
-                    "or set SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN"
+                    "or set SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
                 )
             authenticator = BearerAuthenticator(resolved_host, resolved_token)
         return cls(authenticator, transport_options, pool_manager, call_hook, clock)

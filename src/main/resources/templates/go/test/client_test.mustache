@@ -174,8 +174,8 @@ func TestClient_AClientBuiltWithoutATokenReadsItFromTheEnvironment(t *testing.T)
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
 	defer server.Close()
-	t.Setenv("{{envVarPrefix}}_BASE_URL", server.URL)
-	t.Setenv("{{envVarPrefix}}_TOKEN", "env-token")
+	t.Setenv("{{envBaseUrlVariable}}", server.URL)
+	t.Setenv("{{envTokenVariable}}", "env-token")
 
 	client, err := {{packageName}}.New{{clientClassName}}WithToken("", "", nil)
 	if err != nil {
@@ -198,8 +198,8 @@ func TestClient_ATokenPassedToTheClientIsPreferredToTheOneInTheEnvironment(t *te
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
 	defer server.Close()
-	t.Setenv("{{envVarPrefix}}_BASE_URL", "http://unused.invalid")
-	t.Setenv("{{envVarPrefix}}_TOKEN", "env-token")
+	t.Setenv("{{envBaseUrlVariable}}", "http://unused.invalid")
+	t.Setenv("{{envTokenVariable}}", "env-token")
 
 	client, err := {{packageName}}.New{{clientClassName}}WithToken(server.URL, "arg-token", nil)
 	if err != nil {
@@ -217,7 +217,7 @@ func TestClient_ATokenPassedToTheClientIsPreferredToTheOneInTheEnvironment(t *te
 // host nor a scheme credential, is refused with ErrMissingCredential.
 // bhv: lifecycle026
 func TestClient_AClientBuiltWithNoCredentialAtAllIsRefused(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_BASE_URL", "")
+	t.Setenv("{{envBaseUrlVariable}}", "")
 
 	client, err := {{packageName}}.New{{clientClassName}}WithCredentials("", {{packageName}}.Credentials{}, nil)
 	if !errors.Is(err, {{packageName}}.ErrMissingCredential) {
@@ -246,8 +246,8 @@ func TestClient_AnExplicitHostAndTokenWinOverTheEnvironment(t *testing.T) {
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
 	defer explicitServer.Close()
-	t.Setenv("{{envVarPrefix}}_BASE_URL", envServer.URL)
-	t.Setenv("{{envVarPrefix}}_TOKEN", "env-token")
+	t.Setenv("{{envBaseUrlVariable}}", envServer.URL)
+	t.Setenv("{{envTokenVariable}}", "env-token")
 
 	client, err := {{packageName}}.New{{clientClassName}}WithToken(explicitServer.URL, "arg-token", nil)
 	if err != nil {
@@ -266,8 +266,8 @@ func TestClient_AnExplicitHostAndTokenWinOverTheEnvironment(t *testing.T) {
 
 // bhv: langgo024
 func TestClient_ClientWithTokenFailsWhenAcredentialCannotBeResolved(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_BASE_URL", "")
-	t.Setenv("{{envVarPrefix}}_TOKEN", "")
+	t.Setenv("{{envBaseUrlVariable}}", "")
+	t.Setenv("{{envTokenVariable}}", "")
 
 	for name, build := range map[string]func() (*{{packageName}}.{{clientClassName}}, error){
 		"no host":  func() (*{{packageName}}.{{clientClassName}}, error) { return {{packageName}}.New{{clientClassName}}WithToken("", "token", nil) },
@@ -342,7 +342,7 @@ func TestClient_WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne(t
 
 // bhv: lifecycle013
 func TestClient_FailsWhenTheClientIsBuiltWithNoTokenAndNoVariable(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_BASE_URL", "")
+	t.Setenv("{{envBaseUrlVariable}}", "")
 
 	if _, err := {{packageName}}.New{{clientClassName}}WithTokenProvider("{{{basePath}}}", nil, nil); !errors.Is(err, auth.ErrInvalidBearerToken) {
 		t.Errorf("expected ErrInvalidBearerToken for a nil provider, got %v", err)
@@ -363,8 +363,8 @@ func TestClient_ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed(t *testing.T) {
 		_, _ = w.Write([]byte(`{"id":1,"name":"Test","photoUrls":[]}`))
 	}))
 	defer server.Close()
-	t.Setenv("{{envVarPrefix}}_BASE_URL", server.URL)
-	t.Setenv("{{envVarPrefix}}_TOKEN", "env-token")
+	t.Setenv("{{envBaseUrlVariable}}", server.URL)
+	t.Setenv("{{envTokenVariable}}", "env-token")
 
 	client, err := {{packageName}}.New{{clientClassName}}WithToken("", "", nil)
 	if err != nil {
@@ -550,7 +550,7 @@ func TestClient_AHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTran
 // A token provider takes precedence over the same token read from the environment.
 // bhv: auth038
 func TestClient_APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_TOKEN", "env-token")
+	t.Setenv("{{envTokenVariable}}", "env-token")
 	var seen string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("Authorization")
@@ -574,7 +574,7 @@ func TestClient_APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken(t *t
 // An environment variable that is set but empty counts as unset.
 // bhv: auth040
 func TestClient_AnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_TOKEN", "")
+	t.Setenv("{{envTokenVariable}}", "")
 	client, err := {{packageName}}.New{{clientClassName}}WithToken("{{{basePath}}}", "", nil)
 	if !errors.Is(err, {{packageName}}.ErrMissingCredential) || client != nil {
 		t.Errorf("expected ErrMissingCredential and no client, got %v %v", client, err)
@@ -584,7 +584,7 @@ func TestClient_AnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset(t *testin
 // A token passed to the constructor takes precedence over the same environment variable.
 // bhv: auth041
 func TestClient_AValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_TOKEN", "env-token")
+	t.Setenv("{{envTokenVariable}}", "env-token")
 	var seen string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		seen = r.Header.Get("Authorization")
@@ -1180,7 +1180,7 @@ func TestClient_AnAPIKeyConfiguredForOneLocationIsNeverSentAtAnotherLocation(t *
 // An empty string passed for a credential counts as not passed, so the value is read from its environment variable.
 // bhv: misc068
 func TestClient_AnEnvironmentCredentialThatIsSetButEmptyCountsAsUnsetAndAnEmptyValueIsRefused(t *testing.T) {
-	t.Setenv("{{envVarPrefix}}_TOKEN", "env-token")
+	t.Setenv("{{envTokenVariable}}", "env-token")
 	var gotAuth string
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		gotAuth = r.Header.Get("Authorization")

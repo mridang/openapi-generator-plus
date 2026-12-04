@@ -172,8 +172,8 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
     /// <summary>
     /// Creates a client from explicit options first and the environment second.
     /// The host is the <paramref name="host"/> argument, else the environment
-    /// variable <c>{{envVarPrefix}}_HOST</c>; the credential is the
-    /// <paramref name="token"/> argument, else the <paramref name="tokenProvider"/> callback, else <c>{{envVarPrefix}}_TOKEN</c>. The environment is read once, here,
+    /// variable <c>{{envBaseUrlVariable}}</c>; the credential is the
+    /// <paramref name="token"/> argument, else the <paramref name="tokenProvider"/> callback, else <c>{{envTokenVariable}}</c>. The environment is read once, here,
     /// and an empty value counts as unset. A missing host or credential fails the
     /// call that builds the client, not a later request.
     /// </summary>
@@ -192,11 +192,11 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null)
     {
-        string? resolvedHost = FirstSet(host, "{{envVarPrefix}}_HOST");
+        string? resolvedHost = FirstSet(host, "{{envBaseUrlVariable}}");
         if (resolvedHost is null)
         {
             throw new InvalidOperationException(
-                "No API host: pass host or set the {{envVarPrefix}}_HOST environment variable");
+                "No API host: pass host or set the {{envBaseUrlVariable}} environment variable");
         }
         /* A token together with a provider is refused. Otherwise the explicit token is kept as
          * given (an empty one is refused by the authenticator, never replaced by the environment),
@@ -214,13 +214,13 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
         {
             return new {{clientClassName}}(new BearerAuthenticator(resolvedHost, tokenProvider), transportOptions, callHook);
         }
-        string? fromEnvironment = FirstSet(null, "{{envVarPrefix}}_TOKEN");
+        string? fromEnvironment = FirstSet(null, "{{envTokenVariable}}");
         if (fromEnvironment is not null)
         {
             return new {{clientClassName}}(new BearerAuthenticator(resolvedHost, fromEnvironment), transportOptions, callHook);
         }
         throw new InvalidOperationException(
-            "No credential: pass token or tokenProvider, or set the {{envVarPrefix}}_TOKEN environment variable");
+            "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable");
     }
 
     private static string? FirstSet(string? explicitValue, string variable)

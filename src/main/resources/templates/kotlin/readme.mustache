@@ -362,7 +362,7 @@ val transport = TransportOptions.builder().maxRetries(0).build()
 
 A credential you pass to an authenticator always wins. When you pass none, the
 authenticator reads an environment variable once, when it is built, and an empty
-value counts as not set. `BearerAuthenticator` reads `{{envVarPrefix}}_TOKEN`,
+value counts as not set. `BearerAuthenticator` reads `{{envTokenVariable}}`,
 `ApiKeyAuthenticator` reads `{{envVarPrefix}}_API_KEY`, and `BasicAuthenticator` reads
 `{{envVarPrefix}}_USERNAME` and `{{envVarPrefix}}_PASSWORD`. A credential that is neither
 passed nor set fails right there with an `IllegalArgumentException` that names the

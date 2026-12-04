@@ -2516,7 +2516,7 @@ class PetApi :
             fetch = { pageCursor ->
                 listPetsAfterWithHttpInfo(pageOptions.copy(startingAfter = pageCursor))
             },
-            items = { page -> page._data },
+            items = { page -> page.data },
             next = { page -> page.lastId },
             hasMore = { page -> page.hasMore },
             requestPath = "/pet/after",

@@ -9,9 +9,10 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 /**
- * Builds the Python quickstart, runs it against the mock server and type-checks every {@code
- * python} fence of the README and SKILLS files. A {@code file} fence is a module; a {@code
- * statements} fence has its imports hoisted and the rest placed in an async function.
+ * Builds the Python quickstart, runs it against the mock server and compiles every {@code python}
+ * fence of the README and SKILLS files as a plain script, then type-checks them. Both a {@code file}
+ * and a {@code statements} fence are written as a module with no wrapper, so a top-level {@code
+ * await} or {@code return} is a syntax error here, as it is for a reader who pastes it into a file.
  */
 @SuppressWarnings("NewClassNamingConvention")
 @Testcontainers
@@ -28,33 +29,13 @@ public class PythonExamplesSpec extends AbstractExamplesSpec implements PythonSp
     List<HarnessFile> files = new ArrayList<>();
     for (Fence fence : fences) {
       String path = ".out/fences/fence_" + fenceName(fence) + ".py";
-      if (fence.kind().equals("file")) {
-        files.add(new HarnessFile(path, fence.body()));
-        continue;
-      }
-      StringBuilder imports = new StringBuilder();
-      StringBuilder code = new StringBuilder();
-      boolean inImport = false;
-      for (String line : fence.body().split("\n", -1)) {
-        if (inImport) {
-          imports.append(line).append('\n');
-          inImport = !line.startsWith(")");
-        } else if (line.startsWith("import ") || line.startsWith("from ")) {
-          imports.append(line).append('\n');
-          inImport = line.endsWith("(");
-        } else {
-          code.append(line.isEmpty() ? "" : "    ").append(line).append('\n');
-        }
-      }
-      files.add(
-          new HarnessFile(
-              path, imports + "\n\nasync def fence() -> None:\n" + code.toString().stripTrailing() + "\n"));
+      files.add(new HarnessFile(path, fence.body()));
     }
     return files;
   }
 
   @Override
   protected String[] getFenceBuildCommands() {
-    return new String[] {"mypy .out/fences/"};
+    return new String[] {"python -m py_compile .out/fences/*.py", "mypy .out/fences/"};
   }
 }

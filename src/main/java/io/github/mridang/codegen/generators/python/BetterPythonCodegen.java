@@ -1062,7 +1062,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 "userAgentDefault", distributionName + "/" + packageVersion + " (python)");
 
         /* The environment-variable prefix of the credentials the client reads
-         * once at construction ({PREFIX}_ACCESS_TOKEN, {PREFIX}_BASE_URL). The shared
+         * once at construction ({PREFIX}_TOKEN, {PREFIX}_BASE_URL). The shared
          * prefix (the envVarPrefix option, else the API title) replaces this fallback in
          * processOpenAPI, so the client and every per-scheme authenticator agree. */
         additionalProperties.put(

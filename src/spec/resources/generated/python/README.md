@@ -26,15 +26,19 @@ pip install petstore-client
 ## Usage
 
 ```python statements
+import asyncio
 import os
 
 from petstore_client.client import Client
 
-host = os.environ["SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"]
-token = os.environ["SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN"]
-with Client.with_token(host, token) as client:
-    result = await client.store.get_defaults()
-    print(result)
+async def main() -> None:
+    host = os.environ["SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"]
+    token = os.environ["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"]
+    with Client.with_token(host, token) as client:
+        result = await client.store.get_defaults()
+        print(result)
+        
+asyncio.run(main())
 ```
 
 See [SKILLS.md](SKILLS.md) for authentication, errors, transport options and a worked example.
@@ -216,7 +220,7 @@ are still open are cancelled. A `urllib3.PoolManager` you passed in is never clo
 
 ### Credentials
 
-`Client.with_token(host, access_token)` builds a client with a Bearer token. Each credential is resolved once, when the client is built: the argument you pass wins, then the environment variable (`SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` for the host, `SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN` for the token); an empty value counts as unset. A host or token that cannot be resolved raises `ValueError` there and then, not on the first request. Pass `token_provider=` (a callable returning the current token, run for every request) instead of a static token when the token rotates. 
+`Client.with_token(host, access_token)` builds a client with a Bearer token. Each credential is resolved once, when the client is built: the argument you pass wins, then the environment variable (`SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` for the host, `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` for the token); an empty value counts as unset. A host or token that cannot be resolved raises `ValueError` there and then, not on the first request. Pass `token_provider=` (a callable returning the current token, run for every request) instead of a static token when the token rotates. 
 
 The authenticator written for each security scheme in the API does the same for its own credentials: the argument you pass wins, then its environment variable, read once when the authenticator is built (an empty variable counts as unset), and a credential found in neither place raises `ValueError` there and then. A bearer scheme also accepts `token_provider=` in place of `token`. The variables are:
 
