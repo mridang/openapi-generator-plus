@@ -4,7 +4,7 @@ defmodule PetstoreClient.MixProject do
   def project do
     [
       app: :petstore_client,
-      version: "1.0.0",
+      version: "2.4.1",
       elixir: "~> 1.17",
       start_permanent: Mix.env() == :prod,
       deps: deps(),

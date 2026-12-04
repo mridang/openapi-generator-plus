@@ -434,7 +434,7 @@ class TestMetrics:
             (scope.scope.name, scope.scope.version),
         ):
             assert name == "petstore-client"
-            assert version == "1.0.0"
+            assert version == "2.4.1"
 
 
 class TestProviders:

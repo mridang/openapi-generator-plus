@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -259,5 +260,41 @@ class SpecWarningsTest {
             "https://example.com/caf%C3%A9", "https://例え.jp/")) {
             assertEquals(null, SpecWarnings.serverUrlProblem(url, new java.util.ArrayList<>()), url);
         }
+    }
+
+    @Test
+    @DisplayName("a relative server URL is recognised, and a URL with a scheme or a variable is not")
+    void relativeServerUrlsAreRecognised() {
+        assertTrue(SpecWarnings.isRelativeServerUrl("/"));
+        assertTrue(SpecWarnings.isRelativeServerUrl("./v1"));
+        assertTrue(SpecWarnings.isRelativeServerUrl("v1"));
+        assertEquals(false, SpecWarnings.isRelativeServerUrl("https://example.com/v1"));
+        assertEquals(false, SpecWarnings.isRelativeServerUrl("{scheme}://example.com"));
+    }
+
+    @Test
+    @DisplayName("a top-level relative server in a file is warned about, and not one loaded from a URL")
+    void relativeTopLevelServerIsWarnedOnlyForAFile() {
+        OpenAPI openAPI = new OpenAPI()
+            .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("/api/v3"));
+
+        List<SpecWarnings.Warning> fromFile = SpecWarnings.relativeServerWarnings(openAPI, false);
+        assertEquals(List.of("#/servers/0/url"),
+            fromFile.stream().map(SpecWarnings.Warning::getPointer).collect(Collectors.toList()));
+        assertTrue(SpecWarnings.relativeServerWarnings(openAPI, true).isEmpty());
+    }
+
+    @Test
+    @DisplayName("a path or operation server that cannot resolve against the top-level server is warned about")
+    void unresolvedOperationServerIsWarned() {
+        OpenAPI openAPI = new OpenAPI()
+            .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("/api/v3"))
+            .path("/pets", new PathItem().get(new Operation()
+                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("./v2"))));
+
+        assertEquals(List.of("#/servers/0/url", "#/paths/~1pets/get/servers/0/url"),
+            SpecWarnings.relativeServerWarnings(openAPI, false).stream()
+                .map(SpecWarnings.Warning::getPointer).collect(Collectors.toList()));
+        assertTrue(SpecWarnings.relativeServerWarnings(openAPI, true).isEmpty());
     }
 }

@@ -6,7 +6,7 @@ Add to your `Package.swift`:
 
 ```text
 dependencies: [
-    .package(url: "https://github.com/your-org/PetstoreClient", from: "1.0.0")
+    .package(url: "https://github.com/your-org/PetstoreClient", from: "2.4.1")
 ]
 ```
 

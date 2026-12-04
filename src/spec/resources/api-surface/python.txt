@@ -2502,6 +2502,7 @@ petstore_client.models.pet.Pet.homepage_url: str | None (alias 'homepageUrl')
 petstore_client.models.pet.Pet.id: int | None
 petstore_client.models.pet.Pet.link_template: str | None (alias 'linkTemplate')
 petstore_client.models.pet.Pet.location: tuple[float, float, str] | None
+petstore_client.models.pet.Pet.microchip_id: int | None (alias 'microchipId')
 petstore_client.models.pet.Pet.model_config: dict
 petstore_client.models.pet.Pet.name: str
 petstore_client.models.pet.Pet.nickname: str | None
@@ -2599,6 +2600,7 @@ petstore_client.models.pet_with_owner.PetWithOwner.homepage_url: str | None (ali
 petstore_client.models.pet_with_owner.PetWithOwner.id: int | None
 petstore_client.models.pet_with_owner.PetWithOwner.link_template: str | None (alias 'linkTemplate')
 petstore_client.models.pet_with_owner.PetWithOwner.location: tuple[float, float, str] | None
+petstore_client.models.pet_with_owner.PetWithOwner.microchip_id: int | None (alias 'microchipId')
 petstore_client.models.pet_with_owner.PetWithOwner.model_config: dict
 petstore_client.models.pet_with_owner.PetWithOwner.name: str
 petstore_client.models.pet_with_owner.PetWithOwner.nickname: str | None

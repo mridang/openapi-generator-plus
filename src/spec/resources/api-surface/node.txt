@@ -1369,7 +1369,6 @@ PhotoMetadataLocation.static readonly __stringDecimalFields: ReadonlySet<string>
 PhotoMetadataLocation.static readonly __uuidFields: ReadonlySet<string>
 PhotoMetadataLocation.with(patch: Partial<PhotoMetadataLocation>): PhotoMetadataLocation
 PkceAuthAuthorizationCodeAuthenticator.constructor(host: string, clientId?: string, clientSecret?: string, redirectUri?: string)
-PkceAuthImplicitAuthenticator.constructor(host: string, clientId?: string)
 PostNoteRequest.__validate(): void
 PostNoteRequest.constructor(data?: Partial<PostNoteRequest>)
 PostNoteRequest.equals(other: unknown): boolean
@@ -2245,7 +2244,6 @@ class Photo
 class PhotoMetadata
 class PhotoMetadataLocation
 class PkceAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator
-class PkceAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator
 class PostNoteRequest
 class PriceBounds
 class ProblemsApi extends BaseApi implements ProblemsApiInterface

@@ -1032,7 +1032,7 @@ PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public override string ToS
 PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public void InvalidateAccessToken()
 PetstoreClient.Auth.OAuth.OpenIdConnectAuthenticator: public void SetApiClient(PetstoreClient.IApiClient apiClient)
 PetstoreClient.Auth.OAuth.PkceAuthAuthorizationCodeAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null, System.Uri? redirectUri = null)
-PetstoreClient.Auth.OAuth.PkceAuthImplicitAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null, System.Uri? redirectUri = null)
+PetstoreClient.Auth.OAuth.PkceAuthImplicitAuthenticator: public .ctor(string host, string? clientId = null)
 PetstoreClient.Auth.OAuth.SsoAuthAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null, System.Uri? redirectUri = null)
 PetstoreClient.Auth.OAuth.UserAuthAuthorizationCodeAuthenticator: public .ctor(string host, string? clientId = null, string? clientSecret = null, System.Uri? redirectUri = null)
 PetstoreClient.Auth.PetStoreBasicAuthenticator: public .ctor(string host, string? username = null, string? password = null)
@@ -1899,6 +1899,7 @@ PetstoreClient.Models.Pet: public System.Uri? HomepageUrl { get; init; }
 PetstoreClient.Models.Pet: public System.ValueTuple<double, double, string>? Location { get; init; }
 PetstoreClient.Models.Pet: public decimal? WeightKg { get; init; }
 PetstoreClient.Models.Pet: public long? Id { get; init; }
+PetstoreClient.Models.Pet: public long? MicrochipId { get; init; }
 PetstoreClient.Models.Pet: public override bool Equals(object? obj)
 PetstoreClient.Models.Pet: public override int GetHashCode()
 PetstoreClient.Models.Pet: public override string ToString()
@@ -2084,6 +2085,7 @@ PetstoreClient.Models.PetWithOwner: public System.Uri? HomepageUrl { get; init; 
 PetstoreClient.Models.PetWithOwner: public System.ValueTuple<double, double, string>? Location { get; init; }
 PetstoreClient.Models.PetWithOwner: public decimal? WeightKg { get; init; }
 PetstoreClient.Models.PetWithOwner: public long? Id { get; init; }
+PetstoreClient.Models.PetWithOwner: public long? MicrochipId { get; init; }
 PetstoreClient.Models.PetWithOwner: public override bool Equals(object? obj)
 PetstoreClient.Models.PetWithOwner: public override int GetHashCode()
 PetstoreClient.Models.PetWithOwner: public override string ToString()

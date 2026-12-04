@@ -21,7 +21,7 @@ Pets, owners and orders for integration tests
 ## Installation
 
 ```kts
-implementation("com.example.petstore:petstore-client:1.0.0")
+implementation("com.example.petstore:petstore-client:2.4.1")
 ```
 
 ## Usage
@@ -78,7 +78,7 @@ gradle ktlintFormat
 
 - Group: `com.example.petstore`
 - Artifact: `petstore-client`
-- Version: `1.0.0`
+- Version: `2.4.1`
 
 ## Cancellation
 
@@ -444,7 +444,7 @@ val client = Client.withToken("https://api.example.com", "token", callHook = Ope
 
 ## Versioning
 
-The version in the build file (`1.0.0`) comes from the `artifactVersion`
+The version in the build file (`2.4.1`) comes from the `artifactVersion`
 generator option; publish releases with semantic versioning so that callers can
 rely on the major number. The generated code needs the JVM 17 or newer, the floor
 the build and the static analysis target.

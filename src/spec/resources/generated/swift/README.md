@@ -441,7 +441,7 @@ public final class OpenTelemetryCallHook: CallHook, @unchecked Sendable {
             return nil
         }
         let tracer = provider.get(
-            instrumentationName: "PetstoreClient", instrumentationVersion: "1.0.0")
+            instrumentationName: "PetstoreClient", instrumentationVersion: "2.4.1")
         let attributes: [String: AttributeValue] = [
             "http.request.method": .string(info.method),
             "url.template": .string(info.urlTemplate),

@@ -61,7 +61,7 @@ defmodule PetstoreClient.TransportOptionsTest do
   test "user Agent defaults to non empty string" do
     opts = PetstoreClient.TransportOptions.new()
     assert opts.user_agent != ""
-    assert opts.user_agent == "petstore_client/1.0.0 (elixir)"
+    assert opts.user_agent == "petstore_client/2.4.1 (elixir)"
   end
 
   @tag bhv: "options019"

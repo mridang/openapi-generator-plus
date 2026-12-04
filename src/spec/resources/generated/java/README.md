@@ -37,7 +37,7 @@ Add the dependency to your `pom.xml`:
 <dependency>
     <groupId>com.example.petstore</groupId>
     <artifactId>petstore-client</artifactId>
-    <version>1.0.0</version>
+    <version>2.4.1</version>
 </dependency>
 ```
 
@@ -537,7 +537,7 @@ mvn test
 
 - Group: `com.example.petstore`
 - Artifact: `petstore-client`
-- Version: `1.0.0`
+- Version: `2.4.1`
 
 ## GraalVM native image
 
@@ -598,7 +598,7 @@ builds the first from the authenticator and takes the second as an argument.
 
 ### Versioning
 
-`1.0.0` is the version the generator was given (`artifactVersion`).
+`2.4.1` is the version the generator was given (`artifactVersion`).
 It is not derived from the spec, so regenerating from a changed spec without
 raising the version produces different code under the same number.
 

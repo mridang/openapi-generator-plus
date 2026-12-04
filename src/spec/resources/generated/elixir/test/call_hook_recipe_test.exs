@@ -17,7 +17,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
     @behaviour PetstoreClient.CallHook
 
     @scope_name :petstore_client
-    @scope_version "1.0.0"
+    @scope_version "2.4.1"
 
     @impl true
     def start(info, headers), do: start(info, headers, [])
@@ -194,7 +194,7 @@ defmodule PetstoreClient.CallHookRecipeTest do
 
   @store :call_hook_recipe_metrics
   @scope_name "petstore_client"
-  @scope_version "1.0.0"
+  @scope_version "2.4.1"
 
   setup_all do
     Application.load(:opentelemetry)

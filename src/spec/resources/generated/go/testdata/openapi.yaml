@@ -14,7 +14,7 @@ info:
   license:
     name: Apache 2.0
     identifier: Apache-2.0
-  version: 1.0.0
+  version: 2.4.1
 tags:
   - name: pet
     description: |
@@ -2833,6 +2833,11 @@ components:
         authorizationCode:
           authorizationUrl: https://auth.example.com/authorize
           tokenUrl: https://auth.example.com/oauth/token
+          scopes:
+            pets:read: Read pets
+        # A second flow on one scheme (#91): every declared flow gets its own authenticator.
+        implicit:
+          authorizationUrl: https://auth.example.com/authorize
           scopes:
             pets:read: Read pets
     # No refreshUrl on this flow: the generator must accept a flow that omits it.

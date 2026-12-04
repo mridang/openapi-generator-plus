@@ -32,7 +32,7 @@ Add the dependency to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-petstore = "1.0.0"
+petstore = "2.4.1"
 ```
 
 ## Usage
@@ -451,7 +451,7 @@ W3C `traceparent` of the span that is current when you call the operation; to ha
 
 ### Versioning and supported Rust
 
-The crate version is `1.0.0`. The minimum supported Rust version is
+The crate version is `2.4.1`. The minimum supported Rust version is
 1.89, and the crate builds with the 2021 edition.
 
 ## Build
@@ -488,7 +488,7 @@ cargo deny check
 ## Crate
 
 - Name: `petstore`
-- Version: `1.0.0`
+- Version: `2.4.1`
 - Edition: `2021`
 - MSRV: `1.89`
 - License: Apache-2.0

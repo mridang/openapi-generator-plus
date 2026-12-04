@@ -369,7 +369,7 @@ Fails when a dependency has a known vulnerability (`pip-audit --skip-editable`, 
 ## Package
 
 - Name: `petstore-client`
-- Version: `1.0.0`
+- Version: `2.4.1`
 - License: Apache-2.0
 
 ## OpenAPI type mapping

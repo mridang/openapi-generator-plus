@@ -57,7 +57,7 @@ mix hex.audit
 ## Package
 
 - Name: `petstore_client`
-- Version: `1.0.0`
+- Version: `2.4.1`
 - License: Apache-2.0
 - Authors: Ada Lovelace, Grace Hopper
 - Repository: <https://example.com/acme/petstore-client>
@@ -67,7 +67,7 @@ mix hex.audit
 
 ## Usage
 
-Add `{:petstore_client, "~> 1.0.0"}` to the `deps` in `mix.exs`, then:
+Add `{:petstore_client, "~> 2.4.1"}` to the `deps` in `mix.exs`, then:
 
 ```elixir statements
 host = System.fetch_env!("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
@@ -362,7 +362,7 @@ defmodule TelemetryCallHook do
   @behaviour PetstoreClient.CallHook
 
   @scope_name :petstore_client
-  @scope_version "1.0.0"
+  @scope_version "2.4.1"
 
   @impl true
   def start(info, headers), do: start(info, headers, [])

@@ -5,7 +5,7 @@
 Add to your `build.gradle.kts`:
 
 ```kts
-implementation("com.example.petstore:petstore-client:1.0.0")
+implementation("com.example.petstore:petstore-client:2.4.1")
 ```
 
 Or with Maven:
@@ -14,7 +14,7 @@ Or with Maven:
 <dependency>
     <groupId>com.example.petstore</groupId>
     <artifactId>petstore-client</artifactId>
-    <version>1.0.0</version>
+    <version>2.4.1</version>
 </dependency>
 ```
 

@@ -479,7 +479,7 @@
 @type PetstoreClient.Models.Packet.t() :: %PetstoreClient.Models.Packet{kind: String.t(), weight_kg: float() | nil}
 @type PetstoreClient.Models.Parcel.t() :: term()
 @type PetstoreClient.Models.Pet.StatusEnum.t() :: :available | :pending | :sold
-@type PetstoreClient.Models.Pet.t() :: %PetstoreClient.Models.Pet{category: PetstoreClient.Models.Category.t() | nil, homepage_url: String.t() | nil, id: integer() | nil, link_template: String.t() | nil, location: PetstoreClient.Models.GeoPoint.t() | nil, name: String.t(), nickname: String.t() | nil, owner_email: String.t() | nil, photo_urls: MapSet.t(String.t()), status: PetstoreClient.Models.Pet.StatusEnum.t() | nil, tags: [PetstoreClient.Models.Tag.t()] | nil, thumbnail_ref: String.t() | nil, weight_kg: float() | nil}
+@type PetstoreClient.Models.Pet.t() :: %PetstoreClient.Models.Pet{category: PetstoreClient.Models.Category.t() | nil, homepage_url: String.t() | nil, id: integer() | nil, link_template: String.t() | nil, location: PetstoreClient.Models.GeoPoint.t() | nil, microchip_id: integer() | nil, name: String.t(), nickname: String.t() | nil, owner_email: String.t() | nil, photo_urls: MapSet.t(String.t()), status: PetstoreClient.Models.Pet.StatusEnum.t() | nil, tags: [PetstoreClient.Models.Tag.t()] | nil, thumbnail_ref: String.t() | nil, weight_kg: float() | nil}
 @type PetstoreClient.Models.PetAfterPage.t() :: %PetstoreClient.Models.PetAfterPage{data: [PetstoreClient.Models.Pet.t()] | nil, has_more: boolean() | nil, last_id: String.t() | nil}
 @type PetstoreClient.Models.PetArchivePage.t() :: %PetstoreClient.Models.PetArchivePage{items: [PetstoreClient.Models.Pet.t()] | nil, next_cursor: String.t() | nil}
 @type PetstoreClient.Models.PetCatalogPage.t() :: %PetstoreClient.Models.PetCatalogPage{items: [PetstoreClient.Models.Pet.t()] | nil, next_cursor: String.t() | nil}
@@ -494,7 +494,7 @@
 @type PetstoreClient.Models.PetPassport.t() :: %PetstoreClient.Models.PetPassport{biometric_chip: binary() | nil, issued_at: DateTime.t() | nil, pet: PetstoreClient.Models.Pet.t() | nil, scans: [binary()] | nil, thumbnail: binary() | nil}
 @type PetstoreClient.Models.PetTreatment.t() :: term()
 @type PetstoreClient.Models.PetWithOwner.StatusEnum.t() :: :available | :pending | :sold
-@type PetstoreClient.Models.PetWithOwner.t() :: %PetstoreClient.Models.PetWithOwner{category: PetstoreClient.Models.Category.t() | nil, homepage_url: String.t() | nil, id: integer() | nil, link_template: String.t() | nil, location: PetstoreClient.Models.GeoPoint.t() | nil, name: String.t(), nickname: String.t() | nil, owner_email: String.t() | nil, owner_name: String.t(), photo_urls: MapSet.t(String.t()), status: PetstoreClient.Models.PetWithOwner.StatusEnum.t() | nil, tags: [PetstoreClient.Models.Tag.t()] | nil, thumbnail_ref: String.t() | nil, weight_kg: float() | nil}
+@type PetstoreClient.Models.PetWithOwner.t() :: %PetstoreClient.Models.PetWithOwner{category: PetstoreClient.Models.Category.t() | nil, homepage_url: String.t() | nil, id: integer() | nil, link_template: String.t() | nil, location: PetstoreClient.Models.GeoPoint.t() | nil, microchip_id: integer() | nil, name: String.t(), nickname: String.t() | nil, owner_email: String.t() | nil, owner_name: String.t(), photo_urls: MapSet.t(String.t()), status: PetstoreClient.Models.PetWithOwner.StatusEnum.t() | nil, tags: [PetstoreClient.Models.Tag.t()] | nil, thumbnail_ref: String.t() | nil, weight_kg: float() | nil}
 @type PetstoreClient.Models.Photo.t() :: %PetstoreClient.Models.Photo{caption: String.t() | nil, id: integer() | nil, is_primary: boolean() | nil, url: String.t() | nil}
 @type PetstoreClient.Models.PhotoMetadata.t() :: %PetstoreClient.Models.PhotoMetadata{caption: String.t() | nil, is_primary: boolean() | nil, location: PetstoreClient.Models.PhotoMetadataLocation.t() | nil, taken_at: DateTime.t() | nil}
 @type PetstoreClient.Models.PhotoMetadataLocation.t() :: %PetstoreClient.Models.PhotoMetadataLocation{lat: float() | nil, lng: float() | nil}
@@ -2148,7 +2148,7 @@ defstruct PetstoreClient.Models.Letter [:kind, :pages, :route]
 defstruct PetstoreClient.Models.Medication [:dosage, :drug_name, :notes]
 defstruct PetstoreClient.Models.Order [:complete, :id, :pet_id, :quantity, :ship_date, :status, :tracking_id]
 defstruct PetstoreClient.Models.Packet [:kind, :weight_kg]
-defstruct PetstoreClient.Models.Pet [:category, :homepage_url, :id, :link_template, :location, :name, :nickname, :owner_email, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]
+defstruct PetstoreClient.Models.Pet [:category, :homepage_url, :id, :link_template, :location, :microchip_id, :name, :nickname, :owner_email, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]
 defstruct PetstoreClient.Models.PetAfterPage [:data, :has_more, :last_id]
 defstruct PetstoreClient.Models.PetArchivePage [:items, :next_cursor]
 defstruct PetstoreClient.Models.PetCatalogPage [:items, :next_cursor]
@@ -2157,7 +2157,7 @@ defstruct PetstoreClient.Models.PetNextUrlPage [:items, :next_url]
 defstruct PetstoreClient.Models.PetOffsetPage [:has_more, :items]
 defstruct PetstoreClient.Models.PetPageNumberPage [:has_more, :items]
 defstruct PetstoreClient.Models.PetPassport [:biometric_chip, :issued_at, :pet, :scans, :thumbnail]
-defstruct PetstoreClient.Models.PetWithOwner [:category, :homepage_url, :id, :link_template, :location, :name, :nickname, :owner_email, :owner_name, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]
+defstruct PetstoreClient.Models.PetWithOwner [:category, :homepage_url, :id, :link_template, :location, :microchip_id, :name, :nickname, :owner_email, :owner_name, :photo_urls, :status, :tags, :thumbnail_ref, :weight_kg]
 defstruct PetstoreClient.Models.PriceBounds [:amount]
 defstruct PetstoreClient.Models.RejectedAdoption [:adoption_id, :outcome, :reason]
 defstruct PetstoreClient.Models.Reservation [:quantity, :reservation_id]

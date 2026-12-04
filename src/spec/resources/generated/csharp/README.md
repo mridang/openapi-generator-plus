@@ -485,7 +485,7 @@ Fails when a direct or transitive NuGet package has a known vulnerability (`dotn
 ## Package
 
 - Name: `PetstoreClient`
-- Version: `1.0.0`
+- Version: `2.4.1`
 - License: Apache-2.0
 
 The package follows semantic versioning: a patch release only fixes bugs, a minor

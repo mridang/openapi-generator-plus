@@ -7,7 +7,7 @@ Add to your `mix.exs`:
 ```text
 defp deps do
   [
-    {:petstore_client, "~> 1.0.0"}
+    {:petstore_client, "~> 2.4.1"}
   ]
 end
 ```
