@@ -10,7 +10,16 @@
  */
 
 /// Category is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+/// Serde default for the optional `r#type` field: when the property is
+/// ABSENT from the wire payload the schema's `default` applies, so an
+/// omitted `type` deserializes to `Some(String::from("standard"))` rather
+/// than `None`. An explicit `null` still maps to `None`, and a present value
+/// is taken as-is.
+fn default_type() -> Option<String> {
+    Some(String::from("standard"))
+}
+
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Category {
     /// Example: `1`
     #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
@@ -28,6 +37,15 @@ pub struct Category {
     /// ```
     #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// A free-form value, or null. An anyOf of untyped branches.
+    #[serde(rename = "annotation", skip_serializing_if = "Option::is_none")]
+    pub annotation: Option<crate::json_value::JsonValue>,
+    #[serde(
+        rename = "type",
+        default = "default_type",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub r#type: Option<String>,
 }
 
 impl Category {
@@ -36,6 +54,8 @@ impl Category {
         Self {
             id: None,
             name: None,
+            annotation: None,
+            r#type: Some(String::from("standard")),
         }
     }
 
@@ -53,5 +73,42 @@ impl Category {
     pub fn with_name(mut self, name: String) -> Self {
         self.name = Some(name);
         self
+    }
+
+    /// Returns this value with `annotation` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_annotation(mut self, annotation: crate::json_value::JsonValue) -> Self {
+        self.annotation = Some(annotation);
+        self
+    }
+
+    /// Returns this value with `r#type` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_type(mut self, r#type: String) -> Self {
+        self.r#type = Some(r#type);
+        self
+    }
+}
+
+/* Hand-written `Default` impl (the derive is suppressed above) so that
+ * `Category::default()` agrees with `Category::new()` on the
+ * schema-default fields. The derived impl would set every optional field to
+ * `None`, silently dropping the schema defaults `new()` seeds (and that the
+ * other SDKs emit on the wire). Required fields fall back to their own
+ * `Default` (matching what the derive would have produced); optional fields
+ * with a schema `default` are seeded with that declared default. */
+impl Default for Category {
+    fn default() -> Self {
+        Self {
+            id: None,
+            name: None,
+            annotation: None,
+            /* Optional field with a schema default: seed the declared default
+             * so `default()` matches `new()` (and the wire output of the other
+             * SDKs) rather than emitting `None`. */
+            r#type: Some(String::from("standard")),
+        }
     }
 }

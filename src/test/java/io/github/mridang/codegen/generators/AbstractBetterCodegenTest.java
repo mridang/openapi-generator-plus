@@ -116,6 +116,40 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("the YAML code-point limit is raised when the user has not set one")
+    void yamlCodePointLimitIsRaisedWhenUnset() {
+        final String before = System.getProperty("maxYamlCodePoints");
+        try {
+            System.clearProperty("maxYamlCodePoints");
+            AbstractBetterCodegen.raiseYamlCodePointLimit();
+            assertEquals("50000000", System.getProperty("maxYamlCodePoints"));
+        } finally {
+            restoreProperty(before);
+        }
+    }
+
+    @Test
+    @DisplayName("a YAML code-point limit the user set is left as it is")
+    void yamlCodePointLimitKeepsUserValue() {
+        final String before = System.getProperty("maxYamlCodePoints");
+        try {
+            System.setProperty("maxYamlCodePoints", "123");
+            AbstractBetterCodegen.raiseYamlCodePointLimit();
+            assertEquals("123", System.getProperty("maxYamlCodePoints"));
+        } finally {
+            restoreProperty(before);
+        }
+    }
+
+    private static void restoreProperty(String value) {
+        if (value == null) {
+            System.clearProperty("maxYamlCodePoints");
+        } else {
+            System.setProperty("maxYamlCodePoints", value);
+        }
+    }
+
+    @Test
     @DisplayName("a string enum literal evaluates to exactly the spec value")
     void enumLiteralIsEscapedNotStripped() {
         final List<Executable> checks = new ArrayList<>();

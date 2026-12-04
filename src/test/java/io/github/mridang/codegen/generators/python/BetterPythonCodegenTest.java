@@ -54,6 +54,25 @@ class BetterPythonCodegenTest {
     }
 
     @Test
+    void aModelNeverImportsItsOwnClass() {
+        final BetterPythonCodegen codegen = new BetterPythonCodegen();
+        codegen.setOpenAPI(new OpenAPI().components(new Components()));
+        final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        model.classname = "TracingConfiguration2";
+        model.name = "TracingConfiguration2";
+        model.imports = new java.util.TreeSet<>(java.util.List.of("TracingConfiguration2", "Other"));
+        final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
+        modelMap.setModel(model);
+        final org.openapitools.codegen.model.ModelsMap modelsMap = new org.openapitools.codegen.model.ModelsMap();
+        modelsMap.setModels(List.of(modelMap));
+
+        codegen.postProcessAllModels(Map.of("TracingConfiguration2", modelsMap));
+
+        assertFalse(model.imports.contains(codegen.toModelImport("TracingConfiguration2")));
+        assertTrue(model.imports.contains(codegen.toModelImport("Other")));
+    }
+
+    @Test
     void anOrdinaryNameIsUnchanged() {
         assertEquals("X-API-Key", BetterPythonCodegen.pythonStringBody("X-API-Key"));
     }

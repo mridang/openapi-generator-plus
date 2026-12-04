@@ -30,6 +30,8 @@ export class Category {
   static readonly __propertyNames: ReadonlySet<string> = new Set([
     "id",
     "name",
+    "annotation",
+    "type",
   ]);
 
   /**
@@ -62,6 +64,13 @@ export class Category {
   /** @example Large breed - GreatDane */
   @Expose({ name: "name" })
   readonly name?: string;
+  /**
+   * A free-form value, or null. An anyOf of untyped branches.
+   */
+  @Expose({ name: "annotation" })
+  readonly annotation?: unknown | null;
+  @Expose({ name: "type" })
+  readonly type?: string = "standard";
 
   constructor(data?: Partial<Category>) {
     Object.assign(
@@ -70,6 +79,9 @@ export class Category {
         Object.entries(data ?? {}).filter(([key]) => key !== "__proto__"),
       ),
     );
+    if (this.type === undefined) {
+      this.type = "standard";
+    }
   }
 
   /**
@@ -103,6 +115,9 @@ export class Category {
     }
     if (this.name != null && typeof this.name !== "string") {
       throw new TypeError(`name must be a string, got ${typeof this.name}`);
+    }
+    if (this.type != null && typeof this.type !== "string") {
+      throw new TypeError(`type must be a string, got ${typeof this.type}`);
     }
   }
 
@@ -139,6 +154,14 @@ export class Category {
       return false;
     }
     if (!Category.__deepEquals(this.name, (other as Category).name)) {
+      return false;
+    }
+    if (
+      !Category.__deepEquals(this.annotation, (other as Category).annotation)
+    ) {
+      return false;
+    }
+    if (!Category.__deepEquals(this.type, (other as Category).type)) {
       return false;
     }
     return true;

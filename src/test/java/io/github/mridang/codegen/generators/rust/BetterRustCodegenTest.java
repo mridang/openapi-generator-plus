@@ -47,6 +47,15 @@ class BetterRustCodegenTest {
     assertThat(codegen.toDefaultValue(reference)).isEqualTo("Availability::OnHold");
   }
 
+  @Test
+  void aRawIdentifierDefaultFunctionDropsTheRawPrefix() {
+    final CodegenProperty property = propertyNamed("r#type");
+
+    codegen.postProcessModelProperty(new org.openapitools.codegen.CodegenModel(), property);
+
+    assertThat(property.vendorExtensions.get("defaultFnName")).isEqualTo("type");
+  }
+
   /* D60, F866: a default written next to a $ref reaches the property through the shared
    * siblingDefault data, and a referenced string enum names its declared member. */
   @Test

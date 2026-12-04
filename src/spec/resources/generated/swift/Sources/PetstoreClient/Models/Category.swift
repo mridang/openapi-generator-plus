@@ -25,23 +25,37 @@ public struct Category: Codable, Sendable, Equatable, Hashable {
   /// GreatDane
   /// ```
   public let name: String?
+  /// A free-form value, or null. An anyOf of untyped branches.
+  public let annotation: AnyCodable?
+  public let type: String?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case id = "id"
     case name = "name"
+    case annotation = "annotation"
+    case type = "type"
   }
 
   /// Creates a new Category instance.
-  public init(id: Int64? = nil, name: String? = nil) {
+  public init(
+    id: Int64? = nil, name: String? = nil, annotation: AnyCodable? = nil, type: String? = "standard"
+  ) {
     self.id = id
     self.name = name
+    self.annotation = annotation
+    self.type = type
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(id: Int64?? = .none, name: String?? = .none) -> Category {
-    return Category(id: id ?? self.id, name: name ?? self.name)
+  public func copy(
+    id: Int64?? = .none, name: String?? = .none, annotation: AnyCodable?? = .none,
+    type: String?? = .none
+  ) -> Category {
+    return Category(
+      id: id ?? self.id, name: name ?? self.name, annotation: annotation ?? self.annotation,
+      type: type ?? self.type)
   }
 
   /// Decodes this instance from the given decoder.
@@ -58,6 +72,11 @@ public struct Category: Codable, Sendable, Equatable, Hashable {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.id = try container.decodeIfPresent(Int64.self, forKey: .id)
     self.name = try container.decodeIfPresent(String.self, forKey: .name)
+    self.annotation = try container.decodeIfPresent(AnyCodable.self, forKey: .annotation)
+    self.type =
+      container.contains(.type)
+      ? try container.decodeIfPresent(String.self, forKey: .type)
+      : "standard"
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -70,5 +89,7 @@ public struct Category: Codable, Sendable, Equatable, Hashable {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encodeIfPresent(ObjectSerializer.ordered(id), forKey: .id)
     try container.encodeIfPresent(ObjectSerializer.ordered(name), forKey: .name)
+    try container.encodeIfPresent(ObjectSerializer.ordered(annotation), forKey: .annotation)
+    try container.encodeIfPresent(ObjectSerializer.ordered(type), forKey: .type)
   }
 }

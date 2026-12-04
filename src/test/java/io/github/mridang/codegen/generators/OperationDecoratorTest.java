@@ -897,7 +897,7 @@ class OperationDecoratorTest {
         prop.baseName = "name";
         prop.dataType = "String";
 
-        codegen.populatePropertyDecorators(prop, Collections.emptyList());
+        codegen.populatePropertyDecorators(prop, Collections.emptyMap());
 
         assertNotNull(prop.vendorExtensions);
         final Map<String, Object> deco = (Map<String, Object>) prop.vendorExtensions.get("prop");

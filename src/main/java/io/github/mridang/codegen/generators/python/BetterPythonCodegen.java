@@ -1890,7 +1890,14 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                if (model == null || model.vars == null) {
+                if (model == null) {
+                    continue;
+                }
+                // A model never imports itself: the oneOf wrapper whose variant shares its name
+                // would otherwise end with `from <own module> import <own class>`, a redefinition
+                // that ruff reports as F811.
+                model.imports.remove(toModelImport(model.classname));
+                if (model.vars == null) {
                     continue;
                 }
                 for (final CodegenProperty prop : model.vars) {

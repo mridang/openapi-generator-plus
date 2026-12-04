@@ -865,6 +865,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
          * the raw-identifier prefix (`r#type` gives `with_type`). */
         property.vendorExtensions.put(
                 "withName", property.name.startsWith("r#") ? property.name.substring(2) : property.name);
+        /* The `default_<name>` serde function takes the same name without the raw-identifier
+         * prefix: `fn default_r#type` is not an identifier (rustc E0000, the formatter fails). */
+        property.vendorExtensions.put(
+                "defaultFnName", property.name.startsWith("r#") ? property.name.substring(2) : property.name);
         /* format: time routes through the object_serializer::naive_time adapter
          * so a body writes HH:mm:ss(.SSS), the same text as a parameter. */
         property.vendorExtensions.put("isTime", "time".equals(property.dataFormat));

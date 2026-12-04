@@ -3178,6 +3178,14 @@ components:
               summary: Large breed
               description: Working or guard breed dogs
               value: GreatDane
+        annotation:
+          description: A free-form value, or null. An anyOf of untyped branches.
+          anyOf:
+            - {}
+            - type: "null"
+        type:
+          type: string
+          default: standard
 
     Tag:
       type: object

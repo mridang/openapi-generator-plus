@@ -118,6 +118,30 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractBetterCodegen.class);
 
+    /** The swagger-parser system property that caps the code points of one YAML document. */
+    static final String MAX_YAML_CODE_POINTS = "maxYamlCodePoints";
+
+    /**
+     * The cap the generator raises the limit to when the user has not set one: SnakeYAML's
+     * default of 3 MB rejects large real specs such as the OpenAI API description (about 4 MB).
+     */
+    static final String MAX_YAML_CODE_POINTS_VALUE = "50000000";
+
+    static {
+        raiseYamlCodePointLimit();
+    }
+
+    /**
+     * Raises the YAML code-point limit swagger-parser reads, unless the user set one already. The
+     * parser reads it when a document is loaded, and a generator is always constructed before its
+     * spec is loaded, so the class initialiser runs in time.
+     */
+    static void raiseYamlCodePointLimit() {
+        if (System.getProperty(MAX_YAML_CODE_POINTS) == null) {
+            System.setProperty(MAX_YAML_CODE_POINTS, MAX_YAML_CODE_POINTS_VALUE);
+        }
+    }
+
     /** Default {@code errorPrefix}: the root error is OpenAPIException / OpenAPIError. */
     static final String DEFAULT_ERROR_PREFIX = "OpenAPI";
 
@@ -1011,6 +1035,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new ApplyReferenceOverridesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeNullTypeRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // An anyOf of untyped branches (anyOf: [{}, null]) is the untyped nullable schema.
+        new io.github.mridang.codegen.rules.CollapseUntypedAnyOfRule()
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeTypeArrayRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new io.github.mridang.codegen.rules.NormalizePatternPropertiesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
@@ -3412,20 +3439,35 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return false;
         }
         for (final Object candidate : allModels) {
-            if (!(candidate instanceof CodegenModel)) {
-                continue;
-            }
-            final CodegenModel model = (CodegenModel) candidate;
-            if (typeName.equals(model.classname)) {
-                final org.openapitools.codegen.CodegenComposedSchemas composed = model.getComposedSchemas();
-                return (model.oneOf != null && !model.oneOf.isEmpty())
-                        || (model.anyOf != null && !model.anyOf.isEmpty())
-                        || (composed != null
-                                && ((composed.getOneOf() != null && !composed.getOneOf().isEmpty())
-                                        || (composed.getAnyOf() != null && !composed.getAnyOf().isEmpty())));
+            if (candidate instanceof CodegenModel
+                    && typeName.equals(((CodegenModel) candidate).classname)) {
+                return isUnionComposite((CodegenModel) candidate);
             }
         }
         return false;
+    }
+
+    /**
+     * The same answer as {@link #isUnionModel(String, List)} from a map keyed by class name. A
+     * property decorator pass asks this once per property, so a linear scan of every model per
+     * property made a large spec quadratic.
+     */
+    protected static boolean isUnionModel(
+            @Nullable String typeName, Map<String, CodegenModel> modelsByName) {
+        if (typeName == null) {
+            return false;
+        }
+        final CodegenModel model = modelsByName.get(typeName);
+        return model != null && isUnionComposite(model);
+    }
+
+    private static boolean isUnionComposite(final CodegenModel model) {
+        final org.openapitools.codegen.CodegenComposedSchemas composed = model.getComposedSchemas();
+        return (model.oneOf != null && !model.oneOf.isEmpty())
+                || (model.anyOf != null && !model.anyOf.isEmpty())
+                || (composed != null
+                        && ((composed.getOneOf() != null && !composed.getOneOf().isEmpty())
+                                || (composed.getAnyOf() != null && !composed.getAnyOf().isEmpty())));
     }
 
     /**
@@ -7292,7 +7334,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @SuppressWarnings("unchecked")
     protected void populatePropertyDecorators(
-            CodegenProperty property, List<Object> allModels) {
+            CodegenProperty property, Map<String, CodegenModel> modelsByName) {
         if (property == null) {
             return;
         }
@@ -7330,7 +7372,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // A property whose type is a oneOf or anyOf wrapper (a union component, or
         // the union an OAS 3.1 type array becomes) holds a wire value that need not
         // be an object, so a template decodes it through the union rules (#98).
-        d.put("complexTypeIsUnion", isUnionModel(property.complexType, allModels));
+        d.put("complexTypeIsUnion", isUnionModel(property.complexType, modelsByName));
         final boolean itemsComplexTypeIsEnum =
                 property.items != null && isEnumModel(property.items.complexType);
         d.put("itemsComplexTypeIsEnum", itemsComplexTypeIsEnum);
@@ -10577,10 +10619,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // Decorator pass over model properties — runs BEFORE the
         // operation-level decorator pass (postProcessAllModels precedes
         // postProcessOperationsWithModels in the codegen pipeline).
-        final List<Object> allModelsForDecorator = new ArrayList<>();
+        final Map<String, CodegenModel> modelsByName = new java.util.HashMap<>();
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
-                allModelsForDecorator.add(modelMap.getModel());
+                modelsByName.putIfAbsent(modelMap.getModel().classname, modelMap.getModel());
             }
         }
         for (final ModelsMap modelsMap : result.values()) {
@@ -10588,12 +10630,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 final CodegenModel model = modelMap.getModel();
                 if (model.vars != null) {
                     for (final CodegenProperty prop : model.vars) {
-                        populatePropertyDecorators(prop, allModelsForDecorator);
+                        populatePropertyDecorators(prop, modelsByName);
                     }
                 }
                 if (model.allVars != null) {
                     for (final CodegenProperty prop : model.allVars) {
-                        populatePropertyDecorators(prop, allModelsForDecorator);
+                        populatePropertyDecorators(prop, modelsByName);
                     }
                 }
             }

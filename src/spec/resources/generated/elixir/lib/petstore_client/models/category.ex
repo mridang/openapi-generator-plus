@@ -24,12 +24,16 @@ defmodule PetstoreClient.Models.Category do
 
   @type t :: %__MODULE__{
           id: integer() | nil,
-          name: String.t() | nil
+          name: String.t() | nil,
+          annotation: any() | nil,
+          type: String.t() | nil
         }
 
   defstruct [
     :id,
-    :name
+    :name,
+    :annotation,
+    type: "standard"
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -37,7 +41,9 @@ defmodule PetstoreClient.Models.Category do
   def attribute_map do
     %{
       id: "id",
-      name: "name"
+      name: "name",
+      annotation: "annotation",
+      type: "type"
     }
   end
 
@@ -52,7 +58,9 @@ defmodule PetstoreClient.Models.Category do
   def json_key_order do
     [
       "id",
-      "name"
+      "name",
+      "annotation",
+      "type"
     ]
   end
 
@@ -102,7 +110,9 @@ defmodule PetstoreClient.Models.Category do
   def openapi_types do
     %{
       id: "integer()",
-      name: "String.t()"
+      name: "String.t()",
+      annotation: "any()",
+      type: "String.t()"
     }
   end
 end

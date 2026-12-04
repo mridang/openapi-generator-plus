@@ -30,6 +30,12 @@ class Category(ApiModel):
     # Working or guard breed dogs
     # >>> GreatDane
     name: Optional[StrictStr] = Field(default=None, alias="name")
+    annotation: Optional[object] = Field(
+        default=None,
+        alias="annotation",
+        description="A free-form value, or null. An anyOf of untyped branches.",
+    )
+    type: Optional[StrictStr] = Field(default="standard", alias="type")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
