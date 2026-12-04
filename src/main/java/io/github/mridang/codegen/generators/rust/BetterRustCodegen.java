@@ -35,6 +35,7 @@ import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.CodegenResponse;
 import org.openapitools.codegen.GeneratorLanguage;
 import org.openapitools.codegen.SupportingFile;
@@ -1523,6 +1524,22 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                     }
                 }
             }
+            boolean anyModelImport = false;
+            boolean anyObjectSerializer = false;
+            boolean anyValueSerializer = false;
+            boolean anySerializedValue = false;
+            final List<CodegenOperation> apiOps =
+                    operations == null ? null : (List<CodegenOperation>) operations.get("operation");
+            for (final CodegenOperation op : apiOps == null ? List.<CodegenOperation>of() : apiOps) {
+                anyModelImport |= opNamesModel(op);
+                anyObjectSerializer |= opUsesObjectSerializer(op);
+                anyValueSerializer |= opUsesValueSerializer(op);
+                anySerializedValue |= opUsesSerializedValue(op);
+            }
+            result.put("usesModels", anyModelImport);
+            result.put("usesObjectSerializer", anyObjectSerializer);
+            result.put("usesValueSerializer", anyValueSerializer);
+            result.put("usesSerializedValue", anySerializedValue);
             result.put("hasBinaryStream", anyBinaryStream);
             result.put("hasBodySource", anyBodySource);
             result.put("hasPagedOps", anyPaged);
@@ -2191,10 +2208,84 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * Whether the operation's signature or request body names a generated model, which is what
+     * the {@code use crate::models::*;} glob of its API file resolves.
+     */
+    private static boolean opNamesModel(final CodegenOperation op) {
+        final boolean returnsModel = op.returnProperty != null && referencesModel(op.returnProperty);
+        return returnsModel || allParameters(op).stream().anyMatch(BetterRustCodegen::referencesModel);
+    }
+
+    /**
+     * Whether the operation writes its request through {@code object_serializer}: a path, query,
+     * header or cookie parameter (each is stringified there), a form field that is a list, a
+     * map or a model, a JSON request body, or a response that several 2xx statuses decode.
+     */
+    @SuppressWarnings("unchecked")
+    private static boolean opUsesObjectSerializer(final CodegenOperation op) {
+        if (!op.pathParams.isEmpty() || !op.queryParams.isEmpty()
+                || !op.headerParams.isEmpty() || !op.cookieParams.isEmpty()) {
+            return true;
+        }
+        if (op.formParams.stream().anyMatch(p -> p.isArray || p.isMap || referencesModel(p))) {
+            return true;
+        }
+        if (op.bodyParam != null && !op.bodyParam.isBinary) {
+            return true;
+        }
+        final Object decorators = op.vendorExtensions.get("op");
+        return decorators instanceof Map
+                && Boolean.TRUE.equals(((Map<String, Object>) decorators).get("hasMultiple2xx"));
+    }
+
+    /**
+     * Whether the operation serializes a parameter through {@code value_serializer}: every
+     * path, query, header, cookie and form parameter does, and a request body does not.
+     */
+    private static boolean opUsesValueSerializer(final CodegenOperation op) {
+        return !op.pathParams.isEmpty()
+                || !op.queryParams.isEmpty()
+                || !op.headerParams.isEmpty()
+                || !op.cookieParams.isEmpty()
+                || !op.formParams.isEmpty();
+    }
+
+    /**
+     * Whether the operation matches on a {@code SerializedValue}: a path parameter, a query,
+     * header or cookie parameter that is not sent as JSON content, or a form field.
+     */
+    private static boolean opUsesSerializedValue(final CodegenOperation op) {
+        return !op.pathParams.isEmpty()
+                || !op.formParams.isEmpty()
+                || op.queryParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty())
+                || op.headerParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty())
+                || op.cookieParams.stream().anyMatch(p -> p.getContent() == null || p.getContent().isEmpty());
+    }
+
+    private static List<CodegenParameter> allParameters(final CodegenOperation op) {
+        final List<CodegenParameter> all = new ArrayList<>();
+        all.addAll(op.pathParams);
+        all.addAll(op.queryParams);
+        all.addAll(op.headerParams);
+        all.addAll(op.cookieParams);
+        all.addAll(op.formParams);
+        if (op.bodyParam != null) {
+            all.add(op.bodyParam);
+        }
+        return all;
+    }
+
+    /**
      * Returns whether {@code parameter} is typed by a generated model or
      * top-level enum, i.e. whether the options struct that carries it needs
      * {@code use crate::models::*;}.
      */
+    private static boolean referencesModel(CodegenProperty property) {
+        return property.isModel
+                || property.isEnumRef
+                || (property.items != null && referencesModel(property.items));
+    }
+
     private static boolean referencesModel(CodegenParameter parameter) {
         if (parameter.isModel || parameter.isEnumRef) {
             return true;

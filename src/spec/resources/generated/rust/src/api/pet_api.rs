@@ -24,17 +24,13 @@ use crate::body_source::BodySource;
 use crate::byte_stream::ByteStream;
 use crate::configuration::Configuration;
 use crate::errors::api_error::ApiError;
-#[allow(unused_imports)]
 use crate::models::*;
-#[allow(unused_imports)]
 use crate::object_serializer;
 use crate::paginator::CursorOf;
 use crate::paginator::MoreOf;
 use crate::paginator::UrlOf;
 use crate::paginator::{ItemsOf, PageFuture, Paginator};
-#[allow(unused_imports)]
 use crate::value_serializer;
-#[allow(unused_imports)]
 use crate::value_serializer::SerializedValue;
 
 /// Per-operation server URL trait for get_external_pet_info.

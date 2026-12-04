@@ -17,7 +17,6 @@ import type { Authenticator } from "../auth/authenticator.js";
 import { NO_AUTH } from "../auth/authenticator.js";
 import { BaseApi } from "./base-api.js";
 import { Configuration } from "../configuration.js";
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { ObjectSerializer } from "../object-serializer.js";
 import { ValueSerializer } from "../value-serializer.js";
 import type { DeepInput } from "../deep-input.js";

@@ -719,4 +719,65 @@ class BetterNodeCodegenTest {
 
         assertEquals(imports, new BetterNodeCodegen().filterModelImports(letter, imports));
     }
+
+    private static final String HEALTH_PING_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info:",
+            "  title: Probe",
+            "  version: 1.0.0",
+            "paths:",
+            "  /ping:",
+            "    get:",
+            "      operationId: ping",
+            "      tags: [Health]",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content:",
+            "            text/plain:",
+            "              schema:",
+            "                type: string",
+            "");
+
+    private static final String HEALTH_MODEL_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info:",
+            "  title: Probe",
+            "  version: 1.0.0",
+            "paths:",
+            "  /pet:",
+            "    get:",
+            "      operationId: getPet",
+            "      tags: [Health]",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content:",
+            "            application/json:",
+            "              schema:",
+            "                $ref: '#/components/schemas/Pet'",
+            "components:",
+            "  schemas:",
+            "    Pet:",
+            "      type: object",
+            "      properties:",
+            "        name:",
+            "          type: string",
+            "");
+
+    @Test
+    void anApiImportsObjectSerializerOnlyWhenAnOperationUsesIt() throws IOException {
+        assertFalse(healthApi("ping-only", HEALTH_PING_SPEC).contains("import { ObjectSerializer }"));
+        assertTrue(healthApi("with-model", HEALTH_MODEL_SPEC).contains("import { ObjectSerializer }"));
+    }
+
+    private static String healthApi(String name, String spec) throws IOException {
+        final Path out = Path.of("target", "node-object-serializer-import", name).toAbsolutePath();
+        final Path file = Files.createTempFile("node-import", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        return generatedFile(out, "src/api/health-api.ts");
+    }
 }
