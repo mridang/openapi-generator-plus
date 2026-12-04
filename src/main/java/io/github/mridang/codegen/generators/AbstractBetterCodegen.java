@@ -3493,6 +3493,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 modelMap.put("isUnevaluatedPropertiesFalse", true);
             }
             stripPrimitiveParent(model);
+            // requiredVars and optionalVars are copies that postProcessModelProperty does not
+            // visit, so a required or optional container gets its collection imports here.
+            if (!model.isEnum) {
+                for (final CodegenProperty prop : model.requiredVars) {
+                    addContainerPropertyImports(model, prop);
+                }
+                for (final CodegenProperty prop : model.optionalVars) {
+                    addContainerPropertyImports(model, prop);
+                }
+            }
             // Filter the OpenAPI Generator sentinel ghost-enum value
             // ("UnknownDefaultOpenApi" = "11184809") that upstream injects
             // into every string enum. It is not part of the spec and
@@ -4055,6 +4065,37 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /**
+     * Names the accessor a language's option class exposes for a parameter. The parameter name
+     * unless the language's own base type has a method of that name.
+     *
+     * @param paramName the parameter's name
+     * @return the accessor name
+     */
+    protected String accessorName(final String paramName) {
+        return paramName;
+    }
+
+    /**
+     * Adds the collection imports of an array or map property, decided by its flags. A default
+     * such as {@code new HashMap<>()} names the collection too.
+     *
+     * @param model the model the property belongs to
+     * @param property the property
+     */
+    private void addContainerPropertyImports(
+            final CodegenModel model, final CodegenProperty property) {
+        if (property.isArray) {
+            model.imports.addAll(
+                    property.getUniqueItems()
+                            ? getUniqueArrayPropertyImports()
+                            : getArrayPropertyImports());
+        }
+        if (property.isMap) {
+            model.imports.addAll(getMapPropertyImports());
+        }
+    }
+
     @Override
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
@@ -4068,18 +4109,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (property.isEnum) {
                 model.imports.addAll(getEnumPropertyImports());
             }
-            if (property.isContainer) {
-                if (property.isArray) {
-                    if (property.getUniqueItems()) {
-                        model.imports.addAll(getUniqueArrayPropertyImports());
-                    } else {
-                        model.imports.addAll(getArrayPropertyImports());
-                    }
-                }
-                if (property.isMap) {
-                    model.imports.addAll(getMapPropertyImports());
-                }
-            }
+            addContainerPropertyImports(model, property);
         }
 
         // Gap 16: Example value sanitization (Python)
@@ -7271,6 +7301,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // A required blank check (`value == null || value.isEmpty()`, `value == ""`) is valid only on
         // the language's string type. A uri, uuid or date value can be a string schema that the
         // language maps to its own type (java.net.URI, System.Uri), and that type has no such check.
+        d.put("getterName", accessorName(param.paramName));
         d.put("stringTyped", param.isString && !param.isUuid
                 && Objects.equals(param.dataType, typeMapping.get("string")));
 
@@ -8369,6 +8400,68 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Whether a schema admits null: by {@code nullable: true}, or by a {@code null} member of its
+     * type list, which the OAS 3.1 normaliser has not yet folded into the flag.
+     *
+     * @param schema the schema
+     * @return whether the schema is nullable
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static boolean declaresNull(final Schema schema) {
+        final Set<String> types = schema.getTypes();
+        return Boolean.TRUE.equals(schema.getNullable())
+                || (types != null && types.contains("null"));
+    }
+
+    /**
+     * Whether a schema is an array or map that admits null: it has items or additional properties
+     * and a {@code null} in its type list (or {@code nullable: true}).
+     *
+     * @param p the schema
+     * @return whether the schema is a nullable container
+     */
+    @SuppressWarnings("rawtypes")
+    static boolean isNullableContainer(final Schema p) {
+        return declaresNull(p)
+                && (p.getItems() != null || p.getAdditionalProperties() instanceof Schema);
+    }
+
+    /**
+     * Gives an OAS 3.1 nullable container ({@code type: [object, "null"]} or
+     * {@code [array, "null"]}) its real kind. The base codegen flags such a property as the
+     * untyped any-type with no collection kind and no element type, so its declaration lost its
+     * collection and its null. The kind and the element type follow the schema.
+     *
+     * @param property the container property
+     * @param p the property's schema
+     */
+    @SuppressWarnings("rawtypes")
+    private void markNullableContainer(final CodegenProperty property, final Schema p) {
+        property.isContainer = true;
+        property.isNullable = true;
+        property.isAnyType = false;
+        if (!property.isArray && !property.isMap) {
+            if (p.getAdditionalProperties() instanceof Schema) {
+                property.isMap = true;
+            } else if (p.getItems() != null) {
+                property.isArray = true;
+            }
+        }
+        if (property.items == null) {
+            if (property.isMap) {
+                property.items =
+                        fromProperty(
+                                "additionalPropertiesValue",
+                                (Schema) p.getAdditionalProperties(),
+                                false,
+                                true);
+            } else if (property.isArray) {
+                property.items = fromProperty("items", p.getItems(), false, false);
+            }
+        }
+    }
+
+    /**
      * Overrides {@link DefaultCodegen#fromProperty} so that named plural
      * examples declared on a schema (OAS 3.1 {@code examples} list or the
      * {@code x-examples} extension on OAS 3.0 schemas) are carried through
@@ -8385,6 +8478,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         capturePropertyPluralExamples(property, p);
         applyConstAsSingleValueEnum(property, p);
         captureRefSiblingDefault(property, p);
+        if (p != null && isNullableContainer(p)) {
+            markNullableContainer(property, p);
+        }
         if (property.isContainer) {
             /* D225: an array or map default is a real default, unlike the empty collection
              * some languages hand back for every container. An element that is an inline enum
