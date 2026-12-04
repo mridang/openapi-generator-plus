@@ -777,6 +777,12 @@ The clock is read for the OAuth2 token expiry and refresh, the OpenID Connect di
 
 **Consequences.** The petstore fixture has one JSON text sequence operation, `exportOrdersSequence`, which mirrors the JSON Lines export. `OnlyAllowJsonRule` keeps the json-seq types, and the shared generator marks a record-separated stream so each template reads records. The behaviour is tested by `streaming034` to `streaming038` in all twelve languages. `multipart/mixed` sequential bodies are not streamed; see the deferred list below.
 
+## D237: The Ruby SDK's minimum is Ruby 4.0
+
+**Decision.** The generated Ruby SDK requires Ruby 4.0 or later. The gemspec and the `Gemfile` say so, RuboCop targets 4.0, the spec and benchmark images run `ruby:4.0-alpine`, and the formatter runs `ruby:4.0` pinned by digest. The owner set the floor; it is not the oldest release that still receives security fixes, which is the rule the other language floors use.
+
+**Consequences.** Ruby 3.2 to 3.4 can no longer install the gem. Three Ruby 4.0 changes are handled in the templates: the OAuth authorization-code authenticator requires `cgi/escape` (the `cgi` library was removed from the default gems); the `set` gem is no longer declared because `Set` is core; and `bigdecimal` accepts the 3.x and 4.x series, so the copy Ruby 4.0 bundles satisfies the gemspec. `Configuration`, `TransportOptions` and the authenticators keep their `inspect` overrides, which mask secrets on every Ruby. The Ruby 4.0 `instance_variables_to_inspect` hook would show the instance variables themselves and cannot produce the masked `***` form, so it is not used. The client CI now runs the generated Ruby SDK on 4.0, the newest release, which is the test that catches a future removal of a stdlib library.
+
 ## D252: An int64 is a bigint in Node, read from its exact digits
 
 **Context.** A JavaScript `number` holds every integer only up to 2^53, and `JSON.parse` rounds a larger number before any code sees it, so the Node SDK decoded an `int64` above 2^53 to a different value, while the other eleven SDKs kept it exact (#270). The fix is a type change, so it had to be decided before the Node surface is frozen.

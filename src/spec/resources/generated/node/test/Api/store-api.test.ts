@@ -25,7 +25,6 @@ import {
   PhotoMetadata,
   PhotoMetadataLocation,
   Priority,
-  Reservation,
   ReservationReceipt,
   ReserveStockResponse,
   Swatch,

@@ -25,9 +25,9 @@ use crate::default_api_client::DefaultApiClient;
 use crate::errors::configuration_error::ConfigurationError;
 use crate::transport_options::TransportOptions;
 
-/// The value of `PETSTORE_<field>`, or `None` when it is unset or empty.
-fn from_environment(field: &str) -> Option<String> {
-    std::env::var(format!("PETSTORE_{}", field))
+/// The value of the environment variable `variable`, or `None` when it is unset or empty.
+fn from_environment(variable: &str) -> Option<String> {
+    std::env::var(variable)
         .ok()
         .filter(|value| !value.is_empty())
 }
@@ -36,7 +36,7 @@ fn from_environment(field: &str) -> Option<String> {
 fn resolve_host(host: Option<&str>) -> Result<String, ConfigurationError> {
     match host {
         Some(host) => Ok(host.to_string()),
-        None => from_environment("BASE_URL").ok_or_else(|| {
+        None => from_environment("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL").ok_or_else(|| {
             ConfigurationError::InvalidArgument(
                 "The API host is required: pass host or set SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"
                     .to_string(),
@@ -239,7 +239,7 @@ impl Client {
         let host = resolve_host(host)?;
         let access_token = match access_token {
             Some(token) => token.to_string(),
-            None => from_environment("TOKEN").ok_or_else(|| {
+            None => from_environment("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN").ok_or_else(|| {
                 ConfigurationError::InvalidArgument(
                     "The access token is required: pass access_token or token_provider, or set SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"
                         .to_string(),

@@ -14,9 +14,8 @@ Pets, owners and orders for integration tests
 
 ## Requirements
 
-- Ruby `>= 3.2` (the oldest Ruby release that still receives security fixes;
-  older runtimes are not supported and rubocop is configured with
-  `TargetRubyVersion: 3.2`).
+- Ruby `>= 4.0` (the minimum is an owner decision; older runtimes are not
+  supported and rubocop is configured with `TargetRubyVersion: 4.0`).
 - Bundler `>= 2.x` (`gem install bundler` if missing).
 
 ## Installation
@@ -351,7 +350,7 @@ client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: Te
 
 ### Versioning
 
-The gem follows semantic versioning (`1.0.0` today). The supported Ruby versions are the ones that still receive security fixes (`>= 3.2` today); dropping an end-of-life Ruby is a minor release.
+The gem follows semantic versioning (`1.0.0` today). The supported Ruby versions are `>= 4.0` today; dropping an end-of-life Ruby is a minor release.
 
 ## Dependency audit
 

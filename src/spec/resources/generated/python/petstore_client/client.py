@@ -24,9 +24,9 @@ from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi, StoreApiProtocol
 
 
-def _from_environment(field: str) -> Optional[str]:
-    """The value of ``SWAGGER_PETSTORE_OPEN_API_3_0_<field>``, or ``None`` when it is unset or empty."""
-    return os.environ.get("SWAGGER_PETSTORE_OPEN_API_3_0_" + field) or None
+def _from_environment(variable: str) -> Optional[str]:
+    """The value of the environment variable ``variable``, or ``None`` when it is unset or empty."""
+    return os.environ.get(variable) or None
 
 
 class ClientProtocol(Protocol):
@@ -289,7 +289,11 @@ class Client:
             ValueError: If the host or the token cannot be resolved, or both
                 ``access_token`` and ``token_provider`` are given.
         """
-        resolved_host = host if host is not None else _from_environment("BASE_URL")
+        resolved_host = (
+            host
+            if host is not None
+            else _from_environment("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
+        )
         if resolved_host is None:
             raise ValueError(
                 "The API host is required: pass host or set SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"
@@ -302,7 +306,9 @@ class Client:
             )
         else:
             resolved_token = (
-                access_token if access_token is not None else _from_environment("TOKEN")
+                access_token
+                if access_token is not None
+                else _from_environment("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
             )
             if resolved_token is None:
                 raise ValueError(

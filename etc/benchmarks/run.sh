@@ -133,7 +133,7 @@ profile() {
       SMOKE_RUN="python /smoke/python.py"
       ;;
     ruby)
-      IMAGE="ruby:3.2-alpine"
+      IMAGE="ruby:4.0-alpine"
       SETUP="apk add --no-cache gcc g++ make musl-dev linux-headers > /dev/null 2>&1; bundle install --quiet"
       BUILD="bundle exec steep check"
       SMOKE_FILE="ruby.rb"

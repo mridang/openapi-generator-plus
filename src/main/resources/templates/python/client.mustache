@@ -20,9 +20,9 @@ from {{apiPackage}}.{{classFilename}} import {{classname}}, {{classname}}Protoco
 {{/apiInfo}}
 
 
-def _from_environment(field: str) -> Optional[str]:
-    """The value of ``{{envPrefix}}_<field>``, or ``None`` when it is unset or empty."""
-    return os.environ.get('{{envPrefix}}_' + field) or None
+def _from_environment(variable: str) -> Optional[str]:
+    """The value of the environment variable ``variable``, or ``None`` when it is unset or empty."""
+    return os.environ.get(variable) or None
 
 
 class {{clientClassName}}Protocol(Protocol):
@@ -214,7 +214,7 @@ class {{clientClassName}}:
             ValueError: If the host or the token cannot be resolved, or both
                 ``access_token`` and ``token_provider`` are given.
         """
-        resolved_host = host if host is not None else _from_environment('BASE_URL')
+        resolved_host = host if host is not None else _from_environment('{{envBaseUrlVariable}}')
         if resolved_host is None:
             raise ValueError(
                 'The API host is required: pass host or set {{envBaseUrlVariable}}'
@@ -225,7 +225,7 @@ class {{clientClassName}}:
             authenticator = BearerAuthenticator(resolved_host, token_provider=token_provider)
         else:
             resolved_token = (
-                access_token if access_token is not None else _from_environment('TOKEN')
+                access_token if access_token is not None else _from_environment('{{envTokenVariable}}')
             )
             if resolved_token is None:
                 raise ValueError(

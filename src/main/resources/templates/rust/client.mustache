@@ -21,9 +21,9 @@ use crate::api::{{classname}};
 {{/apis}}
 {{/apiInfo}}
 
-/// The value of `{{envPrefix}}_<field>`, or `None` when it is unset or empty.
-fn from_environment(field: &str) -> Option<String> {
-    std::env::var(format!("{{envPrefix}}_{}", field))
+/// The value of the environment variable `variable`, or `None` when it is unset or empty.
+fn from_environment(variable: &str) -> Option<String> {
+    std::env::var(variable)
         .ok()
         .filter(|value| !value.is_empty())
 }
@@ -32,7 +32,7 @@ fn from_environment(field: &str) -> Option<String> {
 fn resolve_host(host: Option<&str>) -> Result<String, ConfigurationError> {
     match host {
         Some(host) => Ok(host.to_string()),
-        None => from_environment("BASE_URL").ok_or_else(|| {
+        None => from_environment("{{envBaseUrlVariable}}").ok_or_else(|| {
             ConfigurationError::InvalidArgument(
                 "The API host is required: pass host or set {{envBaseUrlVariable}}".to_string(),
             )
@@ -224,7 +224,7 @@ impl {{clientClassName}} {
         let host = resolve_host(host)?;
         let access_token = match access_token {
             Some(token) => token.to_string(),
-            None => from_environment("TOKEN").ok_or_else(|| {
+            None => from_environment("{{envTokenVariable}}").ok_or_else(|| {
                 ConfigurationError::InvalidArgument(
                     "The access token is required: pass access_token or token_provider, or set {{envTokenVariable}}"
                         .to_string(),
