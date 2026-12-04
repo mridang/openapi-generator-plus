@@ -1007,7 +1007,8 @@ describe Petstore::Client::Api::StoreApi do
       _(JSON.parse(client.bodies.first.to_s)).must_equal({ 'label' => 'a', 'count' => 0 })
     end
 
-    {
+    # @type var constraint_cases: Hash[String, untyped]
+    constraint_cases = {
       'minLength' => [{ label: 'a' }, 'label must be at least 2 characters long'],
       'maxLength' => [{ label: 'abcdef' }, 'label must be at most 5 characters long'],
       'pattern' => [{ label: 'AB' }, 'label must match the pattern ^[a-z]+$'],
@@ -1020,7 +1021,8 @@ describe Petstore::Client::Api::StoreApi do
       'maxItems' => [{ codes: %w[a b c d] }, 'codes must have at most 3 items'],
       'minProperties' => [{ limits: {} }, 'limits must have at least 1 properties'],
       'maxProperties' => [{ limits: { 'a' => 1, 'b' => 2, 'c' => 3 } }, 'limits must have at most 2 properties']
-    }.each do |keyword, (attributes, message)|
+    }
+    constraint_cases.each do |keyword, (attributes, message)|
       # bhv: models707
       it "refuses a body that breaks #{keyword} before it is sent" do
         api, client = new_validating_store_api
@@ -1033,14 +1035,16 @@ describe Petstore::Client::Api::StoreApi do
       end
     end
 
-    {
+    # @type var tier_cases: Hash[String, untyped]
+    tier_cases = {
       'tier.level must be greater than or equal to 0' =>
         { tier: Petstore::Client::Models::AllowanceTier.new(level: -1) },
       'tier.name must be at most 3 characters long' =>
         { tier: Petstore::Client::Models::AllowanceTier.new(name: 'abcd') },
       'parts[1].level must be greater than or equal to 0' =>
         { parts: [Petstore::Client::Models::AllowanceTier.new(level: 0), Petstore::Client::Models::AllowanceTier.new(level: -1)] }
-    }.each do |message, attributes|
+    }
+    tier_cases.each do |message, attributes|
       # bhv: models708
       it "names the path of a violation inside a held model: #{message}" do
         api, client = new_validating_store_api
