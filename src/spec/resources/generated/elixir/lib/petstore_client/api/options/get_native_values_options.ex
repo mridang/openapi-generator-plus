@@ -17,6 +17,7 @@ defmodule PetstoreClient.Api.Options.GetNativeValuesOptions do
           address4: :inet.ip4_address() | nil,
           delay: Duration.t() | nil,
           amount: Decimal.t() | nil,
+          wait: boolean() | nil,
           x_address6: :inet.ip6_address() | nil,
           timeout: pos_integer() | nil,
           headers: %{optional(String.t()) => String.t()} | nil,
@@ -27,6 +28,7 @@ defmodule PetstoreClient.Api.Options.GetNativeValuesOptions do
   defstruct address4: nil,
             delay: nil,
             amount: nil,
+            wait: nil,
             x_address6: nil,
             # Per-call settings: milliseconds for this call (replacing the transport's
             # timeout), headers added to this call, and how many times it is retried

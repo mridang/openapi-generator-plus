@@ -1486,6 +1486,24 @@ class StoreApi(BaseApi):
                     ),
                 )
             )
+        if options is not None and options.wait is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "wait",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "wait",
+                            options.wait,
+                            "query",
+                            "StrictBool",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
         header_params: Dict[str, str] = {}
         if options is not None and options.x_address6 is not None:
             header_params["X-Address6"] = str(

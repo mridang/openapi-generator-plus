@@ -5,6 +5,7 @@ public struct GetNativeValuesOptions: Sendable {
   public let address4: String?
   public let delay: Duration?
   public let amount: ExactDecimal?
+  public let wait: Bool?
   public let xAddress6: String?
   /// Per-call timeout in milliseconds, greater than zero. Replaces the
   /// transport's timeout for this call; nil keeps it.
@@ -21,13 +22,14 @@ public struct GetNativeValuesOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    address4: String? = nil, delay: Duration? = nil, amount: ExactDecimal? = nil,
+    address4: String? = nil, delay: Duration? = nil, amount: ExactDecimal? = nil, wait: Bool? = nil,
     xAddress6: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
     maxRetries: Int? = nil, rawQuery: String? = nil
   ) {
     self.address4 = address4
     self.delay = delay
     self.amount = amount
+    self.wait = wait
     self.xAddress6 = xAddress6
     self.timeout = timeout
     self.headers = headers

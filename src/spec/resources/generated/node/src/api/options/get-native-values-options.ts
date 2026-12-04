@@ -8,5 +8,6 @@ export interface GetNativeValuesOptions {
   readonly address4?: string;
   readonly delay?: Temporal.Duration;
   readonly amount?: Decimal;
+  readonly wait?: boolean;
   readonly xAddress6?: string;
 }

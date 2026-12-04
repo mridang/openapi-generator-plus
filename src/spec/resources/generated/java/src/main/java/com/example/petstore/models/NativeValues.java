@@ -15,7 +15,9 @@ import java.math.BigDecimal;
 import java.net.URI;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 
 /** NativeValues. */
@@ -115,9 +117,34 @@ public class NativeValues {
   @Nullable
   public final String contact;
 
-  /** Creates an instance with every property at its default. */
-  public NativeValues() {
-    this(new Builder());
+  /** The {@code labels} property. */
+  @JsonProperty("labels")
+  @Nullable
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
+  public final Map<String, String> labels;
+
+  /** The {@code tags} property. */
+  @JsonProperty("tags")
+  @Nullable
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
+  public final List<String> tags;
+
+  /** The {@code aliases} property. */
+  @JsonProperty("aliases")
+  @Nullable
+  @com.fasterxml.jackson.annotation.JsonInclude(
+      com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
+  public final Map<String, String> aliases;
+
+  /**
+   * Creates an instance with all required properties.
+   *
+   * @param labels the {@code labels} property
+   */
+  public NativeValues(@Nullable Map<String, String> labels) {
+    this(new Builder().labels(labels));
   }
 
   /* The one place an instance is made, so the required properties are checked for the
@@ -142,6 +169,18 @@ public class NativeValues {
     this.since = builder.since;
     this.host = builder.host;
     this.contact = builder.contact;
+    this.labels =
+        builder.labels == null
+            ? null
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.labels));
+    this.tags =
+        builder.tags == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.tags));
+    this.aliases =
+        builder.aliases == null
+            ? null
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.aliases));
   }
 
   /**
@@ -172,6 +211,10 @@ public class NativeValues {
     builder.since = this.since;
     builder.host = this.host;
     builder.contact = this.contact;
+    builder.labels = this.labels;
+    builder.labelsIsSet = true;
+    builder.tags = this.tags;
+    builder.aliases = this.aliases;
     return builder;
   }
 
@@ -195,6 +238,10 @@ public class NativeValues {
     @Nullable private LocalDate since;
     @Nullable private String host;
     @Nullable private String contact;
+    @Nullable private Map<String, String> labels = new HashMap<>();
+    private boolean labelsIsSet;
+    @Nullable private List<String> tags;
+    @Nullable private Map<String, String> aliases;
 
     private Builder() {}
 
@@ -344,8 +391,58 @@ public class NativeValues {
       return this;
     }
 
+    /**
+     * Sets the "labels" property.
+     *
+     * @param labels the new value
+     * @return this builder
+     */
+    @JsonProperty("labels")
+    public Builder labels(@Nullable Map<String, String> labels) {
+      this.labels =
+          labels == null
+              ? null
+              : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(labels));
+      this.labelsIsSet = true;
+      return this;
+    }
+
+    /**
+     * Sets the "tags" property.
+     *
+     * @param tags the new value
+     * @return this builder
+     */
+    @JsonProperty("tags")
+    public Builder tags(@Nullable List<String> tags) {
+      this.tags =
+          tags == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(tags));
+      return this;
+    }
+
+    /**
+     * Sets the "aliases" property.
+     *
+     * @param aliases the new value
+     * @return this builder
+     */
+    @JsonProperty("aliases")
+    public Builder aliases(@Nullable Map<String, String> aliases) {
+      this.aliases =
+          aliases == null
+              ? null
+              : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(aliases));
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
-    void requireNullableProperties() {}
+    void requireNullableProperties() {
+      if (!labelsIsSet) {
+        throw new IllegalArgumentException("labels is required");
+      }
+    }
 
     /**
      * Builds the instance.
@@ -382,7 +479,10 @@ public class NativeValues {
         && java.util.Objects.equals(this.wait, other.wait)
         && java.util.Objects.equals(this.since, other.since)
         && java.util.Objects.equals(this.host, other.host)
-        && java.util.Objects.equals(this.contact, other.contact);
+        && java.util.Objects.equals(this.contact, other.contact)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.labels, other.labels)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.tags, other.tags)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.aliases, other.aliases);
   }
 
   @Override
@@ -398,7 +498,10 @@ public class NativeValues {
         wait,
         since,
         host,
-        contact);
+        contact,
+        com.example.petstore.ObjectSerializer.structuralHashCode(labels),
+        com.example.petstore.ObjectSerializer.structuralHashCode(tags),
+        com.example.petstore.ObjectSerializer.structuralHashCode(aliases));
   }
 
   @Override
@@ -418,6 +521,10 @@ public class NativeValues {
     sb.append(", since=").append(since);
     sb.append(", host=").append(host);
     sb.append(", contact=").append(contact);
+    sb.append(", labels=").append(com.example.petstore.ObjectSerializer.structuralToString(labels));
+    sb.append(", tags=").append(com.example.petstore.ObjectSerializer.structuralToString(tags));
+    sb.append(", aliases=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(aliases));
     sb.append("}");
     return sb.toString();
   }

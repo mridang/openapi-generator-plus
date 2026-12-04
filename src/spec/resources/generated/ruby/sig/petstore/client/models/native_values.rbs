@@ -20,5 +20,8 @@ module Petstore::Client::Models
     attr_reader since: Date?
     attr_reader host: String?
     attr_reader contact: String?
+    attr_reader labels: Hash[String, String]
+    attr_reader tags: Array[String]?
+    attr_reader aliases: Hash[String, String]?
   end
 end

@@ -10,6 +10,7 @@ public final class GetNativeValuesOptions {
   @Nullable private String address4;
   @Nullable private Duration delay;
   @Nullable private BigDecimal amount;
+  @Nullable private Boolean wait;
   @Nullable private String xAddress6;
   @Nullable private Integer timeout;
   @Nullable private Integer maxRetries;
@@ -80,6 +81,27 @@ public final class GetNativeValuesOptions {
   @Nullable
   public BigDecimal amount() {
     return amount;
+  }
+
+  /**
+   * Sets the {@code wait} parameter.
+   *
+   * @param wait the {@code wait} parameter
+   * @return this options instance for chaining
+   */
+  public GetNativeValuesOptions wait(Boolean wait) {
+    this.wait = wait;
+    return this;
+  }
+
+  /**
+   * Returns the {@code wait} parameter.
+   *
+   * @return the {@code wait} parameter, or {@code null} if unset
+   */
+  @Nullable
+  public Boolean waitValue() {
+    return wait;
   }
 
   /**

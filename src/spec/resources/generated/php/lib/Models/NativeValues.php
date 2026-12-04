@@ -29,6 +29,16 @@ class NativeValues implements \Ds\Hashable, \Stringable
         'since',
     ];
 
+    /**
+     * The nullable properties whose null is written as null (D222): the required ones, whose key is
+     * always on the wire, and the optional ones with a schema default.
+     *
+     * @var list<string>
+     */
+    protected const array REQUIRED_NULLABLE_PROPERTIES = [
+        'labels',
+    ];
+
     /** @example 192.0.2.1 */
     #[\PetstoreClient\WireFormat('ipv4')]
     #[SerializedName('address4')]
@@ -77,11 +87,27 @@ class NativeValues implements \Ds\Hashable, \Stringable
     #[SerializedName('contact')]
     public readonly ?string $contact;
 
+    /** @var \Ds\Map<string, string>|null */
+    #[SerializedName('labels')]
+    public readonly ?\Ds\Map $labels;
+
+    /** @var \Ds\Vector<string>|null */
+    #[SerializedName('tags')]
+    public readonly ?\Ds\Vector $tags;
+
+    /** @var \Ds\Map<string, string>|null */
+    #[SerializedName('aliases')]
+    public readonly ?\Ds\Map $aliases;
+
     /**
+     * @param \Ds\Map<string, string>|null $labels
      * @param \Ds\Vector<string>|null $addresses
      * @param \Ds\Vector<\Brick\Math\BigDecimal>|null $amounts
+     * @param \Ds\Vector<string>|null $tags
+     * @param \Ds\Map<string, string>|null $aliases
      */
     public function __construct(
+        ?\Ds\Map $labels,
         ?string $address4 = null,
         ?string $address6 = null,
         ?\Ds\Vector $addresses = null,
@@ -93,6 +119,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
         ?\DateTime $since = null,
         ?string $host = null,
         ?string $contact = null,
+        ?\Ds\Vector $tags = null,
+        ?\Ds\Map $aliases = null,
     ) {
         $this->address4 = $address4;
         $this->address6 = $address6;
@@ -105,6 +133,9 @@ class NativeValues implements \Ds\Hashable, \Stringable
         $this->since = $since;
         $this->host = $host;
         $this->contact = $contact;
+        $this->labels = $labels;
+        $this->tags = $tags;
+        $this->aliases = $aliases;
     }
 
     /**
@@ -113,6 +144,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withAddress4(?string $address4): self
     {
         return new self(
+            labels: $this->labels,
             address4: $address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -124,6 +156,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $this->since,
             host: $this->host,
             contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 
@@ -133,6 +167,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withAddress6(?string $address6): self
     {
         return new self(
+            labels: $this->labels,
             address4: $this->address4,
             address6: $address6,
             addresses: $this->addresses,
@@ -144,6 +179,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $this->since,
             host: $this->host,
             contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 
@@ -155,6 +192,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withAddresses(?\Ds\Vector $addresses): self
     {
         return new self(
+            labels: $this->labels,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $addresses,
@@ -166,6 +204,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $this->since,
             host: $this->host,
             contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 
@@ -175,6 +215,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withHomepage(?string $homepage): self
     {
         return new self(
+            labels: $this->labels,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -186,6 +227,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $this->since,
             host: $this->host,
             contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 
@@ -195,6 +238,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withAmount(?\Brick\Math\BigDecimal $amount): self
     {
         return new self(
+            labels: $this->labels,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -206,6 +250,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $this->since,
             host: $this->host,
             contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 
@@ -217,6 +263,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withAmounts(?\Ds\Vector $amounts): self
     {
         return new self(
+            labels: $this->labels,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -228,6 +275,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $this->since,
             host: $this->host,
             contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 
@@ -237,6 +286,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withLedger(?\Brick\Math\BigDecimal $ledger): self
     {
         return new self(
+            labels: $this->labels,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -248,6 +298,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $this->since,
             host: $this->host,
             contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 
@@ -257,6 +309,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withWait(?\DateInterval $wait): self
     {
         return new self(
+            labels: $this->labels,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -268,6 +321,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $this->since,
             host: $this->host,
             contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 
@@ -277,6 +332,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withSince(?\DateTime $since): self
     {
         return new self(
+            labels: $this->labels,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -288,6 +344,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $since,
             host: $this->host,
             contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 
@@ -297,6 +355,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withHost(?string $host): self
     {
         return new self(
+            labels: $this->labels,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -308,6 +367,8 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $this->since,
             host: $host,
             contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
         );
     }
 
@@ -317,6 +378,7 @@ class NativeValues implements \Ds\Hashable, \Stringable
     public function withContact(?string $contact): self
     {
         return new self(
+            labels: $this->labels,
             address4: $this->address4,
             address6: $this->address6,
             addresses: $this->addresses,
@@ -328,6 +390,83 @@ class NativeValues implements \Ds\Hashable, \Stringable
             since: $this->since,
             host: $this->host,
             contact: $contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with labels replaced. This model is not changed.
+     *
+     * @param \Ds\Map<string, string> $labels
+     */
+    public function withLabels(?\Ds\Map $labels): self
+    {
+        return new self(
+            labels: $labels,
+            address4: $this->address4,
+            address6: $this->address6,
+            addresses: $this->addresses,
+            homepage: $this->homepage,
+            amount: $this->amount,
+            amounts: $this->amounts,
+            ledger: $this->ledger,
+            wait: $this->wait,
+            since: $this->since,
+            host: $this->host,
+            contact: $this->contact,
+            tags: $this->tags,
+            aliases: $this->aliases,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with tags replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<string>|null $tags
+     */
+    public function withTags(?\Ds\Vector $tags): self
+    {
+        return new self(
+            labels: $this->labels,
+            address4: $this->address4,
+            address6: $this->address6,
+            addresses: $this->addresses,
+            homepage: $this->homepage,
+            amount: $this->amount,
+            amounts: $this->amounts,
+            ledger: $this->ledger,
+            wait: $this->wait,
+            since: $this->since,
+            host: $this->host,
+            contact: $this->contact,
+            tags: $tags,
+            aliases: $this->aliases,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with aliases replaced. This model is not changed.
+     *
+     * @param \Ds\Map<string, string>|null $aliases
+     */
+    public function withAliases(?\Ds\Map $aliases): self
+    {
+        return new self(
+            labels: $this->labels,
+            address4: $this->address4,
+            address6: $this->address6,
+            addresses: $this->addresses,
+            homepage: $this->homepage,
+            amount: $this->amount,
+            amounts: $this->amounts,
+            ledger: $this->ledger,
+            wait: $this->wait,
+            since: $this->since,
+            host: $this->host,
+            contact: $this->contact,
+            tags: $this->tags,
+            aliases: $aliases,
         );
     }
 

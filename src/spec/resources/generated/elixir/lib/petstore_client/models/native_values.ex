@@ -25,9 +25,15 @@ defmodule PetstoreClient.Models.NativeValues do
           wait: Duration.t() | nil,
           since: Date.t() | nil,
           host: String.t() | nil,
-          contact: String.t() | nil
+          contact: String.t() | nil,
+          labels: %{String.t() => String.t()} | nil,
+          tags: [String.t()] | nil,
+          aliases: %{String.t() => String.t()} | nil
         }
 
+  @enforce_keys [
+    :labels
+  ]
   defstruct [
     :address4,
     :address6,
@@ -39,7 +45,10 @@ defmodule PetstoreClient.Models.NativeValues do
     :wait,
     :since,
     :host,
-    :contact
+    :contact,
+    :labels,
+    :tags,
+    :aliases
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -56,7 +65,10 @@ defmodule PetstoreClient.Models.NativeValues do
       wait: "wait",
       since: "since",
       host: "host",
-      contact: "contact"
+      contact: "contact",
+      labels: "labels",
+      tags: "tags",
+      aliases: "aliases"
     }
   end
 
@@ -80,7 +92,10 @@ defmodule PetstoreClient.Models.NativeValues do
       "wait",
       "since",
       "host",
-      "contact"
+      "contact",
+      "labels",
+      "tags",
+      "aliases"
     ]
   end
 
@@ -115,6 +130,7 @@ defmodule PetstoreClient.Models.NativeValues do
   @spec required_nullable_fields() :: [String.t()]
   def required_nullable_fields do
     []
+    |> List.insert_at(-1, "labels")
   end
 
   # The JSON keys whose nil is written as null: the required nullable
@@ -123,6 +139,7 @@ defmodule PetstoreClient.Models.NativeValues do
   @spec null_written_fields() :: [String.t()]
   def null_written_fields do
     []
+    |> List.insert_at(-1, "labels")
   end
 
   @doc "Attribute type mapping."
@@ -139,7 +156,10 @@ defmodule PetstoreClient.Models.NativeValues do
       wait: "Duration.t()",
       since: "Date.t()",
       host: "String.t()",
-      contact: "String.t()"
+      contact: "String.t()",
+      labels: "%{String.t() => String.t()}",
+      tags: "[String.t()]",
+      aliases: "%{String.t() => String.t()}"
     }
   end
 end

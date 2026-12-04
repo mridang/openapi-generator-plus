@@ -14,6 +14,31 @@ namespace PetstoreClient.Models;
 
 public record NativeValues
 {
+    /// <summary>
+    /// Parameterless constructor used by System.Text.Json. Required members are
+    /// populated through their init accessors during deserialization, so no
+    /// constructor parameters are needed. This keeps the type trim-safe:
+    /// ILLink cannot strip the names of constructor parameters that do not
+    /// exist, so the model deserializes correctly under
+    /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
+    /// <c>[JsonConstructor]</c>.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConstructor]
+    public NativeValues() { }
+
+    /// <summary>
+    /// Convenience constructor accepting every required property.
+    /// <c>[SetsRequiredMembers]</c> declares that it satisfies the
+    /// <c>required</c> members, so existing <c>new NativeValues(...)</c> call
+    /// sites keep compiling. Its parameter names are never read by the
+    /// serializer, so they are safe to trim.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    public NativeValues(Dictionary<string, string>? labels)
+    {
+        this.Labels = labels;
+    }
+
     /// <example>192.0.2.1</example>
     [JsonConverter(typeof(Ipv4AddressConverter))]
     [JsonPropertyName("address4")]
@@ -59,7 +84,20 @@ public record NativeValues
     [JsonPropertyName("contact")]
     public string? Contact { get; init; }
 
-    /// <summary>Value-equality based on all declared fields.</summary>
+    [JsonRequired]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    [JsonPropertyName("labels")]
+    public required Dictionary<string, string>? Labels { get; init; }
+
+    [JsonPropertyName("tags")]
+    public List<string>? Tags { get; init; }
+
+    [JsonPropertyName("aliases")]
+    public Dictionary<string, string>? Aliases { get; init; }
+
+    /// <summary>Value-equality based on all declared fields. Generated so
+    /// model instances work correctly as HashSet/Dictionary keys and in
+    /// test assertions.</summary>
     public virtual bool Equals(NativeValues? other)
     {
         return other is not null
@@ -88,6 +126,18 @@ public record NativeValues
                     && EqualityComparer<DateOnly?>.Default.Equals(this.Since, other.Since)
                     && EqualityComparer<string?>.Default.Equals(this.Host, other.Host)
                     && EqualityComparer<string?>.Default.Equals(this.Contact, other.Contact)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Labels,
+                        other.Labels
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Tags,
+                        other.Tags
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Aliases,
+                        other.Aliases
+                    )
             );
     }
 
@@ -105,6 +155,9 @@ public record NativeValues
         hash.Add(this.Since);
         hash.Add(this.Host);
         hash.Add(this.Contact);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Labels));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Tags));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Aliases));
         return hash.ToHashCode();
     }
 
@@ -132,6 +185,11 @@ public record NativeValues
         sb.Append(", Host=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Host));
         sb.Append(", Contact=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Contact));
+        sb.Append(", Labels=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Labels));
+        sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
+        sb.Append(", Aliases=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Aliases));
         sb.Append('}');
         return sb.ToString();
     }

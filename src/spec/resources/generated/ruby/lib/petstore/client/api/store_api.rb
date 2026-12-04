@@ -698,6 +698,14 @@ module Petstore::Client
             )
           )
         end
+        unless options.nil? || options.wait.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'wait', options.wait, 'Boolean', nil, 'form', true,
+              false
+            )
+          )
+        end
         # @type var header_params: Hash[String, String]
         header_params = {}
         header_params['X-Address6'] = ::Petstore::Client::ValueSerializer.serialize_styled('X-Address6', options.x_address6, :header, 'IPAddr', nil, 'simple', false).to_s unless options.nil? || options.x_address6.nil?

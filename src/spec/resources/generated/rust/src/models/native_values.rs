@@ -68,12 +68,24 @@ pub struct NativeValues {
     /// Example: `a@example.com`
     #[serde(rename = "contact", skip_serializing_if = "Option::is_none")]
     pub contact: Option<String>,
+    /* Required AND nullable: the key must be present on decode (null is a legal
+     * value) and is always written on encode, as null when the value is None. */
+    #[serde(
+        rename = "labels",
+        deserialize_with = "crate::object_serializer::required_nullable::deserialize"
+    )]
+    pub labels: Option<std::collections::HashMap<String, String>>,
+    #[serde(rename = "tags", skip_serializing_if = "Option::is_none")]
+    pub tags: Option<Vec<String>>,
+    #[serde(rename = "aliases", skip_serializing_if = "Option::is_none")]
+    pub aliases: Option<std::collections::HashMap<String, String>>,
 }
 
 impl NativeValues {
     /// Creates a new NativeValues instance with required parameters.
-    pub fn new() -> Self {
+    pub fn new(labels: Option<std::collections::HashMap<String, String>>) -> Self {
         Self {
+            labels,
             address4: None,
             address6: None,
             addresses: None,
@@ -85,6 +97,8 @@ impl NativeValues {
             since: None,
             host: None,
             contact: None,
+            tags: None,
+            aliases: None,
         }
     }
 
@@ -173,6 +187,33 @@ impl NativeValues {
     /// clone to keep the original.
     pub fn with_contact(mut self, contact: String) -> Self {
         self.contact = Some(contact);
+        self
+    }
+
+    /// Returns this value with `labels` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_labels(
+        mut self,
+        labels: Option<std::collections::HashMap<String, String>>,
+    ) -> Self {
+        self.labels = labels;
+        self
+    }
+
+    /// Returns this value with `tags` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_tags(mut self, tags: Vec<String>) -> Self {
+        self.tags = Some(tags);
+        self
+    }
+
+    /// Returns this value with `aliases` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_aliases(mut self, aliases: std::collections::HashMap<String, String>) -> Self {
+        self.aliases = Some(aliases);
         self
     }
 }
