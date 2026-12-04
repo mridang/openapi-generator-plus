@@ -1370,7 +1370,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 hasTimeImport = true;
             } else if (dataType != null && dataType.contains("decimal.Decimal")) {
                 hasDecimalImport = true;
-            } else if (!p.isPrimitiveType
+            } else if ((!p.isPrimitiveType || p.isEnumRef)
                     && dataType != null
                     && !goPrimitives.contains(baseType)
                     && !baseType.startsWith("map[")

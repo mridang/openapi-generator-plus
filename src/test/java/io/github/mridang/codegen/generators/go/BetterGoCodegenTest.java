@@ -17,6 +17,25 @@ import org.openapitools.codegen.CodegenProperty;
 
 class BetterGoCodegenTest {
 
+  @Test
+  void aQueryParameterNamingAnEnumSchemaImportsTheModelsPackage() {
+    final CodegenParameter status = new CodegenParameter();
+    status.paramName = "status";
+    status.dataType = "GuildJoinRequestApplicationStatus";
+    status.isString = true;
+    status.isPrimitiveType = true;
+    status.isEnumRef = true;
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "getGuildJoinRequests";
+
+    final String file =
+        new BetterGoCodegen()
+            .generateOptionsFileContent(op, List.of(status), "GetGuildJoinRequestsOptions");
+
+    assertThat(file).contains(". \"").contains("/pkg/models\"");
+    assertThat(file).contains("Status *GuildJoinRequestApplicationStatus");
+  }
+
   private static Map<String, Object> arg(String kind) {
     final Map<String, Object> m = new HashMap<>();
     m.put("isPath", "path".equals(kind));
