@@ -1,6 +1,6 @@
 // Smoke test: call the generated Java SDK against a mock server and check the typed results.
-import com.example.petstore.Client;
-import com.example.petstore.models.Booking;
+import com.example.traintravelapi.Client;
+import com.example.traintravelapi.models.Booking;
 import java.util.UUID;
 
 public final class Smoke {

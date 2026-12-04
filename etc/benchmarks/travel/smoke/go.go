@@ -8,8 +8,8 @@ import (
 
 	"github.com/google/uuid"
 
-	petstore "petstore/pkg"
-	"petstore/pkg/models"
+	traintravelapi "traintravelapi/pkg"
+	"traintravelapi/pkg/models"
 )
 
 var (
@@ -32,7 +32,7 @@ func report(label string, ok bool, err error) bool {
 }
 
 func main() {
-	client, err := petstore.NewClientWithToken(os.Getenv("SMOKE_BASE_URL"), os.Getenv("SMOKE_TOKEN"), nil)
+	client, err := traintravelapi.NewClientWithToken(os.Getenv("SMOKE_BASE_URL"), os.Getenv("SMOKE_TOKEN"), nil)
 	if err != nil {
 		fmt.Println("FAIL create client:", err)
 		os.Exit(1)

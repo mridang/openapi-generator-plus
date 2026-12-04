@@ -1,7 +1,7 @@
 // Smoke test: call the generated Dart SDK against a mock server and check the typed results.
 import 'dart:io';
 
-import 'package:petstore_client/petstore_client.dart';
+import 'package:train_travel_api/train_travel_api.dart';
 
 void report(String label, bool ok) {
   stdout.writeln('${ok ? 'PASS' : 'FAIL'} $label');

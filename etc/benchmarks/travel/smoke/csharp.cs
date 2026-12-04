@@ -1,8 +1,8 @@
 // Smoke test: call the generated C# SDK against a mock server and check the typed results.
 #nullable enable
 
-using PetstoreClient;
-using PetstoreClient.Models;
+using TrainTravelApi;
+using TrainTravelApi.Models;
 
 static bool Report(string label, bool ok)
 {

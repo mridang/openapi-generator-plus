@@ -1,5 +1,5 @@
 // Smoke test: call the generated Node SDK against a mock server and check the typed results.
-import { Client, type Booking, type UUID } from "petstore-client";
+import { Client, type Booking, type UUID } from "train-travel-api";
 
 const BOOKING_ID = "1725ff48-ab45-4bb5-9d02-88745177dedb" as UUID;
 const TRIP_ID = "4f4e4e10-c824-4d63-b37a-d8d698862f1d" as UUID;

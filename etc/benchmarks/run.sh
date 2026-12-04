@@ -42,6 +42,16 @@ curl -fsSL "$spec_url" -o "$spec"
 echo "spec:     $spec_url"
 echo "version:  $(grep -m1 -oE '"?openapi"?[[:space:]]*:[[:space:]]*"?[0-9.]+' "$spec" || echo unknown)"
 
+# The names the generator derives from the document title (see BenchmarkRunner): the package and
+# module names of each language are these words in its own convention, so the build and smoke
+# commands below never name the fixture.
+title="$(grep -m1 -E '^[[:space:]]*"?title"?[[:space:]]*:' "$spec" | sed -E 's/^[^:]*:[[:space:]]*//; s/^"//; s/",?[[:space:]]*$//; s/,?[[:space:]]*$//')"
+words="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9' ' ')"
+snake="$(printf '%s\n' $words | paste -sd_ -)"
+kebab="$(printf '%s\n' $words | paste -sd- -)"
+flat="$(printf '%s\n' $words | paste -sd '' -)"
+pascal="$(for w in $words; do printf '%s%s' "$(printf '%s' "${w%"${w#?}"}" | tr 'a-z' 'A-Z')" "${w#?}"; done)"
+
 # The mock serves the spec from a directory, so the files it references by relative path (listed
 # one per line in spec.files, relative to the spec's own URL) are fetched next to it.
 if [ "$mode" = smoke ]; then
@@ -96,11 +106,11 @@ profile() {
       SMOKE_FILE="kotlin.kt"
       # The examples source set is compiled with the tests; the smoke program takes the place of the
       # quickstart there, so runQuickstart runs it with the SDK's own test runtime class path.
-      SMOKE_RUN="cp /smoke/kotlin.kt src/examples/kotlin/com/example/petstore/examples/Quickstart.kt && gradle runQuickstart --console=plain"
+      SMOKE_RUN="cp /smoke/kotlin.kt src/examples/kotlin/com/example/$flat/examples/Quickstart.kt && gradle runQuickstart --console=plain"
       ;;
     csharp)
       IMAGE="mcr.microsoft.com/dotnet/sdk:10.0-alpine"
-      BUILD="dotnet build src/PetstoreClient/PetstoreClient.csproj"
+      BUILD="dotnet build src/$pascal/$pascal.csproj"
       SMOKE_FILE="csharp.cs"
       # The quickstart project references the SDK; the smoke program takes the place of its Program.cs.
       SMOKE_RUN="cp /smoke/csharp.cs examples/Quickstart/Program.cs && dotnet run --project examples/Quickstart/Quickstart.csproj"
@@ -118,7 +128,7 @@ profile() {
       IMAGE="python:3.14-alpine"
       SETUP="pip install --quiet -e . --group dev"
       # The test folder exists only when the generated tests are emitted; check it only then.
-      BUILD="mypy petstore_client/ && if [ -d test ]; then mypy test/; fi"
+      BUILD="mypy ${snake}/ && if [ -d test ]; then mypy test/; fi"
       SMOKE_FILE="python.py"
       SMOKE_RUN="python /smoke/python.py"
       ;;

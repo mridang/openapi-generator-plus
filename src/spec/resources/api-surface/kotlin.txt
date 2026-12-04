@@ -2358,9 +2358,9 @@ com/example/petstore/models/PetAfterPage: public final fun component1 ()Ljava/ut
 com/example/petstore/models/PetAfterPage: public final fun component2 ()Ljava/lang/Boolean;
 com/example/petstore/models/PetAfterPage: public final fun component3 ()Ljava/lang/String;
 com/example/petstore/models/PetAfterPage: public final fun copy (Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/String;)Lcom/example/petstore/models/PetAfterPage;
+com/example/petstore/models/PetAfterPage: public final fun getData ()Ljava/util/List;
 com/example/petstore/models/PetAfterPage: public final fun getHasMore ()Ljava/lang/Boolean;
 com/example/petstore/models/PetAfterPage: public final fun getLastId ()Ljava/lang/String;
-com/example/petstore/models/PetAfterPage: public final fun get_data ()Ljava/util/List;
 com/example/petstore/models/PetAfterPage: public fun <init> ()V
 com/example/petstore/models/PetAfterPage: public fun <init> (Ljava/util/List;Ljava/lang/Boolean;Ljava/lang/String;)V
 com/example/petstore/models/PetAfterPage: public fun equals (Ljava/lang/Object;)Z
@@ -2843,8 +2843,8 @@ com/example/petstore/models/SetPetAvatarRequest$Companion: public final fun seri
 com/example/petstore/models/SetPetAvatarRequest: public final fun component1 ()[B
 com/example/petstore/models/SetPetAvatarRequest: public final fun component2 ()Ljava/lang/String;
 com/example/petstore/models/SetPetAvatarRequest: public final fun copy ([BLjava/lang/String;)Lcom/example/petstore/models/SetPetAvatarRequest;
+com/example/petstore/models/SetPetAvatarRequest: public final fun getData ()[B
 com/example/petstore/models/SetPetAvatarRequest: public final fun getMimeType ()Ljava/lang/String;
-com/example/petstore/models/SetPetAvatarRequest: public final fun get_data ()[B
 com/example/petstore/models/SetPetAvatarRequest: public fun <init> ([BLjava/lang/String;)V
 com/example/petstore/models/SetPetAvatarRequest: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/SetPetAvatarRequest: public fun hashCode ()I
@@ -3061,7 +3061,7 @@ com/example/petstore/models/TreeNode: public final fun component1 ()Ljava/lang/S
 com/example/petstore/models/TreeNode: public final fun component2 ()Lcom/example/petstore/models/TreeNode;
 com/example/petstore/models/TreeNode: public final fun copy (Ljava/lang/String;Lcom/example/petstore/models/TreeNode;)Lcom/example/petstore/models/TreeNode;
 com/example/petstore/models/TreeNode: public final fun getChild ()Lcom/example/petstore/models/TreeNode;
-com/example/petstore/models/TreeNode: public final fun get_value ()Ljava/lang/String;
+com/example/petstore/models/TreeNode: public final fun getValue ()Ljava/lang/String;
 com/example/petstore/models/TreeNode: public fun <init> (Ljava/lang/String;Lcom/example/petstore/models/TreeNode;)V
 com/example/petstore/models/TreeNode: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/TreeNode: public fun hashCode ()I
