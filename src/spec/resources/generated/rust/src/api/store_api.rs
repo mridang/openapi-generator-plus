@@ -23,11 +23,15 @@ use crate::auth::Authenticator;
 use crate::configuration::Configuration;
 use crate::errors::api_error::ApiError;
 use crate::json_lines_stream::JsonLinesStream;
+#[allow(unused_imports)]
 use crate::models::*;
+#[allow(unused_imports)]
 use crate::object_serializer;
 use crate::sse_stream::SseStream;
 use crate::stream_options::StreamOptions;
+#[allow(unused_imports)]
 use crate::value_serializer;
+#[allow(unused_imports)]
 use crate::value_serializer::SerializedValue;
 
 /// Per-operation server URL trait for get_memo.

@@ -2750,6 +2750,7 @@ mod tests {
         let category = Category {
             id: Some(0),
             name: Some("".to_string()),
+            ..Default::default()
         };
         let json = object_serializer::serialize(&category).expect("serialization failed");
         assert!(
@@ -3424,6 +3425,7 @@ mod tests {
         let category = crate::models::Category {
             id: Some(1),
             name: Some("dogs".to_string()),
+            ..Default::default()
         };
         let pairs = object_query_pairs(&category, "form", true)
             .expect("a model serializes")

@@ -15,6 +15,12 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using PetstoreClient.Errors;
 
+[assembly: System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessage(
+    "Trimming",
+    "IL2026",
+    Justification = "The serializer is pinned to the reflection resolver, and the models are kept by ILLink.Descriptors.xml."
+)]
+
 namespace PetstoreClient;
 
 /// <summary>

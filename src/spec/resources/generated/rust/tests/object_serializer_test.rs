@@ -1298,14 +1298,17 @@ fn values_with_equal_content_compare_and_hash_equal_and_values_with_different_co
     let first = Category {
         id: Some(1),
         name: Some("dogs".to_string()),
+        ..Default::default()
     };
     let same = Category {
         id: Some(1),
         name: Some("dogs".to_string()),
+        ..Default::default()
     };
     let other = Category {
         id: Some(2),
         name: Some("dogs".to_string()),
+        ..Default::default()
     };
     assert_eq!(first, same);
     assert_ne!(first, other);
