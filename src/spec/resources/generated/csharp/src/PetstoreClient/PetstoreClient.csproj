@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <Version>1.0.0</Version>
+        <Version>2.4.1</Version>
         <Description>
             <![CDATA[A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.]]>
         </Description>

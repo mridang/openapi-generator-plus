@@ -7,7 +7,7 @@
 {{^appDescription}}
   "description": "Generated API client for {{#appName}}{{appName}}{{/appName}}{{^appName}}{{npmName}}{{/appName}}",
 {{/appDescription}}
-  "license": "{{licenseId}}",
+  "license": "{{#licenseIsSpdx}}{{licenseId}}{{/licenseIsSpdx}}{{^licenseIsSpdx}}SEE LICENSE IN LICENSE{{/licenseIsSpdx}}",
 {{#authorsJson}}
   "author": "{{{authorsJson}}}",
 {{/authorsJson}}

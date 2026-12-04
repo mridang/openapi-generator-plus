@@ -1487,6 +1487,7 @@ com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun invalidat
 com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun setApiClient (Lcom/example/petstore/ApiClient;)V
 com/example/petstore/auth/oauth/OpenIdConnectAuthenticator: public fun toString ()Ljava/lang/String;
 com/example/petstore/auth/oauth/PkceAuthAuthorizationCodeAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+com/example/petstore/auth/oauth/PkceAuthImplicitAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/auth/oauth/SsoAuthAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/auth/oauth/UserAuthAuthorizationCodeAuthenticator: public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 com/example/petstore/errors/ApiException$Companion: public final fun fromResponse (ILcom/example/petstore/ResponseHeaders;Ljava/lang/String;)Lcom/example/petstore/errors/ApiException;
@@ -3362,6 +3363,7 @@ public final class com/example/petstore/auth/oauth/MachineAuthClientCredentialsA
 public final class com/example/petstore/auth/oauth/OAuth2DeviceAuthorizationAuthenticator$DeviceAuthorization
 public final class com/example/petstore/auth/oauth/OAuth2TokenManager
 public final class com/example/petstore/auth/oauth/PkceAuthAuthorizationCodeAuthenticator : com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator
+public final class com/example/petstore/auth/oauth/PkceAuthImplicitAuthenticator : com/example/petstore/auth/oauth/OAuth2ImplicitAuthenticator
 public final class com/example/petstore/auth/oauth/SsoAuthAuthenticator : com/example/petstore/auth/oauth/OpenIdConnectAuthenticator
 public final class com/example/petstore/auth/oauth/UserAuthAuthorizationCodeAuthenticator : com/example/petstore/auth/oauth/OAuth2AuthorizationCodeAuthenticator
 public final class com/example/petstore/errors/ApiException$Companion

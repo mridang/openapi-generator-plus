@@ -55,7 +55,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 | Option | Meaning |
 |---|---|
 | `packageName` | The package name, which is also the barrel file `lib/<packageName>.dart` and the product token in the default `User-Agent`. |
-| `packageVersion` | The version written to the pubspec. Defaults to `1.0.0`. |
+| `packageVersion` | The version written to the pubspec. Defaults to `info.version`, else `1.0.0`. |
 | `repositoryUrl`, `homepageUrl`, `documentationUrl`, `issueTrackerUrl` | Written to the pubspec fields `repository`, `homepage`, `documentation` and `issue_tracker`, and to the README. |
 | `authors` | Written to the README only, because a pubspec has no authors field. |
 | `envVarPrefix` | The prefix of the environment variables the authenticators read when no credential is passed. Defaults to the API title in upper snake case without a trailing `SDK`, the same in every language. |

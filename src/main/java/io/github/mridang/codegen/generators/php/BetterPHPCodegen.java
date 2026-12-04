@@ -929,7 +929,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
         invokerPackage = getPropertyOrDefault(CodegenConstants.INVOKER_PACKAGE, invokerPackage);
         additionalProperties.put("invokerPackage", invokerPackage);
-        final String packageVersion = getPropertyOrDefault("packageVersion", "1.0.0");
+        final String packageVersion =
+                versionFromOptionOrSpec("packageVersion", "1.0.0", AbstractBetterCodegen::isSemver);
         additionalProperties.put("packageVersion", packageVersion);
         final Object packageNameProp = additionalProperties.get("packageName");
         final String composerName =
@@ -1607,9 +1608,13 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         final List<Map<String, Object>> credentialEnvVars = schemeCredentialEnvVars(spec, ctx);
         ctx.put("credentialEnvVars", credentialEnvVars);
         ctx.put("hasCredentialEnvVars", !credentialEnvVars.isEmpty());
-        recordCredentialScheme(
+        if (spec.isPrimary()) {
+            recordCredentialScheme(
                 spec, spec.schemeClass() + spec.oauthSuffix() + "Authenticator", credentialEnvVars);
-        recordOAuthScheme(spec);
+        }
+        if (spec.isPrimary()) {
+            recordOAuthScheme(spec);
+        }
         ctx.put("constructorParams", constructorParams);
         final List<String> superArgs = new ArrayList<>();
         for (final String arg : buildPhpSuperArgs(spec)) {
@@ -1617,7 +1622,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
         ctx.put("superArgs", superArgs);
         ctx.put("hasCustomConstructor", !isPassthroughConstructor(constructorParams, superArgs));
-        recordOAuth2MetadataUrl(ctx);
+        if (spec.isPrimary()) {
+            recordOAuth2MetadataUrl(ctx);
+        }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 

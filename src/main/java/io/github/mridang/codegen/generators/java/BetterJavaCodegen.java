@@ -1074,7 +1074,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 getPropertyOrDefault(CodegenConstants.ARTIFACT_ID, defaultArtifactId);
         additionalProperties.put("artifactId", artifactId);
         final String artifactVersion =
-                getPropertyOrDefault(CodegenConstants.ARTIFACT_VERSION, "1.0.0");
+                versionFromOptionOrSpec(
+                        CodegenConstants.ARTIFACT_VERSION, "1.0.0", AbstractBetterCodegen::isMavenVersion);
         additionalProperties.put("artifactVersion", artifactVersion);
         // The homepage defaults to the repository, and the comma-separated authors become a
         // list the pom renders as one developer each (F894).
@@ -1839,7 +1840,9 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         ctx.put("isDigestWrapper", "DigestAuthenticator".equals(spec.baseClass()));
         ctx.put("schemeNameLiteral", escapeJavaLiteral(spec.schemeName()));
         ctx.put("superArgs", schemeSuperArgs(spec, envNameByField));
-        recordOAuth2MetadataUrl(ctx);
+        if (spec.isPrimary()) {
+            recordOAuth2MetadataUrl(ctx);
+        }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 

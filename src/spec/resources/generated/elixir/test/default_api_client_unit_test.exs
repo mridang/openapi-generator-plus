@@ -714,7 +714,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     client = PetstoreClient.DefaultApiClient.new()
     PetstoreClient.DefaultApiClient.send_request(client, :get, "#{base_url}/test", %{}, nil)
     assert_receive {:captured_headers, headers}, 5000
-    assert headers["user-agent"] == "petstore_client/1.0.0 (elixir)"
+    assert headers["user-agent"] == "petstore_client/2.4.1 (elixir)"
   end
 
   @tag bhv: "transport043"
@@ -1118,7 +1118,7 @@ defmodule PetstoreClient.DefaultApiClientUnitTest do
     # option turns that off, so the SDK's own default must not reach the wire.
     agent = Map.get(headers, "user-agent")
     assert is_nil(agent) or String.starts_with?(agent, "mint/")
-    refute agent == "petstore_client/1.0.0 (elixir)"
+    refute agent == "petstore_client/2.4.1 (elixir)"
   end
 
   @tag bhv: "transport052"

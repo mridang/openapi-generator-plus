@@ -2,7 +2,7 @@
 name = "{{projectName}}"
 version = "{{packageVersion}}"
 description = {{#lambda.doubleQuoted}}{{#appDescription}}{{#lambda.unescapeDocComment}}{{{appDescription}}}{{/lambda.unescapeDocComment}}{{/appDescription}}{{^appDescription}}{{projectName}} - OpenAPI client{{/appDescription}}{{/lambda.doubleQuoted}}
-license = "{{licenseId}}"
+{{#licenseIsSpdx}}license = "{{licenseId}}"{{/licenseIsSpdx}}{{^licenseIsSpdx}}license = {file = "LICENSE"}{{/licenseIsSpdx}}
 requires-python = ">=3.10"
 {{#hasAuthors}}
 authors = [{{#authorsList}}{ name = "{{{name}}}" }{{^-last}}, {{/-last}}{{/authorsList}}]

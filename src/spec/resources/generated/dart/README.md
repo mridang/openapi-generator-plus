@@ -41,7 +41,7 @@ Add the dependency to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  petstore_client: ^1.0.0
+  petstore_client: ^2.4.1
 ```
 
 Then run `dart pub get`.
@@ -487,7 +487,7 @@ class OpenTelemetryCallHook implements CallHook {
   @override
   CallObserver? start(CallInfo info, Map<String, String> headers) {
     final tracer = (tracerProvider ?? otel.globalTracerProvider)
-        .getTracer('petstore_client', version: '1.0.0');
+        .getTracer('petstore_client', version: '2.4.1');
     final parent = (currentContext ?? () => otel.Context.current)();
     final attributes = [
       otel.Attribute.fromString('http.request.method', info.method),
@@ -580,9 +580,9 @@ Client tracedClient() => Client.withToken(
 
 ### Versioning
 
-The package version is `1.0.0` and follows semantic versioning: a
+The package version is `2.4.1` and follows semantic versioning: a
 breaking change to the public API raises the major version. Pin a range such as
-`^1.0.0` in `pubspec.yaml`. The Dart SDK floor is part of the
+`^2.4.1` in `pubspec.yaml`. The Dart SDK floor is part of the
 contract and only rises in a major version.
 
 ## Platform support
@@ -637,7 +637,7 @@ dart test
 ## Package
 
 - Name: `petstore_client`
-- Version: `1.0.0`
+- Version: `2.4.1`
 
 ## Caveats
 

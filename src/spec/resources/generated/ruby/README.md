@@ -350,7 +350,7 @@ client = Petstore::Client::Petstore.with_token('/api/v3', 'token', call_hook: Te
 
 ### Versioning
 
-The gem follows semantic versioning (`1.0.0` today). The supported Ruby versions are `>= 4.0` today; dropping an end-of-life Ruby is a minor release.
+The gem follows semantic versioning (`2.4.1` today). The supported Ruby versions are `>= 4.0` today; dropping an end-of-life Ruby is a minor release.
 
 ## Dependency audit
 
@@ -363,7 +363,7 @@ Fails when a dependency has a known vulnerability (`bundle-audit check --update`
 ## Gem
 
 - Name: `petstore_client`
-- Version: `1.0.0`
+- Version: `2.4.1`
 - License: Apache-2.0
 
 ## Caveats

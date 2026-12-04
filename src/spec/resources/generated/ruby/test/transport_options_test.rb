@@ -68,7 +68,7 @@ describe Petstore::Client::TransportOptions do
   # bhv: options042
   it 'user Agent defaults to the published artifact name version and language' do
     opts = Petstore::Client::TransportOptions.builder.build
-    _(opts.user_agent).must_equal 'petstore_client/1.0.0 (ruby)'
+    _(opts.user_agent).must_equal 'petstore_client/2.4.1 (ruby)'
     _(opts.user_agent).must_match(%r{\A[A-Za-z0-9_.-]+/\d+\.\d+\.\d+\S* \(ruby\)\z})
   end
 

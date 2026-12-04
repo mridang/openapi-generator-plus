@@ -100,6 +100,23 @@ public final class RawSpecReader {
     }
 
     /**
+     * Returns {@code info.version} as the document writes it, or null when the document has none
+     * or it is not a string (a bare {@code 1.10} is read as a number, so it is not trusted).
+     *
+     * @param location the path of the specification file, or null
+     * @return the version text, trimmed; null when absent or not a string
+     */
+    @Nullable public static String infoVersion(@Nullable final String location) {
+        final JsonNode root = read(location);
+        final JsonNode info = root == null ? null : root.get("info");
+        final JsonNode version = info == null ? null : info.get("version");
+        if (version == null || !version.isTextual() || version.asText().isBlank()) {
+            return null;
+        }
+        return version.asText().trim();
+    }
+
+    /**
      * Returns the SPDX identifier that {@code info.license.identifier} declares, or null when the
      * document declares none or the location cannot be read.
      *

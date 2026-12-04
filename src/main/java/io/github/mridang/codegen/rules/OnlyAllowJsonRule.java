@@ -151,10 +151,8 @@ public class OnlyAllowJsonRule implements CustomNormalizationRule {
     private void validateAllowedTypesOnly(OpenAPI openAPI, Logger logger) {
         Paths paths = openAPI.getPaths();
         if (paths == null || paths.isEmpty()) {
-            throw new NoPathsException(
-                "Error: Paths object is null or empty, cannot perform content " +
-                    "type validation."
-            );
+            logger.info("The document has no paths, so there are no content types to validate.");
+            return;
         }
 
         for (Map.Entry<String, PathItem> pathEntry : paths.entrySet()) {
@@ -211,23 +209,6 @@ public class OnlyAllowJsonRule implements CustomNormalizationRule {
                     }
                 }
             }
-        }
-    }
-
-    /**
-     * Custom exception thrown when the OpenAPI specification contains no paths.
-     * This exception is re-declared here for self-containment of the rule.
-     */
-    public static class NoPathsException extends RuntimeException {
-        private static final long serialVersionUID = 4242525L;
-
-        /**
-         * Constructs a new NoPathsException with the specified detail message.
-         *
-         * @param message The detail message.
-         */
-        public NoPathsException(String message) {
-            super(message);
         }
     }
 }

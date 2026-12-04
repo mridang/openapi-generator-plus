@@ -454,7 +454,7 @@ vendor/bin/pest
 
 - Name: `openapi/petstoreclient`
 - Namespace: `PetstoreClient`
-- Version: `1.0.0`
+- Version: `2.4.1`
 - License: Apache-2.0
 - Authors: 
 

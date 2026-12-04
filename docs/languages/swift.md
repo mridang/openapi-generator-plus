@@ -61,7 +61,7 @@ Response bodies are decoded by `URLSession`, with a bundled inflater for gzip an
 | Option | Default | What it does |
 |---|---|---|
 | `packageName` | none | Name of the generated package. |
-| `packageVersion` | `1.0.0` | Version of the package. |
+| `packageVersion` | `1.0.0` | Version of the package. Defaults to `info.version` when that is a valid version |
 | `repositoryUrl` | none | Source repository URL, listed in the README Package section. |
 | `homepageUrl` | none | Project homepage, listed in the README Package section. |
 | `authors` | none | Package authors, listed in the README Package section. |

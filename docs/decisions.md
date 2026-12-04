@@ -792,6 +792,22 @@ The clock is read for the OAuth2 token expiry and refresh, the OpenID Connect di
 An `int32` stays a `number`. An unformatted `type: integer` also stays a `number` in Node, the owner's decision in #270. This is the one place the Node SDK departs from D113, which makes an unformatted integer 64-bit in all twelve languages: the rule still writes `format: int64` on it, and the Node generator keeps the type `number` for that schema, so a value above 2^53 in an unformatted integer is not exact in Node. Every other SDK keeps it exact.
 
 **Consequences.** The Node documentation's precision limit on `int64` is gone, and the type table in `docs/types.md` says which integers are `bigint`. Code that reads an `int64` field in Node compares it with a `bigint` literal (`10n`), not `10`; a `bigint` cannot be mixed with a `number` in arithmetic without a conversion. The petstore fixture carries `microchipId`, an `int64` above 2^53, on `Pet` so that every SDK round-trips it.
+## D256: A license without an SPDX identifier is written as the document declares it
+
+A document whose `info.license` has a name or a URL but no `identifier` is not given the MIT license any more. The generated manifests carry the declared name and URL, and each registry gets the form it accepts for a license that is not an SPDX identifier. Maven and Gradle get the name and the URL as the license block. npm writes `SEE LICENSE IN LICENSE`, Cargo writes `license-file = "LICENSE"`, a Python project writes `license = {file = "LICENSE"}`, RubyGems writes `Nonstandard`, a .NET project writes `PackageLicenseFile` with `LICENSE`, and Composer, Hex and the README take the declared name. No SPDX identifier is invented. A document that names an SPDX identifier is unchanged: the identifier and its URL are used, and a document that declares no license at all still gets MIT. The `licenseId` option still wins when you set it. The generator does not write the license text, so add the `LICENSE` file in your release pipeline as before.
+
+## D257: The package version comes from `info.version` unless you set it
+
+When you do not pass the version option of your language (`packageVersion`, `artifactVersion` or `gemVersion`), the SDK is published under `info.version` from the document. A version the registry does not accept for that language keeps the old default, `1.0.0`, and generation logs a spec warning that names the option to set. The rule for each language is its own: semantic versions for npm, Composer, NuGet, Cargo, pub, SwiftPM, Hex, Go and the Dart, Elixir and Swift manifests; PEP 440 for Python; a Maven version for Java and Kotlin; a RubyGems version for Ruby. A value you pass on the command line always wins. A version such as `1.0` is not a semantic version and keeps the default in the semantic-version languages.
+
+## D258: A relative server URL is resolved, and one that cannot be is reported
+
+A top-level server given as a relative reference, such as `/`, `./v1` or `v1`, is resolved against the address the document was loaded from when that address is an `http` or `https` URL. A document read from a file has no address to resolve against, so its relative server is used as written and generation logs a spec warning. A path-level or operation-level server that is relative is resolved against the top-level server, so an operation can send its requests to a different path or host than the rest of the API. When the top-level server is itself relative, the operation's server cannot be made a full URL, so it is not applied and generation logs a spec warning that names it. Each warning carries the JSON pointer of the server.
+
+## D259: Every OAuth2 flow a scheme declares gets an authenticator
+
+A security scheme that declares several OAuth2 flows used to get an authenticator only for the first flow, in the order client credentials, password, authorization code, implicit and device authorization, and the others were dropped with a warning. Each declared flow now gets its own authenticator class, named after the scheme and the flow (for example `PkceAuthAuthorizationCodeAuthenticator` and `PkceAuthImplicitAuthenticator`), built from the same template as the other per-flow authenticators. The first flow in the order above is still the scheme's primary authenticator, which the client takes as the credential for that scheme, so the names and the client constructors of a single-flow scheme are unchanged. The additional classes are new public types in each SDK.
+||||||| merged common ancestors
 
 ## Models are not validated when you build them
 

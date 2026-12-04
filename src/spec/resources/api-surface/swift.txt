@@ -2628,6 +2628,15 @@ PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: conforms to Swift.Sendabl
 PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: conforms to Swift.SendableMetatype
 PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: convenience init(host: String, clientId: String? = nil, clientSecret: String? = nil, redirectUri: String? = nil) throws
 PetstoreClient.PkceAuthAuthorizationCodeAuthenticator: inherits from PetstoreClient.OAuth2AuthorizationCodeAuthenticator
+PetstoreClient.PkceAuthImplicitAuthenticator: conforms to PetstoreClient.Authenticator
+PetstoreClient.PkceAuthImplicitAuthenticator: conforms to PetstoreClient.HttpAwareAuthenticator
+PetstoreClient.PkceAuthImplicitAuthenticator: conforms to Swift.CustomDebugStringConvertible
+PetstoreClient.PkceAuthImplicitAuthenticator: conforms to Swift.CustomReflectable
+PetstoreClient.PkceAuthImplicitAuthenticator: conforms to Swift.CustomStringConvertible
+PetstoreClient.PkceAuthImplicitAuthenticator: conforms to Swift.Sendable
+PetstoreClient.PkceAuthImplicitAuthenticator: conforms to Swift.SendableMetatype
+PetstoreClient.PkceAuthImplicitAuthenticator: convenience init(host: String, clientId: String? = nil) throws
+PetstoreClient.PkceAuthImplicitAuthenticator: inherits from PetstoreClient.OAuth2ImplicitAuthenticator
 PetstoreClient.PlaceOrderOptions: conforms to Swift.Sendable
 PetstoreClient.PlaceOrderOptions: conforms to Swift.SendableMetatype
 PetstoreClient.PlaceOrderOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -4014,6 +4023,7 @@ PetstoreClient: final class PetApi
 PetstoreClient: final class PetStoreBasicAuthenticator
 PetstoreClient: final class PetStoreBearerAuthenticator
 PetstoreClient: final class PkceAuthAuthorizationCodeAuthenticator
+PetstoreClient: final class PkceAuthImplicitAuthenticator
 PetstoreClient: final class ProblemsApi
 PetstoreClient: final class ServiceTokenAuthenticator
 PetstoreClient: final class SessionCookieAuthenticator

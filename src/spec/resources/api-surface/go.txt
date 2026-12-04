@@ -82,7 +82,7 @@ const petstore/pkg/options.UploadPetDocumentDocumentTypeHealthCertificate petsto
 const petstore/pkg/options.UploadPetDocumentDocumentTypeMicrochipRecord petstore/pkg/options.UploadPetDocumentDocumentType = "microchip_record"
 const petstore/pkg/options.UploadPetDocumentDocumentTypeVaccinationRecord petstore/pkg/options.UploadPetDocumentDocumentType = "vaccination_record"
 const petstore/pkg/otelhook.ScopeName untyped string = "petstore"
-const petstore/pkg/otelhook.ScopeVersion untyped string = "1.0.0"
+const petstore/pkg/otelhook.ScopeVersion untyped string = "2.4.1"
 embeds petstore/pkg/errors.OpenAPIError error
 field petstore/pkg.ApiHttpResponse.Body string
 field petstore/pkg.ApiHttpResponse.Headers petstore/pkg.ResponseHeaders
@@ -183,6 +183,7 @@ field petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator.BaseAuthenticator pets
 field petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth/oauth.OpenIdConnectAuthenticator.BaseAuthenticator petstore/pkg/auth.BaseAuthenticator embedded
 field petstore/pkg/auth/oauth.PkceAuthAuthorizationCodeAuthenticator.OAuth2AuthorizationCodeAuthenticator *petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator embedded
+field petstore/pkg/auth/oauth.PkceAuthImplicitAuthenticator.OAuth2ImplicitAuthenticator *petstore/pkg/auth/oauth.OAuth2ImplicitAuthenticator embedded
 field petstore/pkg/auth/oauth.SsoAuthAuthenticator.OpenIdConnectAuthenticator *petstore/pkg/auth/oauth.OpenIdConnectAuthenticator embedded
 field petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator.OAuth2AuthorizationCodeAuthenticator *petstore/pkg/auth/oauth.OAuth2AuthorizationCodeAuthenticator embedded
 field petstore/pkg/errors.BadGatewayError.ServerError petstore/pkg/errors.ServerError embedded
@@ -670,6 +671,7 @@ func petstore/pkg/auth/oauth.NewOAuth2PasswordAuthenticator(string, string, stri
 func petstore/pkg/auth/oauth.NewOAuth2TokenManager() *petstore/pkg/auth/oauth.OAuth2TokenManager
 func petstore/pkg/auth/oauth.NewOpenIdConnectAuthenticator(string, string, string, string, string, []string) *petstore/pkg/auth/oauth.OpenIdConnectAuthenticator
 func petstore/pkg/auth/oauth.NewPkceAuthAuthorizationCodeAuthenticator(string, string, string, string) (*petstore/pkg/auth/oauth.PkceAuthAuthorizationCodeAuthenticator, error)
+func petstore/pkg/auth/oauth.NewPkceAuthImplicitAuthenticator(string, string) (*petstore/pkg/auth/oauth.PkceAuthImplicitAuthenticator, error)
 func petstore/pkg/auth/oauth.NewSsoAuthAuthenticator(string, string, string, string) (*petstore/pkg/auth/oauth.SsoAuthAuthenticator, error)
 func petstore/pkg/auth/oauth.NewUserAuthAuthorizationCodeAuthenticator(string, string, string, string) (*petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator, error)
 func petstore/pkg/errors.FromResponse(int, petstore/pkg/errors.ResponseHeaders, string) error
@@ -1504,6 +1506,8 @@ method (petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).GoString() string
 method (petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator).String() string
 method (petstore/pkg/auth/oauth.PkceAuthAuthorizationCodeAuthenticator).GoString() string
 method (petstore/pkg/auth/oauth.PkceAuthAuthorizationCodeAuthenticator).String() string
+method (petstore/pkg/auth/oauth.PkceAuthImplicitAuthenticator).GoString() string
+method (petstore/pkg/auth/oauth.PkceAuthImplicitAuthenticator).String() string
 method (petstore/pkg/auth/oauth.SsoAuthAuthenticator).GoString() string
 method (petstore/pkg/auth/oauth.SsoAuthAuthenticator).String() string
 method (petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator).GoString() string
@@ -2637,6 +2641,7 @@ type petstore/pkg/auth/oauth.OAuth2PasswordAuthenticator struct
 type petstore/pkg/auth/oauth.OAuth2TokenManager struct
 type petstore/pkg/auth/oauth.OpenIdConnectAuthenticator struct
 type petstore/pkg/auth/oauth.PkceAuthAuthorizationCodeAuthenticator struct
+type petstore/pkg/auth/oauth.PkceAuthImplicitAuthenticator struct
 type petstore/pkg/auth/oauth.SsoAuthAuthenticator struct
 type petstore/pkg/auth/oauth.UserAuthAuthorizationCodeAuthenticator struct
 type petstore/pkg/errors.ApiError struct

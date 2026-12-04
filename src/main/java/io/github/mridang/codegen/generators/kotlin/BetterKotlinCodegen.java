@@ -663,7 +663,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String artifactId =
                 getPropertyOrDefault("artifactId", defaultArtifactId);
         additionalProperties.put("artifactId", artifactId);
-        final String artifactVersion = getPropertyOrDefault("artifactVersion", "1.0.0");
+        final String artifactVersion =
+                versionFromOptionOrSpec("artifactVersion", "1.0.0", AbstractBetterCodegen::isMavenVersion);
         additionalProperties.put("artifactVersion", artifactVersion);
         additionalProperties.put(
                 "userAgentDefault", artifactId + "/" + artifactVersion + " (kotlin)");
@@ -1126,7 +1127,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", buildKotlinSuperArgs(spec, envNames));
-        recordOAuth2MetadataUrl(ctx);
+        if (spec.isPrimary()) {
+            recordOAuth2MetadataUrl(ctx);
+        }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 

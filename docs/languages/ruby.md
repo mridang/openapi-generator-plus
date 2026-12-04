@@ -54,7 +54,7 @@ Pass options with `--additional-properties` or a config file. Options that apply
 |---|---|
 | `gemName` | The gem name. Defaults to the snake_case form of `moduleName`. It also sets the product token in the default `User-Agent`. |
 | `moduleName` | The top-level module that namespaces the generated code, for example `Petstore::Client`. |
-| `gemVersion` | The version written to the gemspec. Defaults to `1.0.0`. |
+| `gemVersion` | The version written to the gemspec. Defaults to `info.version`, else `1.0.0`. |
 | `authors` | Comma-separated authors for the gemspec. Defaults to the API title. |
 | `repositoryUrl`, `homepageUrl`, `documentationUrl`, `issueTrackerUrl` | Written to the gemspec as `source_code_uri`, `homepage`, `documentation_uri` and `bug_tracker_uri`, only when given. |
 | `apiErrorParent` | A fully qualified class to use as the root of the SDK's error tree, so one `rescue` of your own base class catches every SDK error. Defaults to a generated `<moduleName>::<errorPrefix>Error`. |

@@ -1820,6 +1820,7 @@ fn petstore::auth::oauth::OAuth2TokenManager::set_api_client(&self, Arc<dyn pets
 fn petstore::auth::oauth::OAuth2TokenManager::stop(&self)
 fn petstore::auth::oauth::OpenIdConnectAuthenticator::new(&str, &str, &str, &str, &str, Vec<String>) -> Self
 fn petstore::auth::oauth::PkceAuthAuthorizationCodeAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
+fn petstore::auth::oauth::PkceAuthImplicitAuthenticator::new(&str, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
 fn petstore::auth::oauth::SsoAuthAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
 fn petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator::new(&str, Option<&str>, Option<&str>, Option<&str>) -> Result<Self, petstore::errors::ConfigurationError>
 fn petstore::call_hook::chain(Vec<Arc<dyn petstore::CallHook>>) -> Arc<dyn petstore::CallHook>
@@ -2724,6 +2725,7 @@ impl Debug for petstore::auth::oauth::OAuth2ImplicitAuthenticator
 impl Debug for petstore::auth::oauth::OAuth2PasswordAuthenticator
 impl Debug for petstore::auth::oauth::OpenIdConnectAuthenticator
 impl Debug for petstore::auth::oauth::PkceAuthAuthorizationCodeAuthenticator
+impl Debug for petstore::auth::oauth::PkceAuthImplicitAuthenticator
 impl Debug for petstore::auth::oauth::SsoAuthAuthenticator
 impl Debug for petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator
 impl Debug for petstore::date_time::DateTime
@@ -3086,6 +3088,7 @@ impl Deref for petstore::auth::oauth::DeviceAuthDeviceAuthorizationAuthenticator
 impl Deref for petstore::auth::oauth::LegacyAuthPasswordAuthenticator
 impl Deref for petstore::auth::oauth::MachineAuthClientCredentialsAuthenticator
 impl Deref for petstore::auth::oauth::PkceAuthAuthorizationCodeAuthenticator
+impl Deref for petstore::auth::oauth::PkceAuthImplicitAuthenticator
 impl Deref for petstore::auth::oauth::SsoAuthAuthenticator
 impl Deref for petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator
 impl Deref for petstore::date_time::DateTime
@@ -3589,6 +3592,7 @@ impl petstore::Authenticator for petstore::auth::oauth::OAuth2ImplicitAuthentica
 impl petstore::Authenticator for petstore::auth::oauth::OAuth2PasswordAuthenticator
 impl petstore::Authenticator for petstore::auth::oauth::OpenIdConnectAuthenticator
 impl petstore::Authenticator for petstore::auth::oauth::PkceAuthAuthorizationCodeAuthenticator
+impl petstore::Authenticator for petstore::auth::oauth::PkceAuthImplicitAuthenticator
 impl petstore::Authenticator for petstore::auth::oauth::SsoAuthAuthenticator
 impl petstore::Authenticator for petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator
 impl petstore::CallHook for petstore::OpenTelemetryCallHook
@@ -3961,6 +3965,7 @@ mod petstore::auth::oauth::device_auth_device_authorization_authenticator
 mod petstore::auth::oauth::legacy_auth_password_authenticator
 mod petstore::auth::oauth::machine_auth_client_credentials_authenticator
 mod petstore::auth::oauth::pkce_auth_authorization_code_authenticator
+mod petstore::auth::oauth::pkce_auth_implicit_authenticator
 mod petstore::auth::oauth::sso_auth_authenticator
 mod petstore::auth::oauth::user_auth_authorization_code_authenticator
 mod petstore::auth::pet_store_basic_authenticator
@@ -4185,6 +4190,7 @@ struct petstore::auth::oauth::OAuth2PasswordAuthenticator
 struct petstore::auth::oauth::OAuth2TokenManager
 struct petstore::auth::oauth::OpenIdConnectAuthenticator
 struct petstore::auth::oauth::PkceAuthAuthorizationCodeAuthenticator(_)
+struct petstore::auth::oauth::PkceAuthImplicitAuthenticator(_)
 struct petstore::auth::oauth::SsoAuthAuthenticator(_)
 struct petstore::auth::oauth::UserAuthAuthorizationCodeAuthenticator(_)
 struct petstore::date_time::DateTime(_)

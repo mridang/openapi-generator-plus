@@ -238,12 +238,12 @@ test('the instrumentation scope is named after the published package and carries
     );
 
     expect($exported[0]->getInstrumentationScope()->getName())->toBe('openapi/petstoreclient');
-    expect($exported[0]->getInstrumentationScope()->getVersion())->toBe('1.0.0');
+    expect($exported[0]->getInstrumentationScope()->getVersion())->toBe('2.4.1');
     $recorded = HookTelemetry::metrics($reader, $metrics);
     expect($recorded)->not->toBe([]);
     foreach ($recorded as $metric) {
         expect($metric->instrumentationScope->getName())->toBe('openapi/petstoreclient');
-        expect($metric->instrumentationScope->getVersion())->toBe('1.0.0');
+        expect($metric->instrumentationScope->getVersion())->toBe('2.4.1');
     }
 })->group('telemetry010');
 

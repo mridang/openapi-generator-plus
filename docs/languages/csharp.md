@@ -62,7 +62,7 @@ The project also builds with documentation file and symbol package (`.snupkg`) o
 | Option | Default | Effect |
 |---|---|---|
 | `packageName` | `OpenApi` | NuGet package id, root namespace and source folder name |
-| `packageVersion` | `1.0.0` | NuGet package version |
+| `packageVersion` | `1.0.0` | NuGet package version; defaults to `info.version` when that is a valid version |
 | `sourceFolder` | `src` | directory that holds the project |
 | `repositoryUrl` | none | written to the package manifest as `RepositoryUrl` |
 | `homepageUrl` | none | written as `PackageProjectUrl` |

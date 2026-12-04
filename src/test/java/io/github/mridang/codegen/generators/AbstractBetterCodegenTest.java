@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.csharp.BetterCSharpCodegen;
@@ -999,25 +1000,64 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
-  @DisplayName("a scheme with several OAuth2 flows names the dropped ones")
-  void droppedOAuthFlowsAreNamed() {
+  @DisplayName("a scheme with several OAuth2 flows gets an authenticator for each of them")
+  void everyDeclaredOAuthFlowGetsAnAuthenticator() {
     final io.swagger.v3.oas.models.security.OAuthFlows flows =
         new io.swagger.v3.oas.models.security.OAuthFlows()
-            .authorizationCode(new io.swagger.v3.oas.models.security.OAuthFlow())
-            .clientCredentials(new io.swagger.v3.oas.models.security.OAuthFlow());
+            .authorizationCode(new io.swagger.v3.oas.models.security.OAuthFlow()
+                .authorizationUrl("https://auth.example.com/authorize")
+                .tokenUrl("https://auth.example.com/token"))
+            .clientCredentials(new io.swagger.v3.oas.models.security.OAuthFlow()
+                .tokenUrl("https://auth.example.com/token"));
     final io.swagger.v3.oas.models.security.SecurityScheme scheme =
         new io.swagger.v3.oas.models.security.SecurityScheme()
             .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.OAUTH2)
             .flows(flows);
 
-    final List<String> declared = AbstractBetterCodegen.declaredOAuthFlows(scheme);
+    assertEquals(List.of("clientCredentials", "authorizationCode"),
+        AbstractBetterCodegen.declaredOAuthFlows(scheme));
+    final List<AbstractBetterCodegen.SchemeAuthSpec> specs =
+        codegen("java").buildSchemeAuthSpecs("sso", scheme);
+    assertAll(
+        () -> assertEquals(List.of("ClientCredentials", "AuthorizationCode"),
+            specs.stream().map(AbstractBetterCodegen.SchemeAuthSpec::oauthSuffix).collect(Collectors.toList())),
+        () -> assertEquals(List.of("OAuth2ClientCredentialsAuthenticator",
+            "OAuth2AuthorizationCodeAuthenticator"),
+            specs.stream().map(AbstractBetterCodegen.SchemeAuthSpec::baseClass).collect(Collectors.toList())));
+  }
 
-    assertEquals(List.of("clientCredentials", "authorizationCode"), declared);
-    assertEquals(
-        "OAuth2 security scheme 'sso' declares the flows clientCredentials, authorizationCode;"
-            + " only clientCredentials gets an authenticator, the flows authorizationCode"
-            + " are dropped",
-        AbstractBetterCodegen.droppedOAuthFlowsMessage("sso", declared));
+  @Test
+  @DisplayName("each flow of a scheme gets env vars only for its own parameters")
+  void flowEnvVarsStayWithinItsOwnParameters() {
+    final io.swagger.v3.oas.models.security.OAuthFlows flows =
+        new io.swagger.v3.oas.models.security.OAuthFlows()
+            .authorizationCode(new io.swagger.v3.oas.models.security.OAuthFlow()
+                .authorizationUrl("https://auth.example.com/authorize")
+                .tokenUrl("https://auth.example.com/token"))
+            .implicit(new io.swagger.v3.oas.models.security.OAuthFlow()
+                .authorizationUrl("https://auth.example.com/authorize"));
+    final io.swagger.v3.oas.models.security.SecurityScheme scheme =
+        new io.swagger.v3.oas.models.security.SecurityScheme()
+            .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.OAUTH2)
+            .flows(flows);
+    final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components().addSecuritySchemes("sso", scheme));
+    final AbstractBetterCodegen codegen = codegen("java");
+    codegen.processOpenAPI(openAPI);
+    final List<AbstractBetterCodegen.SchemeAuthSpec> specs =
+        codegen.buildSchemeAuthSpecs("sso", scheme);
+    final List<String> implicitFields = specs.stream()
+        .filter(spec -> "Implicit".equals(spec.oauthSuffix()))
+        .findFirst().orElseThrow()
+        .paramNames().stream().filter(name -> !"host".equals(name)).collect(Collectors.toList());
+    assertEquals(List.of("clientId"), implicitFields);
+    @SuppressWarnings("unchecked")
+    final List<Map<String, Object>> implicitEnv = Objects.requireNonNull(
+        (List<Map<String, Object>>) codegen.baseSchemeContext(specs.stream()
+            .filter(spec -> "Implicit".equals(spec.oauthSuffix()))
+            .findFirst().orElseThrow()).get("envVars"));
+    assertEquals(List.of("clientId"),
+        implicitEnv.stream().map(e -> String.valueOf(e.get("field"))).collect(Collectors.toList()));
   }
 
   @Test
@@ -1523,6 +1563,172 @@ class AbstractBetterCodegenTest {
                         .title("T")
                         .license(new io.swagger.v3.oas.models.info.License().name("Apache 2.0"))));
         assertEquals("Apache-2.0", codegen.additionalProperties().get("licenseId"));
+    }
+
+    @Test
+    @DisplayName("a license with a name and URL but no identifier keeps its name and URL, not MIT")
+    void nonSpdxLicenseKeepsItsNameAndUrl() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")
+                        .license(new io.swagger.v3.oas.models.info.License()
+                                .name("Acme Licence")
+                                .url("https://acme.example/licence"))));
+        final Map<String, Object> props = codegen.additionalProperties();
+        assertAll(
+                () -> assertEquals("Acme Licence", props.get("licenseId")),
+                () -> assertEquals("https://acme.example/licence", props.get("licenseUrl")),
+                () -> assertEquals(false, props.get("licenseIsSpdx")));
+    }
+
+    @Test
+    @DisplayName("a non-SPDX license with a name but no URL has an empty license URL, never MIT's")
+    void nonSpdxLicenseWithoutUrlHasNoMitLink() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")
+                        .license(new io.swagger.v3.oas.models.info.License().name("Acme Licence"))));
+        final Map<String, Object> props = codegen.additionalProperties();
+        assertAll(
+                () -> assertEquals("Acme Licence", props.get("licenseId")),
+                () -> assertEquals("", props.get("licenseUrl")),
+                () -> assertEquals(false, props.get("licenseIsSpdx")));
+    }
+
+    @Test
+    @DisplayName("an SPDX identifier keeps the URL the document declares for it")
+    void spdxLicenseKeepsDeclaredUrl() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")
+                        .license(new io.swagger.v3.oas.models.info.License()
+                                .name("Apache 2.0")
+                                .identifier("Apache-2.0")
+                                .url("https://example.com/apache"))));
+        final Map<String, Object> props = codegen.additionalProperties();
+        assertAll(
+                () -> assertEquals("Apache-2.0", props.get("licenseId")),
+                () -> assertEquals("https://example.com/apache", props.get("licenseUrl")),
+                () -> assertEquals(true, props.get("licenseIsSpdx")));
+    }
+
+    @Test
+    @DisplayName("a document that declares no license falls back to MIT with its own URL")
+    void undeclaredLicenseFallsBackToMit() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.processOpts();
+        codegen.processOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1")));
+        final Map<String, Object> props = codegen.additionalProperties();
+        assertAll(
+                () -> assertEquals("MIT", props.get("licenseId")),
+                () -> assertEquals("https://opensource.org/licenses/MIT", props.get("licenseUrl")),
+                () -> assertEquals(true, props.get("licenseIsSpdx")));
+    }
+
+    @Test
+    @DisplayName("the version option wins over info.version, which is used when no option is given")
+    void versionOptionWinsOverInfoVersion(@TempDir final Path dir) throws IOException {
+        final Path spec = dir.resolve("openapi.yaml");
+        Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: T\n  version: 2.4.1\n");
+        final AbstractBetterCodegen codegen = codegen("node");
+        codegen.setInputSpec(spec.toString());
+        assertEquals("2.4.1", codegen.versionFromOptionOrSpec(
+                "packageVersion", "1.0.0", AbstractBetterCodegen::isSemver));
+        codegen.additionalProperties().put("packageVersion", "9.0.0");
+        assertEquals("9.0.0", codegen.versionFromOptionOrSpec(
+                "packageVersion", "1.0.0", AbstractBetterCodegen::isSemver));
+    }
+
+    @Test
+    @DisplayName("info.version the ecosystem does not accept keeps the default version")
+    void unacceptedInfoVersionKeepsTheDefault(@TempDir final Path dir) throws IOException {
+        final Path spec = dir.resolve("openapi.yaml");
+        Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: T\n  version: 2024.1\n");
+        final AbstractBetterCodegen codegen = codegen("node");
+        codegen.setInputSpec(spec.toString());
+        assertEquals("1.0.0", codegen.versionFromOptionOrSpec(
+                "packageVersion", "1.0.0", AbstractBetterCodegen::isSemver));
+    }
+
+    @Test
+    @DisplayName("each ecosystem's version rule accepts the versions its registry takes")
+    void versionRulesMatchTheirEcosystems() {
+        assertAll(
+                () -> assertTrue(AbstractBetterCodegen.isSemver("1.0.0-beta.1+build.5")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0")),
+                () -> assertTrue(AbstractBetterCodegen.isPep440("2.0.0rc1")),
+                () -> assertFalse(AbstractBetterCodegen.isPep440("v2")),
+                () -> assertTrue(AbstractBetterCodegen.isMavenVersion("1.0-SNAPSHOT")),
+                () -> assertFalse(AbstractBetterCodegen.isMavenVersion("1.0 beta")),
+                () -> assertTrue(AbstractBetterCodegen.isGemVersion("1.0.0.pre")),
+                () -> assertFalse(AbstractBetterCodegen.isGemVersion("v1")));
+    }
+
+    @Test
+    @DisplayName("the semver and gem rules check each part and answer a long hostile version at once")
+    void semverAndGemRulesCheckEachPartWithoutBacktracking() {
+        final String hostile = "1.0.0-" + "a.".repeat(50_000) + "!";
+        assertTimeoutPreemptively(java.time.Duration.ofSeconds(1), () -> assertAll(
+                () -> assertTrue(AbstractBetterCodegen.isSemver("0.10.2")),
+                () -> assertTrue(AbstractBetterCodegen.isSemver("1.0.0-x-y.7")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("01.0.0")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0-")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0-a..b")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0+")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0.0")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver(hostile)),
+                () -> assertTrue(AbstractBetterCodegen.isGemVersion("2.4.1-rc.1")),
+                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1..0")),
+                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1.0-")),
+                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1." + "a.".repeat(50_000) + "!"))));
+    }
+
+    @Test
+    @DisplayName("a top-level relative server is resolved against the URL a document was loaded from")
+    void relativeTopLevelServerResolvesAgainstLoadingUrl() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setInputSpec("https://example.com/specs/pet.yaml");
+        final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
+                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1"))
+                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("/"))
+                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("./v1"));
+        codegen.processOpenAPI(openAPI);
+        assertAll(
+                () -> assertEquals("https://example.com/", openAPI.getServers().get(0).getUrl()),
+                () -> assertEquals("https://example.com/specs/v1", openAPI.getServers().get(1).getUrl()));
+    }
+
+    @Test
+    @DisplayName("a top-level relative server in a file is kept as written")
+    void relativeTopLevelServerInAFileIsKept(@TempDir final Path dir) throws IOException {
+        final Path spec = dir.resolve("openapi.yaml");
+        Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: T\n  version: 1\n");
+        final AbstractBetterCodegen codegen = codegen("java");
+        codegen.setInputSpec(spec.toString());
+        final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
+                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1"))
+                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("/"));
+        codegen.processOpenAPI(openAPI);
+        assertEquals("/", openAPI.getServers().get(0).getUrl());
+    }
+
+    @Test
+    @DisplayName("a relative operation-level server is resolved against the top-level server")
+    void relativeOperationServerResolvesAgainstTopLevel() {
+        final AbstractBetterCodegen codegen = codegen("java");
+        final io.swagger.v3.oas.models.Operation operation = new io.swagger.v3.oas.models.Operation()
+                .operationId("listItems")
+                .addServersItem(new io.swagger.v3.oas.models.servers.Server().url("./archive"));
+        final io.swagger.v3.oas.models.OpenAPI openAPI = new io.swagger.v3.oas.models.OpenAPI()
+                .info(new io.swagger.v3.oas.models.info.Info().title("T").version("1"))
+                .addServersItem(new io.swagger.v3.oas.models.servers.Server()
+                        .url("https://api.example.com/v1/"))
+                .path("/items", new io.swagger.v3.oas.models.PathItem().get(operation));
+        codegen.processOpenAPI(openAPI);
+        final io.swagger.v3.oas.models.PathItem item = openAPI.getPaths().get("/items");
+        assertEquals("https://api.example.com/v1/archive",
+                Objects.requireNonNull(item).getGet().getServers().get(0).getUrl());
     }
 
     @Test

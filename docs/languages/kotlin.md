@@ -71,7 +71,7 @@ The generated project also configures ktlint, detekt, Kover and Dokka, and tests
 | `sourceFolder` | `src/main/kotlin` | source directory |
 | `groupId` | the invoker package | Gradle group |
 | `artifactId` | last segment of the invoker package plus `-client` | project and artifact name |
-| `artifactVersion` | `1.0.0` | project version; not derived from the spec |
+| `artifactVersion` | `1.0.0` | project version; defaults to `info.version` when that is a Maven version |
 | `repositoryUrl` | none | written to the POM `scm` and the README |
 | `homepageUrl` | the repository URL | project home page |
 | `authors` | none | comma-separated names, written to the POM developers |

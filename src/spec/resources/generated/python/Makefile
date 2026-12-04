@@ -45,7 +45,7 @@ docs: install
 		'' \
 		"project = 'petstore_client'" \
 		"author = 'petstore_client'" \
-		"release = '1.0.0'" \
+		"release = '2.4.1'" \
 		'' \
 		'extensions = [' \
 		"    'sphinx.ext.autodoc'," \

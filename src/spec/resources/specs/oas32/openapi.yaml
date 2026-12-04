@@ -52,6 +52,10 @@ paths:
       tags:
         - accounts
       operationId: readLedger
+      # A relative operation-level server (#21) is resolved against the top-level server.
+      servers:
+        - url: ./archive
+          description: The archive region of the same ledger service
       responses:
         '200':
           description: The ledger book

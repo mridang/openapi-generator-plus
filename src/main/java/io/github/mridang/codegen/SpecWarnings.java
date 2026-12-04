@@ -138,6 +138,87 @@ public final class SpecWarnings {
     }
 
     /**
+     * Whether a server URL is relative: it has no scheme, so it is a path or a reference such as
+     * {@code /}, {@code ./v1} or {@code v1}. A URL that starts with a variable is not relative.
+     *
+     * @param url the server URL as written, or null
+     * @return true when the URL is a relative reference.
+     */
+    public static boolean isRelativeServerUrl(@Nullable String url) {
+        return url != null && !url.isEmpty() && !url.startsWith("{")
+            && !url.matches("(?s)^[A-Za-z][A-Za-z0-9+.-]*:.*");
+    }
+
+    /**
+     * Lists the relative server URLs the generators cannot resolve (#17, #21). A top-level relative
+     * URL is resolved against the location the document was loaded from, so it is only a problem
+     * when the document was read from a file: it is then used as written. A path-level or
+     * operation-level relative URL is resolved against the top-level server, so it is a problem
+     * only when that top-level server is not an absolute URL once the document is resolved.
+     *
+     * @param openAPI The specification to inspect.
+     * @param loadedFromUrl Whether the document was loaded from an http(s) URL.
+     * @return the warnings in document order, empty when every relative server is resolvable.
+     */
+    public static List<Warning> relativeServerWarnings(OpenAPI openAPI, boolean loadedFromUrl) {
+        List<Warning> warnings = new ArrayList<>();
+        List<io.swagger.v3.oas.models.servers.Server> top = openAPI.getServers();
+        String base = null;
+        if (top != null) {
+            for (int i = 0; i < top.size(); i++) {
+                io.swagger.v3.oas.models.servers.Server server = top.get(i);
+                if (server == null || server.getUrl() == null) {
+                    continue;
+                }
+                if (base == null) {
+                    base = server.getUrl();
+                }
+                if (isRelativeServerUrl(server.getUrl()) && !loadedFromUrl) {
+                    warnings.add(new Warning("#/servers/" + i + "/url", "the relative server URL '"
+                        + server.getUrl() + "' is used as written: it is resolved against the"
+                        + " location of the document only when the document is loaded from a URL"));
+                }
+            }
+        }
+        boolean baseIsAbsolute = base != null && (loadedFromUrl || !isRelativeServerUrl(base));
+        if (openAPI.getPaths() != null) {
+            for (Map.Entry<String, PathItem> entry : openAPI.getPaths().entrySet()) {
+                if (entry.getValue() == null) {
+                    continue;
+                }
+                String pointer = child("#/paths", OpenApi32ParserExtension.resourcePath(entry.getKey()));
+                if (!isRelocated(entry.getKey())) {
+                    addUnresolvedServers(entry.getValue().getServers(), pointer + "/servers",
+                        baseIsAbsolute, base, warnings);
+                }
+                for (Map.Entry<String, Operation> op : operations(entry.getKey(), entry.getValue()).entrySet()) {
+                    addUnresolvedServers(op.getValue().getServers(), pointer + "/" + op.getKey() + "/servers",
+                        baseIsAbsolute, base, warnings);
+                }
+            }
+        }
+        return warnings;
+    }
+
+    private static void addUnresolvedServers(@Nullable List<io.swagger.v3.oas.models.servers.Server> servers,
+                                             String pointer, boolean baseIsAbsolute, @Nullable String base,
+                                             List<Warning> warnings) {
+        if (servers == null) {
+            return;
+        }
+        for (int i = 0; i < servers.size(); i++) {
+            io.swagger.v3.oas.models.servers.Server server = servers.get(i);
+            if (server == null || !isRelativeServerUrl(server.getUrl()) || baseIsAbsolute) {
+                continue;
+            }
+            warnings.add(new Warning(pointer + "/" + i + "/url", "the relative server URL '"
+                + server.getUrl() + "' is not applied: it is resolved against the top-level server"
+                + (base == null ? ", which the document does not declare" : " '" + base
+                + "', which is not an absolute URL")));
+        }
+    }
+
+    /**
      * Whether the generators read schemas of the given dialect as written. Any other dialect is
      * read as the OpenAPI dialect, which is what a warning says.
      *

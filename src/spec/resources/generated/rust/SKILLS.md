@@ -6,7 +6,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-petstore = "1.0.0"
+petstore = "2.4.1"
 ```
 
 ## Quick Start

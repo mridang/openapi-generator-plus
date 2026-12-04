@@ -418,7 +418,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         super.processOpts();
 
         packageName = getPropertyOrDefault("packageName", packageName);
-        packageVersion = getPropertyOrDefault("packageVersion", packageVersion);
+        packageVersion = versionFromOptionOrSpec("packageVersion", packageVersion, AbstractBetterCodegen::isSemver);
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("userAgentDefault", packageName + "/" + packageVersion + " (go)");
 
@@ -1551,11 +1551,15 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         // return (T, error); the scheme wrapper forwards that error.
         ctx.put("fallible", Set.of("BasicAuthenticator", "BearerAuthenticator", "ApiKeyAuthenticator", "DigestAuthenticator")
                 .contains(spec.baseClass()));
-        recordSchemeAuthTest(spec, envVars, isBearer, ctx);
+        if (spec.isPrimary()) {
+            recordSchemeAuthTest(spec, envVars, isBearer, ctx);
+        }
         final Map<String, Object> credentialScheme = new HashMap<>();
         credentialScheme.put("schemeId", spec.schemeName());
         credentialScheme.put("fieldName", goIdentifier(NamingConvention.PASCAL_CASE.apply(spec.schemeName())));
-        credentialSchemes.add(credentialScheme);
+        if (spec.isPrimary()) {
+            credentialSchemes.add(credentialScheme);
+        }
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
