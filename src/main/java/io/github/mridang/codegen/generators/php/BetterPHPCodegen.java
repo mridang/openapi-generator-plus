@@ -2250,10 +2250,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             // A 3.1 map written as a type array has no type of its own, so the base codegen also
             // flags it as the untyped any-type, which the model template renders without its ?.
             property.isAnyType = false;
-            if (!property.isArray && p.getAdditionalProperties() instanceof Schema<?>) {
-                property.isMap = true;
-                property.items = fromProperty("additionalPropertiesValue", (Schema<?>) p.getAdditionalProperties(), false, true);
-            }
         }
         return property;
     }

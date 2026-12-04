@@ -619,7 +619,5 @@ class BetterPHPCodegenTest {
         assertTrue(property.isContainer);
         assertTrue(property.isNullable);
         assertFalse(property.isAnyType);
-        assertTrue(property.isMap);
-        assertEquals("string", property.items.dataType);
     }
 }
