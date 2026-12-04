@@ -17,6 +17,32 @@ import org.openapitools.codegen.CodegenProperty;
 
 class ConstraintChecksTest {
 
+  @Test
+  @DisplayName("an integral bound of an integer property is kept as an integer, exact above 2^53")
+  void integerBoundStaysInteger() {
+    final CodegenProperty prop = new CodegenProperty();
+    prop.isLong = true;
+    final IntegerSchema schema = new IntegerSchema();
+    schema.setMaximum(new BigDecimal("18014398509481983"));
+    final List<Map<String, Object>> checks = ConstraintChecks.checksFor(prop, schema);
+    assertEquals("18014398509481983", checks.get(0).get("integerLimit"));
+  }
+
+  @Test
+  @DisplayName("a fractional bound or a number property has no integer limit")
+  void fractionalOrNumberBoundHasNoIntegerLimit() {
+    final CodegenProperty integer = new CodegenProperty();
+    integer.isInteger = true;
+    final IntegerSchema fractional = new IntegerSchema();
+    fractional.setMaximum(new BigDecimal("2.5"));
+    assertEquals(null, ConstraintChecks.checksFor(integer, fractional).get(0).get("integerLimit"));
+    final CodegenProperty number = new CodegenProperty();
+    number.isNumber = true;
+    final NumberSchema whole = new NumberSchema();
+    whole.setMaximum(new BigDecimal("10"));
+    assertEquals(null, ConstraintChecks.checksFor(number, whole).get(0).get("integerLimit"));
+  }
+
   private static List<String> messages(List<Map<String, Object>> checks) {
     return checks.stream().map(c -> String.valueOf(c.get("message"))).collect(Collectors.toList());
   }
