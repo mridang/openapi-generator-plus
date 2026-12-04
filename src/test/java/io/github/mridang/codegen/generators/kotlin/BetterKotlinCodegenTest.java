@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.OAuthFlow;
 import io.swagger.v3.oas.models.security.OAuthFlows;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -202,6 +203,19 @@ class BetterKotlinCodegenTest {
         }
         model.setComposedSchemas(new CodegenComposedSchemas(List.of(), variants, List.of(), null));
         return model;
+    }
+
+    /* An Any response or parameter is a plain type; only a model property carries @Contextual. */
+    @Test
+    void anyOutsideAModelPropertyIsNotContextual() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+
+        CodegenProperty response = codegen.fromProperty("response", new Schema<>(), false, false);
+        assertEquals("Any", response.dataType);
+
+        CodegenProperty field = codegen.fromProperty("field", new Schema<>(), false, false);
+        codegen.postProcessModelProperty(new CodegenModel(), field);
+        assertEquals("@Contextual Any", field.dataType);
     }
 
     /* F878: a union names its variants for the typed factories and accessors. */

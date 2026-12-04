@@ -1576,6 +1576,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         if (property.isContainer && property.dataType != null) {
             property.dataType = annotateContextualElements(property.dataType);
         }
+        if (property.dataType != null) {
+            property.dataType = annotateAnyAsContextual(property.dataType);
+        }
     }
 
     /**
@@ -2176,30 +2179,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Annotates raw {@code Any} occurrences in a property's data type
-     * with {@code @Contextual} so kotlinx.serialization can serialize
-     * them via the contextual {@code Any} serializer registered in
-     * {@code ObjectSerializer.createDefaultJson()}. Without this,
-     * properties produced by {@code NormalizePrefixItemsRule}
-     * (which downgrades OAS 3.1 {@code prefixItems} to
-     * {@code items: {}}) compile to {@code List<Any>?} and fail
-     * with "Serializer has not been found for type 'Any'". Affects
-     * scalar {@code Any}, {@code List<Any>}, and
-     * {@code Map<String, Any>} forms.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public CodegenProperty fromProperty(
-            String name, Schema p, boolean required, boolean schemaIsFromAdditionalProperties) {
-        final CodegenProperty property =
-                super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
-        if (property.dataType != null) {
-            property.dataType = annotateAnyAsContextual(property.dataType);
-        }
-        return property;
-    }
-
-    /**
      * Annotates the element types of a container that kotlinx.serialization can only
      * serialize through a contextual serializer ({@code BigDecimal}, the {@code java.time}
      * types, {@code Uuid} and {@code URI}) in a model property. A scalar property gets
@@ -2216,7 +2195,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     /**
      * Rewrites the bare token {@code Any} in a Kotlin type string to
      * {@code @Contextual Any}, leaving other identifiers untouched
-     * (e.g. {@code Anywhere}, {@code MyAnyClass}). Idempotent.
+     * (e.g. {@code Anywhere}, {@code MyAnyClass}). Idempotent. Applied to model
+     * properties only, so {@code Any}, {@code List<Any>} and {@code Map<String, Any>}
+     * serialize through kotlinx.serialization's contextual serializer, which
+     * {@code ObjectSerializer.createDefaultJson()} registers. {@code fromProperty}
+     * also types operation responses and parameters, where the marker is not valid Kotlin.
      */
     private static String annotateAnyAsContextual(String dataType) {
         if (dataType.contains("@Contextual")) {
