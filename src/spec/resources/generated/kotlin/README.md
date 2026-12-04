@@ -37,7 +37,7 @@ import kotlinx.coroutines.runBlocking
 val host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
 val token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
 Client.withToken(host, token).use { client ->
-    val result = runBlocking { client.store.getDefaults() }
+    val result = runBlocking { client.health.pingHealth() }
     println(result)
 }
 ```
@@ -97,8 +97,8 @@ connection, and the next read raises the same error.
 import com.example.petstore.Client
 import kotlinx.coroutines.withTimeout
 
-suspend fun getDefaultsWithinTwoSeconds(client: Client) {
-    withTimeout(2_000) { client.store.getDefaults() }
+suspend fun pingHealthWithinTwoSeconds(client: Client) {
+    withTimeout(2_000) { client.health.pingHealth() }
 }
 ```
 
@@ -198,6 +198,7 @@ Every API group has an interface (`AdoptionsApiInterface`) and the client has on
 
 ```kotlin file
 import com.example.petstore.api.AdoptionsApiInterface
+import com.example.petstore.api.HealthApiInterface
 import com.example.petstore.api.PetApiInterface
 import com.example.petstore.api.ProblemsApiInterface
 import com.example.petstore.api.StoreApiInterface
@@ -221,6 +222,7 @@ fun main() {
     val client =
         object : ClientInterface {
             override val adoptions: AdoptionsApiInterface = fake(calls)
+            override val health: HealthApiInterface = fake(calls)
             override val pet: PetApiInterface = fake(calls)
             override val problems: ProblemsApiInterface = fake(calls)
             override val store: StoreApiInterface = fake(calls)
@@ -280,11 +282,13 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
 | `addPetLabelForm` | `POST /pet/{petId}/label` | none |
 | `addPetPhotos` | `POST /pet/{petId}/photos` | none |
 | `addPetTreatment` | `POST /pet/{petId}/treatment` | none |
+| `appendPetNote` | `POST /pet/{petId}/notes/append` | none |
 | `attachPetFiles` | `POST /pet/{petId}/attachments` | none |
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `deletePet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
@@ -316,6 +320,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `postNote` | `POST /notes` | none |
 | `postNoteXml` | `POST /notes` | none |
 | `readPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
+| `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
+| `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
@@ -472,10 +478,10 @@ for that call and leaves it as it was for every other.
 
 ```kotlin file
 import com.example.petstore.Client
-import com.example.petstore.api.options.GetDefaultsOptions
+import com.example.petstore.api.options.PingHealthOptions
 
-suspend fun getDefaultsWithOptions(client: Client) {
-    client.store.getDefaults(options = GetDefaultsOptions(timeout = 2_000, maxRetries = 0))
+suspend fun pingHealthWithOptions(client: Client) {
+    client.health.pingHealth(options = PingHealthOptions(timeout = 2_000, maxRetries = 0))
 }
 ```
 

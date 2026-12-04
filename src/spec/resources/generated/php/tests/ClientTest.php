@@ -86,6 +86,7 @@ test('api groups are accessible', function (): void {
     $client = new Client($this->authenticator);
 
     expect($client->adoptions)->toBeInstanceOf(\PetstoreClient\Api\AdoptionsApi::class);
+    expect($client->health)->toBeInstanceOf(\PetstoreClient\Api\HealthApi::class);
     expect($client->pet)->toBeInstanceOf(\PetstoreClient\Api\PetApi::class);
     expect($client->problems)->toBeInstanceOf(\PetstoreClient\Api\ProblemsApi::class);
     expect($client->store)->toBeInstanceOf(\PetstoreClient\Api\StoreApi::class);
@@ -116,6 +117,8 @@ test('an injected API client is shared by every API group of a client', function
 
     $property = (new \ReflectionClass(\PetstoreClient\Api\AdoptionsApi::class))->getProperty('apiClient');
     expect($property->getValue($client->adoptions))->toBe($stub);
+    $property = (new \ReflectionClass(\PetstoreClient\Api\HealthApi::class))->getProperty('apiClient');
+    expect($property->getValue($client->health))->toBe($stub);
     $property = (new \ReflectionClass(\PetstoreClient\Api\PetApi::class))->getProperty('apiClient');
     expect($property->getValue($client->pet))->toBe($stub);
     $property = (new \ReflectionClass(\PetstoreClient\Api\ProblemsApi::class))->getProperty('apiClient');
@@ -175,6 +178,11 @@ test('fails when the client is built with no token and no variable', function ()
 
     $property = (new \ReflectionClass(\PetstoreClient\Api\AdoptionsApi::class))->getProperty('apiClient');
     $transport = $property->getValue($client->adoptions);
+    assert($transport instanceof ApiClient);
+    expect(fn () => $transport->sendRequest('GET', 'http://example.com/ping', [], null))
+        ->toThrow(\LogicException::class, 'closed');
+    $property = (new \ReflectionClass(\PetstoreClient\Api\HealthApi::class))->getProperty('apiClient');
+    $transport = $property->getValue($client->health);
     assert($transport instanceof ApiClient);
     expect(fn () => $transport->sendRequest('GET', 'http://example.com/ping', [], null))
         ->toThrow(\LogicException::class, 'closed');
@@ -314,6 +322,9 @@ test('a caller supplied HTTP client is the one every request is sent through unc
     $clients[] = (new \ReflectionClass(\PetstoreClient\Api\AdoptionsApi::class))
         ->getProperty('apiClient')
         ->getValue($client->adoptions);
+    $clients[] = (new \ReflectionClass(\PetstoreClient\Api\HealthApi::class))
+        ->getProperty('apiClient')
+        ->getValue($client->health);
     $clients[] = (new \ReflectionClass(\PetstoreClient\Api\PetApi::class))
         ->getProperty('apiClient')
         ->getValue($client->pet);
@@ -551,6 +562,9 @@ test('every API group has an interface listing its operations and the with http 
     expect($adoptionsListed)->toContain('createAdoption')->toContain('createAdoptionWithHttpInfo');
     expect($adoptionsListed)->toContain('getAdoption')->toContain('getAdoptionWithHttpInfo');
     expect($adoptionsListed)->toContain('uploadAdoptionContract')->toContain('uploadAdoptionContractWithHttpInfo');
+    expect((new \ReflectionClass(\PetstoreClient\Api\HealthApi::class))->implementsInterface(\PetstoreClient\Api\HealthApiInterface::class))->toBeTrue();
+    $healthListed = get_class_methods(\PetstoreClient\Api\HealthApiInterface::class);
+    expect($healthListed)->toContain('pingHealth')->toContain('pingHealthWithHttpInfo');
     expect((new \ReflectionClass(\PetstoreClient\Api\PetApi::class))->implementsInterface(\PetstoreClient\Api\PetApiInterface::class))->toBeTrue();
     $petListed = get_class_methods(\PetstoreClient\Api\PetApiInterface::class);
     expect($petListed)->toContain('addPet')->toContain('addPetWithHttpInfo');
@@ -558,6 +572,7 @@ test('every API group has an interface listing its operations and the with http 
     expect($petListed)->toContain('addPetLabelForm')->toContain('addPetLabelFormWithHttpInfo');
     expect($petListed)->toContain('addPetPhotos')->toContain('addPetPhotosWithHttpInfo');
     expect($petListed)->toContain('addPetTreatment')->toContain('addPetTreatmentWithHttpInfo');
+    expect($petListed)->toContain('appendPetNote')->toContain('appendPetNoteWithHttpInfo');
     expect($petListed)->toContain('attachPetFiles')->toContain('attachPetFilesWithHttpInfo');
     expect($petListed)->toContain('createAdoption')->toContain('createAdoptionWithHttpInfo');
     expect($petListed)->toContain('deletePet')->toContain('deletePetWithHttpInfo');
@@ -589,6 +604,8 @@ test('every API group has an interface listing its operations and the with http 
     expect($petListed)->toContain('postNote')->toContain('postNoteWithHttpInfo');
     expect($petListed)->toContain('postNoteXml')->toContain('postNoteXmlWithHttpInfo');
     expect($petListed)->toContain('readPetAsMachine')->toContain('readPetAsMachineWithHttpInfo');
+    expect($petListed)->toContain('recordPetCatalogEntry')->toContain('recordPetCatalogEntryWithHttpInfo');
+    expect($petListed)->toContain('registerPetWebhook')->toContain('registerPetWebhookWithHttpInfo');
     expect($petListed)->toContain('setPetAvatar')->toContain('setPetAvatarWithHttpInfo');
     expect($petListed)->toContain('setPetAvatarJpeg')->toContain('setPetAvatarJpegWithHttpInfo');
     expect($petListed)->toContain('setPetAvatarPng')->toContain('setPetAvatarPngWithHttpInfo');
@@ -665,6 +682,8 @@ function declaredPublicMethodNames(string $class): array
 test('the group interface lists exactly the public operations of the group class', function (): void {
     expect(declaredPublicMethodNames(\PetstoreClient\Api\AdoptionsApiInterface::class))
         ->toBe(declaredPublicMethodNames(\PetstoreClient\Api\AdoptionsApi::class));
+    expect(declaredPublicMethodNames(\PetstoreClient\Api\HealthApiInterface::class))
+        ->toBe(declaredPublicMethodNames(\PetstoreClient\Api\HealthApi::class));
     expect(declaredPublicMethodNames(\PetstoreClient\Api\PetApiInterface::class))
         ->toBe(declaredPublicMethodNames(\PetstoreClient\Api\PetApi::class));
     expect(declaredPublicMethodNames(\PetstoreClient\Api\ProblemsApiInterface::class))
@@ -681,6 +700,10 @@ test('the top level client interface exposes every group as its group interface 
     assert($returnType instanceof \ReflectionNamedType);
     expect($returnType->getName())->toBe(\PetstoreClient\Api\AdoptionsApiInterface::class);
     expect($client->getAdoptions())->toBe($client->adoptions);
+    $returnType = (new \ReflectionMethod(\PetstoreClient\ClientInterface::class, 'getHealth'))->getReturnType();
+    assert($returnType instanceof \ReflectionNamedType);
+    expect($returnType->getName())->toBe(\PetstoreClient\Api\HealthApiInterface::class);
+    expect($client->getHealth())->toBe($client->health);
     $returnType = (new \ReflectionMethod(\PetstoreClient\ClientInterface::class, 'getPet'))->getReturnType();
     assert($returnType instanceof \ReflectionNamedType);
     expect($returnType->getName())->toBe(\PetstoreClient\Api\PetApiInterface::class);
@@ -708,6 +731,11 @@ test('a fake client built from fake groups never opens a connection and closing 
             return fakeGroup(\PetstoreClient\Api\AdoptionsApiInterface::class);
         }
 
+        public function getHealth(): \PetstoreClient\Api\HealthApiInterface
+        {
+            return fakeGroup(\PetstoreClient\Api\HealthApiInterface::class);
+        }
+
         public function getPet(): \PetstoreClient\Api\PetApiInterface
         {
             return fakeGroup(\PetstoreClient\Api\PetApiInterface::class);
@@ -730,6 +758,7 @@ test('a fake client built from fake groups never opens a connection and closing 
     };
 
     expect($fake->getAdoptions())->toBeInstanceOf(\PetstoreClient\Api\AdoptionsApiInterface::class);
+    expect($fake->getHealth())->toBeInstanceOf(\PetstoreClient\Api\HealthApiInterface::class);
     expect($fake->getPet())->toBeInstanceOf(\PetstoreClient\Api\PetApiInterface::class);
     expect($fake->getProblems())->toBeInstanceOf(\PetstoreClient\Api\ProblemsApiInterface::class);
     expect($fake->getStore())->toBeInstanceOf(\PetstoreClient\Api\StoreApiInterface::class);
@@ -747,6 +776,9 @@ test('a call hook given to the client is passed to every API group', function ()
     $configs[] = (new \ReflectionClass(\PetstoreClient\Api\AdoptionsApi::class))
         ->getProperty('config')
         ->getValue($client->adoptions);
+    $configs[] = (new \ReflectionClass(\PetstoreClient\Api\HealthApi::class))
+        ->getProperty('config')
+        ->getValue($client->health);
     $configs[] = (new \ReflectionClass(\PetstoreClient\Api\PetApi::class))
         ->getProperty('config')
         ->getValue($client->pet);
@@ -947,6 +979,9 @@ test('a caller supplied HTTP client or connection pool receives the SDKs request
     $clients[] = (new \ReflectionClass(\PetstoreClient\Api\AdoptionsApi::class))
         ->getProperty('apiClient')
         ->getValue($client->adoptions);
+    $clients[] = (new \ReflectionClass(\PetstoreClient\Api\HealthApi::class))
+        ->getProperty('apiClient')
+        ->getValue($client->health);
     $clients[] = (new \ReflectionClass(\PetstoreClient\Api\PetApi::class))
         ->getProperty('apiClient')
         ->getValue($client->pet);

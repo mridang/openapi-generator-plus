@@ -62,6 +62,8 @@ export * from "./pet-note-page.js";
 export * from "./pet-offset-page.js";
 export * from "./pet-page-number-page.js";
 export * from "./pet-passport.js";
+export * from "./pet-store-catalog-entry-batch-of-revision-history-entries.js";
+export * from "./pet-store-catalog-entry-revision-history-snapshot-audit-trail-record-item-descriptor-with-extended-metadata-fields.js";
 export * from "./pet-treatment.js";
 export * from "./pet-with-owner.js";
 export * from "./photo.js";

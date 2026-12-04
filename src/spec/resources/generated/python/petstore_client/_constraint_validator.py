@@ -29,6 +29,12 @@ from petstore_client.models.pet_next_url_page import PetNextUrlPage
 from petstore_client.models.pet_offset_page import PetOffsetPage
 from petstore_client.models.pet_page_number_page import PetPageNumberPage
 from petstore_client.models.pet_passport import PetPassport
+from petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries import (
+    PetStoreCatalogEntryBatchOfRevisionHistoryEntries,
+)
+from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+)
 from petstore_client.models.pet_with_owner import PetWithOwner
 from petstore_client.models.price_bounds import PriceBounds
 
@@ -283,6 +289,34 @@ def _check_pet_passport(value: Any, prefix: str) -> None:
         _check_model(field_value, path)
 
 
+def _check_pet_store_catalog_entry_batch_of_revision_history_entries(
+    value: Any, prefix: str
+) -> None:
+    """Check a value of the PetStoreCatalogEntryBatchOfRevisionHistoryEntries model."""
+    field_value = getattr(value, "entries", None)
+    if field_value is not None:
+        path = _join(prefix, "entries")
+        if isinstance(field_value, (list, tuple, set, frozenset)):
+            for index, item in enumerate(field_value):
+                _check_model(item, f"{path}[{index}]")
+
+
+def _check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
+    value: Any, prefix: str
+) -> None:
+    """Check a value of the PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model."""
+    field_value = getattr(value, "label", None)
+    if field_value is not None:
+        path = _join(prefix, "label")
+        if isinstance(field_value, str) and len(field_value) > 40:
+            _refuse(path, "must be at most 40 characters long")
+    field_value = getattr(value, "note", None)
+    if field_value is not None:
+        path = _join(prefix, "note")
+        if isinstance(field_value, str) and len(field_value) > 120:
+            _refuse(path, "must be at most 120 characters long")
+
+
 def _check_pet_with_owner(value: Any, prefix: str) -> None:
     """Check a value of the PetWithOwner model."""
     field_value = getattr(value, "nickname", None)
@@ -321,6 +355,8 @@ _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     PetOffsetPage: _check_pet_offset_page,
     PetPageNumberPage: _check_pet_page_number_page,
     PetPassport: _check_pet_passport,
+    PetStoreCatalogEntryBatchOfRevisionHistoryEntries: _check_pet_store_catalog_entry_batch_of_revision_history_entries,
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: _check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
     PetWithOwner: _check_pet_with_owner,
     PriceBounds: _check_price_bounds,
 }

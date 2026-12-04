@@ -21,6 +21,8 @@ import 'models/pet_next_url_page.dart';
 import 'models/pet_offset_page.dart';
 import 'models/pet_page_number_page.dart';
 import 'models/pet_passport.dart';
+import 'models/pet_store_catalog_entry_batch_of_revision_history_entries.dart';
+import 'models/pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.dart';
 import 'models/pet_with_owner.dart';
 import 'models/price_bounds.dart';
 
@@ -97,6 +99,22 @@ void _validateValue(Object? value, String prefix) {
   }
   if (value.runtimeType == PetPassport) {
     _checkPetPassport(value as PetPassport, prefix);
+    return;
+  }
+  if (value.runtimeType == PetStoreCatalogEntryBatchOfRevisionHistoryEntries) {
+    _checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries(
+      value as PetStoreCatalogEntryBatchOfRevisionHistoryEntries,
+      prefix,
+    );
+    return;
+  }
+  if (value.runtimeType ==
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+    _checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+      value
+          as PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      prefix,
+    );
     return;
   }
   if (value.runtimeType == PetWithOwner) {
@@ -315,6 +333,40 @@ void _checkPetPassport(PetPassport value, String prefix) {
   if (value.pet case final field?) {
     final path = _at(prefix, 'pet');
     _validateValue(field, '$path.');
+  }
+}
+
+/// Checks the properties of a [PetStoreCatalogEntryBatchOfRevisionHistoryEntries] in declaration order.
+void _checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries(
+  PetStoreCatalogEntryBatchOfRevisionHistoryEntries value,
+  String prefix,
+) {
+  if (value.entries case final field?) {
+    final path = _at(prefix, 'entries');
+    for (var i = 0; i < field.length; i++) {
+      _validateValue(field[i], '$path[$i].');
+    }
+  }
+}
+
+/// Checks the properties of a [PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields] in declaration order.
+void
+_checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+  PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+  value,
+  String prefix,
+) {
+  if (value.label case final field?) {
+    final path = _at(prefix, 'label');
+    if (_longer(field.runes.length, 40)) {
+      _fail(path, 'must be at most 40 characters long');
+    }
+  }
+  if (value.note case final field?) {
+    final path = _at(prefix, 'note');
+    if (_longer(field.runes.length, 120)) {
+      _fail(path, 'must be at most 120 characters long');
+    }
   }
 }
 

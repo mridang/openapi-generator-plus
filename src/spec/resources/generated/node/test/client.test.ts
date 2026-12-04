@@ -37,6 +37,7 @@ import {
   AdoptionsApi,
   type AdoptionsApiInterface,
 } from "../src/api/adoptions-api.js";
+import { HealthApi, type HealthApiInterface } from "../src/api/health-api.js";
 import { PetApi, type PetApiInterface } from "../src/api/pet-api.js";
 import {
   ProblemsApi,
@@ -857,6 +858,7 @@ describe("Client", () => {
     const client = new Client(authenticator);
 
     expect(client.adoptions).toBeDefined();
+    expect(client.health).toBeDefined();
     expect(client.pet).toBeDefined();
     expect(client.problems).toBeDefined();
     expect(client.store).toBeDefined();
@@ -1338,7 +1340,7 @@ describe("generated documentation", () => {
   test("a generated SDK ships a quickstart example that builds a client and calls one operation", () => {
     expect(quickstart).toContain("petstore-client");
     expect(quickstart).toContain("Client.withToken(host, token)");
-    expect(quickstart).toContain("client.store.getDefaults(");
+    expect(quickstart).toContain("client.health.pingHealth(");
     expect(quickstart).toContain("await client.close();");
   });
 
@@ -1444,6 +1446,13 @@ describe("mockable client", () => {
         typeof (adoptionsGroup as unknown as Record<string, unknown>)[name],
       ).toBe("function");
     }
+    const healthGroup: HealthApiInterface = client.health;
+    const healthListed = ["pingHealth", "pingHealthWithHttpInfo"];
+    for (const name of healthListed) {
+      expect(
+        typeof (healthGroup as unknown as Record<string, unknown>)[name],
+      ).toBe("function");
+    }
     const petGroup: PetApiInterface = client.pet;
     const petListed = [
       "addPet",
@@ -1456,6 +1465,8 @@ describe("mockable client", () => {
       "addPetPhotosWithHttpInfo",
       "addPetTreatment",
       "addPetTreatmentWithHttpInfo",
+      "appendPetNote",
+      "appendPetNoteWithHttpInfo",
       "attachPetFiles",
       "attachPetFilesWithHttpInfo",
       "createAdoption",
@@ -1526,6 +1537,10 @@ describe("mockable client", () => {
       "postNoteXmlWithHttpInfo",
       "readPetAsMachine",
       "readPetAsMachineWithHttpInfo",
+      "recordPetCatalogEntry",
+      "recordPetCatalogEntryWithHttpInfo",
+      "registerPetWebhook",
+      "registerPetWebhookWithHttpInfo",
       "setPetAvatar",
       "setPetAvatarWithHttpInfo",
       "setPetAvatarJpeg",
@@ -1659,6 +1674,12 @@ describe("mockable client", () => {
         "uploadAdoptionContractWithHttpInfo",
       ].sort(),
     );
+    const healthClass = Object.getOwnPropertyNames(HealthApi.prototype)
+      .filter((name) => name !== "constructor")
+      .sort();
+    expect(healthClass).toEqual(
+      ["pingHealth", "pingHealthWithHttpInfo"].sort(),
+    );
     const petClass = Object.getOwnPropertyNames(PetApi.prototype)
       .filter((name) => name !== "constructor")
       .sort();
@@ -1674,6 +1695,8 @@ describe("mockable client", () => {
         "addPetPhotosWithHttpInfo",
         "addPetTreatment",
         "addPetTreatmentWithHttpInfo",
+        "appendPetNote",
+        "appendPetNoteWithHttpInfo",
         "attachPetFiles",
         "attachPetFilesWithHttpInfo",
         "createAdoption",
@@ -1746,6 +1769,10 @@ describe("mockable client", () => {
         "postNoteXmlWithHttpInfo",
         "readPetAsMachine",
         "readPetAsMachineWithHttpInfo",
+        "recordPetCatalogEntry",
+        "recordPetCatalogEntryWithHttpInfo",
+        "registerPetWebhook",
+        "registerPetWebhookWithHttpInfo",
         "setPetAvatar",
         "setPetAvatarWithHttpInfo",
         "setPetAvatarJpeg",
@@ -1865,6 +1892,8 @@ describe("mockable client", () => {
 
     const adoptionsGroup: AdoptionsApiInterface = viaInterface.adoptions;
     expect(adoptionsGroup).toBe(client.adoptions);
+    const healthGroup: HealthApiInterface = viaInterface.health;
+    expect(healthGroup).toBe(client.health);
     const petGroup: PetApiInterface = viaInterface.pet;
     expect(petGroup).toBe(client.pet);
     const problemsGroup: ProblemsApiInterface = viaInterface.problems;
@@ -1886,6 +1915,7 @@ describe("mockable client", () => {
     let closed = 0;
     const fake: ClientInterface = {
       adoptions: {} as AdoptionsApiInterface,
+      health: {} as HealthApiInterface,
       pet: {} as PetApiInterface,
       problems: {} as ProblemsApiInterface,
       store: {} as StoreApiInterface,

@@ -2183,6 +2183,20 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     markBinaryUpload(op);
                     markMultipartFiles(op);
                 }
+                /* The API file dot-imports the models package only when one of its operations names a
+                 * model type in a signature or a response; a group of primitive-only operations
+                 * would otherwise import a package it never uses, which the compiler refuses. */
+                final Set<String> modelNames = new HashSet<>();
+                if (allModels != null) {
+                    for (final ModelMap model : allModels) {
+                        if (model.getModel() != null) {
+                            modelNames.add(model.getModel().getClassname());
+                        }
+                    }
+                }
+                objs.put(
+                        "hasModelsImport",
+                        ops.stream().anyMatch(op -> namesModelType(op, modelNames)));
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
@@ -2191,6 +2205,29 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         markPagination(processed);
         writeResponseHeadersFiles(processed);
         return processed;
+    }
+
+    /**
+     * Whether an operation names a model of the spec in its signature. A type is a
+     * model when its bare name (under any pointer, slice or string-keyed map wrapper) is the name of a
+     * model: a per-operation server type or an options type is a bare name too, but not a model.
+     */
+    static boolean namesModelType(CodegenOperation op, Set<String> modelNames) {
+        final List<String> types = new ArrayList<>();
+        types.add(op.returnType);
+        types.add(op.returnBaseType);
+        if (op.allParams != null) {
+            for (final CodegenParameter p : op.allParams) {
+                types.add(p.dataType);
+                types.add(p.baseType);
+            }
+        }
+        for (final String type : types) {
+            if (type != null && modelNames.contains(type.replaceAll("^(\\*|\\[\\]|map\\[string\\])+", ""))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

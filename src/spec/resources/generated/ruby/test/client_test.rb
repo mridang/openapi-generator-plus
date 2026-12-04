@@ -161,6 +161,7 @@ describe 'Client' do
     client = Petstore::Client::Petstore.new(authenticator)
 
     _(client.adoptions).wont_be_nil
+    _(client.health).wont_be_nil
     _(client.pet).wont_be_nil
     _(client.problems).wont_be_nil
     _(client.store).wont_be_nil
@@ -510,6 +511,13 @@ describe 'Client' do
     _(listed).must_include 'upload_adoption_contract_with_http_info'
     _(group).must_respond_to :upload_adoption_contract
     _(group).must_respond_to :upload_adoption_contract_with_http_info
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'health_api.rbs')).fetch(0))
+    listed = interface_methods(source, '_HealthApiInterface')
+    group = Petstore::Client::Api::HealthApi.new(nil, TEST_CONFIGURATION)
+    _(listed).must_include 'ping_health'
+    _(listed).must_include 'ping_health_with_http_info'
+    _(group).must_respond_to :ping_health
+    _(group).must_respond_to :ping_health_with_http_info
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'pet_api.rbs')).fetch(0))
     listed = interface_methods(source, '_PetApiInterface')
     group = Petstore::Client::Api::PetApi.new(nil, TEST_CONFIGURATION)
@@ -533,6 +541,10 @@ describe 'Client' do
     _(listed).must_include 'add_pet_treatment_with_http_info'
     _(group).must_respond_to :add_pet_treatment
     _(group).must_respond_to :add_pet_treatment_with_http_info
+    _(listed).must_include 'append_pet_note'
+    _(listed).must_include 'append_pet_note_with_http_info'
+    _(group).must_respond_to :append_pet_note
+    _(group).must_respond_to :append_pet_note_with_http_info
     _(listed).must_include 'attach_pet_files'
     _(listed).must_include 'attach_pet_files_with_http_info'
     _(group).must_respond_to :attach_pet_files
@@ -657,6 +669,14 @@ describe 'Client' do
     _(listed).must_include 'read_pet_as_machine_with_http_info'
     _(group).must_respond_to :read_pet_as_machine
     _(group).must_respond_to :read_pet_as_machine_with_http_info
+    _(listed).must_include 'record_pet_catalog_entry'
+    _(listed).must_include 'record_pet_catalog_entry_with_http_info'
+    _(group).must_respond_to :record_pet_catalog_entry
+    _(group).must_respond_to :record_pet_catalog_entry_with_http_info
+    _(listed).must_include 'register_pet_webhook'
+    _(listed).must_include 'register_pet_webhook_with_http_info'
+    _(group).must_respond_to :register_pet_webhook
+    _(group).must_respond_to :register_pet_webhook_with_http_info
     _(listed).must_include 'set_pet_avatar'
     _(listed).must_include 'set_pet_avatar_with_http_info'
     _(group).must_respond_to :set_pet_avatar
@@ -858,6 +878,9 @@ describe 'Client' do
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'adoptions_api.rbs')).fetch(0))
     _(interface_methods(source, '_AdoptionsApiInterface'))
       .must_equal Petstore::Client::Api::AdoptionsApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'health_api.rbs')).fetch(0))
+    _(interface_methods(source, '_HealthApiInterface'))
+      .must_equal Petstore::Client::Api::HealthApi.public_instance_methods(false).map(&:to_s).sort
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'pet_api.rbs')).fetch(0))
     _(interface_methods(source, '_PetApiInterface'))
       .must_equal Petstore::Client::Api::PetApi.public_instance_methods(false).map(&:to_s).sort
@@ -879,6 +902,9 @@ describe 'Client' do
     _(listed).must_include 'adoptions'
     _(source).must_include 'def adoptions: () -> Api::_AdoptionsApiInterface'
     _(client).must_respond_to :adoptions
+    _(listed).must_include 'health'
+    _(source).must_include 'def health: () -> Api::_HealthApiInterface'
+    _(client).must_respond_to :health
     _(listed).must_include 'pet'
     _(source).must_include 'def pet: () -> Api::_PetApiInterface'
     _(client).must_respond_to :pet
@@ -895,9 +921,9 @@ describe 'Client' do
   # bhv: mocking008
   it 'a fake client built from fake groups never opens a connection and closing it does not fail' do
     closed = 0
-    fake = Struct.new(:adoptions, :pet, :problems, :store, :closer) do
+    fake = Struct.new(:adoptions, :health, :pet, :problems, :store, :closer) do
       define_method(:close) { closer.call }
-    end.new(Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
+    end.new(Object.new, Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
 
     fake.close
     fake.close

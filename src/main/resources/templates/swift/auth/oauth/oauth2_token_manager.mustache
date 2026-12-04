@@ -1,21 +1,6 @@
 {{>api_info}}
 import Foundation
 
-/// A clock that a change of the wall clock does not move, so a token or a
-/// discovery document is not kept too long, or dropped at once, when the system
-/// time is set. Seconds from an arbitrary start: only differences mean
-/// anything. On Apple platforms it is `CLOCK_MONOTONIC`, which keeps counting
-/// while the machine sleeps; elsewhere `systemUptime`.
-enum MonotonicClock {
-    static func now() -> TimeInterval {
-        #if canImport(Darwin)
-        return TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC)) / 1_000_000_000
-        #else
-        return ProcessInfo.processInfo.systemUptime
-        #endif
-    }
-}
-
 /// OAuth2TokenManager manages OAuth2 token lifecycle: fetching, caching, and refreshing.
 ///
 /// Uses the shared ``ApiClient`` instance so that token exchange requests honour

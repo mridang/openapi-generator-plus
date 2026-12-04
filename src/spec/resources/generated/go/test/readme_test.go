@@ -201,8 +201,8 @@ func TestQuickstart_AGeneratedSDKShipsAQuickstartExampleThatBuildsAClientAndCall
 			t.Errorf("expected the quickstart to contain %q", want)
 		}
 	}
-	if !strings.Contains(quickstart, "client.Store.GetDefaults(") {
-		t.Errorf("expected the quickstart to call GetDefaults")
+	if !strings.Contains(quickstart, "client.Health.PingHealth(") {
+		t.Errorf("expected the quickstart to call PingHealth")
 	}
 }
 

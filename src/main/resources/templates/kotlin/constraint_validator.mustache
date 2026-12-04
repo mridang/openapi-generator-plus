@@ -2,6 +2,9 @@
 
 package {{invokerPackage}}
 
+{{#constraintModels}}
+import {{modelPackage}}.{{classname}}
+{{/constraintModels}}
 /**
  * Checks a request body against the validation keywords of its schema before it is sent, when
  * [Configuration.validateConstraints] is on.
@@ -13,6 +16,10 @@ package {{invokerPackage}}
  * leaves none unused.
  */
 internal object ConstraintValidator {
+    /* Adapts the validator of one model to the common type of the map, casting once on entry. */
+    private fun <T : Any> checked(validate: (T, String) -> Unit): (Any, String) -> Unit =
+        { value, prefix -> validate(value as T, prefix) }
+
     /** A compiled pattern, or null when the JVM engine cannot compile it. */
     private class Compiled(val regex: Regex?)
 
@@ -22,7 +29,10 @@ internal object ConstraintValidator {
     private val validators: Map<kotlin.reflect.KClass<*>, (Any, String) -> Unit> =
         mapOf(
 {{#constraintModels}}
-            {{modelPackage}}.{{classname}}::class to { value, prefix -> validate{{classname}}(value as {{modelPackage}}.{{classname}}, prefix) },
+            {{classname}}::class to
+                checked(
+                    ::validate{{classname}},
+                ),
 {{/constraintModels}}
         )
 
@@ -59,7 +69,7 @@ internal object ConstraintValidator {
 {{#constraintModels}}
 
     private fun validate{{classname}}(
-        model: {{modelPackage}}.{{classname}},
+        model: {{classname}},
         prefix: String,
     ) {
 {{#vendorExtensions.constraintProps}}

@@ -11,7 +11,7 @@ async function main(): Promise<void> {
   }
   const client = Client.withToken(host, token);
   try {
-    const result = await client.store.getDefaults();
+    const result = await client.health.pingHealth();
     console.log(result);
   } finally {
     await client.close();

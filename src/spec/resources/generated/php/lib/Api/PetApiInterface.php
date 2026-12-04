@@ -23,6 +23,7 @@ use PetstoreClient\Api\Options\AddPetLabelOptions;
 use PetstoreClient\Api\Options\AddPetLabelFormOptions;
 use PetstoreClient\Api\Options\AddPetPhotosOptions;
 use PetstoreClient\Api\Options\AddPetTreatmentOptions;
+use PetstoreClient\Api\Options\AppendPetNoteOptions;
 use PetstoreClient\Api\Options\AttachPetFilesOptions;
 use PetstoreClient\Api\Options\CreateAdoptionOptions;
 use PetstoreClient\Api\Options\DeletePetOptions;
@@ -54,6 +55,8 @@ use PetstoreClient\Api\Options\ListPetsAfterOptions;
 use PetstoreClient\Api\Options\PostNoteOptions;
 use PetstoreClient\Api\Options\PostNoteXmlOptions;
 use PetstoreClient\Api\Options\ReadPetAsMachineOptions;
+use PetstoreClient\Api\Options\RecordPetCatalogEntryOptions;
+use PetstoreClient\Api\Options\RegisterPetWebhookOptions;
 use PetstoreClient\Api\Options\SetPetAvatarOptions;
 use PetstoreClient\Api\Options\SetPetAvatarJpegOptions;
 use PetstoreClient\Api\Options\SetPetAvatarPngOptions;
@@ -165,6 +168,22 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function addPetTreatmentWithHttpInfo(int $petId, \PetstoreClient\Models\PetTreatment $petTreatment, ?AddPetTreatmentOptions $options = null): ApiResult;
+
+    /**
+     * Appends a note to a pet, where every option is optional and the body is a form
+     * @param AppendPetNoteOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function appendPetNote(int $petId, ?AppendPetNoteOptions $options = null): void;
+
+    /**
+     * @param AppendPetNoteOptions|null $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function appendPetNoteWithHttpInfo(int $petId, ?AppendPetNoteOptions $options = null): ApiResult;
 
     /**
      * Attach files in a multipart/mixed request
@@ -866,6 +885,38 @@ interface PetApiInterface
      * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
      */
     public function readPetAsMachineWithHttpInfo(int $petId, ?ReadPetAsMachineOptions $options = null): ApiResult;
+
+    /**
+     * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+     * @param RecordPetCatalogEntryOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function recordPetCatalogEntry(int $petId, \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ?RecordPetCatalogEntryOptions $options = null): void;
+
+    /**
+     * @param RecordPetCatalogEntryOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function recordPetCatalogEntryWithHttpInfo(int $petId, \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ?RecordPetCatalogEntryOptions $options = null): ApiResult;
+
+    /**
+     * Registers a callback for a pet, with a uri query parameter and a required uri form field
+     * @param RegisterPetWebhookOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function registerPetWebhook(int $petId, RegisterPetWebhookOptions $options): void;
+
+    /**
+     * @param RegisterPetWebhookOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function registerPetWebhookWithHttpInfo(int $petId, RegisterPetWebhookOptions $options): ApiResult;
 
     /**
      * Set the pet's profile photo

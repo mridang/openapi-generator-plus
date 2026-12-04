@@ -13,6 +13,7 @@ from petstore_client.auth.api_key_location import ApiKeyLocation
 from petstore_client.auth.bearer_authenticator import BearerAuthenticator
 from petstore_client.auth.http_aware_authenticator import HttpAwareAuthenticator
 from petstore_client.api.adoptions_api import AdoptionsApi, AdoptionsApiProtocol
+from petstore_client.api.health_api import HealthApi, HealthApiProtocol
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi, StoreApiProtocol
@@ -101,6 +102,7 @@ class TestClient:
         client = Client(authenticator)
 
         assert client.adoptions is not None
+        assert client.health is not None
         assert client.pet is not None
         assert client.problems is not None
         assert client.store is not None
@@ -471,6 +473,8 @@ class TestClientSchemeCredentials:
 
         assert client.adoptions._authenticator is default
         assert list(client.adoptions._scheme_authenticators.values()) == [held]
+        assert client.health._authenticator is default
+        assert list(client.health._scheme_authenticators.values()) == [held]
         assert client.pet._authenticator is default
         assert list(client.pet._scheme_authenticators.values()) == [held]
         assert client.problems._authenticator is default
@@ -520,6 +524,7 @@ class TestClientSchemeCredentials:
         )
 
         assert client.adoptions._config.call_hook is hook
+        assert client.health._config.call_hook is hook
         assert client.pet._config.call_hook is hook
         assert client.problems._config.call_hook is hook
         assert client.store._config.call_hook is hook
@@ -823,6 +828,7 @@ class _FakeClient:
     def __init__(self) -> None:
         self.closed = 0
         self._adoptions = cast(AdoptionsApiProtocol, _FakeGroup())
+        self._health = cast(HealthApiProtocol, _FakeGroup())
         self._pet = cast(PetApiProtocol, _FakeGroup())
         self._problems = cast(ProblemsApiProtocol, _FakeGroup())
         self._store = cast(StoreApiProtocol, _FakeGroup())
@@ -830,6 +836,10 @@ class _FakeClient:
     @property
     def adoptions(self) -> AdoptionsApiProtocol:
         return self._adoptions
+
+    @property
+    def health(self) -> HealthApiProtocol:
+        return self._health
 
     @property
     def pet(self) -> PetApiProtocol:
@@ -871,6 +881,11 @@ class TestMocking:
         assert "get_adoption_with_http_info" in adoptions_listed
         assert "upload_adoption_contract" in adoptions_listed
         assert "upload_adoption_contract_with_http_info" in adoptions_listed
+        health_group: HealthApiProtocol = client.health
+        health_listed = _public_names(HealthApiProtocol)
+        assert health_group is client.health
+        assert "ping_health" in health_listed
+        assert "ping_health_with_http_info" in health_listed
         pet_group: PetApiProtocol = client.pet
         pet_listed = _public_names(PetApiProtocol)
         assert pet_group is client.pet
@@ -884,6 +899,8 @@ class TestMocking:
         assert "add_pet_photos_with_http_info" in pet_listed
         assert "add_pet_treatment" in pet_listed
         assert "add_pet_treatment_with_http_info" in pet_listed
+        assert "append_pet_note" in pet_listed
+        assert "append_pet_note_with_http_info" in pet_listed
         assert "attach_pet_files" in pet_listed
         assert "attach_pet_files_with_http_info" in pet_listed
         assert "create_adoption" in pet_listed
@@ -946,6 +963,10 @@ class TestMocking:
         assert "post_note_xml_with_http_info" in pet_listed
         assert "read_pet_as_machine" in pet_listed
         assert "read_pet_as_machine_with_http_info" in pet_listed
+        assert "record_pet_catalog_entry" in pet_listed
+        assert "record_pet_catalog_entry_with_http_info" in pet_listed
+        assert "register_pet_webhook" in pet_listed
+        assert "register_pet_webhook_with_http_info" in pet_listed
         assert "set_pet_avatar" in pet_listed
         assert "set_pet_avatar_with_http_info" in pet_listed
         assert "set_pet_avatar_jpeg" in pet_listed
@@ -1053,6 +1074,7 @@ class TestMocking:
         self,
     ) -> None:
         assert _public_names(AdoptionsApiProtocol) == _public_names(AdoptionsApi)
+        assert _public_names(HealthApiProtocol) == _public_names(HealthApi)
         assert _public_names(PetApiProtocol) == _public_names(PetApi)
         assert _public_names(ProblemsApiProtocol) == _public_names(ProblemsApi)
         assert _public_names(StoreApiProtocol) == _public_names(StoreApi)
@@ -1065,6 +1087,7 @@ class TestMocking:
         via_protocol: ClientProtocol = client
 
         assert via_protocol.adoptions is client.adoptions
+        assert via_protocol.health is client.health
         assert via_protocol.pet is client.pet
         assert via_protocol.problems is client.problems
         assert via_protocol.store is client.store
@@ -1081,6 +1104,7 @@ class TestMocking:
         via_protocol = cast(ClientProtocol, fake)
 
         assert via_protocol.adoptions is not None
+        assert via_protocol.health is not None
         assert via_protocol.pet is not None
         assert via_protocol.problems is not None
         assert via_protocol.store is not None

@@ -35,6 +35,7 @@ import {
   PetOffsetPage,
   PetPageNumberPage,
   PetPassport,
+  PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
   PetTreatment,
   Photo,
   PostNoteRequest,
@@ -43,6 +44,7 @@ import {
 } from "../models/index.js";
 import type { AddPetLabelFormOptions } from "./options/add-pet-label-form-options.js";
 import type { AddPetPhotosOptions } from "./options/add-pet-photos-options.js";
+import type { AppendPetNoteOptions } from "./options/append-pet-note-options.js";
 import type { AttachPetFilesOptions } from "./options/attach-pet-files-options.js";
 import type { DeletePetOptions } from "./options/delete-pet-options.js";
 import type { FindPetsByStatusOptions } from "./options/find-pets-by-status-options.js";
@@ -60,6 +62,7 @@ import type { ListPetNotesOptions } from "./options/list-pet-notes-options.js";
 import type { ListPetOffsetsOptions } from "./options/list-pet-offsets-options.js";
 import type { ListPetPageNumbersOptions } from "./options/list-pet-page-numbers-options.js";
 import type { ListPetsAfterOptions } from "./options/list-pets-after-options.js";
+import type { RegisterPetWebhookOptions } from "./options/register-pet-webhook-options.js";
 import type { SetPetPreferencesOptions } from "./options/set-pet-preferences-options.js";
 import type { UploadPetCertificateOptions } from "./options/upload-pet-certificate-options.js";
 import type { UploadPetDocumentOptions } from "./options/upload-pet-document-options.js";
@@ -297,6 +300,16 @@ export interface PetApiInterface {
     petTreatment: DeepInput<PetTreatment>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<PetTreatment>>;
+  appendPetNote(
+    petId: bigint,
+    options?: AppendPetNoteOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  appendPetNoteWithHttpInfo(
+    petId: bigint,
+    options?: AppendPetNoteOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
   attachPetFiles(
     petId: bigint,
     options: AttachPetFilesOptions,
@@ -607,6 +620,26 @@ export interface PetApiInterface {
     petId: bigint,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<Pet>>;
+  recordPetCatalogEntry(
+    petId: bigint,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  recordPetCatalogEntryWithHttpInfo(
+    petId: bigint,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
+  registerPetWebhook(
+    petId: bigint,
+    options: RegisterPetWebhookOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  registerPetWebhookWithHttpInfo(
+    petId: bigint,
+    options: RegisterPetWebhookOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
   setPetAvatar(
     petId: bigint,
     setPetAvatarRequest: DeepInput<SetPetAvatarRequest>,
@@ -1146,6 +1179,82 @@ export class PetApi extends BaseApi implements PetApiInterface {
       "addPetTreatment",
       "/pet/{petId}/treatment",
       "PetTreatment",
+    );
+  }
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   * @param petId  (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.note  (optional)
+   * @param options.pinned  (optional)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async appendPetNote(
+    petId: bigint,
+    options?: AppendPetNoteOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.appendPetNoteWithHttpInfo(petId, options, requestOptions);
+  }
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async appendPetNoteWithHttpInfo(
+    petId: bigint,
+    options?: AppendPetNoteOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.appendPetNote",
+      );
+    }
+    let path = `/pet/{petId}/notes/append`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    const formBody: Record<string, unknown> = {};
+    if (options?.note != null) {
+      formBody["note"] = options.note;
+    }
+    if (options?.pinned != null) {
+      formBody["pinned"] = options.pinned;
+    }
+
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      formBody,
+      [],
+      "application/x-www-form-urlencoded",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "appendPetNote",
+      requestOptions,
+      undefined,
+      "appendPetNote",
+      "/pet/{petId}/notes/append",
     );
   }
 
@@ -4339,6 +4448,197 @@ export class PetApi extends BaseApi implements PetApiInterface {
       undefined,
       "readPetAsMachine",
       "/pet/{petId}/machine-read",
+    );
+  }
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+   * @param petId  (required)
+   * @param petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async recordPetCatalogEntry(
+    petId: bigint,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.recordPetCatalogEntryWithHttpInfo(
+      petId,
+      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      requestOptions,
+    );
+  }
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async recordPetCatalogEntryWithHttpInfo(
+    petId: bigint,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.recordPetCatalogEntry",
+      );
+    }
+    if (
+      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields ==
+      null
+    ) {
+      throw new TypeError(
+        "Missing the required parameter 'petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields' when calling PetApi.recordPetCatalogEntry",
+      );
+    }
+    let path = `/pet/{petId}/catalog-entries`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "recordPetCatalogEntry",
+      requestOptions,
+      undefined,
+      "recordPetCatalogEntry",
+      "/pet/{petId}/catalog-entries",
+      "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
+    );
+  }
+
+  /**
+   * Registers a callback for a pet, with a uri query parameter and a required uri form field
+   * @param petId  (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.callbackUri  (required)
+   * @param options.filter  (optional)
+   * @param options.url  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async registerPetWebhook(
+    petId: bigint,
+    options: RegisterPetWebhookOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.registerPetWebhookWithHttpInfo(petId, options, requestOptions);
+  }
+
+  /**
+   * Registers a callback for a pet, with a uri query parameter and a required uri form field (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   */
+  async registerPetWebhookWithHttpInfo(
+    petId: bigint,
+    options: RegisterPetWebhookOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.registerPetWebhook",
+      );
+    }
+    if (options?.callbackUri == null || options.callbackUri === "") {
+      throw new TypeError(
+        "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook",
+      );
+    }
+    if (options?.url == null || options.url === "") {
+      throw new TypeError(
+        "Missing the required parameter 'url' when calling PetApi.registerPetWebhook",
+      );
+    }
+    let path = `/pet/{petId}/webhooks`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    if (options?.callbackUri != null) {
+      queryParams["callbackUri"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "callbackUri",
+          options.callbackUri,
+          "query",
+          "URI",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    if (options?.filter != null) {
+      queryParams["filter"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "filter",
+          options.filter,
+          "query",
+          "unknown",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    const headerParams: Record<string, string> = {};
+    const formBody: Record<string, unknown> = {};
+    if (options?.url != null) {
+      formBody["Url"] = options.url;
+    }
+
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      formBody,
+      [],
+      "application/x-www-form-urlencoded",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "registerPetWebhook",
+      requestOptions,
+      undefined,
+      "registerPetWebhook",
+      "/pet/{petId}/webhooks",
     );
   }
 

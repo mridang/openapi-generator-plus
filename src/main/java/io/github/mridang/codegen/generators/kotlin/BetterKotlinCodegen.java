@@ -1563,6 +1563,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
         keepStringForUriSubformats(property, "String");
+
         // OpenAPI Generator 7.12 has no isDuration flag on CodegenProperty, so
         // surface format:duration to the model template under a plain flag. The
         // template uses it to apply @Contextual, routing the java.time.Duration
@@ -1601,6 +1602,16 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
             nameUnionVariants(model);
+            /* A declared type longer than a line allows (a List of a long model name) is written on its own
+             * line after the colon, so the declaration never runs past the 140-column limit. */
+            for (final List<CodegenProperty> props : List.of(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                for (final CodegenProperty prop : props) {
+                    if (prop.vendorExtensions == null) {
+                        prop.vendorExtensions = new java.util.HashMap<>();
+                    }
+                    prop.vendorExtensions.put("wrapType", prop.dataType != null && prop.dataType.length() > 100);
+                }
+            }
             boolean hasContentEqualsField = false;
             for (final CodegenProperty prop : model.vars) {
                 if (markEquality(prop)) {

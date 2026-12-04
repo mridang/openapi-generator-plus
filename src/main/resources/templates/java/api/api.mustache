@@ -501,6 +501,7 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
 {{/vendorExtensions.op.hasPagesMethod}}
     {{/operation}}
 
+{{#hasBodyReturn}}
     /**
      * Unwrap the body of a body-returning operation, throwing a typed
      * {@link ApiException} when the server returned no decodable body
@@ -525,5 +526,6 @@ public class {{classname}} extends BaseApi implements {{classname}}Interface {
         }
         return data;
     }
+{{/hasBodyReturn}}
 }
 {{/operations}}

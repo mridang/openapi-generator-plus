@@ -218,6 +218,8 @@ type PetApiInterface interface {
 	AddPetPhotosWithHTTPInfo(ctx context.Context, petId int64, options *opts.AddPetPhotosOptions, callOptions ...RequestOption) (*ApiResult[[]Photo], error)
 	AddPetTreatment(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*PetTreatment, error)
 	AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, petTreatment PetTreatment, options *opts.AddPetTreatmentOptions, callOptions ...RequestOption) (*ApiResult[PetTreatment], error)
+	AppendPetNote(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) error
+	AppendPetNoteWithHTTPInfo(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) (*ApiResult[any], error)
 	AttachPetFiles(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ApiResponse, error)
 	AttachPetFilesWithHTTPInfo(ctx context.Context, petId int64, options *opts.AttachPetFilesOptions, callOptions ...RequestOption) (*ApiResult[ApiResponse], error)
 	CreateAdoption(ctx context.Context, adoption Adoption, options *opts.CreateAdoptionOptions, callOptions ...RequestOption) (*Adoption, error)
@@ -288,6 +290,10 @@ type PetApiInterface interface {
 	PostNoteXmlWithHTTPInfo(ctx context.Context, postNoteRequest PostNoteRequest, callOptions ...RequestOption) (*ApiResult[any], error)
 	ReadPetAsMachine(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*Pet, error)
 	ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, options *opts.ReadPetAsMachineOptions, callOptions ...RequestOption) (*ApiResult[Pet], error)
+	RecordPetCatalogEntry(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) error
+	RecordPetCatalogEntryWithHTTPInfo(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (*ApiResult[any], error)
+	RegisterPetWebhook(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) error
+	RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (*ApiResult[any], error)
 	SetPetAvatar(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) error
 	SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (*ApiResult[any], error)
 	SetPetAvatarJpeg(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) error
@@ -924,6 +930,95 @@ func (a *PetApi) AddPetTreatmentWithHTTPInfo(ctx context.Context, petId int64, p
 	return &ApiResult[PetTreatment]{
 		StatusCode: response.StatusCode,
 		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// AppendPetNote Appends a note to a pet, where every option is optional and the body is a form
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: Options for query, header, form, and cookie parameters.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// POST /pet/{petId}/notes/append
+func (a *PetApi) AppendPetNote(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) error {
+	result, err := a.AppendPetNoteWithHTTPInfo(ctx, petId, options, callOptions...)
+	if err != nil {
+		return err
+	}
+	_ = result
+	return nil
+}
+
+// AppendPetNoteWithHTTPInfo performs the AppendPetNote operation and returns the full API result.
+func (a *PetApi) AppendPetNoteWithHTTPInfo(ctx context.Context, petId int64, options *opts.AppendPetNoteOptions, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.AppendPetNote", err)
+	}
+
+	path := "/pet/{petId}/notes/append"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	formBody := make(map[string]any)
+	if options != nil {
+		if options.Note != nil {
+			formBody["note"] = *options.Note
+		}
+		if options.Pinned != nil {
+			formBody["pinned"] = *options.Pinned
+		}
+	}
+	var requestBody any = formBody
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "appendPetNote",
+		urlTemplate:  "/pet/{petId}/notes/append",
+		call:         call,
+		order:        []string{"note", "pinned"},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{},
+		contentType:  "application/x-www-form-urlencoded",
+		returnType:   "",
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
@@ -5643,6 +5738,198 @@ func (a *PetApi) ReadPetAsMachineWithHTTPInfo(ctx context.Context, petId int64, 
 	return &ApiResult[Pet]{
 		StatusCode: response.StatusCode,
 		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// RecordPetCatalogEntry Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// POST /pet/{petId}/catalog-entries
+func (a *PetApi) RecordPetCatalogEntry(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) error {
+	result, err := a.RecordPetCatalogEntryWithHTTPInfo(ctx, petId, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions...)
+	if err != nil {
+		return err
+	}
+	_ = result
+	return nil
+}
+
+// RecordPetCatalogEntryWithHTTPInfo performs the RecordPetCatalogEntry operation and returns the full API result.
+func (a *PetApi) RecordPetCatalogEntryWithHTTPInfo(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.RecordPetCatalogEntry", err)
+	}
+
+	path := "/pet/{petId}/catalog-entries"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+
+	headerParams := make(map[string]string)
+
+	var requestBody any = petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "recordPetCatalogEntry",
+		urlTemplate:  "/pet/{petId}/catalog-entries",
+		call:         call,
+		order:        []string{},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{},
+		contentType:  "application/json",
+		returnType:   "",
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// RegisterPetWebhook Registers a callback for a pet, with a uri query parameter and a required uri form field
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: Options for query, header, form, and cookie parameters.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// POST /pet/{petId}/webhooks
+func (a *PetApi) RegisterPetWebhook(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) error {
+	result, err := a.RegisterPetWebhookWithHTTPInfo(ctx, petId, options, callOptions...)
+	if err != nil {
+		return err
+	}
+	_ = result
+	return nil
+}
+
+// RegisterPetWebhookWithHTTPInfo performs the RegisterPetWebhook operation and returns the full API result.
+func (a *PetApi) RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.RegisterPetWebhook", err)
+	}
+	if options == nil {
+		return nil, fmt.Errorf("%w: options are required when calling PetApi.RegisterPetWebhook", ErrMissingRequiredParameter)
+	}
+
+	if options.CallbackUri == "" {
+		return nil, fmt.Errorf("%w '%s' when calling PetApi.RegisterPetWebhook", ErrMissingRequiredParameter, "callbackUri")
+	}
+
+	if options.Url == "" {
+		return nil, fmt.Errorf("%w '%s' when calling PetApi.RegisterPetWebhook", ErrMissingRequiredParameter, "url")
+	}
+
+	path := "/pet/{petId}/webhooks"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+	/* Required query param: the Options field is a non-pointer value, so it is
+	 * always present (validated above) and serialized directly. */
+	{
+		styledValue, styledErr := serializeStyledChecked("callbackUri", options.CallbackUri, "query", "string", "", "form", true)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		queryParams["callbackUri"] = maybeAllowReserved(styledValue, false)
+	}
+	if options != nil && options.Filter != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("filter", options.Filter, "query", "any", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["filter"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+
+	headerParams := make(map[string]string)
+
+	formBody := make(map[string]any)
+	if options != nil {
+		formBody["Url"] = options.Url
+	}
+	var requestBody any = formBody
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "registerPetWebhook",
+		urlTemplate:  "/pet/{petId}/webhooks",
+		call:         call,
+		order:        []string{"callbackUri", "filter", "Url"},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{},
+		contentType:  "application/x-www-form-urlencoded",
+		returnType:   "",
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil

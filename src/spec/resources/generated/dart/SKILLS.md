@@ -32,7 +32,7 @@ if (token == null) {
 }
 final client = Client.withToken(host: host, accessToken: token);
 try {
-  final result = await client.store.getDefaults(null);
+  final result = await client.health.pingHealth(null);
   print(result);
 } finally {
   client.close();
@@ -364,9 +364,9 @@ Every operation takes an options object as its trailing argument, `null` when no
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> getDefaultsWithinTwoSeconds(Client client) async {
-  await client.store.getDefaults(
-    const GetDefaultsOptions(
+Future<void> pingHealthWithinTwoSeconds(Client client) async {
+  await client.health.pingHealth(
+    const PingHealthOptions(
       timeout: 2000,
       headers: {'X-Trace': 'abc'},
       maxRetries: 0,
@@ -522,10 +522,10 @@ Every operation's options take a `cancellationToken` (a `CancellationToken`, wit
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> getDefaultsCancelled(Client client) async {
+Future<void> pingHealthCancelled(Client client) async {
   final cancellation = CancellationToken();
-  final pending = client.store.getDefaults(
-    GetDefaultsOptions(cancellationToken: cancellation),
+  final pending = client.health.pingHealth(
+    PingHealthOptions(cancellationToken: cancellation),
   );
   cancellation.cancel();
   try {

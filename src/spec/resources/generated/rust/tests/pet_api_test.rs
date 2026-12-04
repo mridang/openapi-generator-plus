@@ -2938,6 +2938,33 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn append_pet_note(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "append_pet_note({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn append_pet_note_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "append_pet_note_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn attach_pet_files(
         &self,
         pet_id: i64,
@@ -3847,6 +3874,62 @@ impl PetApiTrait for FakePetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "read_pet_as_machine_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn record_pet_catalog_entry(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "record_pet_catalog_entry({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn record_pet_catalog_entry_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "record_pet_catalog_entry_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn register_pet_webhook(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "register_pet_webhook({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn register_pet_webhook_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "register_pet_webhook_with_http_info({:?}, options={})",
             pet_id,
             options.is_some()
         ));

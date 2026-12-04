@@ -1872,6 +1872,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             final String phpType = fileType == null ? resolvePhpType(p) : (p.isArray ? "array" : fileType);
             final String phpDocType = fileType == null ? resolvePhpDocType(p) : (p.isArray ? fileType + "[]" : fileType);
             param.put("phpType", phpType);
+            /* mixed already includes null, so a nullable mixed option is written without the ? marker. */
+            param.put("untypedMixed", "mixed".equals(phpType));
             param.put("phpDocType", phpDocType);
             final List<String> exampleLines = exampleDocLines(p);
             param.put("exampleLines", exampleLines);

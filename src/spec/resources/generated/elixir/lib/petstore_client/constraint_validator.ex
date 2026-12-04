@@ -69,6 +69,23 @@ defmodule PetstoreClient.ConstraintValidator do
   defp validate_value(%PetstoreClient.Models.PetPassport{} = value, prefix),
     do: check_pet_passport(value, prefix)
 
+  defp validate_value(
+         %PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries{} = value,
+         prefix
+       ),
+       do: check_pet_store_catalog_entry_batch_of_revision_history_entries(value, prefix)
+
+  defp validate_value(
+         %PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields{} =
+           value,
+         prefix
+       ),
+       do:
+         check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
+           value,
+           prefix
+         )
+
   defp validate_value(%PetstoreClient.Models.PetWithOwner{} = value, prefix),
     do: check_pet_with_owner(value, prefix)
 
@@ -286,6 +303,41 @@ defmodule PetstoreClient.ConstraintValidator do
   defp check_pet_passport(value, prefix) do
     check_field(value.pet, prefix <> "pet", fn field, path ->
       validate_value(field, path <> ".")
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of a `PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries` in declaration order.
+  defp check_pet_store_catalog_entry_batch_of_revision_history_entries(value, prefix) do
+    check_field(value.entries, prefix <> "entries", fn field, path ->
+      field
+      |> Enum.with_index()
+      |> Enum.each(fn {item, index} -> validate_value(item, "#{path}[#{index}].") end)
+
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of a `PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields` in declaration order.
+  defp check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
+         value,
+         prefix
+       ) do
+    check_field(value.label, prefix <> "label", fn field, path ->
+      if longer?(length(String.to_charlist(field)), 40),
+        do: fail(path, "must be at most 40 characters long")
+
+      :ok
+    end)
+
+    check_field(value.note, prefix <> "note", fn field, path ->
+      if longer?(length(String.to_charlist(field)), 120),
+        do: fail(path, "must be at most 120 characters long")
+
       :ok
     end)
 

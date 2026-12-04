@@ -43,7 +43,7 @@ use petstore::Client;
 let host = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")?;
 let token = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")?;
 let client = Client::with_token(Some(&host), Some(&token), None)?;
-let result = client.store.get_defaults(None).await;
+let result = client.health.ping_health(None).await;
 client.close();
 let value = result?;
 println!("{value:?}");
@@ -260,11 +260,13 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `create_adoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `get_adoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `upload_adoption_contract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `ping_health` | `GET /health/ping` | none |
 | `add_pet` | `POST /pet` | none |
 | `add_pet_label` | `POST /pet/{petId}/label` | none |
 | `add_pet_label_form` | `POST /pet/{petId}/label` | none |
 | `add_pet_photos` | `POST /pet/{petId}/photos` | none |
 | `add_pet_treatment` | `POST /pet/{petId}/treatment` | none |
+| `append_pet_note` | `POST /pet/{petId}/notes/append` | none |
 | `attach_pet_files` | `POST /pet/{petId}/attachments` | none |
 | `create_adoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `delete_pet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
@@ -296,6 +298,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `post_note` | `POST /notes` | none |
 | `post_note_xml` | `POST /notes` | none |
 | `read_pet_as_machine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
+| `record_pet_catalog_entry` | `POST /pet/{petId}/catalog-entries` | none |
+| `register_pet_webhook` | `POST /pet/{petId}/webhooks` | none |
 | `set_pet_avatar` | `PUT /pet/{petId}/avatar` | none |
 | `set_pet_avatar_jpeg` | `PUT /pet/{petId}/avatar` | none |
 | `set_pet_avatar_png` | `PUT /pet/{petId}/avatar` | none |

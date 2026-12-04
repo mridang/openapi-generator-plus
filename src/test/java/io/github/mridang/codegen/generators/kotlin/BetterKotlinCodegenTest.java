@@ -393,4 +393,15 @@ class BetterKotlinCodegenTest {
         }
         throw new AssertionError("no line holds " + marker);
     }
+
+    /* The constraint validator names each model by its simple name and imports it, so no line carries a fully qualified model name. */
+    @Test
+    void constraintValidatorImportsItsModelsInsteadOfQualifyingThem() throws java.io.IOException {
+        final String template = Files.readString(
+                Path.of("src/main/resources/templates/kotlin/constraint_validator.mustache"));
+        assertFalse(template.contains("{{modelPackage}}.{{classname}}::class"));
+        assertFalse(template.contains(": {{modelPackage}}."));
+        assertFalse(template.contains("as {{modelPackage}}."));
+        assertTrue(template.contains("import {{modelPackage}}.{{classname}}"));
+    }
 }

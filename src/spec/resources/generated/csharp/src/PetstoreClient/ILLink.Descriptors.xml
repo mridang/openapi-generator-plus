@@ -64,6 +64,14 @@
         <type fullname="PetstoreClient.Models.PetOffsetPage" preserve="all" />
         <type fullname="PetstoreClient.Models.PetPageNumberPage" preserve="all" />
         <type fullname="PetstoreClient.Models.PetPassport" preserve="all" />
+        <type
+            fullname="PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries"
+            preserve="all"
+        />
+        <type
+            fullname="PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"
+            preserve="all"
+        />
         <type fullname="PetstoreClient.Models.PetTreatment" preserve="all" />
         <type fullname="PetstoreClient.Models.PetWithOwner" preserve="all" />
         <type fullname="PetstoreClient.Models.Photo" preserve="all" />

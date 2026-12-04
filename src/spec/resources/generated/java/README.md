@@ -49,7 +49,7 @@ import com.example.petstore.Client;
 String host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
 String token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
 try (Client client = Client.withToken(host, token)) {
-    var result = client.store.getDefaults();
+    var result = client.health.pingHealth();
     System.out.println(result);
 }
 ```
@@ -236,6 +236,7 @@ Every API group has an interface (`AdoptionsApiInterface`) and the client has on
 
 ```java file
 import com.example.petstore.api.AdoptionsApiInterface;
+import com.example.petstore.api.HealthApiInterface;
 import com.example.petstore.api.PetApiInterface;
 import com.example.petstore.api.ProblemsApiInterface;
 import com.example.petstore.api.StoreApiInterface;
@@ -267,6 +268,11 @@ final class FakeExample {
             @Override
             public AdoptionsApiInterface getAdoptions() {
                 return fake(AdoptionsApiInterface.class, calls);
+            }
+
+            @Override
+            public HealthApiInterface getHealth() {
+                return fake(HealthApiInterface.class, calls);
             }
 
             @Override
@@ -353,11 +359,13 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
 | `addPetLabelForm` | `POST /pet/{petId}/label` | none |
 | `addPetPhotos` | `POST /pet/{petId}/photos` | none |
 | `addPetTreatment` | `POST /pet/{petId}/treatment` | none |
+| `appendPetNote` | `POST /pet/{petId}/notes/append` | none |
 | `attachPetFiles` | `POST /pet/{petId}/attachments` | none |
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `deletePet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
@@ -389,6 +397,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `postNote` | `POST /notes` | none |
 | `postNoteXml` | `POST /notes` | none |
 | `readPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
+| `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
+| `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |

@@ -780,7 +780,8 @@ sealed interface {{classname}} {
 {{^isEnum}}
 
   /** The `{{name}}` property. */
-  val {{name}}: {{{dataType}}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}
+  val {{name}}:{{#vendorExtensions.wrapType}}
+      {{{dataType}}}{{/vendorExtensions.wrapType}}{{^vendorExtensions.wrapType}} {{{dataType}}}{{/vendorExtensions.wrapType}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}
 {{/isEnum}}
 {{/vars}}
 
@@ -959,7 +960,8 @@ data class {{classname}}(
 {{/vendorExtensions.isDuration}}{{^vendorExtensions.isDecimalString}}{{#isDecimal}}  @Contextual
 {{/isDecimal}}{{^isDecimal}}{{#isNumber}}  @Contextual
 {{/isNumber}}{{/isDecimal}}{{/vendorExtensions.isDecimalString}}{{^required}}{{#vendorExtensions.writesNull}}  @{{invokerPackage}}.WritesNull
-{{/vendorExtensions.writesNull}}{{/required}}  {{#vendorExtensions.overridesBase}}override {{/vendorExtensions.overridesBase}}val {{name}}: {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}{{^required}} = {{#isContainer}}{{#vendorExtensions.containerDefault}}{{{defaultValue}}}{{/vendorExtensions.containerDefault}}{{^vendorExtensions.containerDefault}}null{{/vendorExtensions.containerDefault}}{{/isContainer}}{{^isContainer}}{{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}{{^vendorExtensions.siblingDefaultIsEnum}}null{{/vendorExtensions.siblingDefaultIsEnum}}{{#vendorExtensions.siblingDefaultIsEnum}}{{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isContainer}}{{/required}}{{#required}}{{^isContainer}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isContainer}}{{/required}},
+{{/vendorExtensions.writesNull}}{{/required}}  {{#vendorExtensions.overridesBase}}override {{/vendorExtensions.overridesBase}}val {{name}}: {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{#vendorExtensions.wrapType}}
+        {{{dataType}}}{{/vendorExtensions.wrapType}}{{^vendorExtensions.wrapType}}{{{dataType}}}{{/vendorExtensions.wrapType}}{{/isEnum}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}{{^required}} = {{#isContainer}}{{#vendorExtensions.containerDefault}}{{{defaultValue}}}{{/vendorExtensions.containerDefault}}{{^vendorExtensions.containerDefault}}null{{/vendorExtensions.containerDefault}}{{/isContainer}}{{^isContainer}}{{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}{{^vendorExtensions.siblingDefaultIsEnum}}null{{/vendorExtensions.siblingDefaultIsEnum}}{{#vendorExtensions.siblingDefaultIsEnum}}{{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isContainer}}{{/required}}{{#required}}{{^isContainer}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isContainer}}{{/required}},
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
   {{! The overflow bucket is a constructor parameter so that copy() carries it and

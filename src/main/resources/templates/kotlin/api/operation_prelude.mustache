@@ -15,13 +15,11 @@
         requireNotNull({{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{#isString}}
-{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
         require({{paramName}}.isNotEmpty()) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{/required}}
 {{/pathParams}}
 {{#bodyParam}}
@@ -37,25 +35,21 @@
 {{#queryParams}}
 {{#required}}
 {{#vendorExtensions.param.queryRequiredNullable}}
-{{#isString}}
-{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
         require(options.{{paramName}}?.isNotEmpty() != false) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{/vendorExtensions.param.queryRequiredNullable}}
 {{^vendorExtensions.param.queryRequiredNullable}}
         requireNotNull(options.{{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{#isString}}
-{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
         require(options.{{paramName}}.isNotEmpty()) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{/vendorExtensions.param.queryRequiredNullable}}
 {{/required}}
 {{/queryParams}}
@@ -64,13 +58,11 @@
         requireNotNull(options.{{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{#isString}}
-{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
         require(options.{{paramName}}.isNotEmpty()) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{/required}}
 {{/headerParams}}
 {{#formParams}}
@@ -78,13 +70,11 @@
         requireNotNull(options.{{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{#isString}}
-{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
         require(options.{{paramName}}.isNotEmpty()) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{/required}}
 {{/formParams}}
 {{#cookieParams}}
@@ -92,13 +82,11 @@
         requireNotNull(options.{{paramName}}) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{#isString}}
-{{^isUuid}}
+{{#vendorExtensions.param.stringTyped}}
         require(options.{{paramName}}.isNotEmpty()) {
             "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}"
         }
-{{/isUuid}}
-{{/isString}}
+{{/vendorExtensions.param.stringTyped}}
 {{/required}}
 {{/cookieParams}}
         var path{{^pathParams}} = "{{{path}}}"{{/pathParams}}{{#pathParams}}{{#-first}} =

@@ -1,6 +1,8 @@
 mod adoptions_api;
 pub use adoptions_api::*;
 pub(crate) mod base_api;
+mod health_api;
+pub use health_api::*;
 mod pet_api;
 pub use pet_api::*;
 mod problems_api;

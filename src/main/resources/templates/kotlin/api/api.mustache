@@ -190,7 +190,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 ),
 {{/vendorExtensions.op.hasErrorSchemaResponses}}
                 operationId = "{{#lambda.kotlinString}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.kotlinString}}",
-                urlTemplate = "{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}",
+                urlTemplate = "{{#lambda.kotlinChunked}}{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}{{/lambda.kotlinChunked}}",
                 decoder = {{#vendorExtensions.op.streamTyped}}{ objectSerializer.deserialize<{{{vendorExtensions.op.streamItemKotlin}}}>(it) }{{/vendorExtensions.op.streamTyped}}{{^vendorExtensions.op.streamTyped}}null{{/vendorExtensions.op.streamTyped}},
 {{#vendorExtensions.op.streamsSse}}
                 terminator = {{#hasSseTerminator}}"{{{sseTerminator}}}"{{/hasSseTerminator}}{{^hasSseTerminator}}null{{/hasSseTerminator}},
@@ -270,14 +270,20 @@ class {{classname}} : BaseApi, {{classname}}Interface {
     @Deprecated("This operation is deprecated.")
 {{/isDeprecated}}
     override suspend fun {{operationId}}({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}: {{{dataType}}}{{#nullable}}?{{/nullable}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType: String?{{/vendorExtensions.op.hasMultipleConsumes}}): {{{returnType}}}{{^returnType}}Unit{{/returnType}} {
-        {{#returnType}}return {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}).let { result ->
+        {{#returnType}}return {{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}
+            {{paramName}},{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}
+            requestContentType,{{/vendorExtensions.op.hasMultipleConsumes}}
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for {{operationId}} but received none",
                 result.headers,
                 result.rawBody,
             )
-        }{{/returnType}}{{^returnType}}{{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}, requestContentType{{/vendorExtensions.op.hasMultipleConsumes}}){{/returnType}}
+        }{{/returnType}}{{^returnType}}{{operationId}}WithHttpInfo({{#vendorExtensions.op.signatureArgs}}
+            {{paramName}},{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.hasMultipleConsumes}}
+            requestContentType,{{/vendorExtensions.op.hasMultipleConsumes}}
+        ){{/returnType}}
     }
 
     /** Same as [{{operationId}}] but returns the full [ApiResult] (status code, headers and body). */
@@ -301,7 +307,9 @@ class {{classname}} : BaseApi, {{classname}}Interface {
             queryParams.clear()
         }
 {{/vendorExtensions.op.pagination.isUrlPaged}}
-        return {{#vendorExtensions.op.streamsBinary}}invokeApiForStream{{/vendorExtensions.op.streamsBinary}}{{^vendorExtensions.op.streamsBinary}}invokeApiForResult{{#returnType}}<{{{returnType}}}>{{/returnType}}{{^returnType}}<Unit>{{/returnType}}{{/vendorExtensions.op.streamsBinary}}(
+        return {{#vendorExtensions.op.streamsBinary}}invokeApiForStream{{/vendorExtensions.op.streamsBinary}}{{^vendorExtensions.op.streamsBinary}}invokeApiForResult{{#returnType}}<
+            {{{returnType}}},
+        >{{/returnType}}{{^returnType}}<Unit>{{/returnType}}{{/vendorExtensions.op.streamsBinary}}(
                 "{{httpMethod}}",
                 path,
                 queryParams,
@@ -318,7 +326,7 @@ class {{classname}} : BaseApi, {{classname}}Interface {
                 callMaxRetries = callMaxRetries,
                 callRawQuery = {{#vendorExtensions.op.pagination.isUrlPaged}}if (pageUrl != null) null else {{/vendorExtensions.op.pagination.isUrlPaged}}callRawQuery,
                 operationId = "{{#lambda.kotlinString}}{{#operationIdOriginal}}{{{operationIdOriginal}}}{{/operationIdOriginal}}{{^operationIdOriginal}}{{{operationId}}}{{/operationIdOriginal}}{{/lambda.kotlinString}}",
-                urlTemplate = "{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}"{{#vendorExtensions.op.hasMultiple2xx}},
+                urlTemplate = "{{#lambda.kotlinChunked}}{{#lambda.kotlinString}}{{{path}}}{{/lambda.kotlinString}}{{/lambda.kotlinChunked}}"{{#vendorExtensions.op.hasMultiple2xx}},
                 decodeSuccess = { status, text ->
                     when {
 {{#vendorExtensions.op.successResponses}}

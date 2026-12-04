@@ -119,7 +119,10 @@ class StoreApi :
         account: Account,
         options: CreateAccountOptions?,
     ): Account =
-        createAccountWithHttpInfo(account, options).let { result ->
+        createAccountWithHttpInfo(
+            account,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for createAccount but received none",
@@ -143,7 +146,9 @@ class StoreApi :
         var path = "/store/account"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Account>(
+        return invokeApiForResult<
+            Account,
+        >(
             "POST",
             path,
             queryParams,
@@ -174,7 +179,10 @@ class StoreApi :
         orderId: Long,
         options: DeleteOrderOptions?,
     ) {
-        deleteOrderWithHttpInfo(orderId, options)
+        deleteOrderWithHttpInfo(
+            orderId,
+            options,
+        )
     }
 
     /** Same as [deleteOrder] but returns the full [ApiResult] (status code, headers and body). */
@@ -339,7 +347,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getAuditTrail(options: GetAuditTrailOptions?): ApiResponse =
-        getAuditTrailWithHttpInfo(options).let { result ->
+        getAuditTrailWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getAuditTrail but received none",
@@ -357,7 +367,9 @@ class StoreApi :
         var path = "/store/audit"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<ApiResponse>(
+        return invokeApiForResult<
+            ApiResponse,
+        >(
             "GET",
             path,
             queryParams,
@@ -387,7 +399,10 @@ class StoreApi :
         pathSwatch: Swatch,
         options: GetBySwatchOptions?,
     ): Category =
-        getBySwatchWithHttpInfo(pathSwatch, options).let { result ->
+        getBySwatchWithHttpInfo(
+            pathSwatch,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getBySwatch but received none",
@@ -436,7 +451,9 @@ class StoreApi :
                     false,
                 ) as String
         }
-        return invokeApiForResult<Category>(
+        return invokeApiForResult<
+            Category,
+        >(
             "GET",
             path,
             queryParams,
@@ -462,7 +479,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getDefaults(options: GetDefaultsOptions?): Defaults =
-        getDefaultsWithHttpInfo(options).let { result ->
+        getDefaultsWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getDefaults but received none",
@@ -480,7 +499,9 @@ class StoreApi :
         var path = "/store/defaults"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Defaults>(
+        return invokeApiForResult<
+            Defaults,
+        >(
             "GET",
             path,
             queryParams,
@@ -506,7 +527,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getDepartment(options: GetDepartmentOptions?): Department =
-        getDepartmentWithHttpInfo(options).let { result ->
+        getDepartmentWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getDepartment but received none",
@@ -524,7 +547,9 @@ class StoreApi :
         var path = "/store/department"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Department>(
+        return invokeApiForResult<
+            Department,
+        >(
             "GET",
             path,
             queryParams,
@@ -550,7 +575,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getGroupedCategories(options: GetGroupedCategoriesOptions?): List<Map<String, Category>> =
-        getGroupedCategoriesWithHttpInfo(options).let { result ->
+        getGroupedCategoriesWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getGroupedCategories but received none",
@@ -568,7 +595,9 @@ class StoreApi :
         var path = "/store/grouped-categories"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<List<Map<String, Category>>>(
+        return invokeApiForResult<
+            List<Map<String, Category>>,
+        >(
             "GET",
             path,
             queryParams,
@@ -594,7 +623,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getInventory(options: GetInventoryOptions?): Map<String, Int> =
-        getInventoryWithHttpInfo(options).let { result ->
+        getInventoryWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getInventory but received none",
@@ -612,7 +643,9 @@ class StoreApi :
         var path = "/store/inventory"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Map<String, Int>>(
+        return invokeApiForResult<
+            Map<String, Int>,
+        >(
             "GET",
             path,
             queryParams,
@@ -638,7 +671,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getMatrix(options: GetMatrixOptions?): List<List<Int>> =
-        getMatrixWithHttpInfo(options).let { result ->
+        getMatrixWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getMatrix but received none",
@@ -656,7 +691,9 @@ class StoreApi :
         var path = "/store/matrix"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<List<List<Int>>>(
+        return invokeApiForResult<
+            List<List<Int>>,
+        >(
             "GET",
             path,
             queryParams,
@@ -694,7 +731,11 @@ class StoreApi :
         server: GetMemoServer?,
         options: GetMemoOptions?,
     ): Memo =
-        getMemoWithHttpInfo(memoId, server, options).let { result ->
+        getMemoWithHttpInfo(
+            memoId,
+            server,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getMemo but received none",
@@ -733,7 +774,9 @@ class StoreApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Memo>(
+        return invokeApiForResult<
+            Memo,
+        >(
             "GET",
             path,
             queryParams,
@@ -759,7 +802,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getNativeAmount(options: GetNativeAmountOptions?): BigDecimal =
-        getNativeAmountWithHttpInfo(options).let { result ->
+        getNativeAmountWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getNativeAmount but received none",
@@ -777,7 +822,9 @@ class StoreApi :
         var path = "/store/native-values/amount"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<BigDecimal>(
+        return invokeApiForResult<
+            BigDecimal,
+        >(
             "GET",
             path,
             queryParams,
@@ -803,7 +850,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getNativeValues(options: GetNativeValuesOptions?): NativeValues =
-        getNativeValuesWithHttpInfo(options).let { result ->
+        getNativeValuesWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getNativeValues but received none",
@@ -849,7 +898,9 @@ class StoreApi :
             headerParams["X-Address6"] =
                 ValueSerializer.serializeStyled("X-Address6", options!!.xAddress6, "header", "String", null, "simple", false) as String
         }
-        return invokeApiForResult<NativeValues>(
+        return invokeApiForResult<
+            NativeValues,
+        >(
             "GET",
             path,
             queryParams,
@@ -881,7 +932,10 @@ class StoreApi :
         orderId: Long,
         options: GetOrderByIdOptions?,
     ): Order =
-        getOrderByIdWithHttpInfo(orderId, options).let { result ->
+        getOrderByIdWithHttpInfo(
+            orderId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getOrderById but received none",
@@ -910,7 +964,9 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Order>(
+        return invokeApiForResult<
+            Order,
+        >(
             "GET",
             path,
             queryParams,
@@ -940,7 +996,10 @@ class StoreApi :
         trackingId: Uuid,
         options: GetOrderByTrackingIdOptions,
     ): Order =
-        getOrderByTrackingIdWithHttpInfo(trackingId, options).let { result ->
+        getOrderByTrackingIdWithHttpInfo(
+            trackingId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getOrderByTrackingId but received none",
@@ -987,7 +1046,9 @@ class StoreApi :
             false,
         )
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Order>(
+        return invokeApiForResult<
+            Order,
+        >(
             "GET",
             path,
             queryParams,
@@ -1013,7 +1074,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getStockItem(options: GetStockItemOptions?): StockItem =
-        getStockItemWithHttpInfo(options).let { result ->
+        getStockItemWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getStockItem but received none",
@@ -1039,7 +1102,9 @@ class StoreApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<StockItem>(
+        return invokeApiForResult<
+            StockItem,
+        >(
             "GET",
             path,
             queryParams,
@@ -1065,7 +1130,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getSwatch(options: GetSwatchOptions?): Swatch =
-        getSwatchWithHttpInfo(options).let { result ->
+        getSwatchWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getSwatch but received none",
@@ -1083,7 +1150,9 @@ class StoreApi :
         var path = "/store/swatch"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Swatch>(
+        return invokeApiForResult<
+            Swatch,
+        >(
             "GET",
             path,
             queryParams,
@@ -1109,7 +1178,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getSwatchGroups(options: GetSwatchGroupsOptions?): List<Map<String, Swatch>> =
-        getSwatchGroupsWithHttpInfo(options).let { result ->
+        getSwatchGroupsWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getSwatchGroups but received none",
@@ -1127,7 +1198,9 @@ class StoreApi :
         var path = "/store/swatch-groups"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<List<Map<String, Swatch>>>(
+        return invokeApiForResult<
+            List<Map<String, Swatch>>,
+        >(
             "GET",
             path,
             queryParams,
@@ -1153,7 +1226,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getTimestampGroups(options: GetTimestampGroupsOptions?): List<Map<String, OffsetDateTime>> =
-        getTimestampGroupsWithHttpInfo(options).let { result ->
+        getTimestampGroupsWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getTimestampGroups but received none",
@@ -1171,7 +1246,9 @@ class StoreApi :
         var path = "/store/timestamp-groups"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<List<Map<String, OffsetDateTime>>>(
+        return invokeApiForResult<
+            List<Map<String, OffsetDateTime>>,
+        >(
             "GET",
             path,
             queryParams,
@@ -1197,7 +1274,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getTree(options: GetTreeOptions?): TreeNode =
-        getTreeWithHttpInfo(options).let { result ->
+        getTreeWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getTree but received none",
@@ -1215,7 +1294,9 @@ class StoreApi :
         var path = "/store/tree"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<TreeNode>(
+        return invokeApiForResult<
+            TreeNode,
+        >(
             "GET",
             path,
             queryParams,
@@ -1246,7 +1327,10 @@ class StoreApi :
         memoId: String,
         options: HeadMemoOptions?,
     ) {
-        headMemoWithHttpInfo(memoId, options)
+        headMemoWithHttpInfo(
+            memoId,
+            options,
+        )
     }
 
     /** Same as [headMemo] but returns the full [ApiResult] (status code, headers and body). */
@@ -1298,7 +1382,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listNativeAmounts(options: ListNativeAmountsOptions?): List<BigDecimal> =
-        listNativeAmountsWithHttpInfo(options).let { result ->
+        listNativeAmountsWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listNativeAmounts but received none",
@@ -1316,7 +1402,9 @@ class StoreApi :
         var path = "/store/native-values/amounts"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<List<BigDecimal>>(
+        return invokeApiForResult<
+            List<BigDecimal>,
+        >(
             "GET",
             path,
             queryParams,
@@ -1347,7 +1435,10 @@ class StoreApi :
         memoId: String,
         options: OptionsMemoOptions?,
     ) {
-        optionsMemoWithHttpInfo(memoId, options)
+        optionsMemoWithHttpInfo(
+            memoId,
+            options,
+        )
     }
 
     /** Same as [optionsMemo] but returns the full [ApiResult] (status code, headers and body). */
@@ -1414,7 +1505,11 @@ class StoreApi :
         memo: Memo,
         options: PatchMemoOptions?,
     ): Memo =
-        patchMemoWithHttpInfo(memoId, memo, options).let { result ->
+        patchMemoWithHttpInfo(
+            memoId,
+            memo,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for patchMemo but received none",
@@ -1450,7 +1545,9 @@ class StoreApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Memo>(
+        return invokeApiForResult<
+            Memo,
+        >(
             "PATCH",
             path,
             queryParams,
@@ -1481,7 +1578,10 @@ class StoreApi :
         order: Order?,
         options: PlaceOrderOptions?,
     ): Order =
-        placeOrderWithHttpInfo(order, options).let { result ->
+        placeOrderWithHttpInfo(
+            order,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for placeOrder but received none",
@@ -1502,7 +1602,9 @@ class StoreApi :
         var path = "/store/order"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Order>(
+        return invokeApiForResult<
+            Order,
+        >(
             "POST",
             path,
             queryParams,
@@ -1530,7 +1632,9 @@ class StoreApi :
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      */
     override suspend fun reserveStock(options: ReserveStockOptions?): ReserveStockResponse =
-        reserveStockWithHttpInfo(options).let { result ->
+        reserveStockWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for reserveStock but received none",
@@ -1548,7 +1652,9 @@ class StoreApi :
         var path = "/store/reservation"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<ReserveStockResponse>(
+        return invokeApiForResult<
+            ReserveStockResponse,
+        >(
             "POST",
             path,
             queryParams,
@@ -1583,7 +1689,9 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun searchStore(options: SearchStoreOptions?): List<Order> =
-        searchStoreWithHttpInfo(options).let { result ->
+        searchStoreWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for searchStore but received none",
@@ -1623,7 +1731,9 @@ class StoreApi :
         if (options?.xFilter != null) {
             headerParams["X-Filter"] = ValueSerializer.serializeContent("X-Filter", options!!.xFilter, "header") as String
         }
-        return invokeApiForResult<List<Order>>(
+        return invokeApiForResult<
+            List<Order>,
+        >(
             "GET",
             path,
             queryParams,
@@ -1652,7 +1762,10 @@ class StoreApi :
         allowance: Allowance,
         options: SubmitAllowanceOptions?,
     ) {
-        submitAllowanceWithHttpInfo(allowance, options)
+        submitAllowanceWithHttpInfo(
+            allowance,
+            options,
+        )
     }
 
     /** Same as [submitAllowance] but returns the full [ApiResult] (status code, headers and body). */
@@ -1701,7 +1814,10 @@ class StoreApi :
         memoId: String,
         options: TraceMemoOptions?,
     ) {
-        traceMemoWithHttpInfo(memoId, options)
+        traceMemoWithHttpInfo(
+            memoId,
+            options,
+        )
     }
 
     /** Same as [traceMemo] but returns the full [ApiResult] (status code, headers and body). */

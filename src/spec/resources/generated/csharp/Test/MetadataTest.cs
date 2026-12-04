@@ -801,7 +801,7 @@ public class MetadataTest
             StringComparison.Ordinal
         );
         Assert.Contains(
-            "await client.Store.GetDefaultsAsync()",
+            "await client.Health.PingHealthAsync()",
             quickstart,
             StringComparison.Ordinal
         );

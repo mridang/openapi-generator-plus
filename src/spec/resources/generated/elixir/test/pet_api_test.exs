@@ -2594,6 +2594,24 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
+    def append_pet_note(_api, pet_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :append_pet_note, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def append_pet_note!(_api, pet_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :append_pet_note!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def append_pet_note_with_http_info(_api, pet_id, _options \\ nil, _opts \\ []) do
+      send(self(), {:called, :append_pet_note_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
     def attach_pet_files(_api, pet_id, _options, _opts \\ []) do
       send(self(), {:called, :attach_pet_files, [pet_id]})
       {:error, failure()}
@@ -3258,6 +3276,60 @@ defmodule PetstoreClient.Api.PetApiTest do
     @impl true
     def read_pet_as_machine_with_http_info(_api, pet_id, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :read_pet_as_machine_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def record_pet_catalog_entry(
+          _api,
+          pet_id,
+          _pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+          _options \\ nil,
+          _opts \\ []
+        ) do
+      send(self(), {:called, :record_pet_catalog_entry, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def record_pet_catalog_entry!(
+          _api,
+          pet_id,
+          _pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+          _options \\ nil,
+          _opts \\ []
+        ) do
+      send(self(), {:called, :record_pet_catalog_entry!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def record_pet_catalog_entry_with_http_info(
+          _api,
+          pet_id,
+          _pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+          _options \\ nil,
+          _opts \\ []
+        ) do
+      send(self(), {:called, :record_pet_catalog_entry_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def register_pet_webhook(_api, pet_id, _options, _opts \\ []) do
+      send(self(), {:called, :register_pet_webhook, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def register_pet_webhook!(_api, pet_id, _options, _opts \\ []) do
+      send(self(), {:called, :register_pet_webhook!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def register_pet_webhook_with_http_info(_api, pet_id, _options, _opts \\ []) do
+      send(self(), {:called, :register_pet_webhook_with_http_info, [pet_id]})
       {:error, failure()}
     end
 

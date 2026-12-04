@@ -145,6 +145,14 @@ var constraintsPetNickname = []constraintCheck{
 	{kind: constraintPattern, pattern: "^(?!admin)[a-z']+$", rule: "must match the pattern ^(?!admin)[a-z']+$"},
 }
 
+var constraintsPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsLabel = []constraintCheck{
+	{kind: constraintMaxLength, limit: 40, rule: "must be at most 40 characters long"},
+}
+
+var constraintsPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsNote = []constraintCheck{
+	{kind: constraintMaxLength, limit: 120, rule: "must be at most 120 characters long"},
+}
+
 var constraintsPetWithOwnerNickname = []constraintCheck{
 	{kind: constraintMinLength, limit: 2, rule: "must be at least 2 characters long"},
 	{kind: constraintMaxLength, limit: 8, rule: "must be at most 8 characters long"},
@@ -349,6 +357,34 @@ func validateConstraintValue(value any, path string) error {
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
+	case models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries:
+		return validatePetStoreCatalogEntryBatchOfRevisionHistoryEntriesConstraints(&v, path)
+	case *models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries:
+		return validatePetStoreCatalogEntryBatchOfRevisionHistoryEntriesConstraints(v, path)
+	case []models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries:
+		for i := range v {
+			if err := validatePetStoreCatalogEntryBatchOfRevisionHistoryEntriesConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
+	case models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+		return validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsConstraints(&v, path)
+	case *models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+		return validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsConstraints(v, path)
+	case []models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+		for i := range v {
+			if err := validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
 	case models.PetWithOwner:
 		return validatePetWithOwnerConstraints(&v, path)
 	case *models.PetWithOwner:
@@ -538,6 +574,29 @@ func validatePetPassportConstraints(o *models.PetPassport, path string) error {
 		return nil
 	}
 	if err := validateConstraintValue(o.Pet, joinConstraintPath(path, "pet")); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validatePetStoreCatalogEntryBatchOfRevisionHistoryEntriesConstraints(o *models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := validateConstraintValue(o.Entries, joinConstraintPath(path, "entries")); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsConstraints(o *models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := checkConstraints(o.Label, joinConstraintPath(path, "label"), constraintsPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsLabel); err != nil {
+		return err
+	}
+	if err := checkConstraints(o.Note, joinConstraintPath(path, "note"), constraintsPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsNote); err != nil {
 		return err
 	}
 	return nil

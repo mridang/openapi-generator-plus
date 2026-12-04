@@ -63,7 +63,7 @@ if (token == null) {
 }
 final client = Client.withToken(host: host, accessToken: token);
 try {
-  final result = await client.store.getDefaults(null);
+  final result = await client.health.pingHealth(null);
   print(result);
 } finally {
   client.close();
@@ -156,10 +156,10 @@ raises `CancelledException`.
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> getDefaultsCancelled(Client client) async {
+Future<void> pingHealthCancelled(Client client) async {
   final cancellation = CancellationToken();
-  final pending = client.store.getDefaults(
-    GetDefaultsOptions(cancellationToken: cancellation),
+  final pending = client.health.pingHealth(
+    PingHealthOptions(cancellationToken: cancellation),
   );
   cancellation.cancel();
   try {
@@ -306,9 +306,9 @@ and anything else is refused before the request is sent.
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> getDefaultsWithinTwoSeconds(Client client) async {
-  await client.store.getDefaults(
-    const GetDefaultsOptions(
+Future<void> pingHealthWithinTwoSeconds(Client client) async {
+  await client.health.pingHealth(
+    const PingHealthOptions(
       timeout: 2000,
       headers: {'X-Trace': 'abc'},
       maxRetries: 0,
@@ -333,11 +333,13 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
 | `addPetLabelForm` | `POST /pet/{petId}/label` | none |
 | `addPetPhotos` | `POST /pet/{petId}/photos` | none |
 | `addPetTreatment` | `POST /pet/{petId}/treatment` | none |
+| `appendPetNote` | `POST /pet/{petId}/notes/append` | none |
 | `attachPetFiles` | `POST /pet/{petId}/attachments` | none |
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `deletePet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
@@ -369,6 +371,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `postNote` | `POST /notes` | none |
 | `postNoteXml` | `POST /notes` | none |
 | `readPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
+| `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
+| `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |

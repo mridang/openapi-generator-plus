@@ -23,6 +23,9 @@ public interface IClient : IDisposable
     /// <summary>API operations for the AdoptionsApi group.</summary>
     IAdoptionsApi Adoptions { get; }
 
+    /// <summary>API operations for the HealthApi group.</summary>
+    IHealthApi Health { get; }
+
     /// <summary>API operations for the PetApi group.</summary>
     IPetApi Pet { get; }
 

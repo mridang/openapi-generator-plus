@@ -18,6 +18,8 @@ import { TransportOptions } from "./transport-options.js";
 import { systemClock, type Clock } from "./clock.js";
 import { AdoptionsApi } from "./api/adoptions-api.js";
 import type { AdoptionsApiInterface } from "./api/adoptions-api.js";
+import { HealthApi } from "./api/health-api.js";
+import type { HealthApiInterface } from "./api/health-api.js";
 import { PetApi } from "./api/pet-api.js";
 import type { PetApiInterface } from "./api/pet-api.js";
 import { ProblemsApi } from "./api/problems-api.js";
@@ -144,6 +146,8 @@ function isAuthenticator(
 export interface ClientInterface {
   /** API operations for the AdoptionsApi group. */
   readonly adoptions: AdoptionsApiInterface;
+  /** API operations for the HealthApi group. */
+  readonly health: HealthApiInterface;
   /** API operations for the PetApi group. */
   readonly pet: PetApiInterface;
   /** API operations for the ProblemsApi group. */
@@ -196,6 +200,8 @@ export class Client implements ClientInterface {
 
   /** API operations for the AdoptionsApi group. */
   public readonly adoptions: AdoptionsApi;
+  /** API operations for the HealthApi group. */
+  public readonly health: HealthApi;
   /** API operations for the PetApi group. */
   public readonly pet: PetApi;
   /** API operations for the ProblemsApi group. */
@@ -331,6 +337,7 @@ export class Client implements ClientInterface {
       authenticator,
       schemes,
     );
+    this.health = new HealthApi(apiClient, config, authenticator, schemes);
     this.pet = new PetApi(apiClient, config, authenticator, schemes);
     this.problems = new ProblemsApi(apiClient, config, authenticator, schemes);
     this.store = new StoreApi(apiClient, config, authenticator, schemes);

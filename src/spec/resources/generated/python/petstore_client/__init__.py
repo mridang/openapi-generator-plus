@@ -13,6 +13,8 @@ __version__ = "2.4.1"
 __all__ = [
     "AdoptionsApi",
     "AdoptionsApiProtocol",
+    "HealthApi",
+    "HealthApiProtocol",
     "PetApi",
     "PetApiProtocol",
     "ProblemsApi",
@@ -125,6 +127,8 @@ __all__ = [
     "PetOffsetPage",
     "PetPageNumberPage",
     "PetPassport",
+    "PetStoreCatalogEntryBatchOfRevisionHistoryEntries",
+    "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
     "PetTreatment",
     "PetWithOwner",
     "Photo",
@@ -180,6 +184,8 @@ from petstore_client.api.adoptions_api import AdoptionsApi as AdoptionsApi
 from petstore_client.api.adoptions_api import (
     AdoptionsApiProtocol as AdoptionsApiProtocol,
 )
+from petstore_client.api.health_api import HealthApi as HealthApi
+from petstore_client.api.health_api import HealthApiProtocol as HealthApiProtocol
 from petstore_client.api.pet_api import PetApi as PetApi
 from petstore_client.api.pet_api import PetApiProtocol as PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi as ProblemsApi
@@ -418,6 +424,12 @@ from petstore_client.models.pet_page_number_page import (
 )
 from petstore_client.models.pet_passport import (
     PetPassport as PetPassport,
+)
+from petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries import (
+    PetStoreCatalogEntryBatchOfRevisionHistoryEntries as PetStoreCatalogEntryBatchOfRevisionHistoryEntries,
+)
+from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields as PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
 )
 from petstore_client.models.pet_treatment import (
     PetTreatment as PetTreatment,

@@ -7199,6 +7199,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 "requiredNullable".equals(querySerializationKind));
         d.put("queryStyled", "styled".equals(querySerializationKind));
 
+        // A required blank check (`value == null || value.isEmpty()`, `value == ""`) is valid only on
+        // the language's string type. A uri, uuid or date value can be a string schema that the
+        // language maps to its own type (java.net.URI, System.Uri), and that type has no such check.
+        d.put("stringTyped", param.isString && !param.isUuid
+                && Objects.equals(param.dataType, typeMapping.get("string")));
+
         // G1 — allowReserved (OAS): when true, RFC-3986 reserved characters in
         // a query value are left literal instead of percent-encoded. Carried
         // from the raw Parameter by the fromParameter override (no native

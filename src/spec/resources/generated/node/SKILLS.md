@@ -25,7 +25,7 @@ if (token === undefined) {
 }
 const client = Client.withToken(host, token);
 try {
-  const result = await client.store.getDefaults();
+  const result = await client.health.pingHealth();
   console.log(result);
 } finally {
   await client.close();
@@ -502,12 +502,12 @@ An operation with optional parameters takes them before the signal: pass `undefi
 ```typescript file
 import { Client, TransportOptions, type Authenticator } from "petstore-client";
 
-async function getDefaultsCancelled(
+async function pingHealthCancelled(
   client: Client,
   authenticator: Authenticator,
 ): Promise<void> {
   const controller = new AbortController();
-  const perCall = client.store.getDefaults({ signal: controller.signal });
+  const perCall = client.health.pingHealth({ signal: controller.signal });
   const cancellable = new Client(
     authenticator,
     TransportOptions.builder().cancellationToken(controller.signal).build(),

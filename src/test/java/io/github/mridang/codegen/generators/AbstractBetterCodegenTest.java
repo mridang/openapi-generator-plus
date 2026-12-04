@@ -2571,4 +2571,25 @@ class AbstractBetterCodegenTest {
 
         assertFalse(objs.containsKey("petGroup"));
     }
+
+    /* A required blank check is emitted for the string type only: a uri is a string schema that Java maps to java.net.URI. */
+    @Test
+    void stringTypedMarksOnlyTheLanguageStringType() {
+        final BetterJavaCodegen codegen = new BetterJavaCodegen();
+        final CodegenParameter text = new CodegenParameter();
+        text.isString = true;
+        text.dataType = "String";
+        final CodegenParameter uri = new CodegenParameter();
+        uri.isString = true;
+        uri.dataType = "URI";
+        codegen.populateParameterDecorators(text);
+        codegen.populateParameterDecorators(uri);
+        assertTrue(Boolean.TRUE.equals(paramDecorator(text).get("stringTyped")));
+        assertFalse(Boolean.TRUE.equals(paramDecorator(uri).get("stringTyped")));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> paramDecorator(CodegenParameter param) {
+        return Objects.requireNonNull((Map<String, Object>) param.vendorExtensions.get("param"));
+    }
 }

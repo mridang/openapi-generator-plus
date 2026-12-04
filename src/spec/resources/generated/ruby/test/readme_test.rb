@@ -156,7 +156,7 @@ describe 'README' do
   it 'a generated SDK ships a quickstart example that builds a client and calls one operation' do
     _(quickstart).must_include "require 'petstore_client'"
     _(quickstart).must_include 'Petstore::Client::Petstore.with_token(host, token)'
-    _(quickstart).must_include 'client.store.get_defaults'
+    _(quickstart).must_include 'client.health.ping_health'
     _(quickstart).must_include 'client.close'
   end
 

@@ -41,6 +41,12 @@ class _FakeAdoptionsApi implements AdoptionsApiInterface {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
+class _FakeHealthApi implements HealthApiInterface {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
 class _FakePetApi implements PetApiInterface {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -64,6 +70,9 @@ class _FakeClient implements ClientInterface {
 
   @override
   final AdoptionsApiInterface adoptions = _FakeAdoptionsApi();
+
+  @override
+  final HealthApiInterface health = _FakeHealthApi();
 
   @override
   final PetApiInterface pet = _FakePetApi();
@@ -576,6 +585,7 @@ void main() {
       final client = Client(authenticator: authenticator);
 
       expect(client.adoptions, isNotNull);
+      expect(client.health, isNotNull);
       expect(client.pet, isNotNull);
       expect(client.problems, isNotNull);
       expect(client.store, isNotNull);
@@ -924,6 +934,17 @@ void main() {
           adoptionsInterface,
           contains(' uploadAdoptionContractWithHttpInfo('),
         );
+        final healthGroup = client.health as HealthApiInterface;
+        expect(healthGroup, isA<HealthApi>());
+        final healthSource = File(
+          'lib/src/api/health_api.dart',
+        ).readAsStringSync();
+        final healthInterface = healthSource.substring(
+          healthSource.indexOf('abstract interface class HealthApiInterface {'),
+          healthSource.indexOf('class HealthApi extends BaseApi'),
+        );
+        expect(healthInterface, contains(' pingHealth('));
+        expect(healthInterface, contains(' pingHealthWithHttpInfo('));
         final petGroup = client.pet as PetApiInterface;
         expect(petGroup, isA<PetApi>());
         final petSource = File('lib/src/api/pet_api.dart').readAsStringSync();
@@ -941,6 +962,8 @@ void main() {
         expect(petInterface, contains(' addPetPhotosWithHttpInfo('));
         expect(petInterface, contains(' addPetTreatment('));
         expect(petInterface, contains(' addPetTreatmentWithHttpInfo('));
+        expect(petInterface, contains(' appendPetNote('));
+        expect(petInterface, contains(' appendPetNoteWithHttpInfo('));
         expect(petInterface, contains(' attachPetFiles('));
         expect(petInterface, contains(' attachPetFilesWithHttpInfo('));
         expect(petInterface, contains(' createAdoption('));
@@ -1003,6 +1026,10 @@ void main() {
         expect(petInterface, contains(' postNoteXmlWithHttpInfo('));
         expect(petInterface, contains(' readPetAsMachine('));
         expect(petInterface, contains(' readPetAsMachineWithHttpInfo('));
+        expect(petInterface, contains(' recordPetCatalogEntry('));
+        expect(petInterface, contains(' recordPetCatalogEntryWithHttpInfo('));
+        expect(petInterface, contains(' registerPetWebhook('));
+        expect(petInterface, contains(' registerPetWebhookWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatar('));
         expect(petInterface, contains(' setPetAvatarWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatarJpeg('));
@@ -1143,6 +1170,21 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(adoptionsDeclared, adoptionsListed);
+        final healthSource = File(
+          'lib/src/api/health_api.dart',
+        ).readAsStringSync();
+        final healthSplit = healthSource.indexOf(
+          'class HealthApi extends BaseApi',
+        );
+        final healthListed = method
+            .allMatches(healthSource.substring(0, healthSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        final healthDeclared = method
+            .allMatches(healthSource.substring(healthSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        expect(healthDeclared, healthListed);
         final petSource = File('lib/src/api/pet_api.dart').readAsStringSync();
         final petSplit = petSource.indexOf('class PetApi extends BaseApi');
         final petListed = method
@@ -1196,6 +1238,8 @@ void main() {
 
         final adoptionsGroup = viaInterface.adoptions;
         expect(adoptionsGroup, same(client.adoptions));
+        final healthGroup = viaInterface.health;
+        expect(healthGroup, same(client.health));
         final petGroup = viaInterface.pet;
         expect(petGroup, same(client.pet));
         final problemsGroup = viaInterface.problems;
@@ -1217,6 +1261,7 @@ void main() {
         final viaInterface = fake as ClientInterface;
 
         expect(viaInterface.adoptions, isNotNull);
+        expect(viaInterface.health, isNotNull);
         expect(viaInterface.pet, isNotNull);
         expect(viaInterface.problems, isNotNull);
         expect(viaInterface.store, isNotNull);
@@ -1273,6 +1318,7 @@ void main() {
         );
 
         expect(client.adoptions.config.callHook, same(hook));
+        expect(client.health.config.callHook, same(hook));
         expect(client.pet.config.callHook, same(hook));
         expect(client.problems.config.callHook, same(hook));
         expect(client.store.config.callHook, same(hook));
