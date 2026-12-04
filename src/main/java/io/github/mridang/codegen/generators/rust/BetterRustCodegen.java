@@ -1528,8 +1528,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             boolean anyObjectSerializer = false;
             boolean anyValueSerializer = false;
             boolean anySerializedValue = false;
-            final List<CodegenOperation> apiOps =
-                    operations == null ? null : (List<CodegenOperation>) operations.get("operation");
+            final List<CodegenOperation> apiOps = (List<CodegenOperation>) operations.get("operation");
             for (final CodegenOperation op : apiOps == null ? List.<CodegenOperation>of() : apiOps) {
                 anyModelImport |= opNamesModel(op);
                 anyObjectSerializer |= opUsesObjectSerializer(op);

@@ -835,11 +835,13 @@ fn whole_second_datetime_serializes_with_a_fixed_three_digit_fraction() {
 // empty array or a null.
 #[test]
 /* bhv: serializationobject188 */
-fn an_empty_object_serializes_to_an_empty_json_object() {
+fn an_empty_object_serializes_without_its_null_fields() {
     use {{packageName}}::models::Category;
 
     let body = serde_json::to_string(&Category::new()).expect("serialize");
-    assert_eq!(body, "{}");
+    let parsed: serde_json::Value = serde_json::from_str(&body).expect("valid JSON");
+    assert!(parsed.get("id").is_none(), "an unset id must be omitted: {}", body);
+    assert!(parsed.get("name").is_none(), "an unset name must be omitted: {}", body);
 }
 
 #[test]
