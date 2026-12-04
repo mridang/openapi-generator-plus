@@ -29,7 +29,7 @@ defmodule PetstoreClient.Models.PetTreatment do
   """
   @spec from_medication(PetstoreClient.Models.Medication.t()) ::
           PetstoreClient.Models.Medication.t()
-  def from_medication(%PetstoreClient.Models.Medication{} = value), do: value
+  def from_medication(%{__struct__: PetstoreClient.Models.Medication} = value), do: value
 
   def from_medication(value) do
     raise ArgumentError,
@@ -39,12 +39,12 @@ defmodule PetstoreClient.Models.PetTreatment do
   @doc "Whether a built `PetTreatment` value is a `Medication`."
   @spec medication?(t()) :: boolean()
   def medication?(pet_treatment),
-    do: match?(%PetstoreClient.Models.Medication{}, pet_treatment)
+    do: match?(%{__struct__: PetstoreClient.Models.Medication}, pet_treatment)
 
   @doc "The `Medication` variant of a built `PetTreatment` value, or `nil` when it is another variant."
   @spec as_medication(t()) :: PetstoreClient.Models.Medication.t() | nil
   def as_medication(pet_treatment) do
-    if match?(%PetstoreClient.Models.Medication{}, pet_treatment),
+    if match?(%{__struct__: PetstoreClient.Models.Medication}, pet_treatment),
       do: pet_treatment,
       else: nil
   end
@@ -54,7 +54,7 @@ defmodule PetstoreClient.Models.PetTreatment do
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
   @spec from_surgery(PetstoreClient.Models.Surgery.t()) :: PetstoreClient.Models.Surgery.t()
-  def from_surgery(%PetstoreClient.Models.Surgery{} = value), do: value
+  def from_surgery(%{__struct__: PetstoreClient.Models.Surgery} = value), do: value
 
   def from_surgery(value) do
     raise ArgumentError,
@@ -64,12 +64,12 @@ defmodule PetstoreClient.Models.PetTreatment do
   @doc "Whether a built `PetTreatment` value is a `Surgery`."
   @spec surgery?(t()) :: boolean()
   def surgery?(pet_treatment),
-    do: match?(%PetstoreClient.Models.Surgery{}, pet_treatment)
+    do: match?(%{__struct__: PetstoreClient.Models.Surgery}, pet_treatment)
 
   @doc "The `Surgery` variant of a built `PetTreatment` value, or `nil` when it is another variant."
   @spec as_surgery(t()) :: PetstoreClient.Models.Surgery.t() | nil
   def as_surgery(pet_treatment) do
-    if match?(%PetstoreClient.Models.Surgery{}, pet_treatment),
+    if match?(%{__struct__: PetstoreClient.Models.Surgery}, pet_treatment),
       do: pet_treatment,
       else: nil
   end

@@ -40,7 +40,8 @@ defmodule PetstoreClient.Models.AdoptionResult do
   """
   @spec from_approved_adoption(PetstoreClient.Models.ApprovedAdoption.t()) ::
           PetstoreClient.Models.ApprovedAdoption.t()
-  def from_approved_adoption(%PetstoreClient.Models.ApprovedAdoption{} = value), do: value
+  def from_approved_adoption(%{__struct__: PetstoreClient.Models.ApprovedAdoption} = value),
+    do: value
 
   def from_approved_adoption(value) do
     raise ArgumentError,
@@ -50,12 +51,12 @@ defmodule PetstoreClient.Models.AdoptionResult do
   @doc "Whether a built `AdoptionResult` value is a `ApprovedAdoption`."
   @spec approved_adoption?(t()) :: boolean()
   def approved_adoption?(adoption_result),
-    do: match?(%PetstoreClient.Models.ApprovedAdoption{}, adoption_result)
+    do: match?(%{__struct__: PetstoreClient.Models.ApprovedAdoption}, adoption_result)
 
   @doc "The `ApprovedAdoption` variant of a built `AdoptionResult` value, or `nil` when it is another variant."
   @spec as_approved_adoption(t()) :: PetstoreClient.Models.ApprovedAdoption.t() | nil
   def as_approved_adoption(adoption_result) do
-    if match?(%PetstoreClient.Models.ApprovedAdoption{}, adoption_result),
+    if match?(%{__struct__: PetstoreClient.Models.ApprovedAdoption}, adoption_result),
       do: adoption_result,
       else: nil
   end
@@ -66,7 +67,8 @@ defmodule PetstoreClient.Models.AdoptionResult do
   """
   @spec from_rejected_adoption(PetstoreClient.Models.RejectedAdoption.t()) ::
           PetstoreClient.Models.RejectedAdoption.t()
-  def from_rejected_adoption(%PetstoreClient.Models.RejectedAdoption{} = value), do: value
+  def from_rejected_adoption(%{__struct__: PetstoreClient.Models.RejectedAdoption} = value),
+    do: value
 
   def from_rejected_adoption(value) do
     raise ArgumentError,
@@ -76,12 +78,12 @@ defmodule PetstoreClient.Models.AdoptionResult do
   @doc "Whether a built `AdoptionResult` value is a `RejectedAdoption`."
   @spec rejected_adoption?(t()) :: boolean()
   def rejected_adoption?(adoption_result),
-    do: match?(%PetstoreClient.Models.RejectedAdoption{}, adoption_result)
+    do: match?(%{__struct__: PetstoreClient.Models.RejectedAdoption}, adoption_result)
 
   @doc "The `RejectedAdoption` variant of a built `AdoptionResult` value, or `nil` when it is another variant."
   @spec as_rejected_adoption(t()) :: PetstoreClient.Models.RejectedAdoption.t() | nil
   def as_rejected_adoption(adoption_result) do
-    if match?(%PetstoreClient.Models.RejectedAdoption{}, adoption_result),
+    if match?(%{__struct__: PetstoreClient.Models.RejectedAdoption}, adoption_result),
       do: adoption_result,
       else: nil
   end

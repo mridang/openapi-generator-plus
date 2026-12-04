@@ -103,6 +103,7 @@ export * from "./subscription.js";
 export * from "./surgery.js";
 export * from "./swatch.js";
 export * from "./tag.js";
+export * from "./tally.js";
 export * from "./tier.js";
 export * from "./treatment-choice.js";
 export * from "./treatment-record.js";

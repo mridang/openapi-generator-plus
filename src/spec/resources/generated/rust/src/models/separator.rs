@@ -10,7 +10,7 @@
  */
 
 /// String enum whose values sanitise to an empty or colliding identifier
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum Separator {
     /// Represents the value " ".
     #[default]

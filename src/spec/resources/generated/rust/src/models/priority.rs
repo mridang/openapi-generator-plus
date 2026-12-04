@@ -17,7 +17,7 @@ use serde_repr::Serialize_repr;
 /// `rename` cannot express; `serde_repr` derives the numeric representation
 /// from the explicit discriminants instead. Decoding is written out so that
 /// an undeclared number fails with an error naming the enum and the value.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize_repr)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize_repr)]
 #[repr(i64)]
 pub enum Priority {
     /// Represents the value 1.

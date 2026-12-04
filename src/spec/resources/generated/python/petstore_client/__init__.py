@@ -169,6 +169,7 @@ __all__ = [
     "Surgery",
     "Swatch",
     "Tag",
+    "Tally",
     "Tier",
     "TreatmentChoice",
     "TreatmentRecord",
@@ -551,6 +552,9 @@ from petstore_client.models.swatch import (
 )
 from petstore_client.models.tag import (
     Tag as Tag,
+)
+from petstore_client.models.tally import (
+    Tally as Tally,
 )
 from petstore_client.models.tier import (
     Tier as Tier,

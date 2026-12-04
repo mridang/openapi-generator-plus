@@ -192,6 +192,8 @@ mod swatch;
 pub use swatch::*;
 mod tag;
 pub use tag::*;
+mod tally;
+pub use tally::*;
 mod tier;
 pub use tier::*;
 mod treatment_choice;

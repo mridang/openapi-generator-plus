@@ -132,6 +132,7 @@ from petstore_client.models.subscription import Subscription as Subscription
 from petstore_client.models.surgery import Surgery as Surgery
 from petstore_client.models.swatch import Swatch as Swatch
 from petstore_client.models.tag import Tag as Tag
+from petstore_client.models.tally import Tally as Tally
 from petstore_client.models.tier import Tier as Tier
 from petstore_client.models.treatment_choice import TreatmentChoice as TreatmentChoice
 from petstore_client.models.treatment_record import TreatmentRecord as TreatmentRecord

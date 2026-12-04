@@ -13,7 +13,7 @@ use super::*;
 
 /// Adoption An adoption request for a pet
 /// Typed enum for Adoption.status.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum AdoptionStatusEnum {
     /// Represents the value "pending".
     #[default]
@@ -64,7 +64,7 @@ fn default_fee_usd() -> Option<f64> {
 }
 
 /// Typed enum for Adoption.class.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum AdoptionClassEnum {
     /// Represents the value "economy".
     #[default]
