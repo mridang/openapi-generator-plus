@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.java;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -334,6 +335,31 @@ class BetterJavaCodegenTest {
     @Test
     void everyOperationGetsAnOptionsObject() {
         assertTrue(new BetterJavaCodegen().mintsOptionsForEveryOperation());
+    }
+
+    /* javadoc needs a summary sentence: an operation without one gets a generated sentence. */
+    @Test
+    void anOperationWithoutASummaryGetsAGeneratedOne() {
+        CodegenOperation op = new CodegenOperation();
+        op.operationId = "pingHealth";
+        op.summary = " ";
+        BetterJavaCodegen.ensureSummary(op);
+        assertEquals("Calls pingHealth.", op.summary);
+
+        op.summary = "Reports liveness";
+        BetterJavaCodegen.ensureSummary(op);
+        assertEquals("Reports liveness", op.summary);
+    }
+
+    /* The unwrapping helper is declared only when an operation of the group returns a body. */
+    @Test
+    void theUnwrappingHelperIsNeededOnlyByABodyReturningOperation() {
+        CodegenOperation voidOp = new CodegenOperation();
+        assertFalse(BetterJavaCodegen.anyBodyReturn(List.of(voidOp)));
+
+        CodegenOperation bodyOp = new CodegenOperation();
+        bodyOp.returnType = "String";
+        assertTrue(BetterJavaCodegen.anyBodyReturn(List.of(voidOp, bodyOp)));
     }
 
     /** Reaches the protected scheme rendering of the generator. */

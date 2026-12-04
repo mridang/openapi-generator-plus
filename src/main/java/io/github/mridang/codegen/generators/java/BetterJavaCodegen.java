@@ -213,19 +213,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     if (op.vendorExtensions == null) {
                         op.vendorExtensions = new HashMap<>();
                     }
-                    /* javadoc requires a summary sentence before the @param tags (-Werror, MissingSummary);
-                     * an operation with only a description, or nothing, gets a generated one. */
-                    if (op.summary == null || op.summary.isBlank()) {
-                        op.summary = "Calls " + op.operationId + ".";
-                    }
+                    ensureSummary(op);
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put("hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryUpload(op);
                     markMultipartFiles(op);
                 }
-                /* The unwrapping helper is called only by a body-returning operation; an API group of
-                 * void operations would otherwise declare an unused private method. */
-                objs.put("hasBodyReturn", ops.stream().anyMatch(op -> op.returnType != null));
+                objs.put("hasBodyReturn", anyBodyReturn(ops));
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
@@ -339,6 +333,20 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         final String filePath = getOptionsFilePath(op.operationId, (String) className);
         writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
         postProcessFile(Path.of(filePath).toFile(), "source");
+    }
+
+    /* javadoc requires a summary sentence before the @param tags (-Werror, MissingSummary);
+     * an operation with only a description, or nothing, gets a generated one. */
+    static void ensureSummary(CodegenOperation op) {
+        if (op.summary == null || op.summary.isBlank()) {
+            op.summary = "Calls " + op.operationId + ".";
+        }
+    }
+
+    /* The unwrapping helper is called only by a body-returning operation; an API group of
+     * void operations would otherwise declare an unused private method. */
+    static boolean anyBodyReturn(List<CodegenOperation> ops) {
+        return ops.stream().anyMatch(op -> op.returnType != null);
     }
 
     /**

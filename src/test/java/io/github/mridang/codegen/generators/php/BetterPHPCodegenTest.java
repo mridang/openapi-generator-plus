@@ -170,6 +170,26 @@ class BetterPHPCodegenTest {
         assertEquals(List.of("sold Sold pets"), BetterPHPCodegen.exampleDocLines(parameter));
     }
 
+    /* mixed already includes null, so an untyped option is written as bare mixed, never ?mixed. */
+    @Test
+    void anUntypedOptionIsWrittenAsBareMixed() {
+        final BetterPHPCodegen codegen = new BetterPHPCodegen();
+        codegen.invokerPackage = "Acme";
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.operationId = "registerPetWebhook";
+        final CodegenParameter filter = new CodegenParameter();
+        filter.paramName = "filter";
+        filter.baseName = "filter";
+        filter.dataType = "mixed";
+        filter.required = false;
+
+        final String content =
+                codegen.generateOptionsFileContent(op, List.of(filter), "RegisterPetWebhookOptions");
+
+        assertTrue(content.contains("public readonly mixed $filter = null"));
+        assertFalse(content.contains("?mixed"));
+    }
+
     @Test
     void mintsAnOptionsObjectForEveryOperation() {
         assertTrue(new BetterPHPCodegen().mintsOptionsForEveryOperation());
