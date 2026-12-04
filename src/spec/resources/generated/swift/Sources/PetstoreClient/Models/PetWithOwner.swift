@@ -27,6 +27,9 @@ public enum PetWithOwnerStatusEnum: String, Codable, Sendable, CaseIterable, Cus
 public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
   /// Example: 10
   public let id: Int64?
+  /// Factory serial number, beyond the exact range of a JavaScript number
+  /// Example: 9007199254740993
+  public let microchipId: Int64?
   /// The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
   /// Example: doggie
   public let name: String
@@ -56,9 +59,9 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
 
   /* A tuple is not Hashable and an optional tuple is not Equatable, so a model that holds one compares and hashes it here. */
   public static func == (lhs: PetWithOwner, rhs: PetWithOwner) -> Bool {
-    return lhs.id == rhs.id && lhs.name == rhs.name && lhs.category == rhs.category
-      && lhs.photoUrls == rhs.photoUrls && lhs.tags == rhs.tags && lhs.status == rhs.status
-      && ObjectSerializer.sameTuple3(lhs.location, rhs.location)
+    return lhs.id == rhs.id && lhs.microchipId == rhs.microchipId && lhs.name == rhs.name
+      && lhs.category == rhs.category && lhs.photoUrls == rhs.photoUrls && lhs.tags == rhs.tags
+      && lhs.status == rhs.status && ObjectSerializer.sameTuple3(lhs.location, rhs.location)
       && lhs.homepageUrl == rhs.homepageUrl && lhs.thumbnailRef == rhs.thumbnailRef
       && lhs.linkTemplate == rhs.linkTemplate && lhs.ownerEmail == rhs.ownerEmail
       && lhs.weightKg == rhs.weightKg && lhs.nickname == rhs.nickname
@@ -67,6 +70,7 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
 
   public func hash(into hasher: inout Hasher) {
     hasher.combine(id)
+    hasher.combine(microchipId)
     hasher.combine(name)
     hasher.combine(category)
     hasher.combine(photoUrls)
@@ -86,6 +90,7 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case id = "id"
+    case microchipId = "microchipId"
     case name = "name"
     case category = "category"
     case photoUrls = "photoUrls"
@@ -104,15 +109,16 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
   /// Creates a new PetWithOwner instance.
   public init(
     name: String, photoUrls: Set<String>, ownerName: String, id: Int64? = nil,
-    category: Category? = nil, tags: [Tag]? = nil, status: PetWithOwnerStatusEnum? = nil,
-    location: GeoPoint? = nil, homepageUrl: String? = nil, thumbnailRef: String? = nil,
-    linkTemplate: String? = nil, ownerEmail: String? = nil, weightKg: Double? = nil,
-    nickname: String? = nil
+    microchipId: Int64? = nil, category: Category? = nil, tags: [Tag]? = nil,
+    status: PetWithOwnerStatusEnum? = nil, location: GeoPoint? = nil, homepageUrl: String? = nil,
+    thumbnailRef: String? = nil, linkTemplate: String? = nil, ownerEmail: String? = nil,
+    weightKg: Double? = nil, nickname: String? = nil
   ) {
     self.name = name
     self.photoUrls = photoUrls
     self.ownerName = ownerName
     self.id = id
+    self.microchipId = microchipId
     self.category = category
     self.tags = tags
     self.status = status
@@ -130,17 +136,17 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
     name: String? = nil, photoUrls: Set<String>? = nil, ownerName: String? = nil,
-    id: Int64?? = .none, category: Category?? = .none, tags: [Tag]?? = .none,
-    status: PetWithOwnerStatusEnum?? = .none, location: GeoPoint?? = .none,
+    id: Int64?? = .none, microchipId: Int64?? = .none, category: Category?? = .none,
+    tags: [Tag]?? = .none, status: PetWithOwnerStatusEnum?? = .none, location: GeoPoint?? = .none,
     homepageUrl: String?? = .none, thumbnailRef: String?? = .none, linkTemplate: String?? = .none,
     ownerEmail: String?? = .none, weightKg: Double?? = .none, nickname: String?? = .none
   ) -> PetWithOwner {
     return PetWithOwner(
       name: name ?? self.name, photoUrls: photoUrls ?? self.photoUrls,
       ownerName: ownerName ?? self.ownerName, id: id ?? self.id,
-      category: category ?? self.category, tags: tags ?? self.tags, status: status ?? self.status,
-      location: location ?? self.location, homepageUrl: homepageUrl ?? self.homepageUrl,
-      thumbnailRef: thumbnailRef ?? self.thumbnailRef,
+      microchipId: microchipId ?? self.microchipId, category: category ?? self.category,
+      tags: tags ?? self.tags, status: status ?? self.status, location: location ?? self.location,
+      homepageUrl: homepageUrl ?? self.homepageUrl, thumbnailRef: thumbnailRef ?? self.thumbnailRef,
       linkTemplate: linkTemplate ?? self.linkTemplate, ownerEmail: ownerEmail ?? self.ownerEmail,
       weightKg: weightKg ?? self.weightKg, nickname: nickname ?? self.nickname)
   }
@@ -158,6 +164,7 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.id = try container.decodeIfPresent(Int64.self, forKey: .id)
+    self.microchipId = try container.decodeIfPresent(Int64.self, forKey: .microchipId)
     self.name = try container.decode(String.self, forKey: .name)
     self.category = try container.decodeIfPresent(Category.self, forKey: .category)
     self.photoUrls = try container.decode(Set<String>.self, forKey: .photoUrls)
@@ -183,6 +190,7 @@ public struct PetWithOwner: Codable, Sendable, Equatable, Hashable {
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encodeIfPresent(ObjectSerializer.ordered(id), forKey: .id)
+    try container.encodeIfPresent(ObjectSerializer.ordered(microchipId), forKey: .microchipId)
     try container.encode(ObjectSerializer.ordered(name), forKey: .name)
     try container.encodeIfPresent(ObjectSerializer.ordered(category), forKey: .category)
     try container.encode(ObjectSerializer.ordered(photoUrls), forKey: .photoUrls)

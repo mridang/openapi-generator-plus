@@ -134,7 +134,7 @@ describe("StoreApi", () => {
   // bhv: operations117
   test("placing an order returns the placed order", async () => {
     const order = new Order({
-      id: 1,
+      id: 1n,
       petId: 12345,
       quantity: 1,
       shipDate: new Date(),
@@ -180,7 +180,7 @@ describe("StoreApi", () => {
   // bhv: operations119
   test("place order with http info", async () => {
     const order = new Order({
-      id: 1,
+      id: 1n,
       petId: 12345,
       quantity: 1,
       shipDate: new Date(),
@@ -262,7 +262,7 @@ describe("StoreApi nested container deserialization", () => {
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(2);
       expect(result[0]!["a"]).toBeInstanceOf(Category);
-      expect(result[0]!["a"]!.id).toBe(1);
+      expect(result[0]!["a"]!.id).toBe(1n);
       expect(result[0]!["a"]!.name).toBe("Dogs");
       expect(result[1]!["b"]).toBeInstanceOf(Category);
       expect(result[1]!["b"]!.name).toBe("Cats");
@@ -635,7 +635,7 @@ describe("StoreApi response shapes", () => {
 
       expect(JSON.parse(sentBody)).toEqual({ username: "u", password: "p" });
       expect(result).toBeInstanceOf(Account);
-      expect(result.id).toBe(7);
+      expect(result.id).toBe(7n);
       expect(result.password).toBe("p");
     } finally {
       server.close();
@@ -1013,7 +1013,7 @@ describe("StoreApi", () => {
     );
     try {
       const order = new Order({
-        id: 1,
+        id: 1n,
         petId: 12345,
         quantity: 1,
         shipDate: new Date(),

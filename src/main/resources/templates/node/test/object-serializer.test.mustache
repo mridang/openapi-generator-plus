@@ -499,7 +499,7 @@ describe('ObjectSerializer', () => {
 
     // bhv: misc093
     test('additional properties with numeric names are written as members beside the named fields', () => {
-      const pet = Object.assign(new Pet({ id: 1, name: 'x', photoUrls: new Set<string>() }), { '404': 'missing', '500': 'failed' });
+      const pet = Object.assign(new Pet({ id: 1n, name: 'x', photoUrls: new Set<string>() }), { '404': 'missing', '500': 'failed' });
       expect(JSON.parse(ObjectSerializer.serialize(pet))).toMatchObject({ id: 1, name: 'x', '404': 'missing', '500': 'failed' });
     });
 
@@ -511,7 +511,7 @@ describe('ObjectSerializer', () => {
 
     // bhv: serializationobject152
     test('serializes a model to valid JSON', () => {
-      const category = new Category({ id: 1, name: 'Dogs' });
+      const category = new Category({ id: 1n, name: 'Dogs' });
       const result = ObjectSerializer.serialize(category);
       expect(typeof result).toBe('string');
       const parsed = JSON.parse(result);
@@ -547,7 +547,7 @@ describe('ObjectSerializer', () => {
 
     // bhv: serializationobject088
     test('includes fields explicitly set to default values', () => {
-      const category = new Category({ id: 0, name: '' });
+      const category = new Category({ id: 0n, name: '' });
       const result = ObjectSerializer.serialize(category);
       const parsed = JSON.parse(result);
       expect(parsed).toHaveProperty('id', 0);
@@ -634,7 +634,7 @@ describe('ObjectSerializer', () => {
     const json = { id: 1, name: 'Dogs' };
     const category = ObjectSerializer.deserialize(json, Category);
     expect(category).toBeDefined();
-    expect(category!.id).toBe(1);
+    expect(category!.id).toBe(1n);
     expect(category!.name).toBe('Dogs');
   });
 
@@ -706,18 +706,18 @@ describe('ObjectSerializer', () => {
 
   // bhv: serialization079
   test('copying a model with named changes returns a new instance with only those fields changed', () => {
-    const pet = new Pet({ id: 1, name: 'a', photoUrls: new Set<string>(['u']) });
+    const pet = new Pet({ id: 1n, name: 'a', photoUrls: new Set<string>(['u']) });
     const copy = pet.with({ name: 'b' });
     expect(copy).not.toBe(pet);
     expect(copy.name).toBe('b');
-    expect(copy.id).toBe(1);
+    expect(copy.id).toBe(1n);
     expect([...copy.photoUrls]).toEqual(['u']);
     expect(pet.name).toBe('a');
   });
 
   // bhv: serialization067
   test('extra properties set on a model are written as top level keys beside its declared fields', () => {
-    const pet = Object.assign(new Pet({ id: 1, name: 'x', photoUrls: new Set<string>() }), { region: 'eu' });
+    const pet = Object.assign(new Pet({ id: 1n, name: 'x', photoUrls: new Set<string>() }), { region: 'eu' });
 
     expect(JSON.parse(ObjectSerializer.serialize(pet))).toMatchObject({ id: 1, name: 'x', region: 'eu' });
   });
@@ -810,8 +810,8 @@ describe('ObjectSerializer', () => {
     expect(defaults!.retries).toStrictEqual(3);
     expect(defaults!.scale).toStrictEqual(0.25);
     expect(defaults!.weight).toStrictEqual(2);
-    expect(defaults!.ceiling).toStrictEqual(9000000000);
-    expect(typeof defaults!.ceiling).toBe('number');
+    expect(defaults!.ceiling).toStrictEqual(9000000000n);
+    expect(typeof defaults!.ceiling).toBe('bigint');
   });
 
   // bhv: serializationobject025
@@ -831,7 +831,7 @@ describe('ObjectSerializer', () => {
     expect(fromEmpty!.ratio!.toFixed()).toBe('1.5');
     expect(fromEmpty!.scale).toBe(0.25);
     expect(fromEmpty!.weight).toBe(2.0);
-    expect(fromEmpty!.ceiling).toBe(9000000000);
+    expect(fromEmpty!.ceiling).toBe(9000000000n);
 
     const fromNull = ObjectSerializer.deserialize(
       { label: null, retries: 7 },
@@ -851,7 +851,7 @@ describe('ObjectSerializer', () => {
     expect(filled!.swatches).toEqual([Swatch.Red, Swatch.Blue]);
     expect(filled!.dates).toEqual(['2024-01-02', '2024-03-04']);
     expect(filled!.stamps).toEqual([new Date(Date.UTC(2024, 0, 2, 3, 4, 5))]);
-    expect(filled!.categories).toEqual([new Category({ id: 1, name: 'first' })]);
+    expect(filled!.categories).toEqual([new Category({ id: 1n, name: 'first' })]);
 
     const given = ObjectSerializer.deserialize(
       { enabled: false, tags: ['x'], limits: { mid: 5 }, swatches: ['green'], categories: [] },
@@ -938,7 +938,7 @@ describe('ObjectSerializer', () => {
       };
       const category = ObjectSerializer.deserialize(json, Category);
       expect(category).toBeDefined();
-      expect(category!.id).toBe(7);
+      expect(category!.id).toBe(7n);
       expect(category!.name).toBe('Cats');
       expect(category as unknown as Record<string, unknown>).not.toHaveProperty('unknownField');
       expect(category as unknown as Record<string, unknown>).not.toHaveProperty('anotherExtra');
@@ -979,7 +979,7 @@ describe('ObjectSerializer', () => {
       const json: Record<string, unknown> = { id: 9, name: 'Fine' };
       const tag = ObjectSerializer.deserialize(json, StrictTag);
       expect(tag).toBeDefined();
-      expect((tag as StrictTag).id).toBe(9);
+      expect((tag as StrictTag).id).toBe(9n);
       expect((tag as StrictTag).name).toBe('Fine');
     });
 
@@ -1279,8 +1279,8 @@ describe('ObjectSerializer', () => {
     // bhv: serialization031
     test('a whole number within an integer range including the largest 32 and 64 bit values decodes exactly', () => {
       expect(ObjectSerializer.deserialize({ quantity: 2147483647 }, Order)!.quantity).toBe(2147483647);
-      expect(ObjectSerializer.deserialize(JSON.parse('{"id":9223372036854775807}'), Order)!.id).toBe(
-        2 ** 63,
+      expect(ObjectSerializer.deserialize(ObjectSerializer.parseJson('{"id":9223372036854775807}'), Order)!.id).toBe(
+        9223372036854775807n,
       );
     });
 
@@ -1346,6 +1346,62 @@ describe('ObjectSerializer', () => {
       expect(() => ObjectSerializer.deserialize({ shipDate: 'garbage' }, Order)).toThrow(
         /^Failed to deserialize JSON: shipDate must be a valid Date, got garbage$/,
       );
+    });
+  });
+
+  describe('int64 as bigint (#270)', () => {
+    const petJson = (fields: string) => `{"name":"rex","photoUrls":[],${fields}}`;
+
+    test('a decoded int64 above 2^53 keeps every digit', () => {
+      const pet = ObjectSerializer.deserialize(
+        ObjectSerializer.parseJson(petJson('"id":9007199254740993,"microchipId":-9223372036854775808')),
+        Pet,
+      );
+      expect(pet?.id).toBe(9007199254740993n);
+      expect(pet?.microchipId).toBe(-9223372036854775808n);
+    });
+
+    test('an int64 bigint is written back as a bare JSON number with every digit', () => {
+      const pet = ObjectSerializer.deserialize(
+        ObjectSerializer.parseJson(petJson('"microchipId":9007199254740993')),
+        Pet,
+      );
+      expect(ObjectSerializer.serialize(pet)).toContain('"microchipId":9007199254740993,');
+      expect(ObjectSerializer.serialize({ count: 9007199254740993n })).toBe('{"count":9007199254740993}');
+    });
+
+    test('a whole number written with an exponent or a trailing zero is refused like a fraction', () => {
+      expect(() =>
+        ObjectSerializer.deserialize(ObjectSerializer.parseJson(petJson('"id":1e3')), Pet),
+      ).toThrow(/id must be an integer, got 1000/);
+      expect(() =>
+        ObjectSerializer.deserialize(ObjectSerializer.parseJson(petJson('"microchipId":9007199254740993.0')), Pet),
+      ).toThrow(/microchipId must be an integer/);
+    });
+
+    test('an int64 that is a fraction, quoted or out of range is refused', () => {
+      for (const fields of [
+        '"id":1.5',
+        '"id":"5"',
+        '"id":9223372036854775808',
+      ]) {
+        expect(() =>
+          ObjectSerializer.deserialize(ObjectSerializer.parseJson(petJson(fields)), Pet),
+        ).toThrow();
+      }
+    });
+
+    test('the bigint leaf reads the digits of the number, refusing a fraction and a string', () => {
+      expect(ObjectSerializer.deserializeLeaf(10, 'bigint')).toBe(10n);
+      expect(() => ObjectSerializer.deserializeLeaf(1.5, 'bigint')).toThrow(SerializationError);
+      expect(() => ObjectSerializer.deserializeLeaf(1, 'bigint')).not.toThrow();
+      expect(() => ObjectSerializer.deserializeLeaf('5', 'bigint')).toThrow(
+        new SerializationError('Expected int64 but received: string'),
+      );
+    });
+
+    test('stringify writes a bigint as its decimal digits', () => {
+      expect(ObjectSerializer.stringify(9007199254740993n)).toBe('9007199254740993');
     });
   });
 
@@ -1571,7 +1627,7 @@ describe('ObjectSerializer', () => {
       const out = ObjectSerializer.deserializeMap(wire, Category);
       expect(Object.keys(out).sort()).toEqual(['cats', 'dogs']);
       expect(out['dogs']).toBeInstanceOf(Category);
-      expect(out['dogs']!.id).toBe(1);
+      expect(out['dogs']!.id).toBe(1n);
       expect(out['cats']!.name).toBe('Cats');
     });
 
@@ -2678,7 +2734,13 @@ describe('ObjectSerializer', () => {
 
     // bhv: serializationobject200
     test('a serialize failure carries the canonical prefix and names the detail', () => {
-      const unserializable = { count: BigInt(1) };
+      const unserializable = {
+        count: {
+          toJSON(): never {
+            throw new TypeError('refused');
+          },
+        },
+      };
       let caught: unknown;
       try {
         ObjectSerializer.serialize(unserializable);
@@ -2771,19 +2833,19 @@ describe('validation happens at decode, never at construction (F316)', () => {
 describe('model with (copy)', () => {
   // bhv: serializationobject209
   test('a model copy replaces the given fields and leaves the original unchanged', () => {
-    const original = new Category({ id: 1, name: 'Dogs' });
+    const original = new Category({ id: 1n, name: 'Dogs' });
     const renamed = original.with({ name: 'Cats' });
 
     expect(renamed).toBeInstanceOf(Category);
     expect(renamed).not.toBe(original);
-    expect(renamed.id).toBe(1);
+    expect(renamed.id).toBe(1n);
     expect(renamed.name).toBe('Cats');
     expect(original.name).toBe('Dogs');
   });
 
   // bhv: misc146
   test('copying a model with no changes yields a new instance that compares equal to the original', () => {
-    const original = new Category({ id: 1, name: 'Dogs' });
+    const original = new Category({ id: 1n, name: 'Dogs' });
     const copy = original.with({});
 
     expect(copy).not.toBe(original);
@@ -2792,7 +2854,7 @@ describe('model with (copy)', () => {
 
   // bhv: models016
   test('a copy clears an optional field only when null is passed explicitly else keeps it', () => {
-    const original = new Category({ id: 1, name: 'Dogs' });
+    const original = new Category({ id: 1n, name: 'Dogs' });
 
     expect(original.with({ id: 2 }).name).toBe('Dogs');
     expect(original.with({ name: null as unknown as string }).name).toBeNull();
@@ -2800,15 +2862,15 @@ describe('model with (copy)', () => {
 
   // bhv: models017
   test('a copy can set or clear an optional field and the original model keeps its value', () => {
-    expect(new Category({ id: 1, name: 'Dogs' }).with({ name: undefined }).name).toBeUndefined();
+    expect(new Category({ id: 1n, name: 'Dogs' }).with({ name: undefined }).name).toBeUndefined();
   });
 
   // bhv: misc105
   test('copying a model never validates the values it is given', () => {
-    const original = new Category({ id: 1, name: 'Dogs' });
+    const original = new Category({ id: 1n, name: 'Dogs' });
 
     expect(original.with({ id: 'one' as unknown as number }).id).toBe('one');
-    expect(original.id).toBe(1);
+    expect(original.id).toBe(1n);
   });
 
   // bhv: langnode143
@@ -2821,7 +2883,7 @@ describe('model with (copy)', () => {
 
   // bhv: misc147
   test('a copy of a model holds the same nested object as the original rather than a duplicate', () => {
-    const category = new Category({ id: 1, name: 'Dogs' });
+    const category = new Category({ id: 1n, name: 'Dogs' });
     const pet = new Pet({ name: 'Fido', photoUrls: new Set(['u']), category });
 
     expect(pet.with({ name: 'Rex' }).category).toBe(category);
@@ -2838,7 +2900,7 @@ describe('model with (copy)', () => {
 
   // bhv: misc148
   test('a copy of a model serializes to the same wire form with its changes applied', () => {
-    const copy = new Category({ id: 1, name: 'Dogs' }).with({ name: 'Cats' });
+    const copy = new Category({ id: 1n, name: 'Dogs' }).with({ name: 'Cats' });
 
     expect(JSON.parse(ObjectSerializer.serialize(copy))).toEqual({ id: 1, name: 'Cats' });
   });
@@ -2954,30 +3016,30 @@ describe('model value-equality', () => {
   // matching the value-equality the other SDKs provide.
   // bhv: models020
   test('models with the same field values compare equal and hash alike so a set stores them once', () => {
-    const a = new Category({ id: 1, name: 'Dogs' });
-    const b = new Category({ id: 1, name: 'Dogs' });
+    const a = new Category({ id: 1n, name: 'Dogs' });
+    const b = new Category({ id: 1n, name: 'Dogs' });
     expect(a.equals(b)).toBe(true);
     expect(b.equals(a)).toBe(true);
   });
 
   // bhv: serialization021
   test('values with equal content compare and hash equal and values with different content are distinct', () => {
-    const a = new Category({ id: 1, name: 'Dogs' });
-    const b = new Category({ id: 1, name: 'Dogs' });
+    const a = new Category({ id: 1n, name: 'Dogs' });
+    const b = new Category({ id: 1n, name: 'Dogs' });
     expect(a.equals(b)).toBe(true);
     expect(b.equals(a)).toBe(true);
   });
 
   // bhv: misc150
   test('models with equal field values compare equal and models whose fields differ do not', () => {
-    const a = new Category({ id: 1, name: 'Dogs' });
+    const a = new Category({ id: 1n, name: 'Dogs' });
     expect(a.equals(a)).toBe(true);
   });
 
   // bhv: models019
   test('two models with a different value in any field compare unequal', () => {
-    const a = new Category({ id: 1, name: 'Dogs' });
-    const b = new Category({ id: 1, name: 'Cats' });
+    const a = new Category({ id: 1n, name: 'Dogs' });
+    const b = new Category({ id: 1n, name: 'Cats' });
     expect(a.equals(b)).toBe(false);
     expect(b.equals(a)).toBe(false);
   });
@@ -2995,7 +3057,7 @@ describe('model value-equality', () => {
 
   // bhv: serializationobject029
   test('building a model never validates the values it is given', () => {
-    const a = new Category({ id: 1, name: 'Dogs' });
+    const a = new Category({ id: 1n, name: 'Dogs' });
     expect(a.equals(null)).toBe(false);
     expect(a.equals(undefined)).toBe(false);
     expect(a.equals({ id: 1, name: 'Dogs' })).toBe(false);
@@ -3004,24 +3066,24 @@ describe('model value-equality', () => {
   // bhv: serializationobject090
   test('instances holding equal content are equal though every array is distinct', () => {
     const a = new Pet({
-      id: 7,
+      id: 7n,
       name: 'Rex',
       photoUrls: new Set(['http://example.com/a.jpg', 'http://example.com/b.jpg']),
-      category: new Category({ id: 1, name: 'Dogs' }),
+      category: new Category({ id: 1n, name: 'Dogs' }),
     });
     const b = new Pet({
-      id: 7,
+      id: 7n,
       name: 'Rex',
       photoUrls: new Set(['http://example.com/a.jpg', 'http://example.com/b.jpg']),
-      category: new Category({ id: 1, name: 'Dogs' }),
+      category: new Category({ id: 1n, name: 'Dogs' }),
     });
     expect(a.equals(b)).toBe(true);
 
     const c = new Pet({
-      id: 7,
+      id: 7n,
       name: 'Rex',
       photoUrls: new Set(['http://example.com/a.jpg', 'http://example.com/b.jpg']),
-      category: new Category({ id: 2, name: 'Cats' }),
+      category: new Category({ id: 2n, name: 'Cats' }),
     });
     expect(a.equals(c)).toBe(false);
   });
@@ -3030,17 +3092,17 @@ describe('model value-equality', () => {
   test('models built from the same values are equal and a nested change makes them unequal', () => {
     const build = (categoryName: string, photo: string): Pet =>
       new Pet({
-        id: 7,
+        id: 7n,
         name: 'Rex',
         photoUrls: new Set([photo]),
-        category: new Category({ id: 1, name: categoryName }),
+        category: new Category({ id: 1n, name: categoryName }),
       });
     expect(build('Dogs', 'http://example.com/a.jpg').equals(build('Dogs', 'http://example.com/a.jpg'))).toBe(true);
     expect(build('Dogs', 'http://example.com/a.jpg').equals(build('Cats', 'http://example.com/a.jpg'))).toBe(false);
     expect(build('Dogs', 'http://example.com/a.jpg').equals(build('Dogs', 'http://example.com/b.jpg'))).toBe(false);
     expect(new Pet({ name: 'Rex', photoUrls: new Set() }).equals(build('Dogs', 'http://example.com/a.jpg'))).toBe(false);
     expect(new Pet({ name: 'Rex', photoUrls: new Set() }).equals(new Pet({ name: 'Rex', photoUrls: new Set() }))).toBe(true);
-    expect(new Category({ id: 1, name: 'Dogs' }).equals(new Pet({ name: 'Dogs', photoUrls: new Set() }))).toBe(false);
+    expect(new Category({ id: 1n, name: 'Dogs' }).equals(new Pet({ name: 'Dogs', photoUrls: new Set() }))).toBe(false);
     expect(build('Dogs', 'http://example.com/a.jpg').equals(null)).toBe(false);
     expect(build('Dogs', 'http://example.com/a.jpg').equals(undefined)).toBe(false);
   });
@@ -3227,7 +3289,7 @@ describe('toBinary', () => {
     test('a read Only property is decoded', () => {
       const decoded = ObjectSerializer.deserialize({ id: 7, username: 'u', password: 'p' }, Account)!;
 
-      expect(decoded.id).toBe(7);
+      expect(decoded.id).toBe(7n);
     });
 
     // bhv: serializationobject017
@@ -3243,11 +3305,11 @@ describe('toBinary', () => {
 
     // bhv: misc242
     test('a read Only or write Only property has no wire effect and is read and written like others', () => {
-      const account = new Account({ id: 7, username: 'u', password: 'p' });
+      const account = new Account({ id: 7n, username: 'u', password: 'p' });
 
       expect(JSON.parse(ObjectSerializer.serialize(account))).toEqual({ id: 7, username: 'u', password: 'p' });
       const decoded = ObjectSerializer.deserialize({ id: 7, username: 'u', password: 'p' }, Account)!;
-      expect(decoded.id).toBe(7);
+      expect(decoded.id).toBe(7n);
       expect(decoded.password).toBe('p');
     });
 
@@ -3958,8 +4020,8 @@ describe('ObjectSerializer wire behaviours (chunk 11)', () => {
       { id: 7, petId: 3, quantity: 2, complete: true, status: 'placed', shipDate: '2026-01-02T03:04:05Z' },
       Order,
     ) as Order;
-    expect(order.id).toBe(7);
-    expect(order.petId).toBe(3);
+    expect(order.id).toBe(7n);
+    expect(order.petId).toBe(3n);
     expect(order.quantity).toBe(2);
     expect(order.complete).toBe(true);
     expect(order.status).toBe('placed');
@@ -4016,8 +4078,15 @@ describe('ObjectSerializer serialization behaviours', () => {
 
   // bhv: serialization130
   test('a failed serialize reports its detail under the canonical serialize message prefix', () => {
-    expect(() => ObjectSerializer.serialize({ count: BigInt(1) })).toThrow(SerializationError);
-    expect(() => ObjectSerializer.serialize({ count: BigInt(1) })).toThrow(/^Failed to serialize object to JSON: /);
+    const refusing = {
+      count: {
+        toJSON(): never {
+          throw new TypeError('refused');
+        },
+      },
+    };
+    expect(() => ObjectSerializer.serialize(refusing)).toThrow(SerializationError);
+    expect(() => ObjectSerializer.serialize(refusing)).toThrow(/^Failed to serialize object to JSON: /);
   });
 });
 

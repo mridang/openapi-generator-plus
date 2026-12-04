@@ -60,6 +60,10 @@ pub struct Pet {
     /// Example: `10`
     #[serde(rename = "id", skip_serializing_if = "Option::is_none")]
     pub id: Option<i64>,
+    /// Factory serial number, beyond the exact range of a JavaScript number
+    /// Example: `9007199254740993`
+    #[serde(rename = "microchipId", skip_serializing_if = "Option::is_none")]
+    pub microchip_id: Option<i64>,
     /// The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// Example: `doggie`
     #[serde(rename = "name")]
@@ -116,6 +120,7 @@ impl Pet {
             name,
             photo_urls,
             id: None,
+            microchip_id: None,
             category: None,
             tags: None,
             status: None,
@@ -134,6 +139,14 @@ impl Pet {
     /// clone to keep the original.
     pub fn with_id(mut self, id: i64) -> Self {
         self.id = Some(id);
+        self
+    }
+
+    /// Returns this value with `microchip_id` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_microchip_id(mut self, microchip_id: i64) -> Self {
+        self.microchip_id = Some(microchip_id);
         self
     }
 

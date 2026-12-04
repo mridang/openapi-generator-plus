@@ -321,7 +321,7 @@ describe('Metadata', () => {
     // bhv: models022
     test('a generated model whose schema allows undeclared properties reports that it does', () => {
       expect(Object.getOwnPropertyDescriptor(Metadata.prototype, 'additionalProperties')?.get).toBeDefined();
-      expect('additionalProperties' in new Category({ id: 1, name: 'Dogs' })).toBe(false);
+      expect('additionalProperties' in new Category({ id: 1n, name: 'Dogs' })).toBe(false);
     });
 
     // bhv: langnode088

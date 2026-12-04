@@ -777,21 +777,37 @@ The clock is read for the OAuth2 token expiry and refresh, the OpenID Connect di
 
 **Consequences.** The petstore fixture has one JSON text sequence operation, `exportOrdersSequence`, which mirrors the JSON Lines export. `OnlyAllowJsonRule` keeps the json-seq types, and the shared generator marks a record-separated stream so each template reads records. The behaviour is tested by `streaming034` to `streaming038` in all twelve languages. `multipart/mixed` sequential bodies are not streamed; see the deferred list below.
 
-## D252: A license without an SPDX identifier is written as the document declares it
+## D237: The Ruby SDK's minimum is Ruby 4.0
+
+**Decision.** The generated Ruby SDK requires Ruby 4.0 or later. The gemspec and the `Gemfile` say so, RuboCop targets 4.0, the spec and benchmark images run `ruby:4.0-alpine`, and the formatter runs `ruby:4.0` pinned by digest. The owner set the floor; it is not the oldest release that still receives security fixes, which is the rule the other language floors use.
+
+**Consequences.** Ruby 3.2 to 3.4 can no longer install the gem. Three Ruby 4.0 changes are handled in the templates: the OAuth authorization-code authenticator requires `cgi/escape` (the `cgi` library was removed from the default gems); the `set` gem is no longer declared because `Set` is core; and `bigdecimal` accepts the 3.x and 4.x series, so the copy Ruby 4.0 bundles satisfies the gemspec. `Configuration`, `TransportOptions` and the authenticators keep their `inspect` overrides, which mask secrets on every Ruby. The Ruby 4.0 `instance_variables_to_inspect` hook would show the instance variables themselves and cannot produce the masked `***` form, so it is not used. The client CI now runs the generated Ruby SDK on 4.0, the newest release, which is the test that catches a future removal of a stdlib library.
+
+## D252: An int64 is a bigint in Node, read from its exact digits
+
+**Context.** A JavaScript `number` holds every integer only up to 2^53, and `JSON.parse` rounds a larger number before any code sees it, so the Node SDK decoded an `int64` above 2^53 to a different value, while the other eleven SDKs kept it exact (#270). The fix is a type change, so it had to be decided before the Node surface is frozen.
+
+**Decision.** In the Node SDK a `type: integer` with `format: int64` is a `bigint` everywhere the SDK types a value: model fields (bare, in an array, a set or a map), query, path and header parameters, and bare or container response bodies. Decoding builds the `bigint` from the number's exact source text, which the `JSON.parse` reviver receives through its source-text argument, so `9007199254740993` keeps every digit and a value outside the int64 range, a fraction or a quoted number is refused. Encoding writes the `bigint` as a bare JSON number through `JSON.rawJSON`, so no digit is quoted and none is rounded. The SDK needs that source-text access, which Node 21 and newer, and Chromium 114 and newer, provide; the Node SDK's floor is Node 22, and the browser build runs under headless Chromium in its own spec. A runtime without the access refuses an `int64` above 2^53 instead of rounding it.
+
+An `int32` stays a `number`. An unformatted `type: integer` also stays a `number` in Node, the owner's decision in #270. This is the one place the Node SDK departs from D113, which makes an unformatted integer 64-bit in all twelve languages: the rule still writes `format: int64` on it, and the Node generator keeps the type `number` for that schema, so a value above 2^53 in an unformatted integer is not exact in Node. Every other SDK keeps it exact.
+
+**Consequences.** The Node documentation's precision limit on `int64` is gone, and the type table in `docs/types.md` says which integers are `bigint`. Code that reads an `int64` field in Node compares it with a `bigint` literal (`10n`), not `10`; a `bigint` cannot be mixed with a `number` in arithmetic without a conversion. The petstore fixture carries `microchipId`, an `int64` above 2^53, on `Pet` so that every SDK round-trips it.
+## D256: A license without an SPDX identifier is written as the document declares it
 
 A document whose `info.license` has a name or a URL but no `identifier` is not given the MIT license any more. The generated manifests carry the declared name and URL, and each registry gets the form it accepts for a license that is not an SPDX identifier. Maven and Gradle get the name and the URL as the license block. npm writes `SEE LICENSE IN LICENSE`, Cargo writes `license-file = "LICENSE"`, a Python project writes `license = {file = "LICENSE"}`, RubyGems writes `Nonstandard`, a .NET project writes `PackageLicenseFile` with `LICENSE`, and Composer, Hex and the README take the declared name. No SPDX identifier is invented. A document that names an SPDX identifier is unchanged: the identifier and its URL are used, and a document that declares no license at all still gets MIT. The `licenseId` option still wins when you set it. The generator does not write the license text, so add the `LICENSE` file in your release pipeline as before.
 
-## D253: The package version comes from `info.version` unless you set it
+## D257: The package version comes from `info.version` unless you set it
 
 When you do not pass the version option of your language (`packageVersion`, `artifactVersion` or `gemVersion`), the SDK is published under `info.version` from the document. A version the registry does not accept for that language keeps the old default, `1.0.0`, and generation logs a spec warning that names the option to set. The rule for each language is its own: semantic versions for npm, Composer, NuGet, Cargo, pub, SwiftPM, Hex, Go and the Dart, Elixir and Swift manifests; PEP 440 for Python; a Maven version for Java and Kotlin; a RubyGems version for Ruby. A value you pass on the command line always wins. A version such as `1.0` is not a semantic version and keeps the default in the semantic-version languages.
 
-## D254: A relative server URL is resolved, and one that cannot be is reported
+## D258: A relative server URL is resolved, and one that cannot be is reported
 
 A top-level server given as a relative reference, such as `/`, `./v1` or `v1`, is resolved against the address the document was loaded from when that address is an `http` or `https` URL. A document read from a file has no address to resolve against, so its relative server is used as written and generation logs a spec warning. A path-level or operation-level server that is relative is resolved against the top-level server, so an operation can send its requests to a different path or host than the rest of the API. When the top-level server is itself relative, the operation's server cannot be made a full URL, so it is not applied and generation logs a spec warning that names it. Each warning carries the JSON pointer of the server.
 
-## D255: Every OAuth2 flow a scheme declares gets an authenticator
+## D259: Every OAuth2 flow a scheme declares gets an authenticator
 
 A security scheme that declares several OAuth2 flows used to get an authenticator only for the first flow, in the order client credentials, password, authorization code, implicit and device authorization, and the others were dropped with a warning. Each declared flow now gets its own authenticator class, named after the scheme and the flow (for example `PkceAuthAuthorizationCodeAuthenticator` and `PkceAuthImplicitAuthenticator`), built from the same template as the other per-flow authenticators. The first flow in the order above is still the scheme's primary authenticator, which the client takes as the credential for that scheme, so the names and the client constructors of a single-flow scheme are unchanged. The additional classes are new public types in each SDK.
+||||||| merged common ancestors
 
 ## Models are not validated when you build them
 

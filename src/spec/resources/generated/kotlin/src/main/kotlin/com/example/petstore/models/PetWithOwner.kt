@@ -34,6 +34,14 @@ data class PetWithOwner(
     @Serializable(with = com.example.petstore.StrictLongSerializer::class)
     val id: Long? = null,
     /**
+     * Factory serial number, beyond the exact range of a JavaScript number
+     *
+     * Example: `9007199254740993`
+     */
+    @SerialName("microchipId")
+    @Serializable(with = com.example.petstore.StrictLongSerializer::class)
+    val microchipId: Long? = null,
+    /**
      * The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      *
      * Example: `doggie`
@@ -153,6 +161,7 @@ data class PetWithOwner(
         if (other == null || this::class != other::class) return false
         other as PetWithOwner
         if (id != other.id) return false
+        if (microchipId != other.microchipId) return false
         if (name != other.name) return false
         if (category != other.category) return false
         if (photoUrls != other.photoUrls) return false
@@ -177,6 +186,7 @@ data class PetWithOwner(
     override fun hashCode(): Int {
         var result = 0
         result = 31 * result + (id?.hashCode() ?: 0)
+        result = 31 * result + (microchipId?.hashCode() ?: 0)
         result = 31 * result + name.hashCode()
         result = 31 * result + (category?.hashCode() ?: 0)
         result = 31 * result + photoUrls.hashCode()
@@ -202,6 +212,7 @@ data class PetWithOwner(
     override fun toString(): String =
         listOf(
             "id=" + renderForToString(id),
+            "microchipId=" + renderForToString(microchipId),
             "name=" + renderForToString(name),
             "category=" + renderForToString(category),
             "photoUrls=" + renderForToString(photoUrls),

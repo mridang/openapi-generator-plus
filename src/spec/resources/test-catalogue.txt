@@ -2929,6 +2929,8 @@ langruby097 | The SHA-256 implementation is loaded with the authorization code a
 langruby098 | Several calls to one host share one kept-alive socket.
 langruby099 | Closing the client closes the kept-alive socket it holds.
 langruby100 | A body shorter than its Content-Length on a kept-alive connection is a network error, not a short success.
+langruby101 | The gemspec does not depend on the set gem, because Set is a core class.
+langruby102 | The gemspec requires Ruby 4.0 or later and refuses Ruby 3.4.
 langgo001 | Multipart model part uses wire keys.
 langgo002 | A multipart file part takes the field name as its filename and its content type from that name's extension, application/octet-stream when it has none.
 langgo003 | Upload field accepts an io reader.

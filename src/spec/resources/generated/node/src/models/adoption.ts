@@ -9,7 +9,11 @@
 
 import { Coverage } from "./coverage.js";
 import { Expose, Type, Transform } from "class-transformer";
-import { decodePlainNumber } from "../object-serializer.js";
+import {
+  decodePlainNumber,
+  ObjectSerializer,
+  decodeInt64Field,
+} from "../object-serializer.js";
 import { UUID } from "../brand.js";
 import { Decimal } from "../brand.js";
 
@@ -69,7 +73,9 @@ export class Adoption {
   @Expose({ name: "id" })
   readonly id!: UUID;
   @Expose({ name: "petId" })
-  readonly petId!: number;
+  /* An int64 is a bigint: decode reads its exact digits from the JSON source text, never a rounded double. */
+  @Transform(({ obj }) => decodeInt64Field(obj, "petId"), { toClassOnly: true })
+  readonly petId!: bigint;
   @Expose({ name: "adoptedAt" })
   @Type(() => Date)
   /* A JSON number or boolean is not a date-time: @Type(() => Date) would turn it
@@ -178,15 +184,21 @@ export class Adoption {
       /* Input is case-insensitive; the canonical form is lowercase. */
       Object.assign(this, { id: (this.id as unknown as string).toLowerCase() });
     }
-    if (this.petId != null && typeof this.petId !== "number") {
-      throw new TypeError(`petId must be a number, got ${typeof this.petId}`);
-    }
     if (
       this.petId != null &&
-      typeof this.petId === "number" &&
-      !Number.isInteger(this.petId)
+      typeof this.petId !== "bigint" &&
+      typeof this.petId !== "number"
     ) {
+      throw new TypeError(`petId must be a number, got ${typeof this.petId}`);
+    }
+    if (this.petId != null && typeof this.petId === "number") {
       throw new TypeError(`petId must be an integer, got ${this.petId}`);
+    }
+    if (
+      typeof this.petId === "bigint" &&
+      (this.petId < -(2n ** 63n) || this.petId > 2n ** 63n - 1n)
+    ) {
+      throw new TypeError(`petId is outside the 64-bit integer range`);
     }
     if (this.homeVisit != null && typeof this.homeVisit !== "boolean") {
       throw new TypeError(

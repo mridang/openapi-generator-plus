@@ -87,6 +87,15 @@ public class PetWithOwner {
   public final Long id;
 
   /**
+   * Factory serial number, beyond the exact range of a JavaScript number
+   *
+   * <p>Example: {@code 9007199254740993}
+   */
+  @JsonProperty("microchipId")
+  @Nullable
+  public final Long microchipId;
+
+  /**
    * The pet's name. # A line that starts with a hash mark, which a comment reads as a marker. A
    * line that closes *_/ early, and one that holds """ triple quotes.
    *
@@ -195,6 +204,7 @@ public class PetWithOwner {
   private PetWithOwner(Builder builder) {
     builder.requireNullableProperties();
     this.id = builder.id;
+    this.microchipId = builder.microchipId;
     this.name = java.util.Objects.requireNonNull(builder.name, "name is required");
     this.category = builder.category;
     this.photoUrls =
@@ -234,6 +244,7 @@ public class PetWithOwner {
   public Builder toBuilder() {
     Builder builder = new Builder();
     builder.id = this.id;
+    builder.microchipId = this.microchipId;
     builder.name = this.name;
     builder.category = this.category;
     builder.photoUrls = this.photoUrls;
@@ -260,6 +271,7 @@ public class PetWithOwner {
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
     @Nullable private Long id;
+    @Nullable private Long microchipId;
     @Nullable private String name;
     @Nullable private Category category;
     @Nullable private Set<String> photoUrls = new LinkedHashSet<>();
@@ -285,6 +297,18 @@ public class PetWithOwner {
     @JsonProperty("id")
     public Builder id(@Nullable Long id) {
       this.id = id;
+      return this;
+    }
+
+    /**
+     * Sets the "microchipId" property.
+     *
+     * @param microchipId the new value
+     * @return this builder
+     */
+    @JsonProperty("microchipId")
+    public Builder microchipId(@Nullable Long microchipId) {
+      this.microchipId = microchipId;
       return this;
     }
 
@@ -481,6 +505,7 @@ public class PetWithOwner {
       return false;
     }
     return java.util.Objects.equals(this.id, other.id)
+        && java.util.Objects.equals(this.microchipId, other.microchipId)
         && java.util.Objects.equals(this.name, other.name)
         && java.util.Objects.equals(this.category, other.category)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.photoUrls, other.photoUrls)
@@ -500,6 +525,7 @@ public class PetWithOwner {
   public int hashCode() {
     return java.util.Objects.hash(
         id,
+        microchipId,
         name,
         category,
         com.example.petstore.ObjectSerializer.structuralHashCode(photoUrls),
@@ -520,6 +546,7 @@ public class PetWithOwner {
     StringBuilder sb = new StringBuilder();
     sb.append(getClass().getSimpleName()).append("{");
     sb.append("id=").append(id);
+    sb.append(", microchipId=").append(microchipId);
     sb.append(", name=").append(name);
     sb.append(", category=").append(category);
     sb.append(", photoUrls=")

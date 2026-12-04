@@ -2973,6 +2973,13 @@ components:
           type: integer
           format: int64
           example: 10
+        # An int64 above 2^53: a JavaScript number cannot hold it, so every SDK must
+        # round-trip it exactly on the request and on the response.
+        microchipId:
+          type: integer
+          format: int64
+          description: Factory serial number, beyond the exact range of a JavaScript number
+          example: 9007199254740993
         name:
           type: string
           description: |-

@@ -38,6 +38,12 @@ class Pet(ApiModel):
 
     # Example: 10
     id: Optional[StrictInt] = Field(default=None, alias="id")
+    # Example: 9007199254740993
+    microchip_id: Optional[StrictInt] = Field(
+        default=None,
+        alias="microchipId",
+        description="Factory serial number, beyond the exact range of a JavaScript number",
+    )
     # Example: 'doggie'
     name: StrictStr = Field(
         alias="name",

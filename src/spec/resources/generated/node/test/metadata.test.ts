@@ -438,7 +438,7 @@ describe("Metadata", () => {
         )?.get,
       ).toBeDefined();
       expect(
-        "additionalProperties" in new Category({ id: 1, name: "Dogs" }),
+        "additionalProperties" in new Category({ id: 1n, name: "Dogs" }),
       ).toBe(false);
     });
 
