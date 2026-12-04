@@ -854,6 +854,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             org.openapitools.codegen.CodegenModel model,
             org.openapitools.codegen.CodegenProperty property) {
         super.postProcessModelProperty(model, property);
+        if (property.isEnum && property.enumName != null) {
+            // The name of the enum this property declares; the integer enum partial writes it.
+            property.vendorExtensions.put("enumTypeName", model.classname + property.enumName);
+        }
         forEachPropertyCopy(model, property, copy -> {
             final String enumType = markInlineEnumArray(model, copy);
             if (enumType != null) {
@@ -1234,6 +1238,9 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
+                // A model enum is named by its class; the integer enum partial writes that name.
+                modelMap.getModel().vendorExtensions.put(
+                        "enumTypeName", modelMap.getModel().classname);
                 makeClassicBaseUnion(modelMap.getModel());
                 modelMap.put(
                         "hasDefaultedOptionalVars", hasDefaultedOptionalVars(modelMap.getModel()));

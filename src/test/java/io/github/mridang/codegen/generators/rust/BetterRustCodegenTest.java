@@ -20,6 +20,21 @@ import org.openapitools.codegen.CodegenProperty;
 
 class BetterRustCodegenTest {
 
+  @Test
+  void anInlineEnumPropertyIsNamedAfterItsModelAndEnum() {
+    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+    model.classname = "AddLobbyMemberRequest";
+    final CodegenProperty flags = new CodegenProperty();
+    flags.isEnum = true;
+    flags.isInteger = true;
+    flags.enumName = "FlagsEnum";
+
+    new BetterRustCodegen().postProcessModelProperty(model, flags);
+
+    assertThat(flags.vendorExtensions.get("enumTypeName"))
+        .isEqualTo("AddLobbyMemberRequestFlagsEnum");
+  }
+
   private final BetterRustCodegen codegen = new BetterRustCodegen();
 
   @Test
