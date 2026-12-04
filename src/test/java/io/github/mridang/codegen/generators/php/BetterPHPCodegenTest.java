@@ -17,8 +17,6 @@ import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import io.swagger.v3.oas.models.media.Schema;
-import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
@@ -607,17 +605,5 @@ class BetterPHPCodegenTest {
         return new io.swagger.v3.oas.models.security.OAuthFlow()
                 .tokenUrl("https://id.example.com/token")
                 .scopes(new io.swagger.v3.oas.models.security.Scopes().addString("read", "Read"));
-    }
-
-    @Test
-    void aNullableOas31MapIsANullableMapNotTheAnyType() {
-        final Schema<Object> metadata = new Schema<>();
-        metadata.setTypes(new java.util.LinkedHashSet<>(List.of("object", "null")));
-        metadata.setAdditionalProperties(new StringSchema());
-        final CodegenProperty property =
-                new BetterPHPCodegen().fromProperty("metadata", metadata, true, false);
-        assertTrue(property.isContainer);
-        assertTrue(property.isNullable);
-        assertFalse(property.isAnyType);
     }
 }

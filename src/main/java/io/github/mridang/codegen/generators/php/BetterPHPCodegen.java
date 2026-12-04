@@ -2235,39 +2235,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Keeps the nullability of an array or map. An OAS 3.1 {@code type: [object, "null"]} map is
-     * flagged as the untyped any-type, so it would be declared as a non-nullable {@code \Ds\Map}
-     * while its default and its docblock admit null, which PHPStan reports at level 9.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public CodegenProperty fromProperty(
-            String name, Schema p, boolean required, boolean schemaIsFromAdditionalProperties) {
-        final CodegenProperty property =
-                super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
-        if (property.isContainer && p != null && declaresNull(p)) {
-            property.isNullable = true;
-            // A 3.1 map written as a type array has no type of its own, so the base codegen also
-            // flags it as the untyped any-type, which the model template renders without its ?.
-            property.isAnyType = false;
-        }
-        return property;
-    }
-
-    /**
-     * Whether a schema admits null, by {@code nullable: true} or by a {@code null} member of its
-     * type list.
-     *
-     * @param schema the schema
-     * @return whether the schema is nullable
-     */
-    static boolean declaresNull(final Schema<?> schema) {
-        final Set<String> types = schema.getTypes();
-        return Boolean.TRUE.equals(schema.getNullable())
-                || (types != null && types.contains("null"));
-    }
-
-    /**
      * Every URI format ({@code uri}, {@code uri-reference}, {@code uri-template}) is a plain
      * {@code string} in PHP: the native URI type needs PHP 8.5 and the floor is 8.3. The
      * subformat check stays so a future typed mapping of {@code uri} does not capture the other two.
