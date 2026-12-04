@@ -94,7 +94,7 @@ defmodule PetstoreClient.ConstraintValidator do
 
   defp validate_value(_value, _prefix), do: :ok
 
-  # Checks the properties of a `PetstoreClient.Models.Allowance` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_allowance(value, prefix) do
     check_field(value.label, prefix <> "label", fn field, path ->
       if shorter?(length(String.to_charlist(field)), 2),
@@ -152,7 +152,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.AllowanceTier` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_allowance_tier(value, prefix) do
     check_field(value.level, prefix <> "level", fn field, path ->
       if field < 0, do: fail(path, "must be greater than or equal to 0")
@@ -169,7 +169,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.EdgeCases` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_edge_cases(value, prefix) do
     check_field(value.slug, prefix <> "slug", fn field, path ->
       if mismatch?("^\\d+/[a-z]+$", field), do: fail(path, "must match the pattern ^\\d+/[a-z]+$")
@@ -179,7 +179,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.Order` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_order(value, prefix) do
     check_field(value.quantity, prefix <> "quantity", fn field, path ->
       if field < 1, do: fail(path, "must be greater than or equal to 1")
@@ -190,7 +190,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.Pet` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet(value, prefix) do
     check_field(value.nickname, prefix <> "nickname", fn field, path ->
       if shorter?(length(String.to_charlist(field)), 2),
@@ -208,7 +208,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetAfterPage` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_after_page(value, prefix) do
     check_field(value.data, prefix <> "data", fn field, path ->
       field
@@ -221,7 +221,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetArchivePage` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_archive_page(value, prefix) do
     check_field(value.items, prefix <> "items", fn field, path ->
       field
@@ -234,7 +234,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetCatalogPage` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_catalog_page(value, prefix) do
     check_field(value.items, prefix <> "items", fn field, path ->
       field
@@ -247,7 +247,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetMatchPage` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_match_page(value, prefix) do
     check_field(value.pets, prefix <> "pets", fn field, path ->
       field
@@ -260,7 +260,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetNextUrlPage` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_next_url_page(value, prefix) do
     check_field(value.items, prefix <> "items", fn field, path ->
       field
@@ -273,7 +273,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetOffsetPage` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_offset_page(value, prefix) do
     check_field(value.items, prefix <> "items", fn field, path ->
       field
@@ -286,7 +286,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetPageNumberPage` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_page_number_page(value, prefix) do
     check_field(value.items, prefix <> "items", fn field, path ->
       field
@@ -299,7 +299,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetPassport` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_passport(value, prefix) do
     check_field(value.pet, prefix <> "pet", fn field, path ->
       validate_value(field, path <> ".")
@@ -309,7 +309,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_store_catalog_entry_batch_of_revision_history_entries(value, prefix) do
     check_field(value.entries, prefix <> "entries", fn field, path ->
       field
@@ -322,7 +322,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
          value,
          prefix
@@ -344,7 +344,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PetWithOwner` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_pet_with_owner(value, prefix) do
     check_field(value.nickname, prefix <> "nickname", fn field, path ->
       if shorter?(length(String.to_charlist(field)), 2),
@@ -362,7 +362,7 @@ defmodule PetstoreClient.ConstraintValidator do
     :ok
   end
 
-  # Checks the properties of a `PetstoreClient.Models.PriceBounds` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_price_bounds(value, prefix) do
     check_field(value.amount, prefix <> "amount", fn field, path ->
       if field <= 0, do: fail(path, "must be greater than 0")

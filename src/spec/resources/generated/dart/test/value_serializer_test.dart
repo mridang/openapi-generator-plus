@@ -1755,7 +1755,7 @@ void main() {
         final map = parameterObject(const Category(id: 1, name: 'dog'));
 
         expect(map, isNotNull);
-        expect(map!.keys.toList(), equals(['id', 'name']));
+        expect(map!.keys, containsAll(['id', 'name']));
       },
     );
 

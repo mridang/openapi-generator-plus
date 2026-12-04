@@ -232,6 +232,24 @@ class BetterGoCodegenTest {
         new BetterGoCodegen().formatUnionDefault("ReadingLevel", 0, "[]string", "nil"));
   }
 
+  @Test
+  void aModelDefaultStartsFromItsConstructorUnlessAPropertyIsRequired() {
+    final BetterGoCodegen codegen = new BetterGoCodegen();
+    final io.swagger.v3.oas.models.media.ObjectSchema category =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    category.addProperty("id", new io.swagger.v3.oas.models.media.IntegerSchema());
+    final io.swagger.v3.oas.models.media.ObjectSchema pet =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    pet.addProperty("name", new io.swagger.v3.oas.models.media.StringSchema());
+    pet.setRequired(List.of("name"));
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()
+            .addSchemas("Category", category)
+            .addSchemas("Pet", pet)));
+    assertThat(codegen.formatModelDefault("Category", List.of())).isEqualTo("NewCategory()");
+    assertThat(codegen.formatModelDefault("Pet", List.of())).isEqualTo("Pet{}");
+  }
+
     /* An API file imports the models package only when an operation names a spec model; a per-operation server type is a bare name too. */
     @Test
     void anOperationNamesAModelOnlyThroughAnExportedBareType() {
