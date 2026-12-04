@@ -568,24 +568,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
-    /**
-     * Processes user-supplied additional properties after the
-     * codegen options are resolved. Enables post-process file
-     * hooks, clears default supporting files so subclasses
-     * control which files are emitted, and reads the
-     * {@code generateTests} and {@code clientClassName} options.
-     */
-    private static final Pattern SEMVER_PATTERN = Pattern.compile(
-            "(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)"
-                    + "(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?");
     private static final Pattern PEP440_PATTERN =
             Pattern.compile("\\d+(\\.\\d+)*((a|b|rc)\\d+)?(\\.post\\d+)?(\\.dev\\d+)?");
     private static final Pattern MAVEN_PATTERN = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._+-]*");
-    private static final Pattern GEM_PATTERN = Pattern.compile("\\d+(\\.[0-9A-Za-z]+)*(-[0-9A-Za-z.-]+)?");
 
     /** Whether a version is a semantic version (semver.org), as npm, pub, Cargo, SwiftPM, Hex and NuGet read it. */
     public static boolean isSemver(final String version) {
-        return SEMVER_PATTERN.matcher(version).matches();
+        final int plus = version.indexOf('+');
+        final String withoutBuild = plus < 0 ? version : version.substring(0, plus);
+        if (plus >= 0 && !dotSeparatedIdentifiers(version.substring(plus + 1), "-")) {
+            return false;
+        }
+        final int dash = withoutBuild.indexOf('-');
+        final String core = dash < 0 ? withoutBuild : withoutBuild.substring(0, dash);
+        if (dash >= 0 && !dotSeparatedIdentifiers(withoutBuild.substring(dash + 1), "-")) {
+            return false;
+        }
+        final String[] parts = core.split("\\.", -1);
+        if (parts.length != 3) {
+            return false;
+        }
+        for (final String part : parts) {
+            if (part.isEmpty() || !part.chars().allMatch(Character::isDigit)
+                    || (part.length() > 1 && part.charAt(0) == '0')) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Whether a version is a PEP 440 public version, as PyPI reads it. */
@@ -600,7 +609,40 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** Whether a version is a RubyGems version, as a gem takes it. */
     public static boolean isGemVersion(final String version) {
-        return GEM_PATTERN.matcher(version).matches();
+        final int dash = version.indexOf('-');
+        final String release = dash < 0 ? version : version.substring(0, dash);
+        if (dash >= 0) {
+            final String suffix = version.substring(dash + 1);
+            if (suffix.isEmpty() || !allMatch(suffix, ".-")) {
+                return false;
+            }
+        }
+        final String[] parts = release.split("\\.", -1);
+        if (parts[0].isEmpty() || !parts[0].chars().allMatch(Character::isDigit)) {
+            return false;
+        }
+        for (int i = 1; i < parts.length; i++) {
+            if (parts[i].isEmpty() || !allMatch(parts[i], "")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether text is one or more dot-separated, non-empty identifiers of ASCII letters, digits and {@code extra}. */
+    private static boolean dotSeparatedIdentifiers(final String text, final String extra) {
+        for (final String identifier : text.split("\\.", -1)) {
+            if (identifier.isEmpty() || !allMatch(identifier, extra)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether every character of text is an ASCII letter, an ASCII digit or one of {@code extra}. */
+    private static boolean allMatch(final String text, final String extra) {
+        return text.chars().allMatch(c -> (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z')
+                || (c >= 'A' && c <= 'Z') || extra.indexOf(c) >= 0);
     }
 
     /**
@@ -635,6 +677,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return resolved;
     }
 
+    /**
+     * Processes user-supplied additional properties after the
+     * codegen options are resolved. Enables post-process file
+     * hooks, clears default supporting files so subclasses
+     * control which files are emitted, and reads the
+     * {@code generateTests} and {@code clientClassName} options.
+     */
     @Override
     public void processOpts() {
         final List<String> mappings = unsupportedMappings();

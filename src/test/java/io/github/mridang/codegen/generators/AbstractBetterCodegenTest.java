@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.csharp.BetterCSharpCodegen;
@@ -1662,6 +1663,25 @@ class AbstractBetterCodegenTest {
                 () -> assertFalse(AbstractBetterCodegen.isMavenVersion("1.0 beta")),
                 () -> assertTrue(AbstractBetterCodegen.isGemVersion("1.0.0.pre")),
                 () -> assertFalse(AbstractBetterCodegen.isGemVersion("v1")));
+    }
+
+    @Test
+    @DisplayName("the semver and gem rules check each part and answer a long hostile version at once")
+    void semverAndGemRulesCheckEachPartWithoutBacktracking() {
+        final String hostile = "1.0.0-" + "a.".repeat(50_000) + "!";
+        assertTimeoutPreemptively(java.time.Duration.ofSeconds(1), () -> assertAll(
+                () -> assertTrue(AbstractBetterCodegen.isSemver("0.10.2")),
+                () -> assertTrue(AbstractBetterCodegen.isSemver("1.0.0-x-y.7")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("01.0.0")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0-")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0-a..b")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0+")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver("1.0.0.0")),
+                () -> assertFalse(AbstractBetterCodegen.isSemver(hostile)),
+                () -> assertTrue(AbstractBetterCodegen.isGemVersion("2.4.1-rc.1")),
+                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1..0")),
+                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1.0-")),
+                () -> assertFalse(AbstractBetterCodegen.isGemVersion("1." + "a.".repeat(50_000) + "!"))));
     }
 
     @Test
