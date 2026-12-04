@@ -1262,7 +1262,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         for (final CodegenParameter p : optionsParams) {
             final Map<String, Object> param = new HashMap<>();
             param.put("paramName", p.paramName);
-            param.put("dataType", p.dataType);
+            // An Options class is never serialized, so a free-form parameter keeps its plain type here
+            // (the @Contextual marker is only for model properties and would need an import it lacks).
+            param.put("dataType", p.dataType == null ? null : p.dataType.replace("@Contextual ", ""));
             param.put("required", p.required);
             param.put("requiredNullable", isRequiredNullableQuery(p));
             // Thread the spec parameter's `deprecated` flag onto the Options
