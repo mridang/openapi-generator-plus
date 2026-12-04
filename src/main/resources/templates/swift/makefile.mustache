@@ -41,5 +41,5 @@ examples:
 	swift build --product Quickstart
 
 examples-run: examples
-	{{envVarPrefix}}_BASE_URL="$(API_BASE_URL)" {{envVarPrefix}}_TOKEN=placeholder swift run --skip-build Quickstart
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder swift run --skip-build Quickstart
 {{/generateExamples}}

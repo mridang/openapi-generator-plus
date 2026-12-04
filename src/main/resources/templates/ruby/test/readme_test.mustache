@@ -127,7 +127,7 @@ describe 'README' do
 
   # bhv: langswift087
   it 'the quickstart reads the host and token from the environment and holds no literal credential' do
-    %w[{{envVarPrefix}}_BASE_URL {{envVarPrefix}}_TOKEN].each do |name|
+    %w[{{envBaseUrlVariable}} {{envTokenVariable}}].each do |name|
       _(quickstart).must_include "ENV.fetch('#{name}')"
       _(readme).must_include name
     end

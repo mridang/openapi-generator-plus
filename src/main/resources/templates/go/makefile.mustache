@@ -46,7 +46,7 @@ examples:
 	go build -o .out/examples/ ./examples/...
 
 examples-run: examples
-	{{envVarPrefix}}_BASE_URL="$(API_BASE_URL)" {{envVarPrefix}}_TOKEN=placeholder .out/examples/quickstart
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder .out/examples/quickstart
 
 clean:
 	go clean ./...

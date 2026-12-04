@@ -170,7 +170,7 @@ class ReadmeTest {
     void theQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsNoLiteralCredential() throws IOException {
         String quickstart = quickstart();
         String readme = readme();
-        for (String name : new String[] {"{{envVarPrefix}}_BASE_URL", "{{envVarPrefix}}_ACCESS_TOKEN"}) {
+        for (String name : new String[] {"{{envBaseUrlVariable}}", "{{envTokenVariable}}"}) {
             assertTrue(quickstart.contains("System.getenv(\"" + name + "\")"), name);
             assertTrue(readme.contains(name), name);
         }

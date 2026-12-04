@@ -173,7 +173,7 @@ class {{clientClassName}} : {{clientClassName}}Interface {
          *
          * @param host API base URL
          * @param accessToken Bearer token; when null the environment variable
-         *   `{{envVarPrefix}}_TOKEN` is used, and a missing token fails here
+         *   `{{envTokenVariable}}` is used, and a missing token fails here
          * @param transportOptions optional HTTP transport configuration (proxy, TLS, timeouts, etc.)
          * @param callHook the hook that runs around every operation call, or null for none
          * @return configured client instance

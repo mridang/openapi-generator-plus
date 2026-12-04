@@ -41,5 +41,5 @@ examples: get
 	dart analyze --fatal-warnings --fatal-infos examples
 
 examples-run: examples
-	{{envVarPrefix}}_BASE_URL="$(API_BASE_URL)" {{envVarPrefix}}_TOKEN=placeholder dart run examples/quickstart.dart
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder dart run examples/quickstart.dart
 {{/generateExamples}}

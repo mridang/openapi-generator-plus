@@ -1,5 +1,5 @@
-val host = System.getenv("{{envVarPrefix}}_BASE_URL")
-val token = System.getenv("{{envVarPrefix}}_TOKEN")
+val host = System.getenv("{{envBaseUrlVariable}}")
+val token = System.getenv("{{envTokenVariable}}")
 {{#hasExampleOperation}}
 {{clientClassName}}.withToken(host, token).use { client ->
 {{#exampleOperation}}

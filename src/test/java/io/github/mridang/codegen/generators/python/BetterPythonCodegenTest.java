@@ -165,6 +165,16 @@ class BetterPythonCodegenTest {
         assertTrue(source.contains("token_provider: Optional[Callable[[], str]] = None"), source);
     }
 
+    @Test
+    void theQuickstartAndClientReadTheSharedBaseUrlAndTokenVariables() {
+        final BetterPythonCodegen codegen = new BetterPythonCodegen();
+        codegen.processOpts();
+        codegen.processOpenAPI(new OpenAPI().info(new Info().title("Train Travel API").version("1")));
+
+        assertEquals("TRAIN_TRAVEL_API_BASE_URL", codegen.additionalProperties().get("envBaseUrlVariable"));
+        assertEquals("TRAIN_TRAVEL_API_TOKEN", codegen.additionalProperties().get("envTokenVariable"));
+    }
+
     /* F857: the client names each scheme credential in snake case, escaping a keyword or a client argument. */
     @Test
     void aSchemeCredentialIsNamedAfterTheSchemeInSnakeCase() {

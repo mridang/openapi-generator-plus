@@ -5,13 +5,13 @@ import { resolveCredential } from './credentials{{importFileExtension}}';
 import type { CredentialProvider } from './credentials{{importFileExtension}}';
 
 /** The environment variable read when no token is passed. */
-const TOKEN_VARIABLE = '{{envVarPrefix}}_TOKEN';
+const TOKEN_VARIABLE = '{{envTokenVariable}}';
 
 /**
  * Authenticator for HTTP Bearer token authentication.
  *
  * The token is the explicit argument, or else the environment variable
- * `{{envVarPrefix}}_TOKEN`, read once here (an empty variable counts as unset). A
+ * `{{envTokenVariable}}`, read once here (an empty variable counts as unset). A
  * {@link CredentialProvider} in its place is called for every request. A
  * missing token fails here, when the authenticator is built.
  */

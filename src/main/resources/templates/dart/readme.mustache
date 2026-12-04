@@ -358,7 +358,7 @@ The authenticator of each security scheme reads its own variables:
 {{/credentialEnvVars}}
 
 {{/hasCredentialEnvVars}}
-`{{envVarPrefix}}_TOKEN`, `{{envVarPrefix}}_API_KEY`, `{{envVarPrefix}}_USERNAME` and
+`{{envTokenVariable}}`, `{{envVarPrefix}}_API_KEY`, `{{envVarPrefix}}_USERNAME` and
 `{{envVarPrefix}}_PASSWORD` are the variables of the base authenticators, which
 `{{clientClassName}}.withToken` uses. Set the `envVarPrefix` option to change the prefix.
 The browser has no environment: pass `environment:` a map.

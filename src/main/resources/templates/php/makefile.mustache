@@ -36,4 +36,4 @@ examples: install
 	vendor/bin/phpstan analyse --no-progress --memory-limit=-1 examples
 
 examples-run: examples
-	{{envVarPrefix}}_BASE_URL="$(API_BASE_URL)" {{envVarPrefix}}_TOKEN=placeholder php examples/quickstart.php
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder php examples/quickstart.php

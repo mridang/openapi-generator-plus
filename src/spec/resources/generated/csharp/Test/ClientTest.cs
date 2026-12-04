@@ -1007,7 +1007,7 @@ public sealed class ClientTest : IDisposable
         Assert.Equal(2, fake.Disposed);
     }
 
-    private const string HostVariable = "SWAGGER_PETSTORE_OPEN_API_3_0_HOST";
+    private const string HostVariable = "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL";
     private const string TokenVariable = "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN";
 
     private static void WithEnvironment(string? host, string? token, Action body)

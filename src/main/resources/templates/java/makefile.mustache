@@ -29,7 +29,7 @@ examples:
 	mvn test-compile -q -B
 
 examples-run: examples
-	{{envVarPrefix}}_BASE_URL="$(API_BASE_URL)" {{envVarPrefix}}_ACCESS_TOKEN=placeholder mvn exec:java -q -B
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder mvn exec:java -q -B
 
 clean:
 	mvn clean -q -B

@@ -29,7 +29,7 @@ examples:
 	mvn test-compile -q -B
 
 examples-run: examples
-	SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL="$(API_BASE_URL)" SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN=placeholder mvn exec:java -q -B
+	SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL="$(API_BASE_URL)" SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN=placeholder mvn exec:java -q -B
 
 clean:
 	mvn clean -q -B

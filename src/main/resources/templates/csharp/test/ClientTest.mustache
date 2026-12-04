@@ -640,8 +640,8 @@ public sealed class ClientTest : IDisposable
         Assert.Equal(2, fake.Disposed);
     }
 
-    private const string HostVariable = "{{envVarPrefix}}_HOST";
-    private const string TokenVariable = "{{envVarPrefix}}_TOKEN";
+    private const string HostVariable = "{{envBaseUrlVariable}}";
+    private const string TokenVariable = "{{envTokenVariable}}";
 
     private static void WithEnvironment(string? host, string? token, Action body)
     {

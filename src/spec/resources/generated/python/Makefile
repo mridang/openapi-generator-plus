@@ -28,7 +28,7 @@ examples: install
 	python -m py_compile examples/*.py
 
 examples-run: install
-	SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL="$(API_BASE_URL)" SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN=placeholder python examples/quickstart.py
+	SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL="$(API_BASE_URL)" SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN=placeholder python examples/quickstart.py
 
 # Fails when an installed distribution has a known vulnerability.
 audit: install

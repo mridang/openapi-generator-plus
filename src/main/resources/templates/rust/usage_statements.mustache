@@ -1,5 +1,5 @@
-let host = std::env::var("{{envPrefix}}_BASE_URL")?;
-let token = std::env::var("{{envPrefix}}_ACCESS_TOKEN")?;
+let host = std::env::var("{{envBaseUrlVariable}}")?;
+let token = std::env::var("{{envTokenVariable}}")?;
 let client = {{clientClassName}}::with_token(Some(&host), Some(&token), None)?;
 {{#hasExampleOperation}}
 {{#exampleOperation}}

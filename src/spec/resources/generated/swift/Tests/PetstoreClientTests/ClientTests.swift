@@ -323,7 +323,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   @Test("a client built without a token reads it from the environment")
   func testAClientBuiltWithoutATokenReadsItFromTheEnvironment() async throws {
     let client = try environmentClient(environment: [
-      "SWAGGER_PETSTORE_OPEN_API_3_0_HOST": "https://env.example.com",
+      "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL": "https://env.example.com",
       "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": "env-token",
     ])
     let auth = try #require(firstApiAuthenticator(of: client))
@@ -337,7 +337,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     let client = try environmentClient(
       host: "https://explicit.example.com", token: "explicit-token",
       environment: [
-        "SWAGGER_PETSTORE_OPEN_API_3_0_HOST": "https://env.example.com",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL": "https://env.example.com",
         "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": "env-token",
       ])
     let auth = try #require(firstApiAuthenticator(of: client))
@@ -350,10 +350,11 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   func testAnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable() {
     #expect(
       throws: ConfigurationError.invalidArgument(
-        "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_HOST environment variable")
+        "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL environment variable"
+      )
     ) {
       _ = try environmentClient(environment: [
-        "SWAGGER_PETSTORE_OPEN_API_3_0_HOST": "",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL": "",
         "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": "env-token",
       ])
     }
@@ -363,7 +364,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       )
     ) {
       _ = try environmentClient(environment: [
-        "SWAGGER_PETSTORE_OPEN_API_3_0_HOST": "https://env.example.com",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL": "https://env.example.com",
         "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": "",
       ])
     }
@@ -375,7 +376,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     let client = try environmentClient(
       token: "explicit-token",
       environment: [
-        "SWAGGER_PETSTORE_OPEN_API_3_0_HOST": "https://env.example.com",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL": "https://env.example.com",
         "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": "env-token",
       ])
     let auth = try #require(firstApiAuthenticator(of: client))
@@ -415,10 +416,11 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
   func testAnEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt() {
     #expect(
       throws: ConfigurationError.invalidArgument(
-        "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_HOST environment variable")
+        "No API host: pass host or set the SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL environment variable"
+      )
     ) {
       _ = try environmentClient(environment: [
-        "SWAGGER_PETSTORE_OPEN_API_3_0_HOST": "",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL": "",
         "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": "env-token",
       ])
     }
@@ -428,7 +430,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
       )
     ) {
       _ = try environmentClient(environment: [
-        "SWAGGER_PETSTORE_OPEN_API_3_0_HOST": "https://env.example.com",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL": "https://env.example.com",
         "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": "",
       ])
     }
@@ -3861,7 +3863,7 @@ private func environmentClient(
     let client = try environmentClient(
       host: nil, token: nil,
       environment: [
-        "SWAGGER_PETSTORE_OPEN_API_3_0_HOST": "https://env.example.com",
+        "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL": "https://env.example.com",
         "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN": "env-token",
       ])
     let auth = try #require(firstApiAuthenticator(of: client))

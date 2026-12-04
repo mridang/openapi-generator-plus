@@ -1,8 +1,8 @@
 // Smoke test: call the generated Kotlin SDK against a mock server and check the typed results.
-package com.example.petstore.examples
+package com.example.traintravelapi.examples
 
-import com.example.petstore.Client
-import com.example.petstore.models.Booking
+import com.example.traintravelapi.Client
+import com.example.traintravelapi.models.Booking
 import kotlin.system.exitProcess
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -29,7 +29,7 @@ fun main() {
                 listOf(
                     check("list bookings") {
                         val listing = client.bookings.getBookings()
-                        listing._data?.firstOrNull()?.passengerName?.isNotEmpty() == true
+                        listing.data?.firstOrNull()?.passengerName?.isNotEmpty() == true
                     },
                     check("get booking by id") {
                         val booking = client.bookings.getBooking(Uuid.parse("1725ff48-ab45-4bb5-9d02-88745177dedb"))

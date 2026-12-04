@@ -35,7 +35,7 @@ class BearerAuthenticatorTest {
     @Tag("auth038")
     @DisplayName("a passed token provider is used even when the environment holds a token")
     fun aPassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken() {
-        val env = mapOf("{{envVarPrefix}}_TOKEN" to "from-env")
+        val env = mapOf("{{envTokenVariable}}" to "from-env")
         val auth = withEnvironment(env) { BearerAuthenticator("https://api.example.com", tokenProvider = { "from-provider" }) }
         assertEquals("Bearer from-provider", runBlocking { auth.getAuthHeaders() }["Authorization"])
     }
@@ -232,9 +232,9 @@ class BearerAuthenticatorTest {
     @Tag("authbearer025")
     @DisplayName("the environment variable is read once at construction")
     fun theEnvironmentVariableIsReadOnceAtConstruction() {
-        val env = mutableMapOf("{{envVarPrefix}}_TOKEN" to "first")
+        val env = mutableMapOf("{{envTokenVariable}}" to "first")
         val auth = withEnvironment(env) { BearerAuthenticator("https://api.example.com") }
-        env["{{envVarPrefix}}_TOKEN"] = "second"
+        env["{{envTokenVariable}}"] = "second"
         val headers = withEnvironment(env) { runBlocking { auth.getAuthHeaders() } }
         assertEquals("Bearer first", headers["Authorization"])
     }
@@ -243,10 +243,10 @@ class BearerAuthenticatorTest {
     @Tag("authscheme011")
     @DisplayName("an empty environment variable of a second bearer scheme counts as unset and fails naming it")
     fun anEmptyEnvironmentVariableOfASecondBearerSchemeCountsAsUnsetAndFailsNamingIt() {
-        val ex = withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "")) {
+        val ex = withEnvironment(mapOf("{{envTokenVariable}}" to "")) {
             assertThrows(IllegalArgumentException::class.java) { BearerAuthenticator("https://api.example.com") }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_TOKEN"), ex.message)
+        assertTrue(ex.message!!.contains("{{envTokenVariable}}"), ex.message)
     }
 
     @Test
@@ -263,11 +263,11 @@ class BearerAuthenticatorTest {
     @DisplayName("an empty or unset environment variable counts as no value")
     fun anEmptyOrUnsetEnvironmentVariableCountsAsNoValue() {
         val ex = assertThrows(IllegalArgumentException::class.java) {
-            withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "")) {
+            withEnvironment(mapOf("{{envTokenVariable}}" to "")) {
                 BearerAuthenticator("https://api.example.com")
             }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_TOKEN"), ex.message)
+        assertTrue(ex.message!!.contains("{{envTokenVariable}}"), ex.message)
     }
 
     @Test
@@ -324,7 +324,7 @@ class BearerAuthenticatorTest {
     @Tag("authbearer010")
     @DisplayName("reads the token from the environment when none is passed")
     fun tokenComesFromTheEnvironment() {
-        val auth = withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "from-env")) {
+        val auth = withEnvironment(mapOf("{{envTokenVariable}}" to "from-env")) {
             BearerAuthenticator("https://api.example.com")
         }
         // The environment is read once: it is gone now, the token is not.
@@ -335,10 +335,10 @@ class BearerAuthenticatorTest {
     @Tag("lifecycle025")
     @DisplayName("reads the environment once when the authenticator is built")
     fun environmentIsReadOnceWhenTheAuthenticatorIsBuilt() {
-        val env = mutableMapOf("{{envVarPrefix}}_TOKEN" to "first")
+        val env = mutableMapOf("{{envTokenVariable}}" to "first")
         withEnvironment(env) {
             val auth = BearerAuthenticator("https://api.example.com")
-            env["{{envVarPrefix}}_TOKEN"] = "second"
+            env["{{envTokenVariable}}"] = "second"
             assertEquals("Bearer first", runBlocking { auth.getAuthHeaders()["Authorization"] })
         }
     }
@@ -347,7 +347,7 @@ class BearerAuthenticatorTest {
     @Tag("authbearer018")
     @DisplayName("an explicit token wins over the environment")
     fun explicitTokenWinsOverTheEnvironment() {
-        val auth = withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "from-env")) {
+        val auth = withEnvironment(mapOf("{{envTokenVariable}}" to "from-env")) {
             BearerAuthenticator("https://api.example.com", "explicit")
         }
         assertEquals("Bearer explicit", runBlocking { auth.getAuthHeaders()["Authorization"] })
@@ -357,10 +357,10 @@ class BearerAuthenticatorTest {
     @Tag("authbearer019")
     @DisplayName("an empty environment token counts as unset and construction fails naming the variable")
     fun anEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable() {
-        val ex = withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "")) {
+        val ex = withEnvironment(mapOf("{{envTokenVariable}}" to "")) {
             assertThrows(IllegalArgumentException::class.java) { BearerAuthenticator("https://api.example.com") }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_TOKEN"), ex.message)
+        assertTrue(ex.message!!.contains("{{envTokenVariable}}"), ex.message)
     }
 
     @Test

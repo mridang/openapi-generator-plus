@@ -148,7 +148,7 @@ internal object ConstraintValidator {
         model: com.example.petstore.models.PetAfterPage,
         prefix: String,
     ) {
-        validateItems(model._data, prefix, "data")
+        validateItems(model.data, prefix, "data")
     }
 
     private fun validatePetArchivePage(

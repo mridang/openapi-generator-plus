@@ -32,5 +32,5 @@ examples:
 	cargo build --examples
 
 examples-run: examples
-	{{envPrefix}}_BASE_URL="$(API_BASE_URL)" {{envPrefix}}_ACCESS_TOKEN=placeholder cargo run --example quickstart
+	{{envBaseUrlVariable}}="$(API_BASE_URL)" {{envTokenVariable}}=placeholder cargo run --example quickstart
 {{/generateExamples}}

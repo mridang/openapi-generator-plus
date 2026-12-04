@@ -211,7 +211,7 @@ func TestQuickstart_TheQuickstartReadsTheHostAndTokenFromTheEnvironmentAndHoldsN
 	t.Parallel()
 	quickstart := readSourceFile(t, "../examples/quickstart/main.go")
 	readme := readSourceFile(t, "../README.md")
-	for _, name := range []string{"{{envVarPrefix}}_BASE_URL", "{{envVarPrefix}}_TOKEN"} {
+	for _, name := range []string{"{{envBaseUrlVariable}}", "{{envTokenVariable}}"} {
 		if !strings.Contains(quickstart, `os.Getenv("`+name+`")`) {
 			t.Errorf("expected the quickstart to read %s", name)
 		}

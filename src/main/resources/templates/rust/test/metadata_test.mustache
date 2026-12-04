@@ -760,7 +760,7 @@ fn the_quickstart_reads_the_host_and_token_from_the_environment_and_holds_no_lit
     let quickstart = read_root_file("examples/quickstart.rs");
     let readme = read_root_file("README.md");
 
-    for name in ["{{envPrefix}}_BASE_URL", "{{envPrefix}}_ACCESS_TOKEN"] {
+    for name in ["{{envBaseUrlVariable}}", "{{envTokenVariable}}"] {
         assert!(
             quickstart.contains(&format!("std::env::var(\"{name}\")")),
             "the quickstart reads {name}"

@@ -14,8 +14,8 @@ petstore = "1.0.0"
 ```rust statements
 use petstore::Client;
 
-let host = std::env::var("PETSTORE_BASE_URL")?;
-let token = std::env::var("PETSTORE_ACCESS_TOKEN")?;
+let host = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")?;
+let token = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")?;
 let client = Client::with_token(Some(&host), Some(&token), None)?;
 let result = client.store.get_defaults(None).await;
 client.close();
@@ -44,7 +44,7 @@ fn new_client() -> Result<Client, ConfigurationError> {
 }
 ```
 
-`with_token(host, access_token, transport_options)` takes `Option<&str>` values: an argument wins, then `PETSTORE_BASE_URL` and `PETSTORE_ACCESS_TOKEN` are read once at construction (an empty variable is unset), and a value that is neither passed nor set fails with `ConfigurationError::InvalidArgument`. `with_token_provider(host, provider, transport_options)` takes an `Arc<dyn Fn() -> Result<String, Box<dyn std::error::Error + Send + Sync>> + Send + Sync>` that is called for every request; an error it returns fails that request with that same error.
+`with_token(host, access_token, transport_options)` takes `Option<&str>` values: an argument wins, then `SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL` and `SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN` are read once at construction (an empty variable is unset), and a value that is neither passed nor set fails with `ConfigurationError::InvalidArgument`. `with_token_provider(host, provider, transport_options)` takes an `Arc<dyn Fn() -> Result<String, Box<dyn std::error::Error + Send + Sync>> + Send + Sync>` that is called for every request; an error it returns fails that request with that same error.
 
 ### Credentials from the environment
 

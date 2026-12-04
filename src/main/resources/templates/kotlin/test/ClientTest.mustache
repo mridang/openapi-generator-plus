@@ -324,7 +324,7 @@ class ClientTest {
             authorization = request.headers[HttpHeaders.Authorization]
             respond("", HttpStatusCode.BadRequest)
         }
-        val client = withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "env-token")) {
+        val client = withEnvironment(mapOf("{{envTokenVariable}}" to "env-token")) {
             {{clientClassName}}.withToken(
                 "https://arg.example.com",
                 "arg-token",
@@ -348,7 +348,7 @@ class ClientTest {
             authorization = request.headers[HttpHeaders.Authorization]
             respond("", HttpStatusCode.BadRequest)
         }
-        val client = withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "env-token")) {
+        val client = withEnvironment(mapOf("{{envTokenVariable}}" to "env-token")) {
             {{clientClassName}}.withToken(
                 "https://api.example.com",
                 "arg-token",
@@ -435,7 +435,7 @@ class ClientTest {
         val ex = assertThrows(IllegalArgumentException::class.java) {
             withEnvironment(emptyMap()) { {{clientClassName}}.withToken("https://api.example.com") }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_TOKEN"), ex.message)
+        assertTrue(ex.message!!.contains("{{envTokenVariable}}"), ex.message)
     }
 
     @Test
@@ -445,7 +445,7 @@ class ClientTest {
         val ex = assertThrows(IllegalArgumentException::class.java) {
             withEnvironment(emptyMap()) { {{clientClassName}}.withToken("https://api.example.com") }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_TOKEN"), ex.message)
+        assertTrue(ex.message!!.contains("{{envTokenVariable}}"), ex.message)
     }
 
     @Test
@@ -457,7 +457,7 @@ class ClientTest {
             authorization = request.headers[HttpHeaders.Authorization]
             respond("", HttpStatusCode.BadRequest)
         }
-        val client = withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "env-token")) {
+        val client = withEnvironment(mapOf("{{envTokenVariable}}" to "env-token")) {
             {{clientClassName}}.withToken(
                 "https://api.example.com",
                 null,
@@ -480,7 +480,7 @@ class ClientTest {
             authorization = request.headers[HttpHeaders.Authorization]
             respond("", HttpStatusCode.BadRequest)
         }
-        val client = withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "from-env")) {
+        val client = withEnvironment(mapOf("{{envTokenVariable}}" to "from-env")) {
             {{clientClassName}}.withToken(
                 "https://api.example.com",
                 null,
@@ -533,11 +533,11 @@ class ClientTest {
     @DisplayName("an empty base URL or token environment value counts as unset and fails naming it")
     fun anEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt() {
         val ex = assertThrows(IllegalArgumentException::class.java) {
-            withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "")) {
+            withEnvironment(mapOf("{{envTokenVariable}}" to "")) {
                 {{clientClassName}}.withToken("https://api.example.com")
             }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_TOKEN"), ex.message)
+        assertTrue(ex.message!!.contains("{{envTokenVariable}}"), ex.message)
     }
 
     @Test
@@ -797,7 +797,7 @@ class ClientTest {
         val ex = assertThrows(IllegalArgumentException::class.java) {
             withEnvironment(emptyMap()) { {{clientClassName}}.withToken("https://api.example.com") }
         }
-        assertTrue(ex.message!!.contains("{{envVarPrefix}}_TOKEN"), ex.message)
+        assertTrue(ex.message!!.contains("{{envTokenVariable}}"), ex.message)
     }
 
     @Test
@@ -824,7 +824,7 @@ class ClientTest {
             authorization = request.headers[HttpHeaders.Authorization]
             respond("", HttpStatusCode.BadRequest)
         }
-        val client = withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "env-token")) {
+        val client = withEnvironment(mapOf("{{envTokenVariable}}" to "env-token")) {
             {{clientClassName}}.withToken(
                 "https://api.example.com",
                 null,
@@ -840,7 +840,7 @@ class ClientTest {
     @DisplayName("an environment variable set to an empty value is treated as unset by the implicit authenticator")
     fun anEnvironmentVariableSetToAnEmptyValueIsTreatedAsUnsetByTheImplicitAuthenticator() {
         assertThrows(IllegalArgumentException::class.java) {
-            withEnvironment(mapOf("{{envVarPrefix}}_TOKEN" to "")) { {{clientClassName}}.withToken("https://api.example.com") }
+            withEnvironment(mapOf("{{envTokenVariable}}" to "")) { {{clientClassName}}.withToken("https://api.example.com") }
         }
     }
 

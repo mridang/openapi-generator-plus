@@ -566,7 +566,7 @@ class TestReadmeAndSkillsText:
         readme = self._read("README.md")
         for name in (
             "SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL",
-            "SWAGGER_PETSTORE_OPEN_API_3_0_ACCESS_TOKEN",
+            "SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN",
         ):
             assert f'os.environ["{name}"]' in quickstart
             assert name in readme

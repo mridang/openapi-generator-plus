@@ -1132,8 +1132,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * additional property (scheme id, field, upper snake field and variable name) with
      * {@code envVarPrefix} and {@code hasSecuritySchemeEnvVars}. The prefix is the
      * {@code envVarPrefix} option, else the API title without a trailing SDK (the same in every
-     * language, unlike a package name), else {@code API}. {@link #baseSchemeContext} hands each
-     * scheme's own entries to its template as {@code envVars}.
+     * language, unlike a package name), else {@code API}. {@code envBaseUrlVariable} and
+     * {@code envTokenVariable} name the host and token variables every quickstart and README reads.
+     * {@link #baseSchemeContext} hands each scheme's own entries to its template as {@code envVars}.
      */
     private void computeSchemeEnvVars(OpenAPI openAPI) {
         final Map<String, List<String>> fieldsByScheme = new LinkedHashMap<>();
@@ -1163,6 +1164,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String prefix = EnvVarNames.prefix(candidate);
         schemeEnvVars = EnvVarNames.compute(prefix, fieldsByScheme);
         additionalProperties.put("envVarPrefix", prefix);
+        additionalProperties.put("envBaseUrlVariable", EnvVarNames.baseUrlVariable(prefix));
+        additionalProperties.put("envTokenVariable", EnvVarNames.tokenVariable(prefix));
         additionalProperties.put("securitySchemeEnvVars", schemeEnvVars);
         additionalProperties.put("hasSecuritySchemeEnvVars", !schemeEnvVars.isEmpty());
     }

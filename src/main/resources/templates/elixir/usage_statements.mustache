@@ -1,5 +1,5 @@
-host = System.fetch_env!("{{envVarPrefix}}_BASE_URL")
-token = System.fetch_env!("{{envVarPrefix}}_TOKEN")
+host = System.fetch_env!("{{envBaseUrlVariable}}")
+token = System.fetch_env!("{{envTokenVariable}}")
 client = {{moduleName}}.{{clientClassName}}.with_token(host, token)
 {{#hasExampleOperation}}
 {{#exampleOperation}}

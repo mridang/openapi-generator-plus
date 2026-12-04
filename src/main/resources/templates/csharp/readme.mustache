@@ -177,8 +177,8 @@ first, `201` as the second. Ask the union which one it holds with its `Is...()` 
 
 ### Credentials from the environment
 
-`{{clientClassName}}.FromEnvironment()` reads the host from `{{envVarPrefix}}_HOST` and the bearer
-token from `{{envVarPrefix}}_TOKEN`, once, when the client is built; an empty value counts as unset.
+`{{clientClassName}}.FromEnvironment()` reads the host from `{{envBaseUrlVariable}}` and the bearer
+token from `{{envTokenVariable}}`, once, when the client is built; an empty value counts as unset.
 The `host`, `token` and `tokenProvider` arguments win over the environment, and a
 `tokenProvider` callback is called before every request, so a token refreshed elsewhere is
 picked up. A missing host or credential fails the call that builds the client.

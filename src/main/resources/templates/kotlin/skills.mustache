@@ -52,7 +52,7 @@ val authenticator = BearerAuthenticator("https://api.example.com", "your-token")
 val client = {{clientClassName}}(authenticator)
 ```
 
-A credential you pass wins; when you pass none, the authenticator reads `{{envVarPrefix}}_TOKEN` (Basic auth: `{{envVarPrefix}}_USERNAME` and `{{envVarPrefix}}_PASSWORD`, API key: `{{envVarPrefix}}_API_KEY`) once, when it is built, and an empty value counts as unset. A missing credential fails right there with an `IllegalArgumentException` naming the variable. A token that rotates takes `BearerAuthenticator(host, tokenProvider = { currentToken() })`, called on every request (`ApiKeyAuthenticator` has `apiKeyProvider`); a provider is used only when no argument and no environment variable is set.
+A credential you pass wins; when you pass none, the authenticator reads `{{envTokenVariable}}` (Basic auth: `{{envVarPrefix}}_USERNAME` and `{{envVarPrefix}}_PASSWORD`, API key: `{{envVarPrefix}}_API_KEY`) once, when it is built, and an empty value counts as unset. A missing credential fails right there with an `IllegalArgumentException` naming the variable. A token that rotates takes `BearerAuthenticator(host, tokenProvider = { currentToken() })`, called on every request (`ApiKeyAuthenticator` has `apiKeyProvider`); a provider is used only when no argument and no environment variable is set.
 
 {{#hasSecuritySchemeEnvVars}}
 The authenticator generated for a security scheme reads its own variable instead:

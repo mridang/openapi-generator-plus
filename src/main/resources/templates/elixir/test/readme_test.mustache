@@ -51,7 +51,7 @@ defmodule {{moduleName}}.ReadmeTest do
     quickstart = File.read!("examples/quickstart.ex")
     readme = File.read!("README.md")
 
-    for name <- ["{{envVarPrefix}}_BASE_URL", "{{envVarPrefix}}_TOKEN"] do
+    for name <- ["{{envBaseUrlVariable}}", "{{envTokenVariable}}"] do
       assert quickstart =~ "System.fetch_env!(\"#{name}\")"
       assert readme =~ name
     end
