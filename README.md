@@ -64,7 +64,7 @@ Each language has a page with its supported versions, type mapping, dependencies
 | C# | `csharp-plus` | `PetstoreClient` (`packageName`) | .NET 10, C# 14 | [docs/languages/csharp.md](docs/languages/csharp.md) |
 | Node.js / TypeScript | `node-plus` | `petstore-client` (`npmName`) | Node.js 22 | [docs/languages/node.md](docs/languages/node.md) |
 | Python | `python-plus` | `petstore-client` (`projectName`) | Python 3.10 | [docs/languages/python.md](docs/languages/python.md) |
-| Ruby | `ruby-plus` | `petstore_client` (`gemName`) | Ruby 3.2 | [docs/languages/ruby.md](docs/languages/ruby.md) |
+| Ruby | `ruby-plus` | `petstore_client` (`gemName`) | Ruby 4.0 | [docs/languages/ruby.md](docs/languages/ruby.md) |
 | PHP | `php-plus` | `openapi/petstoreclient` (`packageName`) | PHP 8.3 | [docs/languages/php.md](docs/languages/php.md) |
 | Go | `go-plus` | `petstore` (`packageName`) | Go 1.26 | [docs/languages/go.md](docs/languages/go.md) |
 | Rust | `rust-plus` | `petstore` (`packageName`) | Rust 1.89 | [docs/languages/rust.md](docs/languages/rust.md) |

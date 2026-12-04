@@ -17,12 +17,12 @@ interface RubySpec extends LanguageSpec, DockerImageSpec {
 
   @Override
   default DockerImageName getRuntimeImage() {
-    return DockerImageName.parse("ruby:3.2-alpine");
+    return DockerImageName.parse("ruby:4.0-alpine");
   }
 
   @Override
   default String getDockerImage() {
-    return "ruby:3.2-alpine";
+    return "ruby:4.0-alpine";
   }
 
   @Override
@@ -49,8 +49,8 @@ interface RubySpec extends LanguageSpec, DockerImageSpec {
   @Override
   default Map<String, String> getCacheEnv() {
     /* No custom BUNDLE_PATH: gems install into the default GEM_HOME so
-     * bigdecimal resolves to the image's precompiled default gem (3.1.8)
-     * rather than recompiling from source. No BUNDLE_WITHOUT: the :optional
+     * bigdecimal resolves to the copy the image bundles rather than
+     * recompiling from source. No BUNDLE_WITHOUT: the :optional
      * codec group is installed as well. */
     return Map.of("RUBOCOP_CACHE_ROOT", "/root/.cache/ruby/rubocop");
   }
