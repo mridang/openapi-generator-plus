@@ -1973,9 +1973,13 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return Optional.ofNullable(type)
                 .map(
                         t ->
-                                qualifyModelTypes(t)
-                                        .replace("Boolean", "bool")
-                                        .replace("Object", "untyped")
+                                replaceWord(
+                                                replaceWord(
+                                                        qualifyModelTypes(t),
+                                                        "Boolean",
+                                                        "bool"),
+                                                "Object",
+                                                "untyped")
                                         .replace("<", "[")
                                         .replace(">", "]"))
                 .orElse("void");
@@ -2033,10 +2037,20 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         if (type == null) {
             return "void";
         }
-        return type.replace("Boolean", "bool")
-                .replace("Object", "untyped")
+        return replaceWord(replaceWord(type, "Boolean", "bool"), "Object", "untyped")
                 .replace("<", "[")
                 .replace(">", "]");
+    }
+
+    /**
+     * Replaces {@code word} only where it is a whole identifier, so a model named
+     * {@code AuditLogObjectChangeResponse} keeps its name while the RBS keyword {@code Object}
+     * is written as {@code untyped}.
+     */
+    static String replaceWord(String text, String word, String replacement) {
+        return Pattern.compile("\\b" + Pattern.quote(word) + "\\b")
+                .matcher(text)
+                .replaceAll(Matcher.quoteReplacement(replacement));
     }
 
     /**
