@@ -33,6 +33,7 @@ export * from "./dry-food.js";
 export * from "./edge-cases.js";
 export * from "./employee.js";
 export * from "./freeform.js";
+export * from "./fulfilment-state.js";
 export * from "./geo-point.js";
 export * from "./ledger.js";
 export * from "./letter.js";

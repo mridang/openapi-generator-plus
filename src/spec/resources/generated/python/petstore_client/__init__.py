@@ -100,6 +100,7 @@ __all__ = [
     "Employee",
     "Error",
     "Freeform",
+    "FulfilmentState",
     "GeoPoint",
     "Ledger",
     "Letter",
@@ -343,6 +344,9 @@ from petstore_client.models.error import (
 )
 from petstore_client.models.freeform import (
     Freeform as Freeform,
+)
+from petstore_client.models.fulfilment_state import (
+    FulfilmentState as FulfilmentState,
 )
 from petstore_client.models.geo_point import (
     GeoPoint as GeoPoint,

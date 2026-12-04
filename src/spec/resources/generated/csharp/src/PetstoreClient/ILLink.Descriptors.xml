@@ -39,6 +39,7 @@
         <type fullname="PetstoreClient.Models.Employee" preserve="all" />
         <type fullname="PetstoreClient.Models.Error" preserve="all" />
         <type fullname="PetstoreClient.Models.Freeform" preserve="all" />
+        <type fullname="PetstoreClient.Models.FulfilmentState" preserve="all" />
         <type fullname="PetstoreClient.Models.Ledger" preserve="all" />
         <type fullname="PetstoreClient.Models.Letter" preserve="all" />
         <type fullname="PetstoreClient.Models.Medication" preserve="all" />

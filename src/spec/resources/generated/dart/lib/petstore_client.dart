@@ -136,6 +136,7 @@ export 'src/models/dry_food.dart';
 export 'src/models/edge_cases.dart';
 export 'src/models/employee.dart';
 export 'src/models/freeform.dart';
+export 'src/models/fulfilment_state.dart';
 export 'src/models/geo_point.dart';
 export 'src/models/ledger.dart';
 export 'src/models/letter.dart';
