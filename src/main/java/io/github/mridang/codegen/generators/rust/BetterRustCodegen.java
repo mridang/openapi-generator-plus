@@ -857,6 +857,9 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         if (property.isEnum && property.enumName != null) {
             // The name of the enum this property declares; the integer enum partial writes it.
             property.vendorExtensions.put("enumTypeName", model.classname + property.enumName);
+            // An integer enum takes the integer-enum path whether it is inline or the element of an array.
+            final CodegenProperty values = property.isContainer && property.items != null ? property.items : property;
+            property.vendorExtensions.put("integerEnum", values.isInteger || values.isLong);
         }
         forEachPropertyCopy(model, property, copy -> {
             final String enumType = markInlineEnumArray(model, copy);

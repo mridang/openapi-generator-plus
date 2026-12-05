@@ -4756,6 +4756,10 @@ components:
           format: double
           exclusiveMinimum: 0
           exclusiveMaximum: 1
+        grade:
+          type: integer
+          format: int32
+          enum: [1, 2, 3]
         step:
           type: integer
           format: int32

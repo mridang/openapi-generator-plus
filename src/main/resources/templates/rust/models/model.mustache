@@ -166,6 +166,8 @@ impl {{classname}} {
 {{/isDeprecated}}
 {{#vars}}
 {{#vendorExtensions.enumClass}}
+{{#vendorExtensions.integerEnum}}{{>integer_enum}}{{/vendorExtensions.integerEnum}}
+{{^vendorExtensions.integerEnum}}
 /// Typed enum for {{classname}}.{{name}}.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum {{classname}}{{enumName}} {
@@ -214,6 +216,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
         }
     }
 }
+{{/vendorExtensions.integerEnum}}
 
 {{^isDiscriminator}}
 {{#isEnum}}

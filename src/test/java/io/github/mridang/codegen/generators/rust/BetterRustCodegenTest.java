@@ -25,6 +25,7 @@ class BetterRustCodegenTest {
     final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
     model.classname = "AddLobbyMemberRequest";
     final CodegenProperty flags = new CodegenProperty();
+    flags.name = "flags";
     flags.isEnum = true;
     flags.isInteger = true;
     flags.enumName = "FlagsEnum";
@@ -33,6 +34,37 @@ class BetterRustCodegenTest {
 
     assertThat(flags.vendorExtensions.get("enumTypeName"))
         .isEqualTo("AddLobbyMemberRequestFlagsEnum");
+  }
+
+  @Test
+  void anInlineIntegerEnumIsFlaggedForTheIntegerEnumPathWhetherOrNotItIsAnArray() {
+    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+    model.classname = "AddLobbyMemberRequest";
+    final CodegenProperty flags = new CodegenProperty();
+    flags.name = "flags";
+    flags.isEnum = true;
+    flags.isInteger = true;
+    flags.enumName = "FlagsEnum";
+    new BetterRustCodegen().postProcessModelProperty(model, flags);
+    assertThat(flags.vendorExtensions.get("integerEnum")).isEqualTo(true);
+
+    final CodegenProperty list = new CodegenProperty();
+    list.name = "codes";
+    list.isEnum = true;
+    list.isContainer = true;
+    list.enumName = "CodesEnum";
+    list.items = new CodegenProperty();
+    list.items.isInteger = true;
+    new BetterRustCodegen().postProcessModelProperty(model, list);
+    assertThat(list.vendorExtensions.get("integerEnum")).isEqualTo(true);
+
+    final CodegenProperty text = new CodegenProperty();
+    text.name = "colour";
+    text.isEnum = true;
+    text.isString = true;
+    text.enumName = "ColourEnum";
+    new BetterRustCodegen().postProcessModelProperty(model, text);
+    assertThat(text.vendorExtensions.get("integerEnum")).isEqualTo(false);
   }
 
   private final BetterRustCodegen codegen = new BetterRustCodegen();
