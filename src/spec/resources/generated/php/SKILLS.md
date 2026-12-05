@@ -1,4 +1,4 @@
-# Swagger Petstore - OpenAPI 3.0 SDK - AI Agent Reference
+# t SDK - AI Agent Reference
 
 ## Installation
 
@@ -13,26 +13,15 @@ composer require openapi/petstoreclient
 ```php statements
 use PetstoreClient\Client;
 
-$host = getenv('SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL') ?: throw new \RuntimeException('SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set');
-$token = getenv('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN') ?: throw new \RuntimeException('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set');
+$host = getenv('T_BASE_URL') ?: throw new \RuntimeException('T_BASE_URL is not set');
+$token = getenv('T_TOKEN') ?: throw new \RuntimeException('T_TOKEN is not set');
 $client = Client::withToken($host, $token);
-try {
-    $result = $client->health->pingHealth();
-    print_r($result);
-} finally {
-    $client->close();
-}
+$client->close();
 ```
 
 ## Authentication
 
-Configure one optional credential per security scheme on the client, by name: `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `pkceAuth`, `adoptionClientAuth`, `ssoAuth` (`new Client(petStoreBasic: $credential)`). Each operation uses the scheme its security requirement names; there is no per-call authenticator.
-
 All authentication is handled via `Authenticator` implementations passed to the client constructor.
-
-### Security schemes
-
-- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
 
 ### Bearer Token
 
@@ -46,164 +35,9 @@ $client = new Client($authenticator);
 
 A generated authenticator of a basic, bearer, API key, OAuth 2 or OpenID Connect scheme reads each credential from an environment variable when you pass `null` (read once when the authenticator is built, an empty value counts as unset, a missing credential throws `InvalidArgumentException`; an argument always wins):
 
-- `PetStoreBasicAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` for `username`.
-- `PetStoreBasicAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` for `password`.
-- `AdminBasicAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` for `username`.
-- `AdminBasicAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` for `password`.
-- `ArchiveDigestAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME` for `username`.
-- `ArchiveDigestAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD` for `password`.
-- `PetStoreBearerAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` for `token`.
-- `ServiceTokenAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN` for `token`.
-- `ApiKeyHeaderAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` for `apiKey`.
-- `InternalApiKeyAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY` for `apiKey`.
-- `ApiKeyQueryAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` for `apiKey`.
-- `SessionCookieAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY` for `apiKey`.
-- `ApiKeySchemeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` for `apiKey`.
-- `MachineAuthClientCredentialsAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID` for `clientId`.
-- `MachineAuthClientCredentialsAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `LegacyAuthPasswordAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID` for `clientId`.
-- `LegacyAuthPasswordAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `LegacyAuthPasswordAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME` for `username`.
-- `LegacyAuthPasswordAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD` for `password`.
-- `UserAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID` for `clientId`.
-- `UserAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `UserAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI` for `redirectUri`.
-- `BrowserAuthImplicitAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID` for `clientId`.
-- `DeviceAuthDeviceAuthorizationAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID` for `clientId`.
-- `AdoptionAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` for `clientId`.
-- `AdoptionAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `AdoptionAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` for `redirectUri`.
-- `PkceAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID` for `clientId`.
-- `PkceAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `PkceAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI` for `redirectUri`.
-- `AdoptionClientAuthClientCredentialsAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` for `clientId`.
-- `AdoptionClientAuthClientCredentialsAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `SsoAuthAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID` for `clientId`.
-- `SsoAuthAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `SsoAuthAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI` for `redirectUri`.
+- This API declares no basic, bearer or API key scheme, so no variable is read.
 
-The prefix `SWAGGER_PETSTORE_OPEN_API_3_0` comes from the `envVarPrefix` generator option. Pass a `\Closure` as the third argument of `BearerAuthenticator` to supply a rotating token on every request. The base classes read no variable; the OAuth 2 and OpenID Connect authenticators take their credentials as arguments.
-
-### Basic Auth
-
-```php statements
-use PetstoreClient\Client;
-use PetstoreClient\Auth\BasicAuthenticator;
-
-$authenticator = new BasicAuthenticator('https://api.example.com', 'username', 'password');
-$client = new Client($authenticator);
-```
-
-### API Key
-
-```php statements
-use PetstoreClient\Client;
-use PetstoreClient\Auth\ApiKeyAuthenticator;
-use PetstoreClient\Auth\ApiKeyLocation;
-
-$authenticator = new ApiKeyAuthenticator('https://api.example.com', 'key-name', 'key-value', ApiKeyLocation::HEADER);
-$client = new Client($authenticator);
-```
-
-### OAuth2 Client Credentials
-
-```php statements
-use PetstoreClient\Client;
-use PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator;
-
-$authenticator = new OAuth2ClientCredentialsAuthenticator(
-    'https://api.example.com', 'client-id', 'client-secret', 'https://auth.example.com/token', []);
-$client = new Client($authenticator);
-```
-
-### OAuth2 Authorization Code
-
-```php statements
-use PetstoreClient\Client;
-use PetstoreClient\Auth\OAuth\OAuth2AuthorizationCodeAuthenticator;
-
-$authenticator = new OAuth2AuthorizationCodeAuthenticator(
-    'https://api.example.com', 'client-id', 'client-secret',
-    'https://auth.example.com/authorize', 'https://auth.example.com/token',
-    'https://app.example.com/callback', []);
-$client = new Client($authenticator);
-$authenticator->exchangeCode('authorization-code');
-```
-
-### OAuth2 Password
-
-```php statements
-use PetstoreClient\Client;
-use PetstoreClient\Auth\OAuth\OAuth2PasswordAuthenticator;
-
-$authenticator = new OAuth2PasswordAuthenticator(
-    'https://api.example.com', 'client-id', 'client-secret',
-    'https://auth.example.com/token', 'username', 'password', []);
-$client = new Client($authenticator);
-```
-
-### OAuth2 Implicit
-
-The implicit flow obtains the access token out of band (typically in the browser). Pass the token to the authenticator:
-
-```php statements
-use PetstoreClient\Client;
-use PetstoreClient\Auth\OAuth\OAuth2ImplicitAuthenticator;
-
-$authenticator = new OAuth2ImplicitAuthenticator(
-    'https://api.example.com', 'client-id', 'https://auth.example.com/authorize', []);
-$authenticator->setAccessToken('your-access-token');
-$client = new Client($authenticator);
-```
-
-### OpenID Connect
-
-```php statements
-use PetstoreClient\Client;
-use PetstoreClient\Auth\OAuth\OpenIdConnectAuthenticator;
-
-$authenticator = new OpenIdConnectAuthenticator(
-    'https://api.example.com', 'https://auth.example.com/.well-known/openid-configuration',
-    'client-id', 'client-secret', 'https://app.example.com/callback', []);
-$client = new Client($authenticator);
-$authenticator->exchangeCode('authorization-code');
-```
-
-### OAuth2 token lifecycle
-
-#### Async authentication
-
-OAuth2 authenticators resolve the access token by making an HTTP call to the token endpoint, which happens before the request carrying it is sent.
-
-#### Refresh tokens
-
-When an OAuth2 grant (Authorization Code, Password, or OpenID Connect) returns a `refresh_token` alongside the access token, the generated `OAuth2TokenManager` will automatically use `grant_type=refresh_token` to obtain a fresh access token when the cached one expires. If the refresh attempt fails (for example because the refresh token itself has been revoked or has expired), the token manager falls back to re-running the original grant. Client Credentials never receives a refresh token; that flow always re-runs the client-credentials grant.
-
-#### Expired tokens
-
-A 401 on a request authenticated by an OAuth2 or OpenID Connect authenticator drops the cached access token and replays the request once with fresh headers (a refresh grant first). A second 401 is raised as `UnauthorizedException`; a single-use `BodySource`, or a multipart body with a single-use file part, is not replayed.
-
-#### Token caching
-
-The token manager caches the access token in memory and refreshes it `60` seconds before its declared expiry. This safety margin avoids a race where a token returned by `/token` could be rejected by the API moments later because the clocks of the two services drift. The margin is fixed; tune your authorization server's `expires_in` if it is too tight.
-
-#### Client authentication method
-
-OAuth2 clients can transmit their `client_id` and `client_secret` to the token endpoint two ways (RFC 6749 §2.3.1):
-
-- `ClientAuthMethod::Body` (default) sends them as `application/x-www-form-urlencoded` parameters in the request body.
-- `ClientAuthMethod::Basic` sends them as an HTTP Basic `Authorization` header.
-
-Override the default if your authorization server only accepts one form:
-
-```php statements
-use PetstoreClient\Auth\OAuth\ClientAuthMethod;
-use PetstoreClient\Auth\OAuth\OAuth2ClientCredentialsAuthenticator;
-
-$authenticator = new OAuth2ClientCredentialsAuthenticator(
-    'https://api.example.com', 'client-id', 'client-secret', 'https://auth.example.com/token', [],
-    clientAuthMethod: ClientAuthMethod::Basic);
-```
+The prefix `T` comes from the `envVarPrefix` generator option. Pass a `\Closure` as the third argument of `BearerAuthenticator` to supply a rotating token on every request. The base classes read no variable; the OAuth 2 and OpenID Connect authenticators take their credentials as arguments.
 
 ## Servers
 
@@ -274,17 +108,17 @@ Every failure the SDK raises derives from `OpenAPIException`; catching it handle
 
 ```php file
 use PetstoreClient\Client;
-use PetstoreClient\Api\Options\CreateAdoptionOptions;
+use PetstoreClient\Api\Options\PutItemOptions;
 use PetstoreClient\Errors\ApiException;
 use PetstoreClient\Errors\NotFoundException;
 use PetstoreClient\Errors\ClientException;
 use PetstoreClient\Errors\ServerException;
 use PetstoreClient\Errors\OpenAPIException;
 
-function createAdoptionOrReport(Client $client, \PetstoreClient\Models\Adoption $adoption, ?CreateAdoptionOptions $options): void
+function putItemOrReport(Client $client, string $id, object|null $body, ?PutItemOptions $options): void
 {
     try {
-        $client->adoptions->createAdoption($adoption, $options);
+        $client->default_->putItem($id, $body, $options);
     } catch (NotFoundException $e) {
         echo "Not found: " . $e->getMessage();
     } catch (ClientException $e) {
@@ -339,81 +173,17 @@ $transport = TransportOptions::builder()->maxRetries(0)->build();
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (try/finally). `readAll()` reads the rest into memory and leaves the stream closed.
 
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\Api\Options\DownloadPetDocumentOptions;
-
-function saveTo(Client $client, int $petId, int $documentId, ?DownloadPetDocumentOptions $options, string $target): void
-{
-    $stream = $client->pet->downloadPetDocument($petId, $documentId, $options);
-    try {
-        $file = new \SplFileObject($target, 'wb');
-        echo $stream->statusCode . "\n";
-        while (!$stream->eof()) {
-            $file->fwrite($stream->read(8192));
-        }
-    } finally {
-        $stream->close();
-    }
-}
-```
-
 The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `null` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` (the `StreamingApiClient` interface) fails a stream call with `BadMethodCallException` naming it, and its buffered calls keep working.
 
 An operation whose request body is raw binary (`type: string, format: binary`) takes a `BodySource` instead of buffering the bytes, so a large upload never has to fit in memory. A `BodySource` is replayable, made with `BodySource::of($bytes)`, `BodySource::ofFile($path)` or `BodySource::fromFactory($factory)` (a factory that opens a fresh stream each time), or single use, made with `BodySource::once($stream)`. The body is sent as it is read: a known length (bytes, a file, or a length you pass) goes out as `Content-Length` and an unknown length is sent chunked. A replayable body is read again for a retry after a 5xx, a 429 or a network error and for a 307 or 308 redirect. A single-use body is never retried, so the original error is raised unchanged, and a 307 or 308 is refused with `Refusing to replay a streamed request body`; it is never buffered to make a replay possible. The SDK never closes a stream you pass to `BodySource::once` and closes the streams it opens itself from a file or a factory. A 401 that refreshes the token follows the same rule, and an event stream request with a single-use body is never reconnected. A multipart file part is a `BodySource` too, and it is streamed: the parts are sent in order and each file part is read from its source as the body is sent, never held whole in memory, with `Content-Length` when every part's length is known and chunked otherwise. A multipart body is sent again for a retry, a redirect or a token refresh only when every file part is replayable.
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `\Generator` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early (leave the `foreach`; an `SseStream` also has `close()`, and a stream that is dropped releases its connection). A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
 
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\Api\Options\ExportOrderLinesOptions;
-
-function readFeed(Client $client, ?ExportOrderLinesOptions $options): void
-{
-    foreach ($client->store->exportOrderLinesStream($options) as $item) {
-        print_r($item);
-    }
-}
-```
-
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\Api\Options\WatchNoticesOptions;
-
-function followEvents(Client $client, ?WatchNoticesOptions $options): void
-{
-    $feed = $client->store->watchNoticesStream($options);
-    try {
-        foreach ($feed as $event) {
-            echo $event->raw . "\n";
-        }
-    } finally {
-        $feed->close();
-    }
-}
-```
-
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `items()` for the same items as a generator, or call `pages()` for `Page<T, C>` values with `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\Api\Options\ListPetCatalogOptions;
-
-function listEverything(Client $client, ?ListPetCatalogOptions $options): void
-{
-    $list = $client->pet->listPetCatalogPages($options);
-    foreach ($list as $item) {
-        print_r($item);
-    }
-    foreach ($list->pages() as $page) {
-        echo count($page->items) . ' items, status ' . $page->result->statusCode . "\n";
-    }
-}
-```
 
 Pagination covers the token cursor, id cursor, offset, page number, `Link` header and next URL in the body styles. The override option and the vendor hints are as described in the readme.
 
@@ -454,16 +224,6 @@ The SDK sends every request through your client and never closes it. Combining a
 
 Every operation takes an options object as its last argument, including one with no parameters and no security scheme, and it carries `timeout` (ms), `headers`, `maxRetries` and `rawQuery` for that call only, replacing the transport settings. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\Api\Options\PingHealthOptions;
-
-function pingHealthWithinTwoSeconds(Client $client): void
-{
-    $client->health->pingHealth(new PingHealthOptions(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
-}
-```
-
 ### Cancellation
 
 Pass a `CancellationToken` in the options of a call (`cancellationToken:`) or to the transport (`TransportOptions::builder()->cancellationToken($token)`); the two are linked and either one cancels the call. `cancel()` makes the call raise `CancelledException`, never `NetworkTimeoutException` and never an `OpenAPIException`; `isCancelled()` reads the state. An already cancelled token refuses the call before any request, a token request included. The bundled Symfony transport aborts a request in flight, a stream at its next read for as long as its body is open, or a paged iteration; a PSR-18 client is checked before each request only, and a custom `ApiClient` when the call starts. An authenticator receives the token of the call it authenticates as the argument of `getAuthHeaders()`.
@@ -478,18 +238,18 @@ One optional hook runs around every call: `Client::withToken($host, $token, call
 
 ## API Methods
 
-Each API group is exposed as a typed property on the client (e.g., `$client->adoptions`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
+Each API group is exposed as a typed property on the client (e.g., `$client->default_`). API classes have methods that correspond to OpenAPI operations, accepting typed request parameters and returning typed response models.
 
 ## Models
 
 Models are generated as PHP classes under the `PetstoreClient\Models` namespace. They are immutable: properties are `readonly` and `withX()` returns a changed copy. A `oneOf` or `anyOf` wrapper has `fromX()`, `isX()` and `asX()` per variant, and an operation with several 2xx responses returns such a wrapper decoded by the status code that arrived.
 
 ```php file
-use PetstoreClient\Models\Account;
+use PetstoreClient\Models\GeoPoint;
 
-function withIdFrom(Account $model, Account $other): Account
+function withItem0From(GeoPoint $model, GeoPoint $other): GeoPoint
 {
-    return $model->withId($other->id);
+    return $model->withItem0($other->item0);
 }
 ```
 

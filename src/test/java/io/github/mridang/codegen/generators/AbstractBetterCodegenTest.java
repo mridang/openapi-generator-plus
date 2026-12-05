@@ -2769,6 +2769,8 @@ class AbstractBetterCodegenTest {
     @Test
     void aLanguageWithoutDirectivesLeavesEveryFileAlone() {
         assertEquals(null, new BetterJavaCodegen().markLongLine("A.java", List.of("x"), 0));
+    }
+
     /* An option accessor named like a member of the root object type gets a Value suffix. */
     @Test
     void anAccessorNamedLikeARootObjectMemberGetsAValueSuffix() {
