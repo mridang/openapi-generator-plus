@@ -64,12 +64,7 @@ class Tally {
       );
     }
     try {
-      return Tally._(
-        deserializeMap(
-          json as Map<String, dynamic>,
-          (Object? e) => readInt32(e),
-        ),
-      );
+      return Tally._(deserializeMap(json, (Object? e) => readInt32(e)));
     } catch (_) {}
     try {
       return Tally._(Medication.fromJson(json));

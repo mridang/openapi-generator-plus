@@ -3034,4 +3034,43 @@ class AbstractBetterCodegenTest {
         }
         return String.join("\n", found);
     }
+
+  @Test
+  void aUnionOfPrimitivesIsAnAliasWhoseVariantsAreListed() {
+    final CodegenModel reference = new CodegenModel();
+    reference.classname = "Reference";
+    reference.oneOf = new java.util.TreeSet<>(List.of("number", "string"));
+    final Map<String, CodegenModel> modelsByName = Map.of("Reference", reference);
+    assertEquals(List.of("number", "string"), AbstractBetterCodegen.unionAliasVariants("Reference", modelsByName));
+  }
+
+  @Test
+  void aUnionOfModelsIsAWrapperNotAnAlias() {
+    final Map<String, CodegenModel> modelsByName = new HashMap<>();
+    modelsByName.put("Medication", new CodegenModel());
+    modelsByName.put("Surgery", new CodegenModel());
+    final CodegenModel choice = new CodegenModel();
+    choice.classname = "Choice";
+    choice.oneOf = new java.util.TreeSet<>(List.of("Medication", "Surgery"));
+    modelsByName.put("Choice", choice);
+    assertTrue(AbstractBetterCodegen.unionAliasVariants("Choice", modelsByName).isEmpty());
+  }
+
+  @Test
+  void aDiscriminatedUnionIsAWrapperNotAnAlias() {
+    final Map<String, CodegenModel> modelsByName = new HashMap<>();
+    modelsByName.put("Pet", unionOf("Pet", "Cat"));
+    assertTrue(AbstractBetterCodegen.unionAliasVariants("Pet", modelsByName).isEmpty());
+  }
+
+  @Test
+  void aMapVariantUnionIsAnAliasAndKeepsItsVariantTypes() {
+    final CodegenModel tally = new CodegenModel();
+    tally.classname = "Tally";
+    tally.oneOf = new java.util.TreeSet<>(List.of("Medication", "{ [key: string]: number }"));
+    final Map<String, CodegenModel> modelsByName = Map.of("Tally", tally);
+    assertEquals(
+        List.of("Medication", "{ [key: string]: number }"),
+        AbstractBetterCodegen.unionAliasVariants("Tally", modelsByName));
+  }
 }

@@ -4783,6 +4783,34 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AllowanceTier'
+        # Containers nested in containers of models: each level is serialized and decoded (Dart).
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/AllowanceTier'
+        byGroup:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/AllowanceTier'
+        # A union of primitives is a type alias with no class to decode into (node). Both the
+        # property and a map of it must decode each scalar variant, and each model variant.
+        reference:
+          $ref: '#/components/schemas/Reference'
+        referencesByName:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Reference'
+
+    Reference:
+      description: A numeric or textual reference, with no discriminator
+      oneOf:
+        - type: integer
+          format: int64
+        - type: string
 
     AllowanceTier:
       type: object

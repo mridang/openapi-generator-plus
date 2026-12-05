@@ -119,6 +119,26 @@ public class Allowance {
   @Nullable
   public final List<AllowanceTier> parts;
 
+  /** The {@code rows} property. */
+  @JsonProperty("rows")
+  @Nullable
+  public final List<List<AllowanceTier>> rows;
+
+  /** The {@code byGroup} property. */
+  @JsonProperty("byGroup")
+  @Nullable
+  public final Map<String, List<AllowanceTier>> byGroup;
+
+  /** The {@code reference} property. */
+  @JsonProperty("reference")
+  @Nullable
+  public final Reference reference;
+
+  /** The {@code referencesByName} property. */
+  @JsonProperty("referencesByName")
+  @Nullable
+  public final Map<String, Reference> referencesByName;
+
   /** Creates an instance with every property at its default. */
   public Allowance() {
     this(new Builder());
@@ -147,6 +167,20 @@ public class Allowance {
         builder.parts == null
             ? null
             : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.parts));
+    this.rows =
+        builder.rows == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.rows));
+    this.byGroup =
+        builder.byGroup == null
+            ? null
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.byGroup));
+    this.reference = builder.reference;
+    this.referencesByName =
+        builder.referencesByName == null
+            ? null
+            : java.util.Collections.unmodifiableMap(
+                new java.util.LinkedHashMap<>(builder.referencesByName));
   }
 
   /**
@@ -175,6 +209,10 @@ public class Allowance {
     builder.limits = this.limits;
     builder.tier = this.tier;
     builder.parts = this.parts;
+    builder.rows = this.rows;
+    builder.byGroup = this.byGroup;
+    builder.reference = this.reference;
+    builder.referencesByName = this.referencesByName;
     return builder;
   }
 
@@ -196,6 +234,10 @@ public class Allowance {
     @Nullable private Map<String, Integer> limits;
     @Nullable private AllowanceTier tier;
     @Nullable private List<AllowanceTier> parts;
+    @Nullable private List<List<AllowanceTier>> rows;
+    @Nullable private Map<String, List<AllowanceTier>> byGroup;
+    @Nullable private Reference reference;
+    @Nullable private Map<String, Reference> referencesByName;
 
     private Builder() {}
 
@@ -316,6 +358,64 @@ public class Allowance {
       return this;
     }
 
+    /**
+     * Sets the "rows" property.
+     *
+     * @param rows the new value
+     * @return this builder
+     */
+    @JsonProperty("rows")
+    public Builder rows(@Nullable List<List<AllowanceTier>> rows) {
+      this.rows =
+          rows == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+      return this;
+    }
+
+    /**
+     * Sets the "byGroup" property.
+     *
+     * @param byGroup the new value
+     * @return this builder
+     */
+    @JsonProperty("byGroup")
+    public Builder byGroup(@Nullable Map<String, List<AllowanceTier>> byGroup) {
+      this.byGroup =
+          byGroup == null
+              ? null
+              : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(byGroup));
+      return this;
+    }
+
+    /**
+     * Sets the "reference" property.
+     *
+     * @param reference the new value
+     * @return this builder
+     */
+    @JsonProperty("reference")
+    public Builder reference(@Nullable Reference reference) {
+      this.reference = reference;
+      return this;
+    }
+
+    /**
+     * Sets the "referencesByName" property.
+     *
+     * @param referencesByName the new value
+     * @return this builder
+     */
+    @JsonProperty("referencesByName")
+    public Builder referencesByName(@Nullable Map<String, Reference> referencesByName) {
+      this.referencesByName =
+          referencesByName == null
+              ? null
+              : java.util.Collections.unmodifiableMap(
+                  new java.util.LinkedHashMap<>(referencesByName));
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -352,7 +452,12 @@ public class Allowance {
         && com.example.petstore.ObjectSerializer.structuralEquals(this.codes, other.codes)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.limits, other.limits)
         && java.util.Objects.equals(this.tier, other.tier)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.parts, other.parts);
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.parts, other.parts)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.rows, other.rows)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.byGroup, other.byGroup)
+        && java.util.Objects.equals(this.reference, other.reference)
+        && com.example.petstore.ObjectSerializer.structuralEquals(
+            this.referencesByName, other.referencesByName);
   }
 
   @Override
@@ -366,7 +471,11 @@ public class Allowance {
         com.example.petstore.ObjectSerializer.structuralHashCode(codes),
         com.example.petstore.ObjectSerializer.structuralHashCode(limits),
         tier,
-        com.example.petstore.ObjectSerializer.structuralHashCode(parts));
+        com.example.petstore.ObjectSerializer.structuralHashCode(parts),
+        com.example.petstore.ObjectSerializer.structuralHashCode(rows),
+        com.example.petstore.ObjectSerializer.structuralHashCode(byGroup),
+        reference,
+        com.example.petstore.ObjectSerializer.structuralHashCode(referencesByName));
   }
 
   @Override
@@ -382,6 +491,12 @@ public class Allowance {
     sb.append(", limits=").append(com.example.petstore.ObjectSerializer.structuralToString(limits));
     sb.append(", tier=").append(tier);
     sb.append(", parts=").append(com.example.petstore.ObjectSerializer.structuralToString(parts));
+    sb.append(", rows=").append(com.example.petstore.ObjectSerializer.structuralToString(rows));
+    sb.append(", byGroup=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(byGroup));
+    sb.append(", reference=").append(reference);
+    sb.append(", referencesByName=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(referencesByName));
     sb.append("}");
     return sb.toString();
   }

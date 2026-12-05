@@ -88,6 +88,7 @@
         <type fullname="PetstoreClient.Models.ReadingInlineLevel" preserve="all" />
         <type fullname="PetstoreClient.Models.ReadingLevel" preserve="all" />
         <type fullname="PetstoreClient.Models.ReadingShape" preserve="all" />
+        <type fullname="PetstoreClient.Models.Reference" preserve="all" />
         <type fullname="PetstoreClient.Models.RejectedAdoption" preserve="all" />
         <type fullname="PetstoreClient.Models.RejectedRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.RequiredNullable" preserve="all" />

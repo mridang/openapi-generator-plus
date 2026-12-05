@@ -1302,7 +1302,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (!variant.isMap) {
             return variant.dataType + ".fromJson(json)";
         }
-        return "deserializeMap(json as Map<String, dynamic>, " + elementDecoder(variant.items) + ")";
+        return "deserializeMap(json, " + elementDecoder(variant.items) + ")";
     }
 
     /**

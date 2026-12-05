@@ -3465,6 +3465,27 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return model != null && isUnionComposite(model);
     }
 
+    /**
+     * The variant type names of a oneOf that is emitted as a type alias, or an empty list when
+     * {@code typeName} is not such a union. A oneOf with a discriminator, or whose every variant
+     * is a generated model, is a wrapper class and returns an empty list. Templates pass the
+     * returned names to the serializer's union decoder, so each name is a type the decoder knows.
+     */
+    protected static List<String> unionAliasVariants(
+            @Nullable String typeName, Map<String, CodegenModel> modelsByName) {
+        if (typeName == null) {
+            return List.of();
+        }
+        final CodegenModel model = modelsByName.get(typeName);
+        if (model == null || model.oneOf == null || model.oneOf.isEmpty()) {
+            return List.of();
+        }
+        if (model.discriminator != null || modelsByName.keySet().containsAll(model.oneOf)) {
+            return List.of();
+        }
+        return List.copyOf(model.oneOf);
+    }
+
     private static boolean isUnionComposite(final CodegenModel model) {
         final org.openapitools.codegen.CodegenComposedSchemas composed = model.getComposedSchemas();
         return (model.oneOf != null && !model.oneOf.isEmpty())
@@ -7387,6 +7408,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // the union an OAS 3.1 type array becomes) holds a wire value that need not
         // be an object, so a template decodes it through the union rules (#98).
         d.put("complexTypeIsUnion", isUnionModel(property.complexType, modelsByName));
+        // A union that is a type alias rather than a wrapper class has no runtime value to decode
+        // into, so the template passes its variants to the serializer's union decoder instead.
+        final List<String> complexTypeAliasVariants = unionAliasVariants(property.complexType, modelsByName);
+        d.put("complexTypeIsUnionAlias", !complexTypeAliasVariants.isEmpty());
+        d.put("unionSchemas", complexTypeAliasVariants);
         final boolean itemsComplexTypeIsEnum =
                 property.items != null && isEnumModel(property.items.complexType);
         d.put("itemsComplexTypeIsEnum", itemsComplexTypeIsEnum);
@@ -7419,6 +7445,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         d.put("isMapOfModel", isMapOfModel);
         if (isMapOfModel) {
             d.put("mapValueComplexType", property.items.complexType);
+            final boolean mapValueIsUnion = isUnionModel(property.items.complexType, modelsByName);
+            d.put("mapValueIsUnion", mapValueIsUnion);
+            final List<String> mapValueAliasVariants =
+                    unionAliasVariants(property.items.complexType, modelsByName);
+            d.put("mapValueIsUnionAlias", !mapValueAliasVariants.isEmpty());
+            d.put("mapValueUnionSchemas", mapValueAliasVariants);
         }
     }
 

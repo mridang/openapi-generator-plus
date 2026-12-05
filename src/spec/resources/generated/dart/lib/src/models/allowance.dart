@@ -12,6 +12,7 @@ import 'package:collection/collection.dart';
 import '../object_serializer.dart';
 
 import 'allowance_tier.dart';
+import 'reference.dart';
 
 /// Allowance is a model class generated from the OpenAPI schema.
 /// Typed integer enum for Allowance.grade.
@@ -62,6 +63,14 @@ class Allowance {
 
   final List<AllowanceTier>? parts;
 
+  final List<List<AllowanceTier>>? rows;
+
+  final Map<String, List<AllowanceTier>>? byGroup;
+
+  final Reference? reference;
+
+  final Map<String, Reference>? referencesByName;
+
   const Allowance({
     this.label,
     this.count,
@@ -72,6 +81,10 @@ class Allowance {
     this.limits,
     this.tier,
     this.parts,
+    this.rows,
+    this.byGroup,
+    this.reference,
+    this.referencesByName,
   });
 
   /// Creates a [Allowance] from a JSON map.
@@ -105,6 +118,35 @@ class Allowance {
                 json['parts'] as List,
                 (Object? e) =>
                     AllowanceTier.fromJson(e as Map<String, dynamic>),
+              )
+            : null,
+        rows: json['rows'] != null
+            ? deserializeArray(
+                json['rows'] as List,
+                (Object? e) => deserializeArray(
+                  e,
+                  (Object? e) =>
+                      AllowanceTier.fromJson(e as Map<String, dynamic>),
+                ),
+              )
+            : null,
+        byGroup: json['byGroup'] != null
+            ? deserializeMap(
+                json['byGroup'] as Map<String, dynamic>,
+                (Object? e) => deserializeArray(
+                  e,
+                  (Object? e) =>
+                      AllowanceTier.fromJson(e as Map<String, dynamic>),
+                ),
+              )
+            : null,
+        reference: json['reference'] != null
+            ? Reference.fromJson(json['reference'])
+            : null,
+        referencesByName: json['referencesByName'] != null
+            ? deserializeMap(
+                json['referencesByName'] as Map<String, dynamic>,
+                (Object? e) => Reference.fromJson(e as Map<String, dynamic>),
               )
             : null,
       );
@@ -143,6 +185,18 @@ class Allowance {
     if (parts != null) {
       json['parts'] = wireListOrNull(parts, parts?.map((e) => e.toJson()));
     }
+    if (rows != null) {
+      json['rows'] = wireListOrNull(rows, rows?.map((e) => e.toJson()));
+    }
+    if (byGroup != null) {
+      json['byGroup'] = byGroup;
+    }
+    if (reference != null) {
+      json['reference'] = reference?.toJson();
+    }
+    if (referencesByName != null) {
+      json['referencesByName'] = referencesByName;
+    }
     return json;
   }
 
@@ -161,6 +215,10 @@ class Allowance {
     Object? limits = copyUnset,
     Object? tier = copyUnset,
     Object? parts = copyUnset,
+    Object? rows = copyUnset,
+    Object? byGroup = copyUnset,
+    Object? reference = copyUnset,
+    Object? referencesByName = copyUnset,
   }) {
     return Allowance(
       label: copyField<String>(label, this.label),
@@ -172,6 +230,16 @@ class Allowance {
       limits: copyField<Map<String, int>>(limits, this.limits),
       tier: copyField<AllowanceTier>(tier, this.tier),
       parts: copyField<List<AllowanceTier>>(parts, this.parts),
+      rows: copyField<List<List<AllowanceTier>>>(rows, this.rows),
+      byGroup: copyField<Map<String, List<AllowanceTier>>>(
+        byGroup,
+        this.byGroup,
+      ),
+      reference: copyField<Reference>(reference, this.reference),
+      referencesByName: copyField<Map<String, Reference>>(
+        referencesByName,
+        this.referencesByName,
+      ),
     );
   }
 
@@ -191,7 +259,14 @@ class Allowance {
         const DeepCollectionEquality().equals(codes, other.codes) &&
         const DeepCollectionEquality().equals(limits, other.limits) &&
         tier == other.tier &&
-        const DeepCollectionEquality().equals(parts, other.parts);
+        const DeepCollectionEquality().equals(parts, other.parts) &&
+        const DeepCollectionEquality().equals(rows, other.rows) &&
+        const DeepCollectionEquality().equals(byGroup, other.byGroup) &&
+        reference == other.reference &&
+        const DeepCollectionEquality().equals(
+          referencesByName,
+          other.referencesByName,
+        );
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -210,6 +285,10 @@ class Allowance {
     const DeepCollectionEquality().hash(limits),
     tier,
     const DeepCollectionEquality().hash(parts),
+    const DeepCollectionEquality().hash(rows),
+    const DeepCollectionEquality().hash(byGroup),
+    reference,
+    const DeepCollectionEquality().hash(referencesByName),
   ]);
 
   /// Dumps every field; lists, maps
@@ -218,5 +297,5 @@ class Allowance {
   /// unchanged.
   @override
   String toString() =>
-      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts)';
+      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName)';
 }

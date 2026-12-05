@@ -26,5 +26,9 @@ module Petstore::Client::Models
     attr_reader limits: Hash[String, Integer]?
     attr_reader tier: AllowanceTier?
     attr_reader parts: Array[AllowanceTier]?
+    attr_reader rows: Array[Array[AllowanceTier]]?
+    attr_reader by_group: Hash[String, Array[AllowanceTier]]?
+    attr_reader reference: Reference?
+    attr_reader references_by_name: Hash[String, Reference]?
   end
 end

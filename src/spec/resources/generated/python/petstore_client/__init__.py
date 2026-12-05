@@ -145,6 +145,7 @@ __all__ = [
     "ReadingInlineLevel",
     "ReadingLevel",
     "ReadingShape",
+    "Reference",
     "RejectedAdoption",
     "RejectedRequest",
     "RequiredNullable",
@@ -481,6 +482,9 @@ from petstore_client.models.reading_level import (
 )
 from petstore_client.models.reading_shape import (
     ReadingShape as ReadingShape,
+)
+from petstore_client.models.reference import (
+    Reference as Reference,
 )
 from petstore_client.models.rejected_adoption import (
     RejectedAdoption as RejectedAdoption,

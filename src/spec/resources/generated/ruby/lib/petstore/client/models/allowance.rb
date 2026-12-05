@@ -56,7 +56,11 @@ module Petstore::Client
         codes: 'codes',
         limits: 'limits',
         tier: 'tier',
-        parts: 'parts'
+        parts: 'parts',
+        rows: 'rows',
+        by_group: 'byGroup',
+        reference: 'reference',
+        references_by_name: 'referencesByName'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -74,7 +78,11 @@ module Petstore::Client
         codes: 'Array<String>',
         limits: 'Hash<String, Integer>',
         tier: 'AllowanceTier',
-        parts: 'Array<AllowanceTier>'
+        parts: 'Array<AllowanceTier>',
+        rows: 'Array<Array<AllowanceTier>>',
+        by_group: 'Hash<String, Array<AllowanceTier>>',
+        reference: 'Reference',
+        references_by_name: 'Hash<String, Reference>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -161,6 +169,10 @@ module Petstore::Client
       attribute :limits, Types::Any.optional.meta(omittable: true)
       attribute :tier, Types::Any.optional.meta(omittable: true)
       attribute :parts, Types::Any.optional.meta(omittable: true)
+      attribute :rows, Types::Any.optional.meta(omittable: true)
+      attribute :by_group, Types::Any.optional.meta(omittable: true)
+      attribute :reference, Types::Any.optional.meta(omittable: true)
+      attribute :references_by_name, Types::Any.optional.meta(omittable: true)
     end
   end
 end

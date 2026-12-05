@@ -80,6 +80,7 @@ export * from "./reading.js";
 export * from "./reading-inline-level.js";
 export * from "./reading-level.js";
 export * from "./reading-shape.js";
+export * from "./reference.js";
 export * from "./rejected-adoption.js";
 export * from "./rejected-request.js";
 export * from "./required-nullable.js";

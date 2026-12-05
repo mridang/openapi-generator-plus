@@ -711,6 +711,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.Reference",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.RejectedAdoption",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,

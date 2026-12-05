@@ -62,7 +62,11 @@ defmodule PetstoreClient.Models.Allowance do
           codes: [String.t()] | nil,
           limits: %{String.t() => integer()} | nil,
           tier: PetstoreClient.Models.AllowanceTier.t() | nil,
-          parts: [PetstoreClient.Models.AllowanceTier.t()] | nil
+          parts: [PetstoreClient.Models.AllowanceTier.t()] | nil,
+          rows: [[PetstoreClient.Models.AllowanceTier.t()]] | nil,
+          by_group: %{String.t() => [AllowanceTier]} | nil,
+          reference: PetstoreClient.Models.Reference.t() | nil,
+          references_by_name: %{String.t() => Reference} | nil
         }
 
   defstruct [
@@ -74,7 +78,11 @@ defmodule PetstoreClient.Models.Allowance do
     :codes,
     :limits,
     :tier,
-    :parts
+    :parts,
+    :rows,
+    :by_group,
+    :reference,
+    :references_by_name
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -89,7 +97,11 @@ defmodule PetstoreClient.Models.Allowance do
       codes: "codes",
       limits: "limits",
       tier: "tier",
-      parts: "parts"
+      parts: "parts",
+      rows: "rows",
+      by_group: "byGroup",
+      reference: "reference",
+      references_by_name: "referencesByName"
     }
   end
 
@@ -111,7 +123,11 @@ defmodule PetstoreClient.Models.Allowance do
       "codes",
       "limits",
       "tier",
-      "parts"
+      "parts",
+      "rows",
+      "byGroup",
+      "reference",
+      "referencesByName"
     ]
   end
 
@@ -171,7 +187,11 @@ defmodule PetstoreClient.Models.Allowance do
       codes: "[String.t()]",
       limits: "%{String.t() => integer()}",
       tier: "AllowanceTier",
-      parts: "[AllowanceTier]"
+      parts: "[AllowanceTier]",
+      rows: "[[AllowanceTier]]",
+      by_group: "%{String.t() => [AllowanceTier]}",
+      reference: "Reference",
+      references_by_name: "%{String.t() => Reference}"
     }
   end
 end

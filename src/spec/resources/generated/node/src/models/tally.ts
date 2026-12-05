@@ -12,3 +12,9 @@ import { Medication } from "./medication.js";
  * A count per label, or a medication
  */
 export type Tally = Medication | { [key: string]: number };
+/* The variants of this union, read by the serializer when another variant names this alias (a
+ * recursive map value). A type alias has no class to decode into, so it carries no decoder. */
+export const TallyVariants: readonly string[] = [
+  "Medication",
+  "{ [key: string]: number }",
+];

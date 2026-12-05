@@ -46,6 +46,14 @@ class Allowance(ApiModel):
     limits: Optional[Dict[str, StrictInt]] = Field(default=None, alias="limits")
     tier: Optional[AllowanceTier] = Field(default=None, alias="tier")
     parts: Optional[List[AllowanceTier]] = Field(default=None, alias="parts")
+    rows: Optional[List[List[AllowanceTier]]] = Field(default=None, alias="rows")
+    by_group: Optional[Dict[str, List[AllowanceTier]]] = Field(
+        default=None, alias="byGroup"
+    )
+    reference: Optional[Reference] = Field(default=None, alias="reference")
+    references_by_name: Optional[Dict[str, Reference]] = Field(
+        default=None, alias="referencesByName"
+    )
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -63,5 +71,6 @@ class Allowance(ApiModel):
 
 from petstore_client._types import LaxFloat
 from petstore_client.models.allowance_tier import AllowanceTier
+from petstore_client.models.reference import Reference
 
 Allowance.model_rebuild(raise_errors=False)

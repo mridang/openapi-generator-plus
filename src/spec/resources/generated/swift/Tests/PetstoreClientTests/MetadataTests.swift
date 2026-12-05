@@ -635,12 +635,12 @@ import Testing
       "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
       "PetTreatment", "PetWithOwner", "Photo", "PhotoMetadata", "PhotoMetadataLocation",
       "PostNoteRequest", "PriceBounds", "Priority", "ProjectNotFound", "Rank", "Reading",
-      "ReadingInlineLevel", "ReadingLevel", "ReadingShape", "RejectedAdoption", "RejectedRequest",
-      "RequiredNullable", "Reservation", "ReservationReceipt", "ReserveStockResponse",
-      "ReservedWordRequired", "Roster", "Sensors", "Separator", "SetPetAvatarRequest",
-      "SetPetAvatarThumbnailRequest", "Shape", "Shipment", "Sparse", "Square", "Stage",
-      "StateConflict", "StockItem", "StrictTag", "Subscription", "Surgery", "Swatch", "Tag",
-      "Tally", "Tier", "TreatmentChoice", "TreatmentRecord", "TreeNode", "Truck",
+      "ReadingInlineLevel", "ReadingLevel", "ReadingShape", "Reference", "RejectedAdoption",
+      "RejectedRequest", "RequiredNullable", "Reservation", "ReservationReceipt",
+      "ReserveStockResponse", "ReservedWordRequired", "Roster", "Sensors", "Separator",
+      "SetPetAvatarRequest", "SetPetAvatarThumbnailRequest", "Shape", "Shipment", "Sparse",
+      "Square", "Stage", "StateConflict", "StockItem", "StrictTag", "Subscription", "Surgery",
+      "Swatch", "Tag", "Tally", "Tier", "TreatmentChoice", "TreatmentRecord", "TreeNode", "Truck",
       "UnexpectedFailure", "UpstreamFailure", "Vehicle", "WetFood",
     ]
     for name in ["README.md", "SKILLS.md"] {

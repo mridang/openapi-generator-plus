@@ -81,6 +81,22 @@ pub struct Allowance {
     pub tier: Option<AllowanceTier>,
     #[serde(rename = "parts", skip_serializing_if = "Option::is_none")]
     pub parts: Option<Vec<AllowanceTier>>,
+    #[serde(rename = "rows", skip_serializing_if = "Option::is_none")]
+    pub rows: Option<Vec<Vec<AllowanceTier>>>,
+    #[serde(
+        rename = "byGroup",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::object_serializer::sorted_map::option"
+    )]
+    pub by_group: Option<std::collections::HashMap<String, Vec<AllowanceTier>>>,
+    #[serde(rename = "reference", skip_serializing_if = "Option::is_none")]
+    pub reference: Option<Reference>,
+    #[serde(
+        rename = "referencesByName",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::object_serializer::sorted_map::option"
+    )]
+    pub references_by_name: Option<std::collections::HashMap<String, Reference>>,
 }
 
 impl Allowance {
@@ -96,6 +112,10 @@ impl Allowance {
             limits: None,
             tier: None,
             parts: None,
+            rows: None,
+            by_group: None,
+            reference: None,
+            references_by_name: None,
         }
     }
 
@@ -168,6 +188,44 @@ impl Allowance {
     /// clone to keep the original.
     pub fn with_parts(mut self, parts: Vec<AllowanceTier>) -> Self {
         self.parts = Some(parts);
+        self
+    }
+
+    /// Returns this value with `rows` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_rows(mut self, rows: Vec<Vec<AllowanceTier>>) -> Self {
+        self.rows = Some(rows);
+        self
+    }
+
+    /// Returns this value with `by_group` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_by_group(
+        mut self,
+        by_group: std::collections::HashMap<String, Vec<AllowanceTier>>,
+    ) -> Self {
+        self.by_group = Some(by_group);
+        self
+    }
+
+    /// Returns this value with `reference` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_reference(mut self, reference: Reference) -> Self {
+        self.reference = Some(reference);
+        self
+    }
+
+    /// Returns this value with `references_by_name` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_references_by_name(
+        mut self,
+        references_by_name: std::collections::HashMap<String, Reference>,
+    ) -> Self {
+        self.references_by_name = Some(references_by_name);
         self
     }
 }

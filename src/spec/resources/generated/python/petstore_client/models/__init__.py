@@ -94,6 +94,7 @@ from petstore_client.models.reading_inline_level import (
 )
 from petstore_client.models.reading_level import ReadingLevel as ReadingLevel
 from petstore_client.models.reading_shape import ReadingShape as ReadingShape
+from petstore_client.models.reference import Reference as Reference
 from petstore_client.models.rejected_adoption import (
     RejectedAdoption as RejectedAdoption,
 )

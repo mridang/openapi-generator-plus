@@ -33,6 +33,10 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
   public let limits: [String: Int]?
   public let tier: AllowanceTier?
   public let parts: [AllowanceTier]?
+  public let rows: [[AllowanceTier]]?
+  public let byGroup: [String: [AllowanceTier]]?
+  public let reference: Reference?
+  public let referencesByName: [String: Reference]?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case label = "label"
@@ -44,13 +48,19 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     case limits = "limits"
     case tier = "tier"
     case parts = "parts"
+    case rows = "rows"
+    case byGroup = "byGroup"
+    case reference = "reference"
+    case referencesByName = "referencesByName"
   }
 
   /// Creates a new Allowance instance.
   public init(
     label: String? = nil, count: Int? = nil, ratio: Double? = nil, grade: AllowanceGradeEnum? = nil,
     step: Int? = nil, codes: [String]? = nil, limits: [String: Int]? = nil,
-    tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil
+    tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil,
+    byGroup: [String: [AllowanceTier]]? = nil, reference: Reference? = nil,
+    referencesByName: [String: Reference]? = nil
   ) {
     self.label = label
     self.count = count
@@ -61,6 +71,10 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     self.limits = limits
     self.tier = tier
     self.parts = parts
+    self.rows = rows
+    self.byGroup = byGroup
+    self.reference = reference
+    self.referencesByName = referencesByName
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -69,12 +83,18 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
   public func copy(
     label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none,
     grade: AllowanceGradeEnum?? = .none, step: Int?? = .none, codes: [String]?? = .none,
-    limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none
+    limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none,
+    parts: [AllowanceTier]?? = .none, rows: [[AllowanceTier]]?? = .none,
+    byGroup: [String: [AllowanceTier]]?? = .none, reference: Reference?? = .none,
+    referencesByName: [String: Reference]?? = .none
   ) -> Allowance {
     return Allowance(
       label: label ?? self.label, count: count ?? self.count, ratio: ratio ?? self.ratio,
       grade: grade ?? self.grade, step: step ?? self.step, codes: codes ?? self.codes,
-      limits: limits ?? self.limits, tier: tier ?? self.tier, parts: parts ?? self.parts)
+      limits: limits ?? self.limits, tier: tier ?? self.tier, parts: parts ?? self.parts,
+      rows: rows ?? self.rows, byGroup: byGroup ?? self.byGroup,
+      reference: reference ?? self.reference,
+      referencesByName: referencesByName ?? self.referencesByName)
   }
 
   /// Decodes this instance from the given decoder.
@@ -100,6 +120,11 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     self.limits = try container.decodeIfPresent([String: Int].self, forKey: .limits)
     self.tier = try container.decodeIfPresent(AllowanceTier.self, forKey: .tier)
     self.parts = try container.decodeIfPresent([AllowanceTier].self, forKey: .parts)
+    self.rows = try container.decodeIfPresent([[AllowanceTier]].self, forKey: .rows)
+    self.byGroup = try container.decodeIfPresent([String: [AllowanceTier]].self, forKey: .byGroup)
+    self.reference = try container.decodeIfPresent(Reference.self, forKey: .reference)
+    self.referencesByName = try container.decodeIfPresent(
+      [String: Reference].self, forKey: .referencesByName)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -119,5 +144,10 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(limits), forKey: .limits)
     try container.encodeIfPresent(ObjectSerializer.ordered(tier), forKey: .tier)
     try container.encodeIfPresent(ObjectSerializer.ordered(parts), forKey: .parts)
+    try container.encodeIfPresent(ObjectSerializer.ordered(rows), forKey: .rows)
+    try container.encodeIfPresent(ObjectSerializer.ordered(byGroup), forKey: .byGroup)
+    try container.encodeIfPresent(ObjectSerializer.ordered(reference), forKey: .reference)
+    try container.encodeIfPresent(
+      ObjectSerializer.ordered(referencesByName), forKey: .referencesByName)
   }
 }

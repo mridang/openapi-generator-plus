@@ -103,6 +103,18 @@ public record Allowance
     [JsonPropertyName("parts")]
     public List<AllowanceTier>? Parts { get; init; }
 
+    [JsonPropertyName("rows")]
+    public List<List<AllowanceTier>>? Rows { get; init; }
+
+    [JsonPropertyName("byGroup")]
+    public Dictionary<string, List<AllowanceTier>>? ByGroup { get; init; }
+
+    [JsonPropertyName("reference")]
+    public Reference? Reference { get; init; }
+
+    [JsonPropertyName("referencesByName")]
+    public Dictionary<string, Reference>? ReferencesByName { get; init; }
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Allowance? other)
     {
@@ -127,6 +139,19 @@ public record Allowance
                         this.Parts,
                         other.Parts
                     )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Rows,
+                        other.Rows
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.ByGroup,
+                        other.ByGroup
+                    )
+                    && EqualityComparer<Reference?>.Default.Equals(this.Reference, other.Reference)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.ReferencesByName,
+                        other.ReferencesByName
+                    )
             );
     }
 
@@ -142,6 +167,10 @@ public record Allowance
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Limits));
         hash.Add(this.Tier);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Parts));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Rows));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.ByGroup));
+        hash.Add(this.Reference);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.ReferencesByName));
         return hash.ToHashCode();
     }
 
@@ -160,6 +189,13 @@ public record Allowance
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
         sb.Append(", Tier=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tier));
         sb.Append(", Parts=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Parts));
+        sb.Append(", Rows=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rows));
+        sb.Append(", ByGroup=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ByGroup));
+        sb.Append(", Reference=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Reference));
+        sb.Append(", ReferencesByName=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.ReferencesByName));
         sb.Append('}');
         return sb.ToString();
     }

@@ -80,15 +80,19 @@ func (v AllowanceGradeEnum) MarshalJSON() ([]byte, error) {
 }
 
 type Allowance struct {
-	Label  *string             `json:"label,omitempty"`
-	Count  *int32              `json:"count,omitempty"`
-	Ratio  *float64            `json:"ratio,omitempty"`
-	Grade  *AllowanceGradeEnum `json:"grade,omitempty"`
-	Step   *int32              `json:"step,omitempty"`
-	Codes  *[]string           `json:"codes,omitempty"`
-	Limits *map[string]int32   `json:"limits,omitempty"`
-	Tier   *AllowanceTier      `json:"tier,omitempty"`
-	Parts  *[]AllowanceTier    `json:"parts,omitempty"`
+	Label            *string                     `json:"label,omitempty"`
+	Count            *int32                      `json:"count,omitempty"`
+	Ratio            *float64                    `json:"ratio,omitempty"`
+	Grade            *AllowanceGradeEnum         `json:"grade,omitempty"`
+	Step             *int32                      `json:"step,omitempty"`
+	Codes            *[]string                   `json:"codes,omitempty"`
+	Limits           *map[string]int32           `json:"limits,omitempty"`
+	Tier             *AllowanceTier              `json:"tier,omitempty"`
+	Parts            *[]AllowanceTier            `json:"parts,omitempty"`
+	Rows             *[][]AllowanceTier          `json:"rows,omitempty"`
+	ByGroup          *map[string][]AllowanceTier `json:"byGroup,omitempty"`
+	Reference        *Reference                  `json:"reference,omitempty"`
+	ReferencesByName *map[string]Reference       `json:"referencesByName,omitempty"`
 }
 
 // Equal reports whether this Allowance is value-equal to other.
@@ -227,6 +231,54 @@ func (o Allowance) WithoutParts() Allowance {
 	return o
 }
 
+// WithRows returns a copy of the model with Rows replaced; the receiver is unchanged.
+func (o Allowance) WithRows(value [][]AllowanceTier) Allowance {
+	o.Rows = &value
+	return o
+}
+
+// WithoutRows returns a copy of the model with Rows left unset; the receiver is unchanged.
+func (o Allowance) WithoutRows() Allowance {
+	o.Rows = nil
+	return o
+}
+
+// WithByGroup returns a copy of the model with ByGroup replaced; the receiver is unchanged.
+func (o Allowance) WithByGroup(value map[string][]AllowanceTier) Allowance {
+	o.ByGroup = &value
+	return o
+}
+
+// WithoutByGroup returns a copy of the model with ByGroup left unset; the receiver is unchanged.
+func (o Allowance) WithoutByGroup() Allowance {
+	o.ByGroup = nil
+	return o
+}
+
+// WithReference returns a copy of the model with Reference replaced; the receiver is unchanged.
+func (o Allowance) WithReference(value Reference) Allowance {
+	o.Reference = &value
+	return o
+}
+
+// WithoutReference returns a copy of the model with Reference left unset; the receiver is unchanged.
+func (o Allowance) WithoutReference() Allowance {
+	o.Reference = nil
+	return o
+}
+
+// WithReferencesByName returns a copy of the model with ReferencesByName replaced; the receiver is unchanged.
+func (o Allowance) WithReferencesByName(value map[string]Reference) Allowance {
+	o.ReferencesByName = &value
+	return o
+}
+
+// WithoutReferencesByName returns a copy of the model with ReferencesByName left unset; the receiver is unchanged.
+func (o Allowance) WithoutReferencesByName() Allowance {
+	o.ReferencesByName = nil
+	return o
+}
+
 // NewAllowance creates a new Allowance instance.
 func NewAllowance() *Allowance {
 	return &Allowance{}
@@ -293,6 +345,26 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["parts"]; ok {
 		if err := unmarshalValue(value, &out.Parts); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["rows"]; ok {
+		if err := unmarshalValue(value, &out.Rows); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["byGroup"]; ok {
+		if err := unmarshalValue(value, &out.ByGroup); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["reference"]; ok {
+		if err := unmarshalValue(value, &out.Reference); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["referencesByName"]; ok {
+		if err := unmarshalValue(value, &out.ReferencesByName); err != nil {
 			return err
 		}
 	}

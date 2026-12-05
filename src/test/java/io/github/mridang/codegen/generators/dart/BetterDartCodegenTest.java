@@ -567,7 +567,7 @@ class BetterDartCodegenTest {
     variant.items = values;
 
     assertThat(BetterDartCodegen.variantDecode(variant))
-        .isEqualTo("deserializeMap(json as Map<String, dynamic>, (Object? e) => e as String)");
+        .isEqualTo("deserializeMap(json, (Object? e) => e as String)");
   }
 
   @Test
@@ -582,7 +582,7 @@ class BetterDartCodegenTest {
     variant.items = values;
 
     assertThat(BetterDartCodegen.variantDecode(variant))
-        .isEqualTo("deserializeMap(json as Map<String, dynamic>, (Object? e) => readInt32(e))");
+        .isEqualTo("deserializeMap(json, (Object? e) => readInt32(e))");
   }
 
   @Test

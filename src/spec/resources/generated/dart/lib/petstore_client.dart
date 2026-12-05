@@ -182,6 +182,7 @@ export 'src/models/reading.dart';
 export 'src/models/reading_inline_level.dart';
 export 'src/models/reading_level.dart';
 export 'src/models/reading_shape.dart';
+export 'src/models/reference.dart';
 export 'src/models/rejected_adoption.dart';
 export 'src/models/rejected_request.dart';
 export 'src/models/required_nullable.dart';
