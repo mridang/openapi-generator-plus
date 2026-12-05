@@ -32,6 +32,9 @@ public final class ConstraintChecks {
     /** The prefix of every message; the path and the rule follow it. */
     public static final String MESSAGE_PREFIX = "Invalid request body: ";
 
+    /** Every integer up to 2^53 is exact as a double. */
+    private static final BigDecimal EXACT_DOUBLE_LIMIT = BigDecimal.valueOf(1L << 53);
+
     private ConstraintChecks() {}
 
     /**
@@ -267,9 +270,21 @@ public final class ConstraintChecks {
     private static Map<String, Object> number(String keyword, BigDecimal limit, String rule) {
         final String text = plain(limit);
         final Map<String, Object> c = check(keyword, text, rule + text);
-        c.put("limitDouble", text.contains(".") ? text : text + ".0");
+        c.put("limitDouble", doubleLiteral(text));
         c.put("limitIsInteger", !text.contains("."));
         return c;
+    }
+
+    /**
+     * A limit written as a floating-point literal in every language. An integer beyond 2^53 is not
+     * exact as a double, so the literal is the double it rounds to; writing the decimal digits would
+     * make a compiler warn that the literal loses precision.
+     */
+    static String doubleLiteral(String text) {
+        if (!text.contains(".") && new BigDecimal(text).abs().compareTo(EXACT_DOUBLE_LIMIT) > 0) {
+            return Double.toString(new BigDecimal(text).doubleValue());
+        }
+        return text.contains(".") ? text : text + ".0";
     }
 
     private static Map<String, Object> check(String keyword, String limit, String message) {

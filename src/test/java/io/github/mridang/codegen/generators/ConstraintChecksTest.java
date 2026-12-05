@@ -158,6 +158,15 @@ class ConstraintChecksTest {
   }
 
   @Test
+  @DisplayName("an integer limit beyond 2^53 is written as the double it rounds to, not as digits")
+  void integerLimitBeyondExactDoubleIsWrittenAsADouble() {
+    assertEquals("1.8014398509481984E16", ConstraintChecks.doubleLiteral("18014398509481983"));
+    assertEquals("9007199254740992.0", ConstraintChecks.doubleLiteral("9007199254740992"));
+    assertEquals("10.0", ConstraintChecks.doubleLiteral("10"));
+    assertEquals("2.5", ConstraintChecks.doubleLiteral("2.5"));
+  }
+
+  @Test
   @DisplayName("a limit is written as plain decimal text without trailing zeros")
   void plainLimits() {
     assertEquals("100", ConstraintChecks.plain(new BigDecimal("1E+2")));

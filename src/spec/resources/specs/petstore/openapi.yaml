@@ -4798,6 +4798,11 @@ components:
         # A reserved word: escaped in Java and named in the constructor's javadoc.
         default:
           type: string
+        # An integer bound beyond 2^53: not exact as a double, so no literal may be rounded (Java).
+        serial:
+          type: integer
+          format: int64
+          maximum: 18014398509481983
         # Zero lower bounds constrain nothing (#83 follow-up): no check is emitted for them.
         note:
           type: string
