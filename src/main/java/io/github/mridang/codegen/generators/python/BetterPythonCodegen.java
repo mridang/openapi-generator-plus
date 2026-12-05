@@ -1552,6 +1552,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             return;
         }
         property.vendorExtensions.put("enumClass", true);
+        property.vendorExtensions.put("enumBase", enumBase(property));
         model.hasEnums = true;
         final CodegenProperty items = property.items;
         if (!property.isContainer || items == null || items.allowableValues == null
@@ -1565,6 +1566,17 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         items.isEnum = false;
         final boolean unique = property.dataType != null && property.dataType.startsWith("Set[");
         property.dataType = (unique ? "Set[" : "List[") + model.classname + property.enumName + "]";
+    }
+
+    /**
+     * The base class of an inline enum class: {@code int} when the members are integers, so they
+     * compare and serialize as JSON numbers, {@code str} otherwise. An array of an inline enum takes
+     * its base from the items, since the array property itself is a container.
+     */
+    private static String enumBase(final CodegenProperty property) {
+        final CodegenProperty source =
+                property.isContainer && property.items != null ? property.items : property;
+        return source.isInteger || source.isLong ? "int" : "str";
     }
 
     /** Parses the date from its text; the model module imports {@code datetime} for it. */

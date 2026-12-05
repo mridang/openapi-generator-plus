@@ -16,7 +16,7 @@ from typing import Dict, List, Optional
 from enum import Enum
 
 
-class AllowanceGradeEnum(str, Enum):
+class AllowanceGradeEnum(int, Enum):
     """Allowance - grade"""
 
     NUMBER_1 = 1
