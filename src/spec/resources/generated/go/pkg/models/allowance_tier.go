@@ -13,12 +13,19 @@ package models
 
 import (
 	"encoding/json"
+	"fmt"
 )
 
 // AllowanceTier is a model class generated from the OpenAPI schema.
 type AllowanceTier struct {
-	Level *int32  `json:"level,omitempty"`
-	Name  *string `json:"name,omitempty"`
+	Level   *int32             `json:"level,omitempty"`
+	Name    *string            `json:"name,omitempty"`
+	Default string             `json:"default"`
+	Meta    *any               `json:"meta,omitempty"`
+	Serial  *int64             `json:"serial,omitempty"`
+	Note    *string            `json:"note,omitempty"`
+	Tags    *[]string          `json:"tags,omitempty"`
+	Extras  *map[string]string `json:"extras,omitempty"`
 }
 
 // Equal reports whether this AllowanceTier is value-equal to other.
@@ -73,9 +80,77 @@ func (o AllowanceTier) WithoutName() AllowanceTier {
 	return o
 }
 
+// WithDefault returns a copy of the model with Default replaced; the receiver is unchanged.
+func (o AllowanceTier) WithDefault(value string) AllowanceTier {
+	o.Default = value
+	return o
+}
+
+// WithMeta returns a copy of the model with Meta replaced; the receiver is unchanged.
+func (o AllowanceTier) WithMeta(value any) AllowanceTier {
+	o.Meta = &value
+	return o
+}
+
+// WithoutMeta returns a copy of the model with Meta left unset; the receiver is unchanged.
+func (o AllowanceTier) WithoutMeta() AllowanceTier {
+	o.Meta = nil
+	return o
+}
+
+// WithSerial returns a copy of the model with Serial replaced; the receiver is unchanged.
+func (o AllowanceTier) WithSerial(value int64) AllowanceTier {
+	o.Serial = &value
+	return o
+}
+
+// WithoutSerial returns a copy of the model with Serial left unset; the receiver is unchanged.
+func (o AllowanceTier) WithoutSerial() AllowanceTier {
+	o.Serial = nil
+	return o
+}
+
+// WithNote returns a copy of the model with Note replaced; the receiver is unchanged.
+func (o AllowanceTier) WithNote(value string) AllowanceTier {
+	o.Note = &value
+	return o
+}
+
+// WithoutNote returns a copy of the model with Note left unset; the receiver is unchanged.
+func (o AllowanceTier) WithoutNote() AllowanceTier {
+	o.Note = nil
+	return o
+}
+
+// WithTags returns a copy of the model with Tags replaced; the receiver is unchanged.
+func (o AllowanceTier) WithTags(value []string) AllowanceTier {
+	o.Tags = &value
+	return o
+}
+
+// WithoutTags returns a copy of the model with Tags left unset; the receiver is unchanged.
+func (o AllowanceTier) WithoutTags() AllowanceTier {
+	o.Tags = nil
+	return o
+}
+
+// WithExtras returns a copy of the model with Extras replaced; the receiver is unchanged.
+func (o AllowanceTier) WithExtras(value map[string]string) AllowanceTier {
+	o.Extras = &value
+	return o
+}
+
+// WithoutExtras returns a copy of the model with Extras left unset; the receiver is unchanged.
+func (o AllowanceTier) WithoutExtras() AllowanceTier {
+	o.Extras = nil
+	return o
+}
+
 // NewAllowanceTier creates a new AllowanceTier instance.
-func NewAllowanceTier() *AllowanceTier {
-	return &AllowanceTier{}
+func NewAllowanceTier(_default string) *AllowanceTier {
+	return &AllowanceTier{
+		Default: _default,
+	}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
@@ -106,6 +181,42 @@ func (o *AllowanceTier) UnmarshalJSON(data []byte) error {
 		if err := unmarshalValue(value, &out.Name); err != nil {
 			return err
 		}
+	}
+	if value, ok := members["default"]; ok {
+		if isJSONNull(value) {
+			return fmt.Errorf("required field 'default' must not be null in AllowanceTier")
+		}
+		if err := unmarshalValue(value, &out.Default); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["meta"]; ok {
+		if err := unmarshalValue(value, &out.Meta); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["serial"]; ok {
+		if err := unmarshalValue(value, &out.Serial); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["note"]; ok {
+		if err := unmarshalValue(value, &out.Note); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["tags"]; ok {
+		if err := unmarshalValue(value, &out.Tags); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["extras"]; ok {
+		if err := unmarshalValue(value, &out.Extras); err != nil {
+			return err
+		}
+	}
+	if _, ok := members["default"]; !ok {
+		return fmt.Errorf("required field 'default' is missing in AllowanceTier")
 	}
 	*o = out
 	return nil

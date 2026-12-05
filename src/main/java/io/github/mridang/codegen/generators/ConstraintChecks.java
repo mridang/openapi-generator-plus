@@ -32,6 +32,9 @@ public final class ConstraintChecks {
     /** The prefix of every message; the path and the rule follow it. */
     public static final String MESSAGE_PREFIX = "Invalid request body: ";
 
+    /** Every integer up to 2^53 is exact as a double. */
+    private static final BigDecimal EXACT_DOUBLE_LIMIT = BigDecimal.valueOf(1L << 53);
+
     private ConstraintChecks() {}
 
     /**
@@ -174,7 +177,7 @@ public final class ConstraintChecks {
             return checks;
         }
         if (isPlainString(prop)) {
-            if (schema.getMinLength() != null) {
+            if (isConstraining(schema.getMinLength())) {
                 checks.add(check("minLength", schema.getMinLength().toString(),
                         "must be at least " + schema.getMinLength() + " characters long"));
             }
@@ -214,8 +217,16 @@ public final class ConstraintChecks {
                 checks.add(number("multipleOf", schema.getMultipleOf(), "must be a multiple of "));
             }
         }
+        if (prop.isInteger || prop.isLong) {
+            // An integral bound of an integer property stays an integer, so Swift can keep it exact.
+            for (final Map<String, Object> c : checks) {
+                if (Boolean.TRUE.equals(c.get("limitIsInteger"))) {
+                    c.put("integerLimit", c.get("limit"));
+                }
+            }
+        }
         if (prop.isArray) {
-            if (schema.getMinItems() != null) {
+            if (isConstraining(schema.getMinItems())) {
                 checks.add(check("minItems", schema.getMinItems().toString(),
                         "must have at least " + schema.getMinItems() + " items"));
             }
@@ -225,7 +236,7 @@ public final class ConstraintChecks {
             }
         }
         if (prop.isMap) {
-            if (schema.getMinProperties() != null) {
+            if (isConstraining(schema.getMinProperties())) {
                 checks.add(check("minProperties", schema.getMinProperties().toString(),
                         "must have at least " + schema.getMinProperties() + " properties"));
             }
@@ -235,6 +246,14 @@ public final class ConstraintChecks {
             }
         }
         return checks;
+    }
+
+    /**
+     * A lower bound constrains nothing when it is zero: every length, item count and property
+     * count is at least zero. Such a bound gets no check in any language.
+     */
+    static boolean isConstraining(@Nullable Number lowerBound) {
+        return lowerBound != null && lowerBound.longValue() > 0;
     }
 
     private static boolean isPlainString(CodegenProperty prop) {
@@ -251,9 +270,21 @@ public final class ConstraintChecks {
     private static Map<String, Object> number(String keyword, BigDecimal limit, String rule) {
         final String text = plain(limit);
         final Map<String, Object> c = check(keyword, text, rule + text);
-        c.put("limitDouble", text.contains(".") ? text : text + ".0");
+        c.put("limitDouble", doubleLiteral(text));
         c.put("limitIsInteger", !text.contains("."));
         return c;
+    }
+
+    /**
+     * A limit written as a floating-point literal in every language. An integer beyond 2^53 is not
+     * exact as a double, so the literal is the double it rounds to; writing the decimal digits would
+     * make a compiler warn that the literal loses precision.
+     */
+    static String doubleLiteral(String text) {
+        if (!text.contains(".") && new BigDecimal(text).abs().compareTo(EXACT_DOUBLE_LIMIT) > 0) {
+            return Double.toString(new BigDecimal(text).doubleValue());
+        }
+        return text.contains(".") ? text : text + ".0";
     }
 
     private static Map<String, Object> check(String keyword, String limit, String message) {

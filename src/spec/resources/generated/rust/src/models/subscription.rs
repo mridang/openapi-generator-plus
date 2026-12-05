@@ -22,7 +22,7 @@ fn default_tier() -> Option<Tier> {
 }
 
 /// Typed enum for Subscription.interval.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum SubscriptionIntervalEnum {
     /// Billed every month.
     #[default]
@@ -70,6 +70,8 @@ pub struct Subscription {
     pub rank: Rank,
     #[serde(rename = "stage", skip_serializing_if = "Option::is_none")]
     pub stage: Option<Stage>,
+    #[serde(rename = "bucket", skip_serializing_if = "Option::is_none")]
+    pub bucket: Option<Bucket>,
     #[serde(rename = "interval", skip_serializing_if = "Option::is_none")]
     pub interval: Option<SubscriptionIntervalEnum>,
 }
@@ -81,6 +83,7 @@ impl Subscription {
             rank,
             tier: Some(Tier::Medium),
             stage: None,
+            bucket: None,
             interval: None,
         }
     }
@@ -109,6 +112,14 @@ impl Subscription {
         self
     }
 
+    /// Returns this value with `bucket` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_bucket(mut self, bucket: Bucket) -> Self {
+        self.bucket = Some(bucket);
+        self
+    }
+
     /// Returns this value with `interval` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
@@ -134,6 +145,7 @@ impl Default for Subscription {
              * SDKs) rather than emitting `None`. */
             tier: Some(Tier::Medium),
             stage: None,
+            bucket: None,
             interval: None,
         }
     }

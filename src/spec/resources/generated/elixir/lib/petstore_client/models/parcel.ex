@@ -39,7 +39,7 @@ defmodule PetstoreClient.Models.Parcel do
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
   @spec from_letter(PetstoreClient.Models.Letter.t()) :: PetstoreClient.Models.Letter.t()
-  def from_letter(%PetstoreClient.Models.Letter{} = value), do: value
+  def from_letter(%{__struct__: PetstoreClient.Models.Letter} = value), do: value
 
   def from_letter(value) do
     raise ArgumentError,
@@ -49,12 +49,12 @@ defmodule PetstoreClient.Models.Parcel do
   @doc "Whether a built `Parcel` value is a `Letter`."
   @spec letter?(t()) :: boolean()
   def letter?(parcel),
-    do: match?(%PetstoreClient.Models.Letter{}, parcel)
+    do: match?(%{__struct__: PetstoreClient.Models.Letter}, parcel)
 
   @doc "The `Letter` variant of a built `Parcel` value, or `nil` when it is another variant."
   @spec as_letter(t()) :: PetstoreClient.Models.Letter.t() | nil
   def as_letter(parcel) do
-    if match?(%PetstoreClient.Models.Letter{}, parcel),
+    if match?(%{__struct__: PetstoreClient.Models.Letter}, parcel),
       do: parcel,
       else: nil
   end
@@ -64,7 +64,7 @@ defmodule PetstoreClient.Models.Parcel do
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
   @spec from_packet(PetstoreClient.Models.Packet.t()) :: PetstoreClient.Models.Packet.t()
-  def from_packet(%PetstoreClient.Models.Packet{} = value), do: value
+  def from_packet(%{__struct__: PetstoreClient.Models.Packet} = value), do: value
 
   def from_packet(value) do
     raise ArgumentError,
@@ -74,12 +74,12 @@ defmodule PetstoreClient.Models.Parcel do
   @doc "Whether a built `Parcel` value is a `Packet`."
   @spec packet?(t()) :: boolean()
   def packet?(parcel),
-    do: match?(%PetstoreClient.Models.Packet{}, parcel)
+    do: match?(%{__struct__: PetstoreClient.Models.Packet}, parcel)
 
   @doc "The `Packet` variant of a built `Parcel` value, or `nil` when it is another variant."
   @spec as_packet(t()) :: PetstoreClient.Models.Packet.t() | nil
   def as_packet(parcel) do
-    if match?(%PetstoreClient.Models.Packet{}, parcel),
+    if match?(%{__struct__: PetstoreClient.Models.Packet}, parcel),
       do: parcel,
       else: nil
   end

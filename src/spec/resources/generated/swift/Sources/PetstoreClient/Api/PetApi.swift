@@ -2026,6 +2026,12 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     let path = "/pet/catalog"
 
     var queryParams: OrderedParams<Any?> = [:]
+    if let options = options, let val = options.bucket {
+      queryParams["bucket"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "bucket", value: val, location: "query", schemaType: "Bucket", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
     if let options = options, let val = options.limit {
       queryParams["limit"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(

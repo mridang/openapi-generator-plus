@@ -1774,6 +1774,24 @@ func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opt
 			queryParams["amount"] = maybeAllowReserved(styledValue, false)
 		}
 	}
+	if options != nil && options.Wait != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("wait", options.Wait, "query", "bool", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["wait"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+	if options != nil && options.ToString != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("toString", options.ToString, "query", "bool", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["toString"] = maybeAllowReserved(styledValue, false)
+		}
+	}
 
 	headerParams := make(map[string]string)
 	if options != nil && options.XAddress6 != nil {
@@ -1794,7 +1812,7 @@ func (a *StoreApi) GetNativeValuesWithHTTPInfo(ctx context.Context, options *opt
 		operationID:  "getNativeValues",
 		urlTemplate:  "/store/native-values",
 		call:         call,
-		order:        []string{"address4", "delay", "amount"},
+		order:        []string{"address4", "delay", "amount", "wait", "toString"},
 		method:       "GET",
 		path:         path,
 		queryParams:  queryParams,

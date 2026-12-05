@@ -2247,6 +2247,18 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * The PHPDoc type of a path or body parameter: a list is its container with the item's
+     * PHPDoc type as its generic argument, and every other type gets the default generics of
+     * its bare {@code \Ds\*} container.
+     */
+    static String phpDocParamType(final CodegenParameter p) {
+        if (p.isArray && p.items != null && p.dataType != null && !p.dataType.contains("<")) {
+            return withDsGenerics(p.dataType + "<" + phpDocItemType(p.items) + ">");
+        }
+        return withDsGenerics(p.dataType);
+    }
+
+    /**
      * Recursive worker for {@link #phpDocReturnType(String, CodegenProperty)}
      * that produces the un-{@code withDsGenerics}-normalised PHPDoc string for a
      * single property, wrapping array elements and map values in their generic
@@ -2444,6 +2456,17 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     // produced. Kept separate from the runtime deserialize
                     // descriptor, which needs the precise value type, so dataType
                     // is not mutated here.
+                    // The path and body parameters print their PHPDoc type with the same
+                    // generics as the return type, so a \Ds\Vector parameter is documented
+                    // as \Ds\Vector<Item> and PHPStan sees the element type.
+                    final List<CodegenParameter> documented = new ArrayList<>(op.allParams);
+                    documented.addAll(op.pathParams);
+                    if (op.bodyParam != null) {
+                        documented.add(op.bodyParam);
+                    }
+                    for (final CodegenParameter p : documented) {
+                        p.vendorExtensions.put("phpDocType", phpDocParamType(p));
+                    }
                     final String phpDoc = phpDocReturnType(op.returnType, op.returnProperty);
                     if (phpDoc != null) {
                         op.vendorExtensions.put("phpDocReturnType", phpDoc);

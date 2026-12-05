@@ -624,9 +624,9 @@ import Testing
     let models: [String] = [
       "Account", "Adoption", "AdoptionOutcome", "AdoptionResult", "Allowance", "AllowanceTier",
       "ApiResponse", "ApprovedAdoption", "AttachPetFilesRequest", "Audit", "Availability",
-      "BinaryVault", "Blobs", "Car", "Category", "Circle", "Color", "Counters", "Coverage",
-      "Defaults", "DefaultsMeasure", "Department", "DryFood", "EdgeCases", "Employee", "Freeform",
-      "FulfilmentState", "GeoPoint", "Ledger", "Letter", "LetterRoute", "Medication",
+      "BinaryVault", "Blobs", "Bucket", "Car", "Category", "Circle", "Color", "Counters",
+      "Coverage", "Defaults", "DefaultsMeasure", "Department", "DryFood", "EdgeCases", "Employee",
+      "Freeform", "FulfilmentState", "GeoPoint", "Ledger", "Letter", "LetterRoute", "Medication",
       "MemberNotFound", "Memo", "Metadata", "ModelError", "ModelResult", "Moments", "NativeValues",
       "Order", "Packet", "Parcel", "Pet", "PetAfterPage", "PetArchivePage", "PetCatalogPage",
       "PetCriteria", "PetEventPage", "PetFood", "PetLabel", "PetMatchPage", "PetNextUrlPage",
@@ -635,13 +635,13 @@ import Testing
       "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
       "PetTreatment", "PetWithOwner", "Photo", "PhotoMetadata", "PhotoMetadataLocation",
       "PostNoteRequest", "PriceBounds", "Priority", "ProjectNotFound", "Rank", "Reading",
-      "ReadingInlineLevel", "ReadingLevel", "ReadingShape", "RejectedAdoption", "RejectedRequest",
-      "RequiredNullable", "Reservation", "ReservationReceipt", "ReserveStockResponse",
-      "ReservedWordRequired", "Roster", "Sensors", "Separator", "SetPetAvatarRequest",
-      "SetPetAvatarThumbnailRequest", "Shape", "Shipment", "Sparse", "Square", "Stage",
-      "StateConflict", "StockItem", "StrictTag", "Subscription", "Surgery", "Swatch", "Tag", "Tier",
-      "TreatmentChoice", "TreatmentRecord", "TreeNode", "Truck", "UnexpectedFailure",
-      "UpstreamFailure", "Vehicle", "WetFood",
+      "ReadingInlineLevel", "ReadingLevel", "ReadingShape", "Reference", "RejectedAdoption",
+      "RejectedRequest", "RequiredNullable", "Reservation", "ReservationReceipt",
+      "ReserveStockResponse", "ReservedWordRequired", "Roster", "Sensors", "Separator",
+      "SetPetAvatarRequest", "SetPetAvatarThumbnailRequest", "Shape", "Shipment", "Sparse",
+      "Square", "Stage", "StateConflict", "StockItem", "StrictTag", "Subscription", "Surgery",
+      "Swatch", "Tag", "Tally", "Tier", "TreatmentChoice", "TreatmentRecord", "TreeNode", "Truck",
+      "UnexpectedFailure", "UpstreamFailure", "Vehicle", "WetFood",
     ]
     for name in ["README.md", "SKILLS.md"] {
       for fence in swiftFences(try rootFile(name)) {

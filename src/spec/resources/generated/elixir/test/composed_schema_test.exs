@@ -635,7 +635,6 @@ defmodule PetstoreClient.ComposedSchemaTest do
     @tag bhv: "unions004"
     test "an all Of composite deserializes all of its properties" do
       json =
-        # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
         ~s({"name":"doggie","photoUrls":["http://example.com/photo.jpg"],"ownerName":"John","ownerEmail":"john@example.com"})
 
       result = PetstoreClient.ObjectSerializer.deserialize(json, "PetWithOwner")

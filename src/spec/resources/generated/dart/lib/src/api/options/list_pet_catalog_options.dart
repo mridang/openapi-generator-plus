@@ -1,7 +1,12 @@
 import '../../cancellation_token.dart';
 
+import '../../models/bucket.dart';
+
 /// Options for the listPetCatalog operation.
 class ListPetCatalogOptions {
+  /// Bucket to filter the catalog by, an integer enum with non-contiguous values
+  final Bucket? bucket;
+
   /// The number of pets on a page
   final int? limit;
 
@@ -34,6 +39,7 @@ class ListPetCatalogOptions {
   final CancellationToken? cancellationToken;
 
   const ListPetCatalogOptions({
+    this.bucket,
     this.limit,
     this.cursor,
     this.timeout,
@@ -49,6 +55,7 @@ class ListPetCatalogOptions {
   /// each page with
   /// its own cursor.
   ListPetCatalogOptions withCursor(String cursor) => ListPetCatalogOptions(
+    bucket: bucket,
     limit: limit,
     cursor: cursor,
     timeout: timeout,

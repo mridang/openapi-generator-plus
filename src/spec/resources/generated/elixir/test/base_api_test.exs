@@ -3201,7 +3201,6 @@ defmodule PetstoreClient.Api.BaseApiTest do
     captured = AuthAppliedCapturingApiClient.captured(name)
 
     assert captured.headers["Authorization"] == "Bearer secret-token-123",
-           # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
            "Configured Bearer authenticator must add the Authorization header to the secured request, got: #{inspect(captured.headers)}"
 
     Agent.stop(name)
@@ -3228,7 +3227,6 @@ defmodule PetstoreClient.Api.BaseApiTest do
     captured = AuthAppliedCapturingApiClient.captured(name)
 
     assert captured.headers["X-API-Key"] == "key-value-456",
-           # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
            "Configured api-key authenticator must add the api-key header to the secured request, got: #{inspect(captured.headers)}"
 
     Agent.stop(name)
@@ -3286,7 +3284,6 @@ defmodule PetstoreClient.Api.BaseApiTest do
     header_captured = AuthAppliedCapturingApiClient.captured(header_name)
 
     refute Map.has_key?(header_captured.headers, "X-API-Key"),
-           # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
            "security:[] op must NOT send the api-key header from the client authenticator, got: #{inspect(header_captured.headers)}"
 
     Agent.stop(header_name)
@@ -3310,7 +3307,6 @@ defmodule PetstoreClient.Api.BaseApiTest do
     query_captured = AuthAppliedCapturingApiClient.captured(query_name)
 
     refute String.contains?(query_captured.url, "api_key="),
-           # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
            "security:[] op must NOT append the api-key query param from the client authenticator, got: #{query_captured.url}"
 
     refute String.contains?(query_captured.url, "key-value-789"),
@@ -4378,7 +4374,6 @@ defmodule PetstoreClient.Api.BaseApiTest do
 
     assert String.contains?(
              serialized,
-             # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
              ~s(Content-Disposition: form-data; name="file"; filename="file"\r\nContent-Type: application/octet-stream\r\n\r\n) <>
                bytes <> "\r\n--BOUNDARY--\r\n"
            )

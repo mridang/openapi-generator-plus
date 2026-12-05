@@ -44,12 +44,12 @@ interface {{classname}}Interface
 {{>api/operation_doc_examples}}
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
-{{#isArray}}
-     * @param {{{dataType}}} ${{paramName}}
-{{/isArray}}
+{{#isContainer}}
+     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
+{{/isContainer}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
      * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
@@ -57,12 +57,12 @@ interface {{classname}}Interface
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
-{{#isArray}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}}
-{{/isArray}}
+{{#isContainer}}
+     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
+{{/isContainer}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
      * @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}}
@@ -111,22 +111,22 @@ interface {{classname}}Interface
     /**
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
-{{#isArray}}
-     * @param {{{dataType}}} ${{paramName}}
-{{/isArray}}
+{{#isContainer}}
+     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
+{{/isContainer}}
 {{/description}}
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
-{{#isArray}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}}
-{{/isArray}}
+{{#isContainer}}
+     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
+{{/isContainer}}
 {{/description}}
 {{/bodyParam}}
 {{#vendorExtensions.op.hasOptionsParam}}
@@ -163,22 +163,22 @@ interface {{classname}}Interface
     /**
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
-{{#isArray}}
-     * @param {{{dataType}}} ${{paramName}}
-{{/isArray}}
+{{#isContainer}}
+     * @param {{{vendorExtensions.phpDocType}}} ${{paramName}}
+{{/isContainer}}
 {{/description}}
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
-{{#isArray}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}}
-{{/isArray}}
+{{#isContainer}}
+     * @param {{{vendorExtensions.phpDocType}}}{{^required}}|null{{/required}} ${{paramName}}
+{{/isContainer}}
 {{/description}}
 {{/bodyParam}}
 {{#vendorExtensions.op.hasOptionsParam}}

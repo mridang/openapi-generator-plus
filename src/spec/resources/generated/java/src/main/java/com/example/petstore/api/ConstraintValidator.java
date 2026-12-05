@@ -190,6 +190,12 @@ final class ConstraintValidator {
       com.example.petstore.models.AllowanceTier model, String prefix) {
     minimum(model.level, 0.0, prefix, "level", "must be greater than or equal to 0");
     maxLength(model.name, 3, prefix, "name", "must be at most 3 characters long");
+    maximum(
+        model.serial,
+        1.8014398509481984E16,
+        prefix,
+        "serial",
+        "must be less than or equal to 18014398509481983");
   }
 
   private static void validateEdgeCases(

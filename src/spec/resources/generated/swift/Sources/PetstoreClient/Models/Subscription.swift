@@ -30,23 +30,26 @@ public struct Subscription: Codable, Sendable, Equatable, Hashable {
   public let tier: Tier?
   public let rank: Rank
   public let stage: Stage?
+  public let bucket: Bucket?
   public let interval: SubscriptionIntervalEnum?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case tier = "tier"
     case rank = "rank"
     case stage = "stage"
+    case bucket = "bucket"
     case interval = "interval"
   }
 
   /// Creates a new Subscription instance.
   public init(
-    rank: Rank, tier: Tier? = Tier.medium, stage: Stage? = nil,
+    rank: Rank, tier: Tier? = Tier.medium, stage: Stage? = nil, bucket: Bucket? = nil,
     interval: SubscriptionIntervalEnum? = nil
   ) {
     self.rank = rank
     self.tier = tier
     self.stage = stage
+    self.bucket = bucket
     self.interval = interval
   }
 
@@ -54,12 +57,12 @@ public struct Subscription: Codable, Sendable, Equatable, Hashable {
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
-    rank: Rank? = nil, tier: Tier?? = .none, stage: Stage?? = .none,
+    rank: Rank? = nil, tier: Tier?? = .none, stage: Stage?? = .none, bucket: Bucket?? = .none,
     interval: SubscriptionIntervalEnum?? = .none
   ) -> Subscription {
     return Subscription(
       rank: rank ?? self.rank, tier: tier ?? self.tier, stage: stage ?? self.stage,
-      interval: interval ?? self.interval)
+      bucket: bucket ?? self.bucket, interval: interval ?? self.interval)
   }
 
   /// Decodes this instance from the given decoder.
@@ -82,6 +85,7 @@ public struct Subscription: Codable, Sendable, Equatable, Hashable {
       : Tier.medium
     self.rank = try container.decode(Rank.self, forKey: .rank)
     self.stage = try container.decodeIfPresent(Stage.self, forKey: .stage)
+    self.bucket = try container.decodeIfPresent(Bucket.self, forKey: .bucket)
     self.interval = try container.decodeIfPresent(SubscriptionIntervalEnum.self, forKey: .interval)
   }
 
@@ -96,6 +100,7 @@ public struct Subscription: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(tier), forKey: .tier)
     try container.encode(ObjectSerializer.ordered(rank), forKey: .rank)
     try container.encodeIfPresent(ObjectSerializer.ordered(stage), forKey: .stage)
+    try container.encodeIfPresent(ObjectSerializer.ordered(bucket), forKey: .bucket)
     try container.encodeIfPresent(ObjectSerializer.ordered(interval), forKey: .interval)
   }
 }

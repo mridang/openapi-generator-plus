@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from petstore_client.models.bucket import Bucket
 from pydantic import StrictInt
 from pydantic import StrictStr
 from typing import Optional, Mapping
@@ -33,6 +34,7 @@ class ListPetCatalogOptions:
     may hold only URL query characters and complete percent-encodings.
     """
 
+    bucket: Optional[Bucket] = None
     limit: Optional[StrictInt] = None
     cursor: Optional[StrictStr] = None
     timeout: Optional[int] = None

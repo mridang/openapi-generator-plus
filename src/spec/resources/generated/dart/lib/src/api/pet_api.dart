@@ -3318,6 +3318,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   }
 
   /// Lists the pet catalog one page at a time with a next-cursor token
+  /// `bucket` Bucket to filter the catalog by, an integer enum with non-contiguous values
   /// `limit` The number of pets on a page
   /// `cursor` Where to continue, as returned in next_cursor of the previous page
   /// `options` options for query, header, form, and cookie parameters
@@ -3352,6 +3353,20 @@ class PetApi extends BaseApi implements PetApiInterface {
     var path = '/pet/catalog';
 
     final queryParams = <String, Object?>{};
+    if (options != null && options.bucket != null) {
+      queryParams['bucket'] = maybeAllowReserved(
+        serializeStyled(
+          'bucket',
+          options.bucket,
+          'query',
+          'Bucket',
+          '',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
     if (options != null && options.limit != null) {
       queryParams['limit'] = maybeAllowReserved(
         serializeStyled(

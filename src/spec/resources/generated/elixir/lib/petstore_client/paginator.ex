@@ -28,7 +28,6 @@ defmodule PetstoreClient.Paginator do
 
   A failed page raises its SDK error from the read that needed it, after the items of the earlier
   pages were delivered, and ends that enumeration; it is never returned as a tuple. A cursor equal
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   to the one just sent raises `#{inspect(PetstoreClient.Errors.PaginationError)}` from the next read, after the items of the page
   that repeated it.
   """

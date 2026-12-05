@@ -2,15 +2,30 @@ package io.github.mridang.codegen.generators.elixir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
 
 class BetterElixirCodegenTest {
+
+  /* A mix version must be semver; an info.version that is not (Discord's "10") keeps the default. */
+  @Test
+  void aNonSemverInfoVersionDoesNotReachTheMixProject(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: T\n  version: \"10\"\n");
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    codegen.setInputSpec(spec.toString());
+    codegen.processOpts();
+    assertThat(codegen.additionalProperties()).containsEntry("packageVersion", "1.0.0");
+  }
 
   @Test
   void quotesAndEscapesAnApiKeyNameSoItCannotBreakTheLiteral() {
@@ -222,6 +237,42 @@ class BetterElixirCodegenTest {
             "    " + "x".repeat(130));
 
     assertThat(codegen.markLongLine("lib/sdk/api.ex", lines, 1)).isEqualTo(lines);
+  }
+
+  /* Credo does not measure heredocs: a mark there would become part of the documentation. */
+  @Test
+  void aLongLineInsideAHeredocIsNotMarked() {
+    BetterElixirCodegen codegen = new BetterElixirCodegen();
+    List<String> lines = List.of("  @doc \"\"\"", "  " + "x".repeat(130), "  \"\"\"");
+
+    assertThat(codegen.markLongLine("lib/sdk/tier.ex", lines, 1)).isEqualTo(lines);
+  }
+
+  /* Credo does not measure strings or sigils, so a line long only because of one is not marked. */
+  @Test
+  void aLineLongOnlyBecauseOfAStringOrSigilIsNotMarked() {
+    BetterElixirCodegen codegen = new BetterElixirCodegen();
+    List<String> string = List.of("    x = \"" + "a".repeat(130) + "\"");
+    List<String> sigil = List.of("               ~s({" + "a".repeat(130) + "})");
+
+    assertThat(codegen.markLongLine("test/sdk_test.exs", string, 0)).isEqualTo(string);
+    assertThat(codegen.markLongLine("test/sdk_test.exs", sigil, 0)).isEqualTo(sigil);
+  }
+
+  /* mix format moves a comment out from between do: and its value, so the mark covers both lines. */
+  @Test
+  void aLongValueAfterAKeywordIsMarkedAboveTheKeyword() {
+    BetterElixirCodegen codegen = new BetterElixirCodegen();
+    String longCall = "        check_" + "x".repeat(130) + "(";
+    List<String> lines = List.of("      ),", "      do:", longCall);
+
+    assertThat(codegen.markLongLine("lib/sdk/constraint_validator.ex", lines, 2))
+        .isEqualTo(
+            List.of(
+                "      ),",
+                "      # credo:disable-for-lines:2 Credo.Check.Readability.MaxLineLength",
+                "      do:",
+                longCall));
   }
 
   @Test

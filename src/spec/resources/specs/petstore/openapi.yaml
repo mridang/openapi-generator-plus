@@ -1223,6 +1223,12 @@ paths:
       security:
         - petStoreBearer: []
       parameters:
+        - name: bucket
+          in: query
+          description: Bucket to filter the catalog by, an integer enum with non-contiguous values
+          required: false
+          schema:
+            $ref: '#/components/schemas/Bucket'
         - name: limit
           in: query
           description: The number of pets on a page
@@ -2208,6 +2214,17 @@ paths:
           schema:
             type: number
             format: decimal
+        # A query parameter named like an Object method (Java's wait()) is the option accessor
+        # that must not clash with the final Object.wait().
+        - name: wait
+          in: query
+          schema:
+            type: boolean
+        # Object's toString() is the same clash for a query parameter named toString.
+        - name: toString
+          in: query
+          schema:
+            type: boolean
       responses:
         '200':
           description: Successful operation
@@ -3125,6 +3142,17 @@ components:
         - $ref: '#/components/schemas/Medication'
         - $ref: '#/components/schemas/Surgery'
 
+    # A oneOf without a discriminator whose first variant is a map of integers. The map variant
+    # decodes its values one by one, not through the map type's fromJson.
+    Tally:
+      description: A count per label, or a medication
+      oneOf:
+        - type: object
+          additionalProperties:
+            type: integer
+            format: int32
+        - $ref: '#/components/schemas/Medication'
+
     Order:
       type: object
       properties:
@@ -3966,6 +3994,9 @@ components:
     # which broke at least one generator against a real protobuf-derived spec.
     NativeValues:
       type: object
+      required:
+        - labels
+        - counters
       properties:
         address4:
           type: string
@@ -4013,6 +4044,26 @@ components:
           type: string
           format: email
           example: a@example.com
+        # Nullable OAS 3.1 containers: a required map (a PHP \Ds\Map property), an optional
+        # nullable array (a \Ds\Vector) and an optional nullable map.
+        labels:
+          type: [object, "null"]
+          additionalProperties:
+            type: string
+        tags:
+          type: [array, "null"]
+          items:
+            type: string
+        aliases:
+          type: [object, "null"]
+          additionalProperties:
+            type: string
+        # A required map with a default: the default names the collection type in every language.
+        counters:
+          type: object
+          additionalProperties:
+            type: integer
+          default: {}
 
     EdgeCases:
       type: object
@@ -4384,6 +4435,20 @@ components:
         "1": The lowest rank.
         "3": The highest rank.
 
+    # Integer enum whose values are not contiguous and include powers of two,
+    # so the C# analyzer CA1027 reads it as a flags enum. It is a value set,
+    # not a bit set, and must not be marked [Flags].
+    Bucket:
+      type: integer
+      format: int32
+      enum:
+        - 0
+        - 1
+        - 2
+        - 4
+        - 8
+        - 12
+
     Stage:
       type: string
       enum:
@@ -4411,6 +4476,8 @@ components:
           $ref: '#/components/schemas/Rank'
         stage:
           $ref: '#/components/schemas/Stage'
+        bucket:
+          $ref: '#/components/schemas/Bucket'
         interval:
           type: string
           enum:
@@ -4689,6 +4756,10 @@ components:
           format: double
           exclusiveMinimum: 0
           exclusiveMaximum: 1
+        grade:
+          type: integer
+          format: int32
+          enum: [1, 2, 3]
         step:
           type: integer
           format: int32
@@ -4712,9 +4783,38 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AllowanceTier'
+        # Containers nested in containers of models: each level is serialized and decoded (Dart).
+        rows:
+          type: array
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/AllowanceTier'
+        byGroup:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              $ref: '#/components/schemas/AllowanceTier'
+        # A union of primitives is a type alias with no class to decode into (node). Both the
+        # property and a map of it must decode each scalar variant, and each model variant.
+        reference:
+          $ref: '#/components/schemas/Reference'
+        referencesByName:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Reference'
+
+    Reference:
+      description: A numeric or textual reference, with no discriminator
+      oneOf:
+        - type: integer
+          format: int64
+        - type: string
 
     AllowanceTier:
       type: object
+      required: [default]
       properties:
         level:
           type: integer
@@ -4723,6 +4823,31 @@ components:
         name:
           type: string
           maxLength: 3
+        # A reserved word: escaped in Java and named in the constructor's javadoc.
+        default:
+          type: string
+        # A free-form object: rust maps it to the SDK's JsonValue, which must default (null).
+        meta:
+          type: object
+        # An integer bound beyond 2^53: not exact as a double, so no literal may be rounded (Java).
+        serial:
+          type: integer
+          format: int64
+          maximum: 18014398509481983
+        # Zero lower bounds constrain nothing (#83 follow-up): no check is emitted for them.
+        note:
+          type: string
+          minLength: 0
+        tags:
+          type: array
+          minItems: 0
+          items:
+            type: string
+        extras:
+          type: object
+          minProperties: 0
+          additionalProperties:
+            type: string
 
   # Reusable components of every kind (#56). The memo operations reference the
   # parameter, responses, request body, header, example and path item; the link

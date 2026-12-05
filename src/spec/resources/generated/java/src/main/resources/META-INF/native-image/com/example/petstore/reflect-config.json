@@ -59,6 +59,13 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.Allowance$GradeEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.AllowanceTier",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -123,6 +130,15 @@
   },
   {
     "name": "com.example.petstore.models.Blobs",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.Bucket",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
@@ -695,6 +711,15 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.Reference",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.RejectedAdoption",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
@@ -919,6 +944,15 @@
   },
   {
     "name": "com.example.petstore.models.Tag",
+    "allDeclaredConstructors": true,
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicConstructors": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.Tally",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,

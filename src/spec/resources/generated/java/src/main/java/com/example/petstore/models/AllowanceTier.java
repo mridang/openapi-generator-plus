@@ -11,6 +11,8 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
+import java.util.Map;
 import javax.annotation.Nullable;
 
 /** AllowanceTier. */
@@ -27,9 +29,42 @@ public class AllowanceTier {
   @Nullable
   public final String name;
 
-  /** Creates an instance with every property at its default. */
-  public AllowanceTier() {
-    this(new Builder());
+  /** The {@code _default} property. */
+  @JsonProperty("default")
+  public final String _default;
+
+  /** The {@code meta} property. */
+  @JsonProperty("meta")
+  @Nullable
+  public final Object meta;
+
+  /** The {@code serial} property. */
+  @JsonProperty("serial")
+  @Nullable
+  public final Long serial;
+
+  /** The {@code note} property. */
+  @JsonProperty("note")
+  @Nullable
+  public final String note;
+
+  /** The {@code tags} property. */
+  @JsonProperty("tags")
+  @Nullable
+  public final List<String> tags;
+
+  /** The {@code extras} property. */
+  @JsonProperty("extras")
+  @Nullable
+  public final Map<String, String> extras;
+
+  /**
+   * Creates an instance with all required properties.
+   *
+   * @param _default the {@code _default} property
+   */
+  public AllowanceTier(String _default) {
+    this(new Builder().defaultValue(_default));
   }
 
   /* The one place an instance is made, so the required properties are checked for the
@@ -39,6 +74,18 @@ public class AllowanceTier {
     builder.requireNullableProperties();
     this.level = builder.level;
     this.name = builder.name;
+    this._default = java.util.Objects.requireNonNull(builder._default, "_default is required");
+    this.meta = builder.meta;
+    this.serial = builder.serial;
+    this.note = builder.note;
+    this.tags =
+        builder.tags == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.tags));
+    this.extras =
+        builder.extras == null
+            ? null
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.extras));
   }
 
   /**
@@ -60,6 +107,12 @@ public class AllowanceTier {
     Builder builder = new Builder();
     builder.level = this.level;
     builder.name = this.name;
+    builder._default = this._default;
+    builder.meta = this.meta;
+    builder.serial = this.serial;
+    builder.note = this.note;
+    builder.tags = this.tags;
+    builder.extras = this.extras;
     return builder;
   }
 
@@ -74,6 +127,12 @@ public class AllowanceTier {
   public static final class Builder {
     @Nullable private Integer level;
     @Nullable private String name;
+    @Nullable private String _default;
+    @Nullable private Object meta;
+    @Nullable private Long serial;
+    @Nullable private String note;
+    @Nullable private List<String> tags;
+    @Nullable private Map<String, String> extras;
 
     private Builder() {}
 
@@ -98,6 +157,84 @@ public class AllowanceTier {
     @JsonProperty("name")
     public Builder name(@Nullable String name) {
       this.name = name;
+      return this;
+    }
+
+    /**
+     * Sets the "default" property.
+     *
+     * @param defaultValue the new value
+     * @return this builder
+     */
+    @JsonProperty("default")
+    public Builder defaultValue(String defaultValue) {
+      this._default = defaultValue;
+      return this;
+    }
+
+    /**
+     * Sets the "meta" property.
+     *
+     * @param meta the new value
+     * @return this builder
+     */
+    @JsonProperty("meta")
+    public Builder meta(@Nullable Object meta) {
+      this.meta = meta;
+      return this;
+    }
+
+    /**
+     * Sets the "serial" property.
+     *
+     * @param serial the new value
+     * @return this builder
+     */
+    @JsonProperty("serial")
+    public Builder serial(@Nullable Long serial) {
+      this.serial = serial;
+      return this;
+    }
+
+    /**
+     * Sets the "note" property.
+     *
+     * @param note the new value
+     * @return this builder
+     */
+    @JsonProperty("note")
+    public Builder note(@Nullable String note) {
+      this.note = note;
+      return this;
+    }
+
+    /**
+     * Sets the "tags" property.
+     *
+     * @param tags the new value
+     * @return this builder
+     */
+    @JsonProperty("tags")
+    public Builder tags(@Nullable List<String> tags) {
+      this.tags =
+          tags == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(tags));
+      return this;
+    }
+
+    /**
+     * Sets the "extras" property.
+     *
+     * @param extras the new value
+     * @return this builder
+     */
+    @JsonProperty("extras")
+    public Builder extras(@Nullable Map<String, String> extras) {
+      this.extras =
+          extras == null
+              ? null
+              : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(extras));
       return this;
     }
 
@@ -130,12 +267,26 @@ public class AllowanceTier {
       return false;
     }
     return java.util.Objects.equals(this.level, other.level)
-        && java.util.Objects.equals(this.name, other.name);
+        && java.util.Objects.equals(this.name, other.name)
+        && java.util.Objects.equals(this._default, other._default)
+        && java.util.Objects.equals(this.meta, other.meta)
+        && java.util.Objects.equals(this.serial, other.serial)
+        && java.util.Objects.equals(this.note, other.note)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.tags, other.tags)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.extras, other.extras);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(level, name);
+    return java.util.Objects.hash(
+        level,
+        name,
+        _default,
+        meta,
+        serial,
+        note,
+        com.example.petstore.ObjectSerializer.structuralHashCode(tags),
+        com.example.petstore.ObjectSerializer.structuralHashCode(extras));
   }
 
   @Override
@@ -144,6 +295,12 @@ public class AllowanceTier {
     sb.append(getClass().getSimpleName()).append("{");
     sb.append("level=").append(level);
     sb.append(", name=").append(name);
+    sb.append(", _default=").append(_default);
+    sb.append(", meta=").append(meta);
+    sb.append(", serial=").append(serial);
+    sb.append(", note=").append(note);
+    sb.append(", tags=").append(com.example.petstore.ObjectSerializer.structuralToString(tags));
+    sb.append(", extras=").append(com.example.petstore.ObjectSerializer.structuralToString(extras));
     sb.append("}");
     return sb.toString();
   }

@@ -1120,7 +1120,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * Creates an instance with all required properties.
    *
 {{#requiredVars}}
-   * @param {{name}} the {@code {{baseName}}} property
+   * @param {{name}} the {@code {{name}}} property
 {{/requiredVars}}
    */
   public {{classname}}({{#requiredVars}}{{#isNullable}}@Nullable {{/isNullable}}{{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}}{{^-last}}, {{/-last}}{{/requiredVars}}) {

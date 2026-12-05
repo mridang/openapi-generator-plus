@@ -10,6 +10,8 @@ class GetNativeValuesOptions(
     val address4: String? = null,
     val delay: Duration? = null,
     val amount: BigDecimal? = null,
+    val wait: Boolean? = null,
+    val toString: Boolean? = null,
     val xAddress6: String? = null,
     /**
      * The end-to-end timeout of this call in milliseconds, in place of the client's

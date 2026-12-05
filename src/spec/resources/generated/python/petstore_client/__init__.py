@@ -86,6 +86,7 @@ __all__ = [
     "Availability",
     "BinaryVault",
     "Blobs",
+    "Bucket",
     "Car",
     "Category",
     "Circle",
@@ -144,6 +145,7 @@ __all__ = [
     "ReadingInlineLevel",
     "ReadingLevel",
     "ReadingShape",
+    "Reference",
     "RejectedAdoption",
     "RejectedRequest",
     "RequiredNullable",
@@ -169,6 +171,7 @@ __all__ = [
     "Surgery",
     "Swatch",
     "Tag",
+    "Tally",
     "Tier",
     "TreatmentChoice",
     "TreatmentRecord",
@@ -302,6 +305,9 @@ from petstore_client.models.binary_vault import (
 )
 from petstore_client.models.blobs import (
     Blobs as Blobs,
+)
+from petstore_client.models.bucket import (
+    Bucket as Bucket,
 )
 from petstore_client.models.car import (
     Car as Car,
@@ -477,6 +483,9 @@ from petstore_client.models.reading_level import (
 from petstore_client.models.reading_shape import (
     ReadingShape as ReadingShape,
 )
+from petstore_client.models.reference import (
+    Reference as Reference,
+)
 from petstore_client.models.rejected_adoption import (
     RejectedAdoption as RejectedAdoption,
 )
@@ -551,6 +560,9 @@ from petstore_client.models.swatch import (
 )
 from petstore_client.models.tag import (
     Tag as Tag,
+)
+from petstore_client.models.tally import (
+    Tally as Tally,
 )
 from petstore_client.models.tier import (
     Tier as Tier,

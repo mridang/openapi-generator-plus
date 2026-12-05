@@ -25,6 +25,7 @@ from petstore_client.models.audit import Audit as Audit
 from petstore_client.models.availability import Availability as Availability
 from petstore_client.models.binary_vault import BinaryVault as BinaryVault
 from petstore_client.models.blobs import Blobs as Blobs
+from petstore_client.models.bucket import Bucket as Bucket
 from petstore_client.models.car import Car as Car
 from petstore_client.models.category import Category as Category
 from petstore_client.models.circle import Circle as Circle
@@ -93,6 +94,7 @@ from petstore_client.models.reading_inline_level import (
 )
 from petstore_client.models.reading_level import ReadingLevel as ReadingLevel
 from petstore_client.models.reading_shape import ReadingShape as ReadingShape
+from petstore_client.models.reference import Reference as Reference
 from petstore_client.models.rejected_adoption import (
     RejectedAdoption as RejectedAdoption,
 )
@@ -132,6 +134,7 @@ from petstore_client.models.subscription import Subscription as Subscription
 from petstore_client.models.surgery import Surgery as Surgery
 from petstore_client.models.swatch import Swatch as Swatch
 from petstore_client.models.tag import Tag as Tag
+from petstore_client.models.tally import Tally as Tally
 from petstore_client.models.tier import Tier as Tier
 from petstore_client.models.treatment_choice import TreatmentChoice as TreatmentChoice
 from petstore_client.models.treatment_record import TreatmentRecord as TreatmentRecord

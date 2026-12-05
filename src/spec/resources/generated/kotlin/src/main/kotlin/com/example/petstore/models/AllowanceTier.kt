@@ -13,9 +13,12 @@
 package com.example.petstore.models
 
 import com.example.petstore.Base64ByteArraySerializer
+import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import kotlin.collections.List
+import kotlin.collections.Map
 
 @Serializable
 data class AllowanceTier(
@@ -30,4 +33,35 @@ data class AllowanceTier(
      */
     @SerialName("name")
     val name: String? = null,
+    /**
+     * The `default` property.
+     */
+    @SerialName("default")
+    val default: String,
+    /**
+     * The `meta` property.
+     */
+    @SerialName("meta")
+    val meta: @Contextual Any? = null,
+    /**
+     * The `serial` property.
+     */
+    @SerialName("serial")
+    @Serializable(with = com.example.petstore.StrictLongSerializer::class)
+    val serial: Long? = null,
+    /**
+     * The `note` property.
+     */
+    @SerialName("note")
+    val note: String? = null,
+    /**
+     * The `tags` property.
+     */
+    @SerialName("tags")
+    val tags: List<String>? = null,
+    /**
+     * The `extras` property.
+     */
+    @SerialName("extras")
+    val extras: Map<String, String>? = null,
 )

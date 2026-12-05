@@ -29,6 +29,9 @@ class Subscription implements \Ds\Hashable, \Stringable
     #[SerializedName('stage')]
     public readonly ?\PetstoreClient\Models\Stage $stage;
 
+    #[SerializedName('bucket')]
+    public readonly ?\PetstoreClient\Models\Bucket $bucket;
+
     #[SerializedName('interval')]
     public readonly ?SubscriptionIntervalEnum $interval;
 
@@ -38,11 +41,13 @@ class Subscription implements \Ds\Hashable, \Stringable
         \PetstoreClient\Models\Rank $rank,
         ?\PetstoreClient\Models\Tier $tier = \PetstoreClient\Models\Tier::MEDIUM,
         ?\PetstoreClient\Models\Stage $stage = null,
+        ?\PetstoreClient\Models\Bucket $bucket = null,
         ?SubscriptionIntervalEnum $interval = null,
     ) {
         $this->tier = $tier;
         $this->rank = $rank;
         $this->stage = $stage;
+        $this->bucket = $bucket;
         $this->interval = $interval;
     }
 
@@ -55,6 +60,7 @@ class Subscription implements \Ds\Hashable, \Stringable
             rank: $this->rank,
             tier: $tier,
             stage: $this->stage,
+            bucket: $this->bucket,
             interval: $this->interval,
         );
     }
@@ -68,6 +74,7 @@ class Subscription implements \Ds\Hashable, \Stringable
             rank: $rank,
             tier: $this->tier,
             stage: $this->stage,
+            bucket: $this->bucket,
             interval: $this->interval,
         );
     }
@@ -81,6 +88,21 @@ class Subscription implements \Ds\Hashable, \Stringable
             rank: $this->rank,
             tier: $this->tier,
             stage: $stage,
+            bucket: $this->bucket,
+            interval: $this->interval,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with bucket replaced. This model is not changed.
+     */
+    public function withBucket(?\PetstoreClient\Models\Bucket $bucket): self
+    {
+        return new self(
+            rank: $this->rank,
+            tier: $this->tier,
+            stage: $this->stage,
+            bucket: $bucket,
             interval: $this->interval,
         );
     }
@@ -94,6 +116,7 @@ class Subscription implements \Ds\Hashable, \Stringable
             rank: $this->rank,
             tier: $this->tier,
             stage: $this->stage,
+            bucket: $this->bucket,
             interval: $interval,
         );
     }

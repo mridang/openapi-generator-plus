@@ -633,6 +633,20 @@ function revalidateNestedFields(holder: Record<string, unknown>): void {
 const NO_VARIANT_MATCH: unique symbol = Symbol('noVariantMatch');
 
 /**
+ * Decodes a JSON value as the first variant of a union that matches it, in declared order.
+ * Returns {@link NO_VARIANT_MATCH} when no variant matches.
+ */
+function decodeUnionValue(json: unknown, schemas: string[]): unknown {
+  for (const schemaName of schemas) {
+    const value = decodePlainVariant(json, schemaName);
+    if (value !== NO_VARIANT_MATCH) {
+      return value;
+    }
+  }
+  return NO_VARIANT_MATCH;
+}
+
+/**
  * Decodes a JSON value as one variant of a union whose variants are not all
  * generated models, such as the union an OAS 3.1 type array becomes: a scalar,
  * an array or a map of a declared TypeScript shape, or a model by name. Returns
@@ -675,6 +689,12 @@ function decodePlainVariant(json: unknown, schemaName: string): unknown {
       entries[key] = item;
     }
     return entries;
+  }
+  /* A union alias exports its variants as `<Name>Variants`, read here at call time (not at load)
+   * so the serializer and the alias modules, which import each other, need no evaluation order. */
+  const union = (models as Record<string, unknown>)[`${name}Variants`] as readonly string[] | undefined;
+  if (union) {
+    return decodeUnionValue(json, [...union]);
   }
   const modelCls = (models as Record<string, unknown>)[name] as ClassConstructor<unknown> | undefined;
   if (modelCls) {
@@ -1301,6 +1321,27 @@ export class ObjectSerializer {
    * @param cls the class constructor to instantiate
    * @returns the deserialized object
    */
+  /**
+   * Decodes a JSON value against a union type alias, which has no class to construct. The result
+   * is the matching variant itself: a model instance, a scalar, an array or a map.
+   *
+   * @param json the parsed JSON value
+   * @param schemas the union's variant type names, in declared order
+   * @returns the decoded variant, or null for a null or undefined value
+   */
+  static deserializeUnion(json: unknown, schemas: string[]): unknown {
+    if (json === null || json === undefined) {
+      return null;
+    }
+    const value = decodeUnionValue(json, schemas);
+    if (value === NO_VARIANT_MATCH) {
+      throw new SerializationError(
+        `Value does not match any of the declared schemas (${schemas.join(', ')}).`
+      );
+    }
+    return value;
+  }
+
   static deserialize<T>(json: unknown, cls: ClassConstructor<T>): T | null {
     if (json === null || json === undefined) {
       return null;

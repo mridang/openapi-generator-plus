@@ -81,8 +81,8 @@ defmodule PetstoreClient.ConstraintValidator do
            value,
          prefix
        ),
+       # credo:disable-for-lines:2 Credo.Check.Readability.MaxLineLength
        do:
-         # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
          check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
            value,
            prefix
@@ -164,6 +164,13 @@ defmodule PetstoreClient.ConstraintValidator do
     check_field(value.name, prefix <> "name", fn field, path ->
       if longer?(length(String.to_charlist(field)), 3),
         do: fail(path, "must be at most 3 characters long")
+
+      :ok
+    end)
+
+    check_field(value.serial, prefix <> "serial", fn field, path ->
+      if field > 18_014_398_509_481_983,
+        do: fail(path, "must be less than or equal to 18014398509481983")
 
       :ok
     end)

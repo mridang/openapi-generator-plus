@@ -29,7 +29,6 @@ defmodule PetstoreClient.Models.Tier do
   def medium, do: :medium
 
   @doc """
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   The largest tier. Ends with */ and \#{x} and $x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \""" triple quotes.
   """
   def large, do: :large

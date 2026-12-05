@@ -55,6 +55,7 @@ defmodule PetstoreClient.Models.Subscription do
   @type t :: %__MODULE__{
           rank: PetstoreClient.Models.Rank.t(),
           stage: PetstoreClient.Models.Stage.t() | nil,
+          bucket: PetstoreClient.Models.Bucket.t() | nil,
           interval: IntervalEnum.t() | nil,
           tier: PetstoreClient.Models.Tier.t() | nil
         }
@@ -65,6 +66,7 @@ defmodule PetstoreClient.Models.Subscription do
   defstruct [
     :rank,
     :stage,
+    :bucket,
     :interval,
     tier: :medium
   ]
@@ -75,6 +77,7 @@ defmodule PetstoreClient.Models.Subscription do
     %{
       rank: "rank",
       stage: "stage",
+      bucket: "bucket",
       interval: "interval",
       tier: "tier"
     }
@@ -93,6 +96,7 @@ defmodule PetstoreClient.Models.Subscription do
       "tier",
       "rank",
       "stage",
+      "bucket",
       "interval"
     ]
   end
@@ -145,6 +149,7 @@ defmodule PetstoreClient.Models.Subscription do
     %{
       rank: "Rank",
       stage: "Stage",
+      bucket: "Bucket",
       interval: "Enum<monthly=month,yearly=year>",
       tier: "Tier"
     }

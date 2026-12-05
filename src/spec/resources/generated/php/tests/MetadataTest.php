@@ -415,6 +415,7 @@ test('a copy of a model serializes to the same wire form with its changes applie
     $copy = (new Category(id: 1, name: 'Dogs'))->withName('Cats');
 
     $data = json_decode(ObjectSerializer::serialize($copy), true);
+    \assert(is_array($data));
     expect($data['id'])->toBe(1);
     expect($data['name'])->toBe('Cats');
 })->group('misc148');

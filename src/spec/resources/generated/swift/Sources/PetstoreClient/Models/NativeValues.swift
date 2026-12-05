@@ -31,6 +31,10 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
   public let host: String?
   /// Example: a@example.com
   public let contact: String?
+  public let labels: [String: String]?
+  public let tags: [String]?
+  public let aliases: [String: String]?
+  public let counters: [String: Int64]
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case address4 = "address4"
@@ -44,15 +48,22 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
     case since = "since"
     case host = "host"
     case contact = "contact"
+    case labels = "labels"
+    case tags = "tags"
+    case aliases = "aliases"
+    case counters = "counters"
   }
 
   /// Creates a new NativeValues instance.
   public init(
-    address4: String? = nil, address6: String? = nil, addresses: [String]? = nil,
-    homepage: String? = nil, amount: ExactDecimal? = nil, amounts: [ExactDecimal]? = nil,
-    ledger: ExactDecimal? = nil, wait: Duration? = nil, since: DateComponents? = nil,
-    host: String? = nil, contact: String? = nil
+    labels: [String: String]?, counters: [String: Int64] = [:], address4: String? = nil,
+    address6: String? = nil, addresses: [String]? = nil, homepage: String? = nil,
+    amount: ExactDecimal? = nil, amounts: [ExactDecimal]? = nil, ledger: ExactDecimal? = nil,
+    wait: Duration? = nil, since: DateComponents? = nil, host: String? = nil,
+    contact: String? = nil, tags: [String]? = nil, aliases: [String: String]? = nil
   ) {
+    self.labels = labels
+    self.counters = counters
     self.address4 = address4
     self.address6 = address6
     self.addresses = addresses
@@ -64,23 +75,29 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
     self.since = since
     self.host = host
     self.contact = contact
+    self.tags = tags
+    self.aliases = aliases
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
-    address4: String?? = .none, address6: String?? = .none, addresses: [String]?? = .none,
-    homepage: String?? = .none, amount: ExactDecimal?? = .none, amounts: [ExactDecimal]?? = .none,
+    labels: [String: String]?? = nil, counters: [String: Int64]? = nil, address4: String?? = .none,
+    address6: String?? = .none, addresses: [String]?? = .none, homepage: String?? = .none,
+    amount: ExactDecimal?? = .none, amounts: [ExactDecimal]?? = .none,
     ledger: ExactDecimal?? = .none, wait: Duration?? = .none, since: DateComponents?? = .none,
-    host: String?? = .none, contact: String?? = .none
+    host: String?? = .none, contact: String?? = .none, tags: [String]?? = .none,
+    aliases: [String: String]?? = .none
   ) -> NativeValues {
     return NativeValues(
+      labels: labels ?? self.labels, counters: counters ?? self.counters,
       address4: address4 ?? self.address4, address6: address6 ?? self.address6,
       addresses: addresses ?? self.addresses, homepage: homepage ?? self.homepage,
       amount: amount ?? self.amount, amounts: amounts ?? self.amounts,
       ledger: ledger ?? self.ledger, wait: wait ?? self.wait, since: since ?? self.since,
-      host: host ?? self.host, contact: contact ?? self.contact)
+      host: host ?? self.host, contact: contact ?? self.contact, tags: tags ?? self.tags,
+      aliases: aliases ?? self.aliases)
   }
 
   /// Decodes this instance from the given decoder.
@@ -113,6 +130,15 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
     }
     self.host = try container.decodeIfPresent(String.self, forKey: .host)
     self.contact = try container.decodeIfPresent(String.self, forKey: .contact)
+    self.labels = try container.decode([String: String]?.self, forKey: .labels)
+    self.tags = try container.decodeIfPresent([String].self, forKey: .tags)
+    self.aliases = try container.decodeIfPresent([String: String].self, forKey: .aliases)
+    /* A required property that carries a default (a discriminator value, for
+       one) is filled with that default when the key is absent. */
+    self.counters =
+      container.contains(.counters)
+      ? try container.decode([String: Int64].self, forKey: .counters)
+      : [:]
     try ObjectSerializer.requireIpAddress(self.address4, format: "ipv4", property: "address4")
     try ObjectSerializer.requireIpAddress(self.address6, format: "ipv6", property: "address6")
     try ObjectSerializer.requireIpAddress(self.addresses, format: "ipv6", property: "addresses")
@@ -140,5 +166,9 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
       try since.map { try ObjectSerializer.encodeDate($0) }, forKey: .since)
     try container.encodeIfPresent(ObjectSerializer.ordered(host), forKey: .host)
     try container.encodeIfPresent(ObjectSerializer.ordered(contact), forKey: .contact)
+    try container.encode(ObjectSerializer.ordered(labels), forKey: .labels)
+    try container.encodeIfPresent(ObjectSerializer.ordered(tags), forKey: .tags)
+    try container.encodeIfPresent(ObjectSerializer.ordered(aliases), forKey: .aliases)
+    try container.encode(ObjectSerializer.ordered(counters), forKey: .counters)
   }
 }

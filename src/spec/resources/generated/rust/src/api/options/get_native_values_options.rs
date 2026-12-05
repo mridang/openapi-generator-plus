@@ -7,6 +7,8 @@ pub struct GetNativeValuesOptions {
     pub address4: Option<std::net::Ipv4Addr>,
     pub delay: Option<chrono::TimeDelta>,
     pub amount: Option<rust_decimal::Decimal>,
+    pub wait: Option<bool>,
+    pub to_string: Option<bool>,
     pub x_address6: Option<std::net::Ipv6Addr>,
     /// Replaces the client's end-to-end timeout for this call. Zero is refused
     /// with `ConfigurationError::InvalidTimeout` before anything is sent.
@@ -45,6 +47,18 @@ impl GetNativeValuesOptions {
     /// Sets the amount field.
     pub fn amount(mut self, amount: rust_decimal::Decimal) -> Self {
         self.amount = Some(amount);
+        self
+    }
+
+    /// Sets the wait field.
+    pub fn wait(mut self, wait: bool) -> Self {
+        self.wait = Some(wait);
+        self
+    }
+
+    /// Sets the to_string field.
+    pub fn to_string(mut self, to_string: bool) -> Self {
+        self.to_string = Some(to_string);
         self
     }
 

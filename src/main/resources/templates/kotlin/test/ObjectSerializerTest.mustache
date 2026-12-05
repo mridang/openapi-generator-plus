@@ -464,7 +464,7 @@ class ObjectSerializerTest {
         @DisplayName("query parameters and model keys are written in the order given by the caller or schema")
         fun modelKeysAreWrittenInDeclarationOrder() {
             val category = {{modelPackage}}.Category(name = "x", id = 1L)
-            assertEquals("{\"id\":1,\"name\":\"x\"}", serializer.serialize(category))
+            assertEquals("{\"id\":1,\"name\":\"x\",\"type\":\"standard\"}", serializer.serialize(category))
         }
 
         @Test

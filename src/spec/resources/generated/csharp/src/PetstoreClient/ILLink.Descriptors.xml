@@ -25,6 +25,7 @@
         <type fullname="PetstoreClient.Models.Availability" preserve="all" />
         <type fullname="PetstoreClient.Models.BinaryVault" preserve="all" />
         <type fullname="PetstoreClient.Models.Blobs" preserve="all" />
+        <type fullname="PetstoreClient.Models.Bucket" preserve="all" />
         <type fullname="PetstoreClient.Models.Car" preserve="all" />
         <type fullname="PetstoreClient.Models.Category" preserve="all" />
         <type fullname="PetstoreClient.Models.Circle" preserve="all" />
@@ -87,6 +88,7 @@
         <type fullname="PetstoreClient.Models.ReadingInlineLevel" preserve="all" />
         <type fullname="PetstoreClient.Models.ReadingLevel" preserve="all" />
         <type fullname="PetstoreClient.Models.ReadingShape" preserve="all" />
+        <type fullname="PetstoreClient.Models.Reference" preserve="all" />
         <type fullname="PetstoreClient.Models.RejectedAdoption" preserve="all" />
         <type fullname="PetstoreClient.Models.RejectedRequest" preserve="all" />
         <type fullname="PetstoreClient.Models.RequiredNullable" preserve="all" />
@@ -112,6 +114,7 @@
         <type fullname="PetstoreClient.Models.Surgery" preserve="all" />
         <type fullname="PetstoreClient.Models.Swatch" preserve="all" />
         <type fullname="PetstoreClient.Models.Tag" preserve="all" />
+        <type fullname="PetstoreClient.Models.Tally" preserve="all" />
         <type fullname="PetstoreClient.Models.Tier" preserve="all" />
         <type fullname="PetstoreClient.Models.TreatmentChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.TreatmentRecord" preserve="all" />

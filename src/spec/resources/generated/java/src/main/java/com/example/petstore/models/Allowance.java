@@ -10,7 +10,9 @@
 
 package com.example.petstore.models;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -18,6 +20,59 @@ import javax.annotation.Nullable;
 /** Allowance. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Allowance.Builder.class)
 public class Allowance {
+
+  /** Allowed values for the {@code grade} property. */
+  public enum GradeEnum {
+    /** The {@code 1} value. */
+    NUMBER_1(1),
+    /** The {@code 2} value. */
+    NUMBER_2(2),
+    /** The {@code 3} value. */
+    NUMBER_3(3);
+
+    private final int value;
+
+    GradeEnum(int value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public int getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static GradeEnum fromValue(int value) {
+      for (GradeEnum b : values()) {
+        if (b.value == value) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum GradeEnum");
+    }
+  }
 
   /** The {@code label} property. */
   @JsonProperty("label")
@@ -33,6 +88,11 @@ public class Allowance {
   @JsonProperty("ratio")
   @Nullable
   public final Double ratio;
+
+  /** The {@code grade} property. */
+  @JsonProperty("grade")
+  @Nullable
+  public final GradeEnum grade;
 
   /** The {@code step} property. */
   @JsonProperty("step")
@@ -59,6 +119,26 @@ public class Allowance {
   @Nullable
   public final List<AllowanceTier> parts;
 
+  /** The {@code rows} property. */
+  @JsonProperty("rows")
+  @Nullable
+  public final List<List<AllowanceTier>> rows;
+
+  /** The {@code byGroup} property. */
+  @JsonProperty("byGroup")
+  @Nullable
+  public final Map<String, List<AllowanceTier>> byGroup;
+
+  /** The {@code reference} property. */
+  @JsonProperty("reference")
+  @Nullable
+  public final Reference reference;
+
+  /** The {@code referencesByName} property. */
+  @JsonProperty("referencesByName")
+  @Nullable
+  public final Map<String, Reference> referencesByName;
+
   /** Creates an instance with every property at its default. */
   public Allowance() {
     this(new Builder());
@@ -72,6 +152,7 @@ public class Allowance {
     this.label = builder.label;
     this.count = builder.count;
     this.ratio = builder.ratio;
+    this.grade = builder.grade;
     this.step = builder.step;
     this.codes =
         builder.codes == null
@@ -86,6 +167,20 @@ public class Allowance {
         builder.parts == null
             ? null
             : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.parts));
+    this.rows =
+        builder.rows == null
+            ? null
+            : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.rows));
+    this.byGroup =
+        builder.byGroup == null
+            ? null
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.byGroup));
+    this.reference = builder.reference;
+    this.referencesByName =
+        builder.referencesByName == null
+            ? null
+            : java.util.Collections.unmodifiableMap(
+                new java.util.LinkedHashMap<>(builder.referencesByName));
   }
 
   /**
@@ -108,11 +203,16 @@ public class Allowance {
     builder.label = this.label;
     builder.count = this.count;
     builder.ratio = this.ratio;
+    builder.grade = this.grade;
     builder.step = this.step;
     builder.codes = this.codes;
     builder.limits = this.limits;
     builder.tier = this.tier;
     builder.parts = this.parts;
+    builder.rows = this.rows;
+    builder.byGroup = this.byGroup;
+    builder.reference = this.reference;
+    builder.referencesByName = this.referencesByName;
     return builder;
   }
 
@@ -128,11 +228,16 @@ public class Allowance {
     @Nullable private String label;
     @Nullable private Integer count;
     @Nullable private Double ratio;
+    @Nullable private GradeEnum grade;
     @Nullable private Integer step;
     @Nullable private List<String> codes;
     @Nullable private Map<String, Integer> limits;
     @Nullable private AllowanceTier tier;
     @Nullable private List<AllowanceTier> parts;
+    @Nullable private List<List<AllowanceTier>> rows;
+    @Nullable private Map<String, List<AllowanceTier>> byGroup;
+    @Nullable private Reference reference;
+    @Nullable private Map<String, Reference> referencesByName;
 
     private Builder() {}
 
@@ -169,6 +274,18 @@ public class Allowance {
     @JsonProperty("ratio")
     public Builder ratio(@Nullable Double ratio) {
       this.ratio = ratio;
+      return this;
+    }
+
+    /**
+     * Sets the "grade" property.
+     *
+     * @param grade the new value
+     * @return this builder
+     */
+    @JsonProperty("grade")
+    public Builder grade(@Nullable GradeEnum grade) {
+      this.grade = grade;
       return this;
     }
 
@@ -241,6 +358,64 @@ public class Allowance {
       return this;
     }
 
+    /**
+     * Sets the "rows" property.
+     *
+     * @param rows the new value
+     * @return this builder
+     */
+    @JsonProperty("rows")
+    public Builder rows(@Nullable List<List<AllowanceTier>> rows) {
+      this.rows =
+          rows == null
+              ? null
+              : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
+      return this;
+    }
+
+    /**
+     * Sets the "byGroup" property.
+     *
+     * @param byGroup the new value
+     * @return this builder
+     */
+    @JsonProperty("byGroup")
+    public Builder byGroup(@Nullable Map<String, List<AllowanceTier>> byGroup) {
+      this.byGroup =
+          byGroup == null
+              ? null
+              : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(byGroup));
+      return this;
+    }
+
+    /**
+     * Sets the "reference" property.
+     *
+     * @param reference the new value
+     * @return this builder
+     */
+    @JsonProperty("reference")
+    public Builder reference(@Nullable Reference reference) {
+      this.reference = reference;
+      return this;
+    }
+
+    /**
+     * Sets the "referencesByName" property.
+     *
+     * @param referencesByName the new value
+     * @return this builder
+     */
+    @JsonProperty("referencesByName")
+    public Builder referencesByName(@Nullable Map<String, Reference> referencesByName) {
+      this.referencesByName =
+          referencesByName == null
+              ? null
+              : java.util.Collections.unmodifiableMap(
+                  new java.util.LinkedHashMap<>(referencesByName));
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -272,11 +447,17 @@ public class Allowance {
     return java.util.Objects.equals(this.label, other.label)
         && java.util.Objects.equals(this.count, other.count)
         && java.util.Objects.equals(this.ratio, other.ratio)
+        && java.util.Objects.equals(this.grade, other.grade)
         && java.util.Objects.equals(this.step, other.step)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.codes, other.codes)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.limits, other.limits)
         && java.util.Objects.equals(this.tier, other.tier)
-        && com.example.petstore.ObjectSerializer.structuralEquals(this.parts, other.parts);
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.parts, other.parts)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.rows, other.rows)
+        && com.example.petstore.ObjectSerializer.structuralEquals(this.byGroup, other.byGroup)
+        && java.util.Objects.equals(this.reference, other.reference)
+        && com.example.petstore.ObjectSerializer.structuralEquals(
+            this.referencesByName, other.referencesByName);
   }
 
   @Override
@@ -285,11 +466,16 @@ public class Allowance {
         label,
         count,
         ratio,
+        grade,
         step,
         com.example.petstore.ObjectSerializer.structuralHashCode(codes),
         com.example.petstore.ObjectSerializer.structuralHashCode(limits),
         tier,
-        com.example.petstore.ObjectSerializer.structuralHashCode(parts));
+        com.example.petstore.ObjectSerializer.structuralHashCode(parts),
+        com.example.petstore.ObjectSerializer.structuralHashCode(rows),
+        com.example.petstore.ObjectSerializer.structuralHashCode(byGroup),
+        reference,
+        com.example.petstore.ObjectSerializer.structuralHashCode(referencesByName));
   }
 
   @Override
@@ -299,11 +485,18 @@ public class Allowance {
     sb.append("label=").append(label);
     sb.append(", count=").append(count);
     sb.append(", ratio=").append(ratio);
+    sb.append(", grade=").append(grade);
     sb.append(", step=").append(step);
     sb.append(", codes=").append(com.example.petstore.ObjectSerializer.structuralToString(codes));
     sb.append(", limits=").append(com.example.petstore.ObjectSerializer.structuralToString(limits));
     sb.append(", tier=").append(tier);
     sb.append(", parts=").append(com.example.petstore.ObjectSerializer.structuralToString(parts));
+    sb.append(", rows=").append(com.example.petstore.ObjectSerializer.structuralToString(rows));
+    sb.append(", byGroup=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(byGroup));
+    sb.append(", reference=").append(reference);
+    sb.append(", referencesByName=")
+        .append(com.example.petstore.ObjectSerializer.structuralToString(referencesByName));
     sb.append("}");
     return sb.toString();
   }

@@ -221,7 +221,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     * `opts` - Keyword list.
 
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -234,7 +233,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
   The failure is one of these errors, by the status of the response. A status that is not listed
   gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
 
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * HTTP default: `PetstoreClient.Errors.UnexpectedFailureError`, whose `typed_error_body/1` is a `PetstoreClient.Models.UnexpectedFailure`
 
   """
@@ -374,7 +372,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     * `opts` - Keyword list.
 
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -387,7 +384,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
   The failure is one of these errors, by the status of the response. A status that is not listed
   gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
 
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * HTTP 404: `PetstoreClient.Errors.MemberNotFoundError`, whose `typed_error_body/1` is a `PetstoreClient.Models.MemberNotFound`
 
   """
@@ -527,7 +523,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     * `opts` - Keyword list.
 
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -540,7 +535,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
   The failure is one of these errors, by the status of the response. A status that is not listed
   gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
 
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * HTTP 404: `PetstoreClient.Errors.ProjectNotFoundError`, whose `typed_error_body/1` is a `PetstoreClient.Models.ProjectNotFound`
 
   """
@@ -680,7 +674,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     * `opts` - Keyword list.
 
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -693,7 +686,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
   The failure is one of these errors, by the status of the response. A status that is not listed
   gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
 
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * HTTP 4XX: `PetstoreClient.Errors.RejectedRequestError`, whose `typed_error_body/1` is a `PetstoreClient.Models.RejectedRequest`
 
   """
@@ -833,7 +825,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     * `opts` - Keyword list.
 
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -846,7 +837,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
   The failure is one of these errors, by the status of the response. A status that is not listed
   gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
 
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * HTTP 5XX: `PetstoreClient.Errors.UpstreamFailureError`, whose `typed_error_body/1` is a `PetstoreClient.Models.UpstreamFailure`
 
   """
@@ -986,7 +976,6 @@ defmodule PetstoreClient.Api.ProblemsApi do
 
     * `opts` - Keyword list.
 
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -999,10 +988,8 @@ defmodule PetstoreClient.Api.ProblemsApi do
   The failure is one of these errors, by the status of the response. A status that is not listed
   gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
 
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * HTTP 409: `PetstoreClient.Errors.StateConflictError`, whose `typed_error_body/1` is a `PetstoreClient.Models.StateConflict`
 
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * HTTP 423: `PetstoreClient.Errors.StateConflictError`, whose `typed_error_body/1` is a `PetstoreClient.Models.StateConflict`
 
   """

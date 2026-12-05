@@ -25,8 +25,9 @@ pub type {{classname}} = ({{#vars}}{{#isNullable}}Option<{{/isNullable}}{{#isEnu
 
 {{#vars}}
 {{#isEnum}}
+{{#isInteger}}{{>integer_enum}}{{/isInteger}}{{#isLong}}{{>integer_enum}}{{/isLong}}{{^isInteger}}{{^isLong}}
 /// Typed enum for {{classname}}.{{name}}.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum {{classname}}{{enumName}} {
 {{#allowableValues}}
 {{#enumVars}}
@@ -73,6 +74,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
         }
     }
 }
+{{/isLong}}{{/isInteger}}
 {{/isEnum}}
 {{/vars}}
 {{/vendorExtensions.isTuple}}
@@ -85,7 +87,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
 {{^description}}
 /// {{classname}} is an enumeration of allowed values.
 {{/description}}
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum {{classname}} {
 {{#allowableValues}}
 {{#enumVars}}
@@ -164,8 +166,10 @@ impl {{classname}} {
 {{/isDeprecated}}
 {{#vars}}
 {{#vendorExtensions.enumClass}}
+{{#vendorExtensions.integerEnum}}{{>integer_enum}}{{/vendorExtensions.integerEnum}}
+{{^vendorExtensions.integerEnum}}
 /// Typed enum for {{classname}}.{{name}}.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum {{classname}}{{enumName}} {
 {{#allowableValues}}
 {{#enumVars}}
@@ -212,6 +216,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
         }
     }
 }
+{{/vendorExtensions.integerEnum}}
 
 {{^isDiscriminator}}
 {{#isEnum}}

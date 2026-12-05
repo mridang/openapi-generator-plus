@@ -154,7 +154,6 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
     * `opts` - Keyword list.
 
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -278,12 +277,10 @@ defmodule PetstoreClient.Api.AdoptionsApi do
   ## Parameters
     * `adoption_id` - String.t()
 
-    # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
     * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
 
     * `opts` - Keyword list.
 
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns
@@ -477,7 +474,6 @@ defmodule PetstoreClient.Api.AdoptionsApi do
 
     * `opts` - Keyword list.
 
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
 
   ## Returns

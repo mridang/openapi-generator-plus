@@ -53,6 +53,10 @@ export class NativeValues {
     "since",
     "host",
     "contact",
+    "labels",
+    "tags",
+    "aliases",
+    "counters",
   ]);
 
   /**
@@ -75,7 +79,9 @@ export class NativeValues {
    * the optional ones with a schema default (D222). ObjectSerializer.serialize
    * drops a null value everywhere else. Empty when the model has no such field.
    */
-  static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
+  static readonly __requiredNullableFields: ReadonlySet<string> = new Set([
+    "labels",
+  ]);
 
   /** @example 192.0.2.1 */
   @Expose({ name: "address4" })
@@ -140,6 +146,14 @@ export class NativeValues {
   /** @example a@example.com */
   @Expose({ name: "contact" })
   readonly contact?: Email;
+  @Expose({ name: "labels" })
+  readonly labels!: { [key: string]: string } | null;
+  @Expose({ name: "tags" })
+  readonly tags?: Array<string> | null;
+  @Expose({ name: "aliases" })
+  readonly aliases?: { [key: string]: string } | null;
+  @Expose({ name: "counters" })
+  readonly counters: { [key: string]: number } = {};
 
   constructor(data?: Partial<NativeValues>) {
     Object.assign(
@@ -148,6 +162,9 @@ export class NativeValues {
         Object.entries(data ?? {}).filter(([key]) => key !== "__proto__"),
       ),
     );
+    if (this.counters === undefined) {
+      this.counters = {};
+    }
     if (Array.isArray(this.addresses)) {
       this.addresses = Object.freeze([
         ...this.addresses,
@@ -155,6 +172,20 @@ export class NativeValues {
     }
     if (Array.isArray(this.amounts)) {
       this.amounts = Object.freeze([...this.amounts]) as typeof this.amounts;
+    }
+    if (this.labels != null && typeof this.labels === "object") {
+      this.labels = Object.freeze({ ...this.labels }) as typeof this.labels;
+    }
+    if (Array.isArray(this.tags)) {
+      this.tags = Object.freeze([...this.tags]) as typeof this.tags;
+    }
+    if (this.aliases != null && typeof this.aliases === "object") {
+      this.aliases = Object.freeze({ ...this.aliases }) as typeof this.aliases;
+    }
+    if (this.counters != null && typeof this.counters === "object") {
+      this.counters = Object.freeze({
+        ...this.counters,
+      }) as typeof this.counters;
     }
   }
 
@@ -171,6 +202,14 @@ export class NativeValues {
    * @throws TypeError when the decoded value breaks the schema
    */
   __validate(): void {
+    {
+      if (this.labels === undefined) {
+        throw new TypeError("labels is required");
+      }
+      if (this.counters == null) {
+        throw new TypeError("counters is required");
+      }
+    }
     if (this.address4 != null && typeof this.address4 !== "string") {
       throw new TypeError(
         `address4 must be a string, got ${typeof this.address4}`,
@@ -279,10 +318,26 @@ export class NativeValues {
         `contact must be a string, got ${typeof this.contact}`,
       );
     }
+    if (
+      this.tags != null &&
+      !Array.isArray(this.tags) &&
+      !((this.tags as unknown) instanceof Set)
+    ) {
+      throw new TypeError(`tags must be an array, got ${typeof this.tags}`);
+    }
     /* `format: date` is a plain YYYY-MM-DD string, kept exactly as it came: it
      * must be a real calendar day. A Date is accepted and read as its UTC date. */
     if (this.since != null) {
       Object.assign(this, { since: plainDate(this.since, "since") });
+    }
+    if (this.tags != null) {
+      for (const __e of this.tags as Iterable<unknown>) {
+        if (__e != null && typeof __e !== "string") {
+          throw new TypeError(
+            `tags elements must be strings, got ${typeof __e}`,
+          );
+        }
+      }
     }
   }
 
@@ -385,6 +440,27 @@ export class NativeValues {
     }
     if (
       !NativeValues.__deepEquals(this.contact, (other as NativeValues).contact)
+    ) {
+      return false;
+    }
+    if (
+      !NativeValues.__deepEquals(this.labels, (other as NativeValues).labels)
+    ) {
+      return false;
+    }
+    if (!NativeValues.__deepEquals(this.tags, (other as NativeValues).tags)) {
+      return false;
+    }
+    if (
+      !NativeValues.__deepEquals(this.aliases, (other as NativeValues).aliases)
+    ) {
+      return false;
+    }
+    if (
+      !NativeValues.__deepEquals(
+        this.counters,
+        (other as NativeValues).counters,
+      )
     ) {
       return false;
     }
