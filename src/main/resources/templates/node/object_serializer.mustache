@@ -647,6 +647,23 @@ function decodeUnionValue(json: unknown, schemas: string[]): unknown {
 }
 
 /**
+ * Decodes a JSON number as an int64 variant of a union (a `bigint` variant), from the number's
+ * exact source text, so the digits are never read through a rounded double. A number that is
+ * unsafe and has no recorded source text cannot be read exactly, so it is not this variant.
+ * Returns {@link NO_VARIANT_MATCH} for anything that is not an exact int64.
+ */
+function decodeInt64Variant(json: unknown): unknown {
+  if (typeof json !== 'number') {
+    return NO_VARIANT_MATCH;
+  }
+  const text = pendingNumberSource ?? (Number.isSafeInteger(json) ? String(json) : undefined);
+  if (text === undefined) {
+    return NO_VARIANT_MATCH;
+  }
+  return int64FromText(text) ?? NO_VARIANT_MATCH;
+}
+
+/**
  * Decodes a JSON value as one variant of a union whose variants are not all
  * generated models, such as the union an OAS 3.1 type array becomes: a scalar,
  * an array or a map of a declared TypeScript shape, or a model by name. Returns
@@ -659,6 +676,9 @@ function decodePlainVariant(json: unknown, schemaName: string): unknown {
   }
   if (name === 'unknown' || name === 'any') {
     return json;
+  }
+  if (name === 'bigint') {
+    return decodeInt64Variant(json);
   }
   const array = /^Array<(.+)>$/.exec(name);
   if (array) {
@@ -1340,6 +1360,19 @@ export class ObjectSerializer {
       );
     }
     return value;
+  }
+
+  /**
+   * Decodes a union-typed field or map entry of a wire object against its union, reading an int64
+   * variant from the number's exact source text the reviver recorded for that key (#270).
+   *
+   * @param holder the wire object or map that holds the value
+   * @param key the field name or map key
+   * @param schemas the union's variant type names, in declared order
+   * @returns the decoded variant, or the value itself when it is null or absent
+   */
+  static deserializeUnionField(holder: unknown, key: string, schemas: string[]): unknown {
+    return decodeWithSource(holder, key, (raw) => ObjectSerializer.deserializeUnion(raw, schemas));
   }
 
   static deserialize<T>(json: unknown, cls: ClassConstructor<T>): T | null {

@@ -661,6 +661,11 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                             "object-serializer.test.ts"));
             supportingFiles.add(
                     new SupportingFile(
+                            "test/constraint-validator.test.mustache",
+                            "test",
+                            "constraint-validator.test.ts"));
+            supportingFiles.add(
+                    new SupportingFile(
                             "test/base-api.test.mustache",
                             "test",
                             "base-api.test.ts"));
