@@ -271,7 +271,7 @@ class GenerateElixirClientTest {
         Files.readString(
             OUTPUT_DIR.resolve("lib/petstore_client/models/reserve_stock_response.ex"));
     assertThat(union)
-        .contains("def from_reservation(%PetstoreClient.Models.Reservation{} = value)")
+        .contains("def from_reservation(%{__struct__: PetstoreClient.Models.Reservation} = value)")
         .contains("def reservation?(reserve_stock_response)")
         .contains("def as_reservation(reserve_stock_response)")
         .contains("def from_reservation_receipt(")
