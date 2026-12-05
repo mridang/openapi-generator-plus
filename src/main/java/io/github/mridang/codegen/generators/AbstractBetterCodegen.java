@@ -31,7 +31,9 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -3583,28 +3585,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
 
-            // Gap 12: Build model import context list (Node → tsImports, Dart → dartImports)
-            final String importContextKey = getModelImportContextKey();
-            if (importContextKey != null) {
-                final List<Map<String, String>> importList = new ArrayList<>();
-                for (final String importName : model.imports) {
-                    if (!languageSpecificPrimitives.contains(importName)
-                            && !typeMapping.containsValue(importName)) {
-                        final Map<String, String> entry = new HashMap<>();
-                        entry.put("classname", importName);
-                        entry.put("filename", toModelFilename(importName));
-                        importList.add(entry);
-                    }
-                }
-                final List<Map<String, String>> kept = filterModelImports(model, importList);
-                modelMap.put(importContextKey, kept);
-                final String hasKey = "has"
-                        + Character.toUpperCase(importContextKey.charAt(0))
-                        + importContextKey.substring(1);
-                modelMap.put(hasKey, !kept.isEmpty());
-            }
-
-            // Gap 13: Type decorator flag (Node/TypeScript @Type() decorators)
+                // Gap 13: Type decorator flag (Node/TypeScript @Type() decorators)
             modelMap.put("hasTypeDecorator",
                     model.vars.stream().anyMatch(this::needsTypeDecorator));
 
@@ -8764,6 +8745,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     stampOptionsNullable(op);
                 }
             }
+            if (ops != null) {
+                applyCentralOperationImports(objs, allModels, ops);
+            }
             putErrorSchemaImports(objs, ops);
             putPaginationImports(objs, ops);
         }
@@ -8845,6 +8829,49 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         applyOperationContextFlags(objs);
 
         return objs;
+    }
+
+    /**
+     * Brings the model imports of one operations file in line with the walker: an entry for a
+     * model no operation of the file uses is dropped, and a model an operation uses is added.
+     * Runs before the error and pagination imports, which add their own entries afterwards.
+     */
+    @SuppressWarnings("unchecked")
+    protected void applyCentralOperationImports(
+            final OperationsMap objs, final List<ModelMap> allModels, final List<CodegenOperation> ops) {
+        final Set<String> known = new TreeSet<>();
+        for (final ModelMap modelMap : allModels) {
+            known.add(modelMap.getModel().classname);
+        }
+        final Set<String> names = new TreeSet<>();
+        for (final CodegenOperation op : ops) {
+            names.addAll(referencedModelNames(op, known));
+        }
+        final List<Map<String, String>> imports = new ArrayList<>();
+        final Set<String> present = new HashSet<>();
+        final List<Map<String, String>> existing = (List<Map<String, String>>) objs.get("imports");
+        for (final Map<String, String> entry
+                : Objects.requireNonNullElse(existing, List.<Map<String, String>>of())) {
+            final String classname = entry.get("classname");
+            if (classname != null && known.contains(classname) && !names.contains(classname)) {
+                continue;
+            }
+            imports.add(entry);
+            if (classname != null) {
+                present.add(classname);
+            }
+        }
+        for (final String name : names) {
+            if (!present.contains(name)) {
+                final String mapping = importMapping().get(name);
+                final Map<String, String> entry = new LinkedHashMap<>();
+                entry.put("import", mapping != null ? mapping : toModelImport(name));
+                entry.put("classname", name);
+                imports.add(entry);
+            }
+        }
+        imports.sort(Comparator.comparing(entry -> entry.getOrDefault("classname", "")));
+        objs.put("imports", imports);
     }
 
     /**
@@ -10835,6 +10862,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             wireDiscriminatorParents(result);
         }
         markClassicDiscriminatorInheritance(result);
+        // Every model import list is rebuilt from the walker before the per-model passes below.
+        applyCentralModelImports(result);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -10913,6 +10942,268 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         return result;
+    }
+
+    // =========================================================================
+    // Central model imports: one walker names every model a file prints
+    // =========================================================================
+
+    /**
+     * The names of the models a model file prints: the properties (vars, allVars, requiredVars,
+     * optionalVars, their items and map values), the composed members (oneOf, anyOf, allOf), the
+     * parent, the interfaces, the discriminator mapping targets and the additionalProperties value.
+     * Resolved from the final model and property types (complexType, baseType), never from a
+     * dataType string. The model's own class and every name that is not a model are left out.
+     *
+     * @param model the model whose file is being written
+     * @param knownModels the classnames of every model in the document
+     * @return the model names the file imports, sorted
+     */
+    protected Set<String> referencedModelNames(
+            final CodegenModel model, final Set<String> knownModels) {
+        final Set<String> names = new TreeSet<>();
+        final Set<CodegenProperty> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        for (final List<CodegenProperty> props :
+                Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+            if (props != null) {
+                for (final CodegenProperty prop : props) {
+                    collectPropertyModelNames(prop, names, seen);
+                }
+            }
+        }
+        final Object additional = model.vendorExtensions.get("additionalPropertiesValue");
+        if (additional instanceof CodegenProperty) {
+            collectPropertyModelNames((CodegenProperty) additional, names, seen);
+        }
+        addNonNull(names, model.parent);
+        if (printsCompositionTypes(model)) {
+            addNonNull(names, model.oneOf);
+            addNonNull(names, model.anyOf);
+            addNonNull(names, model.allOf);
+            addNonNull(names, model.interfaces);
+            if (model.discriminator != null && model.discriminator.getMappedModels() != null) {
+                for (final CodegenDiscriminator.MappedModel mapped
+                        : model.discriminator.getMappedModels()) {
+                    names.add(mapped.getModelName());
+                }
+            }
+        }
+        names.retainAll(knownModels);
+        names.remove(model.classname);
+        names.removeAll(importedOutsideTheFileBody(model));
+        return names;
+    }
+
+    /**
+     * Whether a model file imports the other models it refers to. The default is {@code true}. A
+     * language whose models share one package or namespace returns {@code false}: a sibling
+     * import there is unused, and the linter reports it.
+     *
+     * @return whether a model file gets imports for the models it references
+     */
+    protected boolean modelFilesImportModels() {
+        return true;
+    }
+
+    /**
+     * Whether a model file prints its composed types (oneOf, anyOf, allOf, interfaces and the
+     * discriminator mapping targets) as code, and so needs their imports. The default is {@code true}.
+     * A language that flattens a composition into its properties, and names only the parent it
+     * extends, returns {@code false} for a model that prints no member, so no unused import is left.
+     *
+     * @param model the model whose file is being written
+     * @return whether the composed member names are imports of the file
+     */
+    protected boolean printsCompositionTypes(final CodegenModel model) {
+        return true;
+    }
+
+    /**
+     * Model names a file names in its header instead of its import list. A language whose class
+     * statement needs a base at the top of the module returns that base here, so the generic
+     * list does not repeat it. Default: none.
+     *
+     * @param model the model whose file is being written
+     * @return the names to leave out of the import list
+     */
+    protected Set<String> importedOutsideTheFileBody(final CodegenModel model) {
+        return Set.of();
+    }
+
+    /**
+     * The names of the models an operations file prints: every parameter's type, the body, the
+     * return type and each response's type (a streamed operation's item type is its 2xx response
+     * type). Resolved the same way as {@link #referencedModelNames(CodegenModel, Set)}.
+     *
+     * @param op the operation
+     * @param knownModels the classnames of every model in the document
+     * @return the model names the operation uses, sorted
+     */
+    protected Set<String> referencedModelNames(
+            final CodegenOperation op, final Set<String> knownModels) {
+        final Set<String> names = new TreeSet<>();
+        final Set<CodegenProperty> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        if (op.allParams != null) {
+            for (final CodegenParameter param : op.allParams) {
+                collectParameterModelNames(param, names, seen);
+            }
+        }
+        collectParameterModelNames(op.bodyParam, names, seen);
+        addNonNull(names, op.returnBaseType);
+        collectPropertyModelNames(op.returnProperty, names, seen);
+        if (op.responses != null) {
+            for (final CodegenResponse response : op.responses) {
+                if (response != null) {
+                    addNonNull(names, response.baseType);
+                    collectPropertyModelNames(response.items, names, seen);
+                }
+            }
+        }
+        names.retainAll(knownModels);
+        return names;
+    }
+
+    /** Adds the model names one property refers to, through its items and map values. */
+    private static void collectPropertyModelNames(
+            @Nullable final CodegenProperty prop,
+            final Set<String> names,
+            final Set<CodegenProperty> seen) {
+        if (prop == null || !seen.add(prop)) {
+            return;
+        }
+        addNonNull(names, prop.complexType);
+        if (prop.complexType == null && prop.isModel) {
+            addNonNull(names, prop.baseType);
+        }
+        collectPropertyModelNames(prop.items, names, seen);
+        collectPropertyModelNames(prop.additionalProperties, names, seen);
+    }
+
+    /** Adds the model names one parameter refers to: its base type and its items. */
+    private static void collectParameterModelNames(
+            @Nullable final CodegenParameter param,
+            final Set<String> names,
+            final Set<CodegenProperty> seen) {
+        if (param == null) {
+            return;
+        }
+        addNonNull(names, param.baseType);
+        collectPropertyModelNames(param.items, names, seen);
+    }
+
+    private static void addNonNull(final Set<String> names, @Nullable final String name) {
+        if (name != null) {
+            names.add(name);
+        }
+    }
+
+    private static void addNonNull(final Set<String> names, @Nullable final Collection<String> more) {
+        if (more != null) {
+            names.addAll(more);
+        }
+    }
+
+    /**
+     * The import entry a language's model templates consume for one model name: a map with the
+     * {@code classname} and the {@code filename} of the model, the shape the import context list
+     * of {@link #getModelImportContextKey()} holds. Languages that do not import models one by
+     * one return {@code null} and get no import list at all.
+     *
+     * @param modelName the classname of a model
+     * @return the import entry, or {@code null} when the language imports no model individually
+     */
+    @Nullable
+    protected Map<String, String> modelImportEntry(final String modelName) {
+        if (getModelImportContextKey() == null) {
+            return null;
+        }
+        final Map<String, String> entry = new LinkedHashMap<>();
+        entry.put("classname", modelName);
+        entry.put("filename", toModelFilename(modelName));
+        return entry;
+    }
+
+    /**
+     * Rewrites the model imports of every model file from the walker: a known model the file does
+     * not reference is dropped, a referenced one is added, and everything that is not a model
+     * import is left alone. Runs last in {@link #postProcessAllModels}, so no earlier pass can
+     * leave an import behind or drop one.
+     */
+    protected void applyCentralModelImports(final Map<String, ModelsMap> result) {
+        final Set<String> known = new TreeSet<>();
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                known.add(modelMap.getModel().classname);
+            }
+        }
+        final String contextKey = getModelImportContextKey();
+        for (final ModelsMap modelsMap : result.values()) {
+            final Set<String> fileNames = new TreeSet<>();
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final Set<String> names = modelFilesImportModels()
+                        ? referencedModelNames(model, known)
+                        : new TreeSet<>();
+                fileNames.addAll(names);
+                model.imports.removeIf(imp -> known.contains(imp) && !names.contains(imp));
+                model.imports.addAll(names);
+                if (contextKey != null) {
+                    final List<Map<String, String>> importList = new ArrayList<>();
+                    for (final String name : names) {
+                        final Map<String, String> entry = modelImportEntry(name);
+                        if (entry != null) {
+                            importList.add(entry);
+                        }
+                    }
+                    final List<Map<String, String>> kept = filterModelImports(model, importList);
+                    modelMap.put(contextKey, kept);
+                    modelMap.put("has" + Character.toUpperCase(contextKey.charAt(0))
+                            + contextKey.substring(1), !kept.isEmpty());
+                }
+            }
+            rewriteFileModelImports(modelsMap, known, fileNames);
+        }
+    }
+
+    /**
+     * Brings the file-level import list of a model file in line with the walker: entries that name
+     * a known model the file does not use are dropped, the names it uses are added, and the list
+     * stays sorted as the shared generator sorts it.
+     */
+    private void rewriteFileModelImports(
+            final ModelsMap modelsMap, final Set<String> known, final Set<String> fileNames) {
+        final Set<String> knownPaths = new HashSet<>();
+        for (final String name : known) {
+            knownPaths.add(toModelImport(name));
+        }
+        final Set<String> wantedPaths = new HashSet<>();
+        for (final String name : fileNames) {
+            final String mapping = importMapping().get(name);
+            wantedPaths.add(mapping != null ? mapping : toModelImport(name));
+        }
+        final List<Map<String, String>> imports = new ArrayList<>();
+        final Set<String> present = new HashSet<>();
+        for (final Map<String, String> entry : Objects.requireNonNullElse(
+                modelsMap.getImports(), List.<Map<String, String>>of())) {
+            final String path = entry.get("import");
+            if (path != null && knownPaths.contains(path) && !wantedPaths.contains(path)) {
+                continue;
+            }
+            imports.add(entry);
+            if (path != null) {
+                present.add(path);
+            }
+        }
+        for (final String path : wantedPaths) {
+            if (path != null && !present.contains(path)
+                    && !defaultIncludes().contains(path)) {
+                final Map<String, String> entry = new HashMap<>();
+                entry.put("import", path);
+                imports.add(entry);
+            }
+        }
+        imports.sort(Comparator.comparing(entry -> entry.getOrDefault("import", "")));
+        modelsMap.setImports(imports);
     }
 
     /**
