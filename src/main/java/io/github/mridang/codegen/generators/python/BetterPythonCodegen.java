@@ -1893,10 +1893,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 if (model == null) {
                     continue;
                 }
-                // A model never imports itself: the oneOf wrapper whose variant shares its name
-                // would otherwise end with `from <own module> import <own class>`, a redefinition
-                // that ruff reports as F811.
-                model.imports.remove(toModelImport(model.classname));
                 if (model.vars == null) {
                     continue;
                 }
@@ -1923,9 +1919,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * must not repeat it.
      */
     @Override
-    protected void decorateClassicDiscriminatorChild(
-            final CodegenModel child, final CodegenModel base) {
-        child.imports.remove(base.classname);
+    protected Set<String> importedOutsideTheFileBody(final CodegenModel model) {
+        if (Boolean.TRUE.equals(model.vendorExtensions.get("x-allof-child")) && model.parent != null) {
+            return Set.of(model.parent);
+        }
+        return Set.of();
     }
 
     /**
