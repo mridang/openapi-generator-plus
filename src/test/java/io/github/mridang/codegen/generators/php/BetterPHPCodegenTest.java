@@ -606,4 +606,20 @@ class BetterPHPCodegenTest {
                 .tokenUrl("https://id.example.com/token")
                 .scopes(new io.swagger.v3.oas.models.security.Scopes().addString("read", "Read"));
     }
+
+    /* phpcs enforces PSR-12's 120 columns, so a line no formatter can wrap is marked, outside vendor/ only. */
+    @Test
+    void aLongPhpLineIsMarkedWithABlockCommentPhpcsReads() {
+        BetterPHPCodegen codegen = new BetterPHPCodegen();
+        AbstractBetterCodegen.LineLengthDirectives directives =
+                java.util.Objects.requireNonNull(codegen.lineLengthDirectives("lib/Api/PetApi.php"));
+
+        assertEquals(120, codegen.maxLineLength());
+        assertEquals(
+                "/* phpcs:ignore Generic.Files.LineLength.TooLong */",
+                directives.comment(directives.ignoreNextLine()));
+        assertTrue(java.util.Objects.requireNonNull(directives.multiLineStringOpen()).matcher("    return <<<'PHP'").find());
+        assertNull(codegen.lineLengthDirectives("vendor/a/b.php"));
+        assertNull(codegen.lineLengthDirectives("README.md"));
+    }
 }

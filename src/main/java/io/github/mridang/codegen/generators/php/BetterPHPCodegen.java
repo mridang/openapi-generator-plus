@@ -21,6 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
@@ -380,6 +381,33 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     protected String getFormatterDockerImage() {
         return "composer:2@sha256:b09bccd91a78fe8a9ab4b33d707b862e8fe54fec17782e32683ad2a69c46867d";
     }
+
+    /** The limit PSR-12's Generic.Files.LineLength sniff enforces in phpcs.xml. */
+    @Override
+    protected int maxLineLength() {
+        return 120;
+    }
+
+    /**
+     * phpcs checks every PHP file outside vendor/, and a heredoc is the one multi-line string. The marks are
+     * block comments, because generated PHP carries no {@code //} comment.
+     */
+    @Override
+    @Nullable
+    protected LineLengthDirectives lineLengthDirectives(String relativePath) {
+        if (!relativePath.endsWith(".php") || relativePath.startsWith("vendor/")) {
+            return null;
+        }
+        return new LineLengthDirectives(
+                "/*",
+                "*/",
+                "phpcs:ignore Generic.Files.LineLength.TooLong",
+                "phpcs:disable Generic.Files.LineLength.TooLong",
+                "phpcs:enable Generic.Files.LineLength.TooLong",
+                PHP_HEREDOC_OPEN);
+    }
+
+    private static final Pattern PHP_HEREDOC_OPEN = Pattern.compile("<<<\\s*['\"]?([A-Za-z_][A-Za-z0-9_]*)['\"]?\\s*$");
 
     /** {@inheritDoc} */
     @Override
