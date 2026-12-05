@@ -2866,6 +2866,7 @@ class PetApi extends BaseApi implements PetApiInterface
          * The set is empty for every other operation, so encoding is
          * unchanged. */
         $allowReservedKeys = [];
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($options instanceof \PetstoreClient\Api\Options\ListPetCatalogOptions && $options->bucket instanceof \PetstoreClient\Models\Bucket) {
             $queryParams = ValueSerializer::putQueryParam($queryParams, 'bucket', ValueSerializer::serializeStyled(
                 'bucket',
