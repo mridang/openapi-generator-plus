@@ -4070,14 +4070,26 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Names the accessor a language's option class exposes for a parameter. The parameter name
-     * unless the language's own base type has a method of that name.
+     * Names the accessor a language's option class exposes for a parameter: the name as given,
+     * with a {@code Value} suffix when the language's root object type already has a member of that
+     * name ({@link #rootObjectMemberNames()}), so a parameter called {@code toString} cannot hide
+     * or clash with it.
      *
-     * @param paramName the parameter's name
+     * @param name the parameter's name, in the case the accessor is written in
      * @return the accessor name
      */
-    protected String accessorName(final String paramName) {
-        return paramName;
+    protected String accessorName(final String name) {
+        return name != null && rootObjectMemberNames().contains(name) ? name + "Value" : name;
+    }
+
+    /**
+     * The members every object of the language inherits (Java's {@code Object}, C#'s {@code
+     * object}) in the case an option accessor is written in. Empty by default.
+     *
+     * @return the inherited member names
+     */
+    protected Set<String> rootObjectMemberNames() {
+        return Set.of();
     }
 
     /**
@@ -6843,7 +6855,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * parameter's {@code vendorExtensions["op"]} key so templates inside
      * parameter scopes can read it.
      */
-    private static void propagateOpDecoratorToParams(
+    private void propagateOpDecoratorToParams(
             CodegenOperation op, Map<String, Object> opDeco) {
         propagateOpDecoratorToList(op.allParams, opDeco);
         propagateOpDecoratorToList(op.queryParams, opDeco);
@@ -6891,7 +6903,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /** Helper for {@link #propagateOpDecoratorToParams}. */
-    private static void propagateOpDecoratorToList(
+    private void propagateOpDecoratorToList(
             List<CodegenParameter> params, Map<String, Object> opDeco) {
         if (params == null) {
             return;
@@ -6912,7 +6924,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // consume it; cheap to compute even if unused.
             if (p.paramName != null) {
                 p.vendorExtensions.put(
-                        "pascalName", NamingConvention.PASCAL_CASE.apply(p.paramName));
+                        "pascalName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
             }
             // Universal precomputed strings for the most repeated inline
             // ternaries across api templates. Eliminates per-param

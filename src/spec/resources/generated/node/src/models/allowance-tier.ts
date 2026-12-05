@@ -30,7 +30,6 @@ export class AllowanceTier {
   static readonly __propertyNames: ReadonlySet<string> = new Set([
     "level",
     "name",
-    "default",
     "meta",
     "serial",
     "note",
@@ -64,8 +63,6 @@ export class AllowanceTier {
   /** @maxLength 3 */
   @Expose({ name: "name" })
   readonly name?: string;
-  @Expose({ name: "default" })
-  readonly default!: string;
   @Expose({ name: "meta" })
   readonly meta?: object;
   /** @maximum 18014398509481983 */
@@ -113,11 +110,6 @@ export class AllowanceTier {
    * @throws TypeError when the decoded value breaks the schema
    */
   __validate(): void {
-    {
-      if (this.default == null) {
-        throw new TypeError("default is required");
-      }
-    }
     if (this.level != null && typeof this.level !== "number") {
       throw new TypeError(`level must be a number, got ${typeof this.level}`);
     }
@@ -139,11 +131,6 @@ export class AllowanceTier {
     }
     if (this.name != null && typeof this.name !== "string") {
       throw new TypeError(`name must be a string, got ${typeof this.name}`);
-    }
-    if (this.default != null && typeof this.default !== "string") {
-      throw new TypeError(
-        `default must be a string, got ${typeof this.default}`,
-      );
     }
     if (
       this.serial != null &&
@@ -217,14 +204,6 @@ export class AllowanceTier {
       return false;
     }
     if (!AllowanceTier.__deepEquals(this.name, (other as AllowanceTier).name)) {
-      return false;
-    }
-    if (
-      !AllowanceTier.__deepEquals(
-        this.default,
-        (other as AllowanceTier).default,
-      )
-    ) {
       return false;
     }
     if (!AllowanceTier.__deepEquals(this.meta, (other as AllowanceTier).meta)) {

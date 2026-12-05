@@ -3994,9 +3994,6 @@ components:
     # which broke at least one generator against a real protobuf-derived spec.
     NativeValues:
       type: object
-      required:
-        - labels
-        - counters
       properties:
         address4:
           type: string
@@ -4044,8 +4041,15 @@ components:
           type: string
           format: email
           example: a@example.com
-        # Nullable OAS 3.1 containers: a required map (a PHP \Ds\Map property), an optional
-        # nullable array (a \Ds\Vector) and an optional nullable map.
+
+    # Nullable OAS 3.1 containers: a required map (a PHP \Ds\Map property), an optional
+    # nullable array (a \Ds\Vector) and an optional nullable map. Not referenced by an operation.
+    NullableContainers:
+      type: object
+      required:
+        - labels
+        - counters
+      properties:
         labels:
           type: [object, "null"]
           additionalProperties:
@@ -4812,9 +4816,17 @@ components:
           format: int64
         - type: string
 
-    AllowanceTier:
+    # A required property named by a reserved word: escaped in Java and named in the constructor's
+    # javadoc. Not referenced by an operation.
+    ReservedWordFields:
       type: object
       required: [default]
+      properties:
+        default:
+          type: string
+
+    AllowanceTier:
+      type: object
       properties:
         level:
           type: integer
@@ -4823,9 +4835,6 @@ components:
         name:
           type: string
           maxLength: 3
-        # A reserved word: escaped in Java and named in the constructor's javadoc.
-        default:
-          type: string
         # A free-form object: rust maps it to the SDK's JsonValue, which must default (null).
         meta:
           type: object

@@ -13,7 +13,6 @@ import Foundation
 public struct AllowanceTier: Codable, Sendable, Equatable, Hashable {
   public let level: Int?
   public let name: String?
-  public let _default: String
   public let meta: AnyCodable?
   public let serial: Int64?
   public let note: String?
@@ -23,7 +22,6 @@ public struct AllowanceTier: Codable, Sendable, Equatable, Hashable {
   enum CodingKeys: String, CodingKey, CaseIterable {
     case level = "level"
     case name = "name"
-    case _default = "default"
     case meta = "meta"
     case serial = "serial"
     case note = "note"
@@ -33,11 +31,9 @@ public struct AllowanceTier: Codable, Sendable, Equatable, Hashable {
 
   /// Creates a new AllowanceTier instance.
   public init(
-    _default: String, level: Int? = nil, name: String? = nil, meta: AnyCodable? = nil,
-    serial: Int64? = nil, note: String? = nil, tags: [String]? = nil,
-    extras: [String: String]? = nil
+    level: Int? = nil, name: String? = nil, meta: AnyCodable? = nil, serial: Int64? = nil,
+    note: String? = nil, tags: [String]? = nil, extras: [String: String]? = nil
   ) {
-    self._default = _default
     self.level = level
     self.name = name
     self.meta = meta
@@ -51,14 +47,14 @@ public struct AllowanceTier: Codable, Sendable, Equatable, Hashable {
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
-    _default: String? = nil, level: Int?? = .none, name: String?? = .none,
-    meta: AnyCodable?? = .none, serial: Int64?? = .none, note: String?? = .none,
-    tags: [String]?? = .none, extras: [String: String]?? = .none
+    level: Int?? = .none, name: String?? = .none, meta: AnyCodable?? = .none,
+    serial: Int64?? = .none, note: String?? = .none, tags: [String]?? = .none,
+    extras: [String: String]?? = .none
   ) -> AllowanceTier {
     return AllowanceTier(
-      _default: _default ?? self._default, level: level ?? self.level, name: name ?? self.name,
-      meta: meta ?? self.meta, serial: serial ?? self.serial, note: note ?? self.note,
-      tags: tags ?? self.tags, extras: extras ?? self.extras)
+      level: level ?? self.level, name: name ?? self.name, meta: meta ?? self.meta,
+      serial: serial ?? self.serial, note: note ?? self.note, tags: tags ?? self.tags,
+      extras: extras ?? self.extras)
   }
 
   /// Decodes this instance from the given decoder.
@@ -76,7 +72,6 @@ public struct AllowanceTier: Codable, Sendable, Equatable, Hashable {
     /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
     self.level = try container.decodeInt32IfPresent(forKey: .level)
     self.name = try container.decodeIfPresent(String.self, forKey: .name)
-    self._default = try container.decode(String.self, forKey: ._default)
     self.meta = try container.decodeIfPresent(AnyCodable.self, forKey: .meta)
     self.serial = try container.decodeIfPresent(Int64.self, forKey: .serial)
     self.note = try container.decodeIfPresent(String.self, forKey: .note)
@@ -94,7 +89,6 @@ public struct AllowanceTier: Codable, Sendable, Equatable, Hashable {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encodeIfPresent(ObjectSerializer.ordered(level), forKey: .level)
     try container.encodeIfPresent(ObjectSerializer.ordered(name), forKey: .name)
-    try container.encode(ObjectSerializer.ordered(_default), forKey: ._default)
     try container.encodeIfPresent(ObjectSerializer.ordered(meta), forKey: .meta)
     try container.encodeIfPresent(ObjectSerializer.ordered(serial), forKey: .serial)
     try container.encodeIfPresent(ObjectSerializer.ordered(note), forKey: .note)

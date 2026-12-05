@@ -13,7 +13,6 @@ package models
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/netip"
 	"time"
 
@@ -47,11 +46,7 @@ type NativeValues struct {
 	// Example: example.com
 	Host *string `json:"host,omitempty"`
 	// Example: a@example.com
-	Contact  *string            `json:"contact,omitempty"`
-	Labels   *map[string]string `json:"labels"`
-	Tags     *[]string          `json:"tags,omitempty"`
-	Aliases  *map[string]string `json:"aliases,omitempty"`
-	Counters map[string]int64   `json:"counters"`
+	Contact *string `json:"contact,omitempty"`
 }
 
 // Equal reports whether this NativeValues is value-equal to other.
@@ -214,54 +209,9 @@ func (o NativeValues) WithoutContact() NativeValues {
 	return o
 }
 
-// WithLabels returns a copy of the model with Labels replaced; the receiver is unchanged.
-func (o NativeValues) WithLabels(value map[string]string) NativeValues {
-	o.Labels = &value
-	return o
-}
-
-// WithoutLabels returns a copy of the model with Labels set to null; the receiver is unchanged.
-func (o NativeValues) WithoutLabels() NativeValues {
-	o.Labels = nil
-	return o
-}
-
-// WithTags returns a copy of the model with Tags replaced; the receiver is unchanged.
-func (o NativeValues) WithTags(value []string) NativeValues {
-	o.Tags = &value
-	return o
-}
-
-// WithoutTags returns a copy of the model with Tags left unset; the receiver is unchanged.
-func (o NativeValues) WithoutTags() NativeValues {
-	o.Tags = nil
-	return o
-}
-
-// WithAliases returns a copy of the model with Aliases replaced; the receiver is unchanged.
-func (o NativeValues) WithAliases(value map[string]string) NativeValues {
-	o.Aliases = &value
-	return o
-}
-
-// WithoutAliases returns a copy of the model with Aliases left unset; the receiver is unchanged.
-func (o NativeValues) WithoutAliases() NativeValues {
-	o.Aliases = nil
-	return o
-}
-
-// WithCounters returns a copy of the model with Counters replaced; the receiver is unchanged.
-func (o NativeValues) WithCounters(value map[string]int64) NativeValues {
-	o.Counters = value
-	return o
-}
-
 // NewNativeValues creates a new NativeValues instance.
-func NewNativeValues(labels *map[string]string, counters map[string]int64) *NativeValues {
-	return &NativeValues{
-		Labels:   labels,
-		Counters: counters,
-	}
+func NewNativeValues() *NativeValues {
+	return &NativeValues{}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
@@ -349,38 +299,6 @@ func (o *NativeValues) UnmarshalJSON(data []byte) error {
 		if err := unmarshalValue(value, &out.Contact); err != nil {
 			return err
 		}
-	}
-	if value, ok := members["labels"]; ok {
-		if err := unmarshalValue(value, &out.Labels); err != nil {
-			return err
-		}
-	}
-	if value, ok := members["tags"]; ok {
-		if err := unmarshalValue(value, &out.Tags); err != nil {
-			return err
-		}
-	}
-	if value, ok := members["aliases"]; ok {
-		if err := unmarshalValue(value, &out.Aliases); err != nil {
-			return err
-		}
-	}
-	if value, ok := members["counters"]; ok {
-		if isJSONNull(value) {
-			return fmt.Errorf("required field 'counters' must not be null in NativeValues")
-		}
-		if err := unmarshalValue(value, &out.Counters); err != nil {
-			return err
-		}
-	}
-	if _, ok := members["labels"]; !ok {
-		return fmt.Errorf("required field 'labels' is missing in NativeValues")
-	}
-	if _, ok := members["counters"]; !ok {
-		/* A required property that carries a default (the synthetic discriminator
-		 * default, or a schema default) is satisfied by that default when absent. */
-		var defaultCounters map[string]int64 = map[string]int64{}
-		out.Counters = defaultCounters
 	}
 	*o = out
 	return nil

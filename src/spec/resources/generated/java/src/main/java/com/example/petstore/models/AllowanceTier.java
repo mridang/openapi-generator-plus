@@ -29,10 +29,6 @@ public class AllowanceTier {
   @Nullable
   public final String name;
 
-  /** The {@code _default} property. */
-  @JsonProperty("default")
-  public final String _default;
-
   /** The {@code meta} property. */
   @JsonProperty("meta")
   @Nullable
@@ -58,13 +54,9 @@ public class AllowanceTier {
   @Nullable
   public final Map<String, String> extras;
 
-  /**
-   * Creates an instance with all required properties.
-   *
-   * @param _default the {@code _default} property
-   */
-  public AllowanceTier(String _default) {
-    this(new Builder().defaultValue(_default));
+  /** Creates an instance with every property at its default. */
+  public AllowanceTier() {
+    this(new Builder());
   }
 
   /* The one place an instance is made, so the required properties are checked for the
@@ -74,7 +66,6 @@ public class AllowanceTier {
     builder.requireNullableProperties();
     this.level = builder.level;
     this.name = builder.name;
-    this._default = java.util.Objects.requireNonNull(builder._default, "_default is required");
     this.meta = builder.meta;
     this.serial = builder.serial;
     this.note = builder.note;
@@ -107,7 +98,6 @@ public class AllowanceTier {
     Builder builder = new Builder();
     builder.level = this.level;
     builder.name = this.name;
-    builder._default = this._default;
     builder.meta = this.meta;
     builder.serial = this.serial;
     builder.note = this.note;
@@ -127,7 +117,6 @@ public class AllowanceTier {
   public static final class Builder {
     @Nullable private Integer level;
     @Nullable private String name;
-    @Nullable private String _default;
     @Nullable private Object meta;
     @Nullable private Long serial;
     @Nullable private String note;
@@ -157,18 +146,6 @@ public class AllowanceTier {
     @JsonProperty("name")
     public Builder name(@Nullable String name) {
       this.name = name;
-      return this;
-    }
-
-    /**
-     * Sets the "default" property.
-     *
-     * @param defaultValue the new value
-     * @return this builder
-     */
-    @JsonProperty("default")
-    public Builder defaultValue(String defaultValue) {
-      this._default = defaultValue;
       return this;
     }
 
@@ -268,7 +245,6 @@ public class AllowanceTier {
     }
     return java.util.Objects.equals(this.level, other.level)
         && java.util.Objects.equals(this.name, other.name)
-        && java.util.Objects.equals(this._default, other._default)
         && java.util.Objects.equals(this.meta, other.meta)
         && java.util.Objects.equals(this.serial, other.serial)
         && java.util.Objects.equals(this.note, other.note)
@@ -281,7 +257,6 @@ public class AllowanceTier {
     return java.util.Objects.hash(
         level,
         name,
-        _default,
         meta,
         serial,
         note,
@@ -295,7 +270,6 @@ public class AllowanceTier {
     sb.append(getClass().getSimpleName()).append("{");
     sb.append("level=").append(level);
     sb.append(", name=").append(name);
-    sb.append(", _default=").append(_default);
     sb.append(", meta=").append(meta);
     sb.append(", serial=").append(serial);
     sb.append(", note=").append(note);

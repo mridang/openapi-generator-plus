@@ -112,6 +112,7 @@ __all__ = [
     "Metadata",
     "Moments",
     "NativeValues",
+    "NullableContainers",
     "Order",
     "Packet",
     "Parcel",
@@ -152,6 +153,7 @@ __all__ = [
     "Reservation",
     "ReservationReceipt",
     "ReserveStockResponse",
+    "ReservedWordFields",
     "ReservedWordRequired",
     "Result",
     "Roster",
@@ -384,6 +386,9 @@ from petstore_client.models.moments import (
 from petstore_client.models.native_values import (
     NativeValues as NativeValues,
 )
+from petstore_client.models.nullable_containers import (
+    NullableContainers as NullableContainers,
+)
 from petstore_client.models.order import (
     Order as Order,
 )
@@ -503,6 +508,9 @@ from petstore_client.models.reservation_receipt import (
 )
 from petstore_client.models.reserve_stock_response import (
     ReserveStockResponse as ReserveStockResponse,
+)
+from petstore_client.models.reserved_word_fields import (
+    ReservedWordFields as ReservedWordFields,
 )
 from petstore_client.models.reserved_word_required import (
     ReservedWordRequired as ReservedWordRequired,

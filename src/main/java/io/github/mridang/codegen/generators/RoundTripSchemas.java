@@ -490,6 +490,14 @@ public final class RoundTripSchemas {
             node.put("maxProps", schema.getMaxProperties() == null
                     ? 2
                     : Math.min(schema.getMaxProperties(), 2));
+        } else if ("object".equals(type)) {
+            /* A free-form object holds any keys with any values, but it is still an object: a
+             * scalar in its place is refused by every typed SDK. */
+            node = new LinkedHashMap<>();
+            node.put("t", "map");
+            node.put("values", any());
+            node.put("minProps", 0);
+            node.put("maxProps", 2);
         } else if (type == null && isNullable(schema)) {
             node = new LinkedHashMap<>();
             node.put("t", "null");

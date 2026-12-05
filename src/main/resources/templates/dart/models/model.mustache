@@ -940,6 +940,11 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/isEnum}}
 {{^isEnum}}
 {{#isArray}}
+{{#items.isArray}}
+{{! A list nested in a list is written at any depth by wireJson, which recurses. }}
+      json['{{baseName}}'] = wireJson({{name}});
+{{/items.isArray}}
+{{^items.isArray}}
 {{#items}}
 {{#isByteArray}}
       json['{{baseName}}'] = {{name}}?.map((e) => base64Encode(e)).toList();
@@ -974,6 +979,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/isPrimitiveType}}
 {{/isByteArray}}
 {{/items}}
+{{/items.isArray}}
 {{/isArray}}
 {{^isArray}}
 {{#isByteArray}}

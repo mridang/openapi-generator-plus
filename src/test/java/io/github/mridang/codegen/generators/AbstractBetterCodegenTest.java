@@ -2769,6 +2769,13 @@ class AbstractBetterCodegenTest {
     @Test
     void aLanguageWithoutDirectivesLeavesEveryFileAlone() {
         assertEquals(null, new BetterJavaCodegen().markLongLine("A.java", List.of("x"), 0));
+    /* An option accessor named like a member of the root object type gets a Value suffix. */
+    @Test
+    void anAccessorNamedLikeARootObjectMemberGetsAValueSuffix() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+
+        assertEquals("toStringValue", codegen.accessorName("toString"));
+        assertEquals("ids", codegen.accessorName("ids"));
     }
 
     /** A Kotlin codegen with a limit of {@code limit} that marks a long line with a comment above it. */

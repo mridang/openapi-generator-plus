@@ -49,6 +49,7 @@
         <type fullname="PetstoreClient.Models.Metadata" preserve="all" />
         <type fullname="PetstoreClient.Models.Moments" preserve="all" />
         <type fullname="PetstoreClient.Models.NativeValues" preserve="all" />
+        <type fullname="PetstoreClient.Models.NullableContainers" preserve="all" />
         <type fullname="PetstoreClient.Models.Order" preserve="all" />
         <type fullname="PetstoreClient.Models.Packet" preserve="all" />
         <type fullname="PetstoreClient.Models.Parcel" preserve="all" />
@@ -95,6 +96,7 @@
         <type fullname="PetstoreClient.Models.Reservation" preserve="all" />
         <type fullname="PetstoreClient.Models.ReservationReceipt" preserve="all" />
         <type fullname="PetstoreClient.Models.ReserveStockResponse" preserve="all" />
+        <type fullname="PetstoreClient.Models.ReservedWordFields" preserve="all" />
         <type fullname="PetstoreClient.Models.ReservedWordRequired" preserve="all" />
         <type fullname="PetstoreClient.Models.Result" preserve="all" />
         <type fullname="PetstoreClient.Models.Roster" preserve="all" />

@@ -17,8 +17,6 @@ class AllowanceTier {
 
   final String? name;
 
-  final String default_;
-
   final Object? meta;
 
   final int? serial;
@@ -32,7 +30,6 @@ class AllowanceTier {
   const AllowanceTier({
     this.level,
     this.name,
-    required this.default_,
     this.meta,
     this.serial,
     this.note,
@@ -42,23 +39,11 @@ class AllowanceTier {
 
   /// Creates a [AllowanceTier] from a JSON map.
   factory AllowanceTier.fromJson(Map<String, dynamic> json) {
-    /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
-       non-null on the wire. An absent key reads as null in Dart, so this
-       single guard covers both the missing and explicitly-null cases. We
-       raise the SDK's own SerializationException (not an incidental cast/TypeError)
-       so callers see a uniform, catchable wire-shape failure. */
-    if (json['default'] == null) {
-      throw SerializationException(
-        "Missing required field 'default' for AllowanceTier",
-      );
-    }
     try {
       return AllowanceTier(
         level: readInt32OrNull(json['level']),
 
         name: json['name'] as String?,
-
-        default_: json['default'] as String,
 
         meta: json['meta'] as Object?,
 
@@ -86,9 +71,6 @@ class AllowanceTier {
     if (name != null) {
       json['name'] = name;
     }
-
-    json['default'] = default_;
-
     if (meta != null) {
       json['meta'] = meta;
     }
@@ -115,7 +97,6 @@ class AllowanceTier {
   AllowanceTier copyWith({
     Object? level = copyUnset,
     Object? name = copyUnset,
-    String? default_,
     Object? meta = copyUnset,
     Object? serial = copyUnset,
     Object? note = copyUnset,
@@ -125,7 +106,6 @@ class AllowanceTier {
     return AllowanceTier(
       level: copyField<int>(level, this.level),
       name: copyField<String>(name, this.name),
-      default_: default_ ?? this.default_,
       meta: copyField<Object>(meta, this.meta),
       serial: copyField<int>(serial, this.serial),
       note: copyField<String>(note, this.note),
@@ -144,7 +124,6 @@ class AllowanceTier {
     return other is AllowanceTier &&
         level == other.level &&
         name == other.name &&
-        default_ == other.default_ &&
         meta == other.meta &&
         serial == other.serial &&
         note == other.note &&
@@ -161,7 +140,6 @@ class AllowanceTier {
   int get hashCode => Object.hashAll([
     level,
     name,
-    default_,
     meta,
     serial,
     note,
@@ -175,5 +153,5 @@ class AllowanceTier {
   /// unchanged.
   @override
   String toString() =>
-      'AllowanceTier(level: $level, name: $name, default_: $default_, meta: $meta, serial: $serial, note: $note, tags: $tags, extras: $extras)';
+      'AllowanceTier(level: $level, name: $name, meta: $meta, serial: $serial, note: $note, tags: $tags, extras: $extras)';
 }

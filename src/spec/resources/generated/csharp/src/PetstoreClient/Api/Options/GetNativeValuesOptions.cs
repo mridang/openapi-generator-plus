@@ -15,7 +15,7 @@ public sealed class GetNativeValuesOptions
 
     public bool? Wait { get; init; }
 
-    public bool? ToString { get; init; }
+    public bool? ToStringValue { get; init; }
 
     public System.Net.IPAddress? XAddress6 { get; init; }
 
