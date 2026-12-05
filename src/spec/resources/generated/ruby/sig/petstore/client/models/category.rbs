@@ -11,5 +11,7 @@ module Petstore::Client::Models
     def with: (**untyped) -> Category
     attr_reader id: Integer?
     attr_reader name: String?
+    attr_reader annotation: untyped?
+    attr_reader type: String?
   end
 end

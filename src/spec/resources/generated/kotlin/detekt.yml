@@ -9,7 +9,8 @@ formatting:
   # ktlint is this project's formatter of record: the ktlint Gradle plugin runs
   # the same rules over the same sources, in ktlint_official style, reading
   # .editorconfig. detekt-formatting re-runs a vendored copy of them with its
-  # own defaults, so these five contradict the layout ktlint itself produces.
+  # own defaults (a 120-column line), so these contradict the layout ktlint
+  # itself produces at its 140-column limit.
   ArgumentListWrapping:
     active: false
   Indentation:
@@ -17,6 +18,8 @@ formatting:
   MaximumLineLength:
     active: false
   ParameterListWrapping:
+    active: false
+  ParameterWrapping:
     active: false
   PropertyWrapping:
     active: false

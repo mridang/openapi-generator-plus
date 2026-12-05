@@ -11,6 +11,8 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.security.OAuthFlow;
 import io.swagger.v3.oas.models.security.OAuthFlows;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.nio.file.Path;
@@ -80,6 +82,17 @@ class BetterDartCodegenTest {
     assertThat(codegen.toParamName("timeout")).isEqualTo("timeoutParam");
     assertThat(codegen.toParamName("headers")).isEqualTo("headersParam");
     assertThat(codegen.toParamName("maxRetries")).isEqualTo("maxRetriesParam");
+  }
+
+  /* A pubspec version must be semver; an info.version that is not (Discord's "10") keeps the default. */
+  @Test
+  void aNonSemverInfoVersionDoesNotReachThePubspec(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: T\n  version: \"10\"\n");
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setInputSpec(spec.toString());
+    codegen.processOpts();
+    assertThat(codegen.additionalProperties()).containsEntry("packageVersion", "1.0.0");
   }
 
   @Test

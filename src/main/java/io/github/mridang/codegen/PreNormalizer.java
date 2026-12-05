@@ -24,6 +24,14 @@ public class PreNormalizer extends OpenAPINormalizer {
     @Override
     protected void normalize() {
         SpecPreChecks.run(this.openAPI, LOGGER);
+        // The stock 3.1 rewrite turns an anyOf of untyped branches into a composite the
+        // generators name "anyOf<>", so it is collapsed to the untyped nullable schema first.
+        new io.github.mridang.codegen.rules.CollapseUntypedAnyOfRule()
+                .apply(this.openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // The stock rewrite empties a oneOf of constants (and drops its type), so the
+        // constants become one enum first, or the schema is generated as an empty model.
+        new io.github.mridang.codegen.rules.NormalizeConstRule()
+                .apply(this.openAPI, java.util.Collections.emptyMap(), LOGGER);
         super.normalize();
     }
 }

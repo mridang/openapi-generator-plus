@@ -47,6 +47,7 @@ data class PetWithOwner(
      * Example: `doggie`
      */
     @SerialName("name")
+    @Suppress("ktlint:standard:max-line-length")
     val name: String,
     /**
      * The `category` property.

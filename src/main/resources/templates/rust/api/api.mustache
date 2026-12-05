@@ -39,11 +39,19 @@ use crate::sse_stream::SseStream;
 use crate::stream_options::StreamOptions;
 {{/hasEventStream}}
 use crate::configuration::Configuration;
+{{#usesModels}}
 use crate::models::*;
+{{/usesModels}}
+{{#usesObjectSerializer}}
 use crate::object_serializer;
+{{/usesObjectSerializer}}
+{{#usesValueSerializer}}
 use crate::value_serializer;
+{{/usesValueSerializer}}
 use crate::api::options::*;
+{{#usesSerializedValue}}
 use crate::value_serializer::SerializedValue;
+{{/usesSerializedValue}}
 {{#operations}}
 {{#serverTypeDefs}}
 

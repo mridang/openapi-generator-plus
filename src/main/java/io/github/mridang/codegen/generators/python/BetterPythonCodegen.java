@@ -1890,7 +1890,14 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                if (model == null || model.vars == null) {
+                if (model == null) {
+                    continue;
+                }
+                // A model never imports itself: the oneOf wrapper whose variant shares its name
+                // would otherwise end with `from <own module> import <own class>`, a redefinition
+                // that ruff reports as F811.
+                model.imports.remove(toModelImport(model.classname));
+                if (model.vars == null) {
                     continue;
                 }
                 for (final CodegenProperty prop : model.vars) {
@@ -2061,9 +2068,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         if (spec.isPrimary()) {
             recordSchemeAuthenticator(spec, constructorParams, bearer);
         }
-        if (spec.isPrimary()) {
-            recordOAuth2MetadataUrl(spec, ctx);
-        }
+        recordOAuth2MetadataUrl(spec, ctx);
         if (spec.isPrimary()) {
             recordDeviceAuthorizationScheme(spec, String.valueOf(ctx.get("className")));
         }
@@ -2099,7 +2104,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /**
      * Adds the escaped {@code oauth2MetadataUrlLiteral} (the body of a double-quoted string) to a
-     * scheme context that declares a metadata URL and lists the scheme under
+     * scheme context that declares a metadata URL, for every flow's class (the template reads it
+     * there), and lists only the primary authenticator of the scheme under
      * {@code oauth2MetadataUrlSchemes} for the generated test (D190).
      */
     private void recordOAuth2MetadataUrl(SchemeAuthSpec spec, Map<String, Object> ctx) {
@@ -2110,6 +2116,9 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 .replace("\\", "\\\\").replace("\"", "\\\"")
                 .replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t");
         ctx.put("oauth2MetadataUrlLiteral", literal);
+        if (!spec.isPrimary()) {
+            return;
+        }
         final String className = String.valueOf(ctx.get("className"));
         final Map<String, Object> entry = new HashMap<>();
         entry.put("className", className);

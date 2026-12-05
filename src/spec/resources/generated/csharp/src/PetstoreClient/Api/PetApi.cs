@@ -869,6 +869,90 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
+    /// Appends a note to a pet, where every option is optional and the body is a form
+    /// </summary>
+    /// <param name="petId"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task AppendPetNoteAsync(
+        long petId,
+        AppendPetNoteOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = AppendPetNoteWithHttpInfoAsync(
+            petId,
+            options,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Appends a note to a pet, where every option is optional and the body is a form (with HTTP info)
+    /// </summary>
+    /// <param name="petId"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<ApiResult<object?>> AppendPetNoteWithHttpInfoAsync(
+        long petId,
+        AppendPetNoteOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/notes/append";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        Dictionary<string, object> formBody = [];
+        if (options != null && options.Note is not null)
+        {
+            formBody["note"] = options.Note;
+        }
+        if (options != null && options.Pinned is not null)
+        {
+            formBody["pinned"] = options.Pinned;
+        }
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                [],
+                "application/x-www-form-urlencoded",
+                null,
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.AppendPetNote",
+                operationId: "appendPetNote",
+                urlTemplate: "/pet/{petId}/notes/append",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Attach files in a multipart/mixed request
     /// </summary>
     /// <remarks>Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.</remarks>
@@ -964,7 +1048,7 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["file"] = options.File;
-        if (options != null && options.Caption is not null)
+        if (options.Caption is not null)
         {
             formBody["caption"] = new ValueSerializer.EncodedPart(
                 options.Caption,
@@ -2228,7 +2312,7 @@ public class PetApi : BaseApi, IPetApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && (object?)options.Category is not null)
+        if ((object?)options.Category is not null)
         {
             queryParams["category"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2244,7 +2328,7 @@ public class PetApi : BaseApi, IPetApi
             );
         }
         Dictionary<string, string> headerParams = [];
-        if (options != null && (object?)options.XCorrelationId is not null)
+        if ((object?)options.XCorrelationId is not null)
         {
             headerParams["X-Correlation-Id"] = (string)
                 ValueSerializer.SerializeStyled(
@@ -2763,7 +2847,7 @@ public class PetApi : BaseApi, IPetApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && options.Days is not null)
+        if (options.Days is not null)
         {
             queryParams["days"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -2780,7 +2864,7 @@ public class PetApi : BaseApi, IPetApi
         }
         Dictionary<string, string> headerParams = [];
         List<string> cookieParts = [];
-        if (options != null && (object?)options.Session is not null)
+        if ((object?)options.Session is not null)
         {
             /* RFC 6265 header-injection guard. An operation-level cookie
                parameter (in: cookie) is interpolated straight into the
@@ -4726,6 +4810,236 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
+    /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+    /// </summary>
+    /// <param name="petId"></param>
+    /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task RecordPetCatalogEntryAsync(
+        long petId,
+        PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        RecordPetCatalogEntryOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = RecordPetCatalogEntryWithHttpInfoAsync(
+            petId,
+            petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            options,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified (with HTTP info)
+    /// </summary>
+    /// <param name="petId"></param>
+    /// <param name="petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields"></param>
+    /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<ApiResult<object?>> RecordPetCatalogEntryWithHttpInfoAsync(
+        long petId,
+        PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        RecordPetCatalogEntryOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        string path = "/pet/{petId}/catalog-entries";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+                [],
+                "application/json",
+                null,
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.RecordPetCatalogEntry",
+                operationId: "recordPetCatalogEntry",
+                urlTemplate: "/pet/{petId}/catalog-entries",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Registers a callback for a pet, with a uri query parameter and a required uri form field
+    /// </summary>
+    /// <param name="petId"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task RegisterPetWebhookAsync(
+        long petId,
+        RegisterPetWebhookOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = RegisterPetWebhookWithHttpInfoAsync(
+            petId,
+            options,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Registers a callback for a pet, with a uri query parameter and a required uri form field (with HTTP info)
+    /// </summary>
+    /// <param name="petId"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async Task<ApiResult<object?>> RegisterPetWebhookWithHttpInfoAsync(
+        long petId,
+        RegisterPetWebhookOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+            RequireOption(
+                null,
+                nameof(options) + ".CallbackUri",
+                "Missing the required parameter 'callbackUri' when calling PetApi.RegisterPetWebhook"
+            );
+            RequireOption(
+                null,
+                nameof(options) + ".Url",
+                "Missing the required parameter 'url' when calling PetApi.RegisterPetWebhook"
+            );
+        }
+        ArgumentNullException.ThrowIfNull(options);
+        RequireOption(
+            options.CallbackUri,
+            nameof(options) + "." + nameof(options.CallbackUri),
+            "Missing the required parameter 'callbackUri' when calling PetApi.RegisterPetWebhook"
+        );
+
+        if (options.CallbackUri.ToString().Length == 0)
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'callbackUri' when calling PetApi.RegisterPetWebhook",
+                nameof(options) + "." + nameof(options.CallbackUri)
+            );
+        }
+
+        RequireOption(
+            options.Url,
+            nameof(options) + "." + nameof(options.Url),
+            "Missing the required parameter 'url' when calling PetApi.RegisterPetWebhook"
+        );
+
+        if (options.Url.ToString().Length == 0)
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'url' when calling PetApi.RegisterPetWebhook",
+                nameof(options) + "." + nameof(options.Url)
+            );
+        }
+        string path = "/pet/{petId}/webhooks";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        if ((object?)options.CallbackUri is not null)
+        {
+            queryParams["callbackUri"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "callbackUri",
+                    options.CallbackUri,
+                    "query",
+                    "Uri",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        if (options.Filter is not null)
+        {
+            queryParams["filter"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "filter",
+                    options.Filter,
+                    "query",
+                    "object",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        Dictionary<string, string> headerParams = [];
+        Dictionary<string, object> formBody = [];
+        formBody["Url"] = options.Url;
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                formBody,
+                [],
+                "application/x-www-form-urlencoded",
+                null,
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.RegisterPetWebhook",
+                operationId: "registerPetWebhook",
+                urlTemplate: "/pet/{petId}/webhooks",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Set the pet's profile photo
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>
@@ -5169,43 +5483,43 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["nickname"] = options.Nickname;
-        if (options != null && options.Tags is not null)
+        if (options.Tags is not null)
         {
             formBody["tags"] = options.Tags;
         }
-        if (options != null && options.Note is not null)
+        if (options.Note is not null)
         {
             formBody["note"] = options.Note;
         }
-        if (options != null && options.RenewalDate is not null)
+        if (options.RenewalDate is not null)
         {
             formBody["renewalDate"] = options.RenewalDate;
         }
-        if (options != null && options.Reminder is not null)
+        if (options.Reminder is not null)
         {
             formBody["reminder"] = options.Reminder;
         }
-        if (options != null && options.IntervalDays is not null)
+        if (options.IntervalDays is not null)
         {
             formBody["intervalDays"] = options.IntervalDays;
         }
-        if (options != null && options.Ratio is not null)
+        if (options.Ratio is not null)
         {
             formBody["ratio"] = options.Ratio;
         }
-        if (options != null && options.Urgent is not null)
+        if (options.Urgent is not null)
         {
             formBody["urgent"] = options.Urgent;
         }
-        if (options != null && options.Snooze is not null)
+        if (options.Snooze is not null)
         {
             formBody["snooze"] = options.Snooze;
         }
-        if (options != null && options.Route is not null)
+        if (options.Route is not null)
         {
             formBody["route"] = new ValueSerializer.AllowReservedValue(options.Route);
         }
-        if (options != null && options.Aliases is not null)
+        if (options.Aliases is not null)
         {
             formBody["aliases"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -5567,27 +5881,27 @@ public class PetApi : BaseApi, IPetApi
         Dictionary<string, string> headerParams = [];
         Dictionary<string, object> formBody = [];
         formBody["file"] = options.File;
-        if (options != null && options.DocumentType is not null)
+        if (options.DocumentType is not null)
         {
             formBody["documentType"] = options.DocumentType;
         }
-        if (options != null && options.Notes is not null)
+        if (options.Notes is not null)
         {
             formBody["notes"] = options.Notes;
         }
-        if (options != null && options.IsPrimary is not null)
+        if (options.IsPrimary is not null)
         {
             formBody["isPrimary"] = options.IsPrimary;
         }
-        if (options != null && options.PageCount is not null)
+        if (options.PageCount is not null)
         {
             formBody["pageCount"] = options.PageCount;
         }
-        if (options != null && options.TakenAt is not null)
+        if (options.TakenAt is not null)
         {
             formBody["takenAt"] = options.TakenAt;
         }
-        if (options != null && options.Swatch is not null)
+        if (options.Swatch is not null)
         {
             formBody["swatch"] = options.Swatch;
         }

@@ -690,6 +690,7 @@ class ClientTest {
         val client = Client(authenticator)
 
         assertNotNull(client.adoptions)
+        assertNotNull(client.health)
         assertNotNull(client.pet)
         assertNotNull(client.problems)
         assertNotNull(client.store)
@@ -712,6 +713,13 @@ class ClientTest {
         assertTrue("getAdoptionWithHttpInfo" in adoptionsListed)
         assertTrue("uploadAdoptionContract" in adoptionsListed)
         assertTrue("uploadAdoptionContractWithHttpInfo" in adoptionsListed)
+        assertTrue(com.example.petstore.api.HealthApiInterface::class.java.isAssignableFrom(com.example.petstore.api.HealthApi::class.java))
+        val healthListed =
+            com.example.petstore.api.HealthApiInterface::class.java.methods
+                .map { it.name }
+                .toSet()
+        assertTrue("pingHealth" in healthListed)
+        assertTrue("pingHealthWithHttpInfo" in healthListed)
         assertTrue(com.example.petstore.api.PetApiInterface::class.java.isAssignableFrom(com.example.petstore.api.PetApi::class.java))
         val petListed =
             com.example.petstore.api.PetApiInterface::class.java.methods
@@ -727,6 +735,8 @@ class ClientTest {
         assertTrue("addPetPhotosWithHttpInfo" in petListed)
         assertTrue("addPetTreatment" in petListed)
         assertTrue("addPetTreatmentWithHttpInfo" in petListed)
+        assertTrue("appendPetNote" in petListed)
+        assertTrue("appendPetNoteWithHttpInfo" in petListed)
         assertTrue("attachPetFiles" in petListed)
         assertTrue("attachPetFilesWithHttpInfo" in petListed)
         assertTrue("createAdoption" in petListed)
@@ -789,6 +799,10 @@ class ClientTest {
         assertTrue("postNoteXmlWithHttpInfo" in petListed)
         assertTrue("readPetAsMachine" in petListed)
         assertTrue("readPetAsMachineWithHttpInfo" in petListed)
+        assertTrue("recordPetCatalogEntry" in petListed)
+        assertTrue("recordPetCatalogEntryWithHttpInfo" in petListed)
+        assertTrue("registerPetWebhook" in petListed)
+        assertTrue("registerPetWebhookWithHttpInfo" in petListed)
         assertTrue("setPetAvatar" in petListed)
         assertTrue("setPetAvatarWithHttpInfo" in petListed)
         assertTrue("setPetAvatarJpeg" in petListed)
@@ -916,6 +930,10 @@ class ClientTest {
             publicMethodNames(com.example.petstore.api.AdoptionsApiInterface::class.java.methods),
         )
         assertEquals(
+            publicMethodNames(com.example.petstore.api.HealthApi::class.java.declaredMethods),
+            publicMethodNames(com.example.petstore.api.HealthApiInterface::class.java.methods),
+        )
+        assertEquals(
             publicMethodNames(com.example.petstore.api.PetApi::class.java.declaredMethods),
             publicMethodNames(com.example.petstore.api.PetApiInterface::class.java.methods),
         )
@@ -941,6 +959,11 @@ class ClientTest {
             ClientInterface::class.java.getMethod("getAdoptions").returnType,
         )
         assertSame(client.adoptions, viaInterface.adoptions)
+        assertEquals(
+            com.example.petstore.api.HealthApiInterface::class.java,
+            ClientInterface::class.java.getMethod("getHealth").returnType,
+        )
+        assertSame(client.health, viaInterface.health)
         assertEquals(
             com.example.petstore.api.PetApiInterface::class.java,
             ClientInterface::class.java.getMethod("getPet").returnType,
@@ -974,6 +997,11 @@ class ClientTest {
                         com.example.petstore.api.AdoptionsApiInterface::class.java.classLoader,
                         arrayOf(com.example.petstore.api.AdoptionsApiInterface::class.java),
                     ) { _, _, _ -> null } as com.example.petstore.api.AdoptionsApiInterface
+                override val health: com.example.petstore.api.HealthApiInterface =
+                    java.lang.reflect.Proxy.newProxyInstance(
+                        com.example.petstore.api.HealthApiInterface::class.java.classLoader,
+                        arrayOf(com.example.petstore.api.HealthApiInterface::class.java),
+                    ) { _, _, _ -> null } as com.example.petstore.api.HealthApiInterface
                 override val pet: com.example.petstore.api.PetApiInterface =
                     java.lang.reflect.Proxy.newProxyInstance(
                         com.example.petstore.api.PetApiInterface::class.java.classLoader,
@@ -996,6 +1024,7 @@ class ClientTest {
             }
 
         assertNotNull(fake.adoptions)
+        assertNotNull(fake.health)
         assertNotNull(fake.pet)
         assertNotNull(fake.problems)
         assertNotNull(fake.store)

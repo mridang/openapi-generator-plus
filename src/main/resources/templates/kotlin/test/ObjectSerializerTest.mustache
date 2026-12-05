@@ -4,6 +4,9 @@
 
 package {{invokerPackage}}
 
+{{#roundTripModels}}
+import {{modelPackage}}.{{classname}} as RoundTrip{{classname}}
+{{/roundTripModels}}
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -439,10 +442,12 @@ class ObjectSerializerTest {
 
         @Test
         @Tag("serializationobject188")
-        @DisplayName("an empty object serializes to an empty JSON object")
-        fun allNullPropertiesSerializeToAnEmptyObject() {
+        @DisplayName("an empty object serializes without its null fields")
+        fun allNullPropertiesSerializeWithoutTheirNullFields() {
             val category = {{modelPackage}}.Category(id = null, name = null)
-            assertEquals("{}", serializer.serialize(category))
+            val json = serializer.serialize(category)
+            assertFalse(json.contains("\"id\""), "serialized JSON should NOT contain null id, got: $json")
+            assertFalse(json.contains("\"name\""), "serialized JSON should NOT contain null name, got: $json")
         }
 
         @Test
@@ -459,7 +464,7 @@ class ObjectSerializerTest {
         @DisplayName("query parameters and model keys are written in the order given by the caller or schema")
         fun modelKeysAreWrittenInDeclarationOrder() {
             val category = {{modelPackage}}.Category(name = "x", id = 1L)
-            assertEquals("{\"id\":1,\"name\":\"x\"}", serializer.serialize(category))
+            assertEquals("{\"id\":1,\"name\":\"x\",\"type\":\"standard\"}", serializer.serialize(category))
         }
 
         @Test
@@ -4655,7 +4660,11 @@ class ObjectSerializerTest {
         val roundTrip = RoundTrip()
         val models: List<Pair<String, (String) -> Any?>> = listOf(
 {{#roundTripModels}}
-            "{{classname}}" to { json: String -> serializer.deserialize<{{modelPackage}}.{{classname}}>(json) },
+            "{{classname}}" to { json: String ->
+                serializer.deserialize<
+                    RoundTrip{{classname}},
+                >(json)
+            },
 {{/roundTripModels}}
         )
         for ((name, decode) in models) {

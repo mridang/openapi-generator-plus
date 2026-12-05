@@ -326,7 +326,7 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['label'] = options.label
+        request_body['label'] = options&.label
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           [],
@@ -392,8 +392,8 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['files'] = options.files
-        request_body['metadata'] = ::Petstore::Client::ValueSerializer.encoded_part(options.metadata, 'application/json', [])
+        request_body['files'] = options&.files
+        request_body['metadata'] = ::Petstore::Client::ValueSerializer.encoded_part(options&.metadata, 'application/json', [])
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],
@@ -470,6 +470,46 @@ module Petstore::Client
         )
       end
 
+      # Appends a note to a pet, where every option is optional and the body is a form
+      # @param pet_id [Integer]
+      # @param options [AppendPetNoteOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [nil]
+      # @raise [ApiError] if fails to make API call
+      def append_pet_note(pet_id, options = nil)
+        append_pet_note_with_http_info(pet_id, options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      def append_pet_note_with_http_info(pet_id, options = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.append_pet_note"
+        end
+
+        path = '/pet/{petId}/notes/append'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # @type var request_body: Hash[String, untyped]
+        request_body = {}
+        request_body['note'] = options.note unless options.nil? || options.note.nil?
+        request_body['pinned'] = options.pinned unless options.nil? || options.pinned.nil?
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          [],
+          'application/x-www-form-urlencoded',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.append_pet_note',
+          spec_operation_id: 'appendPetNote',
+          url_template: '/pet/{petId}/notes/append',
+          request_options: options
+        )
+      end
+
       # Attach files in a multipart/mixed request
       # Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
       # @param pet_id [Integer]
@@ -515,8 +555,8 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['file'] = options.file
-        request_body['caption'] = ::Petstore::Client::ValueSerializer.encoded_part(options.caption, 'text/markdown', [['X-Caption-Format', 'commonmark']]) unless options.caption.nil?
+        request_body['file'] = options&.file
+        request_body['caption'] = ::Petstore::Client::ValueSerializer.encoded_part(options.caption, 'text/markdown', [['X-Caption-Format', 'commonmark']]) unless options.nil? || options.caption.nil?
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],
@@ -2540,6 +2580,130 @@ module Petstore::Client
         )
       end
 
+      # Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+      # @param pet_id [Integer]
+      # @param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields [PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields]
+      # @param options [RecordPetCatalogEntryOptions] per-call options: the optional timeout, headers and max_retries
+      # @return [nil]
+      # @raise [ApiError] if fails to make API call
+      def record_pet_catalog_entry(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
+        record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      def record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.record_pet_catalog_entry"
+        end
+
+        if pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields' when calling PetApi.record_pet_catalog_entry"
+        end
+
+        path = '/pet/{petId}/catalog-entries'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, 'PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields')
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.record_pet_catalog_entry',
+          spec_operation_id: 'recordPetCatalogEntry',
+          url_template: '/pet/{petId}/catalog-entries',
+          request_options: options
+        )
+      end
+
+      # Registers a callback for a pet, with a uri query parameter and a required uri form field
+      # @param pet_id [Integer]
+      # @param options [RegisterPetWebhookOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [nil]
+      # @raise [ApiError] if fails to make API call
+      def register_pet_webhook(pet_id, options)
+        register_pet_webhook_with_http_info(pet_id, options).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      def register_pet_webhook_with_http_info(pet_id, options)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.register_pet_webhook"
+        end
+
+        if options.nil? || options.callback_uri.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'callback_uri' when calling PetApi.register_pet_webhook"
+        end
+
+        if options.callback_uri == ''
+          raise ArgumentError,
+                "Missing the required parameter 'callback_uri' when calling PetApi.register_pet_webhook"
+        end
+
+        if options.nil? || options.url.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'url' when calling PetApi.register_pet_webhook"
+        end
+
+        if options.url == ''
+          raise ArgumentError,
+                "Missing the required parameter 'url' when calling PetApi.register_pet_webhook"
+        end
+
+        path = '/pet/{petId}/webhooks'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        unless options.nil? || options.callback_uri.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'callbackUri', options.callback_uri, 'String', nil, 'form', true,
+              false
+            )
+          )
+        end
+        unless options.nil? || options.filter.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'filter', options.filter, 'Object', nil, 'form', true,
+              false
+            )
+          )
+        end
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # @type var request_body: Hash[String, untyped]
+        request_body = {}
+        request_body['Url'] = options&.url
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          [],
+          'application/x-www-form-urlencoded',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.register_pet_webhook',
+          spec_operation_id: 'registerPetWebhook',
+          url_template: '/pet/{petId}/webhooks',
+          request_options: options
+        )
+      end
+
       # Set the pet's profile photo
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # @param pet_id [Integer]
@@ -2802,19 +2966,19 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['nickname'] = options.nickname
-        request_body['tags'] = options.tags unless options.tags.nil?
-        request_body['note'] = options.note unless options.note.nil?
-        request_body['renewalDate'] = options.renewal_date unless options.renewal_date.nil?
-        request_body['reminder'] = options.reminder unless options.reminder.nil?
-        request_body['intervalDays'] = options.interval_days unless options.interval_days.nil?
-        request_body['ratio'] = options.ratio unless options.ratio.nil?
-        request_body['urgent'] = options.urgent unless options.urgent.nil?
-        request_body['snooze'] = options.snooze unless options.snooze.nil?
-        request_body['route'] = ::Petstore::Client::ValueSerializer.maybe_allow_reserved(options.route, true) unless options.route.nil?
+        request_body['nickname'] = options&.nickname
+        request_body['tags'] = options.tags unless options.nil? || options.tags.nil?
+        request_body['note'] = options.note unless options.nil? || options.note.nil?
+        request_body['renewalDate'] = options.renewal_date unless options.nil? || options.renewal_date.nil?
+        request_body['reminder'] = options.reminder unless options.nil? || options.reminder.nil?
+        request_body['intervalDays'] = options.interval_days unless options.nil? || options.interval_days.nil?
+        request_body['ratio'] = options.ratio unless options.nil? || options.ratio.nil?
+        request_body['urgent'] = options.urgent unless options.nil? || options.urgent.nil?
+        request_body['snooze'] = options.snooze unless options.nil? || options.snooze.nil?
+        request_body['route'] = ::Petstore::Client::ValueSerializer.maybe_allow_reserved(options.route, true) unless options.nil? || options.route.nil?
         # The field's Encoding Object sets style or explode, so the value is
         # written with the query-parameter styling and then form-encoded.
-        unless options.aliases.nil?
+        unless options.nil? || options.aliases.nil?
           request_body.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(
               'aliases', options.aliases, 'Array<String>', nil, 'pipeDelimited', false,
@@ -2949,7 +3113,7 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['file'] = options.file
+        request_body['file'] = options&.file
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],
@@ -3010,13 +3174,13 @@ module Petstore::Client
         header_params = {}
         # @type var request_body: Hash[String, untyped]
         request_body = {}
-        request_body['file'] = options.file
-        request_body['documentType'] = options.document_type unless options.document_type.nil?
-        request_body['notes'] = options.notes unless options.notes.nil?
-        request_body['isPrimary'] = options.is_primary unless options.is_primary.nil?
-        request_body['pageCount'] = options.page_count unless options.page_count.nil?
-        request_body['takenAt'] = options.taken_at unless options.taken_at.nil?
-        request_body['swatch'] = options.swatch unless options.swatch.nil?
+        request_body['file'] = options&.file
+        request_body['documentType'] = options.document_type unless options.nil? || options.document_type.nil?
+        request_body['notes'] = options.notes unless options.nil? || options.notes.nil?
+        request_body['isPrimary'] = options.is_primary unless options.nil? || options.is_primary.nil?
+        request_body['pageCount'] = options.page_count unless options.nil? || options.page_count.nil?
+        request_body['takenAt'] = options.taken_at unless options.nil? || options.taken_at.nil?
+        request_body['swatch'] = options.swatch unless options.nil? || options.swatch.nil?
         invoke_api_for_result(
           :POST, path, query_params, header_params, request_body,
           ['application/json'],

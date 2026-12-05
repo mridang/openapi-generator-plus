@@ -1,6 +1,6 @@
 {{#pathParams}}
 {{#required}}
-        if ({{paramName}} == null{{#isString}}{{^isUuid}} || {{paramName}}.isEmpty(){{/isUuid}}{{/isString}}) {
+        if ({{paramName}} == null{{#vendorExtensions.param.stringTyped}} || {{paramName}}.isEmpty(){{/vendorExtensions.param.stringTyped}}) {
             throw new IllegalArgumentException(
                     "Missing the required parameter '{{paramName}}' when calling {{classname}}.{{operationId}}");
         }
@@ -18,13 +18,13 @@
 {{#queryParams}}
 {{#required}}
 {{#vendorExtensions.param.queryRequiredNullable}}
-        if (java.util.Objects.isNull(options){{#isString}}{{^isUuid}} || (options.{{paramName}}() != null && options.{{paramName}}().isEmpty()){{/isUuid}}{{/isString}}) {
+        if (java.util.Objects.isNull(options){{#vendorExtensions.param.stringTyped}} || (options.{{paramName}}() != null && options.{{paramName}}().isEmpty()){{/vendorExtensions.param.stringTyped}}) {
             throw new IllegalArgumentException(
                     "Missing the required parameter '{{baseName}}' when calling {{classname}}.{{operationId}}");
         }
 {{/vendorExtensions.param.queryRequiredNullable}}
 {{^vendorExtensions.param.queryRequiredNullable}}
-        if ({{#vendorExtensions.op.optionsParamRequired}}java.util.Objects.isNull(options) || {{/vendorExtensions.op.optionsParamRequired}}options.{{paramName}}() == null{{#isString}}{{^isUuid}} || options.{{paramName}}().isEmpty(){{/isUuid}}{{/isString}}) {
+        if ({{#vendorExtensions.op.optionsParamRequired}}java.util.Objects.isNull(options) || {{/vendorExtensions.op.optionsParamRequired}}options.{{paramName}}() == null{{#vendorExtensions.param.stringTyped}} || options.{{paramName}}().isEmpty(){{/vendorExtensions.param.stringTyped}}) {
             throw new IllegalArgumentException(
                     "Missing the required parameter '{{baseName}}' when calling {{classname}}.{{operationId}}");
         }
@@ -33,7 +33,7 @@
 {{/queryParams}}
 {{#headerParams}}
 {{#required}}
-        if ({{#vendorExtensions.op.optionsParamRequired}}java.util.Objects.isNull(options) || {{/vendorExtensions.op.optionsParamRequired}}options.{{paramName}}() == null{{#isString}}{{^isUuid}} || options.{{paramName}}().isEmpty(){{/isUuid}}{{/isString}}) {
+        if ({{#vendorExtensions.op.optionsParamRequired}}java.util.Objects.isNull(options) || {{/vendorExtensions.op.optionsParamRequired}}options.{{paramName}}() == null{{#vendorExtensions.param.stringTyped}} || options.{{paramName}}().isEmpty(){{/vendorExtensions.param.stringTyped}}) {
             throw new IllegalArgumentException(
                     "Missing the required parameter '{{baseName}}' when calling {{classname}}.{{operationId}}");
         }
@@ -41,7 +41,7 @@
 {{/headerParams}}
 {{#formParams}}
 {{#required}}
-        if ({{#vendorExtensions.op.optionsParamRequired}}java.util.Objects.isNull(options) || {{/vendorExtensions.op.optionsParamRequired}}options.{{paramName}}() == null{{#isString}}{{^isUuid}} || options.{{paramName}}().isEmpty(){{/isUuid}}{{/isString}}) {
+        if ({{#vendorExtensions.op.optionsParamRequired}}java.util.Objects.isNull(options) || {{/vendorExtensions.op.optionsParamRequired}}options.{{paramName}}() == null{{#vendorExtensions.param.stringTyped}} || options.{{paramName}}().isEmpty(){{/vendorExtensions.param.stringTyped}}) {
             throw new IllegalArgumentException(
                     "Missing the required parameter '{{baseName}}' when calling {{classname}}.{{operationId}}");
         }
@@ -49,7 +49,7 @@
 {{/formParams}}
 {{#cookieParams}}
 {{#required}}
-        if ({{#vendorExtensions.op.optionsParamRequired}}java.util.Objects.isNull(options) || {{/vendorExtensions.op.optionsParamRequired}}options.{{paramName}}() == null{{#isString}}{{^isUuid}} || options.{{paramName}}().isEmpty(){{/isUuid}}{{/isString}}) {
+        if ({{#vendorExtensions.op.optionsParamRequired}}java.util.Objects.isNull(options) || {{/vendorExtensions.op.optionsParamRequired}}options.{{paramName}}() == null{{#vendorExtensions.param.stringTyped}} || options.{{paramName}}().isEmpty(){{/vendorExtensions.param.stringTyped}}) {
             throw new IllegalArgumentException(
                     "Missing the required parameter '{{baseName}}' when calling {{classname}}.{{operationId}}");
         }

@@ -3,11 +3,13 @@ from .get_adoption_options import GetAdoptionOptions as GetAdoptionOptions
 from .upload_adoption_contract_options import (
     UploadAdoptionContractOptions as UploadAdoptionContractOptions,
 )
+from .ping_health_options import PingHealthOptions as PingHealthOptions
 from .add_pet_options import AddPetOptions as AddPetOptions
 from .add_pet_label_options import AddPetLabelOptions as AddPetLabelOptions
 from .add_pet_label_form_options import AddPetLabelFormOptions as AddPetLabelFormOptions
 from .add_pet_photos_options import AddPetPhotosOptions as AddPetPhotosOptions
 from .add_pet_treatment_options import AddPetTreatmentOptions as AddPetTreatmentOptions
+from .append_pet_note_options import AppendPetNoteOptions as AppendPetNoteOptions
 from .attach_pet_files_options import AttachPetFilesOptions as AttachPetFilesOptions
 from .delete_pet_options import DeletePetOptions as DeletePetOptions
 from .download_pet_document_options import (
@@ -53,6 +55,12 @@ from .post_note_options import PostNoteOptions as PostNoteOptions
 from .post_note_xml_options import PostNoteXmlOptions as PostNoteXmlOptions
 from .read_pet_as_machine_options import (
     ReadPetAsMachineOptions as ReadPetAsMachineOptions,
+)
+from .record_pet_catalog_entry_options import (
+    RecordPetCatalogEntryOptions as RecordPetCatalogEntryOptions,
+)
+from .register_pet_webhook_options import (
+    RegisterPetWebhookOptions as RegisterPetWebhookOptions,
 )
 from .set_pet_avatar_options import SetPetAvatarOptions as SetPetAvatarOptions
 from .set_pet_avatar_jpeg_options import (

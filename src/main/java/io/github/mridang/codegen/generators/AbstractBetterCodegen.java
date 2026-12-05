@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
+import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,6 +49,7 @@ import java.util.Set;
 import java.util.EnumSet;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.apache.commons.text.StringEscapeUtils;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenDiscriminator;
@@ -117,6 +119,30 @@ import org.slf4j.LoggerFactory;
 public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AbstractBetterCodegen.class);
+
+    /** The swagger-parser system property that caps the code points of one YAML document. */
+    static final String MAX_YAML_CODE_POINTS = "maxYamlCodePoints";
+
+    /**
+     * The cap the generator raises the limit to when the user has not set one: SnakeYAML's
+     * default of 3 MB rejects large real specs such as the OpenAI API description (about 4 MB).
+     */
+    static final String MAX_YAML_CODE_POINTS_VALUE = "50000000";
+
+    static {
+        raiseYamlCodePointLimit();
+    }
+
+    /**
+     * Raises the YAML code-point limit swagger-parser reads, unless the user set one already. The
+     * parser reads it when a document is loaded, and a generator is always constructed before its
+     * spec is loaded, so the class initialiser runs in time.
+     */
+    static void raiseYamlCodePointLimit() {
+        if (System.getProperty(MAX_YAML_CODE_POINTS) == null) {
+            System.setProperty(MAX_YAML_CODE_POINTS, MAX_YAML_CODE_POINTS_VALUE);
+        }
+    }
 
     /** Default {@code errorPrefix}: the root error is OpenAPIException / OpenAPIError. */
     static final String DEFAULT_ERROR_PREFIX = "OpenAPI";
@@ -1011,6 +1037,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new ApplyReferenceOverridesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeNullTypeRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // An anyOf of untyped branches (anyOf: [{}, null]) is the untyped nullable schema.
+        new io.github.mridang.codegen.rules.CollapseUntypedAnyOfRule()
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeTypeArrayRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new io.github.mridang.codegen.rules.NormalizePatternPropertiesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
@@ -3412,20 +3441,35 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return false;
         }
         for (final Object candidate : allModels) {
-            if (!(candidate instanceof CodegenModel)) {
-                continue;
-            }
-            final CodegenModel model = (CodegenModel) candidate;
-            if (typeName.equals(model.classname)) {
-                final org.openapitools.codegen.CodegenComposedSchemas composed = model.getComposedSchemas();
-                return (model.oneOf != null && !model.oneOf.isEmpty())
-                        || (model.anyOf != null && !model.anyOf.isEmpty())
-                        || (composed != null
-                                && ((composed.getOneOf() != null && !composed.getOneOf().isEmpty())
-                                        || (composed.getAnyOf() != null && !composed.getAnyOf().isEmpty())));
+            if (candidate instanceof CodegenModel
+                    && typeName.equals(((CodegenModel) candidate).classname)) {
+                return isUnionComposite((CodegenModel) candidate);
             }
         }
         return false;
+    }
+
+    /**
+     * The same answer as {@link #isUnionModel(String, List)} from a map keyed by class name. A
+     * property decorator pass asks this once per property, so a linear scan of every model per
+     * property made a large spec quadratic.
+     */
+    protected static boolean isUnionModel(
+            @Nullable String typeName, Map<String, CodegenModel> modelsByName) {
+        if (typeName == null) {
+            return false;
+        }
+        final CodegenModel model = modelsByName.get(typeName);
+        return model != null && isUnionComposite(model);
+    }
+
+    private static boolean isUnionComposite(final CodegenModel model) {
+        final org.openapitools.codegen.CodegenComposedSchemas composed = model.getComposedSchemas();
+        return (model.oneOf != null && !model.oneOf.isEmpty())
+                || (model.anyOf != null && !model.anyOf.isEmpty())
+                || (composed != null
+                        && ((composed.getOneOf() != null && !composed.getOneOf().isEmpty())
+                                || (composed.getAnyOf() != null && !composed.getAnyOf().isEmpty())));
     }
 
     /**
@@ -7111,6 +7155,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 && openAPI.getOpenapi().trim().startsWith("3.2.");
     }
 
+    /**
+     * Copies whether the operation's Options argument may be null onto each of its
+     * query, header, form and cookie parameters as {@code vendorExtensions.param.optionsNullable}.
+     * A template iterating those parameters cannot see the operation decorator, and a language
+     * with flow-sensitive null analysis (C#) must not test a non-null Options for null: the test
+     * makes every later unguarded {@code options.X} a possible null dereference.
+     */
+    static void stampOptionsNullable(CodegenOperation op) {
+        final Object decorator = op.vendorExtensions == null ? null : op.vendorExtensions.get("op");
+        final boolean required = decorator instanceof Map
+                && Boolean.TRUE.equals(((Map<?, ?>) decorator).get("optionsParamRequired"));
+        for (final List<CodegenParameter> params :
+                Arrays.asList(op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            if (params == null) {
+                continue;
+            }
+            for (final CodegenParameter p : params) {
+                final Object d = p.vendorExtensions == null ? null : p.vendorExtensions.get("param");
+                if (d instanceof Map) {
+                    @SuppressWarnings("unchecked")
+                    final Map<String, Object> m = (Map<String, Object>) d;
+                    m.put("optionsNullable", !required);
+                }
+            }
+        }
+    }
+
     /** Runs {@link #populateParameterDecorators} over every entry of a list. */
     private void populateParameterDecoratorsForList(List<CodegenParameter> params) {
         if (params == null) {
@@ -7199,6 +7270,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 "requiredNullable".equals(querySerializationKind));
         d.put("queryStyled", "styled".equals(querySerializationKind));
 
+        // A required blank check (`value == null || value.isEmpty()`, `value == ""`) is valid only on
+        // the language's string type. A uri, uuid or date value can be a string schema that the
+        // language maps to its own type (java.net.URI, System.Uri), and that type has no such check.
+        d.put("stringTyped", param.isString && !param.isUuid
+                && Objects.equals(param.dataType, typeMapping.get("string")));
+
         // G1 — allowReserved (OAS): when true, RFC-3986 reserved characters in
         // a query value are left literal instead of percent-encoded. Carried
         // from the raw Parameter by the fromParameter override (no native
@@ -7259,7 +7336,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @SuppressWarnings("unchecked")
     protected void populatePropertyDecorators(
-            CodegenProperty property, List<Object> allModels) {
+            CodegenProperty property, Map<String, CodegenModel> modelsByName) {
         if (property == null) {
             return;
         }
@@ -7297,7 +7374,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // A property whose type is a oneOf or anyOf wrapper (a union component, or
         // the union an OAS 3.1 type array becomes) holds a wire value that need not
         // be an object, so a template decodes it through the union rules (#98).
-        d.put("complexTypeIsUnion", isUnionModel(property.complexType, allModels));
+        d.put("complexTypeIsUnion", isUnionModel(property.complexType, modelsByName));
         final boolean itemsComplexTypeIsEnum =
                 property.items != null && isEnumModel(property.items.complexType);
         d.put("itemsComplexTypeIsEnum", itemsComplexTypeIsEnum);
@@ -8475,16 +8552,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (operations != null) {
             final String classname = (String) operations.get("classname");
             if (classname != null) {
-                final String clientPropertyName = deriveClientPropertyName(classname);
+                final String groupName = deriveClientPropertyName(classname);
+                // A group named by a reserved word (the "default" tag) cannot be a field name, so the
+                // field takes the language's escaped spelling; the accessor keeps the plain name.
+                final String clientPropertyName =
+                        isReservedWord(groupName) ? escapeReservedWord(groupName) : groupName;
                 operations.put("clientPropertyName", clientPropertyName);
                 // The accessor suffix of the client interface (getPet): the property name with
                 // its first letter upper-cased, computed here because a template cannot do it.
                 operations.put(
                         "clientAccessorSuffix",
-                        clientPropertyName.isEmpty()
-                                ? clientPropertyName
-                                : Character.toUpperCase(clientPropertyName.charAt(0))
-                                        + clientPropertyName.substring(1));
+                        groupName.isEmpty()
+                                ? groupName
+                                : Character.toUpperCase(groupName.charAt(0))
+                                        + groupName.substring(1));
             }
             injectTagMetadata(operations);
             final List<CodegenOperation> ops =
@@ -8584,6 +8665,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     if (op.bodyParam != null) {
                         populateParameterDecorators(op.bodyParam);
                     }
+                    stampOptionsNullable(op);
                 }
             }
             putErrorSchemaImports(objs, ops);
@@ -10212,6 +10294,92 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         reconcileSignatureFilesManifest();
         runFormatterInDocker(getFormatterDockerImage(), getFormatterCommands());
+        enforceMaxLineLength();
+    }
+
+    /**
+     * The longest line, in characters, that the language's linter accepts. {@link #enforceMaxLineLength()}
+     * does nothing where this is zero, the default, so a language that does not enforce a limit (or has not
+     * declared one) is never touched.
+     *
+     * @return the line limit, or 0 when no limit is enforced
+     */
+    protected int maxLineLength() {
+        return 0;
+    }
+
+    /**
+     * Marks one line that is longer than {@link #maxLineLength()} so that the language's linter accepts
+     * that line and no other. Called with the whole file, so a mark can sit on the declaration that
+     * contains the line. The result may only insert lines (a long line then sits lower by the number
+     * inserted), and it must return the lines unchanged when the line already carries its mark.
+     *
+     * @param relativePath the file's path under the output directory, with forward slashes
+     * @param lines the file's lines, without their line terminators
+     * @param index the zero-based index of the long line in {@code lines}
+     * @return the lines with the mark applied, or {@code null} when the file is not one the language
+     *     lints, in which case the guard leaves it as it is
+     */
+    @Nullable
+    protected List<String> markLongLine(String relativePath, List<String> lines, int index) {
+        return null;
+    }
+
+    /**
+     * Runs after the formatter, so no later pass can undo a mark. Every file under the output
+     * directory is read as text, and each line still longer than {@link #maxLineLength()} is handed to
+     * {@link #markLongLine}. A file that is not text, or that the language does not claim, is not
+     * rewritten; a file that is rewritten differs only by the marks.
+     */
+    void enforceMaxLineLength() {
+        final int limit = maxLineLength();
+        if (limit <= 0) {
+            return;
+        }
+        final Path root = Path.of(getOutputDir());
+        final List<Path> files;
+        try (Stream<Path> walk = Files.walk(root)) {
+            files = walk.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot list the generated files in " + root, e);
+        }
+        for (Path file : files) {
+            final String relativePath = root.relativize(file).toString().replace('\\', '/');
+            markLongLinesOf(relativePath, file, limit);
+        }
+    }
+
+    private void markLongLinesOf(String relativePath, Path file, int limit) {
+        final List<String> original;
+        try {
+            original = List.of(Files.readString(file, StandardCharsets.UTF_8).split("\n", -1));
+        } catch (MalformedInputException e) {
+            return;
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read " + file, e);
+        }
+        List<String> current = original;
+        int i = 0;
+        while (i < current.size()) {
+            if (current.get(i).length() <= limit) {
+                i++;
+                continue;
+            }
+            final int before = current.size();
+            final List<String> marked = markLongLine(relativePath, current, i);
+            if (marked == null) {
+                return;
+            }
+            current = List.copyOf(marked);
+            i += current.size() - before + 1;
+        }
+        if (!current.equals(original)) {
+            try {
+                Files.writeString(file, String.join("\n", current), StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new UncheckedIOException("Cannot write " + file, e);
+            }
+        }
     }
 
     /**
@@ -10543,10 +10711,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // Decorator pass over model properties — runs BEFORE the
         // operation-level decorator pass (postProcessAllModels precedes
         // postProcessOperationsWithModels in the codegen pipeline).
-        final List<Object> allModelsForDecorator = new ArrayList<>();
+        final Map<String, CodegenModel> modelsByName = new java.util.HashMap<>();
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
-                allModelsForDecorator.add(modelMap.getModel());
+                modelsByName.putIfAbsent(modelMap.getModel().classname, modelMap.getModel());
             }
         }
         for (final ModelsMap modelsMap : result.values()) {
@@ -10554,12 +10722,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 final CodegenModel model = modelMap.getModel();
                 if (model.vars != null) {
                     for (final CodegenProperty prop : model.vars) {
-                        populatePropertyDecorators(prop, allModelsForDecorator);
+                        populatePropertyDecorators(prop, modelsByName);
                     }
                 }
                 if (model.allVars != null) {
                     for (final CodegenProperty prop : model.allVars) {
-                        populatePropertyDecorators(prop, allModelsForDecorator);
+                        populatePropertyDecorators(prop, modelsByName);
                     }
                 }
             }

@@ -23,6 +23,7 @@ import com.example.petstore.api.options.AddPetLabelOptions
 import com.example.petstore.api.options.AddPetOptions
 import com.example.petstore.api.options.AddPetPhotosOptions
 import com.example.petstore.api.options.AddPetTreatmentOptions
+import com.example.petstore.api.options.AppendPetNoteOptions
 import com.example.petstore.api.options.AttachPetFilesOptions
 import com.example.petstore.api.options.CreateAdoptionOptions
 import com.example.petstore.api.options.DeletePetOptions
@@ -54,6 +55,8 @@ import com.example.petstore.api.options.ListPetsAfterOptions
 import com.example.petstore.api.options.PostNoteOptions
 import com.example.petstore.api.options.PostNoteXmlOptions
 import com.example.petstore.api.options.ReadPetAsMachineOptions
+import com.example.petstore.api.options.RecordPetCatalogEntryOptions
+import com.example.petstore.api.options.RegisterPetWebhookOptions
 import com.example.petstore.api.options.SetPetAvatarJpegOptions
 import com.example.petstore.api.options.SetPetAvatarOptions
 import com.example.petstore.api.options.SetPetAvatarPngOptions
@@ -81,6 +84,7 @@ import com.example.petstore.models.PetNotePage
 import com.example.petstore.models.PetOffsetPage
 import com.example.petstore.models.PetPageNumberPage
 import com.example.petstore.models.PetPassport
+import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 import com.example.petstore.models.PetTreatment
 import com.example.petstore.models.Photo
 import com.example.petstore.models.PostNoteRequest
@@ -240,7 +244,10 @@ class PetApi :
         pet: Pet,
         options: AddPetOptions?,
     ): Pet =
-        addPetWithHttpInfo(pet, options).let { result ->
+        addPetWithHttpInfo(
+            pet,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for addPet but received none",
@@ -264,7 +271,9 @@ class PetApi :
         var path = "/pet"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Pet>(
+        return invokeApiForResult<
+            Pet,
+        >(
             "POST",
             path,
             queryParams,
@@ -297,7 +306,11 @@ class PetApi :
         petLabel: PetLabel,
         options: AddPetLabelOptions?,
     ) {
-        addPetLabelWithHttpInfo(petId, petLabel, options)
+        addPetLabelWithHttpInfo(
+            petId,
+            petLabel,
+            options,
+        )
     }
 
     /** Same as [addPetLabel] but returns the full [ApiResult] (status code, headers and body). */
@@ -355,7 +368,10 @@ class PetApi :
         petId: Long,
         options: AddPetLabelFormOptions,
     ) {
-        addPetLabelFormWithHttpInfo(petId, options)
+        addPetLabelFormWithHttpInfo(
+            petId,
+            options,
+        )
     }
 
     /** Same as [addPetLabelForm] but returns the full [ApiResult] (status code, headers and body). */
@@ -419,7 +435,10 @@ class PetApi :
         petId: Long,
         options: AddPetPhotosOptions,
     ): List<Photo> =
-        addPetPhotosWithHttpInfo(petId, options).let { result ->
+        addPetPhotosWithHttpInfo(
+            petId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for addPetPhotos but received none",
@@ -463,7 +482,9 @@ class PetApi :
                 linkedMapOf(),
             )
 
-        return invokeApiForResult<List<Photo>>(
+        return invokeApiForResult<
+            List<Photo>,
+        >(
             "POST",
             path,
             queryParams,
@@ -495,7 +516,11 @@ class PetApi :
         petTreatment: PetTreatment,
         options: AddPetTreatmentOptions?,
     ): PetTreatment =
-        addPetTreatmentWithHttpInfo(petId, petTreatment, options).let { result ->
+        addPetTreatmentWithHttpInfo(
+            petId,
+            petTreatment,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for addPetTreatment but received none",
@@ -528,7 +553,9 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<PetTreatment>(
+        return invokeApiForResult<
+            PetTreatment,
+        >(
             "POST",
             path,
             queryParams,
@@ -548,6 +575,69 @@ class PetApi :
     }
 
     /**
+     * Appends a note to a pet, where every option is optional and the body is a form
+     * @param petId  (required)
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun appendPetNote(
+        petId: Long,
+        options: AppendPetNoteOptions?,
+    ) {
+        appendPetNoteWithHttpInfo(
+            petId,
+            options,
+        )
+    }
+
+    /** Same as [appendPetNote] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun appendPetNoteWithHttpInfo(
+        petId: Long,
+        options: AppendPetNoteOptions?,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.appendPetNote"
+        }
+        var path =
+            "/pet/{petId}/notes/append"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        val formBody = mutableMapOf<String, Any?>()
+        if (options?.note != null) {
+            formBody["note"] = options!!.note
+        }
+        if (options?.pinned != null) {
+            formBody["pinned"] = options!!.pinned
+        }
+
+        return invokeApiForResult<Unit>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            formBody,
+            arrayOf(),
+            "application/x-www-form-urlencoded",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.appendPetNote",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "appendPetNote",
+            urlTemplate = "/pet/{petId}/notes/append",
+        )
+    }
+
+    /**
      * Attach files in a multipart/mixed request
      * Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
      * @param petId  (required)
@@ -559,7 +649,10 @@ class PetApi :
         petId: Long,
         options: AttachPetFilesOptions,
     ): ApiResponse =
-        attachPetFilesWithHttpInfo(petId, options).let { result ->
+        attachPetFilesWithHttpInfo(
+            petId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for attachPetFiles but received none",
@@ -602,7 +695,9 @@ class PetApi :
                 )
         }
 
-        return invokeApiForResult<ApiResponse>(
+        return invokeApiForResult<
+            ApiResponse,
+        >(
             "POST",
             path,
             queryParams,
@@ -633,7 +728,10 @@ class PetApi :
         adoption: Adoption,
         options: CreateAdoptionOptions?,
     ): Adoption =
-        createAdoptionWithHttpInfo(adoption, options).let { result ->
+        createAdoptionWithHttpInfo(
+            adoption,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for createAdoption but received none",
@@ -657,7 +755,9 @@ class PetApi :
         var path = "/adoptions"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Adoption>(
+        return invokeApiForResult<
+            Adoption,
+        >(
             "POST",
             path,
             queryParams,
@@ -688,7 +788,10 @@ class PetApi :
         petId: Long,
         options: DeletePetOptions?,
     ) {
-        deletePetWithHttpInfo(petId, options)
+        deletePetWithHttpInfo(
+            petId,
+            options,
+        )
     }
 
     /** Same as [deletePet] but returns the full [ApiResult] (status code, headers and body). */
@@ -719,6 +822,8 @@ class PetApi :
             // value must fail closed here to prevent request-header injection,
             // rather than being interpolated raw into the Cookie header.
             val cookieName = "api_key"
+
+            @Suppress("ktlint:standard:max-line-length")
             val cookieValue = ValueSerializer.serializeStyled("api_key", options!!.apiKey, "cookie", "String", null, "form", true) as String
             require(isValidCookieName(cookieName)) {
                 "Cookie name '$cookieName' contains characters forbidden by RFC 6265"
@@ -765,7 +870,11 @@ class PetApi :
         documentId: Long,
         options: DownloadPetDocumentOptions?,
     ): ByteStream =
-        downloadPetDocumentWithHttpInfo(petId, documentId, options).let { result ->
+        downloadPetDocumentWithHttpInfo(
+            petId,
+            documentId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for downloadPetDocument but received none",
@@ -830,7 +939,10 @@ class PetApi :
         bornOn: LocalDate,
         options: FindPetsBornOnOptions?,
     ): List<Pet> =
-        findPetsBornOnWithHttpInfo(bornOn, options).let { result ->
+        findPetsBornOnWithHttpInfo(
+            bornOn,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for findPetsBornOn but received none",
@@ -859,7 +971,9 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<List<Pet>>(
+        return invokeApiForResult<
+            List<Pet>,
+        >(
             "GET",
             path,
             queryParams,
@@ -890,7 +1004,9 @@ class PetApi :
      */
     @Deprecated("This operation is deprecated.")
     override suspend fun findPetsByStatus(options: FindPetsByStatusOptions?): List<Pet> =
-        findPetsByStatusWithHttpInfo(options).let { result ->
+        findPetsByStatusWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for findPetsByStatus but received none",
@@ -936,7 +1052,9 @@ class PetApi :
             headerParams["Report-Date"] =
                 ValueSerializer.serializeStyled("Report-Date", options!!.reportDate, "header", "LocalDate", null, "simple", false) as String
         }
-        return invokeApiForResult<List<Pet>>(
+        return invokeApiForResult<
+            List<Pet>,
+        >(
             "GET",
             path,
             queryParams,
@@ -968,7 +1086,11 @@ class PetApi :
         server: GetExternalPetInfoServer?,
         options: GetExternalPetInfoOptions?,
     ): Pet =
-        getExternalPetInfoWithHttpInfo(petId, server, options).let { result ->
+        getExternalPetInfoWithHttpInfo(
+            petId,
+            server,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getExternalPetInfo but received none",
@@ -1004,7 +1126,9 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Pet>(
+        return invokeApiForResult<
+            Pet,
+        >(
             "GET",
             path,
             queryParams,
@@ -1036,7 +1160,11 @@ class PetApi :
         server: GetMultiServerPetInfoServer?,
         options: GetMultiServerPetInfoOptions?,
     ): Pet =
-        getMultiServerPetInfoWithHttpInfo(petId, server, options).let { result ->
+        getMultiServerPetInfoWithHttpInfo(
+            petId,
+            server,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getMultiServerPetInfo but received none",
@@ -1072,7 +1200,9 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Pet>(
+        return invokeApiForResult<
+            Pet,
+        >(
             "GET",
             path,
             queryParams,
@@ -1104,7 +1234,10 @@ class PetApi :
         petId: Long,
         options: GetPetAvatarOptions?,
     ): ByteStream =
-        getPetAvatarWithHttpInfo(petId, options).let { result ->
+        getPetAvatarWithHttpInfo(
+            petId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getPetAvatar but received none",
@@ -1164,7 +1297,10 @@ class PetApi :
         petId: Long,
         options: GetPetAvatarThumbnailOptions?,
     ): ByteArray =
-        getPetAvatarThumbnailWithHttpInfo(petId, options).let { result ->
+        getPetAvatarThumbnailWithHttpInfo(
+            petId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getPetAvatarThumbnail but received none",
@@ -1193,7 +1329,9 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<ByteArray>(
+        return invokeApiForResult<
+            ByteArray,
+        >(
             "GET",
             path,
             queryParams,
@@ -1227,12 +1365,17 @@ class PetApi :
      * @deprecated This operation is deprecated.
      */
     @Deprecated("This operation is deprecated.")
+    @Suppress("ktlint:standard:max-line-length")
     override suspend fun getPetById(
         petId: Long,
         server: GetPetByIdServer?,
         options: GetPetByIdOptions?,
     ): Pet =
-        getPetByIdWithHttpInfo(petId, server, options).let { result ->
+        getPetByIdWithHttpInfo(
+            petId,
+            server,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getPetById but received none",
@@ -1269,7 +1412,9 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Pet>(
+        return invokeApiForResult<
+            Pet,
+        >(
             "GET",
             path,
             queryParams,
@@ -1299,7 +1444,10 @@ class PetApi :
         name: String,
         options: GetPetByNameOptions,
     ): Pet =
-        getPetByNameWithHttpInfo(name, options).let { result ->
+        getPetByNameWithHttpInfo(
+            name,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getPetByName but received none",
@@ -1359,7 +1507,9 @@ class PetApi :
                 "simple",
                 false,
             ) as String
-        return invokeApiForResult<Pet>(
+        return invokeApiForResult<
+            Pet,
+        >(
             "GET",
             path,
             queryParams,
@@ -1385,7 +1535,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun getPetByNote(options: GetPetByNoteOptions): Pet =
-        getPetByNoteWithHttpInfo(options).let { result ->
+        getPetByNoteWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getPetByNote but received none",
@@ -1428,7 +1580,9 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Pet>(
+        return invokeApiForResult<
+            Pet,
+        >(
             "GET",
             path,
             queryParams,
@@ -1456,11 +1610,15 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @Suppress("ktlint:standard:max-line-length")
     override suspend fun getPetPassport(
         petId: Long,
         options: GetPetPassportOptions?,
     ): PetPassport =
-        getPetPassportWithHttpInfo(petId, options).let { result ->
+        getPetPassportWithHttpInfo(
+            petId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getPetPassport but received none",
@@ -1489,7 +1647,9 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<PetPassport>(
+        return invokeApiForResult<
+            PetPassport,
+        >(
             "GET",
             path,
             queryParams,
@@ -1523,7 +1683,11 @@ class PetApi :
         photoId: Long,
         options: GetPetPhotoOptions?,
     ): ByteStream =
-        getPetPhotoWithHttpInfo(petId, photoId, options).let { result ->
+        getPetPhotoWithHttpInfo(
+            petId,
+            photoId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getPetPhoto but received none",
@@ -1595,7 +1759,11 @@ class PetApi :
         asOf: LocalDate,
         options: GetPetSummaryOptions,
     ): String =
-        getPetSummaryWithHttpInfo(petId, asOf, options).let { result ->
+        getPetSummaryWithHttpInfo(
+            petId,
+            asOf,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getPetSummary but received none",
@@ -1653,6 +1821,8 @@ class PetApi :
             // value must fail closed here to prevent request-header injection,
             // rather than being interpolated raw into the Cookie header.
             val cookieName = "session"
+
+            @Suppress("ktlint:standard:max-line-length")
             val cookieValue = ValueSerializer.serializeStyled("session", options.session, "cookie", "String", null, "form", true) as String
             require(isValidCookieName(cookieName)) {
                 "Cookie name '$cookieName' contains characters forbidden by RFC 6265"
@@ -1665,7 +1835,9 @@ class PetApi :
         if (cookieParts.isNotEmpty()) {
             headerParams["Cookie"] = cookieParts.joinToString("; ")
         }
-        return invokeApiForResult<String>(
+        return invokeApiForResult<
+            String,
+        >(
             "GET",
             path,
             queryParams,
@@ -1697,7 +1869,11 @@ class PetApi :
         tagName: String,
         options: GetPetTagOptions?,
     ): Pet =
-        getPetTagWithHttpInfo(petId, tagName, options).let { result ->
+        getPetTagWithHttpInfo(
+            petId,
+            tagName,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getPetTag but received none",
@@ -1807,7 +1983,9 @@ class PetApi :
                     false,
                 ) as String
         }
-        return invokeApiForResult<Pet>(
+        return invokeApiForResult<
+            Pet,
+        >(
             "GET",
             path,
             queryParams,
@@ -1839,7 +2017,11 @@ class PetApi :
         server: GetStagingPetInfoServer?,
         options: GetStagingPetInfoOptions?,
     ): Pet =
-        getStagingPetInfoWithHttpInfo(petId, server, options).let { result ->
+        getStagingPetInfoWithHttpInfo(
+            petId,
+            server,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getStagingPetInfo but received none",
@@ -1875,7 +2057,9 @@ class PetApi :
         }
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Pet>(
+        return invokeApiForResult<
+            Pet,
+        >(
             "GET",
             path,
             queryParams,
@@ -1901,7 +2085,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listPetArchive(options: ListPetArchiveOptions?): PetArchivePage =
-        listPetArchiveWithHttpInfo(options).let { result ->
+        listPetArchiveWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listPetArchive but received none",
@@ -1927,7 +2113,9 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<PetArchivePage>(
+        return invokeApiForResult<
+            PetArchivePage,
+        >(
             "GET",
             path,
             queryParams,
@@ -1953,7 +2141,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listPetCatalog(options: ListPetCatalogOptions?): PetCatalogPage =
-        listPetCatalogWithHttpInfo(options).let { result ->
+        listPetCatalogWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listPetCatalog but received none",
@@ -1987,7 +2177,9 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<PetCatalogPage>(
+        return invokeApiForResult<
+            PetCatalogPage,
+        >(
             "GET",
             path,
             queryParams,
@@ -2038,7 +2230,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listPetEvents(options: ListPetEventsOptions?): PetEventPage =
-        listPetEventsWithHttpInfo(options).let { result ->
+        listPetEventsWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listPetEvents but received none",
@@ -2064,7 +2258,9 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<PetEventPage>(
+        return invokeApiForResult<
+            PetEventPage,
+        >(
             "GET",
             path,
             queryParams,
@@ -2115,7 +2311,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listPetFeed(options: ListPetFeedOptions?): List<Pet> =
-        listPetFeedWithHttpInfo(options).let { result ->
+        listPetFeedWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listPetFeed but received none",
@@ -2151,7 +2349,9 @@ class PetApi :
             path = pageUrl
             queryParams.clear()
         }
-        return invokeApiForResult<List<Pet>>(
+        return invokeApiForResult<
+            List<Pet>,
+        >(
             "GET",
             path,
             queryParams,
@@ -2196,7 +2396,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listPetMatches(options: ListPetMatchesOptions?): PetMatchPage =
-        listPetMatchesWithHttpInfo(options).let { result ->
+        listPetMatchesWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listPetMatches but received none",
@@ -2222,7 +2424,9 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<PetMatchPage>(
+        return invokeApiForResult<
+            PetMatchPage,
+        >(
             "GET",
             path,
             queryParams,
@@ -2248,7 +2452,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listPetNextUrl(options: ListPetNextUrlOptions?): PetNextUrlPage =
-        listPetNextUrlWithHttpInfo(options).let { result ->
+        listPetNextUrlWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listPetNextUrl but received none",
@@ -2285,7 +2491,9 @@ class PetApi :
             path = pageUrl
             queryParams.clear()
         }
-        return invokeApiForResult<PetNextUrlPage>(
+        return invokeApiForResult<
+            PetNextUrlPage,
+        >(
             "GET",
             path,
             queryParams,
@@ -2331,7 +2539,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listPetNotes(options: ListPetNotesOptions?): PetNotePage =
-        listPetNotesWithHttpInfo(options).let { result ->
+        listPetNotesWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listPetNotes but received none",
@@ -2357,7 +2567,9 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<PetNotePage>(
+        return invokeApiForResult<
+            PetNotePage,
+        >(
             "GET",
             path,
             queryParams,
@@ -2408,7 +2620,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listPetOffsets(options: ListPetOffsetsOptions?): PetOffsetPage =
-        listPetOffsetsWithHttpInfo(options).let { result ->
+        listPetOffsetsWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listPetOffsets but received none",
@@ -2442,7 +2656,9 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<PetOffsetPage>(
+        return invokeApiForResult<
+            PetOffsetPage,
+        >(
             "GET",
             path,
             queryParams,
@@ -2493,7 +2709,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listPetPageNumbers(options: ListPetPageNumbersOptions?): PetPageNumberPage =
-        listPetPageNumbersWithHttpInfo(options).let { result ->
+        listPetPageNumbersWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listPetPageNumbers but received none",
@@ -2527,7 +2745,9 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<PetPageNumberPage>(
+        return invokeApiForResult<
+            PetPageNumberPage,
+        >(
             "GET",
             path,
             queryParams,
@@ -2578,7 +2798,9 @@ class PetApi :
      * @throws ApiException if fails to make API call
      */
     override suspend fun listPetsAfter(options: ListPetsAfterOptions?): PetAfterPage =
-        listPetsAfterWithHttpInfo(options).let { result ->
+        listPetsAfterWithHttpInfo(
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for listPetsAfter but received none",
@@ -2612,7 +2834,9 @@ class PetApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<PetAfterPage>(
+        return invokeApiForResult<
+            PetAfterPage,
+        >(
             "GET",
             path,
             queryParams,
@@ -2667,7 +2891,10 @@ class PetApi :
         postNoteRequest: PostNoteRequest,
         options: PostNoteOptions?,
     ) {
-        postNoteWithHttpInfo(postNoteRequest, options)
+        postNoteWithHttpInfo(
+            postNoteRequest,
+            options,
+        )
     }
 
     /** Same as [postNote] but returns the full [ApiResult] (status code, headers and body). */
@@ -2714,7 +2941,10 @@ class PetApi :
         postNoteRequest: PostNoteRequest,
         options: PostNoteXmlOptions?,
     ) {
-        postNoteXmlWithHttpInfo(postNoteRequest, options)
+        postNoteXmlWithHttpInfo(
+            postNoteRequest,
+            options,
+        )
     }
 
     /** Same as [postNoteXml] but returns the full [ApiResult] (status code, headers and body). */
@@ -2765,7 +2995,10 @@ class PetApi :
         petId: Long,
         options: ReadPetAsMachineOptions?,
     ): Pet =
-        readPetAsMachineWithHttpInfo(petId, options).let { result ->
+        readPetAsMachineWithHttpInfo(
+            petId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for readPetAsMachine but received none",
@@ -2794,7 +3027,9 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Pet>(
+        return invokeApiForResult<
+            Pet,
+        >(
             "GET",
             path,
             queryParams,
@@ -2814,6 +3049,150 @@ class PetApi :
     }
 
     /**
+     * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+     * @param petId  (required)
+     * @param petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields  (required)
+     * @param options the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun recordPetCatalogEntry(
+        petId: Long,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: RecordPetCatalogEntryOptions?,
+    ) {
+        recordPetCatalogEntryWithHttpInfo(
+            petId,
+            petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            options,
+        )
+    }
+
+    /** Same as [recordPetCatalogEntry] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun recordPetCatalogEntryWithHttpInfo(
+        petId: Long,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: RecordPetCatalogEntryOptions?,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options?.timeout
+        val callHeaders: Map<String, String>? = options?.headers
+        val callMaxRetries: Int? = options?.maxRetries
+
+        @Suppress("ktlint:standard:max-line-length")
+        val callRawQuery: String? = options?.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.recordPetCatalogEntry"
+        }
+        requireNotNull(petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+            "Missing the required parameter 'petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields' when calling PetApi.recordPetCatalogEntry"
+        }
+        var path =
+            "/pet/{petId}/catalog-entries"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Unit>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+            arrayOf(),
+            "application/json",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.recordPetCatalogEntry",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "recordPetCatalogEntry",
+            urlTemplate = "/pet/{petId}/catalog-entries",
+        )
+    }
+
+    /**
+     * Registers a callback for a pet, with a uri query parameter and a required uri form field
+     * @param petId  (required)
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun registerPetWebhook(
+        petId: Long,
+        options: RegisterPetWebhookOptions,
+    ) {
+        registerPetWebhookWithHttpInfo(
+            petId,
+            options,
+        )
+    }
+
+    /** Same as [registerPetWebhook] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun registerPetWebhookWithHttpInfo(
+        petId: Long,
+        options: RegisterPetWebhookOptions,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options.timeout
+        val callHeaders: Map<String, String>? = options.headers
+        val callMaxRetries: Int? = options.maxRetries
+        val callRawQuery: String? = options.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.registerPetWebhook"
+        }
+        requireNotNull(options.callbackUri) {
+            "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook"
+        }
+        requireNotNull(options.urlParam) {
+            "Missing the required parameter 'urlParam' when calling PetApi.registerPetWebhook"
+        }
+        var path =
+            "/pet/{petId}/webhooks"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        ValueSerializer.putQuery(
+            queryParams,
+            "callbackUri",
+            ValueSerializer.serializeStyled("callbackUri", options.callbackUri, "query", "URI", null, "form", true),
+            false,
+        )
+        if (options.filter != null) {
+            ValueSerializer.putQuery(
+                queryParams,
+                "filter",
+                ValueSerializer.serializeStyled("filter", options.filter, "query", "Any", null, "form", true),
+                false,
+            )
+        }
+        val headerParams = mutableMapOf<String, String>()
+        val formBody = mutableMapOf<String, Any?>()
+        formBody["Url"] = options.urlParam
+
+        return invokeApiForResult<Unit>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            formBody,
+            arrayOf(),
+            "application/x-www-form-urlencoded",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.registerPetWebhook",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "registerPetWebhook",
+            urlTemplate = "/pet/{petId}/webhooks",
+        )
+    }
+
+    /**
      * Set the pet's profile photo
      * Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
      * @param petId  (required)
@@ -2822,12 +3201,17 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetAvatar(
         petId: Long,
         setPetAvatarRequest: SetPetAvatarRequest,
         options: SetPetAvatarOptions?,
     ) {
-        setPetAvatarWithHttpInfo(petId, setPetAvatarRequest, options)
+        setPetAvatarWithHttpInfo(
+            petId,
+            setPetAvatarRequest,
+            options,
+        )
     }
 
     /** Same as [setPetAvatar] but returns the full [ApiResult] (status code, headers and body). */
@@ -2882,12 +3266,17 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetAvatarJpeg(
         petId: Long,
         body: BodySource,
         options: SetPetAvatarJpegOptions?,
     ) {
-        setPetAvatarJpegWithHttpInfo(petId, body, options)
+        setPetAvatarJpegWithHttpInfo(
+            petId,
+            body,
+            options,
+        )
     }
 
     /** Same as [setPetAvatarJpeg] but returns the full [ApiResult] (status code, headers and body). */
@@ -2942,12 +3331,17 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetAvatarPng(
         petId: Long,
         body: BodySource,
         options: SetPetAvatarPngOptions?,
     ) {
-        setPetAvatarPngWithHttpInfo(petId, body, options)
+        setPetAvatarPngWithHttpInfo(
+            petId,
+            body,
+            options,
+        )
     }
 
     /** Same as [setPetAvatarPng] but returns the full [ApiResult] (status code, headers and body). */
@@ -3007,7 +3401,11 @@ class PetApi :
         setPetAvatarThumbnailRequest: SetPetAvatarThumbnailRequest,
         options: SetPetAvatarThumbnailOptions?,
     ) {
-        setPetAvatarThumbnailWithHttpInfo(petId, setPetAvatarThumbnailRequest, options)
+        setPetAvatarThumbnailWithHttpInfo(
+            petId,
+            setPetAvatarThumbnailRequest,
+            options,
+        )
     }
 
     /** Same as [setPetAvatarThumbnail] but returns the full [ApiResult] (status code, headers and body). */
@@ -3062,11 +3460,15 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetPreferences(
         petId: Long,
         options: SetPetPreferencesOptions,
     ): ApiResponse =
-        setPetPreferencesWithHttpInfo(petId, options).let { result ->
+        setPetPreferencesWithHttpInfo(
+            petId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for setPetPreferences but received none",
@@ -3139,7 +3541,9 @@ class PetApi :
             )
         }
 
-        return invokeApiForResult<ApiResponse>(
+        return invokeApiForResult<
+            ApiResponse,
+        >(
             "POST",
             path,
             queryParams,
@@ -3173,7 +3577,11 @@ class PetApi :
         pet: Pet,
         options: UpdatePetOptions?,
     ): Pet =
-        updatePetWithHttpInfo(petId, pet, options).let { result ->
+        updatePetWithHttpInfo(
+            petId,
+            pet,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for updatePet but received none",
@@ -3206,7 +3614,9 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Pet>(
+        return invokeApiForResult<
+            Pet,
+        >(
             "PUT",
             path,
             queryParams,
@@ -3238,7 +3648,10 @@ class PetApi :
         petId: Long,
         options: UploadPetCertificateOptions,
     ): ApiResponse =
-        uploadPetCertificateWithHttpInfo(petId, options).let { result ->
+        uploadPetCertificateWithHttpInfo(
+            petId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for uploadPetCertificate but received none",
@@ -3273,7 +3686,9 @@ class PetApi :
         val formBody = mutableMapOf<String, Any?>()
         formBody["file"] = options._file
 
-        return invokeApiForResult<ApiResponse>(
+        return invokeApiForResult<
+            ApiResponse,
+        >(
             "POST",
             path,
             queryParams,
@@ -3301,11 +3716,15 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @Suppress("ktlint:standard:max-line-length")
     override suspend fun uploadPetDocument(
         petId: Long,
         options: UploadPetDocumentOptions,
     ): ApiResponse =
-        uploadPetDocumentWithHttpInfo(petId, options).let { result ->
+        uploadPetDocumentWithHttpInfo(
+            petId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for uploadPetDocument but received none",
@@ -3358,7 +3777,9 @@ class PetApi :
             formBody["swatch"] = options.swatch
         }
 
-        return invokeApiForResult<ApiResponse>(
+        return invokeApiForResult<
+            ApiResponse,
+        >(
             "POST",
             path,
             queryParams,
@@ -3387,12 +3808,17 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @Suppress("ktlint:standard:max-line-length")
     override suspend fun uploadPetDocumentOctet(
         petId: Long,
         body: BodySource,
         options: UploadPetDocumentOctetOptions?,
     ): ApiResponse =
-        uploadPetDocumentOctetWithHttpInfo(petId, body, options).let { result ->
+        uploadPetDocumentOctetWithHttpInfo(
+            petId,
+            body,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for uploadPetDocumentOctet but received none",
@@ -3425,7 +3851,9 @@ class PetApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<ApiResponse>(
+        return invokeApiForResult<
+            ApiResponse,
+        >(
             "POST",
             path,
             queryParams,
@@ -3455,13 +3883,19 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
+    @Suppress("ktlint:standard:max-line-length")
     override suspend fun uploadPetScan(
         petId: Long,
         body: BodySource,
         options: UploadPetScanOptions?,
         requestContentType: String?,
     ): ByteStream =
-        uploadPetScanWithHttpInfo(petId, body, options, requestContentType).let { result ->
+        uploadPetScanWithHttpInfo(
+            petId,
+            body,
+            options,
+            requestContentType,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for uploadPetScan but received none",

@@ -39,6 +39,16 @@ public class Category {
   @Nullable
   public final String name;
 
+  /** A free-form value, or null. An anyOf of untyped branches. */
+  @JsonProperty("annotation")
+  @Nullable
+  public final Object annotation;
+
+  /** The {@code type} property. */
+  @JsonProperty("type")
+  @Nullable
+  public final String type;
+
   /** Creates an instance with every property at its default. */
   public Category() {
     this(new Builder());
@@ -51,6 +61,8 @@ public class Category {
     builder.requireNullableProperties();
     this.id = builder.id;
     this.name = builder.name;
+    this.annotation = builder.annotation;
+    this.type = builder.type;
   }
 
   /**
@@ -72,6 +84,8 @@ public class Category {
     Builder builder = new Builder();
     builder.id = this.id;
     builder.name = this.name;
+    builder.annotation = this.annotation;
+    builder.type = this.type;
     return builder;
   }
 
@@ -86,6 +100,8 @@ public class Category {
   public static final class Builder {
     @Nullable private Long id;
     @Nullable private String name;
+    @Nullable private Object annotation;
+    @Nullable private String type = "standard";
 
     private Builder() {}
 
@@ -110,6 +126,30 @@ public class Category {
     @JsonProperty("name")
     public Builder name(@Nullable String name) {
       this.name = name;
+      return this;
+    }
+
+    /**
+     * Sets the "annotation" property.
+     *
+     * @param annotation the new value
+     * @return this builder
+     */
+    @JsonProperty("annotation")
+    public Builder annotation(@Nullable Object annotation) {
+      this.annotation = annotation;
+      return this;
+    }
+
+    /**
+     * Sets the "type" property.
+     *
+     * @param type the new value
+     * @return this builder
+     */
+    @JsonProperty("type")
+    public Builder type(@Nullable String type) {
+      this.type = type;
       return this;
     }
 
@@ -142,12 +182,14 @@ public class Category {
       return false;
     }
     return java.util.Objects.equals(this.id, other.id)
-        && java.util.Objects.equals(this.name, other.name);
+        && java.util.Objects.equals(this.name, other.name)
+        && java.util.Objects.equals(this.annotation, other.annotation)
+        && java.util.Objects.equals(this.type, other.type);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(id, name);
+    return java.util.Objects.hash(id, name, annotation, type);
   }
 
   @Override
@@ -156,6 +198,8 @@ public class Category {
     sb.append(getClass().getSimpleName()).append("{");
     sb.append("id=").append(id);
     sb.append(", name=").append(name);
+    sb.append(", annotation=").append(annotation);
+    sb.append(", type=").append(type);
     sb.append("}");
     return sb.toString();
   }

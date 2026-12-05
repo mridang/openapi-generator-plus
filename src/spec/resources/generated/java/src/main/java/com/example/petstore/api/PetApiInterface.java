@@ -19,6 +19,7 @@ import com.example.petstore.api.options.AddPetLabelOptions;
 import com.example.petstore.api.options.AddPetOptions;
 import com.example.petstore.api.options.AddPetPhotosOptions;
 import com.example.petstore.api.options.AddPetTreatmentOptions;
+import com.example.petstore.api.options.AppendPetNoteOptions;
 import com.example.petstore.api.options.AttachPetFilesOptions;
 import com.example.petstore.api.options.CreateAdoptionOptions;
 import com.example.petstore.api.options.DeletePetOptions;
@@ -50,6 +51,8 @@ import com.example.petstore.api.options.ListPetsAfterOptions;
 import com.example.petstore.api.options.PostNoteOptions;
 import com.example.petstore.api.options.PostNoteXmlOptions;
 import com.example.petstore.api.options.ReadPetAsMachineOptions;
+import com.example.petstore.api.options.RecordPetCatalogEntryOptions;
+import com.example.petstore.api.options.RegisterPetWebhookOptions;
 import com.example.petstore.api.options.SetPetAvatarJpegOptions;
 import com.example.petstore.api.options.SetPetAvatarOptions;
 import com.example.petstore.api.options.SetPetAvatarPngOptions;
@@ -75,6 +78,7 @@ import com.example.petstore.models.PetNotePage;
 import com.example.petstore.models.PetOffsetPage;
 import com.example.petstore.models.PetPageNumberPage;
 import com.example.petstore.models.PetPassport;
+import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
 import com.example.petstore.models.PetTreatment;
 import com.example.petstore.models.Photo;
 import com.example.petstore.models.PostNoteRequest;
@@ -308,6 +312,54 @@ public interface PetApiInterface {
    */
   ApiResult<PetTreatment> addPetTreatmentWithHttpInfo(
       Long petId, PetTreatment petTreatment, @Nullable AddPetTreatmentOptions options);
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @throws ApiException if fails to make API call
+   */
+  default void appendPetNote(Long petId) {
+    appendPetNote(petId, null);
+  }
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<Void> appendPetNoteWithHttpInfo(Long petId) {
+    return appendPetNoteWithHttpInfo(petId, null);
+  }
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @throws ApiException if fails to make API call
+   */
+  void appendPetNote(Long petId, @Nullable AppendPetNoteOptions options);
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Void> appendPetNoteWithHttpInfo(Long petId, @Nullable AppendPetNoteOptions options);
 
   /**
    * Attach files in a multipart/mixed request Declares multipart/mixed so a declared multipart
@@ -2128,6 +2180,109 @@ public interface PetApiInterface {
    */
   ApiResult<Pet> readPetAsMachineWithHttpInfo(
       Long petId, @Nullable ReadPetAsMachineOptions options);
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
+   * qualified
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param
+   *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+   *     (required)
+   * @throws ApiException if fails to make API call
+   */
+  default void recordPetCatalogEntry(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+    recordPetCatalogEntry(
+        petId,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        null);
+  }
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
+   * qualified
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param
+   *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+   *     (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  default ApiResult<Void> recordPetCatalogEntryWithHttpInfo(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+    return recordPetCatalogEntryWithHttpInfo(
+        petId,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        null);
+  }
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
+   * qualified
+   *
+   * @param petId (required)
+   * @param
+   *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+   *     (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   */
+  void recordPetCatalogEntry(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      @Nullable RecordPetCatalogEntryOptions options);
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
+   * qualified
+   *
+   * @param petId (required)
+   * @param
+   *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+   *     (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Void> recordPetCatalogEntryWithHttpInfo(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      @Nullable RecordPetCatalogEntryOptions options);
+
+  /**
+   * Registers a callback for a pet, with a uri query parameter and a required uri form field
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @throws ApiException if fails to make API call
+   */
+  void registerPetWebhook(Long petId, RegisterPetWebhookOptions options);
+
+  /**
+   * Registers a callback for a pet, with a uri query parameter and a required uri form field
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<Void> registerPetWebhookWithHttpInfo(Long petId, RegisterPetWebhookOptions options);
 
   /**
    * Set the pet's profile photo

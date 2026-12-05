@@ -31,6 +31,8 @@ tags:
     description: Operations that declare typed error responses
   - name: adoptions
     description: Pet adoption requests and their signed contracts
+  - name: health
+    description: Liveness of the service, with no model in its operations
 servers:
   - url: /api/v3
     description: Relative URL (no variables)
@@ -1621,6 +1623,111 @@ paths:
                 $ref: '#/components/schemas/Pet'
         '404':
           description: Pet not found
+  /pet/{petId}/webhooks:
+    post:
+      tags:
+        - pet
+      summary: Registers a callback for a pet, with a uri query parameter and a required uri form field
+      operationId: registerPetWebhook
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: callbackUri
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uri
+        - name: filter
+          in: query
+          required: false
+          schema: {}
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+                - Url
+              properties:
+                Url:
+                  type: string
+                  format: uri
+      responses:
+        '204':
+          description: The callback is registered
+
+  /pet/{petId}/notes/append:
+    post:
+      tags:
+        - pet
+      summary: Appends a note to a pet, where every option is optional and the body is a form
+      operationId: appendPetNote
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                note:
+                  type: string
+                pinned:
+                  type: boolean
+      responses:
+        '204':
+          description: The note is appended
+
+  /pet/{petId}/catalog-entries:
+    post:
+      tags:
+        - pet
+      summary: Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+      operationId: recordPetCatalogEntry
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields'
+      responses:
+        '204':
+          description: The catalog entry is recorded
+
+  /health/ping:
+    get:
+      tags:
+        - health
+      summary: Reports that the service is up, with a body that names no model
+      operationId: pingHealth
+      security: []
+      responses:
+        '200':
+          description: The service is up
+          content:
+            text/plain:
+              schema:
+                type: string
+              example: pong
+
   /store/inventory:
     get:
       tags:
@@ -2964,6 +3071,24 @@ components:
 
   schemas:
 
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 40
+        note:
+          type: string
+          maxLength: 120
+
+    PetStoreCatalogEntryBatchOfRevisionHistoryEntries:
+      type: object
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields'
+
     Reservation:
       type: object
       required: [reservationId, quantity]
@@ -3054,6 +3179,14 @@ components:
               summary: Large breed
               description: Working or guard breed dogs
               value: GreatDane
+        annotation:
+          description: A free-form value, or null. An anyOf of untyped branches.
+          anyOf:
+            - {}
+            - type: "null"
+        type:
+          type: string
+          default: standard
 
     Tag:
       type: object
@@ -3757,6 +3890,16 @@ components:
         properties:
           postcode:
             type: string
+
+    # A type: string schema whose oneOf members are all constants is one enum (the JSON Schema
+    # enum idiom written as oneOf). Not referenced by an operation.
+    FulfilmentState:
+      type: string
+      oneOf:
+        - const: pending
+          title: Pending
+        - const: shipped
+          title: Shipped
 
     # Discriminator defaultMapping (#87, D187): a payload whose kind is missing or not in
     # the mapping decodes as the default variant, Letter. defaultMapping is an OpenAPI 3.2

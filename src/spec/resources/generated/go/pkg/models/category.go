@@ -23,6 +23,9 @@ type Category struct {
 	// Small breed — Chihuahua
 	// Large breed — GreatDane
 	Name *string `json:"name,omitempty"`
+	/* Annotation A free-form value, or null. An anyOf of untyped branches. */
+	Annotation *any    `json:"annotation,omitempty"`
+	Type       *string `json:"type,omitempty"`
 }
 
 // Equal reports whether this Category is value-equal to other.
@@ -77,9 +80,36 @@ func (o Category) WithoutName() Category {
 	return o
 }
 
+// WithAnnotation returns a copy of the model with Annotation replaced; the receiver is unchanged.
+func (o Category) WithAnnotation(value any) Category {
+	o.Annotation = &value
+	return o
+}
+
+// WithoutAnnotation returns a copy of the model with Annotation left unset; the receiver is unchanged.
+func (o Category) WithoutAnnotation() Category {
+	o.Annotation = nil
+	return o
+}
+
+// WithType returns a copy of the model with Type replaced; the receiver is unchanged.
+func (o Category) WithType(value string) Category {
+	o.Type = &value
+	return o
+}
+
+// WithoutType returns a copy of the model with Type left unset; the receiver is unchanged.
+func (o Category) WithoutType() Category {
+	o.Type = nil
+	return o
+}
+
 // NewCategory creates a new Category instance.
 func NewCategory() *Category {
-	return &Category{}
+	var defaultType string = "standard"
+	return &Category{
+		Type: &defaultType,
+	}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
@@ -110,6 +140,24 @@ func (o *Category) UnmarshalJSON(data []byte) error {
 		if err := unmarshalValue(value, &out.Name); err != nil {
 			return err
 		}
+	}
+	if value, ok := members["annotation"]; ok {
+		if err := unmarshalValue(value, &out.Annotation); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["type"]; ok {
+		if err := unmarshalValue(value, &out.Type); err != nil {
+			return err
+		}
+	}
+	/* Rather than pre-seed optional fields that declare a schema default
+	 * before decoding, the decode checks which keys it read and gives each
+	 * absent one its default here; a key that is present, null included,
+	 * keeps what it decoded to, matching the other SDKs. */
+	if _, ok := members["type"]; !ok {
+		var defaultType string = "standard"
+		out.Type = &defaultType
 	}
 	*o = out
 	return nil

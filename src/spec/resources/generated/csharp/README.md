@@ -42,7 +42,7 @@ var token =
     Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
     ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set");
 using var client = Client.WithToken(host, token);
-var result = await client.Store.GetDefaultsAsync();
+var result = await client.Health.PingHealthAsync();
 Console.WriteLine(result);
 ```
 
@@ -168,11 +168,13 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `CreateAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `GetAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `UploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `PingHealth` | `GET /health/ping` | none |
 | `AddPet` | `POST /pet` | none |
 | `AddPetLabel` | `POST /pet/{petId}/label` | none |
 | `AddPetLabelForm` | `POST /pet/{petId}/label` | none |
 | `AddPetPhotos` | `POST /pet/{petId}/photos` | none |
 | `AddPetTreatment` | `POST /pet/{petId}/treatment` | none |
+| `AppendPetNote` | `POST /pet/{petId}/notes/append` | none |
 | `AttachPetFiles` | `POST /pet/{petId}/attachments` | none |
 | `CreateAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `DeletePet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
@@ -204,6 +206,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `PostNote` | `POST /notes` | none |
 | `PostNoteXml` | `POST /notes` | none |
 | `ReadPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
+| `RecordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
+| `RegisterPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `SetPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `SetPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `SetPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
@@ -383,10 +387,10 @@ using PetstoreClient;
 
 public static class Cancellation
 {
-    public static async Task GetDefaultsWithinTwoSecondsAsync(Client client)
+    public static async Task PingHealthWithinTwoSecondsAsync(Client client)
     {
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-        await client.Store.GetDefaultsAsync(cancellationToken: cts.Token);
+        await client.Health.PingHealthAsync(cancellationToken: cts.Token);
     }
 }
 ```

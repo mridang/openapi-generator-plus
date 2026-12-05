@@ -366,6 +366,7 @@ class ClientTest {
     Client client = new Client(authenticator);
 
     assertNotNull(client.adoptions);
+    assertNotNull(client.health);
     assertNotNull(client.pet);
     assertNotNull(client.problems);
     assertNotNull(client.store);
@@ -541,6 +542,16 @@ class ClientTest {
     assertTrue(adoptionsListed.contains("uploadAdoptionContract"));
     assertTrue(adoptionsListed.contains("uploadAdoptionContractWithHttpInfo"));
     assertTrue(
+        com.example.petstore.api.HealthApiInterface.class.isAssignableFrom(
+            com.example.petstore.api.HealthApi.class));
+    java.util.Set<String> healthListed = new java.util.HashSet<>();
+    for (java.lang.reflect.Method method :
+        com.example.petstore.api.HealthApiInterface.class.getMethods()) {
+      healthListed.add(method.getName());
+    }
+    assertTrue(healthListed.contains("pingHealth"));
+    assertTrue(healthListed.contains("pingHealthWithHttpInfo"));
+    assertTrue(
         com.example.petstore.api.PetApiInterface.class.isAssignableFrom(
             com.example.petstore.api.PetApi.class));
     java.util.Set<String> petListed = new java.util.HashSet<>();
@@ -558,6 +569,8 @@ class ClientTest {
     assertTrue(petListed.contains("addPetPhotosWithHttpInfo"));
     assertTrue(petListed.contains("addPetTreatment"));
     assertTrue(petListed.contains("addPetTreatmentWithHttpInfo"));
+    assertTrue(petListed.contains("appendPetNote"));
+    assertTrue(petListed.contains("appendPetNoteWithHttpInfo"));
     assertTrue(petListed.contains("attachPetFiles"));
     assertTrue(petListed.contains("attachPetFilesWithHttpInfo"));
     assertTrue(petListed.contains("createAdoption"));
@@ -620,6 +633,10 @@ class ClientTest {
     assertTrue(petListed.contains("postNoteXmlWithHttpInfo"));
     assertTrue(petListed.contains("readPetAsMachine"));
     assertTrue(petListed.contains("readPetAsMachineWithHttpInfo"));
+    assertTrue(petListed.contains("recordPetCatalogEntry"));
+    assertTrue(petListed.contains("recordPetCatalogEntryWithHttpInfo"));
+    assertTrue(petListed.contains("registerPetWebhook"));
+    assertTrue(petListed.contains("registerPetWebhookWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatar"));
     assertTrue(petListed.contains("setPetAvatarWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatarJpeg"));
@@ -740,6 +757,9 @@ class ClientTest {
         publicMethodNames(com.example.petstore.api.AdoptionsApi.class.getDeclaredMethods()),
         publicMethodNames(com.example.petstore.api.AdoptionsApiInterface.class.getMethods()));
     assertEquals(
+        publicMethodNames(com.example.petstore.api.HealthApi.class.getDeclaredMethods()),
+        publicMethodNames(com.example.petstore.api.HealthApiInterface.class.getMethods()));
+    assertEquals(
         publicMethodNames(com.example.petstore.api.PetApi.class.getDeclaredMethods()),
         publicMethodNames(com.example.petstore.api.PetApiInterface.class.getMethods()));
     assertEquals(
@@ -772,6 +792,10 @@ class ClientTest {
         com.example.petstore.api.AdoptionsApiInterface.class,
         ClientInterface.class.getMethod("getAdoptions").getReturnType());
     assertSame(client.adoptions, viaInterface.getAdoptions());
+    assertEquals(
+        com.example.petstore.api.HealthApiInterface.class,
+        ClientInterface.class.getMethod("getHealth").getReturnType());
+    assertSame(client.health, viaInterface.getHealth());
     assertEquals(
         com.example.petstore.api.PetApiInterface.class,
         ClientInterface.class.getMethod("getPet").getReturnType());
@@ -809,6 +833,15 @@ class ClientTest {
           }
 
           @Override
+          public com.example.petstore.api.HealthApiInterface getHealth() {
+            return (com.example.petstore.api.HealthApiInterface)
+                java.lang.reflect.Proxy.newProxyInstance(
+                    com.example.petstore.api.HealthApiInterface.class.getClassLoader(),
+                    new Class<?>[] {com.example.petstore.api.HealthApiInterface.class},
+                    (proxy, method, args) -> null);
+          }
+
+          @Override
           public com.example.petstore.api.PetApiInterface getPet() {
             return (com.example.petstore.api.PetApiInterface)
                 java.lang.reflect.Proxy.newProxyInstance(
@@ -842,6 +875,7 @@ class ClientTest {
         };
 
     assertNotNull(fake.getAdoptions());
+    assertNotNull(fake.getHealth());
     assertNotNull(fake.getPet());
     assertNotNull(fake.getProblems());
     assertNotNull(fake.getStore());

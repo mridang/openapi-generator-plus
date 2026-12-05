@@ -31,7 +31,7 @@ defmodule {{moduleName}}.ConstraintValidator do
   defp validate_value(_value, _prefix), do: :ok
 {{#constraintModels}}
 
-  # Checks the properties of a `{{moduleName}}.Models.{{classname}}` in declaration order.
+  # Checks the properties of the model in declaration order.
   defp check_{{classFilename}}(value, prefix) do
 {{#vendorExtensions.constraintProps}}
     check_field(value.{{name}}, prefix <> "{{#lambda.elixirString}}{{{baseName}}}{{/lambda.elixirString}}", fn field, path ->

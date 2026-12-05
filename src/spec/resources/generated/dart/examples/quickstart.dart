@@ -13,7 +13,7 @@ Future<void> main() async {
   }
   final client = Client.withToken(host: host, accessToken: token);
   try {
-    final result = await client.store.getDefaults(null);
+    final result = await client.health.pingHealth(null);
     print(result);
   } finally {
     client.close();

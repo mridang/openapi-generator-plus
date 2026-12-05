@@ -79,6 +79,8 @@ module Petstore::Client
       def add_pet_photos_with_http_info: (Integer pet_id, Options::AddPetPhotosOptions options) -> ::Petstore::Client::ApiResult[Array[Models::Photo]]
       def add_pet_treatment: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> Models::PetTreatment
       def add_pet_treatment_with_http_info: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> ::Petstore::Client::ApiResult[Models::PetTreatment]
+      def append_pet_note: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> void
+      def append_pet_note_with_http_info: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def attach_pet_files: (Integer pet_id, Options::AttachPetFilesOptions options) -> Models::ApiResponse
       def attach_pet_files_with_http_info: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def create_adoption: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> Models::Adoption
@@ -149,6 +151,10 @@ module Petstore::Client
       def post_note_xml_with_http_info: (Models::PostNoteRequest post_note_request, ?Options::PostNoteXmlOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def read_pet_as_machine: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> Models::Pet
       def read_pet_as_machine_with_http_info: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def record_pet_catalog_entry: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> void
+      def record_pet_catalog_entry_with_http_info: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def register_pet_webhook: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> void
+      def register_pet_webhook_with_http_info: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> ::Petstore::Client::ApiResult[nil]
       def set_pet_avatar: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> void
       def set_pet_avatar_with_http_info: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def set_pet_avatar_jpeg: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> void
@@ -182,6 +188,8 @@ module Petstore::Client
       def add_pet_photos_with_http_info: (Integer pet_id, Options::AddPetPhotosOptions options) -> ::Petstore::Client::ApiResult[Array[Models::Photo]]
       def add_pet_treatment: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> Models::PetTreatment
       def add_pet_treatment_with_http_info: (Integer pet_id, Models::PetTreatment pet_treatment, ?Options::AddPetTreatmentOptions? options) -> ::Petstore::Client::ApiResult[Models::PetTreatment]
+      def append_pet_note: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> void
+      def append_pet_note_with_http_info: (Integer pet_id, ?Options::AppendPetNoteOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def attach_pet_files: (Integer pet_id, Options::AttachPetFilesOptions options) -> Models::ApiResponse
       def attach_pet_files_with_http_info: (Integer pet_id, Options::AttachPetFilesOptions options) -> ::Petstore::Client::ApiResult[Models::ApiResponse]
       def create_adoption: (Models::Adoption adoption, ?Options::CreateAdoptionOptions? options) -> Models::Adoption
@@ -254,6 +262,10 @@ module Petstore::Client
       def post_note_xml_with_http_info: (Models::PostNoteRequest post_note_request, ?Options::PostNoteXmlOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def read_pet_as_machine: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> Models::Pet
       def read_pet_as_machine_with_http_info: (Integer pet_id, ?Options::ReadPetAsMachineOptions? options) -> ::Petstore::Client::ApiResult[Models::Pet]
+      def record_pet_catalog_entry: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> void
+      def record_pet_catalog_entry_with_http_info: (Integer pet_id, Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, ?Options::RecordPetCatalogEntryOptions? options) -> ::Petstore::Client::ApiResult[nil]
+      def register_pet_webhook: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> void
+      def register_pet_webhook_with_http_info: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> ::Petstore::Client::ApiResult[nil]
       def set_pet_avatar: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> void
       def set_pet_avatar_with_http_info: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def set_pet_avatar_jpeg: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> void

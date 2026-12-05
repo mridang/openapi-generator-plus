@@ -27,6 +27,14 @@
        hide this; a real specification does not. -->
   <suppress checks="LineLength" files="."/>
 
+  <!-- google-java-format breaks any declaration whose line passes 100 columns, so a
+       model class name longer than about 85 characters (a schema name the document
+       chose) moves `public`, `class` and the constructor and build names onto lines
+       of their own, and Checkstyle's Indentation check reads those wrapped lines as
+       wrong. No formatter setting avoids that, and the name cannot be shortened, so
+       Indentation is suppressed for a model file of that length only. -->
+  <suppress checks="Indentation" files="[\\/]models[\\/][^\\/]{86,}\.java$"/>
+
   <!-- A property whose wire name is a Java keyword is escaped with a leading
        underscore (_class, _return); the field has to stay recognisable as the
        wire name it carries. -->

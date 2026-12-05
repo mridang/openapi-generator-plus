@@ -12,6 +12,7 @@ import java.time.format.DateTimeParseException
  */
 class GetMemoResponseHeaders(
     /** The revision of the memo # A line that starts with a hash mark, which a comment reads as a marker. A line that closes * / early, and one that holds """ triple quotes. */
+    @Suppress("ktlint:standard:max-line-length")
     val xRevision: Int? = null,
     /** The labels of the memo */
     val xLabels: List<String>? = null,

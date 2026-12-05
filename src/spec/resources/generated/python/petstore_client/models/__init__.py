@@ -39,6 +39,7 @@ from petstore_client.models.edge_cases import EdgeCases as EdgeCases
 from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.error import Error as Error
 from petstore_client.models.freeform import Freeform as Freeform
+from petstore_client.models.fulfilment_state import FulfilmentState as FulfilmentState
 from petstore_client.models.geo_point import GeoPoint as GeoPoint
 from petstore_client.models.ledger import Ledger as Ledger
 from petstore_client.models.letter import Letter as Letter
@@ -68,6 +69,12 @@ from petstore_client.models.pet_page_number_page import (
     PetPageNumberPage as PetPageNumberPage,
 )
 from petstore_client.models.pet_passport import PetPassport as PetPassport
+from petstore_client.models.pet_store_catalog_entry_batch_of_revision_history_entries import (
+    PetStoreCatalogEntryBatchOfRevisionHistoryEntries as PetStoreCatalogEntryBatchOfRevisionHistoryEntries,
+)
+from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields as PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+)
 from petstore_client.models.pet_treatment import PetTreatment as PetTreatment
 from petstore_client.models.pet_with_owner import PetWithOwner as PetWithOwner
 from petstore_client.models.photo import Photo as Photo

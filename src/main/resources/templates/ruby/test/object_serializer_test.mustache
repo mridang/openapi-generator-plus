@@ -794,9 +794,11 @@ describe {{moduleName}}::ObjectSerializer do
     end
 
     # bhv: serializationobject188
-    it 'an empty object serializes to an empty JSON object' do
+    it 'an empty object serializes without its null fields' do
       category = {{moduleName}}::Models::Category.new(id: nil, name: nil)
-      _({{moduleName}}::ObjectSerializer.serialize(category)).must_equal('{}')
+      json = JSON.parse({{moduleName}}::ObjectSerializer.serialize(category))
+      _(json.key?('id')).must_equal(false)
+      _(json.key?('name')).must_equal(false)
     end
 
     # bhv: serializationobject088

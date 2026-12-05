@@ -344,4 +344,21 @@ class BetterRubyCodegenTest {
   void keywordEnumConstantsAreNotUnderscorePrefixed() {
     assertEquals("CLASS", new BetterRubyCodegen().toEnumVarName("class", "String"));
   }
+
+    @Test
+    void aModelNameThatContainsObjectKeepsItsNameInRbs() {
+        assertEquals(
+                "AuditLogObjectChangeResponse",
+                BetterRubyCodegen.replaceWord("AuditLogObjectChangeResponse", "Object", "untyped"));
+        assertEquals(
+                "ResolvedObjectsResponse",
+                BetterRubyCodegen.replaceWord("ResolvedObjectsResponse", "Object", "untyped"));
+    }
+
+    @Test
+    void aWholeObjectTypeInAGenericBecomesUntyped() {
+        assertEquals(
+                "Hash[String, untyped]",
+                BetterRubyCodegen.replaceWord("Hash[String, Object]", "Object", "untyped"));
+    }
 }

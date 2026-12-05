@@ -505,7 +505,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         Dictionary<string, object?> queryParams = [];
 {{#queryParams}}
 {{#vendorExtensions.param.queryContent}}
-        if (options != null && {{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
+        if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             /* A content-encoded query value is the same compact JSON a
              * request body would carry (SDK converters, wire names, no HTML
@@ -516,7 +516,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         }
 {{/vendorExtensions.param.queryContent}}
 {{#vendorExtensions.param.queryDeepObject}}
-        if (options != null && {{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
+        if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             Dictionary<string, string> deepObj = ValueSerializer.SerializeDeepObject(
                 "{{baseName}}",
@@ -558,7 +558,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         }
 {{/vendorExtensions.param.queryRequiredNullable}}
 {{#vendorExtensions.param.queryStyledAllowEmpty}}
-        if (options != null && {{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
+        if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             queryParams["{{baseName}}"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -575,7 +575,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         }
 {{/vendorExtensions.param.queryStyledAllowEmpty}}
 {{#vendorExtensions.param.queryStyled}}
-        if (options != null && {{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
+        if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             queryParams["{{baseName}}"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -594,7 +594,7 @@ public class {{classname}} : BaseApi, I{{classname}}
 {{/queryParams}}
         Dictionary<string, string> headerParams = [];
 {{#headerParams}}
-        if (options != null && {{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
+        if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
 {{#vendorExtensions.contentJson}}
             headerParams["{{baseName}}"] = SerializeContentParameter(
@@ -620,7 +620,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         List<string> cookieParts = [];
 {{#cookieParams}}
 {{#vendorExtensions.param.cookieStyle}}
-        if (options != null && {{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
+        if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             /* OpenAPI 3.2 style: cookie. CookiePairs validates every item
                against the RFC 6265 cookie-octet set and writes the pairs. */
@@ -636,7 +636,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         }
 {{/vendorExtensions.param.cookieStyle}}
 {{^vendorExtensions.param.cookieStyle}}
-        if (options != null && {{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
+        if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             /* RFC 6265 header-injection guard. An operation-level cookie
                parameter (in: cookie) is interpolated straight into the
@@ -690,7 +690,7 @@ public class {{classname}} : BaseApi, I{{classname}}
         formBody["{{baseName}}"] = {{#vendorExtensions.param.partEncoded}}new ValueSerializer.EncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formStyled}}ValueSerializer.MaybeAllowReserved(ValueSerializer.SerializeStyled("{{baseName}}", options.{{vendorExtensions.pascalName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}})!{{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}new ValueSerializer.AllowReservedValue({{/vendorExtensions.param.formAllowReserved}}options.{{vendorExtensions.pascalName}}{{#vendorExtensions.param.formAllowReserved}}){{/vendorExtensions.param.formAllowReserved}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}"{{#lambda.stringLiteral}}{{{vendorExtensions.param.partContentType}}}{{/lambda.stringLiteral}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}}, [{{#vendorExtensions.param.partHeaders}}new("{{#lambda.stringLiteral}}{{{name}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{value}}}{{/lambda.stringLiteral}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}};
 {{/required}}
 {{^required}}
-        if (options != null && {{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
+        if ({{#vendorExtensions.param.optionsNullable}}options != null && {{/vendorExtensions.param.optionsNullable}}{{^required}}options.{{vendorExtensions.pascalName}} is not null{{/required}}{{#required}}(object?) options.{{vendorExtensions.pascalName}} is not null{{/required}})
         {
             formBody["{{baseName}}"] = {{#vendorExtensions.param.partEncoded}}new ValueSerializer.EncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formStyled}}ValueSerializer.MaybeAllowReserved(ValueSerializer.SerializeStyled("{{baseName}}", options.{{vendorExtensions.pascalName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}})!{{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}new ValueSerializer.AllowReservedValue({{/vendorExtensions.param.formAllowReserved}}options.{{vendorExtensions.pascalName}}{{#vendorExtensions.param.formAllowReserved}}){{/vendorExtensions.param.formAllowReserved}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.partEncoded}}, {{#vendorExtensions.param.partContentType}}"{{#lambda.stringLiteral}}{{{vendorExtensions.param.partContentType}}}{{/lambda.stringLiteral}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}}, [{{#vendorExtensions.param.partHeaders}}new("{{#lambda.stringLiteral}}{{{name}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{value}}}{{/lambda.stringLiteral}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}};
         }

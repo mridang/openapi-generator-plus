@@ -478,6 +478,51 @@ extension PetPassport: ConstraintValidated {
   }
 }
 
+extension PetStoreCatalogEntryBatchOfRevisionHistoryEntries: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = []
+
+  func validateConstraints(path: String) throws {
+    try self.entries.validateConstraints(path: ConstraintValidator.join(path, "entries"))
+  }
+}
+
+extension
+  PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+    ConstraintValidated
+{
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
+    (
+      "label",
+      [
+        ConstraintCheck(
+          .maxLength,
+          limit: 40,
+          rule: "must be at most 40 characters long")
+      ]
+    ),
+    (
+      "note",
+      [
+        ConstraintCheck(
+          .maxLength,
+          limit: 120,
+          rule: "must be at most 120 characters long")
+      ]
+    ),
+  ]
+
+  func validateConstraints(path: String) throws {
+    try ConstraintValidator.check(
+      self.label, path: ConstraintValidator.join(path, "label"),
+      checks: Self.constraintChecks.first { $0.name == "label" }?.checks ?? [])
+    try ConstraintValidator.check(
+      self.note, path: ConstraintValidator.join(path, "note"),
+      checks: Self.constraintChecks.first { $0.name == "note" }?.checks ?? [])
+  }
+}
+
 extension PetWithOwner: ConstraintValidated {
   /// The checks of each property with a keyword, by wire name, compiled once.
   private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [

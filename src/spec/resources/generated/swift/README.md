@@ -55,7 +55,7 @@ guard let token = environment["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"] else {
 }
 let client = try Client.withToken(host: host, accessToken: token)
 defer { client.close() }
-let result = try await client.store.getDefaults()
+let result = try await client.health.pingHealth()
 print(result)
 ```
 
@@ -132,8 +132,8 @@ is already fetching stops waiting at once; the fetch finishes for the others.
 ```swift file
 import PetstoreClient
 
-func getDefaultsCancelled(client: Client) async {
-    let task = Task { _ = try await client.store.getDefaults() }
+func pingHealthCancelled(client: Client) async {
+    let task = Task { _ = try await client.health.pingHealth() }
     task.cancel()
     _ = await task.result
 }
@@ -300,11 +300,13 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
 | `addPetLabelForm` | `POST /pet/{petId}/label` | none |
 | `addPetPhotos` | `POST /pet/{petId}/photos` | none |
 | `addPetTreatment` | `POST /pet/{petId}/treatment` | none |
+| `appendPetNote` | `POST /pet/{petId}/notes/append` | none |
 | `attachPetFiles` | `POST /pet/{petId}/attachments` | none |
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `deletePet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
@@ -336,6 +338,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `postNote` | `POST /notes` | none |
 | `postNoteXml` | `POST /notes` | none |
 | `readPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
+| `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
+| `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |

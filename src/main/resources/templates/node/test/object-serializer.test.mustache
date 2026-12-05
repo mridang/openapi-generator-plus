@@ -520,8 +520,10 @@ describe('ObjectSerializer', () => {
     });
 
     // bhv: serializationobject188
-    test('an empty object serializes to an empty JSON object', () => {
-      expect(ObjectSerializer.serialize(new Category({}))).toBe('{}');
+    test('an empty object serializes without its null fields', () => {
+      const parsed = JSON.parse(ObjectSerializer.serialize(new Category({})));
+      expect(parsed).not.toHaveProperty('id');
+      expect(parsed).not.toHaveProperty('name');
     });
 
     // bhv: serializationobject183
@@ -892,7 +894,7 @@ describe('ObjectSerializer', () => {
     // bhv: serializationobject202
     test('a null field is omitted on serialize while non null fields are kept', () => {
       const json = ObjectSerializer.serialize(new Category({ id: null as unknown as bigint, name: 'Dogs' }));
-      expect(JSON.parse(json)).toStrictEqual({ name: 'Dogs' });
+      expect(JSON.parse(json)).toStrictEqual({ name: 'Dogs', type: 'standard' });
     });
 
     // bhv: serialization066
@@ -2913,7 +2915,7 @@ describe('model with (copy)', () => {
   test('a copy of a model serializes to the same wire form with its changes applied', () => {
     const copy = new Category({ id: 1n, name: 'Dogs' }).with({ name: 'Cats' });
 
-    expect(JSON.parse(ObjectSerializer.serialize(copy))).toEqual({ id: 1, name: 'Cats' });
+    expect(JSON.parse(ObjectSerializer.serialize(copy))).toEqual({ id: 1, name: 'Cats', type: 'standard' });
   });
 });
 

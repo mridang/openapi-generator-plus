@@ -213,11 +213,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     if (op.vendorExtensions == null) {
                         op.vendorExtensions = new HashMap<>();
                     }
+                    ensureSummary(op);
                     final boolean hasMultipleConsumes = offersRequestContentTypeSelector(op);
                     op.vendorExtensions.put("hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryUpload(op);
                     markMultipartFiles(op);
                 }
+                objs.put("hasBodyReturn", anyBodyReturn(ops));
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
@@ -331,6 +333,22 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         final String filePath = getOptionsFilePath(op.operationId, (String) className);
         writeFile(filePath, renderOptionsTemplate("api/response_headers.mustache", context));
         postProcessFile(Path.of(filePath).toFile(), "source");
+    }
+
+    /**
+     * Gives an operation with no summary a generated one. A Javadoc block needs a summary
+     * sentence before its block tags, so an empty summary would fail the build under -Werror.
+     */
+    static void ensureSummary(CodegenOperation op) {
+        if (op.summary == null || op.summary.isBlank()) {
+            op.summary = "Calls " + op.operationId + ".";
+        }
+    }
+
+    /* The unwrapping helper is called only by a body-returning operation; an API group of
+     * void operations would otherwise declare an unused private method. */
+    static boolean anyBodyReturn(List<CodegenOperation> ops) {
+        return ops.stream().anyMatch(op -> op.returnType != null);
     }
 
     /**
@@ -1840,9 +1858,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         ctx.put("isDigestWrapper", "DigestAuthenticator".equals(spec.baseClass()));
         ctx.put("schemeNameLiteral", escapeJavaLiteral(spec.schemeName()));
         ctx.put("superArgs", schemeSuperArgs(spec, envNameByField));
-        if (spec.isPrimary()) {
-            recordOAuth2MetadataUrl(ctx);
-        }
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary());
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1851,14 +1867,18 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
     /**
      * Adds the escaped {@code oauth2MetadataUrlLiteral} to a scheme context that declares a metadata
-     * URL and lists the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
+     * URL, for every flow's class (the template reads it there), and lists only the primary
+     * authenticator of the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
      */
-    private void recordOAuth2MetadataUrl(Map<String, Object> ctx) {
+    private void recordOAuth2MetadataUrl(Map<String, Object> ctx, boolean primary) {
         if (!Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))) {
             return;
         }
         final String literal = escapeJavaLiteral((String) ctx.get("oauth2MetadataUrl"));
         ctx.put("oauth2MetadataUrlLiteral", literal);
+        if (!primary) {
+            return;
+        }
         final Map<String, Object> entry = new HashMap<>();
         entry.put("qualifiedClassName", ctx.get("package") + "." + ctx.get("className"));
         entry.put("oauth2MetadataUrlLiteral", literal);

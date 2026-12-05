@@ -27,7 +27,7 @@ guard let token = environment["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"] else {
 }
 let client = try Client.withToken(host: host, accessToken: token)
 defer { client.close() }
-let result = try await client.store.getDefaults()
+let result = try await client.health.pingHealth()
 print(result)
 ```
 

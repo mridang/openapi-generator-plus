@@ -494,6 +494,41 @@ impl Validated for crate::models::PetPassport {
     }
 }
 
+impl Validated for crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+        self.entries.validate(&join(path, "entries"))?;
+        Ok(())
+    }
+}
+
+impl Validated for crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+        {
+            const CHECKS: &[Check] = &[
+                Check {
+                    kind: Kind::MaxLength,
+                    limit: 40.0,
+                    pattern: "",
+                    rule: "must be at most 40 characters long",
+                },
+            ];
+            check(&self.label, &join(path, "label"), CHECKS)?;
+        }
+        {
+            const CHECKS: &[Check] = &[
+                Check {
+                    kind: Kind::MaxLength,
+                    limit: 120.0,
+                    pattern: "",
+                    rule: "must be at most 120 characters long",
+                },
+            ];
+            check(&self.note, &join(path, "note"), CHECKS)?;
+        }
+        Ok(())
+    }
+}
+
 impl Validated for crate::models::PetWithOwner {
     fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
         {
@@ -658,6 +693,30 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::PetPassport>>() {
+        return model.validate("");
+    }
+    if let Some(model) =
+        body.downcast_ref::<crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries>()
+    {
+        return model.validate("");
+    }
+    if let Some(models) =
+        body.downcast_ref::<Vec<crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries>>()
+    {
+        return models.validate("");
+    }
+    if let Some(model) = body
+        .downcast_ref::<Option<crate::models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries>>()
+    {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>>() {
         return model.validate("");
     }
     if let Some(model) = body.downcast_ref::<crate::models::PetWithOwner>() {

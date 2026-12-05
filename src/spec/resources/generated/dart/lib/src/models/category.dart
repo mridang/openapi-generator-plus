@@ -27,7 +27,12 @@ class Category {
   /// ```
   final String? name;
 
-  const Category({this.id, this.name});
+  /// A free-form value, or null. An anyOf of untyped branches.
+  final Object? annotation;
+
+  final String? type;
+
+  const Category({this.id, this.name, this.annotation, this.type = 'standard'});
 
   /// Creates a [Category] from a JSON map.
   factory Category.fromJson(Map<String, dynamic> json) {
@@ -36,6 +41,14 @@ class Category {
         id: readInt64OrNull(json['id']),
 
         name: json['name'] as String?,
+
+        annotation: json['annotation'] as Object?,
+
+        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+         fills in only when the key is OMITTED from the payload. An explicit
+         JSON `null` is a provided value and is preserved as null (not replaced
+         by the default), matching the JSON-Schema contract. */
+        type: json.containsKey('type') ? json['type'] as String? : 'standard',
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Category: $e', e);
@@ -51,6 +64,12 @@ class Category {
     if (name != null) {
       json['name'] = name;
     }
+    if (annotation != null) {
+      json['annotation'] = annotation;
+    }
+    if (type != null) {
+      json['type'] = type;
+    }
     return json;
   }
 
@@ -59,10 +78,17 @@ class Category {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Category copyWith({Object? id = copyUnset, Object? name = copyUnset}) {
+  Category copyWith({
+    Object? id = copyUnset,
+    Object? name = copyUnset,
+    Object? annotation = copyUnset,
+    Object? type = copyUnset,
+  }) {
     return Category(
       id: copyField<int>(id, this.id),
       name: copyField<String>(name, this.name),
+      annotation: copyField<Object>(annotation, this.annotation),
+      type: copyField<String>(type, this.type),
     );
   }
 
@@ -73,7 +99,11 @@ class Category {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is Category && id == other.id && name == other.name;
+    return other is Category &&
+        id == other.id &&
+        name == other.name &&
+        annotation == other.annotation &&
+        type == other.type;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -82,12 +112,13 @@ class Category {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([id, name]);
+  int get hashCode => Object.hashAll([id, name, annotation, type]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => 'Category(id: $id, name: $name)';
+  String toString() =>
+      'Category(id: $id, name: $name, annotation: $annotation, type: $type)';
 }

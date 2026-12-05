@@ -58,7 +58,10 @@ class ProblemsApi :
         fallbackId: String,
         options: GetFallbackOptions?,
     ): ModelResult =
-        getFallbackWithHttpInfo(fallbackId, options).let { result ->
+        getFallbackWithHttpInfo(
+            fallbackId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getFallback but received none",
@@ -90,7 +93,9 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<ModelResult>(
+        return invokeApiForResult<
+            ModelResult,
+        >(
             "GET",
             path,
             queryParams,
@@ -129,7 +134,10 @@ class ProblemsApi :
         memberId: String,
         options: GetMemberOptions?,
     ): ModelResult =
-        getMemberWithHttpInfo(memberId, options).let { result ->
+        getMemberWithHttpInfo(
+            memberId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getMember but received none",
@@ -161,7 +169,9 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<ModelResult>(
+        return invokeApiForResult<
+            ModelResult,
+        >(
             "GET",
             path,
             queryParams,
@@ -200,7 +210,10 @@ class ProblemsApi :
         projectId: String,
         options: GetProjectOptions?,
     ): ModelResult =
-        getProjectWithHttpInfo(projectId, options).let { result ->
+        getProjectWithHttpInfo(
+            projectId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getProject but received none",
@@ -232,7 +245,9 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<ModelResult>(
+        return invokeApiForResult<
+            ModelResult,
+        >(
             "GET",
             path,
             queryParams,
@@ -271,7 +286,10 @@ class ProblemsApi :
         rangeId: String,
         options: GetRangeOptions?,
     ): ModelResult =
-        getRangeWithHttpInfo(rangeId, options).let { result ->
+        getRangeWithHttpInfo(
+            rangeId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getRange but received none",
@@ -303,7 +321,9 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<ModelResult>(
+        return invokeApiForResult<
+            ModelResult,
+        >(
             "GET",
             path,
             queryParams,
@@ -342,7 +362,10 @@ class ProblemsApi :
         upstreamId: String,
         options: GetUpstreamOptions?,
     ): ModelResult =
-        getUpstreamWithHttpInfo(upstreamId, options).let { result ->
+        getUpstreamWithHttpInfo(
+            upstreamId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getUpstream but received none",
@@ -374,7 +397,9 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<ModelResult>(
+        return invokeApiForResult<
+            ModelResult,
+        >(
             "GET",
             path,
             queryParams,
@@ -414,7 +439,10 @@ class ProblemsApi :
         lockId: String,
         options: TakeLockOptions?,
     ): ModelResult =
-        takeLockWithHttpInfo(lockId, options).let { result ->
+        takeLockWithHttpInfo(
+            lockId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for takeLock but received none",
@@ -446,7 +474,9 @@ class ProblemsApi :
                 )
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<ModelResult>(
+        return invokeApiForResult<
+            ModelResult,
+        >(
             "PUT",
             path,
             queryParams,

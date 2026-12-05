@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.go;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
@@ -229,4 +231,40 @@ class BetterGoCodegenTest {
     org.junit.jupiter.api.Assertions.assertNull(
         new BetterGoCodegen().formatUnionDefault("ReadingLevel", 0, "[]string", "nil"));
   }
+
+  @Test
+  void aModelDefaultStartsFromItsConstructorUnlessAPropertyIsRequired() {
+    final BetterGoCodegen codegen = new BetterGoCodegen();
+    final io.swagger.v3.oas.models.media.ObjectSchema category =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    category.addProperty("id", new io.swagger.v3.oas.models.media.IntegerSchema());
+    final io.swagger.v3.oas.models.media.ObjectSchema pet =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    pet.addProperty("name", new io.swagger.v3.oas.models.media.StringSchema());
+    pet.setRequired(List.of("name"));
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()
+            .addSchemas("Category", category)
+            .addSchemas("Pet", pet)));
+    assertThat(codegen.formatModelDefault("Category", List.of())).isEqualTo("NewCategory()");
+    assertThat(codegen.formatModelDefault("Pet", List.of())).isEqualTo("Pet{}");
+  }
+
+    /* An API file imports the models package only when an operation names a spec model; a per-operation server type is a bare name too. */
+    @Test
+    void anOperationNamesAModelOnlyThroughAnExportedBareType() {
+        final CodegenOperation pet = new CodegenOperation();
+        pet.returnType = "*Pet";
+        assertTrue(BetterGoCodegen.namesModelType(pet, java.util.Set.of("Pet")));
+
+        final CodegenOperation text = new CodegenOperation();
+        text.returnType = "string";
+        final CodegenParameter when = new CodegenParameter();
+        when.dataType = "time.Time";
+        text.allParams = java.util.List.of(when);
+        assertFalse(BetterGoCodegen.namesModelType(text, java.util.Set.of("Pet")));
+        final CodegenOperation server = new CodegenOperation();
+        server.returnType = "FetchPetServer";
+        assertFalse(BetterGoCodegen.namesModelType(server, java.util.Set.of("Pet")));
+    }
 }

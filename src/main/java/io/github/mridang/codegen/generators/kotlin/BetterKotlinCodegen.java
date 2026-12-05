@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
@@ -396,6 +397,90 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 + " && mv /cache/ktlint-1.5.0.part.$$ /cache/ktlint-1.5.0; }",
             "/cache/ktlint-1.5.0 --format '**/*.kt'"
         };
+    }
+
+    /** The limit ktlint_official enforces with its default max_line_length. */
+    @Override
+    protected int maxLineLength() {
+        return 140;
+    }
+
+    /**
+     * Marks a line that ktlint cannot wrap with {@code @Suppress} on the declaration that contains it.
+     * ktlint 1.x has no comment directive for max-line-length, so the annotation is the only mark. A
+     * comment line belongs to the declaration below it, any other line to the declaration above it.
+     */
+    @Override
+    @Nullable
+    protected List<String> markLongLine(String relativePath, List<String> lines, int index) {
+        if (!relativePath.endsWith(".kt")) {
+            return null;
+        }
+        final String text = lines.get(index).trim();
+        if (text.startsWith("import ") || text.startsWith("package ")) {
+            return new ArrayList<>(lines);
+        }
+        final int declaration = declarationContaining(lines, index);
+        for (int above = declaration - 1;
+                above >= 0 && lines.get(above).trim().startsWith("@");
+                above--) {
+            if (lines.get(above).trim().equals(KTLINT_MAX_LINE_LENGTH_SUPPRESS)) {
+                return new ArrayList<>(lines);
+            }
+        }
+        final List<String> marked = new ArrayList<>(lines);
+        final String indent = lines.get(declaration).substring(0, leadingBlanks(lines.get(declaration)));
+        marked.add(declaration, indent + KTLINT_MAX_LINE_LENGTH_SUPPRESS);
+        if (declaration > 0 && endsADeclaration(lines.get(declaration - 1))) {
+            marked.add(declaration, "");
+        }
+        return marked;
+    }
+
+    /**
+     * Whether the line above an annotated declaration closes a declaration, so that ktlint wants an
+     * empty line between the two (SpacingBetweenDeclarationsWithAnnotations). A line that opens a
+     * block, a comment and an annotation do not need one.
+     */
+    private static boolean endsADeclaration(final String line) {
+        final String text = line.trim();
+        if (text.isEmpty()) {
+            return false;
+        }
+        return !(text.endsWith("{") || text.endsWith("(") || text.endsWith("[")
+                || text.endsWith(",") || text.endsWith("=") || text.startsWith("@")
+                || text.startsWith("*") || text.startsWith("/*") || text.startsWith("//"));
+    }
+
+    private static final String KTLINT_MAX_LINE_LENGTH_SUPPRESS =
+            "@Suppress(\"ktlint:standard:max-line-length\")";
+
+    private static final Pattern KOTLIN_DECLARATION =
+            Pattern.compile(
+                    "^\\s*(?:(?:public|private|internal|protected|override|open|final|data|sealed"
+                            + "|abstract|const|lateinit|inline|suspend|operator|infix|tailrec"
+                            + "|external|actual|expect|value|enum|annotation|companion)\\s+)*"
+                            + "(?:val|var|fun|class|object|interface|typealias|constructor)\\b");
+
+    private static int declarationContaining(final List<String> lines, final int index) {
+        final String text = lines.get(index).trim();
+        final boolean comment = text.startsWith("*") || text.startsWith("/*") || text.startsWith("//");
+        final int step = comment ? 1 : -1;
+        for (int line = index; line >= 0 && line < lines.size(); line += step) {
+            if (KOTLIN_DECLARATION.matcher(lines.get(line)).find()) {
+                return line;
+            }
+        }
+        throw new IllegalStateException(
+                "No declaration contains line " + (index + 1) + " of a generated Kotlin file");
+    }
+
+    private static int leadingBlanks(final String line) {
+        int n = 0;
+        while (n < line.length() && line.charAt(n) == ' ') {
+            n++;
+        }
+        return n;
     }
 
     /**
@@ -1127,9 +1212,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
         ctx.put("constructorParams", constructorParams);
         ctx.put("superArgs", buildKotlinSuperArgs(spec, envNames));
-        if (spec.isPrimary()) {
-            recordOAuth2MetadataUrl(ctx);
-        }
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary());
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1138,14 +1221,18 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /**
      * Adds the escaped {@code oauth2MetadataUrlLiteral} to a scheme context that declares a metadata
-     * URL and lists the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
+     * URL, for every flow's class (the template reads it there), and lists only the primary
+     * authenticator of the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
      */
-    private void recordOAuth2MetadataUrl(final Map<String, Object> ctx) {
+    private void recordOAuth2MetadataUrl(final Map<String, Object> ctx, final boolean primary) {
         if (!Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))) {
             return;
         }
         final String literal = escapeKotlinString((String) ctx.get("oauth2MetadataUrl"));
         ctx.put("oauth2MetadataUrlLiteral", literal);
+        if (!primary) {
+            return;
+        }
         final Map<String, Object> entry = new HashMap<>();
         entry.put("qualifiedClassName", ctx.get("package") + "." + ctx.get("className"));
         entry.put("oauth2MetadataUrlLiteral", literal);
@@ -1262,7 +1349,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         for (final CodegenParameter p : optionsParams) {
             final Map<String, Object> param = new HashMap<>();
             param.put("paramName", p.paramName);
-            param.put("dataType", p.dataType);
+            // An Options class is never serialized, so a free-form parameter keeps its plain type here
+            // (the @Contextual marker is only for model properties and would need an import it lacks).
+            param.put("dataType", p.dataType == null ? null : p.dataType.replace("@Contextual ", ""));
             param.put("required", p.required);
             param.put("requiredNullable", isRequiredNullableQuery(p));
             // Thread the spec parameter's `deprecated` flag onto the Options
@@ -1563,6 +1652,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
         keepStringForUriSubformats(property, "String");
+
         // OpenAPI Generator 7.12 has no isDuration flag on CodegenProperty, so
         // surface format:duration to the model template under a plain flag. The
         // template uses it to apply @Contextual, routing the java.time.Duration
@@ -1572,6 +1662,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         property.vendorExtensions.put("isLocalTime", "LocalTime".equals(property.dataType));
         if (property.isContainer && property.dataType != null) {
             property.dataType = annotateContextualElements(property.dataType);
+        }
+        if (property.dataType != null) {
+            property.dataType = annotateAnyAsContextual(property.dataType);
         }
     }
 
@@ -1601,6 +1694,16 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
             nameUnionVariants(model);
+            /* A declared type longer than a line allows (a List of a long model name) is written on its own
+             * line after the colon, so the declaration never runs past the 140-column limit. */
+            for (final List<CodegenProperty> props : List.of(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                for (final CodegenProperty prop : props) {
+                    if (prop.vendorExtensions == null) {
+                        prop.vendorExtensions = new java.util.HashMap<>();
+                    }
+                    prop.vendorExtensions.put("wrapType", prop.dataType != null && prop.dataType.length() > 100);
+                }
+            }
             boolean hasContentEqualsField = false;
             for (final CodegenProperty prop : model.vars) {
                 if (markEquality(prop)) {
@@ -2163,30 +2266,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Annotates raw {@code Any} occurrences in a property's data type
-     * with {@code @Contextual} so kotlinx.serialization can serialize
-     * them via the contextual {@code Any} serializer registered in
-     * {@code ObjectSerializer.createDefaultJson()}. Without this,
-     * properties produced by {@code NormalizePrefixItemsRule}
-     * (which downgrades OAS 3.1 {@code prefixItems} to
-     * {@code items: {}}) compile to {@code List<Any>?} and fail
-     * with "Serializer has not been found for type 'Any'". Affects
-     * scalar {@code Any}, {@code List<Any>}, and
-     * {@code Map<String, Any>} forms.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public CodegenProperty fromProperty(
-            String name, Schema p, boolean required, boolean schemaIsFromAdditionalProperties) {
-        final CodegenProperty property =
-                super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
-        if (property.dataType != null) {
-            property.dataType = annotateAnyAsContextual(property.dataType);
-        }
-        return property;
-    }
-
-    /**
      * Annotates the element types of a container that kotlinx.serialization can only
      * serialize through a contextual serializer ({@code BigDecimal}, the {@code java.time}
      * types, {@code Uuid} and {@code URI}) in a model property. A scalar property gets
@@ -2203,7 +2282,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     /**
      * Rewrites the bare token {@code Any} in a Kotlin type string to
      * {@code @Contextual Any}, leaving other identifiers untouched
-     * (e.g. {@code Anywhere}, {@code MyAnyClass}). Idempotent.
+     * (e.g. {@code Anywhere}, {@code MyAnyClass}). Idempotent. Applied to model
+     * properties only, so {@code Any}, {@code List<Any>} and {@code Map<String, Any>}
+     * serialize through kotlinx.serialization's contextual serializer, which
+     * {@code ObjectSerializer.createDefaultJson()} registers. {@code fromProperty}
+     * also types operation responses and parameters, where the marker is not valid Kotlin.
      */
     private static String annotateAnyAsContextual(String dataType) {
         if (dataType.contains("@Contextual")) {

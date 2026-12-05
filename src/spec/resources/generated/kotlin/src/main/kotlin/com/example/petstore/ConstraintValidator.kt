@@ -9,6 +9,24 @@
 
 package com.example.petstore
 
+import com.example.petstore.models.Allowance
+import com.example.petstore.models.AllowanceTier
+import com.example.petstore.models.EdgeCases
+import com.example.petstore.models.Order
+import com.example.petstore.models.Pet
+import com.example.petstore.models.PetAfterPage
+import com.example.petstore.models.PetArchivePage
+import com.example.petstore.models.PetCatalogPage
+import com.example.petstore.models.PetMatchPage
+import com.example.petstore.models.PetNextUrlPage
+import com.example.petstore.models.PetOffsetPage
+import com.example.petstore.models.PetPageNumberPage
+import com.example.petstore.models.PetPassport
+import com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+import com.example.petstore.models.PetWithOwner
+import com.example.petstore.models.PriceBounds
+
 /**
  * Checks a request body against the validation keywords of its schema before it is sent, when
  * [Configuration.validateConstraints] is on.
@@ -20,6 +38,9 @@ package com.example.petstore
  * leaves none unused.
  */
 internal object ConstraintValidator {
+    // Adapts the validator of one model to the common type of the map, casting once on entry.
+    private fun <T : Any> checked(validate: (T, String) -> Unit): (Any, String) -> Unit = { value, prefix -> validate(value as T, prefix) }
+
     /** A compiled pattern, or null when the JVM engine cannot compile it. */
     private class Compiled(
         val regex: Regex?,
@@ -30,35 +51,74 @@ internal object ConstraintValidator {
     // The validator of each model by its exact class, so the lookup never matches a supertype.
     private val validators: Map<kotlin.reflect.KClass<*>, (Any, String) -> Unit> =
         mapOf(
-            com.example.petstore.models.Allowance::class to
-                { value, prefix -> validateAllowance(value as com.example.petstore.models.Allowance, prefix) },
-            com.example.petstore.models.AllowanceTier::class to
-                { value, prefix -> validateAllowanceTier(value as com.example.petstore.models.AllowanceTier, prefix) },
-            com.example.petstore.models.EdgeCases::class to
-                { value, prefix -> validateEdgeCases(value as com.example.petstore.models.EdgeCases, prefix) },
-            com.example.petstore.models.Order::class to
-                { value, prefix -> validateOrder(value as com.example.petstore.models.Order, prefix) },
-            com.example.petstore.models.Pet::class to { value, prefix -> validatePet(value as com.example.petstore.models.Pet, prefix) },
-            com.example.petstore.models.PetAfterPage::class to
-                { value, prefix -> validatePetAfterPage(value as com.example.petstore.models.PetAfterPage, prefix) },
-            com.example.petstore.models.PetArchivePage::class to
-                { value, prefix -> validatePetArchivePage(value as com.example.petstore.models.PetArchivePage, prefix) },
-            com.example.petstore.models.PetCatalogPage::class to
-                { value, prefix -> validatePetCatalogPage(value as com.example.petstore.models.PetCatalogPage, prefix) },
-            com.example.petstore.models.PetMatchPage::class to
-                { value, prefix -> validatePetMatchPage(value as com.example.petstore.models.PetMatchPage, prefix) },
-            com.example.petstore.models.PetNextUrlPage::class to
-                { value, prefix -> validatePetNextUrlPage(value as com.example.petstore.models.PetNextUrlPage, prefix) },
-            com.example.petstore.models.PetOffsetPage::class to
-                { value, prefix -> validatePetOffsetPage(value as com.example.petstore.models.PetOffsetPage, prefix) },
-            com.example.petstore.models.PetPageNumberPage::class to
-                { value, prefix -> validatePetPageNumberPage(value as com.example.petstore.models.PetPageNumberPage, prefix) },
-            com.example.petstore.models.PetPassport::class to
-                { value, prefix -> validatePetPassport(value as com.example.petstore.models.PetPassport, prefix) },
-            com.example.petstore.models.PetWithOwner::class to
-                { value, prefix -> validatePetWithOwner(value as com.example.petstore.models.PetWithOwner, prefix) },
-            com.example.petstore.models.PriceBounds::class to
-                { value, prefix -> validatePriceBounds(value as com.example.petstore.models.PriceBounds, prefix) },
+            Allowance::class to
+                checked(
+                    ::validateAllowance,
+                ),
+            AllowanceTier::class to
+                checked(
+                    ::validateAllowanceTier,
+                ),
+            EdgeCases::class to
+                checked(
+                    ::validateEdgeCases,
+                ),
+            Order::class to
+                checked(
+                    ::validateOrder,
+                ),
+            Pet::class to
+                checked(
+                    ::validatePet,
+                ),
+            PetAfterPage::class to
+                checked(
+                    ::validatePetAfterPage,
+                ),
+            PetArchivePage::class to
+                checked(
+                    ::validatePetArchivePage,
+                ),
+            PetCatalogPage::class to
+                checked(
+                    ::validatePetCatalogPage,
+                ),
+            PetMatchPage::class to
+                checked(
+                    ::validatePetMatchPage,
+                ),
+            PetNextUrlPage::class to
+                checked(
+                    ::validatePetNextUrlPage,
+                ),
+            PetOffsetPage::class to
+                checked(
+                    ::validatePetOffsetPage,
+                ),
+            PetPageNumberPage::class to
+                checked(
+                    ::validatePetPageNumberPage,
+                ),
+            PetPassport::class to
+                checked(
+                    ::validatePetPassport,
+                ),
+            PetStoreCatalogEntryBatchOfRevisionHistoryEntries::class to
+                checked(
+                    ::validatePetStoreCatalogEntryBatchOfRevisionHistoryEntries,
+                ),
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields::class to
+                checked(
+                    ::validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+                ),
+            PetWithOwner::class to
+                checked(
+                    ::validatePetWithOwner,
+                ),
+            PriceBounds::class to
+                checked(
+                    ::validatePriceBounds,
+                ),
         )
 
     /**
@@ -93,7 +153,7 @@ internal object ConstraintValidator {
     }
 
     private fun validateAllowance(
-        model: com.example.petstore.models.Allowance,
+        model: Allowance,
         prefix: String,
     ) {
         minLength(model.label, 2, prefix, "label", "must be at least 2 characters long")
@@ -113,7 +173,7 @@ internal object ConstraintValidator {
     }
 
     private fun validateAllowanceTier(
-        model: com.example.petstore.models.AllowanceTier,
+        model: AllowanceTier,
         prefix: String,
     ) {
         minimum(model.level, 0.0, prefix, "level", "must be greater than or equal to 0")
@@ -121,14 +181,14 @@ internal object ConstraintValidator {
     }
 
     private fun validateEdgeCases(
-        model: com.example.petstore.models.EdgeCases,
+        model: EdgeCases,
         prefix: String,
     ) {
         pattern(model.slug, "^\\d+/[a-z]+\$", prefix, "slug", "must match the pattern ^\\d+/[a-z]+\$")
     }
 
     private fun validateOrder(
-        model: com.example.petstore.models.Order,
+        model: Order,
         prefix: String,
     ) {
         minimum(model.quantity, 1.0, prefix, "quantity", "must be greater than or equal to 1")
@@ -136,7 +196,7 @@ internal object ConstraintValidator {
     }
 
     private fun validatePet(
-        model: com.example.petstore.models.Pet,
+        model: Pet,
         prefix: String,
     ) {
         minLength(model.nickname, 2, prefix, "nickname", "must be at least 2 characters long")
@@ -145,63 +205,78 @@ internal object ConstraintValidator {
     }
 
     private fun validatePetAfterPage(
-        model: com.example.petstore.models.PetAfterPage,
+        model: PetAfterPage,
         prefix: String,
     ) {
         validateItems(model.data, prefix, "data")
     }
 
     private fun validatePetArchivePage(
-        model: com.example.petstore.models.PetArchivePage,
+        model: PetArchivePage,
         prefix: String,
     ) {
         validateItems(model.items, prefix, "items")
     }
 
     private fun validatePetCatalogPage(
-        model: com.example.petstore.models.PetCatalogPage,
+        model: PetCatalogPage,
         prefix: String,
     ) {
         validateItems(model.items, prefix, "items")
     }
 
     private fun validatePetMatchPage(
-        model: com.example.petstore.models.PetMatchPage,
+        model: PetMatchPage,
         prefix: String,
     ) {
         validateItems(model.pets, prefix, "pets")
     }
 
     private fun validatePetNextUrlPage(
-        model: com.example.petstore.models.PetNextUrlPage,
+        model: PetNextUrlPage,
         prefix: String,
     ) {
         validateItems(model.items, prefix, "items")
     }
 
     private fun validatePetOffsetPage(
-        model: com.example.petstore.models.PetOffsetPage,
+        model: PetOffsetPage,
         prefix: String,
     ) {
         validateItems(model.items, prefix, "items")
     }
 
     private fun validatePetPageNumberPage(
-        model: com.example.petstore.models.PetPageNumberPage,
+        model: PetPageNumberPage,
         prefix: String,
     ) {
         validateItems(model.items, prefix, "items")
     }
 
     private fun validatePetPassport(
-        model: com.example.petstore.models.PetPassport,
+        model: PetPassport,
         prefix: String,
     ) {
         validateModel(model.pet, prefix + "pet.")
     }
 
+    private fun validatePetStoreCatalogEntryBatchOfRevisionHistoryEntries(
+        model: PetStoreCatalogEntryBatchOfRevisionHistoryEntries,
+        prefix: String,
+    ) {
+        validateItems(model.entries, prefix, "entries")
+    }
+
+    private fun validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+        model: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        prefix: String,
+    ) {
+        maxLength(model.label, 40, prefix, "label", "must be at most 40 characters long")
+        maxLength(model.note, 120, prefix, "note", "must be at most 120 characters long")
+    }
+
     private fun validatePetWithOwner(
-        model: com.example.petstore.models.PetWithOwner,
+        model: PetWithOwner,
         prefix: String,
     ) {
         minLength(model.nickname, 2, prefix, "nickname", "must be at least 2 characters long")
@@ -210,7 +285,7 @@ internal object ConstraintValidator {
     }
 
     private fun validatePriceBounds(
-        model: com.example.petstore.models.PriceBounds,
+        model: PriceBounds,
         prefix: String,
     ) {
         exclusiveMinimum(model.amount, 0.0, prefix, "amount", "must be greater than 0")

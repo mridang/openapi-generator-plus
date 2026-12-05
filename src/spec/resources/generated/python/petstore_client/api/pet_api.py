@@ -28,6 +28,9 @@ from petstore_client.models.pet_note_page import PetNotePage
 from petstore_client.models.pet_offset_page import PetOffsetPage
 from petstore_client.models.pet_page_number_page import PetPageNumberPage
 from petstore_client.models.pet_passport import PetPassport
+from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields import (
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+)
 from petstore_client.models.pet_treatment import PetTreatment
 from petstore_client.models.photo import Photo
 from petstore_client.models.post_note_request import PostNoteRequest
@@ -54,6 +57,7 @@ from .options.add_pet_label_options import AddPetLabelOptions
 from .options.add_pet_label_form_options import AddPetLabelFormOptions
 from .options.add_pet_photos_options import AddPetPhotosOptions
 from .options.add_pet_treatment_options import AddPetTreatmentOptions
+from .options.append_pet_note_options import AppendPetNoteOptions
 from .options.attach_pet_files_options import AttachPetFilesOptions
 from .options.create_adoption_options import CreateAdoptionOptions
 from .options.delete_pet_options import DeletePetOptions
@@ -85,6 +89,8 @@ from .options.list_pets_after_options import ListPetsAfterOptions
 from .options.post_note_options import PostNoteOptions
 from .options.post_note_xml_options import PostNoteXmlOptions
 from .options.read_pet_as_machine_options import ReadPetAsMachineOptions
+from .options.record_pet_catalog_entry_options import RecordPetCatalogEntryOptions
+from .options.register_pet_webhook_options import RegisterPetWebhookOptions
 from .options.set_pet_avatar_options import SetPetAvatarOptions
 from .options.set_pet_avatar_jpeg_options import SetPetAvatarJpegOptions
 from .options.set_pet_avatar_png_options import SetPetAvatarPngOptions
@@ -326,6 +332,22 @@ class PetApiProtocol(Protocol):
         options: Optional[AddPetTreatmentOptions] = None,
     ) -> "ApiResult[PetTreatment]":
         """The ``add_pet_treatment`` operation with its status code, headers and body."""
+        ...
+
+    async def append_pet_note(
+        self,
+        pet_id: StrictInt,
+        options: Optional[AppendPetNoteOptions] = None,
+    ) -> None:
+        """The ``append_pet_note`` operation."""
+        ...
+
+    async def append_pet_note_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: Optional[AppendPetNoteOptions] = None,
+    ) -> "ApiResult[None]":
+        """The ``append_pet_note`` operation with its status code, headers and body."""
         ...
 
     async def attach_pet_files(
@@ -870,6 +892,40 @@ class PetApiProtocol(Protocol):
         options: Optional[ReadPetAsMachineOptions] = None,
     ) -> "ApiResult[Pet]":
         """The ``read_pet_as_machine`` operation with its status code, headers and body."""
+        ...
+
+    async def record_pet_catalog_entry(
+        self,
+        pet_id: StrictInt,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Optional[RecordPetCatalogEntryOptions] = None,
+    ) -> None:
+        """The ``record_pet_catalog_entry`` operation."""
+        ...
+
+    async def record_pet_catalog_entry_with_http_info(
+        self,
+        pet_id: StrictInt,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Optional[RecordPetCatalogEntryOptions] = None,
+    ) -> "ApiResult[None]":
+        """The ``record_pet_catalog_entry`` operation with its status code, headers and body."""
+        ...
+
+    async def register_pet_webhook(
+        self,
+        pet_id: StrictInt,
+        options: RegisterPetWebhookOptions,
+    ) -> None:
+        """The ``register_pet_webhook`` operation."""
+        ...
+
+    async def register_pet_webhook_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: RegisterPetWebhookOptions,
+    ) -> "ApiResult[None]":
+        """The ``register_pet_webhook`` operation with its status code, headers and body."""
         ...
 
     async def set_pet_avatar(
@@ -1453,6 +1509,71 @@ class PetApi(BaseApi):
             operation_name="add_pet_treatment",
             operation_id="addPetTreatment",
             url_template="/pet/{petId}/treatment",
+            request_options=options,
+        )
+
+    async def append_pet_note(
+        self,
+        pet_id: StrictInt,
+        options: Optional[AppendPetNoteOptions] = None,
+    ) -> None:
+        """Appends a note to a pet, where every option is optional and the body is a form
+        :param pet_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.append_pet_note_with_http_info(
+            pet_id,
+            options=options,
+        )
+
+        return result.data
+
+    async def append_pet_note_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: Optional[AppendPetNoteOptions] = None,
+    ) -> "ApiResult[None]":
+        """Appends a note to a pet, where every option is optional and the body is a form (with HTTP info)
+        :param pet_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.append_pet_note"
+            )
+
+        path = "/pet/{petId}/notes/append"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body: Dict[str, Any] = {}
+        if options is not None and options.note is not None:
+            body["note"] = options.note
+        if options is not None and options.pinned is not None:
+            body["pinned"] = options.pinned
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/x-www-form-urlencoded",
+            None,
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="append_pet_note",
+            operation_id="appendPetNote",
+            url_template="/pet/{petId}/notes/append",
             request_options=options,
         )
 
@@ -4544,6 +4665,193 @@ class PetApi(BaseApi):
             operation_name="read_pet_as_machine",
             operation_id="readPetAsMachine",
             url_template="/pet/{petId}/machine-read",
+            request_options=options,
+        )
+
+    async def record_pet_catalog_entry(
+        self,
+        pet_id: StrictInt,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Optional[RecordPetCatalogEntryOptions] = None,
+    ) -> None:
+        """Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+        :param pet_id:  (required)
+        :param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.record_pet_catalog_entry_with_http_info(
+            pet_id,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+            options=options,
+        )
+
+        return result.data
+
+    async def record_pet_catalog_entry_with_http_info(
+        self,
+        pet_id: StrictInt,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Optional[RecordPetCatalogEntryOptions] = None,
+    ) -> "ApiResult[None]":
+        """Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified (with HTTP info)
+        :param pet_id:  (required)
+        :param pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.record_pet_catalog_entry"
+            )
+
+        if (
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields
+            is None
+        ):
+            raise ValueError(
+                "Missing the required parameter 'pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields' when calling PetApi.record_pet_catalog_entry"
+            )
+
+        path = "/pet/{petId}/catalog-entries"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        header_params: Dict[str, str] = {}
+        body = pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/json",
+            None,
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="record_pet_catalog_entry",
+            operation_id="recordPetCatalogEntry",
+            url_template="/pet/{petId}/catalog-entries",
+            request_options=options,
+        )
+
+    async def register_pet_webhook(
+        self,
+        pet_id: StrictInt,
+        options: RegisterPetWebhookOptions,
+    ) -> None:
+        """Registers a callback for a pet, with a uri query parameter and a required uri form field
+        :param pet_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.register_pet_webhook_with_http_info(
+            pet_id,
+            options=options,
+        )
+
+        return result.data
+
+    async def register_pet_webhook_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: RegisterPetWebhookOptions,
+    ) -> "ApiResult[None]":
+        """Registers a callback for a pet, with a uri query parameter and a required uri form field (with HTTP info)
+        :param pet_id:  (required)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.register_pet_webhook"
+            )
+
+        if (
+            options is None
+            or options.callback_uri is None
+            or options.callback_uri == ""
+        ):
+            raise ValueError(
+                "Missing the required parameter 'callback_uri' when calling PetApi.register_pet_webhook"
+            )
+
+        if options is None or options.url is None or options.url == "":
+            raise ValueError(
+                "Missing the required parameter 'url' when calling PetApi.register_pet_webhook"
+            )
+
+        path = "/pet/{petId}/webhooks"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        if options is not None and options.callback_uri is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "callbackUri",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "callbackUri",
+                            options.callback_uri,
+                            "query",
+                            "UrlStr",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        if options is not None and options.filter is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "filter",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "filter",
+                            options.filter,
+                            "query",
+                            "object",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        header_params: Dict[str, str] = {}
+        body: Dict[str, Any] = {}
+        if options is not None:
+            body["Url"] = options.url
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/x-www-form-urlencoded",
+            None,
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="register_pet_webhook",
+            operation_id="registerPetWebhook",
+            url_template="/pet/{petId}/webhooks",
             request_options=options,
         )
 

@@ -1622,9 +1622,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         }
         ctx.put("superArgs", superArgs);
         ctx.put("hasCustomConstructor", !isPassthroughConstructor(constructorParams, superArgs));
-        if (spec.isPrimary()) {
-            recordOAuth2MetadataUrl(ctx);
-        }
+        recordOAuth2MetadataUrl(ctx, spec.isPrimary());
         return renderOptionsTemplate("auth/scheme_authenticator.mustache", ctx);
     }
 
@@ -1633,14 +1631,18 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /**
      * Adds the quoted {@code oauth2MetadataUrlLiteral} to a scheme context that declares a metadata
-     * URL and lists the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
+     * URL, for every flow's class (the template reads it there), and lists only the primary
+     * authenticator of the scheme under {@code oauth2MetadataUrlSchemes} for the generated test (D190).
      */
-    private void recordOAuth2MetadataUrl(Map<String, Object> ctx) {
+    private void recordOAuth2MetadataUrl(Map<String, Object> ctx, boolean primary) {
         if (!Boolean.TRUE.equals(ctx.get("hasOAuth2MetadataUrl"))) {
             return;
         }
         final String literal = toPhpStringLiteral(String.valueOf(ctx.get("oauth2MetadataUrl")));
         ctx.put("oauth2MetadataUrlLiteral", literal);
+        if (!primary) {
+            return;
+        }
         final Map<String, Object> entry = new HashMap<>();
         entry.put("qualifiedClassName", "\\" + ctx.get("package") + "\\" + ctx.get("className"));
         entry.put("oauth2MetadataUrlLiteral", literal);
@@ -1872,6 +1874,8 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             final String phpType = fileType == null ? resolvePhpType(p) : (p.isArray ? "array" : fileType);
             final String phpDocType = fileType == null ? resolvePhpDocType(p) : (p.isArray ? fileType + "[]" : fileType);
             param.put("phpType", phpType);
+            /* mixed already includes null, so a nullable mixed option is written without the ? marker. */
+            param.put("untypedMixed", "mixed".equals(phpType));
             param.put("phpDocType", phpDocType);
             final List<String> exampleLines = exampleDocLines(p);
             param.put("exampleLines", exampleLines);

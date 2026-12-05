@@ -162,6 +162,32 @@ internal static class ConstraintValidator
             return;
         }
         if (
+            value
+                is global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries petStoreCatalogEntryBatchOfRevisionHistoryEntriesModel
+            && value.GetType()
+                == typeof(global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries)
+        )
+        {
+            ValidatePetStoreCatalogEntryBatchOfRevisionHistoryEntries(
+                petStoreCatalogEntryBatchOfRevisionHistoryEntriesModel,
+                prefix
+            );
+            return;
+        }
+        if (
+            value
+                is global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsModel
+            && value.GetType()
+                == typeof(global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)
+        )
+        {
+            ValidatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+                petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFieldsModel,
+                prefix
+            );
+            return;
+        }
+        if (
             value is global::PetstoreClient.Models.PetWithOwner petWithOwnerModel
             && value.GetType() == typeof(global::PetstoreClient.Models.PetWithOwner)
         )
@@ -333,6 +359,23 @@ internal static class ConstraintValidator
     )
     {
         ValidateModel(model.Pet, prefix + "pet.");
+    }
+
+    private static void ValidatePetStoreCatalogEntryBatchOfRevisionHistoryEntries(
+        global::PetstoreClient.Models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries model,
+        string prefix
+    )
+    {
+        ValidateItems(model.Entries, prefix, "entries");
+    }
+
+    private static void ValidatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+        global::PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model,
+        string prefix
+    )
+    {
+        MaxLength(model.Label, 40, prefix, "label", "must be at most 40 characters long");
+        MaxLength(model.Note, 120, prefix, "note", "must be at most 120 characters long");
     }
 
     private static void ValidatePetWithOwner(
