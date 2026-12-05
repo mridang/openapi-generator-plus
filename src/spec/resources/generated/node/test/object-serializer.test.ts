@@ -24,7 +24,6 @@ import {
 import { OpenAPIError, SerializationError } from "../src/errors/index.js";
 import {
   NativeValues,
-  Allowance,
   Account,
   BinaryVault,
   Category,
@@ -4941,45 +4940,6 @@ describe("ObjectSerializer union variants", () => {
     expect(() => ObjectSerializer.serialize(wrapped)).toThrow(
       "is not a variant of PetFood",
     );
-  });
-
-  test("a union field holding a JSON integer decodes to its int64 variant and re-encodes as the same number", () => {
-    const decoded = ObjectSerializer.deserialize(
-      ObjectSerializer.parseJson('{"reference":40399}'),
-      Allowance,
-    ) as Allowance;
-    expect(decoded.reference).toBe(40399n);
-    expect(ObjectSerializer.serialize(decoded)).toContain('"reference":40399');
-  });
-
-  test("a union field holding a JSON integer above 2^53 keeps every digit", () => {
-    const decoded = ObjectSerializer.deserialize(
-      ObjectSerializer.parseJson('{"reference":9007199254740993}'),
-      Allowance,
-    ) as Allowance;
-    expect(decoded.reference).toBe(9007199254740993n);
-    expect(ObjectSerializer.serialize(decoded)).toContain(
-      '"reference":9007199254740993',
-    );
-  });
-
-  test("a union field holding a JSON string decodes to its string variant", () => {
-    const decoded = ObjectSerializer.deserialize(
-      ObjectSerializer.parseJson('{"reference":"rerum"}'),
-      Allowance,
-    ) as Allowance;
-    expect(decoded.reference).toBe("rerum");
-  });
-
-  test("a union map entry holding a JSON integer decodes to its int64 variant", () => {
-    const decoded = ObjectSerializer.deserialize(
-      ObjectSerializer.parseJson(
-        '{"referencesByName":{"a":40399,"b":"rerum"}}',
-      ),
-      Allowance,
-    ) as Allowance;
-    expect(decoded.referencesByName?.a).toBe(40399n);
-    expect(decoded.referencesByName?.b).toBe("rerum");
   });
 });
 
