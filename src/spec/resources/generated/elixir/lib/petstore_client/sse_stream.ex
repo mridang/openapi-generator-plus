@@ -401,7 +401,6 @@ defmodule PetstoreClient.SseStream do
           ArgumentError -> ""
         end
 
-      # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
       "#PetstoreClient.SseStream<status_code: #{status_code}, events_delivered: #{:atomics.get(counters, 1)}, last_event_id: #{Kernel.inspect(last_id)}>"
     end
   end

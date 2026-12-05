@@ -16,6 +16,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -591,7 +592,20 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             return null;
         }
         final List<String> marked = new ArrayList<>(lines);
-        if (index > 0 && lines.get(index - 1).trim().equals(CREDO_MAX_LINE_LENGTH_DISABLE)) {
+        if (insideHeredoc(lines, index)
+                || STRING_OR_SIGIL.matcher(lines.get(index)).replaceAll("").length() <= maxLineLength()
+                || (index > 0 && lines.get(index - 1).trim().equals(CREDO_MAX_LINE_LENGTH_DISABLE))) {
+            return marked;
+        }
+        if (index > 0 && KEYWORD_ONLY.matcher(lines.get(index - 1)).matches()) {
+            /* mix format moves a comment out from between a keyword (do:, else:) and its value, so the
+             * mark goes above the keyword and covers both lines. */
+            final String keyword = lines.get(index - 1);
+            final String indent = keyword.substring(0, keyword.length() - keyword.stripLeading().length());
+            if (index > 1 && lines.get(index - 2).trim().equals(CREDO_MAX_LINE_LENGTH_DISABLE_TWO)) {
+                return marked;
+            }
+            marked.add(index - 1, indent + CREDO_MAX_LINE_LENGTH_DISABLE_TWO);
             return marked;
         }
         final String line = lines.get(index);
@@ -599,6 +613,34 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         marked.add(index, indent + CREDO_MAX_LINE_LENGTH_DISABLE);
         return marked;
     }
+
+    /**
+     * A string or sigil literal on one line. Credo's MaxLineLength leaves strings, sigils and heredocs out
+     * of the length it measures (its ignore_strings, ignore_sigils and ignore_heredocs defaults), so a
+     * line is only marked when it is still too long without them.
+     */
+    private static final Pattern STRING_OR_SIGIL =
+            Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"|~[a-zA-Z]\\((?:[^)\\\\]|\\\\.)*\\)");
+
+    /** Whether line {@code index} sits between the opening and the closing {@code """} of a heredoc. */
+    private static boolean insideHeredoc(List<String> lines, int index) {
+        boolean inside = false;
+        for (int line = 0; line < index; line++) {
+            final String text = lines.get(line).trim();
+            if (inside) {
+                inside = !text.startsWith("\"\"\"");
+            } else if (text.endsWith("\"\"\"") && !text.equals("\"\"\"")) {
+                inside = true;
+            }
+        }
+        return inside;
+    }
+
+    private static final String CREDO_MAX_LINE_LENGTH_DISABLE_TWO =
+            "# credo:disable-for-lines:2 Credo.Check.Readability.MaxLineLength";
+
+    /** A line that holds only a keyword whose value starts on the next line, such as {@code do:}. */
+    private static final Pattern KEYWORD_ONLY = Pattern.compile("^\\s*[a-z_]+:$");
 
     private static final String CREDO_MAX_LINE_LENGTH_DISABLE =
             "# credo:disable-for-next-line Credo.Check.Readability.MaxLineLength";

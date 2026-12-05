@@ -396,7 +396,6 @@ defmodule PetstoreClient.Api.PetApiTest do
     }
 
     assert_raise ArgumentError,
-                 # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
                  ~s(Invalid value 'attacker.net/x#' for server variable 'environment'. Allowed values: [staging, sandbox]),
                  fn -> PetstoreClient.Api.GetStagingPetInfoServer.StagingServer.url(server) end
   end
@@ -1085,7 +1084,6 @@ defmodule PetstoreClient.Api.PetApiTest do
   end
 
   @tag bhv: "options800"
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   test "a raw query holding a character that is not allowed in a URL query, or an incomplete percent-encoding, is refused before any request with the canonical message" do
     for raw_query <- ["a b", "a#b", "%zz", "caf\u00E9"] do
       {api, name} = raw_query_api()

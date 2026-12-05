@@ -4,6 +4,9 @@
 
 package {{invokerPackage}}
 
+{{#roundTripModels}}
+import {{modelPackage}}.{{classname}} as RoundTrip{{classname}}
+{{/roundTripModels}}
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -461,7 +464,7 @@ class ObjectSerializerTest {
         @DisplayName("query parameters and model keys are written in the order given by the caller or schema")
         fun modelKeysAreWrittenInDeclarationOrder() {
             val category = {{modelPackage}}.Category(name = "x", id = 1L)
-            assertEquals("{\"id\":1,\"name\":\"x\"}", serializer.serialize(category))
+            assertEquals("{\"id\":1,\"name\":\"x\",\"type\":\"standard\"}", serializer.serialize(category))
         }
 
         @Test
@@ -4658,7 +4661,9 @@ class ObjectSerializerTest {
         val models: List<Pair<String, (String) -> Any?>> = listOf(
 {{#roundTripModels}}
             "{{classname}}" to { json: String ->
-                serializer.deserialize<{{modelPackage}}.{{classname}}>(json)
+                serializer.deserialize<
+                    RoundTrip{{classname}},
+                >(json)
             },
 {{/roundTripModels}}
         )

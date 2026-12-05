@@ -13,109 +13,6 @@ package com.example.petstore
 
 import com.example.petstore.errors.OpenAPIException
 import com.example.petstore.errors.SerializationException
-import com.example.petstore.models.Account
-import com.example.petstore.models.Adoption
-import com.example.petstore.models.AdoptionOutcome
-import com.example.petstore.models.AdoptionResult
-import com.example.petstore.models.Allowance
-import com.example.petstore.models.AllowanceTier
-import com.example.petstore.models.ApiResponse
-import com.example.petstore.models.ApprovedAdoption
-import com.example.petstore.models.Audit
-import com.example.petstore.models.Availability
-import com.example.petstore.models.BinaryVault
-import com.example.petstore.models.Blobs
-import com.example.petstore.models.Car
-import com.example.petstore.models.Category
-import com.example.petstore.models.Circle
-import com.example.petstore.models.Color
-import com.example.petstore.models.Counters
-import com.example.petstore.models.Coverage
-import com.example.petstore.models.Defaults
-import com.example.petstore.models.DefaultsMeasure
-import com.example.petstore.models.Department
-import com.example.petstore.models.DryFood
-import com.example.petstore.models.EdgeCases
-import com.example.petstore.models.Employee
-import com.example.petstore.models.Freeform
-import com.example.petstore.models.FulfilmentState
-import com.example.petstore.models.Ledger
-import com.example.petstore.models.Letter
-import com.example.petstore.models.Medication
-import com.example.petstore.models.MemberNotFound
-import com.example.petstore.models.Memo
-import com.example.petstore.models.Metadata
-import com.example.petstore.models.ModelError
-import com.example.petstore.models.ModelResult
-import com.example.petstore.models.Moments
-import com.example.petstore.models.NativeValues
-import com.example.petstore.models.Order
-import com.example.petstore.models.Packet
-import com.example.petstore.models.Parcel
-import com.example.petstore.models.Pet
-import com.example.petstore.models.PetAfterPage
-import com.example.petstore.models.PetArchivePage
-import com.example.petstore.models.PetCatalogPage
-import com.example.petstore.models.PetCriteria
-import com.example.petstore.models.PetEventPage
-import com.example.petstore.models.PetFood
-import com.example.petstore.models.PetLabel
-import com.example.petstore.models.PetMatchPage
-import com.example.petstore.models.PetNextUrlPage
-import com.example.petstore.models.PetNotePage
-import com.example.petstore.models.PetOffsetPage
-import com.example.petstore.models.PetPageNumberPage
-import com.example.petstore.models.PetPassport
-import com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries
-import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-import com.example.petstore.models.PetTreatment
-import com.example.petstore.models.PetWithOwner
-import com.example.petstore.models.Photo
-import com.example.petstore.models.PhotoMetadata
-import com.example.petstore.models.PhotoMetadataLocation
-import com.example.petstore.models.PostNoteRequest
-import com.example.petstore.models.PriceBounds
-import com.example.petstore.models.Priority
-import com.example.petstore.models.ProjectNotFound
-import com.example.petstore.models.Rank
-import com.example.petstore.models.Reading
-import com.example.petstore.models.ReadingInlineLevel
-import com.example.petstore.models.ReadingLevel
-import com.example.petstore.models.ReadingShape
-import com.example.petstore.models.RejectedAdoption
-import com.example.petstore.models.RejectedRequest
-import com.example.petstore.models.RequiredNullable
-import com.example.petstore.models.Reservation
-import com.example.petstore.models.ReservationReceipt
-import com.example.petstore.models.ReserveStockResponse
-import com.example.petstore.models.ReservedWordRequired
-import com.example.petstore.models.Roster
-import com.example.petstore.models.Sensors
-import com.example.petstore.models.Separator
-import com.example.petstore.models.SetPetAvatarRequest
-import com.example.petstore.models.SetPetAvatarThumbnailRequest
-import com.example.petstore.models.Shape
-import com.example.petstore.models.Shipment
-import com.example.petstore.models.Sparse
-import com.example.petstore.models.Square
-import com.example.petstore.models.Stage
-import com.example.petstore.models.StateConflict
-import com.example.petstore.models.StockItem
-import com.example.petstore.models.StrictTag
-import com.example.petstore.models.Subscription
-import com.example.petstore.models.Surgery
-import com.example.petstore.models.Swatch
-import com.example.petstore.models.Tag
-import com.example.petstore.models.Tally
-import com.example.petstore.models.Tier
-import com.example.petstore.models.TreatmentChoice
-import com.example.petstore.models.TreatmentRecord
-import com.example.petstore.models.TreeNode
-import com.example.petstore.models.Truck
-import com.example.petstore.models.UnexpectedFailure
-import com.example.petstore.models.UpstreamFailure
-import com.example.petstore.models.Vehicle
-import com.example.petstore.models.WetFood
 import io.kotest.property.Arb
 import io.kotest.property.RandomSource
 import io.kotest.property.arbitrary.Codepoint
@@ -139,6 +36,108 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import kotlin.uuid.Uuid
+import com.example.petstore.models.Account as RoundTripAccount
+import com.example.petstore.models.Adoption as RoundTripAdoption
+import com.example.petstore.models.AdoptionOutcome as RoundTripAdoptionOutcome
+import com.example.petstore.models.AdoptionResult as RoundTripAdoptionResult
+import com.example.petstore.models.Allowance as RoundTripAllowance
+import com.example.petstore.models.AllowanceTier as RoundTripAllowanceTier
+import com.example.petstore.models.ApiResponse as RoundTripApiResponse
+import com.example.petstore.models.ApprovedAdoption as RoundTripApprovedAdoption
+import com.example.petstore.models.Audit as RoundTripAudit
+import com.example.petstore.models.Availability as RoundTripAvailability
+import com.example.petstore.models.BinaryVault as RoundTripBinaryVault
+import com.example.petstore.models.Blobs as RoundTripBlobs
+import com.example.petstore.models.Car as RoundTripCar
+import com.example.petstore.models.Category as RoundTripCategory
+import com.example.petstore.models.Circle as RoundTripCircle
+import com.example.petstore.models.Color as RoundTripColor
+import com.example.petstore.models.Counters as RoundTripCounters
+import com.example.petstore.models.Coverage as RoundTripCoverage
+import com.example.petstore.models.Defaults as RoundTripDefaults
+import com.example.petstore.models.DefaultsMeasure as RoundTripDefaultsMeasure
+import com.example.petstore.models.Department as RoundTripDepartment
+import com.example.petstore.models.DryFood as RoundTripDryFood
+import com.example.petstore.models.EdgeCases as RoundTripEdgeCases
+import com.example.petstore.models.Employee as RoundTripEmployee
+import com.example.petstore.models.Freeform as RoundTripFreeform
+import com.example.petstore.models.FulfilmentState as RoundTripFulfilmentState
+import com.example.petstore.models.Ledger as RoundTripLedger
+import com.example.petstore.models.Letter as RoundTripLetter
+import com.example.petstore.models.Medication as RoundTripMedication
+import com.example.petstore.models.MemberNotFound as RoundTripMemberNotFound
+import com.example.petstore.models.Memo as RoundTripMemo
+import com.example.petstore.models.Metadata as RoundTripMetadata
+import com.example.petstore.models.ModelError as RoundTripModelError
+import com.example.petstore.models.ModelResult as RoundTripModelResult
+import com.example.petstore.models.Moments as RoundTripMoments
+import com.example.petstore.models.NativeValues as RoundTripNativeValues
+import com.example.petstore.models.Order as RoundTripOrder
+import com.example.petstore.models.Packet as RoundTripPacket
+import com.example.petstore.models.Parcel as RoundTripParcel
+import com.example.petstore.models.Pet as RoundTripPet
+import com.example.petstore.models.PetAfterPage as RoundTripPetAfterPage
+import com.example.petstore.models.PetArchivePage as RoundTripPetArchivePage
+import com.example.petstore.models.PetCatalogPage as RoundTripPetCatalogPage
+import com.example.petstore.models.PetCriteria as RoundTripPetCriteria
+import com.example.petstore.models.PetEventPage as RoundTripPetEventPage
+import com.example.petstore.models.PetFood as RoundTripPetFood
+import com.example.petstore.models.PetLabel as RoundTripPetLabel
+import com.example.petstore.models.PetMatchPage as RoundTripPetMatchPage
+import com.example.petstore.models.PetNextUrlPage as RoundTripPetNextUrlPage
+import com.example.petstore.models.PetNotePage as RoundTripPetNotePage
+import com.example.petstore.models.PetOffsetPage as RoundTripPetOffsetPage
+import com.example.petstore.models.PetPageNumberPage as RoundTripPetPageNumberPage
+import com.example.petstore.models.PetPassport as RoundTripPetPassport
+import com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries as RoundTripPetStoreCatalogEntryBatchOfRevisionHistoryEntries
+import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields as RoundTripPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+import com.example.petstore.models.PetTreatment as RoundTripPetTreatment
+import com.example.petstore.models.PetWithOwner as RoundTripPetWithOwner
+import com.example.petstore.models.Photo as RoundTripPhoto
+import com.example.petstore.models.PhotoMetadata as RoundTripPhotoMetadata
+import com.example.petstore.models.PhotoMetadataLocation as RoundTripPhotoMetadataLocation
+import com.example.petstore.models.PostNoteRequest as RoundTripPostNoteRequest
+import com.example.petstore.models.PriceBounds as RoundTripPriceBounds
+import com.example.petstore.models.Priority as RoundTripPriority
+import com.example.petstore.models.ProjectNotFound as RoundTripProjectNotFound
+import com.example.petstore.models.Rank as RoundTripRank
+import com.example.petstore.models.Reading as RoundTripReading
+import com.example.petstore.models.ReadingInlineLevel as RoundTripReadingInlineLevel
+import com.example.petstore.models.ReadingLevel as RoundTripReadingLevel
+import com.example.petstore.models.ReadingShape as RoundTripReadingShape
+import com.example.petstore.models.RejectedAdoption as RoundTripRejectedAdoption
+import com.example.petstore.models.RejectedRequest as RoundTripRejectedRequest
+import com.example.petstore.models.RequiredNullable as RoundTripRequiredNullable
+import com.example.petstore.models.Reservation as RoundTripReservation
+import com.example.petstore.models.ReservationReceipt as RoundTripReservationReceipt
+import com.example.petstore.models.ReserveStockResponse as RoundTripReserveStockResponse
+import com.example.petstore.models.ReservedWordRequired as RoundTripReservedWordRequired
+import com.example.petstore.models.Roster as RoundTripRoster
+import com.example.petstore.models.Sensors as RoundTripSensors
+import com.example.petstore.models.Separator as RoundTripSeparator
+import com.example.petstore.models.SetPetAvatarRequest as RoundTripSetPetAvatarRequest
+import com.example.petstore.models.SetPetAvatarThumbnailRequest as RoundTripSetPetAvatarThumbnailRequest
+import com.example.petstore.models.Shape as RoundTripShape
+import com.example.petstore.models.Shipment as RoundTripShipment
+import com.example.petstore.models.Sparse as RoundTripSparse
+import com.example.petstore.models.Square as RoundTripSquare
+import com.example.petstore.models.Stage as RoundTripStage
+import com.example.petstore.models.StateConflict as RoundTripStateConflict
+import com.example.petstore.models.StockItem as RoundTripStockItem
+import com.example.petstore.models.StrictTag as RoundTripStrictTag
+import com.example.petstore.models.Subscription as RoundTripSubscription
+import com.example.petstore.models.Surgery as RoundTripSurgery
+import com.example.petstore.models.Swatch as RoundTripSwatch
+import com.example.petstore.models.Tag as RoundTripTag
+import com.example.petstore.models.Tier as RoundTripTier
+import com.example.petstore.models.TreatmentChoice as RoundTripTreatmentChoice
+import com.example.petstore.models.TreatmentRecord as RoundTripTreatmentRecord
+import com.example.petstore.models.TreeNode as RoundTripTreeNode
+import com.example.petstore.models.Truck as RoundTripTruck
+import com.example.petstore.models.UnexpectedFailure as RoundTripUnexpectedFailure
+import com.example.petstore.models.UpstreamFailure as RoundTripUpstreamFailure
+import com.example.petstore.models.Vehicle as RoundTripVehicle
+import com.example.petstore.models.WetFood as RoundTripWetFood
 
 // File-scoped fixture for the StrictModuleTests (M7): a unevaluatedProperties:false
 // model that carries a @Contextual field. Declared at file scope because Kotlin
@@ -586,7 +585,7 @@ class ObjectSerializerTest {
             val category =
                 com.example.petstore.models
                     .Category(name = "x", id = 1L)
-            assertEquals("{\"id\":1,\"name\":\"x\"}", serializer.serialize(category))
+            assertEquals("{\"id\":1,\"name\":\"x\",\"type\":\"standard\"}", serializer.serialize(category))
         }
 
         @Test
@@ -5143,316 +5142,514 @@ class ObjectSerializerTest {
         val models: List<Pair<String, (String) -> Any?>> =
             listOf(
                 "Account" to { json: String ->
-                    serializer.deserialize<Account>(json)
+                    serializer.deserialize<
+                        RoundTripAccount,
+                    >(json)
                 },
                 "Adoption" to { json: String ->
-                    serializer.deserialize<Adoption>(json)
+                    serializer.deserialize<
+                        RoundTripAdoption,
+                    >(json)
                 },
                 "AdoptionOutcome" to { json: String ->
-                    serializer.deserialize<AdoptionOutcome>(json)
+                    serializer.deserialize<
+                        RoundTripAdoptionOutcome,
+                    >(json)
                 },
                 "AdoptionResult" to { json: String ->
-                    serializer.deserialize<AdoptionResult>(json)
+                    serializer.deserialize<
+                        RoundTripAdoptionResult,
+                    >(json)
                 },
                 "Allowance" to { json: String ->
-                    serializer.deserialize<Allowance>(json)
+                    serializer.deserialize<
+                        RoundTripAllowance,
+                    >(json)
                 },
                 "AllowanceTier" to { json: String ->
-                    serializer.deserialize<AllowanceTier>(json)
+                    serializer.deserialize<
+                        RoundTripAllowanceTier,
+                    >(json)
                 },
                 "ApiResponse" to { json: String ->
-                    serializer.deserialize<ApiResponse>(json)
+                    serializer.deserialize<
+                        RoundTripApiResponse,
+                    >(json)
                 },
                 "ApprovedAdoption" to { json: String ->
-                    serializer.deserialize<ApprovedAdoption>(json)
+                    serializer.deserialize<
+                        RoundTripApprovedAdoption,
+                    >(json)
                 },
                 "Audit" to { json: String ->
-                    serializer.deserialize<Audit>(json)
+                    serializer.deserialize<
+                        RoundTripAudit,
+                    >(json)
                 },
                 "Availability" to { json: String ->
-                    serializer.deserialize<Availability>(json)
+                    serializer.deserialize<
+                        RoundTripAvailability,
+                    >(json)
                 },
                 "BinaryVault" to { json: String ->
-                    serializer.deserialize<BinaryVault>(json)
+                    serializer.deserialize<
+                        RoundTripBinaryVault,
+                    >(json)
                 },
                 "Blobs" to { json: String ->
-                    serializer.deserialize<Blobs>(json)
+                    serializer.deserialize<
+                        RoundTripBlobs,
+                    >(json)
                 },
                 "Car" to { json: String ->
-                    serializer.deserialize<Car>(json)
+                    serializer.deserialize<
+                        RoundTripCar,
+                    >(json)
                 },
                 "Category" to { json: String ->
-                    serializer.deserialize<Category>(json)
+                    serializer.deserialize<
+                        RoundTripCategory,
+                    >(json)
                 },
                 "Circle" to { json: String ->
-                    serializer.deserialize<Circle>(json)
+                    serializer.deserialize<
+                        RoundTripCircle,
+                    >(json)
                 },
                 "Color" to { json: String ->
-                    serializer.deserialize<Color>(json)
+                    serializer.deserialize<
+                        RoundTripColor,
+                    >(json)
                 },
                 "Counters" to { json: String ->
-                    serializer.deserialize<Counters>(json)
+                    serializer.deserialize<
+                        RoundTripCounters,
+                    >(json)
                 },
                 "Coverage" to { json: String ->
-                    serializer.deserialize<Coverage>(json)
+                    serializer.deserialize<
+                        RoundTripCoverage,
+                    >(json)
                 },
                 "Defaults" to { json: String ->
-                    serializer.deserialize<Defaults>(json)
+                    serializer.deserialize<
+                        RoundTripDefaults,
+                    >(json)
                 },
                 "DefaultsMeasure" to { json: String ->
-                    serializer.deserialize<DefaultsMeasure>(json)
+                    serializer.deserialize<
+                        RoundTripDefaultsMeasure,
+                    >(json)
                 },
                 "Department" to { json: String ->
-                    serializer.deserialize<Department>(json)
+                    serializer.deserialize<
+                        RoundTripDepartment,
+                    >(json)
                 },
                 "DryFood" to { json: String ->
-                    serializer.deserialize<DryFood>(json)
+                    serializer.deserialize<
+                        RoundTripDryFood,
+                    >(json)
                 },
                 "EdgeCases" to { json: String ->
-                    serializer.deserialize<EdgeCases>(json)
+                    serializer.deserialize<
+                        RoundTripEdgeCases,
+                    >(json)
                 },
                 "Employee" to { json: String ->
-                    serializer.deserialize<Employee>(json)
+                    serializer.deserialize<
+                        RoundTripEmployee,
+                    >(json)
                 },
                 "Freeform" to { json: String ->
-                    serializer.deserialize<Freeform>(json)
+                    serializer.deserialize<
+                        RoundTripFreeform,
+                    >(json)
                 },
                 "FulfilmentState" to { json: String ->
-                    serializer.deserialize<FulfilmentState>(json)
+                    serializer.deserialize<
+                        RoundTripFulfilmentState,
+                    >(json)
                 },
                 "Ledger" to { json: String ->
-                    serializer.deserialize<Ledger>(json)
+                    serializer.deserialize<
+                        RoundTripLedger,
+                    >(json)
                 },
                 "Letter" to { json: String ->
-                    serializer.deserialize<Letter>(json)
+                    serializer.deserialize<
+                        RoundTripLetter,
+                    >(json)
                 },
                 "Medication" to { json: String ->
-                    serializer.deserialize<Medication>(json)
+                    serializer.deserialize<
+                        RoundTripMedication,
+                    >(json)
                 },
                 "MemberNotFound" to { json: String ->
-                    serializer.deserialize<MemberNotFound>(json)
+                    serializer.deserialize<
+                        RoundTripMemberNotFound,
+                    >(json)
                 },
                 "Memo" to { json: String ->
-                    serializer.deserialize<Memo>(json)
+                    serializer.deserialize<
+                        RoundTripMemo,
+                    >(json)
                 },
                 "Metadata" to { json: String ->
-                    serializer.deserialize<Metadata>(json)
+                    serializer.deserialize<
+                        RoundTripMetadata,
+                    >(json)
                 },
                 "ModelError" to { json: String ->
-                    serializer.deserialize<ModelError>(json)
+                    serializer.deserialize<
+                        RoundTripModelError,
+                    >(json)
                 },
                 "ModelResult" to { json: String ->
-                    serializer.deserialize<ModelResult>(json)
+                    serializer.deserialize<
+                        RoundTripModelResult,
+                    >(json)
                 },
                 "Moments" to { json: String ->
-                    serializer.deserialize<Moments>(json)
+                    serializer.deserialize<
+                        RoundTripMoments,
+                    >(json)
                 },
                 "NativeValues" to { json: String ->
-                    serializer.deserialize<NativeValues>(json)
+                    serializer.deserialize<
+                        RoundTripNativeValues,
+                    >(json)
                 },
                 "Order" to { json: String ->
-                    serializer.deserialize<Order>(json)
+                    serializer.deserialize<
+                        RoundTripOrder,
+                    >(json)
                 },
                 "Packet" to { json: String ->
-                    serializer.deserialize<Packet>(json)
+                    serializer.deserialize<
+                        RoundTripPacket,
+                    >(json)
                 },
                 "Parcel" to { json: String ->
-                    serializer.deserialize<Parcel>(json)
+                    serializer.deserialize<
+                        RoundTripParcel,
+                    >(json)
                 },
                 "Pet" to { json: String ->
-                    serializer.deserialize<Pet>(json)
+                    serializer.deserialize<
+                        RoundTripPet,
+                    >(json)
                 },
                 "PetAfterPage" to { json: String ->
-                    serializer.deserialize<PetAfterPage>(json)
+                    serializer.deserialize<
+                        RoundTripPetAfterPage,
+                    >(json)
                 },
                 "PetArchivePage" to { json: String ->
-                    serializer.deserialize<PetArchivePage>(json)
+                    serializer.deserialize<
+                        RoundTripPetArchivePage,
+                    >(json)
                 },
                 "PetCatalogPage" to { json: String ->
-                    serializer.deserialize<PetCatalogPage>(json)
+                    serializer.deserialize<
+                        RoundTripPetCatalogPage,
+                    >(json)
                 },
                 "PetCriteria" to { json: String ->
-                    serializer.deserialize<PetCriteria>(json)
+                    serializer.deserialize<
+                        RoundTripPetCriteria,
+                    >(json)
                 },
                 "PetEventPage" to { json: String ->
-                    serializer.deserialize<PetEventPage>(json)
+                    serializer.deserialize<
+                        RoundTripPetEventPage,
+                    >(json)
                 },
                 "PetFood" to { json: String ->
-                    serializer.deserialize<PetFood>(json)
+                    serializer.deserialize<
+                        RoundTripPetFood,
+                    >(json)
                 },
                 "PetLabel" to { json: String ->
-                    serializer.deserialize<PetLabel>(json)
+                    serializer.deserialize<
+                        RoundTripPetLabel,
+                    >(json)
                 },
                 "PetMatchPage" to { json: String ->
-                    serializer.deserialize<PetMatchPage>(json)
+                    serializer.deserialize<
+                        RoundTripPetMatchPage,
+                    >(json)
                 },
                 "PetNextUrlPage" to { json: String ->
-                    serializer.deserialize<PetNextUrlPage>(json)
+                    serializer.deserialize<
+                        RoundTripPetNextUrlPage,
+                    >(json)
                 },
                 "PetNotePage" to { json: String ->
-                    serializer.deserialize<PetNotePage>(json)
+                    serializer.deserialize<
+                        RoundTripPetNotePage,
+                    >(json)
                 },
                 "PetOffsetPage" to { json: String ->
-                    serializer.deserialize<PetOffsetPage>(json)
+                    serializer.deserialize<
+                        RoundTripPetOffsetPage,
+                    >(json)
                 },
                 "PetPageNumberPage" to { json: String ->
-                    serializer.deserialize<PetPageNumberPage>(json)
+                    serializer.deserialize<
+                        RoundTripPetPageNumberPage,
+                    >(json)
                 },
                 "PetPassport" to { json: String ->
-                    serializer.deserialize<PetPassport>(json)
+                    serializer.deserialize<
+                        RoundTripPetPassport,
+                    >(json)
                 },
                 "PetStoreCatalogEntryBatchOfRevisionHistoryEntries" to { json: String ->
-                    serializer.deserialize<PetStoreCatalogEntryBatchOfRevisionHistoryEntries>(json)
+                    serializer.deserialize<
+                        RoundTripPetStoreCatalogEntryBatchOfRevisionHistoryEntries,
+                    >(json)
                 },
                 "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields" to { json: String ->
-                    serializer
-                        .deserialize<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>(
-                            json,
-                        )
+                    serializer.deserialize<
+                        RoundTripPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+                    >(json)
                 },
                 "PetTreatment" to { json: String ->
-                    serializer.deserialize<PetTreatment>(json)
+                    serializer.deserialize<
+                        RoundTripPetTreatment,
+                    >(json)
                 },
                 "PetWithOwner" to { json: String ->
-                    serializer.deserialize<PetWithOwner>(json)
+                    serializer.deserialize<
+                        RoundTripPetWithOwner,
+                    >(json)
                 },
                 "Photo" to { json: String ->
-                    serializer.deserialize<Photo>(json)
+                    serializer.deserialize<
+                        RoundTripPhoto,
+                    >(json)
                 },
                 "PhotoMetadata" to { json: String ->
-                    serializer.deserialize<PhotoMetadata>(json)
+                    serializer.deserialize<
+                        RoundTripPhotoMetadata,
+                    >(json)
                 },
                 "PhotoMetadataLocation" to { json: String ->
-                    serializer.deserialize<PhotoMetadataLocation>(json)
+                    serializer.deserialize<
+                        RoundTripPhotoMetadataLocation,
+                    >(json)
                 },
                 "PostNoteRequest" to { json: String ->
-                    serializer.deserialize<PostNoteRequest>(json)
+                    serializer.deserialize<
+                        RoundTripPostNoteRequest,
+                    >(json)
                 },
                 "PriceBounds" to { json: String ->
-                    serializer.deserialize<PriceBounds>(json)
+                    serializer.deserialize<
+                        RoundTripPriceBounds,
+                    >(json)
                 },
                 "Priority" to { json: String ->
-                    serializer.deserialize<Priority>(json)
+                    serializer.deserialize<
+                        RoundTripPriority,
+                    >(json)
                 },
                 "ProjectNotFound" to { json: String ->
-                    serializer.deserialize<ProjectNotFound>(json)
+                    serializer.deserialize<
+                        RoundTripProjectNotFound,
+                    >(json)
                 },
                 "Rank" to { json: String ->
-                    serializer.deserialize<Rank>(json)
+                    serializer.deserialize<
+                        RoundTripRank,
+                    >(json)
                 },
                 "Reading" to { json: String ->
-                    serializer.deserialize<Reading>(json)
+                    serializer.deserialize<
+                        RoundTripReading,
+                    >(json)
                 },
                 "ReadingInlineLevel" to { json: String ->
-                    serializer.deserialize<ReadingInlineLevel>(json)
+                    serializer.deserialize<
+                        RoundTripReadingInlineLevel,
+                    >(json)
                 },
                 "ReadingLevel" to { json: String ->
-                    serializer.deserialize<ReadingLevel>(json)
+                    serializer.deserialize<
+                        RoundTripReadingLevel,
+                    >(json)
                 },
                 "ReadingShape" to { json: String ->
-                    serializer.deserialize<ReadingShape>(json)
+                    serializer.deserialize<
+                        RoundTripReadingShape,
+                    >(json)
                 },
                 "RejectedAdoption" to { json: String ->
-                    serializer.deserialize<RejectedAdoption>(json)
+                    serializer.deserialize<
+                        RoundTripRejectedAdoption,
+                    >(json)
                 },
                 "RejectedRequest" to { json: String ->
-                    serializer.deserialize<RejectedRequest>(json)
+                    serializer.deserialize<
+                        RoundTripRejectedRequest,
+                    >(json)
                 },
                 "RequiredNullable" to { json: String ->
-                    serializer.deserialize<RequiredNullable>(json)
+                    serializer.deserialize<
+                        RoundTripRequiredNullable,
+                    >(json)
                 },
                 "Reservation" to { json: String ->
-                    serializer.deserialize<Reservation>(json)
+                    serializer.deserialize<
+                        RoundTripReservation,
+                    >(json)
                 },
                 "ReservationReceipt" to { json: String ->
-                    serializer.deserialize<ReservationReceipt>(json)
+                    serializer.deserialize<
+                        RoundTripReservationReceipt,
+                    >(json)
                 },
                 "ReserveStockResponse" to { json: String ->
-                    serializer.deserialize<ReserveStockResponse>(json)
+                    serializer.deserialize<
+                        RoundTripReserveStockResponse,
+                    >(json)
                 },
                 "ReservedWordRequired" to { json: String ->
-                    serializer.deserialize<ReservedWordRequired>(json)
+                    serializer.deserialize<
+                        RoundTripReservedWordRequired,
+                    >(json)
                 },
                 "Roster" to { json: String ->
-                    serializer.deserialize<Roster>(json)
+                    serializer.deserialize<
+                        RoundTripRoster,
+                    >(json)
                 },
                 "Sensors" to { json: String ->
-                    serializer.deserialize<Sensors>(json)
+                    serializer.deserialize<
+                        RoundTripSensors,
+                    >(json)
                 },
                 "Separator" to { json: String ->
-                    serializer.deserialize<Separator>(json)
+                    serializer.deserialize<
+                        RoundTripSeparator,
+                    >(json)
                 },
                 "SetPetAvatarRequest" to { json: String ->
-                    serializer.deserialize<SetPetAvatarRequest>(json)
+                    serializer.deserialize<
+                        RoundTripSetPetAvatarRequest,
+                    >(json)
                 },
                 "SetPetAvatarThumbnailRequest" to { json: String ->
-                    serializer.deserialize<SetPetAvatarThumbnailRequest>(json)
+                    serializer.deserialize<
+                        RoundTripSetPetAvatarThumbnailRequest,
+                    >(json)
                 },
                 "Shape" to { json: String ->
-                    serializer.deserialize<Shape>(json)
+                    serializer.deserialize<
+                        RoundTripShape,
+                    >(json)
                 },
                 "Shipment" to { json: String ->
-                    serializer.deserialize<Shipment>(json)
+                    serializer.deserialize<
+                        RoundTripShipment,
+                    >(json)
                 },
                 "Sparse" to { json: String ->
-                    serializer.deserialize<Sparse>(json)
+                    serializer.deserialize<
+                        RoundTripSparse,
+                    >(json)
                 },
                 "Square" to { json: String ->
-                    serializer.deserialize<Square>(json)
+                    serializer.deserialize<
+                        RoundTripSquare,
+                    >(json)
                 },
                 "Stage" to { json: String ->
-                    serializer.deserialize<Stage>(json)
+                    serializer.deserialize<
+                        RoundTripStage,
+                    >(json)
                 },
                 "StateConflict" to { json: String ->
-                    serializer.deserialize<StateConflict>(json)
+                    serializer.deserialize<
+                        RoundTripStateConflict,
+                    >(json)
                 },
                 "StockItem" to { json: String ->
-                    serializer.deserialize<StockItem>(json)
+                    serializer.deserialize<
+                        RoundTripStockItem,
+                    >(json)
                 },
                 "StrictTag" to { json: String ->
-                    serializer.deserialize<StrictTag>(json)
+                    serializer.deserialize<
+                        RoundTripStrictTag,
+                    >(json)
                 },
                 "Subscription" to { json: String ->
-                    serializer.deserialize<Subscription>(json)
+                    serializer.deserialize<
+                        RoundTripSubscription,
+                    >(json)
                 },
                 "Surgery" to { json: String ->
-                    serializer.deserialize<Surgery>(json)
+                    serializer.deserialize<
+                        RoundTripSurgery,
+                    >(json)
                 },
                 "Swatch" to { json: String ->
-                    serializer.deserialize<Swatch>(json)
+                    serializer.deserialize<
+                        RoundTripSwatch,
+                    >(json)
                 },
                 "Tag" to { json: String ->
-                    serializer.deserialize<Tag>(json)
-                },
-                "Tally" to { json: String ->
-                    serializer.deserialize<Tally>(json)
+                    serializer.deserialize<
+                        RoundTripTag,
+                    >(json)
                 },
                 "Tier" to { json: String ->
-                    serializer.deserialize<Tier>(json)
+                    serializer.deserialize<
+                        RoundTripTier,
+                    >(json)
                 },
                 "TreatmentChoice" to { json: String ->
-                    serializer.deserialize<TreatmentChoice>(json)
+                    serializer.deserialize<
+                        RoundTripTreatmentChoice,
+                    >(json)
                 },
                 "TreatmentRecord" to { json: String ->
-                    serializer.deserialize<TreatmentRecord>(json)
+                    serializer.deserialize<
+                        RoundTripTreatmentRecord,
+                    >(json)
                 },
                 "TreeNode" to { json: String ->
-                    serializer.deserialize<TreeNode>(json)
+                    serializer.deserialize<
+                        RoundTripTreeNode,
+                    >(json)
                 },
                 "Truck" to { json: String ->
-                    serializer.deserialize<Truck>(json)
+                    serializer.deserialize<
+                        RoundTripTruck,
+                    >(json)
                 },
                 "UnexpectedFailure" to { json: String ->
-                    serializer.deserialize<UnexpectedFailure>(json)
+                    serializer.deserialize<
+                        RoundTripUnexpectedFailure,
+                    >(json)
                 },
                 "UpstreamFailure" to { json: String ->
-                    serializer.deserialize<UpstreamFailure>(json)
+                    serializer.deserialize<
+                        RoundTripUpstreamFailure,
+                    >(json)
                 },
                 "Vehicle" to { json: String ->
-                    serializer.deserialize<Vehicle>(json)
+                    serializer.deserialize<
+                        RoundTripVehicle,
+                    >(json)
                 },
                 "WetFood" to { json: String ->
-                    serializer.deserialize<WetFood>(json)
+                    serializer.deserialize<
+                        RoundTripWetFood,
+                    >(json)
                 },
             )
         for ((name, decode) in models) {
@@ -5923,33 +6120,31 @@ private val ROUND_TRIP_SCHEMAS =
         "LCJncmVlbiIsImJsdWUiXX0sIlRhZyI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJp",
         "ZCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50NjQiLCJtaW4iOjAsIm1heCI6MTAwMDAw",
         "fSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJuYW1lIiwic2NoZW1hIjp7InQiOiJzdHIifSwi",
-        "cmVxdWlyZWQiOmZhbHNlfV19LCJUYWxseSI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6",
-        "Im1hcCIsInZhbHVlcyI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAw",
-        "MDAwfSwibWluUHJvcHMiOjAsIm1heFByb3BzIjoyfSx7InQiOiJyZWYiLCJuYW1lIjoiTWVkaWNh",
-        "dGlvbiJ9XX0sIlRpZXIiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsicyIsIm0iLCJsIl19LCJUcmVh",
-        "dG1lbnRDaG9pY2UiOnsidCI6InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoi",
-        "TWVkaWNhdGlvbiJ9LHsidCI6InJlZiIsIm5hbWUiOiJTdXJnZXJ5In1dfSwiVHJlYXRtZW50UmVj",
-        "b3JkIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoicmVmIiwibmFtZSI6IlN1cmdlcnki",
-        "fSx7InQiOiJyZWYiLCJuYW1lIjoiTWVkaWNhdGlvbiJ9XX0sIlRyZWVOb2RlIjp7InQiOiJvYmpl",
-        "Y3QiLCJwcm9wcyI6W3sibmFtZSI6InZhbHVlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWly",
-        "ZWQiOnRydWV9LHsibmFtZSI6ImNoaWxkIiwic2NoZW1hIjp7InQiOiJyZWYiLCJuYW1lIjoiVHJl",
-        "ZU5vZGUifSwicmVxdWlyZWQiOmZhbHNlfV19LCJUcnVjayI6eyJ0Ijoib2JqZWN0IiwicHJvcHMi",
-        "Olt7Im5hbWUiOiJ2ZWhpY2xlVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJ0",
-        "cnVjayJdfSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InBsYXRlIiwic2NoZW1hIjp7InQiOiJz",
-        "dHIifSwicmVxdWlyZWQiOnRydWV9LHsibmFtZSI6InBheWxvYWRLZyIsInNjaGVtYSI6eyJ0Ijoi",
-        "aW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNl",
-        "fV19LCJVbmV4cGVjdGVkRmFpbHVyZSI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJj",
-        "b2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIsIm1pbiI6MCwibWF4IjoxMDAw",
-        "MDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2UiLCJzY2hlbWEiOnsidCI6InN0",
-        "ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlVwc3RyZWFtRmFpbHVyZSI6eyJ0Ijoib2JqZWN0Iiwi",
-        "cHJvcHMiOlt7Im5hbWUiOiJjb2RlIiwic2NoZW1hIjp7InQiOiJpbnQiLCJmbXQiOiJpbnQzMiIs",
-        "Im1pbiI6MCwibWF4IjoxMDAwMDB9LCJyZXF1aXJlZCI6ZmFsc2V9LHsibmFtZSI6Im1lc3NhZ2Ui",
-        "LCJzY2hlbWEiOnsidCI6InN0ciJ9LCJyZXF1aXJlZCI6ZmFsc2V9XX0sIlZlaGljbGUiOnsidCI6",
-        "InVuaW9uIiwidmFyaWFudHMiOlt7InQiOiJyZWYiLCJuYW1lIjoiQ2FyIn0seyJ0IjoicmVmIiwi",
-        "bmFtZSI6IlRydWNrIn1dfSwiV2V0Rm9vZCI6eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUi",
-        "OiJmb29kVHlwZSIsInNjaGVtYSI6eyJ0IjoiZW51bSIsInZhbHVlcyI6WyJ3ZXQiXX0sInJlcXVp",
-        "cmVkIjp0cnVlfSx7Im5hbWUiOiJ2b2x1bWVNbCIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10Ijoi",
-        "aW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOnRydWV9XX19",
+        "cmVxdWlyZWQiOmZhbHNlfV19LCJUaWVyIjp7InQiOiJlbnVtIiwidmFsdWVzIjpbInMiLCJtIiwi",
+        "bCJdfSwiVHJlYXRtZW50Q2hvaWNlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoicmVm",
+        "IiwibmFtZSI6Ik1lZGljYXRpb24ifSx7InQiOiJyZWYiLCJuYW1lIjoiU3VyZ2VyeSJ9XX0sIlRy",
+        "ZWF0bWVudFJlY29yZCI6eyJ0IjoidW5pb24iLCJ2YXJpYW50cyI6W3sidCI6InJlZiIsIm5hbWUi",
+        "OiJTdXJnZXJ5In0seyJ0IjoicmVmIiwibmFtZSI6Ik1lZGljYXRpb24ifV19LCJUcmVlTm9kZSI6",
+        "eyJ0Ijoib2JqZWN0IiwicHJvcHMiOlt7Im5hbWUiOiJ2YWx1ZSIsInNjaGVtYSI6eyJ0Ijoic3Ry",
+        "In0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJjaGlsZCIsInNjaGVtYSI6eyJ0IjoicmVmIiwi",
+        "bmFtZSI6IlRyZWVOb2RlIn0sInJlcXVpcmVkIjpmYWxzZX1dfSwiVHJ1Y2siOnsidCI6Im9iamVj",
+        "dCIsInByb3BzIjpbeyJuYW1lIjoidmVoaWNsZVR5cGUiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2",
+        "YWx1ZXMiOlsidHJ1Y2siXX0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwbGF0ZSIsInNjaGVt",
+        "YSI6eyJ0Ijoic3RyIn0sInJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJwYXlsb2FkS2ciLCJzY2hl",
+        "bWEiOnsidCI6ImludCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVp",
+        "cmVkIjpmYWxzZX1dfSwiVW5leHBlY3RlZEZhaWx1cmUiOnsidCI6Im9iamVjdCIsInByb3BzIjpb",
+        "eyJuYW1lIjoiY29kZSIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10IjoiaW50MzIiLCJtaW4iOjAs",
+        "Im1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUiOiJtZXNzYWdlIiwic2NoZW1h",
+        "Ijp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJVcHN0cmVhbUZhaWx1cmUiOnsidCI6",
+        "Im9iamVjdCIsInByb3BzIjpbeyJuYW1lIjoiY29kZSIsInNjaGVtYSI6eyJ0IjoiaW50IiwiZm10",
+        "IjoiaW50MzIiLCJtaW4iOjAsIm1heCI6MTAwMDAwfSwicmVxdWlyZWQiOmZhbHNlfSx7Im5hbWUi",
+        "OiJtZXNzYWdlIiwic2NoZW1hIjp7InQiOiJzdHIifSwicmVxdWlyZWQiOmZhbHNlfV19LCJWZWhp",
+        "Y2xlIjp7InQiOiJ1bmlvbiIsInZhcmlhbnRzIjpbeyJ0IjoicmVmIiwibmFtZSI6IkNhciJ9LHsi",
+        "dCI6InJlZiIsIm5hbWUiOiJUcnVjayJ9XX0sIldldEZvb2QiOnsidCI6Im9iamVjdCIsInByb3Bz",
+        "IjpbeyJuYW1lIjoiZm9vZFR5cGUiLCJzY2hlbWEiOnsidCI6ImVudW0iLCJ2YWx1ZXMiOlsid2V0",
+        "Il19LCJyZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoidm9sdW1lTWwiLCJzY2hlbWEiOnsidCI6Imlu",
+        "dCIsImZtdCI6ImludDMyIiwibWluIjowLCJtYXgiOjEwMDAwMH0sInJlcXVpcmVkIjp0cnVlfV19",
+        "fQ==",
     )
 
 /** Draws a JSON value for a round-trip schema from the faker. */

@@ -917,7 +917,6 @@ defmodule PetstoreClient.ObjectSerializerTest do
       }
 
       assert PetstoreClient.ObjectSerializer.serialize(order) ==
-               # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
                ~s({"id":1,"petId":2,"quantity":3,"shipDate":"2024-01-15T10:30:00.000+00:00","status":"approved","complete":true})
     end
 
@@ -936,7 +935,7 @@ defmodule PetstoreClient.ObjectSerializerTest do
       }
 
       assert PetstoreClient.ObjectSerializer.serialize(pet) ==
-               ~s({"id":4,"name":"n","category":{"id":1,"name":"c"},"photoUrls":["u"]})
+               ~s({"id":4,"name":"n","category":{"id":1,"name":"c","type":"standard"},"photoUrls":["u"]})
 
       assert PetstoreClient.Models.Order.json_key_order() ==
                ["id", "petId", "quantity", "trackingId", "shipDate", "status", "complete"]
@@ -2249,7 +2248,9 @@ defmodule PetstoreClient.ObjectSerializerTest do
     @tag bhv: "serializationobject202"
     test "a null field is omitted on serialize while non null fields are kept" do
       category = %PetstoreClient.Models.Category{id: nil, name: "Dogs"}
-      assert PetstoreClient.ObjectSerializer.serialize(category) == ~s({"name":"Dogs"})
+
+      assert PetstoreClient.ObjectSerializer.serialize(category) ==
+               ~s({"name":"Dogs","type":"standard"})
     end
   end
 
@@ -2712,7 +2713,6 @@ defmodule PetstoreClient.ObjectSerializerTest do
 
       decoded =
         PetstoreClient.ObjectSerializer.deserialize(
-          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
           ~s({"2fa":true,"class":"c","return":"r","and":true,"or":false,"not":true,"null":"n","true":true,"false":false}),
           "EdgeCases"
         )
@@ -3590,7 +3590,6 @@ defmodule PetstoreClient.ObjectSerializerTest do
     @tag bhv: "enums011"
     test "a description with comment terminators or interpolation sigils still compiles" do
       assert member_doc(PetstoreClient.Models.Tier, :large) ==
-               # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
                "The largest tier. Ends with */ and \#{x} and $x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes."
     end
   end

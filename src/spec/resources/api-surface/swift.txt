@@ -1025,6 +1025,19 @@ PetstoreClient.Freeform: init(from: any Decoder) throws
 PetstoreClient.Freeform: init(label: String? = nil, additionalProperties: [String: AnyCodable] = [:])
 PetstoreClient.Freeform: let additionalProperties: [String: AnyCodable]
 PetstoreClient.Freeform: let label: String?
+PetstoreClient.FulfilmentState: case pending
+PetstoreClient.FulfilmentState: case shipped
+PetstoreClient.FulfilmentState: conforms to Swift.CaseIterable
+PetstoreClient.FulfilmentState: conforms to Swift.CustomStringConvertible
+PetstoreClient.FulfilmentState: conforms to Swift.Decodable
+PetstoreClient.FulfilmentState: conforms to Swift.Encodable
+PetstoreClient.FulfilmentState: conforms to Swift.Equatable
+PetstoreClient.FulfilmentState: conforms to Swift.Hashable
+PetstoreClient.FulfilmentState: conforms to Swift.RawRepresentable
+PetstoreClient.FulfilmentState: conforms to Swift.Sendable
+PetstoreClient.FulfilmentState: conforms to Swift.SendableMetatype
+PetstoreClient.FulfilmentState: init?(rawValue: String)
+PetstoreClient.FulfilmentState: var description: String { get }
 PetstoreClient.GatewayTimeoutError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.GatewayTimeoutError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.GatewayTimeoutError: conforms to Swift.Error
@@ -3961,6 +3974,7 @@ PetstoreClient: enum Coverage
 PetstoreClient: enum DefaultsModeEnum
 PetstoreClient: enum DefaultsModesEnum
 PetstoreClient: enum EdgeCasesPhaseEnum
+PetstoreClient: enum FulfilmentState
 PetstoreClient: enum GetMultiServerPetInfoServerChannel
 PetstoreClient: enum GetMultiServerPetInfoServerMirrorRegion
 PetstoreClient: enum GetMultiServerPetInfoServerRegionalRegion
