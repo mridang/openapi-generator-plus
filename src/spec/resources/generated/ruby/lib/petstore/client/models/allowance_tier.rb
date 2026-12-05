@@ -25,7 +25,6 @@ module Petstore::Client
       ATTRIBUTE_MAP = {
         level: 'level',
         name: 'name',
-        default: 'default',
         meta: 'meta',
         serial: 'serial',
         note: 'note',
@@ -42,7 +41,6 @@ module Petstore::Client
       OPENAPI_TYPES = {
         level: 'Integer',
         name: 'String',
-        default: 'String',
         meta: 'Object',
         serial: 'Integer',
         note: 'String',
@@ -124,7 +122,6 @@ module Petstore::Client
 
       attribute :level, Types::Any.optional.meta(omittable: true)
       attribute :name, Types::Any.optional.meta(omittable: true)
-      attribute :default, Types::Required
       attribute :meta, Types::Any.optional.meta(omittable: true)
       attribute :serial, Types::Any.optional.meta(omittable: true)
       attribute :note, Types::Any.optional.meta(omittable: true)

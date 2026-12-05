@@ -68,3 +68,9 @@ when
 while
 with
 yield
+# Members every Dart object inherits from Object: a field of the same name is a compile error
+# ("can't define field 'toString' and have method 'Object.toString'").
+toString
+hashCode
+runtimeType
+noSuchMethod

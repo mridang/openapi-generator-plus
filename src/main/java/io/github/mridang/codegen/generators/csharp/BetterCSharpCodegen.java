@@ -1486,6 +1486,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return "[\"" + String.join("\", \"", scopes.keySet()) + "\"]";
     }
 
+    /** The members System.Object declares, which an option property must not hide (CS0108). */
+    @Override
+    protected Set<String> rootObjectMemberNames() {
+        return Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize");
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String generateOptionsFileContent(
@@ -1499,7 +1505,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final Map<String, Object> param = new HashMap<>();
             param.put("paramName", p.paramName);
             param.put("baseName", p.baseName);
-            param.put("pascalParamName", NamingConvention.PASCAL_CASE.apply(p.paramName));
+            param.put("pascalParamName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
             param.put("dataType", p.dataType);
             param.put("required", p.required);
             param.put("requiredNullable", isRequiredNullableQuery(p));

@@ -569,8 +569,8 @@ class BetterJavaCodegenTest {
     void objectMethodNamesKeepTheFieldAndRenameOnlyTheAccessor() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
         assertEquals("wait", codegen.toVarName("wait"));
-        assertEquals("waitValue", BetterJavaCodegen.objectMethodSafeName("wait"));
-        assertEquals("hashCodeValue", BetterJavaCodegen.objectMethodSafeName("hashCode"));
-        assertEquals("ids", BetterJavaCodegen.objectMethodSafeName("ids"));
+        assertTrue(new BetterJavaCodegen().rootObjectMemberNames().contains("wait"));
+        assertTrue(new BetterJavaCodegen().rootObjectMemberNames().contains("hashCode"));
+        assertFalse(new BetterJavaCodegen().rootObjectMemberNames().contains("ids"));
     }
 }

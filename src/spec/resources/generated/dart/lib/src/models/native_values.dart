@@ -44,14 +44,6 @@ class NativeValues {
   /// Example: `a@example.com`
   final String? contact;
 
-  final Map<String, String>? labels;
-
-  final List<String>? tags;
-
-  final Map<String, String>? aliases;
-
-  final Map<String, int> counters;
-
   const NativeValues({
     this.address4,
     this.address6,
@@ -64,31 +56,10 @@ class NativeValues {
     this.since,
     this.host,
     this.contact,
-    required this.labels,
-    this.tags,
-    this.aliases,
-    this.counters = const <String, int>{},
   });
 
   /// Creates a [NativeValues] from a JSON map.
   factory NativeValues.fromJson(Map<String, dynamic> json) {
-    /* A REQUIRED, nullable field must have its key present on the wire; an
-       explicit null is a legal value and is kept. */
-    if (!json.containsKey('labels')) {
-      throw SerializationException(
-        "Missing required field 'labels' for NativeValues",
-      );
-    }
-    /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
-       non-null on the wire. An absent key reads as null in Dart, so this
-       single guard covers both the missing and explicitly-null cases. We
-       raise the SDK's own SerializationException (not an incidental cast/TypeError)
-       so callers see a uniform, catchable wire-shape failure. */
-    if (json['counters'] == null) {
-      throw SerializationException(
-        "Missing required field 'counters' for NativeValues",
-      );
-    }
     try {
       return NativeValues(
         address4: json['address4'] != null
@@ -131,16 +102,6 @@ class NativeValues {
         host: json['host'] as String?,
 
         contact: json['contact'] as String?,
-
-        labels: (json['labels'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
-        tags: json['tags'] != null
-            ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
-            : null,
-        aliases: (json['aliases'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
-        counters: (json['counters'] as Map<String, dynamic>)
-            .cast<String, int>(),
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for NativeValues: $e', e);
@@ -183,21 +144,6 @@ class NativeValues {
     if (contact != null) {
       json['contact'] = contact;
     }
-    if (labels == null) {
-      json['labels'] = null;
-    }
-    if (labels != null) {
-      json['labels'] = labels;
-    }
-    if (tags != null) {
-      json['tags'] = wireListOrNull(tags, tags);
-    }
-    if (aliases != null) {
-      json['aliases'] = aliases;
-    }
-
-    json['counters'] = counters;
-
     return json;
   }
 
@@ -218,10 +164,6 @@ class NativeValues {
     Object? since = copyUnset,
     Object? host = copyUnset,
     Object? contact = copyUnset,
-    Object? labels = copyUnset,
-    Object? tags = copyUnset,
-    Object? aliases = copyUnset,
-    Map<String, int>? counters,
   }) {
     return NativeValues(
       address4: copyField<String>(address4, this.address4),
@@ -235,10 +177,6 @@ class NativeValues {
       since: copyField<DateTime>(since, this.since),
       host: copyField<String>(host, this.host),
       contact: copyField<String>(contact, this.contact),
-      labels: copyField<Map<String, String>>(labels, this.labels),
-      tags: copyField<List<String>>(tags, this.tags),
-      aliases: copyField<Map<String, String>>(aliases, this.aliases),
-      counters: counters ?? this.counters,
     );
   }
 
@@ -260,11 +198,7 @@ class NativeValues {
         wait == other.wait &&
         since == other.since &&
         host == other.host &&
-        contact == other.contact &&
-        const DeepCollectionEquality().equals(labels, other.labels) &&
-        const DeepCollectionEquality().equals(tags, other.tags) &&
-        const DeepCollectionEquality().equals(aliases, other.aliases) &&
-        const DeepCollectionEquality().equals(counters, other.counters);
+        contact == other.contact;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -285,10 +219,6 @@ class NativeValues {
     since,
     host,
     contact,
-    const DeepCollectionEquality().hash(labels),
-    const DeepCollectionEquality().hash(tags),
-    const DeepCollectionEquality().hash(aliases),
-    const DeepCollectionEquality().hash(counters),
   ]);
 
   /// Dumps every field; lists, maps
@@ -297,5 +227,5 @@ class NativeValues {
   /// unchanged.
   @override
   String toString() =>
-      'NativeValues(address4: $address4, address6: $address6, addresses: $addresses, homepage: $homepage, amount: $amount, amounts: $amounts, ledger: $ledger, wait: $wait, since: $since, host: $host, contact: $contact, labels: $labels, tags: $tags, aliases: $aliases, counters: $counters)';
+      'NativeValues(address4: $address4, address6: $address6, addresses: $addresses, homepage: $homepage, amount: $amount, amounts: $amounts, ledger: $ledger, wait: $wait, since: $since, host: $host, contact: $contact)';
 }

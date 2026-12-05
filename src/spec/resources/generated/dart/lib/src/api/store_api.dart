@@ -1261,11 +1261,11 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         false,
       );
     }
-    if (options != null && options.toString != null) {
+    if (options != null && options.toString_ != null) {
       queryParams['toString'] = maybeAllowReserved(
         serializeStyled(
           'toString',
-          options.toString,
+          options.toString_,
           'query',
           'bool',
           '',

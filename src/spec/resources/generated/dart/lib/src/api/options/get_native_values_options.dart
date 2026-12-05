@@ -11,7 +11,7 @@ class GetNativeValuesOptions {
 
   final bool? wait;
 
-  final bool? toString;
+  final bool? toString_;
 
   final String? xAddress6;
 
@@ -45,7 +45,7 @@ class GetNativeValuesOptions {
     this.delay,
     this.amount,
     this.wait,
-    this.toString,
+    this.toString_,
     this.xAddress6,
     this.timeout,
     this.headers,

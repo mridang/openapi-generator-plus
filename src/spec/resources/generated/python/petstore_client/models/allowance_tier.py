@@ -24,7 +24,6 @@ class AllowanceTier(ApiModel):
         default=None, alias="level", ge=-2147483648, le=2147483647
     )
     name: Optional[StrictStr] = Field(default=None, alias="name")
-    default: StrictStr = Field(alias="default")
     meta: Optional[object] = Field(default=None, alias="meta")
     serial: Optional[StrictInt] = Field(default=None, alias="serial")
     note: Optional[StrictStr] = Field(default=None, alias="note")

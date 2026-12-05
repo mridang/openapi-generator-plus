@@ -16,8 +16,6 @@ pub struct AllowanceTier {
     pub level: Option<i32>,
     #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
-    #[serde(rename = "default")]
-    pub default: String,
     #[serde(rename = "meta", skip_serializing_if = "Option::is_none")]
     pub meta: Option<crate::json_value::JsonValue>,
     #[serde(rename = "serial", skip_serializing_if = "Option::is_none")]
@@ -36,9 +34,8 @@ pub struct AllowanceTier {
 
 impl AllowanceTier {
     /// Creates a new AllowanceTier instance with required parameters.
-    pub fn new(default: String) -> Self {
+    pub fn new() -> Self {
         Self {
-            default,
             level: None,
             name: None,
             meta: None,
@@ -62,14 +59,6 @@ impl AllowanceTier {
     /// clone to keep the original.
     pub fn with_name(mut self, name: String) -> Self {
         self.name = Some(name);
-        self
-    }
-
-    /// Returns this value with `default` replaced, every other field kept.
-    /// A model is not changed in place: bind the result, or call it on a
-    /// clone to keep the original.
-    pub fn with_default(mut self, default: String) -> Self {
-        self.default = default;
         self
     }
 

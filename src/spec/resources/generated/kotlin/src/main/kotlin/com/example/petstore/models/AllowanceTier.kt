@@ -34,11 +34,6 @@ data class AllowanceTier(
     @SerialName("name")
     val name: String? = null,
     /**
-     * The `default` property.
-     */
-    @SerialName("default")
-    val default: String,
-    /**
      * The `meta` property.
      */
     @SerialName("meta")

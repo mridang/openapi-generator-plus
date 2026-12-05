@@ -1333,12 +1333,12 @@ public class StoreApi : BaseApi, IStoreApi
                 false
             );
         }
-        if (options != null && options.ToString is not null)
+        if (options != null && options.ToStringValue is not null)
         {
             queryParams["toString"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
                     "toString",
-                    options.ToString,
+                    options.ToStringValue,
                     "query",
                     "bool",
                     null,

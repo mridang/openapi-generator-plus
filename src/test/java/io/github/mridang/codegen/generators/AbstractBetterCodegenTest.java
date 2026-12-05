@@ -2701,6 +2701,15 @@ class AbstractBetterCodegenTest {
         return Objects.requireNonNull((Map<String, Object>) param.vendorExtensions.get("param"));
     }
 
+    /* An option accessor named like a member of the root object type gets a Value suffix. */
+    @Test
+    void anAccessorNamedLikeARootObjectMemberGetsAValueSuffix() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+
+        assertEquals("toStringValue", codegen.accessorName("toString"));
+        assertEquals("ids", codegen.accessorName("ids"));
+    }
+
     /** A Kotlin codegen with a limit of {@code limit} that marks a long line with a comment above it. */
     private static AbstractBetterCodegen markingCodegen(int limit, Path outputDir) {
         AbstractBetterCodegen codegen =

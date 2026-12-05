@@ -35,9 +35,6 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     #[SerializedName('name')]
     public readonly ?string $name;
 
-    #[SerializedName('default')]
-    public readonly string $default;
-
     #[SerializedName('meta')]
     public readonly ?object $meta;
 
@@ -60,7 +57,6 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
      * @param \Ds\Map<string, string>|null $extras
      */
     public function __construct(
-        string $default,
         ?int $level = null,
         ?string $name = null,
         ?object $meta = null,
@@ -71,7 +67,6 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     ) {
         $this->level = $level;
         $this->name = $name;
-        $this->default = $default;
         $this->meta = $meta;
         $this->serial = $serial;
         $this->note = $note;
@@ -85,7 +80,6 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     public function withLevel(?int $level): self
     {
         return new self(
-            default: $this->default,
             level: $level,
             name: $this->name,
             meta: $this->meta,
@@ -102,26 +96,8 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     public function withName(?string $name): self
     {
         return new self(
-            default: $this->default,
             level: $this->level,
             name: $name,
-            meta: $this->meta,
-            serial: $this->serial,
-            note: $this->note,
-            tags: $this->tags,
-            extras: $this->extras,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with default replaced. This model is not changed.
-     */
-    public function withDefault(string $default): self
-    {
-        return new self(
-            default: $default,
-            level: $this->level,
-            name: $this->name,
             meta: $this->meta,
             serial: $this->serial,
             note: $this->note,
@@ -136,7 +112,6 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     public function withMeta(?object $meta): self
     {
         return new self(
-            default: $this->default,
             level: $this->level,
             name: $this->name,
             meta: $meta,
@@ -153,7 +128,6 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     public function withSerial(?int $serial): self
     {
         return new self(
-            default: $this->default,
             level: $this->level,
             name: $this->name,
             meta: $this->meta,
@@ -170,7 +144,6 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     public function withNote(?string $note): self
     {
         return new self(
-            default: $this->default,
             level: $this->level,
             name: $this->name,
             meta: $this->meta,
@@ -189,7 +162,6 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     public function withTags(?\Ds\Vector $tags): self
     {
         return new self(
-            default: $this->default,
             level: $this->level,
             name: $this->name,
             meta: $this->meta,
@@ -208,7 +180,6 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     public function withExtras(?\Ds\Map $extras): self
     {
         return new self(
-            default: $this->default,
             level: $this->level,
             name: $this->name,
             meta: $this->meta,

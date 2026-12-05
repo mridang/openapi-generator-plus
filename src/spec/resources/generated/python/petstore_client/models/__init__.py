@@ -51,6 +51,9 @@ from petstore_client.models.memo import Memo as Memo
 from petstore_client.models.metadata import Metadata as Metadata
 from petstore_client.models.moments import Moments as Moments
 from petstore_client.models.native_values import NativeValues as NativeValues
+from petstore_client.models.nullable_containers import (
+    NullableContainers as NullableContainers,
+)
 from petstore_client.models.order import Order as Order
 from petstore_client.models.packet import Packet as Packet
 from petstore_client.models.parcel import Parcel as Parcel
@@ -108,6 +111,9 @@ from petstore_client.models.reservation_receipt import (
 )
 from petstore_client.models.reserve_stock_response import (
     ReserveStockResponse as ReserveStockResponse,
+)
+from petstore_client.models.reserved_word_fields import (
+    ReservedWordFields as ReservedWordFields,
 )
 from petstore_client.models.reserved_word_required import (
     ReservedWordRequired as ReservedWordRequired,

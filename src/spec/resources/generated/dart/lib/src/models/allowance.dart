@@ -186,7 +186,7 @@ class Allowance {
       json['parts'] = wireListOrNull(parts, parts?.map((e) => e.toJson()));
     }
     if (rows != null) {
-      json['rows'] = wireListOrNull(rows, rows?.map((e) => e.toJson()));
+      json['rows'] = wireJson(rows);
     }
     if (byGroup != null) {
       json['byGroup'] = byGroup;
