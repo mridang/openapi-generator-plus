@@ -31,6 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import java.util.stream.Collectors;
@@ -2724,5 +2725,124 @@ class AbstractBetterCodegenTest {
         markingCodegen(0, dir).enforceMaxLineLength();
 
         assertEquals("a line that is long\n", Files.readString(dir.resolve("Api.kt")));
+    }
+
+    private static CodegenProperty modelProperty(String name, String model) {
+        final CodegenProperty prop = new CodegenProperty();
+        prop.baseName = name;
+        prop.complexType = model;
+        prop.isModel = true;
+        return prop;
+    }
+
+    private static CodegenModel modelNamed(String name) {
+        final CodegenModel model = new CodegenModel();
+        model.name = name;
+        model.classname = name;
+        return model;
+    }
+
+    @Test
+    @DisplayName("the walker names a property's model type by its complexType")
+    void walkerNamesAPropertyModel() {
+        final CodegenModel order = modelNamed("Order");
+        order.vars = new ArrayList<>(List.of(modelProperty("pet", "Pet")));
+        assertEquals(Set.of("Pet"), codegen("python").referencedModelNames(order, Set.of("Pet", "Order")));
+    }
+
+    @Test
+    @DisplayName("the walker follows array items into the model they hold")
+    void walkerFollowsItems() {
+        final CodegenProperty list = new CodegenProperty();
+        list.baseName = "tags";
+        list.isContainer = true;
+        list.items = modelProperty("tags", "Tag");
+        final CodegenModel order = modelNamed("Order");
+        order.vars = new ArrayList<>(List.of(list));
+        assertEquals(Set.of("Tag"), codegen("python").referencedModelNames(order, Set.of("Tag")));
+    }
+
+    @Test
+    @DisplayName("the walker follows map values into the model they hold")
+    void walkerFollowsMapValues() {
+        final CodegenProperty map = new CodegenProperty();
+        map.baseName = "owners";
+        map.isMap = true;
+        map.additionalProperties = modelProperty("owners", "Owner");
+        final CodegenModel order = modelNamed("Order");
+        order.vars = new ArrayList<>(List.of(map));
+        assertEquals(Set.of("Owner"), codegen("python").referencedModelNames(order, Set.of("Owner")));
+    }
+
+    @Test
+    @DisplayName("the walker names composed members, the parent, interfaces and discriminator targets")
+    void walkerNamesCompositionAndDiscriminatorTargets() {
+        final CodegenModel model = modelNamed("Shape");
+        model.oneOf = new TreeSet<>(Set.of("Square"));
+        model.anyOf = new TreeSet<>(Set.of("Circle"));
+        model.allOf = new TreeSet<>(Set.of("Base"));
+        model.parent = "Root";
+        model.interfaces = new ArrayList<>(List.of("Named"));
+        model.discriminator = new CodegenDiscriminator();
+        model.discriminator.setMappedModels(new java.util.LinkedHashSet<>(
+                List.of(new CodegenDiscriminator.MappedModel("tri", "Triangle"))));
+        final Set<String> known = Set.of("Square", "Circle", "Base", "Root", "Named", "Triangle");
+        assertEquals(
+                Set.of("Square", "Circle", "Base", "Root", "Named", "Triangle"),
+                codegen("python").referencedModelNames(model, known));
+    }
+
+    @Test
+    @DisplayName("the walker never names the model's own class")
+    void walkerLeavesOutTheOwnClass() {
+        final CodegenModel node = modelNamed("Node");
+        node.vars = new ArrayList<>(List.of(modelProperty("parent", "Node")));
+        assertEquals(Set.of(), codegen("python").referencedModelNames(node, Set.of("Node")));
+    }
+
+    @Test
+    @DisplayName("the walker names only models, never a built-in type")
+    void walkerLeavesOutBuiltIns() {
+        final CodegenModel model = modelNamed("Order");
+        model.vars = new ArrayList<>(List.of(modelProperty("note", "String")));
+        assertEquals(Set.of(), codegen("python").referencedModelNames(model, Set.of("Order")));
+    }
+
+    @Test
+    @DisplayName("the walker names every parameter, the body, the return and each response of an operation")
+    void walkerNamesOperationTypes() {
+        final CodegenParameter query = new CodegenParameter();
+        query.baseType = "Filter";
+        final CodegenParameter body = new CodegenParameter();
+        body.baseType = "Pet";
+        final org.openapitools.codegen.CodegenResponse ok = new org.openapitools.codegen.CodegenResponse();
+        ok.baseType = "Order";
+        final org.openapitools.codegen.CodegenResponse failed = new org.openapitools.codegen.CodegenResponse();
+        failed.baseType = "Error";
+        final CodegenOperation op = new CodegenOperation();
+        op.allParams = new ArrayList<>(List.of(query, body));
+        op.bodyParam = body;
+        op.returnBaseType = "Order";
+        op.responses = new ArrayList<>(List.of(ok, failed));
+        final Set<String> known = Set.of("Filter", "Pet", "Order", "Error");
+        assertEquals(
+                Set.of("Filter", "Pet", "Order", "Error"),
+                codegen("python").referencedModelNames(op, known));
+    }
+
+    @Test
+    @DisplayName("a model import the walker no longer names is dropped and a non-model import is kept")
+    void centralImportsDropUnusedModelsOnly() {
+        final CodegenModel order = modelNamed("Order");
+        order.vars = new ArrayList<>(List.of(modelProperty("pet", "Pet")));
+        order.imports = new TreeSet<>(Set.of("Stale", "JsonValue"));
+        final Map<String, ModelsMap> all = new java.util.TreeMap<>();
+        all.put("Order", modelsMapOf(order));
+        all.put("Pet", modelsMapOf(modelNamed("Pet")));
+        all.put("Stale", modelsMapOf(modelNamed("Stale")));
+
+        codegen("java").applyCentralModelImports(all);
+
+        assertEquals(Set.of("Pet", "JsonValue"), order.imports);
     }
 }
