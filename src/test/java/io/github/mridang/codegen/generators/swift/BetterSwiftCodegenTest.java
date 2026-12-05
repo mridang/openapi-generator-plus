@@ -256,4 +256,15 @@ class BetterSwiftCodegenTest {
 
     assertEquals(pet, objs.get("petGroup"));
   }
+
+    /* MonotonicClock lives in the clock file every SDK generates, not in the OAuth2 token manager an OAuth2 spec alone generates. */
+    @Test
+    void monotonicClockIsDeclaredByTheAlwaysGeneratedClockFile() throws java.io.IOException {
+        final String clock = java.nio.file.Files.readString(
+                java.nio.file.Path.of("src/main/resources/templates/swift/clock.mustache"));
+        final String tokenManager = java.nio.file.Files.readString(java.nio.file.Path.of(
+                "src/main/resources/templates/swift/auth/oauth/oauth2_token_manager.mustache"));
+        assertTrue(clock.contains("enum MonotonicClock"));
+        assertFalse(tokenManager.contains("enum MonotonicClock"));
+    }
 }

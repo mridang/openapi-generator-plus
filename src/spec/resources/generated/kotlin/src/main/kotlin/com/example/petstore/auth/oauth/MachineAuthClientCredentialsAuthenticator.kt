@@ -15,6 +15,7 @@ class MachineAuthClientCredentialsAuthenticator : OAuth2ClientCredentialsAuthent
      * @param clientSecret the clientSecret credential; left out, it is read once from `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` (an empty value counts as unset)
      * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
      */
+    @Suppress("ktlint:standard:max-line-length")
     constructor(
         host: String,
         clientId: String? = null,

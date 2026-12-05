@@ -556,7 +556,7 @@ class TestReadmeAndSkillsText:
         assert "asyncio.run(main())" in quickstart
         assert "Client.with_token(" in quickstart
         assert " as client:" in quickstart
-        assert "await client.store.get_defaults(" in quickstart
+        assert "await client.health.ping_health(" in quickstart
 
     @pytest.mark.bhv("langswift087")
     def test_the_quickstart_reads_the_host_and_the_token_from_the_environment(
@@ -725,6 +725,13 @@ class TestEveryOperationTakesOptions:
             True,
         ),
         (
+            "petstore_client.api.health_api",
+            "HealthApi",
+            "ping_health",
+            "PingHealthOptions",
+            True,
+        ),
+        (
             "petstore_client.api.pet_api",
             "PetApi",
             "add_pet",
@@ -757,6 +764,13 @@ class TestEveryOperationTakesOptions:
             "PetApi",
             "add_pet_treatment",
             "AddPetTreatmentOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "append_pet_note",
+            "AppendPetNoteOptions",
             False,
         ),
         (
@@ -974,6 +988,20 @@ class TestEveryOperationTakesOptions:
             "PetApi",
             "read_pet_as_machine",
             "ReadPetAsMachineOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "record_pet_catalog_entry",
+            "RecordPetCatalogEntryOptions",
+            True,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
+            "register_pet_webhook",
+            "RegisterPetWebhookOptions",
             False,
         ),
         (

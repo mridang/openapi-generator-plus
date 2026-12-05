@@ -936,6 +936,8 @@ module Petstore::Client
     def self.check_pet_offset_page: (untyped, String) -> void
     def self.check_pet_page_number_page: (untyped, String) -> void
     def self.check_pet_passport: (untyped, String) -> void
+    def self.check_pet_store_catalog_entry_batch_of_revision_history_entries: (untyped, String) -> void
+    def self.check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: (untyped, String) -> void
     def self.check_pet_with_owner: (untyped, String) -> void
     def self.check_price_bounds: (untyped, String) -> void
     def self.mismatch?: (Regexp?, String) -> bool
@@ -1174,6 +1176,7 @@ module Petstore::Client
 
   interface _PetstoreInterface
     def adoptions: () -> Api::_AdoptionsApiInterface
+    def health: () -> Api::_HealthApiInterface
     def pet: () -> Api::_PetApiInterface
     def problems: () -> Api::_ProblemsApiInterface
     def store: () -> Api::_StoreApiInterface
@@ -1182,6 +1185,7 @@ module Petstore::Client
 
   class Petstore
     attr_reader adoptions: Api::AdoptionsApi
+    attr_reader health: Api::HealthApi
     attr_reader pet: Api::PetApi
     attr_reader problems: Api::ProblemsApi
     attr_reader store: Api::StoreApi

@@ -64,6 +64,9 @@ type Client struct {
 	/* Adoptions holds the API operations for the AdoptionsApi group, typed as
 	 * AdoptionsApiInterface so that a fake can stand in for the real group. */
 	Adoptions AdoptionsApiInterface
+	/* Health holds the API operations for the HealthApi group, typed as
+	 * HealthApiInterface so that a fake can stand in for the real group. */
+	Health HealthApiInterface
 	/* Pet holds the API operations for the PetApi group, typed as
 	 * PetApiInterface so that a fake can stand in for the real group. */
 	Pet PetApiInterface
@@ -128,6 +131,8 @@ func (c *Client) Close() error {
 type ClientInterface interface {
 	// AdoptionsApi returns the API operations for the AdoptionsApi group.
 	AdoptionsApi() AdoptionsApiInterface
+	// HealthApi returns the API operations for the HealthApi group.
+	HealthApi() HealthApiInterface
 	// PetApi returns the API operations for the PetApi group.
 	PetApi() PetApiInterface
 	// ProblemsApi returns the API operations for the ProblemsApi group.
@@ -144,6 +149,12 @@ var _ ClientInterface = (*Client)(nil)
 // Adoptions field.
 func (c *Client) AdoptionsApi() AdoptionsApiInterface {
 	return c.Adoptions
+}
+
+// HealthApi returns the API operations for the HealthApi group, the
+// Health field.
+func (c *Client) HealthApi() HealthApiInterface {
+	return c.Health
 }
 
 // PetApi returns the API operations for the PetApi group, the
@@ -226,6 +237,8 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 
 	apiAdoptions := NewAdoptionsApi(apiClient, config, authenticator, Credentials{})
 	apiAdoptions.credentials = credentials
+	apiHealth := NewHealthApi(apiClient, config, authenticator, Credentials{})
+	apiHealth.credentials = credentials
 	apiPet := NewPetApi(apiClient, config, authenticator, Credentials{})
 	apiPet.credentials = credentials
 	apiProblems := NewProblemsApi(apiClient, config, authenticator, Credentials{})
@@ -237,6 +250,7 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 		config:        config,
 		authenticator: authenticator,
 		Adoptions:     apiAdoptions,
+		Health:        apiHealth,
 		Pet:           apiPet,
 		Problems:      apiProblems,
 		Store:         apiStore,

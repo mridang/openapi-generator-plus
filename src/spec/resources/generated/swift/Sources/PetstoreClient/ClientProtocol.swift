@@ -18,6 +18,9 @@ public protocol ClientProtocol: Sendable {
   /// The type of the AdoptionsApi group.
   associatedtype AdoptionsApiType: AdoptionsApiProtocol
 
+  /// The type of the HealthApi group.
+  associatedtype HealthApiType: HealthApiProtocol
+
   /// The type of the PetApi group.
   associatedtype PetApiType: PetApiProtocol
 
@@ -29,6 +32,9 @@ public protocol ClientProtocol: Sendable {
 
   /// API operations for the AdoptionsApi group.
   var adoptions: AdoptionsApiType { get }
+
+  /// API operations for the HealthApi group.
+  var health: HealthApiType { get }
 
   /// API operations for the PetApi group.
   var pet: PetApiType { get }

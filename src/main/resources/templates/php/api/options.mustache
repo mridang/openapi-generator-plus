@@ -39,13 +39,13 @@ class {{className}}
 {{#deprecated}}
         /** @deprecated This parameter is deprecated. */
 {{/deprecated}}
-        public readonly {{#requiredNullable}}?{{/requiredNullable}}{{phpType}} ${{paramName}},
+        public readonly {{^untypedMixed}}{{#requiredNullable}}?{{/requiredNullable}}{{/untypedMixed}}{{phpType}} ${{paramName}},
 {{/requiredParams}}
 {{#optionalParams}}
 {{#deprecated}}
         /** @deprecated This parameter is deprecated. */
 {{/deprecated}}
-        public readonly ?{{phpType}} ${{paramName}} = null,
+        public readonly {{^untypedMixed}}?{{/untypedMixed}}{{phpType}} ${{paramName}} = null,
 {{/optionalParams}}
 {{#hasAuthField}}
         public readonly ?{{authFieldType}} $auth = null,

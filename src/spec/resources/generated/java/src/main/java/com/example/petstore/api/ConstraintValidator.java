@@ -123,6 +123,28 @@ final class ConstraintValidator {
       validatePetPassport(model, prefix);
       return;
     }
+    if (value
+            instanceof
+            com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries model
+        && value.getClass()
+            == com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+                .class) {
+      validatePetStoreCatalogEntryBatchOfRevisionHistoryEntries(model, prefix);
+      return;
+    }
+    if (value
+            instanceof
+            com.example.petstore.models
+                    .PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+                model
+        && value.getClass()
+            == com.example.petstore.models
+                .PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+                .class) {
+      validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+          model, prefix);
+      return;
+    }
     if (value instanceof com.example.petstore.models.PetWithOwner model
         && value.getClass() == com.example.petstore.models.PetWithOwner.class) {
       validatePetWithOwner(model, prefix);
@@ -229,6 +251,22 @@ final class ConstraintValidator {
   private static void validatePetPassport(
       com.example.petstore.models.PetPassport model, String prefix) {
     validateModel(model.pet, prefix + "pet.");
+  }
+
+  private static void validatePetStoreCatalogEntryBatchOfRevisionHistoryEntries(
+      com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEntries model,
+      String prefix) {
+    validateItems(model.entries, prefix, "entries");
+  }
+
+  private static void
+      validatePetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+          com.example.petstore.models
+                  .PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+              model,
+          String prefix) {
+    maxLength(model.label, 40, prefix, "label", "must be at most 40 characters long");
+    maxLength(model.note, 120, prefix, "note", "must be at most 120 characters long");
   }
 
   private static void validatePetWithOwner(

@@ -22,6 +22,7 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use PetstoreClient\Api\AdoptionsApi;
+use PetstoreClient\Api\HealthApi;
 use PetstoreClient\Api\PetApi;
 use PetstoreClient\Api\ProblemsApi;
 use PetstoreClient\Api\StoreApi;
@@ -63,6 +64,9 @@ class Client implements \PetstoreClient\ClientInterface
 
     /** @var AdoptionsApi API operations for the AdoptionsApi group. */
     public readonly AdoptionsApi $adoptions;
+
+    /** @var HealthApi API operations for the HealthApi group. */
+    public readonly HealthApi $health;
 
     /** @var PetApi API operations for the PetApi group. */
     public readonly PetApi $pet;
@@ -283,6 +287,7 @@ class Client implements \PetstoreClient\ClientInterface
             ->callHook($callHook)
             ->build();
         $this->adoptions = new AdoptionsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
+        $this->health = new HealthApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         $this->pet = new PetApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         $this->problems = new ProblemsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         $this->store = new StoreApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
@@ -292,6 +297,12 @@ class Client implements \PetstoreClient\ClientInterface
     public function getAdoptions(): AdoptionsApi
     {
         return $this->adoptions;
+    }
+
+    /** The API operations of the HealthApi group, the interface form of `$health`. */
+    public function getHealth(): HealthApi
+    {
+        return $this->health;
     }
 
     /** The API operations of the PetApi group, the interface form of `$pet`. */

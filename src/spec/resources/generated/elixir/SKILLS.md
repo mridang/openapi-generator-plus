@@ -27,7 +27,7 @@ client = PetstoreClient.Client.with_token(host, token)
 
 try do
   {:ok, result} =
-    PetstoreClient.Api.StoreApi.get_defaults(client.store)
+    PetstoreClient.Api.HealthApi.ping_health(client.health)
 
   IO.inspect(result)
 after
@@ -450,9 +450,9 @@ Every operation takes an optional options struct, even one with no query, header
 ```elixir file
 defmodule PerCall do
   def call(client) do
-    options = %PetstoreClient.Api.Options.GetDefaultsOptions{timeout: 5_000, headers: %{"X-Trace" => "1"}, max_retries: 0}
-    PetstoreClient.Api.StoreApi.get_defaults(client.store, options)
-    PetstoreClient.Api.StoreApi.get_defaults(client.store, nil, timeout: 5_000)
+    options = %PetstoreClient.Api.Options.PingHealthOptions{timeout: 5_000, headers: %{"X-Trace" => "1"}, max_retries: 0}
+    PetstoreClient.Api.HealthApi.ping_health(client.health, options)
+    PetstoreClient.Api.HealthApi.ping_health(client.health, nil, timeout: 5_000)
   end
 end
 ```
@@ -530,7 +530,7 @@ defmodule Cancelling do
   def call(client) do
     token = PetstoreClient.CancellationToken.new()
     {:ok, _timer} = :timer.apply_after(2_000, PetstoreClient.CancellationToken, :cancel, [token])
-    PetstoreClient.Api.StoreApi.get_defaults(client.store, nil, cancellation_token: token)
+    PetstoreClient.Api.HealthApi.ping_health(client.health, nil, cancellation_token: token)
   end
 end
 ```

@@ -109,6 +109,14 @@ final class ConstraintValidator
             self::checkPetPassport($value, $prefix);
             return;
         }
+        if ($value instanceof \PetstoreClient\Models\PetStoreCatalogEntryBatchOfRevisionHistoryEntries) {
+            self::checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries($value, $prefix);
+            return;
+        }
+        if ($value instanceof \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+            self::checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields($value, $prefix);
+            return;
+        }
         if ($value instanceof \PetstoreClient\Models\PetWithOwner) {
             self::checkPetWithOwner($value, $prefix);
             return;
@@ -495,6 +503,51 @@ final class ConstraintValidator
         if ($property instanceof \PetstoreClient\Models\Pet) {
             $path = self::join($prefix, 'pet');
             self::checkPet($property, $path);
+        }
+    }
+
+    /**
+     * Check a value of the PetStoreCatalogEntryBatchOfRevisionHistoryEntries model.
+     *
+     * @param \PetstoreClient\Models\PetStoreCatalogEntryBatchOfRevisionHistoryEntries $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    private static function checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries(\PetstoreClient\Models\PetStoreCatalogEntryBatchOfRevisionHistoryEntries $value, string $prefix): void
+    {
+        $property = $value->entries;
+        if ($property instanceof \Ds\Vector) {
+            $path = self::join($prefix, 'entries');
+            $index = 0;
+            foreach ($property as $item) {
+                self::checkModel($item, $path . '[' . $index . ']');
+                ++$index;
+            }
+        }
+    }
+
+    /**
+     * Check a value of the PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model.
+     *
+     * @param \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $value  the value
+     * @param string $prefix the path of the value in the body, empty at the root
+     * @throws \InvalidArgumentException naming the path and the rule of the first violation
+     */
+    private static function checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(\PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $value, string $prefix): void
+    {
+        $property = $value->label;
+        if ($property !== null) {
+            $path = self::join($prefix, 'label');
+            if (mb_strlen($property, 'UTF-8') > 40) {
+                self::refuse($path, 'must be at most 40 characters long');
+            }
+        }
+        $property = $value->note;
+        if ($property !== null) {
+            $path = self::join($prefix, 'note');
+            if (mb_strlen($property, 'UTF-8') > 120) {
+                self::refuse($path, 'must be at most 120 characters long');
+            }
         }
     }
 

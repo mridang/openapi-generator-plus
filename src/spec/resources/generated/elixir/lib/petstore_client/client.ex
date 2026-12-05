@@ -22,6 +22,9 @@ defmodule PetstoreClient.ClientBehaviour do
   @doc "The `adoptions` group of the client."
   @callback adoptions(client :: term()) :: term()
 
+  @doc "The `health` group of the client."
+  @callback health(client :: term()) :: term()
+
   @doc "The `pet` group of the client."
   @callback pet(client :: term()) :: term()
 
@@ -75,6 +78,7 @@ defmodule PetstoreClient.Client do
           authenticator: term() | nil,
           schemes: %{optional(String.t()) => term()},
           adoptions: PetstoreClient.Api.AdoptionsApi.t(),
+          health: PetstoreClient.Api.HealthApi.t(),
           pet: PetstoreClient.Api.PetApi.t(),
           problems: PetstoreClient.Api.ProblemsApi.t(),
           store: PetstoreClient.Api.StoreApi.t()
@@ -84,6 +88,7 @@ defmodule PetstoreClient.Client do
     :api_client,
     :authenticator,
     :adoptions,
+    :health,
     :pet,
     :problems,
     :store,
@@ -190,6 +195,7 @@ defmodule PetstoreClient.Client do
       schemes: credentials,
       adoptions:
         PetstoreClient.Api.AdoptionsApi.new(api_client, config, authenticator, credentials),
+      health: PetstoreClient.Api.HealthApi.new(api_client, config, authenticator, credentials),
       pet: PetstoreClient.Api.PetApi.new(api_client, config, authenticator, credentials),
       problems:
         PetstoreClient.Api.ProblemsApi.new(api_client, config, authenticator, credentials),
@@ -263,6 +269,11 @@ defmodule PetstoreClient.Client do
   @impl true
   @spec adoptions(t()) :: PetstoreClient.Api.AdoptionsApi.t()
   def adoptions(%__MODULE__{} = client), do: client.adoptions
+
+  @doc "The `health` group of the client."
+  @impl true
+  @spec health(t()) :: PetstoreClient.Api.HealthApi.t()
+  def health(%__MODULE__{} = client), do: client.health
 
   @doc "The `pet` group of the client."
   @impl true

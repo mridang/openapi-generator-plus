@@ -30,6 +30,9 @@ public protocol PetApiProtocol: Sendable {
   func addPetTreatmentWithHTTPInfo(
     petId: Int64, petTreatment: PetTreatment, options: AddPetTreatmentOptions?
   ) async throws -> ApiResult<PetTreatment>
+  func appendPetNote(petId: Int64, options: AppendPetNoteOptions?) async throws
+  func appendPetNoteWithHTTPInfo(petId: Int64, options: AppendPetNoteOptions?) async throws
+    -> ApiResult<Void>
   func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws -> ApiResponse
   func attachPetFilesWithHTTPInfo(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResult<ApiResponse>
@@ -159,6 +162,20 @@ public protocol PetApiProtocol: Sendable {
   func readPetAsMachine(petId: Int64, options: ReadPetAsMachineOptions?) async throws -> Pet
   func readPetAsMachineWithHTTPInfo(petId: Int64, options: ReadPetAsMachineOptions?) async throws
     -> ApiResult<Pet>
+  func recordPetCatalogEntry(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    options: RecordPetCatalogEntryOptions?) async throws
+  func recordPetCatalogEntryWithHTTPInfo(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    options: RecordPetCatalogEntryOptions?
+  ) async throws -> ApiResult<Void>
+  func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws
+  func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions) async throws
+    -> ApiResult<Void>
   func setPetAvatar(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?)
     async throws
@@ -269,6 +286,16 @@ extension PetApiProtocol {
     -> ApiResult<PetTreatment>
   {
     try await addPetTreatmentWithHTTPInfo(petId: petId, petTreatment: petTreatment, options: nil)
+  }
+
+  /// The `appendPetNote` operation with every optional parameter left out.
+  public func appendPetNote(petId: Int64) async throws {
+    try await appendPetNote(petId: petId, options: nil)
+  }
+
+  /// The `appendPetNoteWithHTTPInfo` operation with every optional parameter left out.
+  public func appendPetNoteWithHTTPInfo(petId: Int64) async throws -> ApiResult<Void> {
+    try await appendPetNoteWithHTTPInfo(petId: petId, options: nil)
   }
 
   /// The `attachPetFiles` operation with every optional parameter left out.
@@ -641,6 +668,44 @@ extension PetApiProtocol {
   /// The `readPetAsMachineWithHTTPInfo` operation with every optional parameter left out.
   public func readPetAsMachineWithHTTPInfo(petId: Int64) async throws -> ApiResult<Pet> {
     try await readPetAsMachineWithHTTPInfo(petId: petId, options: nil)
+  }
+
+  /// The `recordPetCatalogEntry` operation with every optional parameter left out.
+  public func recordPetCatalogEntry(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+  ) async throws {
+    try await recordPetCatalogEntry(
+      petId: petId,
+      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      options: nil)
+  }
+
+  /// The `recordPetCatalogEntryWithHTTPInfo` operation with every optional parameter left out.
+  public func recordPetCatalogEntryWithHTTPInfo(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+  ) async throws -> ApiResult<Void> {
+    try await recordPetCatalogEntryWithHTTPInfo(
+      petId: petId,
+      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      options: nil)
+  }
+
+  /// The `registerPetWebhook` operation with every optional parameter left out.
+  public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
+    try await registerPetWebhook(petId: petId, options: options)
+  }
+
+  /// The `registerPetWebhookWithHTTPInfo` operation with every optional parameter left out.
+  public func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions)
+    async throws -> ApiResult<Void>
+  {
+    try await registerPetWebhookWithHTTPInfo(petId: petId, options: options)
   }
 
   /// The `setPetAvatar` operation with every optional parameter left out.

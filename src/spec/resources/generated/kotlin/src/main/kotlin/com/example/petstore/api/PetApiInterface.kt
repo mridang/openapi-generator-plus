@@ -20,6 +20,7 @@ import com.example.petstore.api.options.AddPetLabelOptions
 import com.example.petstore.api.options.AddPetOptions
 import com.example.petstore.api.options.AddPetPhotosOptions
 import com.example.petstore.api.options.AddPetTreatmentOptions
+import com.example.petstore.api.options.AppendPetNoteOptions
 import com.example.petstore.api.options.AttachPetFilesOptions
 import com.example.petstore.api.options.CreateAdoptionOptions
 import com.example.petstore.api.options.DeletePetOptions
@@ -51,6 +52,8 @@ import com.example.petstore.api.options.ListPetsAfterOptions
 import com.example.petstore.api.options.PostNoteOptions
 import com.example.petstore.api.options.PostNoteXmlOptions
 import com.example.petstore.api.options.ReadPetAsMachineOptions
+import com.example.petstore.api.options.RecordPetCatalogEntryOptions
+import com.example.petstore.api.options.RegisterPetWebhookOptions
 import com.example.petstore.api.options.SetPetAvatarJpegOptions
 import com.example.petstore.api.options.SetPetAvatarOptions
 import com.example.petstore.api.options.SetPetAvatarPngOptions
@@ -75,6 +78,7 @@ import com.example.petstore.models.PetNotePage
 import com.example.petstore.models.PetOffsetPage
 import com.example.petstore.models.PetPageNumberPage
 import com.example.petstore.models.PetPassport
+import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 import com.example.petstore.models.PetTreatment
 import com.example.petstore.models.Photo
 import com.example.petstore.models.PostNoteRequest
@@ -153,6 +157,18 @@ interface PetApiInterface {
         petTreatment: PetTreatment,
         options: AddPetTreatmentOptions? = null,
     ): ApiResult<PetTreatment>
+
+    /** The `appendPetNote` operation. */
+    suspend fun appendPetNote(
+        petId: Long,
+        options: AppendPetNoteOptions? = null,
+    ): Unit
+
+    /** The `appendPetNote` operation with its status code, headers and body. */
+    suspend fun appendPetNoteWithHttpInfo(
+        petId: Long,
+        options: AppendPetNoteOptions? = null,
+    ): ApiResult<Unit>
 
     /** The `attachPetFiles` operation. */
     suspend fun attachPetFiles(
@@ -571,6 +587,34 @@ interface PetApiInterface {
         petId: Long,
         options: ReadPetAsMachineOptions? = null,
     ): ApiResult<Pet>
+
+    /** The `recordPetCatalogEntry` operation. */
+    suspend fun recordPetCatalogEntry(
+        petId: Long,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: RecordPetCatalogEntryOptions? = null,
+    ): Unit
+
+    /** The `recordPetCatalogEntry` operation with its status code, headers and body. */
+    suspend fun recordPetCatalogEntryWithHttpInfo(
+        petId: Long,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+            PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: RecordPetCatalogEntryOptions? = null,
+    ): ApiResult<Unit>
+
+    /** The `registerPetWebhook` operation. */
+    suspend fun registerPetWebhook(
+        petId: Long,
+        options: RegisterPetWebhookOptions,
+    ): Unit
+
+    /** The `registerPetWebhook` operation with its status code, headers and body. */
+    suspend fun registerPetWebhookWithHttpInfo(
+        petId: Long,
+        options: RegisterPetWebhookOptions,
+    ): ApiResult<Unit>
 
     /** The `setPetAvatar` operation. */
     suspend fun setPetAvatar(

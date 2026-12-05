@@ -29,7 +29,9 @@ import (
 	"github.com/shopspring/decimal"
 {{/hasDecimalImport}}
 
+{{#hasModelsImport}}
 	. "{{packageName}}/pkg/models"
+{{/hasModelsImport}}
 {{#optionsImports}}
 {{#-first}}
 	opts "{{packageName}}/pkg/options"

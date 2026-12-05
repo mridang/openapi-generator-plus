@@ -3,11 +3,13 @@ package io.github.mridang.codegen.generators.kotlin;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.OAuthFlow;
 import io.swagger.v3.oas.models.security.OAuthFlows;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -204,6 +206,19 @@ class BetterKotlinCodegenTest {
         return model;
     }
 
+    /* An Any response or parameter is a plain type; only a model property carries @Contextual. */
+    @Test
+    void anyOutsideAModelPropertyIsNotContextual() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+
+        CodegenProperty response = codegen.fromProperty("response", new Schema<>(), false, false);
+        assertEquals("Any", response.dataType);
+
+        CodegenProperty field = codegen.fromProperty("field", new Schema<>(), false, false);
+        codegen.postProcessModelProperty(new CodegenModel(), field);
+        assertEquals("@Contextual Any", field.dataType);
+    }
+
     /* F878: a union names its variants for the typed factories and accessors. */
     @Test
     void namesTheVariantsOfAUnion() {
@@ -392,5 +407,157 @@ class BetterKotlinCodegenTest {
             }
         }
         throw new AssertionError("no line holds " + marker);
+    }
+
+    /* The constraint validator names each model by its simple name and imports it, so no line carries a fully qualified model name. */
+    @Test
+    void constraintValidatorImportsItsModelsInsteadOfQualifyingThem() throws java.io.IOException {
+        final String template = Files.readString(
+                Path.of("src/main/resources/templates/kotlin/constraint_validator.mustache"));
+        assertFalse(template.contains("{{modelPackage}}.{{classname}}::class"));
+        assertFalse(template.contains(": {{modelPackage}}."));
+        assertFalse(template.contains("as {{modelPackage}}."));
+        assertTrue(template.contains("import {{modelPackage}}.{{classname}}"));
+    }
+
+    /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
+    private static final class MultiFlowRenderer extends BetterKotlinCodegen {
+        java.util.List<String> renderEachFlow(String schemeId, io.swagger.v3.oas.models.security.SecurityScheme scheme) {
+            return buildSchemeAuthSpecs(schemeId, scheme).stream()
+                    .map(this::renderSchemeAuthenticator)
+                    .collect(java.util.stream.Collectors.toList());
+        }
+    }
+
+    /* D190 - a flow after the first gets its own class, which renders the metadata URL too. */
+    @Test
+    void everyFlowAuthenticatorOfAMetadataSchemeRendersTheMetadataUrl(
+            @TempDir final java.nio.file.Path dir) throws java.io.IOException {
+        final String metadataUrl = "https://id.example.com/.well-known/oauth-authorization-server";
+        final java.nio.file.Path spec = dir.resolve("openapi.yaml");
+        java.nio.file.Files.writeString(
+                spec,
+                "openapi: 3.2.0\n"
+                        + "components:\n"
+                        + "  securitySchemes:\n"
+                        + "    machine:\n"
+                        + "      type: oauth2\n"
+                        + "      oauth2MetadataUrl: " + metadataUrl + "\n"
+                        + "      flows:\n"
+                        + "        clientCredentials:\n"
+                        + "          tokenUrl: https://id.example.com/token\n"
+                        + "          scopes:\n"
+                        + "            read: Read\n"
+                        + "        password:\n"
+                        + "          tokenUrl: https://id.example.com/token\n"
+                        + "          scopes:\n"
+                        + "            read: Read\n");
+        final MultiFlowRenderer codegen = new MultiFlowRenderer();
+        codegen.setInputSpec(spec.toString());
+        codegen.setOutputDir(dir.resolve("out").toString());
+        codegen.processOpts();
+        final io.swagger.v3.oas.models.security.SecurityScheme machine =
+                new io.swagger.v3.oas.models.security.SecurityScheme()
+                        .type(io.swagger.v3.oas.models.security.SecurityScheme.Type.OAUTH2)
+                        .flows(
+                                new io.swagger.v3.oas.models.security.OAuthFlows()
+                                        .clientCredentials(metadataFlow())
+                                        .password(metadataFlow()));
+        final java.util.List<String> sources = codegen.renderEachFlow("machine", machine);
+        assertEquals(2, sources.size());
+        for (final String source : sources) {
+            assertTrue(source.contains(metadataUrl), source);
+        }
+    }
+
+    private static io.swagger.v3.oas.models.security.OAuthFlow metadataFlow() {
+        return new io.swagger.v3.oas.models.security.OAuthFlow()
+                .tokenUrl("https://id.example.com/token")
+                .scopes(new io.swagger.v3.oas.models.security.Scopes().addString("read", "Read"));
+    }
+
+    /* A long value on a continuation line is suppressed on the val that holds it. */
+    @Test
+    void aLongContinuationLineIsSuppressedOnItsDeclaration() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        List<String> lines =
+                List.of("class Api {", "    val entry =", "        listOf(\"" + "x".repeat(150) + "\")", "}");
+
+        assertEquals(
+                List.of(
+                        "class Api {",
+                        "    @Suppress(\"ktlint:standard:max-line-length\")",
+                        "    val entry =",
+                        "        listOf(\"" + "x".repeat(150) + "\")",
+                        "}"),
+                codegen.markLongLine("src/main/kotlin/Api.kt", lines, 2));
+    }
+
+    /* ktlint never measures an import or the package line, so neither is marked. */
+    @Test
+    void anImportOrPackageLineIsNeverMarked() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        List<String> lines =
+                List.of(
+                        "package com.example." + "x".repeat(150),
+                        "",
+                        "import com.example.models." + "X".repeat(120) + " as RoundTrip" + "X".repeat(120));
+
+        assertEquals(lines, codegen.markLongLine("src/test/kotlin/ObjectSerializerTest.kt", lines, 0));
+        assertEquals(lines, codegen.markLongLine("src/test/kotlin/ObjectSerializerTest.kt", lines, 2));
+    }
+
+    /* ktlint wants an empty line between a declaration and an annotated one that follows it. */
+    @Test
+    void theAnnotatedDeclarationKeepsAnEmptyLineFromThePreviousDeclaration() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        String longValue = "    val entry = \"" + "x".repeat(150) + "\"";
+        List<String> lines = List.of("class Api {", "    val first = 1", longValue, "}");
+
+        assertEquals(
+                List.of(
+                        "class Api {",
+                        "    val first = 1",
+                        "",
+                        "    @Suppress(\"ktlint:standard:max-line-length\")",
+                        longValue,
+                        "}"),
+                codegen.markLongLine("src/main/kotlin/Api.kt", lines, 2));
+    }
+
+    /* A long KDoc line belongs to the declaration below it, not the one above. */
+    @Test
+    void aLongCommentLineIsSuppressedOnTheDeclarationBelowIt() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        List<String> lines =
+                List.of(
+                        "    val first = 1",
+                        "    /** " + "x".repeat(150) + " */",
+                        "    val second = 2");
+
+        assertEquals(
+                List.of(
+                        "    val first = 1",
+                        "    /** " + "x".repeat(150) + " */",
+                        "    @Suppress(\"ktlint:standard:max-line-length\")",
+                        "    val second = 2"),
+                codegen.markLongLine("src/main/kotlin/Api.kt", lines, 1));
+    }
+
+    @Test
+    void aLineAlreadySuppressedIsLeftAsItIs() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        List<String> lines =
+                List.of(
+                        "    @Suppress(\"ktlint:standard:max-line-length\")",
+                        "    val entry = \"" + "x".repeat(150) + "\"");
+
+        assertEquals(lines, codegen.markLongLine("src/main/kotlin/Api.kt", lines, 1));
+    }
+
+    @Test
+    void aFileThatIsNotKotlinIsNotClaimed() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        assertNull(codegen.markLongLine("README.md", List.of("x".repeat(150)), 0));
     }
 }

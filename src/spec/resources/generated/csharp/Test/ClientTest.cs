@@ -730,6 +730,10 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("GetAdoptionWithHttpInfoAsync", AdoptionsListed);
         Assert.Contains("UploadAdoptionContractAsync", AdoptionsListed);
         Assert.Contains("UploadAdoptionContractWithHttpInfoAsync", AdoptionsListed);
+        Assert.True(typeof(IHealthApi).IsAssignableFrom(typeof(HealthApi)));
+        var HealthListed = typeof(IHealthApi).GetMethods().Select(m => m.Name).ToHashSet();
+        Assert.Contains("PingHealthAsync", HealthListed);
+        Assert.Contains("PingHealthWithHttpInfoAsync", HealthListed);
         Assert.True(typeof(IPetApi).IsAssignableFrom(typeof(PetApi)));
         var PetListed = typeof(IPetApi).GetMethods().Select(m => m.Name).ToHashSet();
         Assert.Contains("AddPetAsync", PetListed);
@@ -742,6 +746,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("AddPetPhotosWithHttpInfoAsync", PetListed);
         Assert.Contains("AddPetTreatmentAsync", PetListed);
         Assert.Contains("AddPetTreatmentWithHttpInfoAsync", PetListed);
+        Assert.Contains("AppendPetNoteAsync", PetListed);
+        Assert.Contains("AppendPetNoteWithHttpInfoAsync", PetListed);
         Assert.Contains("AttachPetFilesAsync", PetListed);
         Assert.Contains("AttachPetFilesWithHttpInfoAsync", PetListed);
         Assert.Contains("CreateAdoptionAsync", PetListed);
@@ -804,6 +810,10 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("PostNoteXmlWithHttpInfoAsync", PetListed);
         Assert.Contains("ReadPetAsMachineAsync", PetListed);
         Assert.Contains("ReadPetAsMachineWithHttpInfoAsync", PetListed);
+        Assert.Contains("RecordPetCatalogEntryAsync", PetListed);
+        Assert.Contains("RecordPetCatalogEntryWithHttpInfoAsync", PetListed);
+        Assert.Contains("RegisterPetWebhookAsync", PetListed);
+        Assert.Contains("RegisterPetWebhookWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetAvatarAsync", PetListed);
         Assert.Contains("SetPetAvatarWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetAvatarJpegAsync", PetListed);
@@ -926,6 +936,16 @@ public sealed class ClientTest : IDisposable
         );
         Assert.Equal(
             PublicMethodNames(
+                typeof(HealthApi).GetMethods(
+                    System.Reflection.BindingFlags.Public
+                        | System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.DeclaredOnly
+                )
+            ),
+            PublicMethodNames(typeof(IHealthApi).GetMethods())
+        );
+        Assert.Equal(
+            PublicMethodNames(
                 typeof(PetApi).GetMethods(
                     System.Reflection.BindingFlags.Public
                         | System.Reflection.BindingFlags.Instance
@@ -967,6 +987,8 @@ public sealed class ClientTest : IDisposable
 
         Assert.Equal(typeof(IAdoptionsApi), typeof(IClient).GetProperty("Adoptions")!.PropertyType);
         Assert.Same(client.Adoptions, viaInterface.Adoptions);
+        Assert.Equal(typeof(IHealthApi), typeof(IClient).GetProperty("Health")!.PropertyType);
+        Assert.Same(client.Health, viaInterface.Health);
         Assert.Equal(typeof(IPetApi), typeof(IClient).GetProperty("Pet")!.PropertyType);
         Assert.Same(client.Pet, viaInterface.Pet);
         Assert.Equal(typeof(IProblemsApi), typeof(IClient).GetProperty("Problems")!.PropertyType);
@@ -984,6 +1006,9 @@ public sealed class ClientTest : IDisposable
 
         public IAdoptionsApi Adoptions { get; } =
             System.Reflection.DispatchProxy.Create<IAdoptionsApi, NullProxy>();
+
+        public IHealthApi Health { get; } =
+            System.Reflection.DispatchProxy.Create<IHealthApi, NullProxy>();
 
         public IPetApi Pet { get; } = System.Reflection.DispatchProxy.Create<IPetApi, NullProxy>();
 
@@ -1014,6 +1039,7 @@ public sealed class ClientTest : IDisposable
         IClient viaInterface = fake;
 
         Assert.NotNull(viaInterface.Adoptions);
+        Assert.NotNull(viaInterface.Health);
         Assert.NotNull(viaInterface.Pet);
         Assert.NotNull(viaInterface.Problems);
         Assert.NotNull(viaInterface.Store);
@@ -1254,6 +1280,7 @@ public sealed class ClientTest : IDisposable
         using var client = new Client(_authenticator);
 
         Assert.NotNull(client.Adoptions);
+        Assert.NotNull(client.Health);
         Assert.NotNull(client.Pet);
         Assert.NotNull(client.Problems);
         Assert.NotNull(client.Store);

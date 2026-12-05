@@ -94,6 +94,20 @@ public interface IPetApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>AppendPetNote</c> operation.</summary>
+    Task AppendPetNoteAsync(
+        long petId,
+        AppendPetNoteOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>AppendPetNote</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<object?>> AppendPetNoteWithHttpInfoAsync(
+        long petId,
+        AppendPetNoteOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>AttachPetFiles</c> operation.</summary>
     Task<ApiResponse> AttachPetFilesAsync(
         long petId,
@@ -569,6 +583,36 @@ public interface IPetApi
     Task<ApiResult<Pet>> ReadPetAsMachineWithHttpInfoAsync(
         long petId,
         ReadPetAsMachineOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>RecordPetCatalogEntry</c> operation.</summary>
+    Task RecordPetCatalogEntryAsync(
+        long petId,
+        PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        RecordPetCatalogEntryOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>RecordPetCatalogEntry</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<object?>> RecordPetCatalogEntryWithHttpInfoAsync(
+        long petId,
+        PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        RecordPetCatalogEntryOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>RegisterPetWebhook</c> operation.</summary>
+    Task RegisterPetWebhookAsync(
+        long petId,
+        RegisterPetWebhookOptions options,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>RegisterPetWebhook</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<object?>> RegisterPetWebhookWithHttpInfoAsync(
+        long petId,
+        RegisterPetWebhookOptions options,
         CancellationToken cancellationToken = default
     );
 

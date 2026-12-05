@@ -21,6 +21,7 @@ import com.example.petstore.api.options.AddPetLabelOptions;
 import com.example.petstore.api.options.AddPetOptions;
 import com.example.petstore.api.options.AddPetPhotosOptions;
 import com.example.petstore.api.options.AddPetTreatmentOptions;
+import com.example.petstore.api.options.AppendPetNoteOptions;
 import com.example.petstore.api.options.AttachPetFilesOptions;
 import com.example.petstore.api.options.CreateAdoptionOptions;
 import com.example.petstore.api.options.DeletePetOptions;
@@ -52,6 +53,8 @@ import com.example.petstore.api.options.ListPetsAfterOptions;
 import com.example.petstore.api.options.PostNoteOptions;
 import com.example.petstore.api.options.PostNoteXmlOptions;
 import com.example.petstore.api.options.ReadPetAsMachineOptions;
+import com.example.petstore.api.options.RecordPetCatalogEntryOptions;
+import com.example.petstore.api.options.RegisterPetWebhookOptions;
 import com.example.petstore.api.options.SetPetAvatarJpegOptions;
 import com.example.petstore.api.options.SetPetAvatarOptions;
 import com.example.petstore.api.options.SetPetAvatarPngOptions;
@@ -78,6 +81,7 @@ import com.example.petstore.models.PetNotePage;
 import com.example.petstore.models.PetOffsetPage;
 import com.example.petstore.models.PetPageNumberPage;
 import com.example.petstore.models.PetPassport;
+import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
 import com.example.petstore.models.PetTreatment;
 import com.example.petstore.models.Photo;
 import com.example.petstore.models.PostNoteRequest;
@@ -940,6 +944,108 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "addPetTreatment",
         "/pet/{petId}/treatment",
+        callRawQuery);
+  }
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void appendPetNote(Long petId) {
+    appendPetNote(petId, null);
+  }
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> appendPetNoteWithHttpInfo(Long petId) {
+    return appendPetNoteWithHttpInfo(petId, null);
+  }
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void appendPetNote(Long petId, @Nullable AppendPetNoteOptions options) {
+    appendPetNoteWithHttpInfo(petId, options);
+  }
+
+  /**
+   * Appends a note to a pet, where every option is optional and the body is a form
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> appendPetNoteWithHttpInfo(
+      Long petId, @Nullable AppendPetNoteOptions options) {
+    if (petId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'petId' when calling PetApi.appendPetNote");
+    }
+    String path =
+        "/pet/{petId}/notes/append"
+            .replace(
+                "{" + "petId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "petId", petId, "path", "Long", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Map<String, Object> formBody = new LinkedHashMap<>();
+    if (options != null && options.note() != null) {
+      formBody.put("note", options.note());
+    }
+    if (options != null && options.pinned() != null) {
+      formBody.put("pinned", options.pinned());
+    }
+
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "appendPetNote",
+        "POST",
+        path,
+        queryParams,
+        headerParams,
+        formBody,
+        new String[] {},
+        "application/x-www-form-urlencoded",
+        null,
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "appendPetNote",
+        "/pet/{petId}/notes/append",
         callRawQuery);
   }
 
@@ -4592,6 +4698,235 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "readPetAsMachine",
         "/pet/{petId}/machine-read",
+        callRawQuery);
+  }
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
+   * qualified
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param
+   *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+   *     (required)
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void recordPetCatalogEntry(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+    recordPetCatalogEntry(
+        petId,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        null);
+  }
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
+   * qualified
+   *
+   * <p>Convenience overload that omits the optional {@code options} argument; any optional
+   * parameters and the per-call timeout, retry count, headers and raw query stay unset, so the
+   * client's configured settings apply.
+   *
+   * @param petId (required)
+   * @param
+   *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+   *     (required)
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> recordPetCatalogEntryWithHttpInfo(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+    return recordPetCatalogEntryWithHttpInfo(
+        petId,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        null);
+  }
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
+   * qualified
+   *
+   * @param petId (required)
+   * @param
+   *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+   *     (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void recordPetCatalogEntry(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      @Nullable RecordPetCatalogEntryOptions options) {
+    recordPetCatalogEntryWithHttpInfo(
+        petId,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options);
+  }
+
+  /**
+   * Records a catalog entry whose model name is long enough to exceed 140 columns when fully
+   * qualified
+   *
+   * @param petId (required)
+   * @param
+   *     petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+   *     (required)
+   * @param options options carrying the per-call timeout, retry count, headers and raw query
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> recordPetCatalogEntryWithHttpInfo(
+      Long petId,
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+          petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      @Nullable RecordPetCatalogEntryOptions options) {
+    if (petId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'petId' when calling PetApi.recordPetCatalogEntry");
+    }
+    if (petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+        == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter"
+              + " 'petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields'"
+              + " when calling PetApi.recordPetCatalogEntry");
+    }
+    String path =
+        "/pet/{petId}/catalog-entries"
+            .replace(
+                "{" + "petId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "petId", petId, "path", "Long", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options != null ? options.timeout() : null;
+    Integer callMaxRetries = options != null ? options.maxRetries() : null;
+    Map<String, String> callHeaders = options != null ? options.headers() : null;
+    String callRawQuery = options != null ? options.rawQuery() : null;
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "recordPetCatalogEntry",
+        "POST",
+        path,
+        queryParams,
+        headerParams,
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        new String[] {},
+        "application/json",
+        null,
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "recordPetCatalogEntry",
+        "/pet/{petId}/catalog-entries",
+        callRawQuery);
+  }
+
+  /**
+   * Registers a callback for a pet, with a uri query parameter and a required uri form field
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public void registerPetWebhook(Long petId, RegisterPetWebhookOptions options) {
+    registerPetWebhookWithHttpInfo(petId, options);
+  }
+
+  /**
+   * Registers a callback for a pet, with a uri query parameter and a required uri form field
+   *
+   * @param petId (required)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<Void> registerPetWebhookWithHttpInfo(
+      Long petId, RegisterPetWebhookOptions options) {
+    if (petId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'petId' when calling PetApi.registerPetWebhook");
+    }
+    if (java.util.Objects.isNull(options) || options.callbackUri() == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook");
+    }
+    if (java.util.Objects.isNull(options) || options.url() == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'Url' when calling PetApi.registerPetWebhook");
+    }
+    String path =
+        "/pet/{petId}/webhooks"
+            .replace(
+                "{" + "petId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "petId", petId, "path", "Long", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    if (options.callbackUri() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "callbackUri",
+          ValueSerializer.serializeStyled(
+              "callbackUri", options.callbackUri(), "query", "URI", null, "form", true),
+          false);
+    }
+    if (options.filter() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "filter",
+          ValueSerializer.serializeStyled(
+              "filter", options.filter(), "query", "Object", null, "form", true),
+          false);
+    }
+    Map<String, String> headerParams = new HashMap<>();
+    Map<String, Object> formBody = new LinkedHashMap<>();
+    formBody.put("Url", options.url());
+
+    Integer callTimeout = options.timeout();
+    Integer callMaxRetries = options.maxRetries();
+    Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "registerPetWebhook",
+        "POST",
+        path,
+        queryParams,
+        headerParams,
+        formBody,
+        new String[] {},
+        "application/x-www-form-urlencoded",
+        null,
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "registerPetWebhook",
+        "/pet/{petId}/webhooks",
         callRawQuery);
   }
 

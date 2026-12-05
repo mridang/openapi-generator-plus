@@ -2911,6 +2911,28 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
+  public func appendPetNote(petId: Int64, options: AppendPetNoteOptions?) async throws {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "appendPetNote(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func appendPetNoteWithHTTPInfo(petId: Int64, options: AppendPetNoteOptions?) async throws
+    -> ApiResult<Void>
+  {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "appendPetNoteWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
   public func attachPetFiles(petId: Int64, options: AttachPetFilesOptions) async throws
     -> ApiResponse
   {
@@ -3650,6 +3672,58 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     ]
     var call = "readPetAsMachineWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func recordPetCatalogEntry(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    options: RecordPetCatalogEntryOptions?
+  ) async throws {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "recordPetCatalogEntry(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func recordPetCatalogEntryWithHTTPInfo(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    options: RecordPetCatalogEntryOptions?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "recordPetCatalogEntryWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "registerPetWebhook(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions)
+    async throws -> ApiResult<Void>
+  {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "registerPetWebhookWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
     record(call)
     throw NotFoundError(message: "missing")
   }

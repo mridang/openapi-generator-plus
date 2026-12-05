@@ -971,16 +971,42 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     /** The call a date-time default is built with; a model holding one imports {@code time}. */
     private static final String TIME_DATE = "time.Date(";
 
-    /** Builds the model from its zero value with one {@code With} copy per property set. */
+    /**
+     * Builds the model with one {@code With} copy per property set. A model without required
+     * properties starts from its constructor, so an optional property with a schema default
+     * holds that default as a decoded object does; a model with required properties starts
+     * from its zero value, because its constructor takes those properties as arguments.
+     */
     @Override
     protected String formatModelDefault(
             final String modelType, final List<ModelDefaultField> fields) {
-        final StringBuilder literal = new StringBuilder(modelType).append("{}");
+        final StringBuilder literal = new StringBuilder(
+                hasRequiredProperty(modelType) ? modelType + "{}" : "New" + modelType + "()");
         for (final ModelDefaultField field : fields) {
             literal.append(".With").append(field.varName).append('(').append(field.literal)
                     .append(')');
         }
         return literal.toString();
+    }
+
+    /**
+     * Whether the component schema that names {@code modelType} requires a property. A model
+     * that cannot be found is treated as having one, so it is built from its zero value.
+     */
+    @SuppressWarnings("rawtypes")
+    private boolean hasRequiredProperty(final String modelType) {
+        if (this.openAPI == null || this.openAPI.getComponents() == null
+                || this.openAPI.getComponents().getSchemas() == null) {
+            return true;
+        }
+        for (final Map.Entry<String, Schema> entry
+                : this.openAPI.getComponents().getSchemas().entrySet()) {
+            if (toModelName(entry.getKey()).equals(modelType)) {
+                return entry.getValue().getRequired() != null
+                        && !entry.getValue().getRequired().isEmpty();
+            }
+        }
+        return true;
     }
 
     /** {@inheritDoc} */
@@ -2183,6 +2209,20 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     markBinaryUpload(op);
                     markMultipartFiles(op);
                 }
+                /* The API file dot-imports the models package only when one of its operations names a
+                 * model type in a signature or a response; a group of primitive-only operations
+                 * would otherwise import a package it never uses, which the compiler refuses. */
+                final Set<String> modelNames = new HashSet<>();
+                if (allModels != null) {
+                    for (final ModelMap model : allModels) {
+                        if (model.getModel() != null) {
+                            modelNames.add(model.getModel().getClassname());
+                        }
+                    }
+                }
+                objs.put(
+                        "hasModelsImport",
+                        ops.stream().anyMatch(op -> namesModelType(op, modelNames)));
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
@@ -2191,6 +2231,29 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         markPagination(processed);
         writeResponseHeadersFiles(processed);
         return processed;
+    }
+
+    /**
+     * Whether an operation names a model of the spec in its signature. A type is a
+     * model when its bare name (under any pointer, slice or string-keyed map wrapper) is the name of a
+     * model: a per-operation server type or an options type is a bare name too, but not a model.
+     */
+    static boolean namesModelType(CodegenOperation op, Set<String> modelNames) {
+        final List<String> types = new ArrayList<>();
+        types.add(op.returnType);
+        types.add(op.returnBaseType);
+        if (op.allParams != null) {
+            for (final CodegenParameter p : op.allParams) {
+                types.add(p.dataType);
+                types.add(p.baseType);
+            }
+        }
+        for (final String type : types) {
+            if (type != null && modelNames.contains(type.replaceAll("^(\\*|\\[\\]|map\\[string\\])+", ""))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

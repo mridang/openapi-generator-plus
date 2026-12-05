@@ -1559,7 +1559,7 @@ public class StoreApi : BaseApi, IStoreApi
         );
 
         Dictionary<string, object?> queryParams = [];
-        if (options != null && (object?)options.SessionId is not null)
+        if ((object?)options.SessionId is not null)
         {
             queryParams["sessionId"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(
@@ -1574,7 +1574,7 @@ public class StoreApi : BaseApi, IStoreApi
                 false
             );
         }
-        if (options != null && (object?)options.Since is not null)
+        if ((object?)options.Since is not null)
         {
             queryParams["since"] = ValueSerializer.MaybeAllowReserved(
                 ValueSerializer.SerializeStyled(

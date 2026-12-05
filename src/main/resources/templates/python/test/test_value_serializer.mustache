@@ -384,7 +384,8 @@ class TestDeepObjectSerialization:
         from {{packageName}}.models.category import Category
 
         result = ValueSerializer.serialize_deep_object('filter', Category(id=3, name='Dogs'))
-        assert result == {'filter[id]': '3', 'filter[name]': 'Dogs'}
+        assert result['filter[id]'] == '3'
+        assert result['filter[name]'] == 'Dogs'
 
     @pytest.mark.bhv("serialization018")
     def test_a_nested_object_or_array_inside_an_object_valued_parameter_is_refused_with_a_serialization_error(self) -> None:

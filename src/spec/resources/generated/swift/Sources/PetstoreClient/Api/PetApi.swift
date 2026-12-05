@@ -488,6 +488,68 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await invokeAPIForResult(params, as: PetTreatment.self)
   }
 
+  /// Appends a note to a pet, where every option is optional and the body is a form
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func appendPetNote(petId: Int64, options: AppendPetNoteOptions? = nil) async throws {
+    let result = try await appendPetNoteWithHTTPInfo(petId: petId, options: options)
+    _ = result
+  }
+
+  /// Performs the appendPetNote operation and returns the full API result.
+  public func appendPetNoteWithHTTPInfo(petId: Int64, options: AppendPetNoteOptions? = nil)
+    async throws -> ApiResult<Void>
+  {
+
+    var path = "/pet/{petId}/notes/append"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    /* Form fields are stored as `Any` so array values survive as arrays
+     * (rather than being stringified to a Swift "[a, b]" description) and
+     * can be emitted as repeated keys by the form/multipart encoder.
+     * Optional nil fields are omitted entirely — never sent as an empty
+     * `name=` pair. */
+    var formBody: OrderedParams<Any> = [:]
+    if let options = options, let val = options.note {
+      formBody["note"] = val
+    }
+    if let options = options, let val = options.pinned {
+      formBody["pinned"] = val
+    }
+
+    let requestBody: Any? = formBody
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/x-www-form-urlencoded",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.appendPetNote",
+      operationId: "appendPetNote",
+      urlTemplate: "/pet/{petId}/notes/append",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
   /// Attach files in a multipart/mixed request
   /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
   ///
@@ -2812,6 +2874,149 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     )
 
     return try await invokeAPIForResult(params, as: Pet.self)
+  }
+
+  /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func recordPetCatalogEntry(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    options: RecordPetCatalogEntryOptions? = nil
+  ) async throws {
+    let result = try await recordPetCatalogEntryWithHTTPInfo(
+      petId: petId,
+      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      options: options)
+    _ = result
+  }
+
+  /// Performs the recordPetCatalogEntry operation and returns the full API result.
+  public func recordPetCatalogEntryWithHTTPInfo(
+    petId: Int64,
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+      PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    options: RecordPetCatalogEntryOptions? = nil
+  ) async throws -> ApiResult<Void> {
+
+    var path = "/pet/{petId}/catalog-entries"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    let queryParams: OrderedParams<Any?> = [:]
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? =
+      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.recordPetCatalogEntry",
+      operationId: "recordPetCatalogEntry",
+      urlTemplate: "/pet/{petId}/catalog-entries",
+      timeout: options?.timeout,
+      requestHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
+  /// Registers a callback for a pet, with a uri query parameter and a required uri form field
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  public func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws {
+    let result = try await registerPetWebhookWithHTTPInfo(petId: petId, options: options)
+    _ = result
+  }
+
+  /// Performs the registerPetWebhook operation and returns the full API result.
+  public func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions)
+    async throws -> ApiResult<Void>
+  {
+
+    guard !options.callbackUri.isEmpty else {
+      throw ConfigurationError.invalidArgument(
+        "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook")
+    }
+
+    guard !options.url.isEmpty else {
+      throw ConfigurationError.invalidArgument(
+        "Missing the required parameter 'url' when calling PetApi.registerPetWebhook")
+    }
+
+    var path = "/pet/{petId}/webhooks"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    var queryParams: OrderedParams<Any?> = [:]
+    do {
+      let val = options.callbackUri
+      queryParams["callbackUri"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "callbackUri", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
+    if let val = options.filter {
+      queryParams["filter"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "filter", value: val, location: "query", schemaType: "AnyCodable", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
+
+    let headerParams: [String: String] = [:]
+
+    /* Form fields are stored as `Any` so array values survive as arrays
+     * (rather than being stringified to a Swift "[a, b]" description) and
+     * can be emitted as repeated keys by the form/multipart encoder.
+     * Optional nil fields are omitted entirely — never sent as an empty
+     * `name=` pair. */
+    var formBody: OrderedParams<Any> = [:]
+    formBody["Url"] = options.url
+
+    let requestBody: Any? = formBody
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/x-www-form-urlencoded",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.registerPetWebhook",
+      operationId: "registerPetWebhook",
+      urlTemplate: "/pet/{petId}/webhooks",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
   }
 
   /// Set the pet's profile photo

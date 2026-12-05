@@ -30,13 +30,26 @@ class Category implements \Ds\Hashable, \Stringable
     public readonly ?string $name;
 
     /**
+     * A free-form value, or null. An anyOf of untyped branches.
+     */
+    #[SerializedName('annotation')]
+    public readonly mixed $annotation;
+
+    #[SerializedName('type')]
+    public readonly string $type;
+
+    /**
      */
     public function __construct(
         ?int $id = null,
         ?string $name = null,
+        mixed $annotation = null,
+        string $type = 'standard',
     ) {
         $this->id = $id;
         $this->name = $name;
+        $this->annotation = $annotation;
+        $this->type = $type;
     }
 
     /**
@@ -47,6 +60,8 @@ class Category implements \Ds\Hashable, \Stringable
         return new self(
             id: $id,
             name: $this->name,
+            annotation: $this->annotation,
+            type: $this->type,
         );
     }
 
@@ -58,6 +73,34 @@ class Category implements \Ds\Hashable, \Stringable
         return new self(
             id: $this->id,
             name: $name,
+            annotation: $this->annotation,
+            type: $this->type,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with annotation replaced. This model is not changed.
+     */
+    public function withAnnotation(mixed $annotation): self
+    {
+        return new self(
+            id: $this->id,
+            name: $this->name,
+            annotation: $annotation,
+            type: $this->type,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with type replaced. This model is not changed.
+     */
+    public function withType(string $type): self
+    {
+        return new self(
+            id: $this->id,
+            name: $this->name,
+            annotation: $this->annotation,
+            type: $type,
         );
     }
 

@@ -11,6 +11,7 @@
 package com.example.petstore;
 
 import com.example.petstore.api.AdoptionsApiInterface;
+import com.example.petstore.api.HealthApiInterface;
 import com.example.petstore.api.PetApiInterface;
 import com.example.petstore.api.ProblemsApiInterface;
 import com.example.petstore.api.StoreApiInterface;
@@ -29,6 +30,13 @@ public interface ClientInterface extends AutoCloseable {
    * @return the group
    */
   AdoptionsApiInterface getAdoptions();
+
+  /**
+   * Returns the API operations of the HealthApi group.
+   *
+   * @return the group
+   */
+  HealthApiInterface getHealth();
 
   /**
    * Returns the API operations of the PetApi group.

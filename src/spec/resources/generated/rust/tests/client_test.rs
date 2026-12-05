@@ -123,6 +123,7 @@ fn api_groups_are_accessible() {
     let client = Client::new(Box::new(authenticator), None);
 
     let _ = &client.adoptions;
+    let _ = &client.health;
     let _ = &client.pet;
     let _ = &client.problems;
     let _ = &client.store;
@@ -679,6 +680,62 @@ impl AdoptionsApiTrait for FakeAdoptionsApi {
     }
 }
 
+/// A hand-written fake of the HealthApi group: it implements every operation, records each
+/// call as "operation(path arguments, options)" and fails with the typed not-found error.
+struct FakeHealthApi {
+    calls: std::sync::Mutex<Vec<String>>,
+}
+
+impl FakeHealthApi {
+    fn new() -> Self {
+        Self {
+            calls: std::sync::Mutex::new(Vec::new()),
+        }
+    }
+
+    fn failure(&self) -> petstore::Error {
+        Self::fresh_failure()
+    }
+
+    fn fresh_failure() -> petstore::Error {
+        let api_error =
+            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
+        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+            .expect("a 404 is a client error");
+        petstore::Error::from(
+            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+                .expect("a 404 is not found"),
+        )
+    }
+}
+
+#[allow(unused_variables)]
+impl HealthApiTrait for FakeHealthApi {
+    fn ping_health(
+        &self,
+        options: Option<&PingHealthOptions>,
+    ) -> impl Future<Output = Result<String, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("ping_health( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn ping_health_with_http_info(
+        &self,
+        options: Option<&PingHealthOptions>,
+    ) -> impl Future<Output = Result<ApiResult<String>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "ping_health_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+}
+
 /// A hand-written fake of the PetApi group: it implements every operation, records each
 /// call as "operation(path arguments, options)" and fails with the typed not-found error.
 struct FakePetApi {
@@ -841,6 +898,33 @@ impl PetApiTrait for FakePetApi {
     ) -> impl Future<Output = Result<ApiResult<PetTreatment>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "add_pet_treatment_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn append_pet_note(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "append_pet_note({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn append_pet_note_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "append_pet_note_with_http_info({:?}, options={})",
             pet_id,
             options.is_some()
         ));
@@ -1756,6 +1840,62 @@ impl PetApiTrait for FakePetApi {
     ) -> impl Future<Output = Result<ApiResult<Pet>, petstore::Error>> {
         self.calls.lock().expect("calls lock").push(format!(
             "read_pet_as_machine_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn record_pet_catalog_entry(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "record_pet_catalog_entry({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn record_pet_catalog_entry_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "record_pet_catalog_entry_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+    fn register_pet_webhook(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "register_pet_webhook({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn register_pet_webhook_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "register_pet_webhook_with_http_info({:?}, options={})",
             pet_id,
             options.is_some()
         ));
@@ -3115,6 +3255,11 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(adoptions_listed.contains(&"get_adoption_with_http_info".to_string()));
     assert!(adoptions_listed.contains(&"upload_adoption_contract".to_string()));
     assert!(adoptions_listed.contains(&"upload_adoption_contract_with_http_info".to_string()));
+    fn is_health_group<T: HealthApiTrait>(_: &T) {}
+    is_health_group(&client.health);
+    let (health_listed, _) = read_group("src/api/health_api.rs", "HealthApiTrait");
+    assert!(health_listed.contains(&"ping_health".to_string()));
+    assert!(health_listed.contains(&"ping_health_with_http_info".to_string()));
     fn is_pet_group<T: PetApiTrait>(_: &T) {}
     is_pet_group(&client.pet);
     let (pet_listed, _) = read_group("src/api/pet_api.rs", "PetApiTrait");
@@ -3128,6 +3273,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"add_pet_photos_with_http_info".to_string()));
     assert!(pet_listed.contains(&"add_pet_treatment".to_string()));
     assert!(pet_listed.contains(&"add_pet_treatment_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"append_pet_note".to_string()));
+    assert!(pet_listed.contains(&"append_pet_note_with_http_info".to_string()));
     assert!(pet_listed.contains(&"attach_pet_files".to_string()));
     assert!(pet_listed.contains(&"attach_pet_files_with_http_info".to_string()));
     assert!(pet_listed.contains(&"create_adoption".to_string()));
@@ -3190,6 +3337,10 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"post_note_xml_with_http_info".to_string()));
     assert!(pet_listed.contains(&"read_pet_as_machine".to_string()));
     assert!(pet_listed.contains(&"read_pet_as_machine_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"record_pet_catalog_entry".to_string()));
+    assert!(pet_listed.contains(&"record_pet_catalog_entry_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"register_pet_webhook".to_string()));
+    assert!(pet_listed.contains(&"register_pet_webhook_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_jpeg".to_string()));
@@ -3323,6 +3474,12 @@ fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() 
     listed.sort();
     declared.sort();
     assert_eq!(listed, declared);
+    let (listed, declared) = read_group("src/api/health_api.rs", "HealthApiTrait");
+    let mut listed = listed;
+    let mut declared = declared;
+    listed.sort();
+    declared.sort();
+    assert_eq!(listed, declared);
     let (listed, declared) = read_group("src/api/pet_api.rs", "PetApiTrait");
     let mut listed = listed;
     let mut declared = declared;
@@ -3345,6 +3502,7 @@ fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() 
 
 fn exposes_every_group_and_closes<C: ClientTrait>(client: &C) -> bool {
     let _ = client.adoptions();
+    let _ = client.health();
     let _ = client.pet();
     let _ = client.problems();
     let _ = client.store();
@@ -3364,6 +3522,7 @@ fn the_top_level_client_interface_exposes_every_group_as_its_group_interface_plu
 struct FakeClient {
     closed: std::sync::atomic::AtomicUsize,
     adoptions: FakeAdoptionsApi,
+    health: FakeHealthApi,
     pet: FakePetApi,
     problems: FakeProblemsApi,
     store: FakeStoreApi,
@@ -3371,12 +3530,17 @@ struct FakeClient {
 
 impl ClientTrait for FakeClient {
     type Adoptions = FakeAdoptionsApi;
+    type Health = FakeHealthApi;
     type Pet = FakePetApi;
     type Problems = FakeProblemsApi;
     type Store = FakeStoreApi;
 
     fn adoptions(&self) -> &Self::Adoptions {
         &self.adoptions
+    }
+
+    fn health(&self) -> &Self::Health {
+        &self.health
     }
 
     fn pet(&self) -> &Self::Pet {
@@ -3407,6 +3571,7 @@ fn a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_
     let fake = FakeClient {
         closed: std::sync::atomic::AtomicUsize::new(0),
         adoptions: FakeAdoptionsApi::new(),
+        health: FakeHealthApi::new(),
         pet: FakePetApi::new(),
         problems: FakeProblemsApi::new(),
         store: FakeStoreApi::new(),

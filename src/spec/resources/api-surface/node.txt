@@ -169,6 +169,8 @@ ApiStreamResponse.readonly headers: ResponseHeaders
 ApiStreamResponse.readonly statusCode: number
 ApiStreamResponse.toJSON(): Record<string, unknown>
 ApiStreamResponse.toString(): string
+AppendPetNoteOptions.readonly note?: string | undefined
+AppendPetNoteOptions.readonly pinned?: boolean | undefined
 ApprovedAdoption.__validate(): void
 ApprovedAdoption.constructor(data?: Partial<ApprovedAdoption>)
 ApprovedAdoption.equals(other: unknown): boolean
@@ -306,8 +308,10 @@ Category.__validate(): void
 Category.constructor(data?: Partial<Category>)
 Category.equals(other: unknown): boolean
 Category.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Category.readonly annotation?: unknown
 Category.readonly id?: bigint | undefined
 Category.readonly name?: string | undefined
+Category.readonly type?: string | undefined
 Category.static readonly __decimalFields: ReadonlySet<string>
 Category.static readonly __propertyNames: ReadonlySet<string>
 Category.static readonly __requiredNullableFields: ReadonlySet<string>
@@ -335,6 +339,7 @@ Client.constructor(credentials: Authenticator | ClientCredentials, transportOpti
 Client.constructor(credentials: ClientCredentials)
 Client.constructor(credentials: ClientCredentials, transportOptions: TransportOptions)
 Client.readonly adoptions: AdoptionsApi
+Client.readonly health: HealthApi
 Client.readonly pet: PetApi
 Client.readonly problems: ProblemsApi
 Client.readonly store: StoreApi
@@ -345,6 +350,7 @@ ClientAuthMethod.Body = "body"
 ClientError.constructor<T = unknown>(statusCode: number, message: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 ClientInterface.close(): Promise<void>
 ClientInterface.readonly adoptions: AdoptionsApiInterface
+ClientInterface.readonly health: HealthApiInterface
 ClientInterface.readonly pet: PetApiInterface
 ClientInterface.readonly problems: ProblemsApiInterface
 ClientInterface.readonly store: StoreApiInterface
@@ -622,6 +628,23 @@ GetStockItemOptions.readonly asOf?: Date | undefined
 GoneError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 HeadMemoResponseHeaders.readonly xRevision: number | undefined
 HeadMemoResponseHeaders.static from(headers: ResponseHeaders): HeadMemoResponseHeaders
+HealthApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
+HealthApi.pingHealth(requestOptions?: RequestOptions): Promise<string>
+HealthApi.pingHealthWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<string>>
+HealthApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+HealthApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
+HealthApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+HealthApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
+HealthApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
+HealthApi.protected readonly apiClient: ApiClient
+HealthApi.protected readonly authenticator: Authenticator | null
+HealthApi.protected readonly config: Configuration
+HealthApi.protected readonly headerSelector: HeaderSelector
+HealthApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
+HealthApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
+HealthApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+HealthApiInterface.pingHealth(requestOptions?: RequestOptions): Promise<string>
+HealthApiInterface.pingHealthWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<string>>
 HttpAwareAuthenticator.setApiClient(apiClient: ApiClient): void
 InternalApiKeyAuthenticator.constructor(host: string, apiKey?: string)
 InternalServerError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
@@ -982,6 +1005,8 @@ PetApi.addPetPhotosWithHttpInfo(petId: bigint, options: AddPetPhotosOptions, req
 PetApi.addPetTreatment(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<PetTreatment>
 PetApi.addPetTreatmentWithHttpInfo(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<ApiResult<PetTreatment>>
 PetApi.addPetWithHttpInfo(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.appendPetNote(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<void>
+PetApi.appendPetNoteWithHttpInfo(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.attachPetFiles(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApi.attachPetFilesWithHttpInfo(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
@@ -1065,6 +1090,10 @@ PetApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>
 PetApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
 PetApi.readPetAsMachine(petId: bigint, requestOptions?: RequestOptions): Promise<Pet>
 PetApi.readPetAsMachineWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApi.recordPetCatalogEntry(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<void>
+PetApi.recordPetCatalogEntryWithHttpInfo(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApi.registerPetWebhook(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<void>
+PetApi.registerPetWebhookWithHttpInfo(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.setPetAvatar(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<void>
 PetApi.setPetAvatarJpeg(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
 PetApi.setPetAvatarJpegWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
@@ -1095,6 +1124,8 @@ PetApiInterface.addPetPhotosWithHttpInfo(petId: bigint, options: AddPetPhotosOpt
 PetApiInterface.addPetTreatment(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<PetTreatment>
 PetApiInterface.addPetTreatmentWithHttpInfo(petId: bigint, petTreatment: DeepInput<PetTreatment>, requestOptions?: RequestOptions): Promise<ApiResult<PetTreatment>>
 PetApiInterface.addPetWithHttpInfo(pet: DeepInput<Pet>, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.appendPetNote(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.appendPetNoteWithHttpInfo(petId: bigint, options?: AppendPetNoteOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.attachPetFiles(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResponse>
 PetApiInterface.attachPetFilesWithHttpInfo(petId: bigint, options: AttachPetFilesOptions, requestOptions?: RequestOptions): Promise<ApiResult<ApiResponse>>
 PetApiInterface.createAdoption(adoption: DeepInput<Adoption>, requestOptions?: RequestOptions): Promise<Adoption>
@@ -1165,6 +1196,10 @@ PetApiInterface.postNoteXml(postNoteRequest: DeepInput<PostNoteRequest>, request
 PetApiInterface.postNoteXmlWithHttpInfo(postNoteRequest: DeepInput<PostNoteRequest>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.readPetAsMachine(petId: bigint, requestOptions?: RequestOptions): Promise<Pet>
 PetApiInterface.readPetAsMachineWithHttpInfo(petId: bigint, requestOptions?: RequestOptions): Promise<ApiResult<Pet>>
+PetApiInterface.recordPetCatalogEntry(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.recordPetCatalogEntryWithHttpInfo(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApiInterface.registerPetWebhook(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.registerPetWebhookWithHttpInfo(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.setPetAvatar(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.setPetAvatarJpeg(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.setPetAvatarJpegWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
@@ -1332,6 +1367,29 @@ PetPassport.static readonly __uuidFields: ReadonlySet<string>
 PetPassport.with(patch: Partial<PetPassport>): PetPassport
 PetStoreBasicAuthenticator.constructor(host: string, username?: string, password?: string)
 PetStoreBearerAuthenticator.constructor(host: string, token?: string | CredentialProvider)
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.__validate(): void
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.constructor(data?: Partial<PetStoreCatalogEntryBatchOfRevisionHistoryEntries>)
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.equals(other: unknown): boolean
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.readonly entries?: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields[] | undefined
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.static readonly __decimalFields: ReadonlySet<string>
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.static readonly __propertyNames: ReadonlySet<string>
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.static readonly __requiredNullableFields: ReadonlySet<string>
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.static readonly __stringDecimalFields: ReadonlySet<string>
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.static readonly __uuidFields: ReadonlySet<string>
+PetStoreCatalogEntryBatchOfRevisionHistoryEntries.with(patch: Partial<PetStoreCatalogEntryBatchOfRevisionHistoryEntries>): PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.__validate(): void
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.constructor(data?: Partial<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>)
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.equals(other: unknown): boolean
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.readonly label?: string | undefined
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.readonly note?: string | undefined
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.static readonly __decimalFields: ReadonlySet<string>
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.static readonly __propertyNames: ReadonlySet<string>
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.static readonly __requiredNullableFields: ReadonlySet<string>
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.static readonly __stringDecimalFields: ReadonlySet<string>
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.static readonly __uuidFields: ReadonlySet<string>
+PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.with(patch: Partial<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>): PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 PetTreatment.asMedication(): Medication | null
 PetTreatment.asSurgery(): Surgery | null
 PetTreatment.constructor(instance: PetTreatmentType | PetTreatmentType[])
@@ -1517,6 +1575,9 @@ ReadingShape.getMatchedInstances(): ReadingShapeType[]
 ReadingShape.readonly __isAnyOfComposite: true
 ReadingShape.static readonly ANY_OF_SCHEMAS: string[]
 ReadingShape.toJSON(): unknown
+RegisterPetWebhookOptions.readonly callbackUri: URI
+RegisterPetWebhookOptions.readonly filter?: unknown
+RegisterPetWebhookOptions.readonly url: URI
 RejectedAdoption.__validate(): void
 RejectedAdoption.constructor(data?: Partial<RejectedAdoption>)
 RejectedAdoption.equals(other: unknown): boolean
@@ -2225,6 +2286,7 @@ class GetPetByIdServerCDNBackedReadEndpointForPetDetails extends GetPetByIdServe
 class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer
 class GoneError<T = unknown> extends ClientError<T>
 class HeadMemoResponseHeaders
+class HealthApi extends BaseApi implements HealthApiInterface
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerError<T = unknown> extends ServerError<T>
 class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDisposable
@@ -2283,6 +2345,8 @@ class PetPageNumberPage
 class PetPassport
 class PetStoreBasicAuthenticator extends BasicAuthenticator
 class PetStoreBearerAuthenticator extends BearerAuthenticator
+class PetStoreCatalogEntryBatchOfRevisionHistoryEntries
+class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 class PetTreatment
 class PetWithOwner
 class Photo
@@ -2361,6 +2425,7 @@ const DefaultsModeEnum: { readonly Low: "low"; readonly Medium: "medium"; readon
 const DefaultsModesEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
 const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-hold"; readonly OUTOFSTOCK: "OUT_OF_STOCK"; }
 const FindPetsByStatusStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
+const FulfilmentState: { readonly Pending: "pending"; readonly Shipped: "shipped"; }
 const GetMultiServerPetInfoServerChannel: { readonly A_B: "a&b"; readonly IT_S: "it's"; }
 const GetMultiServerPetInfoServerMirrorRegion: { readonly US: "us"; readonly EU: "eu"; }
 const GetMultiServerPetInfoServerRegionalRegion: { readonly US: "us"; readonly EU: "eu"; readonly AP: "ap"; }
@@ -2392,6 +2457,7 @@ interface AdoptionsApiInterface
 interface ApiClient
 interface ApiErrorOptions
 interface ApiResult<T>
+interface AppendPetNoteOptions
 interface AttachPetFilesOptions
 interface Authenticator
 interface CallHook
@@ -2414,6 +2480,7 @@ interface GetPetByNoteOptions
 interface GetPetSummaryOptions
 interface GetPetTagOptions
 interface GetStockItemOptions
+interface HealthApiInterface
 interface HttpAwareAuthenticator extends Authenticator
 interface ListPetArchiveOptions
 interface ListPetCatalogOptions
@@ -2429,6 +2496,7 @@ interface OpenedBody
 interface Page<T, C>
 interface PetApiInterface
 interface ProblemsApiInterface
+interface RegisterPetWebhookOptions
 interface RequestOptions
 interface SearchStoreOptions
 interface SendRequestOptions
@@ -2463,6 +2531,7 @@ type Email = string & { readonly __brand: "Email" }
 type ErrorSchemaFactory = (statusCode: number, responseHeaders: ResponseHeaders | null, responseBody: string | null, request?: { readonly method: string; readonly path: string; readonly clock?: Clock; },) => ApiError
 type ErrorSchemas = Readonly< Partial<Record<string, ErrorSchemaFactory>> >
 type FindPetsByStatusStatusEnum = (typeof FindPetsByStatusStatusEnum)[keyof typeof FindPetsByStatusStatusEnum]
+type FulfilmentState = (typeof FulfilmentState)[keyof typeof FulfilmentState]
 type GeoPoint = [number, number, string]
 type GetMultiServerPetInfoServerChannel = (typeof GetMultiServerPetInfoServerChannel)[keyof typeof GetMultiServerPetInfoServerChannel]
 type GetMultiServerPetInfoServerMirrorRegion = (typeof GetMultiServerPetInfoServerMirrorRegion)[keyof typeof GetMultiServerPetInfoServerMirrorRegion]

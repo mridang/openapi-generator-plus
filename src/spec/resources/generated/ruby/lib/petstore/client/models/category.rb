@@ -24,7 +24,9 @@ module Petstore::Client
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         id: 'id',
-        name: 'name'
+        name: 'name',
+        annotation: 'annotation',
+        type: 'type'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -35,7 +37,9 @@ module Petstore::Client
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
         id: 'Integer',
-        name: 'String'
+        name: 'String',
+        annotation: 'Object',
+        type: 'String'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -117,6 +121,9 @@ module Petstore::Client
       # Working or guard breed dogs
       # Example: GreatDane
       attribute :name, Types::Any.optional.meta(omittable: true)
+      # A free-form value, or null. An anyOf of untyped branches.
+      attribute :annotation, Types::Any.optional.meta(omittable: true)
+      attribute :type, Types::Any.optional.meta(omittable: true).default('standard')
     end
   end
 end

@@ -65,6 +65,8 @@ module Petstore::Client
       return check_pet_offset_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetOffsetPage)
       return check_pet_page_number_page(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetPageNumberPage)
       return check_pet_passport(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetPassport)
+      return check_pet_store_catalog_entry_batch_of_revision_history_entries(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries)
+      return check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)
       return check_pet_with_owner(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetWithOwner)
       return check_price_bounds(value, prefix) if value.instance_of?(::Petstore::Client::Models::PriceBounds)
 
@@ -289,6 +291,37 @@ module Petstore::Client
       nil
     end
 
+    # Checks the properties of a {Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries} in declaration order.
+    # @param value [Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_pet_store_catalog_entry_batch_of_revision_history_entries(value, prefix)
+      field = value.entries
+      unless field.nil?
+        path = "#{prefix}entries"
+        field.each_with_index { |item, index| validate_value(item, "#{path}[#{index}].") }
+      end
+      nil
+    end
+
+    # Checks the properties of a {Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields} in declaration order.
+    # @param value [Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(value, prefix)
+      field = value.label
+      unless field.nil?
+        path = "#{prefix}label"
+        fail_at(path, 'must be at most 40 characters long') if above?(field.length, 40)
+      end
+      field = value.note
+      unless field.nil?
+        path = "#{prefix}note"
+        fail_at(path, 'must be at most 120 characters long') if above?(field.length, 120)
+      end
+      nil
+    end
+
     # Checks the properties of a {Models::PetWithOwner} in declaration order.
     # @param value [Models::PetWithOwner] the model
     # @param prefix [String] the path of the model, ending in a dot when not empty
@@ -374,6 +407,8 @@ module Petstore::Client
                          :check_pet_offset_page,
                          :check_pet_page_number_page,
                          :check_pet_passport,
+                         :check_pet_store_catalog_entry_batch_of_revision_history_entries,
+                         :check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
                          :check_pet_with_owner,
                          :check_price_bounds
   end

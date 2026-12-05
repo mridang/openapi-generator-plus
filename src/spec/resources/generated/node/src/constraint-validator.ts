@@ -546,6 +546,64 @@ function checkPetPassport(
 }
 
 /**
+ * Check a value of the PetStoreCatalogEntryBatchOfRevisionHistoryEntries model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["entries"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "entries");
+      ConstraintValidator.itemsOf(property).forEach(
+        (item: unknown, index: number) => {
+          if (item !== null && typeof item === "object") {
+            checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+              item as Record<string, unknown>,
+              `${path}[${index}]`,
+            );
+          }
+        },
+      );
+    }
+  }
+}
+
+/**
+ * Check a value of the PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["label"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "label");
+      if (ConstraintValidator.codePoints(property) > 40) {
+        ConstraintValidator.refuse(path, "must be at most 40 characters long");
+      }
+    }
+  }
+  {
+    const property = value["note"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "note");
+      if (ConstraintValidator.codePoints(property) > 120) {
+        ConstraintValidator.refuse(path, "must be at most 120 characters long");
+      }
+    }
+  }
+}
+
+/**
  * Check a value of the PetWithOwner model.
  *
  * @param value the value
@@ -611,6 +669,10 @@ const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
   PetOffsetPage: checkPetOffsetPage,
   PetPageNumberPage: checkPetPageNumberPage,
   PetPassport: checkPetPassport,
+  PetStoreCatalogEntryBatchOfRevisionHistoryEntries:
+    checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries,
+  PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields:
+    checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
   PetWithOwner: checkPetWithOwner,
   PriceBounds: checkPriceBounds,
 };

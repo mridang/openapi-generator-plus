@@ -13,6 +13,7 @@
 package com.example.petstore.models
 
 import com.example.petstore.Base64ByteArraySerializer
+import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -38,4 +39,14 @@ data class Category(
      */
     @SerialName("name")
     val name: String? = null,
+    /**
+     * A free-form value, or null. An anyOf of untyped branches.
+     */
+    @SerialName("annotation")
+    val annotation: @Contextual Any? = null,
+    /**
+     * The `type` property.
+     */
+    @SerialName("type")
+    val type: String? = "standard",
 )

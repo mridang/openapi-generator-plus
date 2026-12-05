@@ -32,6 +32,7 @@ import '../models/pet_note_page.dart';
 import '../models/pet_offset_page.dart';
 import '../models/pet_page_number_page.dart';
 import '../models/pet_passport.dart';
+import '../models/pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.dart';
 import '../models/pet_treatment.dart';
 import '../models/photo.dart';
 import '../models/post_note_request.dart';
@@ -42,6 +43,7 @@ import 'options/add_pet_label_options.dart';
 import 'options/add_pet_label_form_options.dart';
 import 'options/add_pet_photos_options.dart';
 import 'options/add_pet_treatment_options.dart';
+import 'options/append_pet_note_options.dart';
 import 'options/attach_pet_files_options.dart';
 import 'options/create_adoption_options.dart';
 import 'options/delete_pet_options.dart';
@@ -73,6 +75,8 @@ import 'options/list_pets_after_options.dart';
 import 'options/post_note_options.dart';
 import 'options/post_note_xml_options.dart';
 import 'options/read_pet_as_machine_options.dart';
+import 'options/record_pet_catalog_entry_options.dart';
+import 'options/register_pet_webhook_options.dart';
 import 'options/set_pet_avatar_options.dart';
 import 'options/set_pet_avatar_jpeg_options.dart';
 import 'options/set_pet_avatar_png_options.dart';
@@ -307,6 +311,12 @@ abstract interface class PetApiInterface {
     int petId,
     PetTreatment petTreatment,
     AddPetTreatmentOptions? options,
+  );
+  Future<void> appendPetNote(int petId, AppendPetNoteOptions? options);
+
+  Future<ApiResult<void>> appendPetNoteWithHttpInfo(
+    int petId,
+    AppendPetNoteOptions? options,
   );
   Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options);
 
@@ -621,6 +631,25 @@ abstract interface class PetApiInterface {
   Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
     int petId,
     ReadPetAsMachineOptions? options,
+  );
+  Future<void> recordPetCatalogEntry(
+    int petId,
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    RecordPetCatalogEntryOptions? options,
+  );
+
+  Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(
+    int petId,
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    RecordPetCatalogEntryOptions? options,
+  );
+  Future<void> registerPetWebhook(int petId, RegisterPetWebhookOptions options);
+
+  Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
+    int petId,
+    RegisterPetWebhookOptions options,
   );
   Future<void> setPetAvatar(
     int petId,
@@ -1171,6 +1200,90 @@ class PetApi extends BaseApi implements PetApiInterface {
 
       deserialize: (body) =>
           deserialize(body, PetTreatment.fromJson) as PetTreatment,
+    );
+  }
+
+  /// Appends a note to a pet, where every option is optional and the body is a form
+  /// `options` options for query, header, form, and cookie parameters
+  @override
+  Future<void> appendPetNote(int petId, AppendPetNoteOptions? options) async {
+    await appendPetNoteWithHttpInfo(petId, options);
+  }
+
+  /// Performs the appendPetNote operation and returns the full API result.
+  @override
+  Future<ApiResult<void>> appendPetNoteWithHttpInfo(
+    int petId,
+    AppendPetNoteOptions? options,
+  ) async {
+    var path = '/pet/{petId}/notes/append';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)
+     * so values reach the serializer in their native shape:
+     *   - a `List` stays a list, which the form-urlencoded encoder expands
+     *     into repeated keys (`tags=a&tags=b`) and the multipart builder
+     *     emits as repeated parts (form-array-repeated-keys);
+     *   - a binary file (`Uint8List`/`List<int>`) stays bytes so the
+     *     multipart builder routes it through the binary branch with a
+     *     filename-derived Content-Type instead of stringifying the bytes;
+     *   - a scalar is stringified at the edge by the serializer.
+     * Optional null/absent fields are never added, so they are omitted on
+     * the wire (form-optional-null-omitted). A form-urlencoded field whose
+     * Encoding Object sets style or explode is written with the query
+     * styling, and a multipart field whose Encoding Object declares a part
+     * Content-Type or part headers is wrapped by encodedPart. */
+    final formBody = <String, Object?>{};
+    if (options != null && options.note != null) {
+      formBody['note'] = options.note;
+    }
+    if (options != null && options.pinned != null) {
+      formBody['pinned'] = options.pinned;
+    }
+    final Object requestBody = formBody;
+
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.appendPetNote',
+      operationId: 'appendPetNote',
+      urlTemplate: '/pet/{petId}/notes/append',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/x-www-form-urlencoded',
+      returnType: '',
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
     );
   }
 
@@ -4333,6 +4446,207 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+    );
+  }
+
+  /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+  /// `options` options carrying the per-call timeout, headers and retry budget
+  @override
+  Future<void> recordPetCatalogEntry(
+    int petId,
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    RecordPetCatalogEntryOptions? options,
+  ) async {
+    await recordPetCatalogEntryWithHttpInfo(
+      petId,
+      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+      options,
+    );
+  }
+
+  /// Performs the recordPetCatalogEntry operation and returns the full API result.
+  @override
+  Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(
+    int petId,
+    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+    RecordPetCatalogEntryOptions? options,
+  ) async {
+    var path = '/pet/{petId}/catalog-entries';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    final headerParams = <String, String>{};
+
+    final Object requestBody =
+        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
+
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.recordPetCatalogEntry',
+      operationId: 'recordPetCatalogEntry',
+      urlTemplate: '/pet/{petId}/catalog-entries',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
+      returnType: '',
+      auth: null,
+      timeout: options?.timeout,
+      callHeaders: options?.headers,
+      maxRetries: options?.maxRetries,
+      rawQuery: options?.rawQuery,
+      cancellationToken: options?.cancellationToken,
+    );
+  }
+
+  /// Registers a callback for a pet, with a uri query parameter and a required uri form field
+  /// `options` options for query, header, form, and cookie parameters
+  @override
+  Future<void> registerPetWebhook(
+    int petId,
+    RegisterPetWebhookOptions options,
+  ) async {
+    await registerPetWebhookWithHttpInfo(petId, options);
+  }
+
+  /// Performs the registerPetWebhook operation and returns the full API result.
+  @override
+  Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
+    int petId,
+    RegisterPetWebhookOptions options,
+  ) async {
+    ArgumentError.checkNotNull(options.callbackUri, 'callbackUri');
+
+    if (options.callbackUri == '') {
+      throw ArgumentError(
+        "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook",
+      );
+    }
+
+    ArgumentError.checkNotNull(options.url, 'url');
+
+    if (options.url == '') {
+      throw ArgumentError(
+        "Missing the required parameter 'url' when calling PetApi.registerPetWebhook",
+      );
+    }
+
+    var path = '/pet/{petId}/webhooks';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+
+    queryParams['callbackUri'] = maybeAllowReserved(
+      serializeStyled(
+        'callbackUri',
+        options.callbackUri,
+        'query',
+        'String',
+        '',
+        'form',
+        true,
+      ),
+      false,
+    );
+
+    if (options.filter != null) {
+      queryParams['filter'] = maybeAllowReserved(
+        serializeStyled(
+          'filter',
+          options.filter,
+          'query',
+          'Object',
+          '',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+
+    final headerParams = <String, String>{};
+
+    /* The form body is a `Map<String, Object?>` (NOT `Map<String, String>`)
+     * so values reach the serializer in their native shape:
+     *   - a `List` stays a list, which the form-urlencoded encoder expands
+     *     into repeated keys (`tags=a&tags=b`) and the multipart builder
+     *     emits as repeated parts (form-array-repeated-keys);
+     *   - a binary file (`Uint8List`/`List<int>`) stays bytes so the
+     *     multipart builder routes it through the binary branch with a
+     *     filename-derived Content-Type instead of stringifying the bytes;
+     *   - a scalar is stringified at the edge by the serializer.
+     * Optional null/absent fields are never added, so they are omitted on
+     * the wire (form-optional-null-omitted). A form-urlencoded field whose
+     * Encoding Object sets style or explode is written with the query
+     * styling, and a multipart field whose Encoding Object declares a part
+     * Content-Type or part headers is wrapped by encodedPart. */
+    final formBody = <String, Object?>{};
+    formBody['Url'] = options.url;
+    final Object requestBody = formBody;
+
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.registerPetWebhook',
+      operationId: 'registerPetWebhook',
+      urlTemplate: '/pet/{petId}/webhooks',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/x-www-form-urlencoded',
+      returnType: '',
+      auth: null,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      cancellationToken: options.cancellationToken,
     );
   }
 

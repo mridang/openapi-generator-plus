@@ -36,6 +36,7 @@ open class BearerAuthenticator internal constructor(
      * @param tokenProvider returns the current bearer token on each request
      * @throws IllegalArgumentException if there is no token, if both a token and a tokenProvider are passed, or if the token is not a valid header value
      */
+    @Suppress("ktlint:standard:max-line-length")
     constructor(
         host: String,
         token: String? = null,

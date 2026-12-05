@@ -865,6 +865,113 @@ impl PetApi {
             .await
     }
 
+    /// Appends a note to a pet, where every option is optional and the body is a form
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn append_pet_note(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> Result<(), crate::Error> {
+        let result = self.append_pet_note_with_http_info(pet_id, options).await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the append_pet_note operation and returns the full API result.
+    pub async fn append_pet_note_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/x-www-form-urlencoded, is the default
+         * and this operation declares no alternative to select. */
+        self.append_pet_note_invoke(pet_id, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the append_pet_note operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn append_pet_note_invoke(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type =
+            request_content_type.unwrap_or("application/x-www-form-urlencoded");
+
+        let mut path = "/pet/{petId}/notes/append".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        /* application/x-www-form-urlencoded. The body is an ordered list of
+         * [key, value] pairs (spec-declaration order). Array values are emitted
+         * as repeated keys by serialize_body; null/absent optional fields are
+         * omitted entirely; spaces are encoded as `+`. The third element marks
+         * a field whose Encoding Object sets allowReserved: its value keeps the
+         * reserved characters literal. */
+        let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.note {
+                form_pairs.push(("note".to_string(), serde_json::to_value(val)?, false));
+            }
+            if let Some(ref val) = opts.pinned {
+                form_pairs.push(("pinned".to_string(), serde_json::to_value(val)?, false));
+            }
+        }
+        let request_body = Some(serde_json::to_vec(&form_pairs)?);
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.append_pet_note",
+            method: "POST",
+            path: &path,
+            operation_id: "appendPetNote",
+            url_template: "/pet/{petId}/notes/append",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
     /// Attach files in a multipart/mixed request
     /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -5636,6 +5743,305 @@ impl PetApi {
         self.base.invoke_api_for_result::<Pet>(params).await
     }
 
+    /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn record_pet_catalog_entry(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> Result<(), crate::Error> {
+        let result = self.record_pet_catalog_entry_with_http_info(
+            pet_id,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+            options,
+
+        ).await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the record_pet_catalog_entry operation and returns the full API result.
+    pub async fn record_pet_catalog_entry_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.record_pet_catalog_entry_invoke(
+            pet_id,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+            options,
+
+            None,
+        )
+        .await
+        .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the record_pet_catalog_entry operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn record_pet_catalog_entry_invoke(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/pet/{petId}/catalog-entries".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        self.base.validate_request_body(&pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields)?;
+        let request_body = Some(object_serializer::serialize(&pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields)?.into_bytes());
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.record_pet_catalog_entry",
+            method: "POST",
+            path: &path,
+            operation_id: "recordPetCatalogEntry",
+            url_template: "/pet/{petId}/catalog-entries",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
+    /// Registers a callback for a pet, with a uri query parameter and a required uri form field
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    pub async fn register_pet_webhook(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> Result<(), crate::Error> {
+        let result = self
+            .register_pet_webhook_with_http_info(pet_id, options)
+            .await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the register_pet_webhook operation and returns the full API result.
+    pub async fn register_pet_webhook_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/x-www-form-urlencoded, is the default
+         * and this operation declares no alternative to select. */
+        self.register_pet_webhook_invoke(pet_id, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the register_pet_webhook operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn register_pet_webhook_invoke(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type =
+            request_content_type.unwrap_or("application/x-www-form-urlencoded");
+
+        let mut path = "/pet/{petId}/webhooks".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+        /* Required query parameter: the caller must supply it via Options. A
+         * missing Options is a programming error and is rejected up front,
+         * matching the required-param validation the other SDKs perform. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(
+                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                    "Missing the required parameter '{}' when calling PetApi.register_pet_webhook",
+                    "callbackUri"
+                )),
+            )
+        })?;
+
+        /* A required string must not be empty: an empty string is not a present
+         * value for a required parameter, so reject it like the other SDKs. */
+        if opts.callback_uri.is_empty() {
+            return Err(Box::new(
+                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                    "Missing the required parameter '{}' when calling PetApi.register_pet_webhook",
+                    "callbackUri"
+                )),
+            ));
+        }
+
+        /* An object-valued parameter in form style with explode=true becomes one
+         * `name=value` pair per property, in declaration order (D47). */
+        let object_pairs = object_serializer::object_query_pairs(&opts.callback_uri, "form", true)?;
+        if let Some(pairs) = object_pairs {
+            for (k, v) in pairs {
+                query_params.push((k, v, false));
+            }
+        } else if let Some(serialized) = value_serializer::serialize_styled(
+            "callbackUri",
+            Some(&object_serializer::stringify_param(
+                &opts.callback_uri,
+                "form",
+                true,
+            )?),
+            None,
+            "query",
+            "String",
+            "",
+            "form",
+            true,
+        ) {
+            match serialized {
+                SerializedValue::Single(v) => {
+                    query_params.push(("callbackUri".to_string(), v, false));
+                }
+                SerializedValue::Multi(values) => {
+                    for v in values {
+                        query_params.push(("callbackUri".to_string(), v, false));
+                    }
+                }
+            }
+        }
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.filter {
+                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, false));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "filter",
+                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    None,
+                    "query",
+                    "crate::json_value::JsonValue",
+                    "",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("filter".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("filter".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        /* application/x-www-form-urlencoded. The body is an ordered list of
+         * [key, value] pairs (spec-declaration order). Array values are emitted
+         * as repeated keys by serialize_body; null/absent optional fields are
+         * omitted entirely; spaces are encoded as `+`. The third element marks
+         * a field whose Encoding Object sets allowReserved: its value keeps the
+         * reserved characters literal. */
+        let mut form_pairs: Vec<(String, serde_json::Value, bool)> = Vec::new();
+        if let Some(opts) = options {
+            if opts.url.is_empty() {
+                return Err(Box::new(crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!("Missing the required parameter '{}' when calling PetApi.register_pet_webhook", "Url"))));
+            }
+
+            form_pairs.push(("Url".to_string(), serde_json::to_value(&opts.url)?, false));
+        }
+        let request_body = Some(serde_json::to_vec(&form_pairs)?);
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.register_pet_webhook",
+            method: "POST",
+            path: &path,
+            operation_id: "registerPetWebhook",
+            url_template: "/pet/{petId}/webhooks",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -7013,6 +7419,16 @@ pub trait PetApiTrait {
         pet_treatment: PetTreatment,
         options: Option<&AddPetTreatmentOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetTreatment>, crate::Error>>;
+    fn append_pet_note(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn append_pet_note_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     fn attach_pet_files(
         &self,
         pet_id: i64,
@@ -7351,6 +7767,28 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&ReadPetAsMachineOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>>;
+    fn record_pet_catalog_entry(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn record_pet_catalog_entry_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn register_pet_webhook(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn register_pet_webhook_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -7550,6 +7988,21 @@ impl PetApiTrait for PetApi {
         options: Option<&AddPetTreatmentOptions>,
     ) -> impl Future<Output = Result<ApiResult<PetTreatment>, crate::Error>> {
         PetApi::add_pet_treatment_with_http_info(self, pet_id, pet_treatment, options)
+    }
+    fn append_pet_note(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::append_pet_note(self, pet_id, options)
+    }
+
+    fn append_pet_note_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&AppendPetNoteOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::append_pet_note_with_http_info(self, pet_id, options)
     }
     fn attach_pet_files(
         &self,
@@ -8067,6 +8520,50 @@ impl PetApiTrait for PetApi {
         options: Option<&ReadPetAsMachineOptions>,
     ) -> impl Future<Output = Result<ApiResult<Pet>, crate::Error>> {
         PetApi::read_pet_as_machine_with_http_info(self, pet_id, options)
+    }
+    fn record_pet_catalog_entry(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::record_pet_catalog_entry(
+            self,
+            pet_id,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+            options,
+
+        )
+    }
+
+    fn record_pet_catalog_entry_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+        options: Option<&RecordPetCatalogEntryOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::record_pet_catalog_entry_with_http_info(
+            self,
+            pet_id,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+            options,
+
+        )
+    }
+    fn register_pet_webhook(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::register_pet_webhook(self, pet_id, options)
+    }
+
+    fn register_pet_webhook_with_http_info(
+        &self,
+        pet_id: i64,
+        options: Option<&RegisterPetWebhookOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::register_pet_webhook_with_http_info(self, pet_id, options)
     }
     fn set_pet_avatar(
         &self,

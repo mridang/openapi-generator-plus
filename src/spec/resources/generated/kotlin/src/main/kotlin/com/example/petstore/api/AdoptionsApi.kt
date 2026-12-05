@@ -57,7 +57,10 @@ class AdoptionsApi :
         adoption: Adoption,
         options: CreateAdoptionOptions?,
     ): Adoption =
-        createAdoptionWithHttpInfo(adoption, options).let { result ->
+        createAdoptionWithHttpInfo(
+            adoption,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for createAdoption but received none",
@@ -81,7 +84,9 @@ class AdoptionsApi :
         var path = "/adoptions"
         val queryParams = mutableMapOf<String, Any?>()
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<Adoption>(
+        return invokeApiForResult<
+            Adoption,
+        >(
             "POST",
             path,
             queryParams,
@@ -113,7 +118,10 @@ class AdoptionsApi :
         adoptionId: Uuid,
         options: GetAdoptionOptions?,
     ): AdoptionResult =
-        getAdoptionWithHttpInfo(adoptionId, options).let { result ->
+        getAdoptionWithHttpInfo(
+            adoptionId,
+            options,
+        ).let { result ->
             result.data ?: throw ApiException(
                 result.statusCode,
                 "Expected a response body for getAdoption but received none",
@@ -158,7 +166,9 @@ class AdoptionsApi :
             )
         }
         val headerParams = mutableMapOf<String, String>()
-        return invokeApiForResult<AdoptionResult>(
+        return invokeApiForResult<
+            AdoptionResult,
+        >(
             "GET",
             path,
             queryParams,
@@ -190,7 +200,11 @@ class AdoptionsApi :
         body: BodySource,
         options: UploadAdoptionContractOptions?,
     ) {
-        uploadAdoptionContractWithHttpInfo(adoptionId, body, options)
+        uploadAdoptionContractWithHttpInfo(
+            adoptionId,
+            body,
+            options,
+        )
     }
 
     /** Same as [uploadAdoptionContract] but returns the full [ApiResult] (status code, headers and body). */

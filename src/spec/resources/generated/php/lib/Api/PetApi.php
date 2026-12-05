@@ -29,6 +29,7 @@ use PetstoreClient\Api\Options\AddPetLabelOptions;
 use PetstoreClient\Api\Options\AddPetLabelFormOptions;
 use PetstoreClient\Api\Options\AddPetPhotosOptions;
 use PetstoreClient\Api\Options\AddPetTreatmentOptions;
+use PetstoreClient\Api\Options\AppendPetNoteOptions;
 use PetstoreClient\Api\Options\AttachPetFilesOptions;
 use PetstoreClient\Api\Options\CreateAdoptionOptions;
 use PetstoreClient\Api\Options\DeletePetOptions;
@@ -60,6 +61,8 @@ use PetstoreClient\Api\Options\ListPetsAfterOptions;
 use PetstoreClient\Api\Options\PostNoteOptions;
 use PetstoreClient\Api\Options\PostNoteXmlOptions;
 use PetstoreClient\Api\Options\ReadPetAsMachineOptions;
+use PetstoreClient\Api\Options\RecordPetCatalogEntryOptions;
+use PetstoreClient\Api\Options\RegisterPetWebhookOptions;
 use PetstoreClient\Api\Options\SetPetAvatarOptions;
 use PetstoreClient\Api\Options\SetPetAvatarJpegOptions;
 use PetstoreClient\Api\Options\SetPetAvatarPngOptions;
@@ -523,6 +526,90 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petstore_auth']],
             operationId: 'addPetTreatment',
             urlTemplate: '/pet/{petId}/treatment',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Appends a note to a pet, where every option is optional and the body is a form
+     * @param AppendPetNoteOptions|null $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function appendPetNote(int $petId, ?AppendPetNoteOptions $options = null): void
+    {
+        $this->appendPetNoteWithHttpInfo($petId, $options);
+    }
+
+    /**
+     * @param AppendPetNoteOptions|null $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function appendPetNoteWithHttpInfo(int $petId, ?AppendPetNoteOptions $options = null): ApiResult
+    {
+        $path = '/pet/{petId}/notes/append';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'petId',
+            $petId,
+            'path',
+            'int',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = [];
+        if ($options instanceof \PetstoreClient\Api\Options\AppendPetNoteOptions && $options->note !== null) {
+            $requestBody['note'] = $options->note;
+        }
+        if ($options instanceof \PetstoreClient\Api\Options\AppendPetNoteOptions && $options->pinned !== null) {
+            $requestBody['pinned'] = $options->pinned;
+        }
+
+        /** @var ApiResult<null> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [],
+            'application/x-www-form-urlencoded',
+            null,
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'appendPetNote',
+            urlTemplate: '/pet/{petId}/notes/append',
             cancellationToken: $options?->cancellationToken,
         );
         return $result;
@@ -3956,6 +4043,187 @@ class PetApi extends BaseApi implements PetApiInterface
             operationId: 'readPetAsMachine',
             urlTemplate: '/pet/{petId}/machine-read',
             cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+     * @param RecordPetCatalogEntryOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function recordPetCatalogEntry(int $petId, \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ?RecordPetCatalogEntryOptions $options = null): void
+    {
+        $this->recordPetCatalogEntryWithHttpInfo($petId, $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, $options);
+    }
+
+    /**
+     * @param RecordPetCatalogEntryOptions|null $options Options carrying the per-call timeout, headers and retry count
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function recordPetCatalogEntryWithHttpInfo(int $petId, \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ?RecordPetCatalogEntryOptions $options = null): ApiResult
+    {
+        $path = '/pet/{petId}/catalog-entries';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'petId',
+            $petId,
+            'path',
+            'int',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        $headerParams = [];
+        $requestBody = $petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
+
+        /** @var ApiResult<null> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [],
+            'application/json',
+            null,
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options?->timeout,
+            headers: $options?->headers,
+            maxRetries: $options?->maxRetries,
+            rawQuery: $options?->rawQuery,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'recordPetCatalogEntry',
+            urlTemplate: '/pet/{petId}/catalog-entries',
+            cancellationToken: $options?->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Registers a callback for a pet, with a uri query parameter and a required uri form field
+     * @param RegisterPetWebhookOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function registerPetWebhook(int $petId, RegisterPetWebhookOptions $options): void
+    {
+        $this->registerPetWebhookWithHttpInfo($petId, $options);
+    }
+
+    /**
+     * @param RegisterPetWebhookOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function registerPetWebhookWithHttpInfo(int $petId, RegisterPetWebhookOptions $options): ApiResult
+    {
+
+        if ($options->callbackUri === '') {
+            throw new \InvalidArgumentException("Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook");
+        }
+
+        if ($options->url === '') {
+            throw new \InvalidArgumentException("Missing the required parameter 'Url' when calling PetApi.registerPetWebhook");
+        }
+
+        $path = '/pet/{petId}/webhooks';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'petId',
+            $petId,
+            'path',
+            'int',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        /* Required query param: always present (non-nullable on the Options
+         * object), so it is emitted unconditionally. An empty string is a
+         * legitimate value and is sent as-is. */
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'callbackUri', ValueSerializer::serializeStyled('callbackUri', $options->callbackUri, 'query', 'string', null, 'form', true));
+        if ($options->filter !== null) {
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'filter', ValueSerializer::serializeStyled(
+                'filter',
+                $options->filter,
+                'query',
+                'mixed',
+                null,
+                'form',
+                true,
+            ));
+        }
+        $headerParams = [];
+        $requestBody = [];
+        $requestBody['Url'] = $options->url;
+
+        /** @var ApiResult<null> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [],
+            'application/x-www-form-urlencoded',
+            null,
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options->timeout,
+            headers: $options->headers,
+            maxRetries: $options->maxRetries,
+            rawQuery: $options->rawQuery,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'registerPetWebhook',
+            urlTemplate: '/pet/{petId}/webhooks',
+            cancellationToken: $options->cancellationToken,
         );
         return $result;
     }

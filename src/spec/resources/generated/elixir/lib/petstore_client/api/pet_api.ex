@@ -362,6 +362,30 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback append_pet_note(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.AppendPetNoteOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback append_pet_note!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.AppendPetNoteOptions.t() | nil,
+              keyword()
+            ) ::
+              nil
+
+  @callback append_pet_note_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.AppendPetNoteOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback attach_pet_files(
               PetstoreClient.Api.PetApi.t(),
               integer(),
@@ -1134,6 +1158,60 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
               PetstoreClient.Api.PetApi.t(),
               integer(),
               PetstoreClient.Api.Options.ReadPetAsMachineOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback record_pet_catalog_entry(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+              PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.t(),
+              PetstoreClient.Api.Options.RecordPetCatalogEntryOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback record_pet_catalog_entry!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+              PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.t(),
+              PetstoreClient.Api.Options.RecordPetCatalogEntryOptions.t() | nil,
+              keyword()
+            ) ::
+              nil
+
+  @callback record_pet_catalog_entry_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+              PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.t(),
+              PetstoreClient.Api.Options.RecordPetCatalogEntryOptions.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback register_pet_webhook(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(),
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback register_pet_webhook!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(),
+              keyword()
+            ) ::
+              nil
+
+  @callback register_pet_webhook_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(),
               keyword()
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
@@ -2192,6 +2270,140 @@ defmodule PetstoreClient.Api.PetApi do
       "PetTreatment",
       auth,
       Keyword.put(call, :operation, {"addPetTreatment", "/pet/{petId}/treatment"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Appends a note to a pet, where every option is optional and the body is a form
+
+  ## Parameters
+    * `pet_id` - integer()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec append_pet_note(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.AppendPetNoteOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def append_pet_note(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
+    case append_pet_note_with_http_info(api, pet_id, options, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `append_pet_note`. Raises on error.
+  """
+  @spec append_pet_note!(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.AppendPetNoteOptions.t() | nil,
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def append_pet_note!(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
+    case append_pet_note(api, pet_id, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `append_pet_note` but returns the full `ApiResult`.
+  """
+  @spec append_pet_note_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.AppendPetNoteOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def append_pet_note_with_http_info(%__MODULE__{} = api, pet_id, options \\ nil, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.append_pet_note"
+    end
+
+    path = "/pet/{petId}/notes/append"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+    request_body = []
+
+    request_body =
+      if not is_nil(options) and not is_nil(options.note),
+        do: request_body ++ [{"note", options.note}],
+        else: request_body
+
+    request_body =
+      if not is_nil(options) and not is_nil(options.pinned),
+        do: request_body ++ [{"pinned", options.pinned}],
+        else: request_body
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/x-www-form-urlencoded",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"appendPetNote", "/pet/{petId}/notes/append"}),
       %{}
     )
   end
@@ -7664,6 +7876,372 @@ defmodule PetstoreClient.Api.PetApi do
       "Pet",
       auth,
       Keyword.put(call, :operation, {"readPetAsMachine", "/pet/{petId}/machine-read"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
+
+  ## Parameters
+    * `pet_id` - integer()
+    * `pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields` - PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec record_pet_catalog_entry(
+          t(),
+          integer(),
+          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+          PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.t(),
+          PetstoreClient.Api.Options.RecordPetCatalogEntryOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def record_pet_catalog_entry(
+        %__MODULE__{} = api,
+        pet_id,
+        # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+        options \\ nil,
+        opts \\ []
+      ) do
+    case record_pet_catalog_entry_with_http_info(
+           api,
+           pet_id,
+           # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+           pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+           options,
+           opts
+         ) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `record_pet_catalog_entry`. Raises on error.
+  """
+  @spec record_pet_catalog_entry!(
+          t(),
+          integer(),
+          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+          PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.t(),
+          PetstoreClient.Api.Options.RecordPetCatalogEntryOptions.t() | nil,
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def record_pet_catalog_entry!(
+        %__MODULE__{} = api,
+        pet_id,
+        # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+        options \\ nil,
+        opts \\ []
+      ) do
+    case record_pet_catalog_entry(
+           api,
+           pet_id,
+           # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+           pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+           options,
+           opts
+         ) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `record_pet_catalog_entry` but returns the full `ApiResult`.
+  """
+  @spec record_pet_catalog_entry_with_http_info(
+          t(),
+          integer(),
+          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+          PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.t(),
+          PetstoreClient.Api.Options.RecordPetCatalogEntryOptions.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def record_pet_catalog_entry_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+        options \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.record_pet_catalog_entry"
+    end
+
+    if is_nil(
+         # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+         pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields
+       ) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields' when calling PetApi.record_pet_catalog_entry"
+    end
+
+    path = "/pet/{petId}/catalog-entries"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+    header_params = %{}
+
+    request_body =
+      PetstoreClient.ObjectSerializer.prepare_body(
+        # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+        pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+        # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
+        PetstoreClient.Models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
+      )
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/json",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"recordPetCatalogEntry", "/pet/{petId}/catalog-entries"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Registers a callback for a pet, with a uri query parameter and a required uri form field
+
+  ## Parameters
+    * `pet_id` - integer()
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec register_pet_webhook(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(),
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def register_pet_webhook(%__MODULE__{} = api, pet_id, options, opts \\ []) do
+    case register_pet_webhook_with_http_info(api, pet_id, options, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `register_pet_webhook`. Raises on error.
+  """
+  @spec register_pet_webhook!(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(),
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def register_pet_webhook!(%__MODULE__{} = api, pet_id, options, opts \\ []) do
+    case register_pet_webhook(api, pet_id, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `register_pet_webhook` but returns the full `ApiResult`.
+  """
+  @spec register_pet_webhook_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(),
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def register_pet_webhook_with_http_info(%__MODULE__{} = api, pet_id, options, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.register_pet_webhook"
+    end
+
+    # required-nested-param-validation: this query param is REQUIRED. A nil
+    # Options struct, a nil value, or an empty string is treated as missing and
+    # raises before any HTTP call rather than silently omitting the parameter.
+    # A required nullable param is the exception: a nil value is sent as an
+    # empty value, so only a nil Options struct or an empty string is refused.
+    if is_nil(options) or is_nil(options.callback_uri) or options.callback_uri == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'callback_uri' when calling PetApi.register_pet_webhook"
+    end
+
+    if is_nil(options) or is_nil(options.url) or options.url == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'url' when calling PetApi.register_pet_webhook"
+    end
+
+    path = "/pet/{petId}/webhooks"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.callback_uri) and options.callback_uri != [] do
+        query_params ++
+          [
+            {"callbackUri",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "callbackUri",
+                 options.callback_uri,
+                 :query,
+                 "String.t()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.filter) and options.filter != [] do
+        query_params ++
+          [
+            {"filter",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "filter",
+                 options.filter,
+                 :query,
+                 "any()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    header_params = %{}
+    request_body = []
+    request_body = request_body ++ [{"Url", options.url}]
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/x-www-form-urlencoded",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"registerPetWebhook", "/pet/{petId}/webhooks"}),
       %{}
     )
   end

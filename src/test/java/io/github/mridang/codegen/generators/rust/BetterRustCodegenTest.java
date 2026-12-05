@@ -2,11 +2,13 @@ package io.github.mridang.codegen.generators.rust;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -45,6 +47,15 @@ class BetterRustCodegenTest {
     reference.set$ref("#/components/schemas/Availability");
 
     assertThat(codegen.toDefaultValue(reference)).isEqualTo("Availability::OnHold");
+  }
+
+  @Test
+  void aRawIdentifierDefaultFunctionDropsTheRawPrefix() {
+    final CodegenProperty property = propertyNamed("r#type");
+
+    codegen.postProcessModelProperty(new org.openapitools.codegen.CodegenModel(), property);
+
+    assertThat(property.vendorExtensions.get("defaultFnName")).isEqualTo("type");
   }
 
   /* D60, F866: a default written next to a $ref reaches the property through the shared
@@ -354,4 +365,68 @@ class BetterRustCodegenTest {
     map.setModel(model);
     return map;
   }
+
+    private static final String HEALTH_PING_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info:",
+            "  title: Probe",
+            "  version: 1.0.0",
+            "paths:",
+            "  /ping:",
+            "    get:",
+            "      operationId: ping",
+            "      tags: [Health]",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content:",
+            "            text/plain:",
+            "              schema:",
+            "                type: string",
+            "");
+
+    private static final String HEALTH_MODEL_SPEC = String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info:",
+            "  title: Probe",
+            "  version: 1.0.0",
+            "paths:",
+            "  /pet:",
+            "    get:",
+            "      operationId: getPet",
+            "      tags: [Health]",
+            "      responses:",
+            "        '200':",
+            "          description: ok",
+            "          content:",
+            "            application/json:",
+            "              schema:",
+            "                $ref: '#/components/schemas/Pet'",
+            "components:",
+            "  schemas:",
+            "    Pet:",
+            "      type: object",
+            "      properties:",
+            "        name:",
+            "          type: string",
+            "");
+
+    @Test
+    void anApiImportsOnlyTheSerializersAndModelsItsOperationsUse() throws IOException {
+        final String plain = healthApi("ping-only", HEALTH_PING_SPEC);
+        assertThat(plain).doesNotContain("use crate::models::*;", "use crate::object_serializer;", "use crate::value_serializer;");
+        final String modelled = healthApi("with-model", HEALTH_MODEL_SPEC);
+        assertThat(modelled).contains("use crate::models::*;");
+        assertThat(modelled).doesNotContain("use crate::object_serializer;", "use crate::value_serializer;");
+    }
+
+    private static String healthApi(String name, String spec) throws IOException {
+        final Path out = Path.of("target", "rust-api-imports", name).toAbsolutePath();
+        final Path file = Files.createTempFile("rust-imports", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        return Files.readString(out.resolve("src/api/health_api.rs"), StandardCharsets.UTF_8);
+    }
 }

@@ -800,7 +800,7 @@ void main() {
           quickstart,
           contains('Client.withToken(host: host, accessToken: token)'),
         );
-        expect(quickstart, contains('client.store.getDefaults('));
+        expect(quickstart, contains('client.health.pingHealth('));
         expect(quickstart, contains('client.close();'));
       },
     );

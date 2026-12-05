@@ -60,7 +60,7 @@ if (token === undefined) {
 }
 const client = Client.withToken(host, token);
 try {
-  const result = await client.store.getDefaults();
+  const result = await client.health.pingHealth();
   console.log(result);
 } finally {
   await client.close();
@@ -159,8 +159,8 @@ request is sent. A value that is not valid throws a `TypeError` before anything 
 ```typescript file
 import { Client } from "petstore-client";
 
-async function getDefaultsWithinTwoSeconds(client: Client): Promise<void> {
-  await client.store.getDefaults({
+async function pingHealthWithinTwoSeconds(client: Client): Promise<void> {
+  await client.health.pingHealth({
     timeout: 2000,
     maxRetries: 0,
     headers: { "X-Trace-Id": "abc" },
@@ -177,11 +177,13 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption`         | `POST /adoptions`                           | `adoptions:write` of `adoptionAuth`      |
 | `getAdoption`            | `GET /adoptions/{adoptionId}`               | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract`      | none                                     |
+| `pingHealth`             | `GET /health/ping`                          | none                                     |
 | `addPet`                 | `POST /pet`                                 | none                                     |
 | `addPetLabel`            | `POST /pet/{petId}/label`                   | none                                     |
 | `addPetLabelForm`        | `POST /pet/{petId}/label`                   | none                                     |
 | `addPetPhotos`           | `POST /pet/{petId}/photos`                  | none                                     |
 | `addPetTreatment`        | `POST /pet/{petId}/treatment`               | none                                     |
+| `appendPetNote`          | `POST /pet/{petId}/notes/append`            | none                                     |
 | `attachPetFiles`         | `POST /pet/{petId}/attachments`             | none                                     |
 | `createAdoption`         | `POST /adoptions`                           | `adoptions:write` of `adoptionAuth`      |
 | `deletePet`              | `DELETE /pet/{petId}`                       | `pets:write` of `machineAuth`            |
@@ -213,6 +215,8 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `postNote`               | `POST /notes`                               | none                                     |
 | `postNoteXml`            | `POST /notes`                               | none                                     |
 | `readPetAsMachine`       | `GET /pet/{petId}/machine-read`             | `pets:read` of `machineAuth`             |
+| `recordPetCatalogEntry`  | `POST /pet/{petId}/catalog-entries`         | none                                     |
+| `registerPetWebhook`     | `POST /pet/{petId}/webhooks`                | none                                     |
 | `setPetAvatar`           | `PUT /pet/{petId}/avatar`                   | none                                     |
 | `setPetAvatarJpeg`       | `PUT /pet/{petId}/avatar`                   | none                                     |
 | `setPetAvatarPng`        | `PUT /pet/{petId}/avatar`                   | none                                     |
@@ -375,9 +379,9 @@ them. The cancelled call rejects with the signal's reason (an `AbortError` by de
 ```typescript file
 import { Client } from "petstore-client";
 
-async function getDefaultsCancelled(client: Client): Promise<void> {
+async function pingHealthCancelled(client: Client): Promise<void> {
   const controller = new AbortController();
-  const pending = client.store.getDefaults({ signal: controller.signal });
+  const pending = client.health.pingHealth({ signal: controller.signal });
   controller.abort();
   await pending;
 }
@@ -505,6 +509,7 @@ Every API group has an interface (`AdoptionsApiInterface`) and the client has on
 ```typescript file
 import type {
   AdoptionsApiInterface,
+  HealthApiInterface,
   PetApiInterface,
   ProblemsApiInterface,
   StoreApiInterface,
@@ -521,6 +526,7 @@ use(fake);
 
 const client: ClientInterface = {
   adoptions: fake as unknown as AdoptionsApiInterface,
+  health: fake as unknown as HealthApiInterface,
   pet: fake as unknown as PetApiInterface,
   problems: fake as unknown as ProblemsApiInterface,
   store: fake as unknown as StoreApiInterface,

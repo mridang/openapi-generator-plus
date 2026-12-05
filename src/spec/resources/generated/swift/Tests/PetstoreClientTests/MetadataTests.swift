@@ -571,7 +571,7 @@ import Testing
     let quickstart = try rootFile("examples/quickstart.swift")
     #expect(quickstart.contains("import PetstoreClient"))
     #expect(quickstart.contains("Client.withToken(host: host, accessToken: token)"))
-    #expect(quickstart.contains("client.store.getDefaults("))
+    #expect(quickstart.contains("client.health.pingHealth("))
     #expect(quickstart.contains("client.close()"))
   }
 
@@ -626,19 +626,22 @@ import Testing
       "ApiResponse", "ApprovedAdoption", "AttachPetFilesRequest", "Audit", "Availability",
       "BinaryVault", "Blobs", "Car", "Category", "Circle", "Color", "Counters", "Coverage",
       "Defaults", "DefaultsMeasure", "Department", "DryFood", "EdgeCases", "Employee", "Freeform",
-      "GeoPoint", "Ledger", "Letter", "LetterRoute", "Medication", "MemberNotFound", "Memo",
-      "Metadata", "ModelError", "ModelResult", "Moments", "NativeValues", "Order", "Packet",
-      "Parcel", "Pet", "PetAfterPage", "PetArchivePage", "PetCatalogPage", "PetCriteria",
-      "PetEventPage", "PetFood", "PetLabel", "PetMatchPage", "PetNextUrlPage", "PetNotePage",
-      "PetOffsetPage", "PetPageNumberPage", "PetPassport", "PetTreatment", "PetWithOwner", "Photo",
-      "PhotoMetadata", "PhotoMetadataLocation", "PostNoteRequest", "PriceBounds", "Priority",
-      "ProjectNotFound", "Rank", "Reading", "ReadingInlineLevel", "ReadingLevel", "ReadingShape",
-      "RejectedAdoption", "RejectedRequest", "RequiredNullable", "Reservation",
-      "ReservationReceipt", "ReserveStockResponse", "ReservedWordRequired", "Roster", "Sensors",
-      "Separator", "SetPetAvatarRequest", "SetPetAvatarThumbnailRequest", "Shape", "Shipment",
-      "Sparse", "Square", "Stage", "StateConflict", "StockItem", "StrictTag", "Subscription",
-      "Surgery", "Swatch", "Tag", "Tier", "TreatmentChoice", "TreatmentRecord", "TreeNode", "Truck",
-      "UnexpectedFailure", "UpstreamFailure", "Vehicle", "WetFood",
+      "FulfilmentState", "GeoPoint", "Ledger", "Letter", "LetterRoute", "Medication",
+      "MemberNotFound", "Memo", "Metadata", "ModelError", "ModelResult", "Moments", "NativeValues",
+      "Order", "Packet", "Parcel", "Pet", "PetAfterPage", "PetArchivePage", "PetCatalogPage",
+      "PetCriteria", "PetEventPage", "PetFood", "PetLabel", "PetMatchPage", "PetNextUrlPage",
+      "PetNotePage", "PetOffsetPage", "PetPageNumberPage", "PetPassport",
+      "PetStoreCatalogEntryBatchOfRevisionHistoryEntries",
+      "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
+      "PetTreatment", "PetWithOwner", "Photo", "PhotoMetadata", "PhotoMetadataLocation",
+      "PostNoteRequest", "PriceBounds", "Priority", "ProjectNotFound", "Rank", "Reading",
+      "ReadingInlineLevel", "ReadingLevel", "ReadingShape", "RejectedAdoption", "RejectedRequest",
+      "RequiredNullable", "Reservation", "ReservationReceipt", "ReserveStockResponse",
+      "ReservedWordRequired", "Roster", "Sensors", "Separator", "SetPetAvatarRequest",
+      "SetPetAvatarThumbnailRequest", "Shape", "Shipment", "Sparse", "Square", "Stage",
+      "StateConflict", "StockItem", "StrictTag", "Subscription", "Surgery", "Swatch", "Tag", "Tier",
+      "TreatmentChoice", "TreatmentRecord", "TreeNode", "Truck", "UnexpectedFailure",
+      "UpstreamFailure", "Vehicle", "WetFood",
     ]
     for name in ["README.md", "SKILLS.md"] {
       for fence in swiftFences(try rootFile(name)) {

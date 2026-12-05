@@ -129,10 +129,13 @@ defmodule PetstoreClient.ClientTest do
   defmodule FakeClient do
     @behaviour PetstoreClient.ClientBehaviour
 
-    defstruct [:notify, :adoptions, :pet, :problems, :store]
+    defstruct [:notify, :adoptions, :health, :pet, :problems, :store]
 
     @impl true
     def adoptions(%__MODULE__{} = client), do: client.adoptions
+
+    @impl true
+    def health(%__MODULE__{} = client), do: client.health
 
     @impl true
     def pet(%__MODULE__{} = client), do: client.pet
@@ -156,12 +159,14 @@ defmodule PetstoreClient.ClientTest do
       struct!(FakeClient,
         notify: self(),
         adoptions: :fake_adoptions,
+        health: :fake_health,
         pet: :fake_pet,
         problems: :fake_problems,
         store: :fake_store
       )
 
     assert FakeClient.adoptions(fake) == :fake_adoptions
+    assert FakeClient.health(fake) == :fake_health
     assert FakeClient.pet(fake) == :fake_pet
     assert FakeClient.problems(fake) == :fake_problems
     assert FakeClient.store(fake) == :fake_store
@@ -703,6 +708,7 @@ defmodule PetstoreClient.ClientTest do
     client = PetstoreClient.Client.new(authenticator)
 
     assert client.adoptions != nil
+    assert client.health != nil
     assert client.pet != nil
     assert client.problems != nil
     assert client.store != nil
@@ -889,6 +895,20 @@ defmodule PetstoreClient.ClientTest do
     assert :upload_adoption_contract! in adoptions_listed
     assert :upload_adoption_contract_with_http_info in adoptions_listed
 
+    health_behaviours =
+      PetstoreClient.Api.HealthApi.module_info(:attributes)
+      |> Keyword.get_values(:behaviour)
+      |> List.flatten()
+
+    assert PetstoreClient.Api.HealthApiBehaviour in health_behaviours
+
+    health_listed =
+      PetstoreClient.Api.HealthApiBehaviour.behaviour_info(:callbacks) |> Enum.map(&elem(&1, 0))
+
+    assert :ping_health in health_listed
+    assert :ping_health! in health_listed
+    assert :ping_health_with_http_info in health_listed
+
     pet_behaviours =
       PetstoreClient.Api.PetApi.module_info(:attributes)
       |> Keyword.get_values(:behaviour)
@@ -914,6 +934,9 @@ defmodule PetstoreClient.ClientTest do
     assert :add_pet_treatment in pet_listed
     assert :add_pet_treatment! in pet_listed
     assert :add_pet_treatment_with_http_info in pet_listed
+    assert :append_pet_note in pet_listed
+    assert :append_pet_note! in pet_listed
+    assert :append_pet_note_with_http_info in pet_listed
     assert :attach_pet_files in pet_listed
     assert :attach_pet_files! in pet_listed
     assert :attach_pet_files_with_http_info in pet_listed
@@ -1007,6 +1030,12 @@ defmodule PetstoreClient.ClientTest do
     assert :read_pet_as_machine in pet_listed
     assert :read_pet_as_machine! in pet_listed
     assert :read_pet_as_machine_with_http_info in pet_listed
+    assert :record_pet_catalog_entry in pet_listed
+    assert :record_pet_catalog_entry! in pet_listed
+    assert :record_pet_catalog_entry_with_http_info in pet_listed
+    assert :register_pet_webhook in pet_listed
+    assert :register_pet_webhook! in pet_listed
+    assert :register_pet_webhook_with_http_info in pet_listed
     assert :set_pet_avatar in pet_listed
     assert :set_pet_avatar! in pet_listed
     assert :set_pet_avatar_with_http_info in pet_listed
@@ -1193,6 +1222,21 @@ defmodule PetstoreClient.ClientTest do
     assert listed == declared
 
     listed =
+      PetstoreClient.Api.HealthApiBehaviour.behaviour_info(:callbacks)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    declared =
+      PetstoreClient.Api.HealthApi.__info__(:functions)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.reject(&(&1 == :new or String.starts_with?(Atom.to_string(&1), "__")))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    assert listed == declared
+
+    listed =
       PetstoreClient.Api.PetApiBehaviour.behaviour_info(:callbacks)
       |> Enum.map(&elem(&1, 0))
       |> Enum.uniq()
@@ -1246,6 +1290,7 @@ defmodule PetstoreClient.ClientTest do
     assert PetstoreClient.ClientBehaviour in List.flatten(behaviours)
 
     assert :adoptions in keys
+    assert :health in keys
     assert :pet in keys
     assert :problems in keys
     assert :store in keys
@@ -1260,6 +1305,7 @@ defmodule PetstoreClient.ClientTest do
     client = PetstoreClient.Client.new(authenticator, nil, [], call_hook: hook)
 
     assert client.adoptions.config.call_hook == hook
+    assert client.health.config.call_hook == hook
     assert client.pet.config.call_hook == hook
     assert client.problems.config.call_hook == hook
     assert client.store.config.call_hook == hook
