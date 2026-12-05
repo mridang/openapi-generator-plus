@@ -4786,6 +4786,7 @@ components:
 
     AllowanceTier:
       type: object
+      required: [default]
       properties:
         level:
           type: integer
@@ -4794,6 +4795,9 @@ components:
         name:
           type: string
           maxLength: 3
+        # A reserved word: escaped in Java and named in the constructor's javadoc.
+        default:
+          type: string
         # Zero lower bounds constrain nothing (#83 follow-up): no check is emitted for them.
         note:
           type: string
