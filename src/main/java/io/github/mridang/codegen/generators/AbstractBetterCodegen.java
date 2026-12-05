@@ -10879,21 +10879,36 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (additional instanceof CodegenProperty) {
             collectPropertyModelNames((CodegenProperty) additional, names, seen);
         }
-        addNonNull(names, model.oneOf);
-        addNonNull(names, model.anyOf);
-        addNonNull(names, model.allOf);
         addNonNull(names, model.parent);
-        addNonNull(names, model.interfaces);
-        if (model.discriminator != null && model.discriminator.getMappedModels() != null) {
-            for (final CodegenDiscriminator.MappedModel mapped
-                    : model.discriminator.getMappedModels()) {
-                names.add(mapped.getModelName());
+        if (printsCompositionTypes(model)) {
+            addNonNull(names, model.oneOf);
+            addNonNull(names, model.anyOf);
+            addNonNull(names, model.allOf);
+            addNonNull(names, model.interfaces);
+            if (model.discriminator != null && model.discriminator.getMappedModels() != null) {
+                for (final CodegenDiscriminator.MappedModel mapped
+                        : model.discriminator.getMappedModels()) {
+                    names.add(mapped.getModelName());
+                }
             }
         }
         names.retainAll(knownModels);
         names.remove(model.classname);
         names.removeAll(importedOutsideTheFileBody(model));
         return names;
+    }
+
+    /**
+     * Whether a model file prints its composed types (oneOf, anyOf, allOf, interfaces and the
+     * discriminator mapping targets) as code, and so needs their imports. The default is {@code true}.
+     * A language that flattens a composition into its properties, and names only the parent it
+     * extends, returns {@code false} for a model that prints no member, so no unused import is left.
+     *
+     * @param model the model whose file is being written
+     * @return whether the composed member names are imports of the file
+     */
+    protected boolean printsCompositionTypes(final CodegenModel model) {
+        return true;
     }
 
     /**

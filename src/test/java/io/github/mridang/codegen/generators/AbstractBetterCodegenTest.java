@@ -2794,6 +2794,24 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a language that flattens a composition does not import its members, but keeps the parent")
+    void flattenedCompositionMembersAreNotImported() {
+        final CodegenModel composed = modelNamed("PetWithOwner");
+        composed.allOf = new TreeSet<>(Set.of("Pet"));
+        composed.parent = "Root";
+        assertEquals(Set.of("Root"), codegen("node").referencedModelNames(composed, Set.of("Pet", "Root")));
+    }
+
+    @Test
+    @DisplayName("a oneOf union in a language that flattens still names its variants")
+    void unionNamesItsVariantsWhenFlattening() {
+        final CodegenModel union = unionOf("Shape", "Circle", "Square");
+        assertEquals(
+                Set.of("Circle", "Square"),
+                codegen("node").referencedModelNames(union, Set.of("Circle", "Square")));
+    }
+
+    @Test
     @DisplayName("the walker never names the model's own class")
     void walkerLeavesOutTheOwnClass() {
         final CodegenModel node = modelNamed("Node");
