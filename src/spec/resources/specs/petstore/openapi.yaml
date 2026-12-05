@@ -4798,6 +4798,9 @@ components:
         # A reserved word: escaped in Java and named in the constructor's javadoc.
         default:
           type: string
+        # A free-form object: rust maps it to the SDK's JsonValue, which must default (null).
+        meta:
+          type: object
         # An integer bound beyond 2^53: not exact as a double, so no literal may be rounded (Java).
         serial:
           type: integer
