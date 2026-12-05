@@ -13,10 +13,12 @@ import org.slf4j.Logger;
 import javax.annotation.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 
@@ -158,12 +160,27 @@ public class MultipleSuccessResponsesRule implements CustomNormalizationRule {
         return chosen.getSchema();
     }
 
+    /**
+     * Returns a component name that no existing component already claims. Two names claim the
+     * same identifier when they differ only in case or separators, since every language maps
+     * {@code Guild_searchResponse} and {@code GuildSearchResponse} to one type.
+     */
     private static String freeName(Components components, String wanted) {
+        final Set<String> taken = new HashSet<>();
+        if (components.getSchemas() != null) {
+            for (final String existing : components.getSchemas().keySet()) {
+                taken.add(identifierKey(existing));
+            }
+        }
         String name = wanted;
         int n = 2;
-        while (components.getSchemas() != null && components.getSchemas().containsKey(name)) {
+        while (taken.contains(identifierKey(name))) {
             name = wanted + n++;
         }
         return name;
+    }
+
+    private static String identifierKey(String name) {
+        return name.replaceAll("[^A-Za-z0-9]", "").toLowerCase(Locale.ROOT);
     }
 }

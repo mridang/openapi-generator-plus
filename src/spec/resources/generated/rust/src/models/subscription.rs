@@ -22,7 +22,7 @@ fn default_tier() -> Option<Tier> {
 }
 
 /// Typed enum for Subscription.interval.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum SubscriptionIntervalEnum {
     /// Billed every month.
     #[default]

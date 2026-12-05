@@ -214,6 +214,14 @@ public final class ConstraintChecks {
                 checks.add(number("multipleOf", schema.getMultipleOf(), "must be a multiple of "));
             }
         }
+        if (prop.isInteger || prop.isLong) {
+            // An integral bound of an integer property stays an integer, so Swift can keep it exact.
+            for (final Map<String, Object> c : checks) {
+                if (Boolean.TRUE.equals(c.get("limitIsInteger"))) {
+                    c.put("integerLimit", c.get("limit"));
+                }
+            }
+        }
         if (prop.isArray) {
             if (schema.getMinItems() != null) {
                 checks.add(check("minItems", schema.getMinItems().toString(),

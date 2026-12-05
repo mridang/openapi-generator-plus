@@ -22,7 +22,7 @@ fn default_retries() -> Option<i32> {
 }
 
 /// Typed enum for Defaults.mode.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum DefaultsModeEnum {
     /// Represents the value "low".
     #[default]
@@ -228,7 +228,7 @@ fn default_categories() -> Option<Vec<Category>> {
 }
 
 /// Typed enum for Defaults.modes.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum DefaultsModesEnum {
     /// Represents the value "low".
     #[default]

@@ -40,6 +40,8 @@ enum ConstraintValidator {
 /// What a check reads from a value: its text, its number or its size.
 enum ConstraintView {
     case text(String)
+    /// An integer value, kept exact so a bound above 2^53 still compares exactly.
+    case integer(Int64)
     case number(Double)
     case size(Int)
 }
@@ -65,14 +67,17 @@ struct ConstraintCheck: @unchecked Sendable {
 
     let kind: Kind
     let limit: Double
+    /// The bound of an integer property, kept exact; nil for a fractional or length bound.
+    let integerLimit: Int64?
     /// The pattern, compiled once; nil when `NSRegularExpression` cannot
     /// compile it, and then it is not enforced.
     let regex: NSRegularExpression?
     let rule: String
 
-    init(_ kind: Kind, limit: Double = 0, pattern: String? = nil, rule: String) {
+    init(_ kind: Kind, limit: Double = 0, integerLimit: Int64? = nil, pattern: String? = nil, rule: String) {
         self.kind = kind
-        self.limit = limit
+        self.limit = integerLimit.map(Double.init) ?? limit
+        self.integerLimit = integerLimit
         self.regex = pattern.flatMap { try? NSRegularExpression(pattern: $0) }
         self.rule = rule
     }
@@ -80,6 +85,12 @@ struct ConstraintCheck: @unchecked Sendable {
     /// Whether a view meets this check; a check that does not apply to the
     /// kind of the value holds. Lengths count Unicode scalars.
     func holds(_ view: ConstraintView) -> Bool {
+        if case .integer(let value) = view {
+            if let exact = exactIntegerHolds(value) {
+                return exact
+            }
+            return holds(.number(Double(value)))
+        }
         switch (kind, view) {
         case (.minLength, .text(let text)):
             return Double(text.unicodeScalars.count) >= limit
@@ -110,6 +121,21 @@ struct ConstraintCheck: @unchecked Sendable {
             return true
         }
     }
+
+    /// Compares an integer value with an integer bound exactly; nil when the bound is not an
+    /// integer or the keyword is not an ordering one.
+    private func exactIntegerHolds(_ value: Int64) -> Bool? {
+        guard let bound = integerLimit else {
+            return nil
+        }
+        switch kind {
+        case .minimum: return value >= bound
+        case .maximum: return value <= bound
+        case .exclusiveMinimum: return value > bound
+        case .exclusiveMaximum: return value < bound
+        default: return nil
+        }
+    }
 }
 
 /// A property value the checks can read. An absent (`nil`) value has no view
@@ -123,15 +149,15 @@ extension String: ConstraintReadable {
 }
 
 extension Int: ConstraintReadable {
-    var constraintView: ConstraintView? { .number(Double(self)) }
+    var constraintView: ConstraintView? { .integer(Int64(self)) }
 }
 
 extension Int32: ConstraintReadable {
-    var constraintView: ConstraintView? { .number(Double(self)) }
+    var constraintView: ConstraintView? { .integer(Int64(self)) }
 }
 
 extension Int64: ConstraintReadable {
-    var constraintView: ConstraintView? { .number(Double(self)) }
+    var constraintView: ConstraintView? { .integer(self) }
 }
 
 extension Double: ConstraintReadable {
@@ -194,7 +220,7 @@ extension {{classname}}: ConstraintValidated {
 {{#checks}}
             ConstraintCheck(
                 .{{#isMinLength}}minLength{{/isMinLength}}{{#isMaxLength}}maxLength{{/isMaxLength}}{{#isPattern}}pattern{{/isPattern}}{{#isMinimum}}minimum{{/isMinimum}}{{#isMaximum}}maximum{{/isMaximum}}{{#isExclusiveMinimum}}exclusiveMinimum{{/isExclusiveMinimum}}{{#isExclusiveMaximum}}exclusiveMaximum{{/isExclusiveMaximum}}{{#isMultipleOf}}multipleOf{{/isMultipleOf}}{{#isMinItems}}minItems{{/isMinItems}}{{#isMaxItems}}maxItems{{/isMaxItems}}{{#isMinProperties}}minProperties{{/isMinProperties}}{{#isMaxProperties}}maxProperties{{/isMaxProperties}},
-                {{#isPattern}}pattern: "{{#lambda.swiftString}}{{{pattern}}}{{/lambda.swiftString}}",{{/isPattern}}{{^isPattern}}limit: {{{limit}}},{{/isPattern}}
+                {{#isPattern}}pattern: "{{#lambda.swiftString}}{{{pattern}}}{{/lambda.swiftString}}",{{/isPattern}}{{^isPattern}}{{#integerLimit}}integerLimit: {{{integerLimit}}},{{/integerLimit}}{{^integerLimit}}limit: {{#limitDouble}}{{{limitDouble}}}{{/limitDouble}}{{^limitDouble}}{{{limit}}}{{/limitDouble}},{{/integerLimit}}{{/isPattern}}
                 rule: "{{#lambda.swiftString}}{{{message}}}{{/lambda.swiftString}}"),
 {{/checks}}
         ]),

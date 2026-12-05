@@ -10,7 +10,7 @@
  */
 
 /// A standalone, reusable colour enumeration
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum Color {
     /// Represents the value "red".
     #[default]

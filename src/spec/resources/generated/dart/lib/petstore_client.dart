@@ -206,6 +206,7 @@ export 'src/models/subscription.dart';
 export 'src/models/surgery.dart';
 export 'src/models/swatch.dart';
 export 'src/models/tag.dart';
+export 'src/models/tally.dart';
 export 'src/models/tier.dart';
 export 'src/models/treatment_choice.dart';
 export 'src/models/treatment_record.dart';

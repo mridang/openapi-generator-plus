@@ -3125,6 +3125,17 @@ components:
         - $ref: '#/components/schemas/Medication'
         - $ref: '#/components/schemas/Surgery'
 
+    # A oneOf without a discriminator whose first variant is a map of integers. The map variant
+    # decodes its values one by one, not through the map type's fromJson.
+    Tally:
+      description: A count per label, or a medication
+      oneOf:
+        - type: object
+          additionalProperties:
+            type: integer
+            format: int32
+        - $ref: '#/components/schemas/Medication'
+
     Order:
       type: object
       properties:
