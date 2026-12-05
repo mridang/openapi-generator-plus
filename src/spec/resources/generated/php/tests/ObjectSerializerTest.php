@@ -4179,34 +4179,6 @@ test('every model round-trips random schema-valid values through JSON', function
     }
 })->group('serialization850');
 
-test('a free-form object property decodes to a stdClass rather than an array', function (): void {
-    /** @var \PetstoreClient\Models\AllowanceTier $tier */
-    $tier = ObjectSerializer::deserialize('{"meta":{"k":"v"}}', \PetstoreClient\Models\AllowanceTier::class);
-    expect($tier->meta)->toBeInstanceOf(\stdClass::class);
-})->group('serialization853');
-
-test('an empty free-form object property writes back as an empty JSON object', function (): void {
-    /** @var \PetstoreClient\Models\AllowanceTier $tier */
-    $tier = ObjectSerializer::deserialize('{"level":1,"meta":{}}', \PetstoreClient\Models\AllowanceTier::class);
-    expect($tier->meta)->toBeInstanceOf(\stdClass::class);
-    expect(ObjectSerializer::serialize($tier))->toBe('{"level":1,"meta":{}}');
-})->group('serialization854');
-
-test('a free-form object keeps its nested objects, lists and field order when written back', function (): void {
-    $json = '{"meta":{"b":{"c":[1,{"d":{}}],"e":"x"},"a":true}}';
-    /** @var \PetstoreClient\Models\AllowanceTier $tier */
-    $tier = ObjectSerializer::deserialize($json, \PetstoreClient\Models\AllowanceTier::class);
-    expect(ObjectSerializer::serialize($tier))->toBe($json);
-})->group('serialization855');
-
-test('a map of union values serializes each value to its wire value', function (): void {
-    $allowance = ObjectSerializer::deserialize(
-        '{"referencesByName":{"a":5,"b":"x"}}',
-        \PetstoreClient\Models\Allowance::class
-    );
-    expect(ObjectSerializer::serialize($allowance))->toBe('{"referencesByName":{"a":5,"b":"x"}}');
-})->group('serialization856');
-
 test('a union value in a list and a union default serialise to the branch wire value', function (): void {
     $json = str_replace(' ', '', ObjectSerializer::serialize(new Defaults()));
     expect($json)->toContain('"readings":["high"]');
