@@ -147,11 +147,13 @@ test('follow Redirects defaults to true with null max Redirects', function (): v
 
 test('rejects a non positive timeout with the canonical message', function (): void {
     expect(fn () => TransportOptions::builder()->timeout(-1)->build())
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid timeout: must be a positive number of milliseconds (got -1)');
 })->group('options033');
 
 test('a proxy URL is rejected with the canonical message', function (): void {
     expect(fn () => TransportOptions::builder()->timeout(0)->build())
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid timeout: must be a positive number of milliseconds (got 0)');
 })->group('options031');
 
@@ -162,6 +164,7 @@ test('a negative max Redirects is rejected at configuration', function (): void 
 
 test('a negative timeout is rejected at configuration', function (): void {
     expect(fn () => new TransportOptions(timeout: -5))
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid timeout: must be a positive number of milliseconds (got -5)');
 })->group('options047');
 
@@ -292,11 +295,13 @@ test('an upper case proxy scheme is accepted', function (): void {
 
 test('a proxy URL with a scheme other than http or https is rejected', function (): void {
     expect(fn () => TransportOptions::builder()->proxy('ftp://proxy:21')->build())
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid proxy URL (must use http or https scheme): ftp://proxy:21');
 })->group('options051');
 
 test('constructing transport options directly with a non http proxy scheme is rejected', function (): void {
     expect(fn () => new TransportOptions(proxy: 'socks5://proxy:1080'))
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid proxy URL (must use http or https scheme): socks5://proxy:1080');
 })->group('options046');
 
@@ -421,6 +426,7 @@ test('clearing the proxy with no value removes a proxy set earlier and an empty 
 
 test('a SOCKS proxy scheme fails at construction with the documented error message', function (): void {
     expect(fn () => new TransportOptions(proxy: 'socks5://proxy:1080'))
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid proxy URL (must use http or https scheme): socks5://proxy:1080');
 })->group('options068');
 
@@ -452,16 +458,20 @@ test('the inspect form shows the values of default headers whose names are not s
 
 test('a zero timeout is refused when the configuration is built with an argument error', function (): void {
     expect(fn () => TransportOptions::builder()->timeout(0)->build())
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid timeout: must be a positive number of milliseconds (got 0)');
 })->group('misc134');
 
 test('the maximum response size is off by default and refuses zero or a negative value', function (): void {
     expect(TransportOptions::builder()->build()->maxResponseBytes)->toBeNull();
     expect(TransportOptions::builder()->maxResponseBytes(1024)->build()->maxResponseBytes)->toBe(1024);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(print_r(TransportOptions::builder()->maxResponseBytes(2048)->build(), true))->toContain('[maxResponseBytes] => 2048');
     expect(fn () => TransportOptions::builder()->maxResponseBytes(0)->build())
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid maxResponseBytes: must be a positive number of bytes (got 0)');
     expect(fn () => TransportOptions::builder()->maxResponseBytes(-5)->build())
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         ->toThrow(\InvalidArgumentException::class, 'Invalid maxResponseBytes: must be a positive number of bytes (got -5)');
 })->group('options069');
 

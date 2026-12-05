@@ -12,14 +12,6 @@
           which is what Pest's API requires. There is no way to split the two.
         -->
         <exclude name="PSR1.Files.SideEffects"/>
-        <!--
-          A docblock line carries the OpenAPI description verbatim, and the
-          document decides how long that sentence is; a generated call
-          expression is one fully-qualified name. php-cs-fixer, the formatter
-          of record here and the other half of the formatting spec, does not
-          wrap lines, so nothing in the toolchain can shorten either.
-        -->
-        <exclude name="Generic.Files.LineLength"/>
     </rule>
     <file>.</file>
     <exclude-pattern>vendor/</exclude-pattern>

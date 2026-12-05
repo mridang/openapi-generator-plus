@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -365,6 +366,7 @@ test('invalidate Access Token drops the cached token so the next call fetches a 
 })->group('authoauthtwoclientcred005');
 
 test('a scheme that declares a metadata URL exposes it as a constant on its wrapper', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(\PetstoreClient\Auth\OAuth\MachineAuthClientCredentialsAuthenticator::METADATA_URL)->toBe('https://auth.example.com/.well-known/oauth-authorization-server');
 })->group('authscheme700');
 
@@ -375,6 +377,7 @@ test('scheme wrapper sends the spec scopes to the spec token url', function (): 
         'expires_in' => 3600,
     ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $authenticator = new MachineAuthClientCredentialsAuthenticator('https://api.example.com', 'my-client-id', 'my-client-secret');
     $authenticator->setApiClient($client);
 
@@ -382,6 +385,7 @@ test('scheme wrapper sends the spec scopes to the spec token url', function (): 
 
     expect($client->capturedRequests)->toHaveCount(1);
     expect($client->capturedRequests[0]['url'])->toBe('https://auth.example.com/oauth/token');
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($client->capturedRequests[0]['body'] ?? '')->toContain('scope=' . str_replace('%20', '+', rawurlencode(implode(' ', ['pets:read', 'pets:write']))));
 })->group('authoauthtwoclientcred009');
 

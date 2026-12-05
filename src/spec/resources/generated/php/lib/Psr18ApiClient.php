@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -265,9 +266,11 @@ class Psr18ApiClient extends AbstractApiClient
              * wraps it); anything else is a failure with no HTTP response. */
             for ($cause = $e; $cause instanceof \Throwable; $cause = $cause->getPrevious()) {
                 if ($cause instanceof \Symfony\Contracts\HttpClient\Exception\TimeoutExceptionInterface) {
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     throw new NetworkTimeoutException("API Request timed out: " . self::redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
                 }
             }
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new NetworkException("API Request failed: " . self::redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
         }
 
@@ -313,9 +316,11 @@ class Psr18ApiClient extends AbstractApiClient
         } catch (ClientExceptionInterface $e) {
             for ($cause = $e; $cause instanceof \Throwable; $cause = $cause->getPrevious()) {
                 if ($cause instanceof \Symfony\Contracts\HttpClient\Exception\TimeoutExceptionInterface) {
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     throw new NetworkTimeoutException("API Request timed out: " . self::redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
                 }
             }
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             throw new NetworkException("API Request failed: " . self::redactUrlQuery($e->getMessage(), $url), $e, $method, $url);
         }
 

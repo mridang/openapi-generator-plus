@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -202,6 +203,7 @@ test('the authorization code exchange body uses a fixed parameter order', functi
     $authenticator->exchangeCode('C');
 
     expect($client->capturedRequests[0]['body'] ?? '')->toBe(
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         'grant_type=authorization_code&code=C&client_id=my-client-id&client_secret=my-client-secret&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback'
     );
 })->group('authoauthtwoauthcode032');
@@ -342,6 +344,7 @@ test('redacts secret', function (): void {
     expect($printR)->toContain('***');
 })->group('authbasic006');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the code exchange goes to token Url and the refresh grant to refresh Url', function (?string $refreshUrl, string $expectedRefreshTarget): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
@@ -675,6 +678,7 @@ test('code exchange proves the challenge of the authorization url', function ():
     parse_str((string) ($client->capturedRequests[0]['body'] ?? ''), $form);
     $verifier = is_string($form['code_verifier'] ?? null) ? $form['code_verifier'] : '';
     expect(preg_match('/^[A-Za-z0-9._~-]{43,128}$/', $verifier))->toBe(1);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($params['code_challenge'])->toBe(rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '='));
 })->group('authoauthtwoauthcode008');
 
@@ -740,6 +744,7 @@ test('invalidate Access Token drops the access token and keeps the refresh token
 })->group('authoauthtwoauthcode016');
 
 test('the authorization code scheme wrapper sends the spec scopes and urls', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $authenticator = new UserAuthAuthorizationCodeAuthenticator('https://api.example.com', 'my-client-id', 'my-client-secret', 'https://app.example.com/callback');
 
     $url = $authenticator->buildAuthorizationUrl();
@@ -820,6 +825,7 @@ test('the PKCE S256 challenge matches the RFC 7636 appendix B value', function (
     $url = $authenticator->buildAuthorizationUrl('s');
 
     expect($url)->toContain('code_challenge=' . pkceChallengeOf($authenticator));
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(rtrim(strtr(base64_encode(hash('sha256', 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk', true)), '+/', '-_'), '='))
         ->toBe('E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM');
 })->group('auth008');

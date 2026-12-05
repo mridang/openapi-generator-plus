@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -31,12 +32,15 @@ final class CancellationScope
     /** The token of the call running outside any fiber. */
     private static ?CancellationToken $outside = null;
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     /** @var \WeakMap<\Fiber<mixed, mixed, mixed, mixed>, CancellationToken>|null the token of the call running in each fiber */
     private static ?\WeakMap $inFibers = null;
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     /** @var \WeakMap<CancellationToken, array{ClockInterface, float}>|null the clock of each delayed token and the instant, in its seconds, at which it is cancelled */
     private static ?\WeakMap $deadlines = null;
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     /** @var \WeakMap<CancellationToken, list<CancellationToken>>|null the tokens whose cancellation cancels each linked token */
     private static ?\WeakMap $sources = null;
 
@@ -50,6 +54,7 @@ final class CancellationScope
      */
     public static function fired(CancellationToken $token): bool
     {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $deadline = self::$deadlines instanceof \WeakMap && isset(self::$deadlines[$token]) ? self::$deadlines[$token] : null;
         if ($deadline !== null && (float) $deadline[0]->now()->format('U.u') >= $deadline[1]) {
             return true;

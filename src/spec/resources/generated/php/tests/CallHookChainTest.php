@@ -12,6 +12,7 @@ use PetstoreClient\Test\RecordingCallHook;
 
 function chainTestInfo(): CallInfo
 {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     return new CallInfo('listThings', 'GET', '/things', 'https://api.example.com/things', 'api.example.com', new SystemClock());
 }
 

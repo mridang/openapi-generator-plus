@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -52,6 +53,7 @@ final class DsVectorNormalizer implements NormalizerInterface, DenormalizerInter
             if (is_object($item) && method_exists($item, 'getMatchedInstances')) {
                 /* A oneOf or anyOf element is written by the union's own serialisation, which
                  * yields its variant (or merged fields) rather than the wrapper's properties (D235). */
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                 $out[] = json_decode(\PetstoreClient\ObjectSerializer::serialize($item), true, 512, JSON_THROW_ON_ERROR);
                 continue;
             }
@@ -84,6 +86,7 @@ final class DsVectorNormalizer implements NormalizerInterface, DenormalizerInter
     /**
      * @param array<string, mixed> $context
      */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
     {
         return is_array($data) && (

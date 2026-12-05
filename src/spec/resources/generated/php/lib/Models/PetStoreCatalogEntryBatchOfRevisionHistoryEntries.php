@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -19,11 +20,13 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 
 class PetStoreCatalogEntryBatchOfRevisionHistoryEntries implements \Ds\Hashable, \Stringable
 {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     /** @var \Ds\Vector<\PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>|null */
     #[SerializedName('entries')]
     public readonly ?\Ds\Vector $entries;
 
     /**
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \Ds\Vector<\PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>|null $entries
      */
     public function __construct(
@@ -35,6 +38,7 @@ class PetStoreCatalogEntryBatchOfRevisionHistoryEntries implements \Ds\Hashable,
     /**
      * Returns a copy of this model with entries replaced. This model is not changed.
      *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \Ds\Vector<\PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>|null $entries
      */
     public function withEntries(?\Ds\Vector $entries): self

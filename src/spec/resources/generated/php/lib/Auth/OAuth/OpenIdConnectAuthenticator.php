@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -226,6 +227,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator implements HttpAwareA
         /* The authorization code and the client secret travel to these
          * endpoints: refuse clear text unless the host is a loopback address
          * (RFC 8252 section 8.3). */
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         foreach (['authorization_endpoint' => $authorizationEndpoint, 'token_endpoint' => $tokenEndpoint] as $name => $endpoint) {
             $this->assertSecureEndpoint($name, $endpoint);
         }

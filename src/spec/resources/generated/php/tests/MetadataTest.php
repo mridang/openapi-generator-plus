@@ -36,6 +36,7 @@ test('a typed additional property decodes to its model and undeclared keys survi
     expect(ObjectSerializer::serialize($metadata))->toBe($json);
 
     /** @var \PetstoreClient\Models\Roster $roster */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $roster = ObjectSerializer::deserialize('{"label":"l","a":{"id":1,"name":"x"}}', \PetstoreClient\Models\Roster::class);
     $category = $roster->additionalProperties->get('a');
 
@@ -123,6 +124,7 @@ test('a null additional property value is rejected unless the value schema is nu
 
 test('a typed additional property is written back at the top level after the declared properties', function (): void {
     /** @var \PetstoreClient\Models\Moments $moments */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $moments = ObjectSerializer::deserialize('{"label":"l","at":"2024-01-01T00:00:00+00:00"}', \PetstoreClient\Models\Moments::class);
 
     expect($moments->additionalProperties->get('at'))->toBeInstanceOf(\DateTimeInterface::class);
@@ -140,6 +142,7 @@ test('a typed additional property is written back at the top level after the dec
 
 test('a free form additional Properties keeps accepting and returning any JSON value', function (): void {
     /** @var \PetstoreClient\Models\Freeform $freeform */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $freeform = ObjectSerializer::deserialize('{"a":1,"b":"x","c":[true],"d":null}', \PetstoreClient\Models\Freeform::class);
 
     expect($freeform->additionalProperties->toArray())->toBe(['a' => 1, 'b' => 'x', 'c' => [true], 'd' => null]);
@@ -271,6 +274,7 @@ test('a copy clears an optional field only when null is passed explicitly else k
     expect($original->createdAt)->not->toBeNull();
 })->group('models016');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('models whose decimal fields are numerically equal compare equal whatever their trailing zeros', function (): void {
     expect(new DryFood(weightKg: 1.50))->toEqual(new DryFood(weightKg: 1.5));
     expect(ObjectSerializer::deserialize('{"weightKg":1.50}', DryFood::class))
@@ -311,6 +315,7 @@ test('models with the same field values compare equal and hash alike so a set st
     expect($map->get($one))->toBe('second');
 })->group('models020');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('each member of an integer backed enum carries its declared number as its value', function (Priority $member, int $declared): void {
     expect($member->value)->toBe($declared);
 })->group('models021')->with([
@@ -415,7 +420,9 @@ test('a copy of a model serializes to the same wire form with its changes applie
 })->group('misc148');
 
 test('copying a model with an undeclared attribute is refused with an error naming the attribute', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     /* The arguments go through call_user_func_array so the unknown name is not a literal argument that a formatter could drop. */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(fn (): mixed => callWithArray(new Category(id: 1, name: 'Dogs'), 'withName', ['name' => 'Cats', 'unknownAttribute' => 1]))
         ->toThrow(\Error::class, 'unknownAttribute');
 })->group('misc149');

@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -223,6 +224,7 @@ test('redacts secret', function (): void {
     expect($printR)->toContain('***');
 })->group('authbasic006');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the password refresh grant goes to the refresh URL and falls back to the token URL', function (?string $refreshUrl, string $expectedRefreshTarget): void {
     $client = new MockTokenApiClient();
     $client->enqueueResponse(new ApiHttpResponse(200, (string) json_encode([
@@ -311,6 +313,7 @@ test('the password grant token request body uses a fixed parameter order', funct
     $authenticator->getAuthHeaders();
 
     expect($client->capturedRequests[0]['body'] ?? '')->toBe(
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         'grant_type=password&username=testuser&password=testpass&client_id=my-client-id&client_secret=my-client-secret&scope=read+write'
     );
 })->group('authoauthtwopassword021');
@@ -602,6 +605,7 @@ test('the password scheme wrapper sends the spec scopes and urls', function (): 
         'expires_in' => 3600,
     ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $authenticator = new LegacyAuthPasswordAuthenticator('https://api.example.com', 'my-client-id', 'my-client-secret', 'testuser', 'testpass');
     $authenticator->setApiClient($client);
 
@@ -610,6 +614,7 @@ test('the password scheme wrapper sends the spec scopes and urls', function (): 
     expect($client->capturedRequests)->toHaveCount(1);
     expect($client->capturedRequests[0]['url'])->toBe('https://auth.example.com/oauth/token');
     expect($client->capturedRequests[0]['body'] ?? '')->toContain('grant_type=password');
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($client->capturedRequests[0]['body'] ?? '')->toContain('scope=' . str_replace('%20', '+', rawurlencode(implode(' ', ['read']))));
 })->group('authoauthtwoauthcode020');
 test('the password wrapper sends the first grant to the token URL and refreshes at its URL', function (): void {
@@ -624,6 +629,7 @@ test('the password wrapper sends the first grant to the token URL and refreshes 
         'expires_in' => 3600,
     ]), new ResponseHeaders(['Content-Type' => 'application/json'])));
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $authenticator = new LegacyAuthPasswordAuthenticator('https://api.example.com', 'my-client-id', 'my-client-secret', 'testuser', 'testpass');
     $authenticator->setApiClient($client);
 

@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -129,6 +130,7 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
     /**
      * @param array<string, mixed> $context
      */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     protected function getAttributeValue(object $object, string $attribute, ?string $format = null, array $context = []): mixed
     {
         $value = $this->propertyAccessor->getValue($object, $attribute);
@@ -196,6 +198,7 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
     /**
      * @param array<string, mixed> $context
      */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     protected function setAttributeValue(object $object, string $attribute, mixed $value, ?string $format = null, array $context = []): void
     {
         try {
@@ -297,6 +300,7 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
                         $serializer = $this->serializer;
                         if (!$serializer instanceof \Symfony\Component\Serializer\Normalizer\DenormalizerInterface) {
                             throw new \LogicException(
+                                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                                 'DsAwareObjectNormalizer dispatched before the Symfony Serializer chain initialised it.',
                             );
                         }

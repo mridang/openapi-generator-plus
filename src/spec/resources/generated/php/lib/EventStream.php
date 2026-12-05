@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -74,6 +75,7 @@ final class EventStream
      *
      * @return \Generator<int, mixed> the items, in order
      */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public static function jsonLines(ByteStream $source, ?\Closure $decoder, int $maxLineBytes, string $method, string $path, bool $recordSeparated = false): \Generator
     {
         if ($recordSeparated) {
@@ -121,6 +123,7 @@ final class EventStream
      *
      * @return \Generator<int, mixed> the items, in order
      */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     private static function records(ByteStream $source, ?\Closure $decoder, int $maxLineBytes, string $method, string $path): \Generator
     {
         $lines = new self($source, $maxLineBytes);
@@ -167,6 +170,7 @@ final class EventStream
         }
     }
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     private static function decodeRecord(string $text, int $number, ?\Closure $decoder, ByteStream $source, string $method, string $path): mixed
     {
         try {
