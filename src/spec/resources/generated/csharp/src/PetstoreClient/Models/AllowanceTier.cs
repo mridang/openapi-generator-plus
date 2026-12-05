@@ -43,7 +43,10 @@ public record AllowanceTier
                 ReferenceEquals(this, other)
                 || EqualityComparer<int?>.Default.Equals(this.Level, other.Level)
                     && EqualityComparer<string?>.Default.Equals(this.Name, other.Name)
-                    && EqualityComparer<object?>.Default.Equals(this.Meta, other.Meta)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Meta,
+                        other.Meta
+                    )
                     && EqualityComparer<long?>.Default.Equals(this.Serial, other.Serial)
                     && EqualityComparer<string?>.Default.Equals(this.Note, other.Note)
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
@@ -62,7 +65,7 @@ public record AllowanceTier
         HashCode hash = default;
         hash.Add(this.Level);
         hash.Add(this.Name);
-        hash.Add(this.Meta);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Meta));
         hash.Add(this.Serial);
         hash.Add(this.Note);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Tags));
