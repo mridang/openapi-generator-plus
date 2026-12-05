@@ -13,18 +13,86 @@ package models
 
 import (
 	"encoding/json"
+	"fmt"
 )
 
 // Allowance is a model class generated from the OpenAPI schema.
+// AllowanceGradeEnum is the typed enum for Allowance.Grade.
+type AllowanceGradeEnum int
+
+const (
+	AllowanceGradeEnumNumber1 AllowanceGradeEnum = 1
+	AllowanceGradeEnumNumber2 AllowanceGradeEnum = 2
+	AllowanceGradeEnumNumber3 AllowanceGradeEnum = 3
+)
+
+// AllAllowanceGradeEnumValues returns all allowed values.
+func AllAllowanceGradeEnumValues() []AllowanceGradeEnum {
+	return []AllowanceGradeEnum{
+		AllowanceGradeEnumNumber1,
+		AllowanceGradeEnumNumber2,
+		AllowanceGradeEnumNumber3,
+	}
+}
+
+// IsValid reports whether the value is one of the allowed values.
+func (v AllowanceGradeEnum) IsValid() bool {
+	for _, allowed := range AllAllowanceGradeEnumValues() {
+		if allowed == v {
+			return true
+		}
+	}
+	return false
+}
+
+// String returns the declared wire value of the enum, so the shared stringify
+// helper renders the value rather than the fmt-default "%v" of a pointer.
+func (v AllowanceGradeEnum) String() string {
+	return fmt.Sprintf("%d", int(v))
+}
+
+// UnmarshalJSON validates the value is one of the declared
+// enum members at deserialise time.
+func (v *AllowanceGradeEnum) UnmarshalJSON(data []byte) error {
+	var raw int
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	candidate := AllowanceGradeEnum(raw)
+	for _, allowed := range AllAllowanceGradeEnumValues() {
+		if allowed == candidate {
+			*v = candidate
+			return nil
+		}
+	}
+	return fmt.Errorf("unexpected value %v for enum AllowanceGradeEnum", raw)
+}
+
+// MarshalJSON enforces the same membership on the way out, so a value outside
+// the declared members is rejected instead of being sent.
+func (v AllowanceGradeEnum) MarshalJSON() ([]byte, error) {
+	for _, allowed := range AllAllowanceGradeEnumValues() {
+		if allowed == v {
+			return marshalJSON(int(v))
+		}
+	}
+	return nil, fmt.Errorf("unexpected value %v for enum AllowanceGradeEnum", int(v))
+}
+
 type Allowance struct {
-	Label  *string           `json:"label,omitempty"`
-	Count  *int32            `json:"count,omitempty"`
-	Ratio  *float64          `json:"ratio,omitempty"`
-	Step   *int32            `json:"step,omitempty"`
-	Codes  *[]string         `json:"codes,omitempty"`
-	Limits *map[string]int32 `json:"limits,omitempty"`
-	Tier   *AllowanceTier    `json:"tier,omitempty"`
-	Parts  *[]AllowanceTier  `json:"parts,omitempty"`
+	Label            *string                     `json:"label,omitempty"`
+	Count            *int32                      `json:"count,omitempty"`
+	Ratio            *float64                    `json:"ratio,omitempty"`
+	Grade            *AllowanceGradeEnum         `json:"grade,omitempty"`
+	Step             *int32                      `json:"step,omitempty"`
+	Codes            *[]string                   `json:"codes,omitempty"`
+	Limits           *map[string]int32           `json:"limits,omitempty"`
+	Tier             *AllowanceTier              `json:"tier,omitempty"`
+	Parts            *[]AllowanceTier            `json:"parts,omitempty"`
+	Rows             *[][]AllowanceTier          `json:"rows,omitempty"`
+	ByGroup          *map[string][]AllowanceTier `json:"byGroup,omitempty"`
+	Reference        *Reference                  `json:"reference,omitempty"`
+	ReferencesByName *map[string]Reference       `json:"referencesByName,omitempty"`
 }
 
 // Equal reports whether this Allowance is value-equal to other.
@@ -91,6 +159,18 @@ func (o Allowance) WithoutRatio() Allowance {
 	return o
 }
 
+// WithGrade returns a copy of the model with Grade replaced; the receiver is unchanged.
+func (o Allowance) WithGrade(value AllowanceGradeEnum) Allowance {
+	o.Grade = &value
+	return o
+}
+
+// WithoutGrade returns a copy of the model with Grade left unset; the receiver is unchanged.
+func (o Allowance) WithoutGrade() Allowance {
+	o.Grade = nil
+	return o
+}
+
 // WithStep returns a copy of the model with Step replaced; the receiver is unchanged.
 func (o Allowance) WithStep(value int32) Allowance {
 	o.Step = &value
@@ -151,6 +231,54 @@ func (o Allowance) WithoutParts() Allowance {
 	return o
 }
 
+// WithRows returns a copy of the model with Rows replaced; the receiver is unchanged.
+func (o Allowance) WithRows(value [][]AllowanceTier) Allowance {
+	o.Rows = &value
+	return o
+}
+
+// WithoutRows returns a copy of the model with Rows left unset; the receiver is unchanged.
+func (o Allowance) WithoutRows() Allowance {
+	o.Rows = nil
+	return o
+}
+
+// WithByGroup returns a copy of the model with ByGroup replaced; the receiver is unchanged.
+func (o Allowance) WithByGroup(value map[string][]AllowanceTier) Allowance {
+	o.ByGroup = &value
+	return o
+}
+
+// WithoutByGroup returns a copy of the model with ByGroup left unset; the receiver is unchanged.
+func (o Allowance) WithoutByGroup() Allowance {
+	o.ByGroup = nil
+	return o
+}
+
+// WithReference returns a copy of the model with Reference replaced; the receiver is unchanged.
+func (o Allowance) WithReference(value Reference) Allowance {
+	o.Reference = &value
+	return o
+}
+
+// WithoutReference returns a copy of the model with Reference left unset; the receiver is unchanged.
+func (o Allowance) WithoutReference() Allowance {
+	o.Reference = nil
+	return o
+}
+
+// WithReferencesByName returns a copy of the model with ReferencesByName replaced; the receiver is unchanged.
+func (o Allowance) WithReferencesByName(value map[string]Reference) Allowance {
+	o.ReferencesByName = &value
+	return o
+}
+
+// WithoutReferencesByName returns a copy of the model with ReferencesByName left unset; the receiver is unchanged.
+func (o Allowance) WithoutReferencesByName() Allowance {
+	o.ReferencesByName = nil
+	return o
+}
+
 // NewAllowance creates a new Allowance instance.
 func NewAllowance() *Allowance {
 	return &Allowance{}
@@ -190,6 +318,11 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 			return err
 		}
 	}
+	if value, ok := members["grade"]; ok {
+		if err := unmarshalValue(value, &out.Grade); err != nil {
+			return err
+		}
+	}
 	if value, ok := members["step"]; ok {
 		if err := unmarshalValue(value, &out.Step); err != nil {
 			return err
@@ -212,6 +345,26 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["parts"]; ok {
 		if err := unmarshalValue(value, &out.Parts); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["rows"]; ok {
+		if err := unmarshalValue(value, &out.Rows); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["byGroup"]; ok {
+		if err := unmarshalValue(value, &out.ByGroup); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["reference"]; ok {
+		if err := unmarshalValue(value, &out.Reference); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["referencesByName"]; ok {
+		if err := unmarshalValue(value, &out.ReferencesByName); err != nil {
 			return err
 		}
 	}

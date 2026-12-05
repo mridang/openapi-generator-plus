@@ -278,6 +278,18 @@ function checkAllowanceTier(
       }
     }
   }
+  {
+    const property = value["serial"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "serial");
+      if (Number(property) > 18014398509481983) {
+        ConstraintValidator.refuse(
+          path,
+          "must be less than or equal to 18014398509481983",
+        );
+      }
+    }
+  }
 }
 
 /**

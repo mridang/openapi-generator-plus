@@ -606,4 +606,23 @@ class BetterPHPCodegenTest {
                 .tokenUrl("https://id.example.com/token")
                 .scopes(new io.swagger.v3.oas.models.security.Scopes().addString("read", "Read"));
     }
+
+  @Test
+  void aListParameterIsDocumentedWithItsItemTypeAsTheDsGeneric() {
+    final CodegenProperty item = new CodegenProperty();
+    item.dataType = "\\DiscordHttpApiPreview\\Models\\Thing";
+    final CodegenParameter list = new CodegenParameter();
+    list.isArray = true;
+    list.dataType = "\\Ds\\Vector";
+    list.items = item;
+    assertEquals("\\Ds\\Vector<\\DiscordHttpApiPreview\\Models\\Thing>",
+        BetterPHPCodegen.phpDocParamType(list));
+  }
+
+  @Test
+  void aBareDsParameterGetsTheDefaultGenerics() {
+    final CodegenParameter map = new CodegenParameter();
+    map.dataType = "\\Ds\\Map";
+    assertEquals("\\Ds\\Map<array-key, mixed>", BetterPHPCodegen.phpDocParamType(map));
+  }
 }

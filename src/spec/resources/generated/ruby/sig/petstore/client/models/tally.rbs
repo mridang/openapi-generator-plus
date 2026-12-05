@@ -1,0 +1,10 @@
+module Petstore::Client::Models
+  module Tally
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_medication: (untyped) -> Medication?
+    def self.medication_variant?: (untyped) -> bool
+    def self.from_medication: (Medication) -> Medication
+    def self.build: (untyped) -> untyped
+  end
+end

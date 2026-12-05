@@ -12,6 +12,51 @@
 use super::*;
 
 /// Allowance is a model class generated from the OpenAPI schema.
+/// Allowance is an enumeration of allowed integer values.
+///
+/// Integer-backed enums serialize as JSON numbers, which serde's string-only
+/// `rename` cannot express; `serde_repr` derives the numeric representation
+/// from the explicit discriminants instead. Decoding is written out so that
+/// an undeclared number fails with an error naming the enum and the value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, serde_repr::Serialize_repr)]
+#[repr(i64)]
+pub enum AllowanceGradeEnum {
+    /// Represents the value 1.
+    #[default]
+    Number1 = 1,
+    /// Represents the value 2.
+    Number2 = 2,
+    /// Represents the value 3.
+    Number3 = 3,
+}
+
+impl<'de> serde::Deserialize<'de> for AllowanceGradeEnum {
+    /// Reads a declared number; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
+        match value {
+            1 => Ok(AllowanceGradeEnum::Number1),
+            2 => Ok(AllowanceGradeEnum::Number2),
+            3 => Ok(AllowanceGradeEnum::Number3),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value} for enum AllowanceGradeEnum"
+            ))),
+        }
+    }
+}
+
+impl AllowanceGradeEnum {
+    /// Returns all allowed values of Allowance.
+    pub fn all_values() -> Vec<AllowanceGradeEnum> {
+        vec![
+            AllowanceGradeEnum::Number1,
+            AllowanceGradeEnum::Number2,
+            AllowanceGradeEnum::Number3,
+        ]
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Allowance {
     #[serde(rename = "label", skip_serializing_if = "Option::is_none")]
@@ -20,6 +65,8 @@ pub struct Allowance {
     pub count: Option<i32>,
     #[serde(rename = "ratio", skip_serializing_if = "Option::is_none")]
     pub ratio: Option<f64>,
+    #[serde(rename = "grade", skip_serializing_if = "Option::is_none")]
+    pub grade: Option<AllowanceGradeEnum>,
     #[serde(rename = "step", skip_serializing_if = "Option::is_none")]
     pub step: Option<i32>,
     #[serde(rename = "codes", skip_serializing_if = "Option::is_none")]
@@ -34,6 +81,22 @@ pub struct Allowance {
     pub tier: Option<AllowanceTier>,
     #[serde(rename = "parts", skip_serializing_if = "Option::is_none")]
     pub parts: Option<Vec<AllowanceTier>>,
+    #[serde(rename = "rows", skip_serializing_if = "Option::is_none")]
+    pub rows: Option<Vec<Vec<AllowanceTier>>>,
+    #[serde(
+        rename = "byGroup",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::object_serializer::sorted_map::option"
+    )]
+    pub by_group: Option<std::collections::HashMap<String, Vec<AllowanceTier>>>,
+    #[serde(rename = "reference", skip_serializing_if = "Option::is_none")]
+    pub reference: Option<Reference>,
+    #[serde(
+        rename = "referencesByName",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::object_serializer::sorted_map::option"
+    )]
+    pub references_by_name: Option<std::collections::HashMap<String, Reference>>,
 }
 
 impl Allowance {
@@ -43,11 +106,16 @@ impl Allowance {
             label: None,
             count: None,
             ratio: None,
+            grade: None,
             step: None,
             codes: None,
             limits: None,
             tier: None,
             parts: None,
+            rows: None,
+            by_group: None,
+            reference: None,
+            references_by_name: None,
         }
     }
 
@@ -72,6 +140,14 @@ impl Allowance {
     /// clone to keep the original.
     pub fn with_ratio(mut self, ratio: f64) -> Self {
         self.ratio = Some(ratio);
+        self
+    }
+
+    /// Returns this value with `grade` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_grade(mut self, grade: AllowanceGradeEnum) -> Self {
+        self.grade = Some(grade);
         self
     }
 
@@ -112,6 +188,44 @@ impl Allowance {
     /// clone to keep the original.
     pub fn with_parts(mut self, parts: Vec<AllowanceTier>) -> Self {
         self.parts = Some(parts);
+        self
+    }
+
+    /// Returns this value with `rows` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_rows(mut self, rows: Vec<Vec<AllowanceTier>>) -> Self {
+        self.rows = Some(rows);
+        self
+    }
+
+    /// Returns this value with `by_group` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_by_group(
+        mut self,
+        by_group: std::collections::HashMap<String, Vec<AllowanceTier>>,
+    ) -> Self {
+        self.by_group = Some(by_group);
+        self
+    }
+
+    /// Returns this value with `reference` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_reference(mut self, reference: Reference) -> Self {
+        self.reference = Some(reference);
+        self
+    }
+
+    /// Returns this value with `references_by_name` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_references_by_name(
+        mut self,
+        references_by_name: std::collections::HashMap<String, Reference>,
+    ) -> Self {
+        self.references_by_name = Some(references_by_name);
         self
     }
 }

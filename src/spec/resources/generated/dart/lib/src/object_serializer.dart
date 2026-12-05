@@ -667,6 +667,24 @@ int _compareCodePoints(String a, String b) {
   }
 }
 
+/// Projects a container value to its JSON form at any depth: each list keeps its
+/// order (a set is sorted, as [wireList] does), each map keeps its keys, and each
+/// model is written through its own `toJson()`. A scalar passes through unchanged.
+Object? wireJson(Object? value) {
+  if (value == null || value is String || value is num || value is bool) {
+    return value;
+  }
+  if (value is Map) {
+    return {
+      for (final entry in value.entries) entry.key: wireJson(entry.value),
+    };
+  }
+  if (value is Iterable) {
+    return wireList(value, value.map(wireJson));
+  }
+  return (value as dynamic).toJson();
+}
+
 /// The nullable counterpart of [wireList] for an optional array field.
 List<E>? wireListOrNull<E>(Iterable<Object?>? source, Iterable<E>? encoded) {
   if (source == null || encoded == null) return null;

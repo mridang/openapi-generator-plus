@@ -564,4 +564,13 @@ class BetterJavaCodegenTest {
                 .tokenUrl("https://id.example.com/token")
                 .scopes(new Scopes().addString("read", "Read"));
     }
+
+    @Test
+    void objectMethodNamesKeepTheFieldAndRenameOnlyTheAccessor() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("wait", codegen.toVarName("wait"));
+        assertTrue(new BetterJavaCodegen().rootObjectMemberNames().contains("wait"));
+        assertTrue(new BetterJavaCodegen().rootObjectMemberNames().contains("hashCode"));
+        assertFalse(new BetterJavaCodegen().rootObjectMemberNames().contains("ids"));
+    }
 }

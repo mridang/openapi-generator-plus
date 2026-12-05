@@ -924,6 +924,20 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         additionalProperties.put("clientSchemes", javaClientSchemes(openAPI));
     }
 
+    /**
+     * Object's methods a zero-argument accessor must not take: wait, notify, notifyAll and
+     * getClass are final, and hashCode, toString, clone and finalize would clash with the
+     * Object signatures. A parameter named like one keeps its field name; only the accessor is
+     * renamed, with a Value suffix, as the builder method names are.
+     */
+    @Override
+    protected Set<String> rootObjectMemberNames() {
+        return OBJECT_METHOD_NAMES;
+    }
+
+    private static final Set<String> OBJECT_METHOD_NAMES =
+            Set.of("wait", "notify", "notifyAll", "getClass", "hashCode", "toString", "clone", "finalize");
+
     /** Names the client builder itself declares, so a scheme setter never takes one of them. */
     private static final Set<String> BUILDER_METHOD_NAMES =
             Set.of("builder", "build", "transportOptions", "scheme", "host", "schemes");
@@ -1997,6 +2011,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         for (final CodegenParameter p : optionsParams) {
             final Map<String, Object> param = new HashMap<>();
             param.put("paramName", p.paramName);
+            param.put("getterName", accessorName(p.paramName));
             param.put("baseName", p.baseName);
             param.put("dataType", p.dataType);
             param.put("required", p.required);

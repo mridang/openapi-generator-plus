@@ -113,6 +113,9 @@ public record Subscription
     [JsonPropertyName("stage")]
     public Stage? Stage { get; init; }
 
+    [JsonPropertyName("bucket")]
+    public Bucket? Bucket { get; init; }
+
     [JsonPropertyName("interval")]
     public IntervalEnum? Interval { get; init; }
 
@@ -127,6 +130,7 @@ public record Subscription
                 || EqualityComparer<Tier?>.Default.Equals(this.Tier, other.Tier)
                     && EqualityComparer<Rank>.Default.Equals(this.Rank, other.Rank)
                     && EqualityComparer<Stage?>.Default.Equals(this.Stage, other.Stage)
+                    && EqualityComparer<Bucket?>.Default.Equals(this.Bucket, other.Bucket)
                     && EqualityComparer<IntervalEnum?>.Default.Equals(this.Interval, other.Interval)
             );
     }
@@ -137,6 +141,7 @@ public record Subscription
         hash.Add(this.Tier);
         hash.Add(this.Rank);
         hash.Add(this.Stage);
+        hash.Add(this.Bucket);
         hash.Add(this.Interval);
         return hash.ToHashCode();
     }
@@ -149,6 +154,8 @@ public record Subscription
         sb.Append("Tier=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tier));
         sb.Append(", Rank=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Rank));
         sb.Append(", Stage=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Stage));
+        sb.Append(", Bucket=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Bucket));
         sb.Append(", Interval=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Interval));
         sb.Append('}');

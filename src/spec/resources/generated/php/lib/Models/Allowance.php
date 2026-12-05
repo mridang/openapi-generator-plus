@@ -39,6 +39,9 @@ class Allowance implements \Ds\Hashable, \Stringable
     #[SerializedName('ratio')]
     public readonly ?float $ratio;
 
+    #[SerializedName('grade')]
+    public readonly ?AllowanceGradeEnum $grade;
+
     #[SerializedName('step')]
     public readonly ?int $step;
 
@@ -57,29 +60,57 @@ class Allowance implements \Ds\Hashable, \Stringable
     #[SerializedName('parts')]
     public readonly ?\Ds\Vector $parts;
 
+    /** @var \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null */
+    #[SerializedName('rows')]
+    public readonly ?\Ds\Vector $rows;
+
+    /** @var \Ds\Map<string, \Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null */
+    #[SerializedName('byGroup')]
+    public readonly ?\Ds\Map $byGroup;
+
+    #[SerializedName('reference')]
+    public readonly ?\PetstoreClient\Models\Reference $reference;
+
+    /** @var \Ds\Map<string, \PetstoreClient\Models\Reference>|null */
+    #[SerializedName('referencesByName')]
+    public readonly ?\Ds\Map $referencesByName;
+
     /**
      * @param \Ds\Vector<string>|null $codes
      * @param \Ds\Map<string, int>|null $limits
      * @param \Ds\Vector<\PetstoreClient\Models\AllowanceTier>|null $parts
+     * @param \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null $rows
+     * @param \Ds\Map<string, \Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null $byGroup
+     * @param \Ds\Map<string, \PetstoreClient\Models\Reference>|null $referencesByName
      */
     public function __construct(
         ?string $label = null,
         ?int $count = null,
         ?float $ratio = null,
+        ?AllowanceGradeEnum $grade = null,
         ?int $step = null,
         ?\Ds\Vector $codes = null,
         ?\Ds\Map $limits = null,
         ?\PetstoreClient\Models\AllowanceTier $tier = null,
         ?\Ds\Vector $parts = null,
+        ?\Ds\Vector $rows = null,
+        ?\Ds\Map $byGroup = null,
+        ?\PetstoreClient\Models\Reference $reference = null,
+        ?\Ds\Map $referencesByName = null,
     ) {
         $this->label = $label;
         $this->count = $count;
         $this->ratio = $ratio;
+        $this->grade = $grade;
         $this->step = $step;
         $this->codes = $codes;
         $this->limits = $limits;
         $this->tier = $tier;
         $this->parts = $parts;
+        $this->rows = $rows;
+        $this->byGroup = $byGroup;
+        $this->reference = $reference;
+        $this->referencesByName = $referencesByName;
     }
 
     /**
@@ -91,11 +122,16 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
             parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
         );
     }
 
@@ -108,11 +144,16 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
             parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
         );
     }
 
@@ -125,11 +166,38 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
             parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with grade replaced. This model is not changed.
+     */
+    public function withGrade(?AllowanceGradeEnum $grade): self
+    {
+        return new self(
+            label: $this->label,
+            count: $this->count,
+            ratio: $this->ratio,
+            grade: $grade,
+            step: $this->step,
+            codes: $this->codes,
+            limits: $this->limits,
+            tier: $this->tier,
+            parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
         );
     }
 
@@ -142,11 +210,16 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $step,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
             parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
         );
     }
 
@@ -161,11 +234,16 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $codes,
             limits: $this->limits,
             tier: $this->tier,
             parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
         );
     }
 
@@ -180,11 +258,16 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $limits,
             tier: $this->tier,
             parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
         );
     }
 
@@ -197,11 +280,16 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,
             tier: $tier,
             parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
         );
     }
 
@@ -216,11 +304,110 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,
             tier: $this->tier,
             parts: $parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with rows replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null $rows
+     */
+    public function withRows(?\Ds\Vector $rows): self
+    {
+        return new self(
+            label: $this->label,
+            count: $this->count,
+            ratio: $this->ratio,
+            grade: $this->grade,
+            step: $this->step,
+            codes: $this->codes,
+            limits: $this->limits,
+            tier: $this->tier,
+            parts: $this->parts,
+            rows: $rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with byGroup replaced. This model is not changed.
+     *
+     * @param \Ds\Map<string, \Ds\Vector<\PetstoreClient\Models\AllowanceTier>>|null $byGroup
+     */
+    public function withByGroup(?\Ds\Map $byGroup): self
+    {
+        return new self(
+            label: $this->label,
+            count: $this->count,
+            ratio: $this->ratio,
+            grade: $this->grade,
+            step: $this->step,
+            codes: $this->codes,
+            limits: $this->limits,
+            tier: $this->tier,
+            parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $byGroup,
+            reference: $this->reference,
+            referencesByName: $this->referencesByName,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with reference replaced. This model is not changed.
+     */
+    public function withReference(?\PetstoreClient\Models\Reference $reference): self
+    {
+        return new self(
+            label: $this->label,
+            count: $this->count,
+            ratio: $this->ratio,
+            grade: $this->grade,
+            step: $this->step,
+            codes: $this->codes,
+            limits: $this->limits,
+            tier: $this->tier,
+            parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $reference,
+            referencesByName: $this->referencesByName,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with referencesByName replaced. This model is not changed.
+     *
+     * @param \Ds\Map<string, \PetstoreClient\Models\Reference>|null $referencesByName
+     */
+    public function withReferencesByName(?\Ds\Map $referencesByName): self
+    {
+        return new self(
+            label: $this->label,
+            count: $this->count,
+            ratio: $this->ratio,
+            grade: $this->grade,
+            step: $this->step,
+            codes: $this->codes,
+            limits: $this->limits,
+            tier: $this->tier,
+            parts: $this->parts,
+            rows: $this->rows,
+            byGroup: $this->byGroup,
+            reference: $this->reference,
+            referencesByName: $referencesByName,
         );
     }
 

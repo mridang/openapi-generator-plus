@@ -16,6 +16,20 @@ pub struct AllowanceTier {
     pub level: Option<i32>,
     #[serde(rename = "name", skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    #[serde(rename = "meta", skip_serializing_if = "Option::is_none")]
+    pub meta: Option<crate::json_value::JsonValue>,
+    #[serde(rename = "serial", skip_serializing_if = "Option::is_none")]
+    pub serial: Option<i64>,
+    #[serde(rename = "note", skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    #[serde(rename = "tags", skip_serializing_if = "Option::is_none")]
+    pub tags: Option<Vec<String>>,
+    #[serde(
+        rename = "extras",
+        skip_serializing_if = "Option::is_none",
+        serialize_with = "crate::object_serializer::sorted_map::option"
+    )]
+    pub extras: Option<std::collections::HashMap<String, String>>,
 }
 
 impl AllowanceTier {
@@ -24,6 +38,11 @@ impl AllowanceTier {
         Self {
             level: None,
             name: None,
+            meta: None,
+            serial: None,
+            note: None,
+            tags: None,
+            extras: None,
         }
     }
 
@@ -40,6 +59,46 @@ impl AllowanceTier {
     /// clone to keep the original.
     pub fn with_name(mut self, name: String) -> Self {
         self.name = Some(name);
+        self
+    }
+
+    /// Returns this value with `meta` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_meta(mut self, meta: crate::json_value::JsonValue) -> Self {
+        self.meta = Some(meta);
+        self
+    }
+
+    /// Returns this value with `serial` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_serial(mut self, serial: i64) -> Self {
+        self.serial = Some(serial);
+        self
+    }
+
+    /// Returns this value with `note` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_note(mut self, note: String) -> Self {
+        self.note = Some(note);
+        self
+    }
+
+    /// Returns this value with `tags` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_tags(mut self, tags: Vec<String>) -> Self {
+        self.tags = Some(tags);
+        self
+    }
+
+    /// Returns this value with `extras` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_extras(mut self, extras: std::collections::HashMap<String, String>) -> Self {
+        self.extras = Some(extras);
         self
     }
 }

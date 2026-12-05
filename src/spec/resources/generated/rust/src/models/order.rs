@@ -10,8 +10,9 @@
  */
 
 /// Order is a model class generated from the OpenAPI schema.
+
 /// Typed enum for Order.status.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum OrderStatusEnum {
     /// Represents the value "placed".
     #[default]

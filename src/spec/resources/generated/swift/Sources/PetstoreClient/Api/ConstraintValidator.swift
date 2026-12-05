@@ -45,6 +45,8 @@ enum ConstraintValidator {
 /// What a check reads from a value: its text, its number or its size.
 enum ConstraintView {
   case text(String)
+  /// An integer value, kept exact so a bound above 2^53 still compares exactly.
+  case integer(Int64)
   case number(Double)
   case size(Int)
 }
@@ -70,14 +72,20 @@ struct ConstraintCheck: @unchecked Sendable {
 
   let kind: Kind
   let limit: Double
+  /// The bound of an integer property, kept exact; nil for a fractional or length bound.
+  let integerLimit: Int64?
   /// The pattern, compiled once; nil when `NSRegularExpression` cannot
   /// compile it, and then it is not enforced.
   let regex: NSRegularExpression?
   let rule: String
 
-  init(_ kind: Kind, limit: Double = 0, pattern: String? = nil, rule: String) {
+  init(
+    _ kind: Kind, limit: Double = 0, integerLimit: Int64? = nil, pattern: String? = nil,
+    rule: String
+  ) {
     self.kind = kind
-    self.limit = limit
+    self.limit = integerLimit.map(Double.init) ?? limit
+    self.integerLimit = integerLimit
     self.regex = pattern.flatMap { try? NSRegularExpression(pattern: $0) }
     self.rule = rule
   }
@@ -85,6 +93,12 @@ struct ConstraintCheck: @unchecked Sendable {
   /// Whether a view meets this check; a check that does not apply to the
   /// kind of the value holds. Lengths count Unicode scalars.
   func holds(_ view: ConstraintView) -> Bool {
+    if case .integer(let value) = view {
+      if let exact = exactIntegerHolds(value) {
+        return exact
+      }
+      return holds(.number(Double(value)))
+    }
     switch (kind, view) {
     case (.minLength, .text(let text)):
       return Double(text.unicodeScalars.count) >= limit
@@ -115,6 +129,21 @@ struct ConstraintCheck: @unchecked Sendable {
       return true
     }
   }
+
+  /// Compares an integer value with an integer bound exactly; nil when the bound is not an
+  /// integer or the keyword is not an ordering one.
+  private func exactIntegerHolds(_ value: Int64) -> Bool? {
+    guard let bound = integerLimit else {
+      return nil
+    }
+    switch kind {
+    case .minimum: return value >= bound
+    case .maximum: return value <= bound
+    case .exclusiveMinimum: return value > bound
+    case .exclusiveMaximum: return value < bound
+    default: return nil
+    }
+  }
 }
 
 /// A property value the checks can read. An absent (`nil`) value has no view
@@ -128,15 +157,15 @@ extension String: ConstraintReadable {
 }
 
 extension Int: ConstraintReadable {
-  var constraintView: ConstraintView? { .number(Double(self)) }
+  var constraintView: ConstraintView? { .integer(Int64(self)) }
 }
 
 extension Int32: ConstraintReadable {
-  var constraintView: ConstraintView? { .number(Double(self)) }
+  var constraintView: ConstraintView? { .integer(Int64(self)) }
 }
 
 extension Int64: ConstraintReadable {
-  var constraintView: ConstraintView? { .number(Double(self)) }
+  var constraintView: ConstraintView? { .integer(self) }
 }
 
 extension Double: ConstraintReadable {
@@ -216,11 +245,11 @@ extension Allowance: ConstraintValidated {
       [
         ConstraintCheck(
           .minimum,
-          limit: 1,
+          integerLimit: 1,
           rule: "must be greater than or equal to 1"),
         ConstraintCheck(
           .maximum,
-          limit: 10,
+          integerLimit: 10,
           rule: "must be less than or equal to 10"),
       ]
     ),
@@ -229,11 +258,11 @@ extension Allowance: ConstraintValidated {
       [
         ConstraintCheck(
           .exclusiveMinimum,
-          limit: 0,
+          limit: 0.0,
           rule: "must be greater than 0"),
         ConstraintCheck(
           .exclusiveMaximum,
-          limit: 1,
+          limit: 1.0,
           rule: "must be less than 1"),
       ]
     ),
@@ -242,7 +271,7 @@ extension Allowance: ConstraintValidated {
       [
         ConstraintCheck(
           .multipleOf,
-          limit: 5,
+          integerLimit: 5,
           rule: "must be a multiple of 5")
       ]
     ),
@@ -306,7 +335,7 @@ extension AllowanceTier: ConstraintValidated {
       [
         ConstraintCheck(
           .minimum,
-          limit: 0,
+          integerLimit: 0,
           rule: "must be greater than or equal to 0")
       ]
     ),
@@ -319,6 +348,15 @@ extension AllowanceTier: ConstraintValidated {
           rule: "must be at most 3 characters long")
       ]
     ),
+    (
+      "serial",
+      [
+        ConstraintCheck(
+          .maximum,
+          integerLimit: 18_014_398_509_481_983,
+          rule: "must be less than or equal to 18014398509481983")
+      ]
+    ),
   ]
 
   func validateConstraints(path: String) throws {
@@ -328,6 +366,9 @@ extension AllowanceTier: ConstraintValidated {
     try ConstraintValidator.check(
       self.name, path: ConstraintValidator.join(path, "name"),
       checks: Self.constraintChecks.first { $0.name == "name" }?.checks ?? [])
+    try ConstraintValidator.check(
+      self.serial, path: ConstraintValidator.join(path, "serial"),
+      checks: Self.constraintChecks.first { $0.name == "serial" }?.checks ?? [])
   }
 }
 
@@ -360,11 +401,11 @@ extension Order: ConstraintValidated {
       [
         ConstraintCheck(
           .minimum,
-          limit: 1,
+          integerLimit: 1,
           rule: "must be greater than or equal to 1"),
         ConstraintCheck(
           .maximum,
-          limit: 100,
+          integerLimit: 100,
           rule: "must be less than or equal to 100"),
       ]
     )
@@ -560,7 +601,7 @@ extension PriceBounds: ConstraintValidated {
       [
         ConstraintCheck(
           .exclusiveMinimum,
-          limit: 0,
+          limit: 0.0,
           rule: "must be greater than 0")
       ]
     )

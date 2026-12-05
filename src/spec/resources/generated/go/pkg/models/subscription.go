@@ -83,6 +83,7 @@ type Subscription struct {
 	Tier     *Tier                     `json:"tier,omitempty"`
 	Rank     Rank                      `json:"rank"`
 	Stage    *Stage                    `json:"stage,omitempty"`
+	Bucket   *Bucket                   `json:"bucket,omitempty"`
 	Interval *SubscriptionIntervalEnum `json:"interval,omitempty"`
 }
 
@@ -144,6 +145,18 @@ func (o Subscription) WithoutStage() Subscription {
 	return o
 }
 
+// WithBucket returns a copy of the model with Bucket replaced; the receiver is unchanged.
+func (o Subscription) WithBucket(value Bucket) Subscription {
+	o.Bucket = &value
+	return o
+}
+
+// WithoutBucket returns a copy of the model with Bucket left unset; the receiver is unchanged.
+func (o Subscription) WithoutBucket() Subscription {
+	o.Bucket = nil
+	return o
+}
+
 // WithInterval returns a copy of the model with Interval replaced; the receiver is unchanged.
 func (o Subscription) WithInterval(value SubscriptionIntervalEnum) Subscription {
 	o.Interval = &value
@@ -199,6 +212,11 @@ func (o *Subscription) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["stage"]; ok {
 		if err := unmarshalValue(value, &out.Stage); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["bucket"]; ok {
+		if err := unmarshalValue(value, &out.Bucket); err != nil {
 			return err
 		}
 	}

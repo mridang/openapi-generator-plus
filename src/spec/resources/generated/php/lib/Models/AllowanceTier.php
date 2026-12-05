@@ -35,14 +35,43 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
     #[SerializedName('name')]
     public readonly ?string $name;
 
+    #[SerializedName('meta')]
+    public readonly ?object $meta;
+
+    #[SerializedName('serial')]
+    public readonly ?int $serial;
+
+    #[SerializedName('note')]
+    public readonly ?string $note;
+
+    /** @var \Ds\Vector<string>|null */
+    #[SerializedName('tags')]
+    public readonly ?\Ds\Vector $tags;
+
+    /** @var \Ds\Map<string, string>|null */
+    #[SerializedName('extras')]
+    public readonly ?\Ds\Map $extras;
+
     /**
+     * @param \Ds\Vector<string>|null $tags
+     * @param \Ds\Map<string, string>|null $extras
      */
     public function __construct(
         ?int $level = null,
         ?string $name = null,
+        ?object $meta = null,
+        ?int $serial = null,
+        ?string $note = null,
+        ?\Ds\Vector $tags = null,
+        ?\Ds\Map $extras = null,
     ) {
         $this->level = $level;
         $this->name = $name;
+        $this->meta = $meta;
+        $this->serial = $serial;
+        $this->note = $note;
+        $this->tags = $tags;
+        $this->extras = $extras;
     }
 
     /**
@@ -53,6 +82,11 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
         return new self(
             level: $level,
             name: $this->name,
+            meta: $this->meta,
+            serial: $this->serial,
+            note: $this->note,
+            tags: $this->tags,
+            extras: $this->extras,
         );
     }
 
@@ -64,6 +98,95 @@ class AllowanceTier implements \Ds\Hashable, \Stringable
         return new self(
             level: $this->level,
             name: $name,
+            meta: $this->meta,
+            serial: $this->serial,
+            note: $this->note,
+            tags: $this->tags,
+            extras: $this->extras,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with meta replaced. This model is not changed.
+     */
+    public function withMeta(?object $meta): self
+    {
+        return new self(
+            level: $this->level,
+            name: $this->name,
+            meta: $meta,
+            serial: $this->serial,
+            note: $this->note,
+            tags: $this->tags,
+            extras: $this->extras,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with serial replaced. This model is not changed.
+     */
+    public function withSerial(?int $serial): self
+    {
+        return new self(
+            level: $this->level,
+            name: $this->name,
+            meta: $this->meta,
+            serial: $serial,
+            note: $this->note,
+            tags: $this->tags,
+            extras: $this->extras,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with note replaced. This model is not changed.
+     */
+    public function withNote(?string $note): self
+    {
+        return new self(
+            level: $this->level,
+            name: $this->name,
+            meta: $this->meta,
+            serial: $this->serial,
+            note: $note,
+            tags: $this->tags,
+            extras: $this->extras,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with tags replaced. This model is not changed.
+     *
+     * @param \Ds\Vector<string>|null $tags
+     */
+    public function withTags(?\Ds\Vector $tags): self
+    {
+        return new self(
+            level: $this->level,
+            name: $this->name,
+            meta: $this->meta,
+            serial: $this->serial,
+            note: $this->note,
+            tags: $tags,
+            extras: $this->extras,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with extras replaced. This model is not changed.
+     *
+     * @param \Ds\Map<string, string>|null $extras
+     */
+    public function withExtras(?\Ds\Map $extras): self
+    {
+        return new self(
+            level: $this->level,
+            name: $this->name,
+            meta: $this->meta,
+            serial: $this->serial,
+            note: $this->note,
+            tags: $this->tags,
+            extras: $extras,
         );
     }
 

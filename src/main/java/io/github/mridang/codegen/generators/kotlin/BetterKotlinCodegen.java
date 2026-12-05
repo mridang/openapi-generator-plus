@@ -2238,6 +2238,15 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * Every model sits in the one models package, so a model file never imports a sibling model:
+     * the import would be unused, and ktlint reports it.
+     */
+    @Override
+    protected boolean modelFilesImportModels() {
+        return false;
+    }
+
+    /**
      * Drops imports that name a type in the model's own package. A model that
      * references a sibling schema gets {@code import <modelPackage>.Sibling},
      * which Kotlin resolves without it; ktlint's {@code no-unused-imports}

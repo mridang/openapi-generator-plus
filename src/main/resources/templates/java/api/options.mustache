@@ -127,7 +127,7 @@ public final class {{className}} {
 {{#deprecated}}
     @Deprecated
 {{/deprecated}}
-    public {{{dataType}}} {{paramName}}() {
+    public {{{dataType}}} {{getterName}}() {
 {{#isByteArrayParam}}
         return {{paramName}} == null ? null : {{paramName}}.clone();
 {{/isByteArrayParam}}

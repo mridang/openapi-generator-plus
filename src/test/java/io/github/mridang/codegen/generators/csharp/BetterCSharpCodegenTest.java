@@ -289,4 +289,13 @@ class BetterCSharpCodegenTest {
     assertThat(BetterCSharpCodegen.isValueTypeScalar("string")).isFalse();
     assertThat(BetterCSharpCodegen.isValueTypeScalar(null)).isFalse();
   }
+
+    /* CS0108: an option property named like a System.Object member would hide it. */
+    @Test
+    void anOptionNamedLikeAnObjectMemberIsRenamed() {
+        BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+
+        assertThat(codegen.rootObjectMemberNames()).contains("ToString", "GetHashCode", "Equals", "GetType");
+        assertThat(codegen.rootObjectMemberNames()).doesNotContain("Address");
+    }
 }

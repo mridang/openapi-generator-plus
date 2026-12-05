@@ -3245,6 +3245,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
   /**
    * Lists the pet catalog one page at a time with a next-cursor token
    * @param options options for query, header, form, and cookie parameters
+   * @param options.bucket Bucket to filter the catalog by, an integer enum with non-contiguous values (optional)
    * @param options.limit The number of pets on a page (optional)
    * @param options.cursor Where to continue, as returned in next_cursor of the previous page (optional)
    * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
@@ -3285,6 +3286,20 @@ export class PetApi extends BaseApi implements PetApiInterface {
   ): Promise<ApiResult<PetCatalogPage>> {
     const path = `/pet/catalog`;
     const queryParams: Record<string, unknown> = {};
+    if (options?.bucket != null) {
+      queryParams["bucket"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "bucket",
+          options.bucket,
+          "query",
+          "Bucket",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
     if (options?.limit != null) {
       queryParams["limit"] = ValueSerializer.maybeAllowReserved(
         ValueSerializer.serializeStyled(

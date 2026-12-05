@@ -852,7 +852,13 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
 {{/isPrimitiveType}}
 {{^isPrimitiveType}}
+{{#isArray}}
+{{! A list nested in a list is written at any depth by wireJson, which recurses. }}
+    json['{{baseName}}'] = wireJson({{name}});
+{{/isArray}}
+{{^isArray}}
     json['{{baseName}}'] = wireList({{name}}, {{name}}.map((e) => {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}ToJson(e){{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}e.toJson(){{/vendorExtensions.dartTupleCodec}}));
+{{/isArray}}
 {{/isPrimitiveType}}
 {{/isByteArray}}
 {{/items}}
@@ -886,9 +892,12 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#items.vendorExtensions.isDecimalString}}
     json['{{baseName}}'] = {{name}}.map((k, v) => MapEntry(k, decimalText(v)));
 {{/items.vendorExtensions.isDecimalString}}
-{{^items.isByteArray}}{{^items.isDateTime}}{{^items.isDate}}{{^items.isUuid}}{{^items.vendorExtensions.isDuration}}{{^items.vendorExtensions.isDecimalString}}
+{{#items.isArray}}
+    json['{{baseName}}'] = wireJson({{name}});
+{{/items.isArray}}
+{{^items.isArray}}{{^items.isByteArray}}{{^items.isDateTime}}{{^items.isDate}}{{^items.isUuid}}{{^items.vendorExtensions.isDuration}}{{^items.vendorExtensions.isDecimalString}}
     json['{{baseName}}'] = {{name}};
-{{/items.vendorExtensions.isDecimalString}}{{/items.vendorExtensions.isDuration}}{{/items.isUuid}}{{/items.isDate}}{{/items.isDateTime}}{{/items.isByteArray}}
+{{/items.vendorExtensions.isDecimalString}}{{/items.vendorExtensions.isDuration}}{{/items.isUuid}}{{/items.isDate}}{{/items.isDateTime}}{{/items.isByteArray}}{{/items.isArray}}
 {{/isMap}}
 {{^isMap}}
 {{#isPrimitiveType}}
@@ -931,6 +940,11 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/isEnum}}
 {{^isEnum}}
 {{#isArray}}
+{{#items.isArray}}
+{{! A list nested in a list is written at any depth by wireJson, which recurses. }}
+      json['{{baseName}}'] = wireJson({{name}});
+{{/items.isArray}}
+{{^items.isArray}}
 {{#items}}
 {{#isByteArray}}
       json['{{baseName}}'] = {{name}}?.map((e) => base64Encode(e)).toList();
@@ -965,6 +979,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/isPrimitiveType}}
 {{/isByteArray}}
 {{/items}}
+{{/items.isArray}}
 {{/isArray}}
 {{^isArray}}
 {{#isByteArray}}
@@ -1490,7 +1505,7 @@ class {{classname}} {
 {{#composedSchemas}}
 {{#oneOf}}
     try {
-      return {{classname}}._({{{dataType}}}.fromJson(json));
+      return {{classname}}._({{{vendorExtensions.dartVariantDecode}}});
     } catch (_) {}
 {{/oneOf}}
 {{/composedSchemas}}

@@ -9,6 +9,7 @@
 
 import '../object_serializer.dart';
 
+import 'bucket.dart';
 import 'rank.dart';
 import 'stage.dart';
 import 'tier.dart';
@@ -47,12 +48,15 @@ class Subscription {
 
   final Stage? stage;
 
+  final Bucket? bucket;
+
   final SubscriptionIntervalEnum? interval;
 
   const Subscription({
     this.tier = Tier.medium,
     required this.rank,
     this.stage,
+    this.bucket,
     this.interval,
   });
 
@@ -82,6 +86,9 @@ class Subscription {
         stage: json['stage'] != null
             ? Stage.fromJson(json['stage'] as String)
             : null,
+        bucket: json['bucket'] != null
+            ? Bucket.fromJson(json['bucket'] as int)
+            : null,
         interval: json['interval'] != null
             ? SubscriptionIntervalEnum.fromJson(json['interval'] as String)
             : null,
@@ -101,6 +108,9 @@ class Subscription {
     if (stage != null) {
       json['stage'] = stage?.toJson();
     }
+    if (bucket != null) {
+      json['bucket'] = bucket?.toJson();
+    }
     if (interval != null) {
       json['interval'] = interval?.toJson();
     }
@@ -116,12 +126,14 @@ class Subscription {
     Object? tier = copyUnset,
     Rank? rank,
     Object? stage = copyUnset,
+    Object? bucket = copyUnset,
     Object? interval = copyUnset,
   }) {
     return Subscription(
       tier: copyField<Tier>(tier, this.tier),
       rank: rank ?? this.rank,
       stage: copyField<Stage>(stage, this.stage),
+      bucket: copyField<Bucket>(bucket, this.bucket),
       interval: copyField<SubscriptionIntervalEnum>(interval, this.interval),
     );
   }
@@ -137,6 +149,7 @@ class Subscription {
         tier == other.tier &&
         rank == other.rank &&
         stage == other.stage &&
+        bucket == other.bucket &&
         interval == other.interval;
   }
 
@@ -146,7 +159,7 @@ class Subscription {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([tier, rank, stage, interval]);
+  int get hashCode => Object.hashAll([tier, rank, stage, bucket, interval]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
@@ -154,5 +167,5 @@ class Subscription {
   /// unchanged.
   @override
   String toString() =>
-      'Subscription(tier: $tier, rank: $rank, stage: $stage, interval: $interval)';
+      'Subscription(tier: $tier, rank: $rank, stage: $stage, bucket: $bucket, interval: $interval)';
 }

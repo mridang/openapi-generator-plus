@@ -35,6 +35,11 @@ data class Subscription(
     @SerialName("stage")
     val stage: Stage? = null,
     /**
+     * The `bucket` property.
+     */
+    @SerialName("bucket")
+    val bucket: Bucket? = null,
+    /**
      * The `interval` property.
      */
     @SerialName("interval")

@@ -12,7 +12,7 @@ from __future__ import annotations
 from pydantic import ConfigDict, Field
 from pydantic import StrictInt, StrictStr
 from petstore_client._types import ApiModel, hash_model
-from typing import Optional
+from typing import Dict, List, Optional
 
 
 class AllowanceTier(ApiModel):
@@ -24,6 +24,11 @@ class AllowanceTier(ApiModel):
         default=None, alias="level", ge=-2147483648, le=2147483647
     )
     name: Optional[StrictStr] = Field(default=None, alias="name")
+    meta: Optional[object] = Field(default=None, alias="meta")
+    serial: Optional[StrictInt] = Field(default=None, alias="serial")
+    note: Optional[StrictStr] = Field(default=None, alias="note")
+    tags: Optional[List[StrictStr]] = Field(default=None, alias="tags")
+    extras: Optional[Dict[str, StrictStr]] = Field(default=None, alias="extras")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

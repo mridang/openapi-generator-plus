@@ -138,7 +138,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
   @spec from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}({{moduleName}}.Models.{{{dataType}}}.t()) :: {{moduleName}}.Models.{{{dataType}}}.t()
-  def from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(%{{moduleName}}.Models.{{{dataType}}}{} = value), do: value
+  def from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(%{__struct__: {{moduleName}}.Models.{{{dataType}}}} = value), do: value
 
   def from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(value) do
     raise ArgumentError,
@@ -148,12 +148,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @doc "Whether a built `{{classname}}` value is a `{{{dataType}}}`."
   @spec {{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}?(t()) :: boolean()
   def {{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}?({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
-    do: match?(%{{moduleName}}.Models.{{{dataType}}}{}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}})
+    do: match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}})
 
   @doc "The `{{{dataType}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
   @spec as_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(t()) :: {{moduleName}}.Models.{{{dataType}}}.t() | nil
   def as_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}) do
-    if match?(%{{moduleName}}.Models.{{{dataType}}}{}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
+    if match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
       do: {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}},
       else: nil
   end
@@ -343,7 +343,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
   @spec from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}({{moduleName}}.Models.{{{dataType}}}.t()) :: {{moduleName}}.Models.{{{dataType}}}.t()
-  def from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(%{{moduleName}}.Models.{{{dataType}}}{} = value), do: value
+  def from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(%{__struct__: {{moduleName}}.Models.{{{dataType}}}} = value), do: value
 
   def from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(value) do
     raise ArgumentError,
@@ -353,12 +353,12 @@ defmodule {{moduleName}}.Models.{{classname}} do
   @doc "Whether a built `{{classname}}` value is a `{{{dataType}}}`."
   @spec {{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}?(t()) :: boolean()
   def {{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}?({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
-    do: match?(%{{moduleName}}.Models.{{{dataType}}}{}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}})
+    do: match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}})
 
   @doc "The `{{{dataType}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
   @spec as_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(t()) :: {{moduleName}}.Models.{{{dataType}}}.t() | nil
   def as_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}) do
-    if match?(%{{moduleName}}.Models.{{{dataType}}}{}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
+    if match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
       do: {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}},
       else: nil
   end

@@ -3317,6 +3317,14 @@ public class PetApi extends BaseApi implements PetApiInterface {
       @Nullable ListPetCatalogOptions options) {
     String path = "/pet/catalog";
     Map<String, Object> queryParams = new LinkedHashMap<>();
+    if (options != null && options.bucket() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "bucket",
+          ValueSerializer.serializeStyled(
+              "bucket", options.bucket(), "query", "Bucket", null, "form", true),
+          false);
+    }
     if (options != null && options.limit() != null) {
       ValueSerializer.putQuery(
           queryParams,

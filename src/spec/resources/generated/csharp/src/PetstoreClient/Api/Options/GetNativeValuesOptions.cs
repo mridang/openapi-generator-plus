@@ -13,6 +13,10 @@ public sealed class GetNativeValuesOptions
 
     public decimal? Amount { get; init; }
 
+    public bool? Wait { get; init; }
+
+    public bool? ToStringValue { get; init; }
+
     public System.Net.IPAddress? XAddress6 { get; init; }
 
     /// <summary>

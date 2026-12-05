@@ -1,0 +1,13 @@
+module Petstore::Client::Models
+  class Bucket
+    NUMBER_0: Integer
+    NUMBER_1: Integer
+    NUMBER_2: Integer
+    NUMBER_4: Integer
+    NUMBER_8: Integer
+    NUMBER_12: Integer
+    VALUES: Array[Integer]
+    def self.all_vars: () -> Array[Integer]
+    def self.validate!: (Integer?) -> Integer?
+  end
+end

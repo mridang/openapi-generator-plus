@@ -53,6 +53,7 @@ module Petstore::Client
         tier: 'tier',
         rank: 'rank',
         stage: 'stage',
+        bucket: 'bucket',
         interval: 'interval'
       }.freeze
 
@@ -66,6 +67,7 @@ module Petstore::Client
         tier: 'Tier',
         rank: 'Rank',
         stage: 'Stage',
+        bucket: 'Bucket',
         interval: 'Subscription::IntervalEnum'
       }.freeze
 
@@ -141,6 +143,7 @@ module Petstore::Client
       attribute :tier, Types::Any.optional.meta(omittable: true).default(Tier::MEDIUM)
       attribute :rank, Types::Required
       attribute :stage, Types::Any.optional.meta(omittable: true)
+      attribute :bucket, Types::Any.optional.meta(omittable: true)
       attribute :interval, Types::Any.optional.meta(omittable: true)
     end
   end

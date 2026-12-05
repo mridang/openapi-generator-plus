@@ -2,6 +2,8 @@ import Foundation
 
 /// Options for the listPetCatalog operation.
 public struct ListPetCatalogOptions: Sendable {
+  /// Bucket to filter the catalog by, an integer enum with non-contiguous values
+  public let bucket: Bucket?
   /// The number of pets on a page
   public let limit: Int?
   /// Where to continue, as returned in next_cursor of the previous page
@@ -21,9 +23,10 @@ public struct ListPetCatalogOptions: Sendable {
   public let rawQuery: String?
 
   public init(
-    limit: Int? = nil, cursor: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil,
-    maxRetries: Int? = nil, rawQuery: String? = nil
+    bucket: Bucket? = nil, limit: Int? = nil, cursor: String? = nil, timeout: Int? = nil,
+    headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil
   ) {
+    self.bucket = bucket
     self.limit = limit
     self.cursor = cursor
     self.timeout = timeout
@@ -37,7 +40,7 @@ public struct ListPetCatalogOptions: Sendable {
   /// retry count and raw query. A paged list uses it to send each page with its own cursor.
   public func withCursor(_ cursor: String) -> ListPetCatalogOptions {
     return ListPetCatalogOptions(
-      limit: limit, cursor: cursor, timeout: timeout, headers: headers, maxRetries: maxRetries,
-      rawQuery: rawQuery)
+      bucket: bucket, limit: limit, cursor: cursor, timeout: timeout, headers: headers,
+      maxRetries: maxRetries, rawQuery: rawQuery)
   }
 }

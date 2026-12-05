@@ -39,7 +39,7 @@ defmodule PetstoreClient.Models.PetFood do
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
   @spec from_dry_food(PetstoreClient.Models.DryFood.t()) :: PetstoreClient.Models.DryFood.t()
-  def from_dry_food(%PetstoreClient.Models.DryFood{} = value), do: value
+  def from_dry_food(%{__struct__: PetstoreClient.Models.DryFood} = value), do: value
 
   def from_dry_food(value) do
     raise ArgumentError,
@@ -49,12 +49,12 @@ defmodule PetstoreClient.Models.PetFood do
   @doc "Whether a built `PetFood` value is a `DryFood`."
   @spec dry_food?(t()) :: boolean()
   def dry_food?(pet_food),
-    do: match?(%PetstoreClient.Models.DryFood{}, pet_food)
+    do: match?(%{__struct__: PetstoreClient.Models.DryFood}, pet_food)
 
   @doc "The `DryFood` variant of a built `PetFood` value, or `nil` when it is another variant."
   @spec as_dry_food(t()) :: PetstoreClient.Models.DryFood.t() | nil
   def as_dry_food(pet_food) do
-    if match?(%PetstoreClient.Models.DryFood{}, pet_food),
+    if match?(%{__struct__: PetstoreClient.Models.DryFood}, pet_food),
       do: pet_food,
       else: nil
   end
@@ -64,7 +64,7 @@ defmodule PetstoreClient.Models.PetFood do
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
   @spec from_wet_food(PetstoreClient.Models.WetFood.t()) :: PetstoreClient.Models.WetFood.t()
-  def from_wet_food(%PetstoreClient.Models.WetFood{} = value), do: value
+  def from_wet_food(%{__struct__: PetstoreClient.Models.WetFood} = value), do: value
 
   def from_wet_food(value) do
     raise ArgumentError,
@@ -74,12 +74,12 @@ defmodule PetstoreClient.Models.PetFood do
   @doc "Whether a built `PetFood` value is a `WetFood`."
   @spec wet_food?(t()) :: boolean()
   def wet_food?(pet_food),
-    do: match?(%PetstoreClient.Models.WetFood{}, pet_food)
+    do: match?(%{__struct__: PetstoreClient.Models.WetFood}, pet_food)
 
   @doc "The `WetFood` variant of a built `PetFood` value, or `nil` when it is another variant."
   @spec as_wet_food(t()) :: PetstoreClient.Models.WetFood.t() | nil
   def as_wet_food(pet_food) do
-    if match?(%PetstoreClient.Models.WetFood{}, pet_food),
+    if match?(%{__struct__: PetstoreClient.Models.WetFood}, pet_food),
       do: pet_food,
       else: nil
   end

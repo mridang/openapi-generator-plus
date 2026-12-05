@@ -177,6 +177,7 @@ class petstore_client.models.audit.Audit(petstore_client._types.ApiModel(pydanti
 class petstore_client.models.availability.Availability(str, enum.Enum)
 class petstore_client.models.binary_vault.BinaryVault(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.blobs.Blobs(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.bucket.Bucket(int, enum.Enum)
 class petstore_client.models.car.Car(petstore_client.models.vehicle.Vehicle)
 class petstore_client.models.category.Category(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.circle.Circle(petstore_client.models.shape.Shape)
@@ -200,6 +201,7 @@ class petstore_client.models.memo.Memo(petstore_client._types.ApiModel(pydantic.
 class petstore_client.models.metadata.Metadata(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.moments.Moments(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.native_values.NativeValues(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.nullable_containers.NullableContainers(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.order.Order(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.packet.Packet(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.parcel.Parcel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -233,12 +235,14 @@ class petstore_client.models.reading.Reading(petstore_client._types.ApiModel(pyd
 class petstore_client.models.reading_inline_level.ReadingInlineLevel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reading_level.ReadingLevel(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reading_shape.ReadingShape(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.reference.Reference(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.rejected_adoption.RejectedAdoption(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.rejected_request.RejectedRequest(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.required_nullable.RequiredNullable(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reservation.Reservation(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reservation_receipt.ReservationReceipt(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reserve_stock_response.ReserveStockResponse(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.reserved_word_fields.ReservedWordFields(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.reserved_word_required.ReservedWordRequired(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.result.Result(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.roster.Roster(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -258,6 +262,7 @@ class petstore_client.models.subscription.Subscription(petstore_client._types.Ap
 class petstore_client.models.surgery.Surgery(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.swatch.Swatch(str, enum.Enum)
 class petstore_client.models.tag.Tag(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.tally.Tally(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.tier.Tier(str, enum.Enum)
 class petstore_client.models.treatment_choice.TreatmentChoice(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.treatment_record.TreatmentRecord(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -298,6 +303,7 @@ export petstore_client.BadRequestException = petstore_client.errors.bad_request_
 export petstore_client.BinaryVault = petstore_client.models.binary_vault.BinaryVault
 export petstore_client.Blobs = petstore_client.models.blobs.Blobs
 export petstore_client.BodySource = petstore_client.body_source.BodySource
+export petstore_client.Bucket = petstore_client.models.bucket.Bucket
 export petstore_client.ByteStream = petstore_client.byte_stream.ByteStream
 export petstore_client.CallHook = petstore_client.call_hook.CallHook
 export petstore_client.CallInfo = petstore_client.call_hook.CallInfo
@@ -346,6 +352,7 @@ export petstore_client.NetworkException = petstore_client.errors.network_excepti
 export petstore_client.NetworkTimeoutException = petstore_client.errors.network_timeout_exception.NetworkTimeoutException
 export petstore_client.NotFoundException = petstore_client.errors.not_found_exception.NotFoundException
 export petstore_client.NotImplementedException = petstore_client.errors.not_implemented_exception.NotImplementedException
+export petstore_client.NullableContainers = petstore_client.models.nullable_containers.NullableContainers
 export petstore_client.OAuth2ServerException = petstore_client.errors.oauth2_server_exception.OAuth2ServerException
 export petstore_client.OAuth2TokenException = petstore_client.errors.oauth2_token_exception.OAuth2TokenException
 export petstore_client.OpenAPIException = petstore_client.errors.OpenAPIException
@@ -391,6 +398,7 @@ export petstore_client.Reading = petstore_client.models.reading.Reading
 export petstore_client.ReadingInlineLevel = petstore_client.models.reading_inline_level.ReadingInlineLevel
 export petstore_client.ReadingLevel = petstore_client.models.reading_level.ReadingLevel
 export petstore_client.ReadingShape = petstore_client.models.reading_shape.ReadingShape
+export petstore_client.Reference = petstore_client.models.reference.Reference
 export petstore_client.RejectedAdoption = petstore_client.models.rejected_adoption.RejectedAdoption
 export petstore_client.RejectedRequest = petstore_client.models.rejected_request.RejectedRequest
 export petstore_client.RequestTimeoutException = petstore_client.errors.request_timeout_exception.RequestTimeoutException
@@ -398,6 +406,7 @@ export petstore_client.RequiredNullable = petstore_client.models.required_nullab
 export petstore_client.Reservation = petstore_client.models.reservation.Reservation
 export petstore_client.ReservationReceipt = petstore_client.models.reservation_receipt.ReservationReceipt
 export petstore_client.ReserveStockResponse = petstore_client.models.reserve_stock_response.ReserveStockResponse
+export petstore_client.ReservedWordFields = petstore_client.models.reserved_word_fields.ReservedWordFields
 export petstore_client.ReservedWordRequired = petstore_client.models.reserved_word_required.ReservedWordRequired
 export petstore_client.ResponseTooLargeException = petstore_client.errors.response_too_large_exception.ResponseTooLargeException
 export petstore_client.Result = petstore_client.models.result.Result
@@ -429,6 +438,7 @@ export petstore_client.Subscription = petstore_client.models.subscription.Subscr
 export petstore_client.Surgery = petstore_client.models.surgery.Surgery
 export petstore_client.Swatch = petstore_client.models.swatch.Swatch
 export petstore_client.Tag = petstore_client.models.tag.Tag
+export petstore_client.Tally = petstore_client.models.tally.Tally
 export petstore_client.Tier = petstore_client.models.tier.Tier
 export petstore_client.TooManyRequestsException = petstore_client.errors.too_many_requests_exception.TooManyRequestsException
 export petstore_client.TransportOptions = petstore_client.transport_options.TransportOptions
@@ -614,6 +624,7 @@ export petstore_client.models.Audit = petstore_client.models.audit.Audit
 export petstore_client.models.Availability = petstore_client.models.availability.Availability
 export petstore_client.models.BinaryVault = petstore_client.models.binary_vault.BinaryVault
 export petstore_client.models.Blobs = petstore_client.models.blobs.Blobs
+export petstore_client.models.Bucket = petstore_client.models.bucket.Bucket
 export petstore_client.models.Car = petstore_client.models.car.Car
 export petstore_client.models.Category = petstore_client.models.category.Category
 export petstore_client.models.Circle = petstore_client.models.circle.Circle
@@ -637,6 +648,7 @@ export petstore_client.models.Memo = petstore_client.models.memo.Memo
 export petstore_client.models.Metadata = petstore_client.models.metadata.Metadata
 export petstore_client.models.Moments = petstore_client.models.moments.Moments
 export petstore_client.models.NativeValues = petstore_client.models.native_values.NativeValues
+export petstore_client.models.NullableContainers = petstore_client.models.nullable_containers.NullableContainers
 export petstore_client.models.Order = petstore_client.models.order.Order
 export petstore_client.models.Packet = petstore_client.models.packet.Packet
 export petstore_client.models.Parcel = petstore_client.models.parcel.Parcel
@@ -670,12 +682,14 @@ export petstore_client.models.Reading = petstore_client.models.reading.Reading
 export petstore_client.models.ReadingInlineLevel = petstore_client.models.reading_inline_level.ReadingInlineLevel
 export petstore_client.models.ReadingLevel = petstore_client.models.reading_level.ReadingLevel
 export petstore_client.models.ReadingShape = petstore_client.models.reading_shape.ReadingShape
+export petstore_client.models.Reference = petstore_client.models.reference.Reference
 export petstore_client.models.RejectedAdoption = petstore_client.models.rejected_adoption.RejectedAdoption
 export petstore_client.models.RejectedRequest = petstore_client.models.rejected_request.RejectedRequest
 export petstore_client.models.RequiredNullable = petstore_client.models.required_nullable.RequiredNullable
 export petstore_client.models.Reservation = petstore_client.models.reservation.Reservation
 export petstore_client.models.ReservationReceipt = petstore_client.models.reservation_receipt.ReservationReceipt
 export petstore_client.models.ReserveStockResponse = petstore_client.models.reserve_stock_response.ReserveStockResponse
+export petstore_client.models.ReservedWordFields = petstore_client.models.reserved_word_fields.ReservedWordFields
 export petstore_client.models.ReservedWordRequired = petstore_client.models.reserved_word_required.ReservedWordRequired
 export petstore_client.models.Result = petstore_client.models.result.Result
 export petstore_client.models.Roster = petstore_client.models.roster.Roster
@@ -695,6 +709,7 @@ export petstore_client.models.Subscription = petstore_client.models.subscription
 export petstore_client.models.Surgery = petstore_client.models.surgery.Surgery
 export petstore_client.models.Swatch = petstore_client.models.swatch.Swatch
 export petstore_client.models.Tag = petstore_client.models.tag.Tag
+export petstore_client.models.Tally = petstore_client.models.tally.Tally
 export petstore_client.models.Tier = petstore_client.models.tier.Tier
 export petstore_client.models.TreatmentChoice = petstore_client.models.treatment_choice.TreatmentChoice
 export petstore_client.models.TreatmentRecord = petstore_client.models.treatment_record.TreatmentRecord
@@ -1064,7 +1079,7 @@ petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.raw
 petstore_client.api.options.get_native_amount_options.GetNativeAmountOptions.timeout: int | None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__delattr__(self, name)
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__eq__(self, other)
-petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__init__(self, address4: ipaddress.IPv4Address | None = None, delay: datetime.timedelta | None = None, amount: decimal.Decimal | None = None, x_address6: ipaddress.IPv6Address | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__init__(self, address4: ipaddress.IPv4Address | None = None, delay: datetime.timedelta | None = None, amount: decimal.Decimal | None = None, wait: bool | None = None, to_string: bool | None = None, x_address6: ipaddress.IPv6Address | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__post_init__(self) -> None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__repr__(self)
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.__setattr__(self, name, value)
@@ -1075,6 +1090,8 @@ petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.hea
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.max_retries: int | None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.raw_query: str | None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.timeout: int | None
+petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.to_string: bool | None
+petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.wait: bool | None
 petstore_client.api.options.get_native_values_options.GetNativeValuesOptions.x_address6: ipaddress.IPv6Address | None
 petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.__delattr__(self, name)
 petstore_client.api.options.get_order_by_id_options.GetOrderByIdOptions.__eq__(self, other)
@@ -1335,10 +1352,11 @@ petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.raw_q
 petstore_client.api.options.list_pet_archive_options.ListPetArchiveOptions.timeout: int | None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__delattr__(self, name)
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__eq__(self, other)
-petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__init__(self, limit: int | None = None, cursor: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__init__(self, bucket: petstore_client.models.bucket.Bucket | None = None, limit: int | None = None, cursor: str | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__post_init__(self) -> None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__repr__(self)
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.__setattr__(self, name, value)
+petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.bucket: petstore_client.models.bucket.Bucket | None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.cursor: str | None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.headers: collections.abc.Mapping[str, str] | None
 petstore_client.api.options.list_pet_catalog_options.ListPetCatalogOptions.limit: int | None
@@ -2467,21 +2485,31 @@ petstore_client.models.adoption_result.AdoptionResult.model_config: dict
 petstore_client.models.adoption_result.AdoptionResult.one_of_0: petstore_client.models.approved_adoption.ApprovedAdoption | None
 petstore_client.models.adoption_result.AdoptionResult.one_of_1: petstore_client.models.rejected_adoption.RejectedAdoption | None
 petstore_client.models.allowance.Allowance.__init__(self, /, **data: Any) -> None
+petstore_client.models.allowance.Allowance.by_group: dict[str, list[petstore_client.models.allowance_tier.AllowanceTier]] | None (alias 'byGroup')
 petstore_client.models.allowance.Allowance.codes: list[str] | None
 petstore_client.models.allowance.Allowance.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance.Allowance.count: int | None
+petstore_client.models.allowance.Allowance.grade: petstore_client.models.allowance.AllowanceGradeEnum | None
 petstore_client.models.allowance.Allowance.label: str | None
 petstore_client.models.allowance.Allowance.limits: dict[str, int] | None
 petstore_client.models.allowance.Allowance.model_config: dict
 petstore_client.models.allowance.Allowance.parts: list[petstore_client.models.allowance_tier.AllowanceTier] | None
 petstore_client.models.allowance.Allowance.ratio: float | None
+petstore_client.models.allowance.Allowance.reference: petstore_client.models.reference.Reference | None
+petstore_client.models.allowance.Allowance.references_by_name: dict[str, petstore_client.models.reference.Reference] | None (alias 'referencesByName')
+petstore_client.models.allowance.Allowance.rows: list[list[petstore_client.models.allowance_tier.AllowanceTier]] | None
 petstore_client.models.allowance.Allowance.step: int | None
 petstore_client.models.allowance.Allowance.tier: petstore_client.models.allowance_tier.AllowanceTier | None
 petstore_client.models.allowance_tier.AllowanceTier.__init__(self, /, **data: Any) -> None
 petstore_client.models.allowance_tier.AllowanceTier.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.allowance_tier.AllowanceTier.extras: dict[str, str] | None
 petstore_client.models.allowance_tier.AllowanceTier.level: int | None
+petstore_client.models.allowance_tier.AllowanceTier.meta: object | None
 petstore_client.models.allowance_tier.AllowanceTier.model_config: dict
 petstore_client.models.allowance_tier.AllowanceTier.name: str | None
+petstore_client.models.allowance_tier.AllowanceTier.note: str | None
+petstore_client.models.allowance_tier.AllowanceTier.serial: int | None
+petstore_client.models.allowance_tier.AllowanceTier.tags: list[str] | None
 petstore_client.models.api_response.ApiResponse.__init__(self, /, **data: Any) -> None
 petstore_client.models.api_response.ApiResponse.code: int | None
 petstore_client.models.api_response.ApiResponse.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -2527,6 +2555,16 @@ petstore_client.models.blobs.Blobs.additional_properties: dict[str, bytes]
 petstore_client.models.blobs.Blobs.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.blobs.Blobs.label: str | None
 petstore_client.models.blobs.Blobs.model_config: dict
+petstore_client.models.bucket.Bucket.NUMBER_0 = 0
+petstore_client.models.bucket.Bucket.NUMBER_1 = 1
+petstore_client.models.bucket.Bucket.NUMBER_12 = 12
+petstore_client.models.bucket.Bucket.NUMBER_2 = 2
+petstore_client.models.bucket.Bucket.NUMBER_4 = 4
+petstore_client.models.bucket.Bucket.NUMBER_8 = 8
+petstore_client.models.bucket.Bucket.__format__(self, format_spec)
+petstore_client.models.bucket.Bucket.__new__(cls, value)
+petstore_client.models.bucket.Bucket.__repr__(self)
+petstore_client.models.bucket.Bucket.__str__(self) -> str
 petstore_client.models.car.Car.__init__(self, /, **data: Any) -> None
 petstore_client.models.car.Car.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.car.Car.door_count: int (alias 'doorCount')
@@ -2706,6 +2744,13 @@ petstore_client.models.native_values.NativeValues.ledger: decimal.Decimal | None
 petstore_client.models.native_values.NativeValues.model_config: dict
 petstore_client.models.native_values.NativeValues.since: datetime.date | None
 petstore_client.models.native_values.NativeValues.wait: datetime.timedelta | None
+petstore_client.models.nullable_containers.NullableContainers.__init__(self, /, **data: Any) -> None
+petstore_client.models.nullable_containers.NullableContainers.aliases: dict[str, str] | None
+petstore_client.models.nullable_containers.NullableContainers.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.nullable_containers.NullableContainers.counters: dict[str, int]
+petstore_client.models.nullable_containers.NullableContainers.labels: dict[str, str] | None
+petstore_client.models.nullable_containers.NullableContainers.model_config: dict
+petstore_client.models.nullable_containers.NullableContainers.tags: list[str] | None
 petstore_client.models.order.Order.__init__(self, /, **data: Any) -> None
 petstore_client.models.order.Order.complete: bool | None
 petstore_client.models.order.Order.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -2944,6 +2989,16 @@ petstore_client.models.reading_shape.ReadingShape.classvar any_of_schemas: tuple
 petstore_client.models.reading_shape.ReadingShape.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.reading_shape.ReadingShape.matched_instances: list[list[str] | dict[str, str]]
 petstore_client.models.reading_shape.ReadingShape.model_config: dict
+petstore_client.models.reference.Reference.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.reference.Reference.__init__(self, /, **data: Any) -> None
+petstore_client.models.reference.Reference.actual_instance: str | int | None
+petstore_client.models.reference.Reference.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
+petstore_client.models.reference.Reference.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.reference.Reference.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.reference.Reference.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.reference.Reference.model_config: dict
+petstore_client.models.reference.Reference.one_of_0: int | None
+petstore_client.models.reference.Reference.one_of_1: str | None
 petstore_client.models.rejected_adoption.RejectedAdoption.__init__(self, /, **data: Any) -> None
 petstore_client.models.rejected_adoption.RejectedAdoption.adoption_id: uuid.UUID (alias 'adoptionId')
 petstore_client.models.rejected_adoption.RejectedAdoption.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
@@ -2980,6 +3035,10 @@ petstore_client.models.reserve_stock_response.ReserveStockResponse.copy_with(sel
 petstore_client.models.reserve_stock_response.ReserveStockResponse.model_config: dict
 petstore_client.models.reserve_stock_response.ReserveStockResponse.one_of_0: petstore_client.models.reservation.Reservation | None
 petstore_client.models.reserve_stock_response.ReserveStockResponse.one_of_1: petstore_client.models.reservation_receipt.ReservationReceipt | None
+petstore_client.models.reserved_word_fields.ReservedWordFields.__init__(self, /, **data: Any) -> None
+petstore_client.models.reserved_word_fields.ReservedWordFields.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.reserved_word_fields.ReservedWordFields.default: str
+petstore_client.models.reserved_word_fields.ReservedWordFields.model_config: dict
 petstore_client.models.reserved_word_required.ReservedWordRequired.__init__(self, /, **data: Any) -> None
 petstore_client.models.reserved_word_required.ReservedWordRequired.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.reserved_word_required.ReservedWordRequired.event: str
@@ -3069,6 +3128,7 @@ petstore_client.models.strict_tag.StrictTag.id: int | None
 petstore_client.models.strict_tag.StrictTag.model_config: dict
 petstore_client.models.strict_tag.StrictTag.name: str | None
 petstore_client.models.subscription.Subscription.__init__(self, /, **data: Any) -> None
+petstore_client.models.subscription.Subscription.bucket: petstore_client.models.bucket.Bucket | None
 petstore_client.models.subscription.Subscription.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.subscription.Subscription.interval: petstore_client.models.subscription.SubscriptionIntervalEnum | None
 petstore_client.models.subscription.Subscription.model_config: dict
@@ -3093,6 +3153,16 @@ petstore_client.models.tag.Tag.copy_with(self: ~_ModelT, /, **changes: Any) -> ~
 petstore_client.models.tag.Tag.id: int | None
 petstore_client.models.tag.Tag.model_config: dict
 petstore_client.models.tag.Tag.name: str | None
+petstore_client.models.tally.Tally.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.tally.Tally.__init__(self, /, **data: Any) -> None
+petstore_client.models.tally.Tally.actual_instance: dict[str, int] | petstore_client.models.medication.Medication | None
+petstore_client.models.tally.Tally.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
+petstore_client.models.tally.Tally.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.tally.Tally.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.tally.Tally.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.tally.Tally.model_config: dict
+petstore_client.models.tally.Tally.one_of_0: dict[str, int] | None
+petstore_client.models.tally.Tally.one_of_1: petstore_client.models.medication.Medication | None
 petstore_client.models.tier.Tier.LARGE = 'l'
 petstore_client.models.tier.Tier.MEDIUM = 'm'
 petstore_client.models.tier.Tier.SMALL = 's'

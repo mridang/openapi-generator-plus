@@ -2,8 +2,14 @@
 
 package options
 
+import (
+	. "petstore/pkg/models"
+)
+
 // ListPetCatalogOptions carries the parameters for the ListPetCatalog operation.
 type ListPetCatalogOptions struct {
+	/* Bucket Bucket to filter the catalog by, an integer enum with non-contiguous values */
+	Bucket *Bucket
 	/* Limit The number of pets on a page */
 	Limit *int32
 	/* Cursor Where to continue, as returned in next_cursor of the previous page */

@@ -2,15 +2,30 @@ package io.github.mridang.codegen.generators.elixir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
 
 class BetterElixirCodegenTest {
+
+  /* A mix version must be semver; an info.version that is not (Discord's "10") keeps the default. */
+  @Test
+  void aNonSemverInfoVersionDoesNotReachTheMixProject(@TempDir final Path dir) throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(spec, "openapi: 3.1.0\ninfo:\n  title: T\n  version: \"10\"\n");
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    codegen.setInputSpec(spec.toString());
+    codegen.processOpts();
+    assertThat(codegen.additionalProperties()).containsEntry("packageVersion", "1.0.0");
+  }
 
   @Test
   void quotesAndEscapesAnApiKeyNameSoItCannotBreakTheLiteral() {

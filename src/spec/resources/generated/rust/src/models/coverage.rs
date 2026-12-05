@@ -10,7 +10,7 @@
  */
 
 /// Insurance cover, including values that are keywords in some languages
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum Coverage {
     /// Represents the value "basic".
     #[default]
