@@ -416,6 +416,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         if (!relativePath.endsWith(".kt")) {
             return null;
         }
+        final String text = lines.get(index).trim();
+        if (text.startsWith("import ") || text.startsWith("package ")) {
+            return new ArrayList<>(lines);
+        }
         final int declaration = declarationContaining(lines, index);
         for (int above = declaration - 1;
                 above >= 0 && lines.get(above).trim().startsWith("@");

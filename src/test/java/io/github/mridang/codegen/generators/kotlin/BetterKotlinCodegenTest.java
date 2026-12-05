@@ -493,6 +493,20 @@ class BetterKotlinCodegenTest {
                 codegen.markLongLine("src/main/kotlin/Api.kt", lines, 2));
     }
 
+    /* ktlint never measures an import or the package line, so neither is marked. */
+    @Test
+    void anImportOrPackageLineIsNeverMarked() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        List<String> lines =
+                List.of(
+                        "package com.example." + "x".repeat(150),
+                        "",
+                        "import com.example.models." + "X".repeat(120) + " as RoundTrip" + "X".repeat(120));
+
+        assertEquals(lines, codegen.markLongLine("src/test/kotlin/ObjectSerializerTest.kt", lines, 0));
+        assertEquals(lines, codegen.markLongLine("src/test/kotlin/ObjectSerializerTest.kt", lines, 2));
+    }
+
     /* ktlint wants an empty line between a declaration and an annotated one that follows it. */
     @Test
     void theAnnotatedDeclarationKeepsAnEmptyLineFromThePreviousDeclaration() {

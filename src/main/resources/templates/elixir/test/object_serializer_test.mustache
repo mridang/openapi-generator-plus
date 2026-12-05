@@ -858,7 +858,7 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       }
 
       assert {{moduleName}}.ObjectSerializer.serialize(pet) ==
-               ~s({"id":4,"name":"n","category":{"id":1,"name":"c"},"photoUrls":["u"]})
+               ~s({"id":4,"name":"n","category":{"id":1,"name":"c","type":"standard"},"photoUrls":["u"]})
 
       assert {{moduleName}}.Models.Order.json_key_order() ==
                ["id", "petId", "quantity", "trackingId", "shipDate", "status", "complete"]
@@ -2074,7 +2074,7 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     @tag bhv: "serializationobject202"
     test "a null field is omitted on serialize while non null fields are kept" do
       category = %{{moduleName}}.Models.Category{id: nil, name: "Dogs"}
-      assert {{moduleName}}.ObjectSerializer.serialize(category) == ~s({"name":"Dogs"})
+      assert {{moduleName}}.ObjectSerializer.serialize(category) == ~s({"name":"Dogs","type":"standard"})
     end
   end
 
