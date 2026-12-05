@@ -174,7 +174,7 @@ public final class ConstraintChecks {
             return checks;
         }
         if (isPlainString(prop)) {
-            if (schema.getMinLength() != null) {
+            if (isConstraining(schema.getMinLength())) {
                 checks.add(check("minLength", schema.getMinLength().toString(),
                         "must be at least " + schema.getMinLength() + " characters long"));
             }
@@ -223,7 +223,7 @@ public final class ConstraintChecks {
             }
         }
         if (prop.isArray) {
-            if (schema.getMinItems() != null) {
+            if (isConstraining(schema.getMinItems())) {
                 checks.add(check("minItems", schema.getMinItems().toString(),
                         "must have at least " + schema.getMinItems() + " items"));
             }
@@ -233,7 +233,7 @@ public final class ConstraintChecks {
             }
         }
         if (prop.isMap) {
-            if (schema.getMinProperties() != null) {
+            if (isConstraining(schema.getMinProperties())) {
                 checks.add(check("minProperties", schema.getMinProperties().toString(),
                         "must have at least " + schema.getMinProperties() + " properties"));
             }
@@ -243,6 +243,14 @@ public final class ConstraintChecks {
             }
         }
         return checks;
+    }
+
+    /**
+     * A lower bound constrains nothing when it is zero: every length, item count and property
+     * count is at least zero. Such a bound gets no check in any language.
+     */
+    static boolean isConstraining(@Nullable Number lowerBound) {
+        return lowerBound != null && lowerBound.longValue() > 0;
     }
 
     private static boolean isPlainString(CodegenProperty prop) {

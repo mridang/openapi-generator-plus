@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
+import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import java.math.BigDecimal;
 import java.util.List;
@@ -120,6 +121,40 @@ class ConstraintChecksTest {
     assertEquals(
         List.of("must have at least 1 items", "must have at most 3 items"),
         messages(ConstraintChecks.checksFor(list, array)));
+  }
+
+  @Test
+  @DisplayName("a zero lower bound on a string, array or map constrains nothing and gets no check")
+  void zeroLowerBoundsAreNotChecked() {
+    final CodegenProperty string = new CodegenProperty();
+    string.isString = true;
+    final StringSchema text = new StringSchema();
+    text.setMinLength(0);
+    assertTrue(ConstraintChecks.checksFor(string, text).isEmpty());
+    final CodegenProperty list = new CodegenProperty();
+    list.isArray = true;
+    list.isContainer = true;
+    final ArraySchema array = new ArraySchema();
+    array.setMinItems(0);
+    assertTrue(ConstraintChecks.checksFor(list, array).isEmpty());
+    final CodegenProperty map = new CodegenProperty();
+    map.isMap = true;
+    map.isContainer = true;
+    final ObjectSchema object = new ObjectSchema();
+    object.setMinProperties(0);
+    assertTrue(ConstraintChecks.checksFor(map, object).isEmpty());
+  }
+
+  @Test
+  @DisplayName("a positive lower bound is still checked")
+  void positiveLowerBoundsAreChecked() {
+    final CodegenProperty string = new CodegenProperty();
+    string.isString = true;
+    final StringSchema text = new StringSchema();
+    text.setMinLength(1);
+    assertEquals(
+        List.of("must be at least 1 characters long"),
+        messages(ConstraintChecks.checksFor(string, text)));
   }
 
   @Test

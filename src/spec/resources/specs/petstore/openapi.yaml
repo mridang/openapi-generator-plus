@@ -4790,6 +4790,20 @@ components:
         name:
           type: string
           maxLength: 3
+        # Zero lower bounds constrain nothing (#83 follow-up): no check is emitted for them.
+        note:
+          type: string
+          minLength: 0
+        tags:
+          type: array
+          minItems: 0
+          items:
+            type: string
+        extras:
+          type: object
+          minProperties: 0
+          additionalProperties:
+            type: string
 
   # Reusable components of every kind (#56). The memo operations reference the
   # parameter, responses, request body, header, example and path item; the link
