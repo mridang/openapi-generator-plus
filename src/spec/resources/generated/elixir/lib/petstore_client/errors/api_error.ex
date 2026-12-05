@@ -423,7 +423,6 @@ defmodule PetstoreClient.Errors.ApiError do
   @doc """
   Returns `true` if `term` is an `ApiError` or one of the errors that
   specialise it (the 4xx and 5xx errors, the errors generated for a declared error schema,
-  # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
   `NetworkError`, `NetworkTimeoutError`, `StreamError` and `ResponseTooLargeError`), `false` otherwise. Elixir exceptions have no
   inheritance, so this predicate expresses the hierarchy the other SDKs
   express with subclasses.

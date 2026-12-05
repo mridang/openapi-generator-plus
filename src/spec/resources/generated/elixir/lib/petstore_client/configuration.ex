@@ -88,11 +88,9 @@ defmodule PetstoreClient.Configuration do
   ## Examples
 
       iex> PetstoreClient.Configuration.new()
-      # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
       %PetstoreClient.Configuration{base_url: "/api/v3", default_headers: %{}, call_hook: nil, validate_constraints: false}
 
       iex> PetstoreClient.Configuration.new(base_url: "https://custom.example.com")
-      # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
       %PetstoreClient.Configuration{base_url: "https://custom.example.com", default_headers: %{}, call_hook: nil, validate_constraints: false}
 
   """

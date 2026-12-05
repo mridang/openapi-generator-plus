@@ -94,7 +94,6 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticatorTest do
         PetstoreClient.Auth.OAuth.OAuth2ImplicitAuthenticator.build_authorization_url(auth, "s")
 
       assert url ==
-               # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
                "https://auth.example.com/authorize?response_type=token&client_id=my-client-id&scope=read%20write&state=s"
     end
 

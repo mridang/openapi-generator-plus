@@ -81,8 +81,8 @@ defmodule PetstoreClient.ConstraintValidator do
            value,
          prefix
        ),
+       # credo:disable-for-lines:2 Credo.Check.Readability.MaxLineLength
        do:
-         # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
          check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(
            value,
            prefix

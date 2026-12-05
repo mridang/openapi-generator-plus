@@ -940,7 +940,6 @@ defmodule PetstoreClient.Api.StoreApiTest do
 
         :gen_tcp.send(
           socket,
-          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
           "HTTP/1.1 200 OK\r\nContent-Type: #{type}\r\nContent-Length: #{byte_size(body)}\r\nConnection: close\r\n\r\n" <>
             body
         )

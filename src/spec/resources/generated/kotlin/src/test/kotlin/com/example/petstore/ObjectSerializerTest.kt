@@ -585,7 +585,7 @@ class ObjectSerializerTest {
             val category =
                 com.example.petstore.models
                     .Category(name = "x", id = 1L)
-            assertEquals("{\"id\":1,\"name\":\"x\"}", serializer.serialize(category))
+            assertEquals("{\"id\":1,\"name\":\"x\",\"type\":\"standard\"}", serializer.serialize(category))
         }
 
         @Test

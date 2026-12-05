@@ -407,7 +407,6 @@ defmodule PetstoreClient.DefaultApiClientTest do
 
         reply =
           if String.starts_with?(request, "GET /first") do
-            # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
             "HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:#{port}/second\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
           else
             "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"

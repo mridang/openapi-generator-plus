@@ -215,7 +215,6 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       {:reply, body} ->
         :gen_tcp.send(
           socket,
-          # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
           "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: #{byte_size(body)}\r\nConnection: close\r\n\r\n" <>
             body
         )
@@ -2359,7 +2358,6 @@ defmodule PetstoreClient.Auth.OAuth.OAuth2TokenManagerTest do
       assert FakeApiClient.last_url(fake_client) == "https://auth.example.com/token"
 
       assert Enum.uniq(FakeApiClient.bodies(fake_client)) == [
-               # credo:disable-for-next-line Credo.Check.Readability.MaxLineLength
                "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&client_id=device_client&device_code=dev_code"
              ]
 
