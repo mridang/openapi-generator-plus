@@ -2701,6 +2701,76 @@ class AbstractBetterCodegenTest {
         return Objects.requireNonNull((Map<String, Object>) param.vendorExtensions.get("param"));
     }
 
+    /** A codegen that marks long lines through the default placement, with PHP-like directives. */
+    private static AbstractBetterCodegen directivesCodegen() {
+        return new BetterJavaCodegen() {
+            @Override
+            @Nullable
+            protected LineLengthDirectives lineLengthDirectives(String relativePath) {
+                return new LineLengthDirectives(
+                        "/*", "*/", "ignore-next", "off", "on", java.util.regex.Pattern.compile("<<<'(\\w+)'$"));
+            }
+        };
+    }
+
+    @Test
+    void aLongCodeLineGetsTheIgnoreCommentAboveItAtItsIndent() {
+        List<String> lines = List.of("class A {", "    $x = 1;", "}");
+
+        assertEquals(
+                List.of("class A {", "    /* ignore-next */", "    $x = 1;", "}"),
+                directivesCodegen().markLongLine("A.php", lines, 1));
+    }
+
+    @Test
+    void aLongLineOfABlockCommentGetsTheDirectiveAsACommentLine() {
+        List<String> lines = List.of("    /**", "     * long text", "     */");
+
+        assertEquals(
+                List.of("    /**", "     * ignore-next", "     * long text", "     */"),
+                directivesCodegen().markLongLine("A.php", lines, 1));
+    }
+
+    /* A '*' line in code (here after a string that holds the comment delimiters) is not in a comment. */
+    @Test
+    void aStarLineOutsideABlockCommentIsMarkedAsCode() {
+        List<String> lines = List.of("    $a = ['*/*' => 1]", "    * $b;");
+
+        assertEquals(
+                List.of("    $a = ['*/*' => 1]", "    /* ignore-next */", "    * $b;"),
+                directivesCodegen().markLongLine("A.php", lines, 1));
+    }
+
+    /* A comment inside a multi-line string would become part of its text. */
+    @Test
+    void aLongLineOfAMultiLineStringTurnsTheCheckOffAroundTheString() {
+        List<String> lines = List.of("    $s = <<<'TXT'", "        long text", "        TXT;", "    $y = 2;");
+
+        assertEquals(
+                List.of(
+                        "    /* off */",
+                        "    $s = <<<'TXT'",
+                        "        long text",
+                        "        TXT;",
+                        "    /* on */",
+                        "    $y = 2;"),
+                directivesCodegen().markLongLine("A.php", lines, 1));
+    }
+
+    @Test
+    void aLineThatAlreadyCarriesItsMarkIsLeftAsItIs() {
+        List<String> code = List.of("    /* ignore-next */", "    $x = 1;");
+        List<String> string = List.of("    /* off */", "    $s = <<<'TXT'", "        long", "        TXT;", "    /* on */");
+
+        assertEquals(code, directivesCodegen().markLongLine("A.php", code, 1));
+        assertEquals(string, directivesCodegen().markLongLine("A.php", string, 2));
+    }
+
+    @Test
+    void aLanguageWithoutDirectivesLeavesEveryFileAlone() {
+        assertEquals(null, new BetterJavaCodegen().markLongLine("A.java", List.of("x"), 0));
+    }
+
     /* An option accessor named like a member of the root object type gets a Value suffix. */
     @Test
     void anAccessorNamedLikeARootObjectMemberGetsAValueSuffix() {

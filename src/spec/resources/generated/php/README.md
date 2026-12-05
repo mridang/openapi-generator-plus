@@ -1,16 +1,6 @@
-# Swagger Petstore - OpenAPI 3.0 SDK
+# t SDK
 
-Auto-generated PHP SDK client for the Swagger Petstore - OpenAPI 3.0 API.
-
-## API information
-
-Pets, owners and orders for integration tests
-
-- **Contact:** Petstore API support
-- **Contact email:** support@example.com
-- **Contact URL:** https://example.com/support
-- **License:** Apache 2.0 (https://spdx.org/licenses/Apache-2.0.html)
-- **Terms of service:** https://example.com/terms
+Auto-generated PHP SDK client for the t API.
 
 ## Requirements
 
@@ -55,15 +45,10 @@ composer require openapi/petstoreclient
 ```php statements
 use PetstoreClient\Client;
 
-$host = getenv('SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL') ?: throw new \RuntimeException('SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL is not set');
-$token = getenv('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN') ?: throw new \RuntimeException('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set');
+$host = getenv('T_BASE_URL') ?: throw new \RuntimeException('T_BASE_URL is not set');
+$token = getenv('T_TOKEN') ?: throw new \RuntimeException('T_TOKEN is not set');
 $client = Client::withToken($host, $token);
-try {
-    $result = $client->health->pingHealth();
-    print_r($result);
-} finally {
-    $client->close();
-}
+$client->close();
 ```
 
 Closing the client is graceful: a request already sent finishes, every later request fails with a `\LogicException` (`client closed`), and only the transport the SDK built is released, never a client you supplied. Calling `close()` twice is harmless. Streams that are still open are cancelled. Errors derive from `OpenAPIException`; `NetworkException` and `NetworkTimeoutException` mean no HTTP response arrived, and `TooManyRequestsException` is HTTP 429. See [SKILLS.md](SKILLS.md) for authentication, servers and error handling.
@@ -100,169 +85,15 @@ When an OAuth2 or OpenID Connect call is answered with 401, the cached access to
 
 Every operation takes an options object as its last argument, even one with no query, header, form or cookie parameter and no security scheme (`$api->operation()` with no argument still works). It accepts four fields for that one call: `timeout` (milliseconds, positive), `headers` (a name to value map that wins over a configured header of the same name), `maxRetries` (0 or more) and `rawQuery`. They replace the transport settings for that call only. `rawQuery` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\Api\Options\PingHealthOptions;
-
-function pingHealthWithinTwoSeconds(Client $client): void
-{
-    $client->health->pingHealth(new PingHealthOptions(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
-}
-```
-
 `timeout` and `maxRetries` need the bundled transport or a subclass of `AbstractApiClient`; a transport you wrote yourself against `ApiClient` sends the headers and ignores the other two.
-
-### Operations and OAuth scopes
-
-Each operation is listed with the OAuth scopes its security requirement declares. An operation whose accepted schemes name no scope lists none, and sends the scopes the authenticator is configured with.
-
-| Operation | Method and path | OAuth scopes |
-| --- | --- | --- |
-| `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
-| `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
-| `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
-| `pingHealth` | `GET /health/ping` | none |
-| `addPet` | `POST /pet` | none |
-| `addPetLabel` | `POST /pet/{petId}/label` | none |
-| `addPetLabelForm` | `POST /pet/{petId}/label` | none |
-| `addPetPhotos` | `POST /pet/{petId}/photos` | none |
-| `addPetTreatment` | `POST /pet/{petId}/treatment` | none |
-| `appendPetNote` | `POST /pet/{petId}/notes/append` | none |
-| `attachPetFiles` | `POST /pet/{petId}/attachments` | none |
-| `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
-| `deletePet` | `DELETE /pet/{petId}` | `pets:write` of `machineAuth` |
-| `downloadPetDocument` | `GET /pet/{petId}/documents/{documentId}` | none |
-| `findPetsBornOn` | `GET /pet/born-on/{bornOn}` | none |
-| `findPetsByStatus` | `GET /pet/findByStatus` | none |
-| `getExternalPetInfo` | `GET /pet/{petId}/external` | none |
-| `getMultiServerPetInfo` | `GET /pet/{petId}/multi` | none |
-| `getPetAvatar` | `GET /pet/{petId}/avatar` | none |
-| `getPetAvatarThumbnail` | `GET /pet/{petId}/avatar/thumbnail` | none |
-| `getPetById` | `GET /pet/{petId}` | none |
-| `getPetByName` | `GET /pet/byName/{name}` | none |
-| `getPetByNote` | `GET /pet/byNote` | none |
-| `getPetPassport` | `GET /pet/{petId}/passport` | none |
-| `getPetPhoto` | `GET /pet/{petId}/photos/{photoId}` | none |
-| `getPetSummary` | `GET /pet/{petId}/summary/{asOf}` | none |
-| `getPetTag` | `GET /pet/{petId}/tag/{tagName}` | none |
-| `getStagingPetInfo` | `GET /pet/{petId}/staging` | none |
-| `listPetArchive` | `GET /pet/archive` | none |
-| `listPetCatalog` | `GET /pet/catalog` | none |
-| `listPetEvents` | `GET /pet/events` | none |
-| `listPetFeed` | `GET /pet/feed` | none |
-| `listPetMatches` | `GET /pet/matches` | none |
-| `listPetNextUrl` | `GET /pet/next` | none |
-| `listPetNotes` | `GET /pet/notes` | none |
-| `listPetOffsets` | `GET /pet/offsets` | none |
-| `listPetPageNumbers` | `GET /pet/pages` | none |
-| `listPetsAfter` | `GET /pet/after` | none |
-| `postNote` | `POST /notes` | none |
-| `postNoteXml` | `POST /notes` | none |
-| `readPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
-| `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
-| `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
-| `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
-| `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
-| `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
-| `setPetAvatarThumbnail` | `PUT /pet/{petId}/avatar/thumbnail` | none |
-| `setPetPreferences` | `POST /pet/{petId}/preferences` | none |
-| `updatePet` | `PUT /pet/{petId}` | none |
-| `uploadPetCertificate` | `POST /pet/{petId}/certificate` | none |
-| `uploadPetDocument` | `POST /pet/{petId}/documents` | none |
-| `uploadPetDocumentOctet` | `POST /pet/{petId}/documents` | none |
-| `uploadPetScan` | `PUT /pet/{petId}/scan` | none |
-| `getFallback` | `GET /fallbacks/{fallbackId}` | none |
-| `getMember` | `GET /members/{memberId}` | none |
-| `getProject` | `GET /projects/{projectId}` | none |
-| `getRange` | `GET /ranges/{rangeId}` | none |
-| `getUpstream` | `GET /upstreams/{upstreamId}` | none |
-| `takeLock` | `PUT /locks/{lockId}` | none |
-| `createAccount` | `POST /store/account` | none |
-| `deleteOrder` | `DELETE /store/order/{orderId}` | none |
-| `exportOrderLines` | `GET /store/orders/lines` | none |
-| `exportOrders` | `GET /store/orders/export` | none |
-| `exportOrdersSequence` | `GET /store/orders/sequence` | none |
-| `getAuditTrail` | `GET /store/audit` | none |
-| `getBySwatch` | `GET /store/by-swatch/{pathSwatch}` | none |
-| `getDefaults` | `GET /store/defaults` | none |
-| `getDepartment` | `GET /store/department` | none |
-| `getGroupedCategories` | `GET /store/grouped-categories` | none |
-| `getInventory` | `GET /store/inventory` | none |
-| `getMatrix` | `GET /store/matrix` | none |
-| `getMemo` | `GET /store/memos/{memoId}` | none |
-| `getNativeAmount` | `GET /store/native-values/amount` | none |
-| `getNativeValues` | `GET /store/native-values` | none |
-| `getOrderById` | `GET /store/order/{orderId}` | none |
-| `getOrderByTrackingId` | `GET /store/order/by-tracking/{trackingId}` | none |
-| `getStockItem` | `GET /store/stock-item` | none |
-| `getSwatch` | `GET /store/swatch` | none |
-| `getSwatchGroups` | `GET /store/swatch-groups` | none |
-| `getTimestampGroups` | `GET /store/timestamp-groups` | none |
-| `getTree` | `GET /store/tree` | none |
-| `headMemo` | `HEAD /store/memos/{memoId}/revisions` | none |
-| `listNativeAmounts` | `GET /store/native-values/amounts` | none |
-| `optionsMemo` | `OPTIONS /store/memos/{memoId}/revisions` | none |
-| `patchMemo` | `PATCH /store/memos/{memoId}/revisions` | none |
-| `placeOrder` | `POST /store/order` | none |
-| `reserveStock` | `POST /store/reservation` | none |
-| `searchStore` | `GET /store/search` | none |
-| `submitAllowance` | `POST /store/allowance` | none |
-| `traceMemo` | `TRACE /store/memos/{memoId}/revisions` | none |
-| `watchNotices` | `GET /store/notices` | none |
-| `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
-| `watchOrders` | `GET /store/orders/events` | none |
-
-### Security schemes
-
-- `petStoreBearer`: A bearer token from the sign-in flow, sent in the Authorization header. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
 
 ### Credentials
 
-The client takes one optional credential per security scheme, named after the scheme (`new Client(petStoreBasic: $credential)`): `petStoreBasic`, `adminBasic`, `archiveDigest`, `petStoreBearer`, `serviceToken`, `apiKeyHeader`, `internalApiKey`, `apiKeyQuery`, `sessionCookie`, `apiKey`, `machineAuth`, `legacyAuth`, `userAuth`, `browserAuth`, `deviceAuth`, `adoptionAuth`, `pkceAuth`, `adoptionClientAuth`, `ssoAuth`. Each operation uses the scheme its security requirement names (the first alternative whose schemes are all configured; the schemes of one alternative are sent together) and sends no credential of another scheme. An operation has no per-call authenticator. The authenticator given first (`Client::withToken()`) is used for a secured operation only when no scheme credential is configured.
+The authenticator of a basic, bearer, API key, OAuth 2 or OpenID Connect security scheme takes its credentials as arguments, or reads each one from an environment variable when you pass `null`. Every variable is named `T_` followed by the field (`TOKEN`, `USERNAME`, `PASSWORD`, `API_KEY`, `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI`); when two schemes have a field of the same name, the scheme id sits between the two so that no scheme reads another's secret. Set the prefix with the `envVarPrefix` generator option.
 
-The authenticator of a basic, bearer, API key, OAuth 2 or OpenID Connect security scheme takes its credentials as arguments, or reads each one from an environment variable when you pass `null`. Every variable is named `SWAGGER_PETSTORE_OPEN_API_3_0_` followed by the field (`TOKEN`, `USERNAME`, `PASSWORD`, `API_KEY`, `CLIENT_ID`, `CLIENT_SECRET`, `REDIRECT_URI`); when two schemes have a field of the same name, the scheme id sits between the two so that no scheme reads another's secret. Set the prefix with the `envVarPrefix` generator option.
-
-- `PetStoreBasicAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME` for `username`.
-- `PetStoreBasicAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD` for `password`.
-- `AdminBasicAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME` for `username`.
-- `AdminBasicAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD` for `password`.
-- `ArchiveDigestAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME` for `username`.
-- `ArchiveDigestAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD` for `password`.
-- `PetStoreBearerAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BEARER_TOKEN` for `token`.
-- `ServiceTokenAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_SERVICE_TOKEN_TOKEN` for `token`.
-- `ApiKeyHeaderAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY` for `apiKey`.
-- `InternalApiKeyAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_INTERNAL_API_KEY_API_KEY` for `apiKey`.
-- `ApiKeyQueryAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_QUERY_API_KEY` for `apiKey`.
-- `SessionCookieAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_SESSION_COOKIE_API_KEY` for `apiKey`.
-- `ApiKeySchemeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_API_KEY` for `apiKey`.
-- `MachineAuthClientCredentialsAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID` for `clientId`.
-- `MachineAuthClientCredentialsAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `LegacyAuthPasswordAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID` for `clientId`.
-- `LegacyAuthPasswordAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `LegacyAuthPasswordAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME` for `username`.
-- `LegacyAuthPasswordAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD` for `password`.
-- `UserAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_ID` for `clientId`.
-- `UserAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `UserAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_USER_AUTH_REDIRECT_URI` for `redirectUri`.
-- `BrowserAuthImplicitAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID` for `clientId`.
-- `DeviceAuthDeviceAuthorizationAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID` for `clientId`.
-- `AdoptionAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID` for `clientId`.
-- `AdoptionAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `AdoptionAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI` for `redirectUri`.
-- `PkceAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID` for `clientId`.
-- `PkceAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `PkceAuthAuthorizationCodeAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI` for `redirectUri`.
-- `AdoptionClientAuthClientCredentialsAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_ID` for `clientId`.
-- `AdoptionClientAuthClientCredentialsAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_CLIENT_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `SsoAuthAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID` for `clientId`.
-- `SsoAuthAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET` for `clientSecret`.
-- `SsoAuthAuthenticator` reads `SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI` for `redirectUri`.
+This API declares no basic, bearer, API key, OAuth 2 or OpenID Connect scheme, so no variable is read.
 
 An argument always wins over the environment, an empty variable counts as unset, and the variable is read once, when the authenticator is built. A credential that is neither passed nor in the environment throws `InvalidArgumentException` at that point, so a missing credential never waits for the first request. Pass a `\Closure` token provider (`new BearerAuthenticator($host, null, fn (): string => $vault->token())`) to supply a rotating credential; it is called for every request. The base classes `BearerAuthenticator`, `BasicAuthenticator`, `ApiKeyAuthenticator`, the OAuth 2 authenticators and `OpenIdConnectAuthenticator` read no variable: only the generated authenticator of a scheme knows its name.
-
-The device authorization flow (RFC 8628) gets an OAuth2DeviceAuthorizationAuthenticator: call requestDeviceAuthorization() to get the user code and verification URI to show to the user, then pollForToken() to wait for the approval.
-
-HTTP Digest schemes get a DigestAuthenticator built from a username and a password: the first request goes without credentials, and the SDK answers the server's 401 challenge and replays the request once. The Negotiate scheme is not supported, because it needs a native Kerberos library.
 
 ### Request id
 
@@ -337,48 +168,9 @@ The SDK does not log. To log requests and responses, wrap your own PSR-18 client
 
 Every operation's options object takes a `cancellationToken` (a `CancellationToken`, with `cancel()` and `isCancelled()`). A client-level token goes in `TransportOptions::builder()->cancellationToken($token)` and is linked with the per-call one; either one cancels the call. A cancelled call raises `CancelledException` (message `The call was cancelled`), never `NetworkTimeoutException`, and it is not an `OpenAPIException`, so a catch of SDK errors never swallows it. A call whose token is already cancelled is refused before any request is sent, a token request included. With the bundled Symfony transport a request in flight is aborted (the token is checked while the client waits and reads, at least about once a second), which also ends a stream at its next read, for as long as its body is open, or a paged iteration; with a PSR-18 client the token is checked before each request is sent, with a custom `ApiClient` when the call starts, and a request already handed to either runs to its end. An authenticator receives the token of the call it authenticates as the argument of `getAuthHeaders()`. PHP runs one call at a time, so a token is cancelled from a signal handler or from code that runs during the call (an authenticator, a hook, a fiber).
 
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\CancellationToken;
-use PetstoreClient\CancelledException;
-use PetstoreClient\Api\Options\PingHealthOptions;
-
-function pingHealthCancelled(Client $client): bool
-{
-    $token = new CancellationToken();
-    $token->cancel();
-    try {
-        $client->health->pingHealth(new PingHealthOptions(cancellationToken: $token));
-    } catch (CancelledException) {
-        return false;
-    }
-
-    return true;
-}
-```
-
 ### Streaming
 
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the lower-cased headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (try/finally). `readAll()` reads the rest into memory and leaves the stream closed.
-
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\Api\Options\DownloadPetDocumentOptions;
-
-function saveTo(Client $client, int $petId, int $documentId, ?DownloadPetDocumentOptions $options, string $target): void
-{
-    $stream = $client->pet->downloadPetDocument($petId, $documentId, $options);
-    try {
-        $file = new \SplFileObject($target, 'wb');
-        echo $stream->statusCode . "\n";
-        while (!$stream->eof()) {
-            $file->fwrite($stream->read(8192));
-        }
-    } finally {
-        $stream->close();
-    }
-}
-```
 
 The call `timeout` covers the wait for the response headers and stops there. `idleTimeout` (in `TransportOptions`, default 60 seconds, `0` or `null` disables it) bounds the gap between two reads of the body and raises `NetworkTimeoutException`. Retries, redirects, token refresh and the error contract apply up to the headers exactly as for a buffered call; a request is never retried after the first body byte, and a non-2xx status raises the usual typed error with its body read up to 64 KiB and never returns a stream. A connection reset, or a body that ends before its declared `Content-Length`, raises `StreamException`, a `NetworkException` with status 0. `client.close()` cancels the streams that are still open, and their next read raises the closed-client error. A custom transport that does not implement `sendStreaming` (the `StreamingApiClient` interface) fails a stream call with `BadMethodCallException` naming it, and its buffered calls keep working.
 
@@ -386,56 +178,11 @@ An operation whose request body is raw binary (`type: string, format: binary`) t
 
 An operation whose success response is JSON Lines (`application/x-ndjson`, `application/jsonl`, `application/jsonlines`), a JSON text sequence (`application/json-seq`, or a `+json-seq` type such as `application/geo+json-seq`) or server-sent events (`text/event-stream`) has no buffered method. It has a `<operation>Stream` method that takes the operation's parameters, its options object and a trailing `StreamOptions`, and returns a `\Generator` of the schema type or an `SseStream<T>` of `ServerSentEvent<T>` (`id`, `event`, `data`, `retry` and the raw `data` text; `T` is the schema of the `data`, or a string). Iterate it, and close it when you stop early (leave the `foreach`; an `SseStream` also has `close()`, and a stream that is dropped releases its connection). A JSON Lines line or JSON sequence record that does not decode, and a line or event longer than `maxEventBytes` (1 MiB), raise `SerializationException` and end the stream. A JSON sequence record starts with the RS byte (0x1E) and may span lines; a body with no RS byte is an error naming record 1.
 
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\Api\Options\ExportOrderLinesOptions;
-
-function readFeed(Client $client, ?ExportOrderLinesOptions $options): void
-{
-    foreach ($client->store->exportOrderLinesStream($options) as $item) {
-        print_r($item);
-    }
-}
-```
-
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\Api\Options\WatchNoticesOptions;
-
-function followEvents(Client $client, ?WatchNoticesOptions $options): void
-{
-    $feed = $client->store->watchNoticesStream($options);
-    try {
-        foreach ($feed as $event) {
-            echo $event->raw . "\n";
-        }
-    } finally {
-        $feed->close();
-    }
-}
-```
-
 An event stream reconnects when the connection ends, fails or stays silent for the idle timeout: it asks again with fresh headers and `Last-Event-ID`, waits the server's `retry` value or `reconnectDelay` (1 second, doubling to 30 seconds with jitter), and raises the last failure after `maxReconnects` failures in a row without an event (5; 0 for a request with a body; `-1` is unlimited). It never reconnects after a 204, a status other than 408, 429 and 5xx, a response that is not `text/event-stream`, a cancellation or `client.close()`. An event named `error` raises `ApiException` with the response status and the data as its body, and a comment line such as a heartbeat counts as activity for the idle timeout. The generator option `sseTerminator` names a data value (such as `[DONE]`) that ends the stream and is not delivered. `StreamOptions` also takes `idleTimeout` and `lastEventId`.
 
 ### Pagination
 
 An operation that returns a list one page at a time has a `<operation>Pages` method next to its plain method. It takes the same parameters in the same order and returns a `Paginator<T, C>`, where `T` is the item type and `C` is the type of the cursor parameter. The method sends no request: the first request goes out when you first read an item or a page, and each next request goes out only when you ask for more, so stopping early sends nothing further and leaves nothing to close. Iterate the paginator for the items, call `items()` for the same items as a generator, or call `pages()` for `Page<T, C>` values with `items`, `nextCursor` and `result`, the same `ApiResult` that the `WithHttpInfo` variant returns, so the status and headers stay reachable. Iterating again starts again from the starting position.
-
-```php file
-use PetstoreClient\Client;
-use PetstoreClient\Api\Options\ListPetCatalogOptions;
-
-function listEverything(Client $client, ?ListPetCatalogOptions $options): void
-{
-    $list = $client->pet->listPetCatalogPages($options);
-    foreach ($list as $item) {
-        print_r($item);
-    }
-    foreach ($list->pages() as $page) {
-        echo count($page->items) . ' items, status ' . $page->result->statusCode . "\n";
-    }
-}
-```
 
 The cursor you pass to the method is the starting position, and the next cursor of a page resumes the list: pass it as the starting cursor of a new call. The page size and every other parameter, option and header are repeated unchanged on each page request, and each page is an ordinary call with its own retries, timeout, redirects, authentication and redaction. An error on a later page is raised from the read that needed it, after the items of the earlier pages were delivered, and ends the iteration; the SDK never skips a page. A list ends when the next cursor is absent, `null` or empty, and an empty page with a next cursor continues. A page that returns the cursor that was just sent raises `PaginationException`, a direct child of `OpenAPIException`, after its items were delivered, instead of looping. There is no total limit and no collect-all: stop the loop when you have enough.
 
@@ -498,14 +245,14 @@ follow from PSR-18 being a deliberately minimal, send-only contract:
 
 ### Testing your code
 
-Every API group has an interface (`AdoptionsApiInterface`) and the client has one (`ClientInterface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
+Every API group has an interface (`DefaultApiInterface`) and the client has one (`ClientInterface`), so a test can replace the SDK with a hand-written fake: no mocking library, no network.
 
 ```php file
-use PetstoreClient\Api\AdoptionsApiInterface;
+use PetstoreClient\Api\DefaultApiInterface;
 use PetstoreClient\ClientInterface;
 
 // Code under test takes the group interface, never the generated class.
-function useGroup(AdoptionsApiInterface $api): void
+function useGroup(DefaultApiInterface $api): void
 {
 }
 
@@ -533,7 +280,7 @@ function fake(string $interface): object
     return eval('return new class implements \\' . ltrim($interface, '\\') . ' { public array $calls = []; ' . $methods . ' };');
 }
 
-useGroup(fake(AdoptionsApiInterface::class));
+useGroup(fake(DefaultApiInterface::class));
 ```
 
 A new operation in the API adds a method to the interface, so a fake that implements the whole interface stops compiling after you regenerate; generate the fake from the interface as above, or extend a base fake, so only the operation you fake is written.
@@ -555,7 +302,7 @@ vendor/bin/pest
 - Name: `openapi/petstoreclient`
 - Namespace: `PetstoreClient`
 - Version: `2.4.1`
-- License: Apache-2.0
+- License: MIT
 - Authors: 
 
 ### Versioning
@@ -672,7 +419,7 @@ through a local HTTP-CONNECT bridge or configure it at the OS level.
 
 ### `LICENSE` file is not auto-emitted
 
-The package manifest declares Apache-2.0, but no `LICENSE` / `LICENSE.md` file
+The package manifest declares MIT, but no `LICENSE` / `LICENSE.md` file
 is generated alongside the sources. Drop the appropriate license text
 into the generated tree as part of your release pipeline before
 publishing to a registry — most registries warn or block on a missing

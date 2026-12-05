@@ -12,14 +12,14 @@ use PetstoreClient\Test\RecordingCallHook;
 test('a default constructed or built configuration uses the base URL from the spec', function (): void {
     $config = new Configuration();
 
-    expect($config->baseUrl)->toBe('/api/v3');
+    expect($config->baseUrl)->toBe('http://localhost');
     expect($config->defaultHeaders)->toBe([]);
 })->group('config018');
 
 test('builder produces correct defaults', function (): void {
     $config = Configuration::builder()->build();
 
-    expect($config->baseUrl)->toBe('/api/v3');
+    expect($config->baseUrl)->toBe('http://localhost');
     expect($config->defaultHeaders)->toBe([]);
 })->group('config005');
 
@@ -211,7 +211,7 @@ test('the default configuration factory returns the spec base URL', function ():
     $config = Configuration::defaultConfiguration();
 
     expect($config)->toBeInstanceOf(Configuration::class);
-    expect($config->baseUrl)->toBe('/api/v3');
+    expect($config->baseUrl)->toBe('http://localhost');
     expect($config->defaultHeaders)->toBe([]);
 })->group('config019');
 
@@ -361,6 +361,7 @@ test('the README names the published package and the proxy setter that exists', 
 test('file upload parameters are typed as the file object the options require', function (): void {
     $skills = (string) file_get_contents(__DIR__ . '/../SKILLS.md');
 
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect($skills)->toContain('Multipart file parameters are typed as `BodySource` (`BodySource[]` for a multi-file field)');
     expect($skills)->not->toContain('SplFileInfo');
 })->group('langphp043');
@@ -423,6 +424,7 @@ test('a call hook set on the builder is returned by the configuration', function
 test('a configuration has no call hook unless one was set', function (): void {
     expect(Configuration::builder()->build()->getCallHook())->toBeNull();
     expect((new Configuration())->getCallHook())->toBeNull();
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect(Configuration::builder()->callHook(new RecordingCallHook())->callHook(null)->build()->getCallHook())->toBeNull();
 })->group('langphp046');
 
@@ -439,8 +441,8 @@ test('a configuration built through the builder returns the base URL set on the 
 })->group('config026');
 
 test('the default configuration and builder both use the base URL declared in the specification', function (): void {
-    expect((new Configuration())->baseUrl)->toBe('/api/v3');
-    expect(Configuration::builder()->build()->baseUrl)->toBe('/api/v3');
+    expect((new Configuration())->baseUrl)->toBe('http://localhost');
+    expect(Configuration::builder()->build()->baseUrl)->toBe('http://localhost');
 })->group('misc276');
 
 test('each call to the default configuration returns a distinct configuration object', function (): void {
@@ -525,7 +527,6 @@ test('a generated SDK ships a quickstart example that builds a client and calls 
 
     expect($quickstart)->toContain("require __DIR__ . '/../vendor/autoload.php';");
     expect($quickstart)->toContain('$client = Client::withToken($host, $token);');
-    expect($quickstart)->toContain('$client->health->pingHealth();');
     expect($quickstart)->toContain('$client->close();');
 })->group('langswift086');
 
@@ -533,7 +534,7 @@ test('the quickstart reads the host and token from the environment and holds no 
     $quickstart = examplesRootFile('examples/quickstart.php');
     $readme = examplesRootFile('README.md');
 
-    foreach (['SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL', 'SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN'] as $name) {
+    foreach (['T_BASE_URL', 'T_TOKEN'] as $name) {
         expect($quickstart)->toContain("getenv('" . $name . "')");
         expect($readme)->toContain($name);
     }
@@ -580,6 +581,7 @@ test('no fence tagged with the SDK language holds a placeholder line', function 
             foreach (explode("\n", $body) as $line) {
                 $stripped = trim($line);
                 expect($stripped === '...' || str_contains($line, '(...)'))->toBeFalse($name . ': ' . $line);
+                /* phpcs:ignore Generic.Files.LineLength.TooLong */
                 expect(str_starts_with($stripped, '<') && str_ends_with($stripped, '>'))->toBeFalse($name . ': ' . $line);
                 expect($line)->not->toContain('$api->');
                 expect($line)->not->toContain('$body');
