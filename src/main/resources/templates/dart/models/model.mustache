@@ -1140,7 +1140,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is {{classname}}{{#vars}} &&
-        {{#isArray}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isArray}}{{^isArray}}{{#isMap}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isMap}}{{^isMap}}{{#isByteArray}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isByteArray}}{{^isByteArray}}{{name}} == other.{{name}}{{/isByteArray}}{{/isMap}}{{/isArray}}{{/vars}}{{#isAdditionalPropertiesTrue}} &&
+        {{#isArray}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isArray}}{{^isArray}}{{#isMap}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isMap}}{{^isMap}}{{#isByteArray}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isByteArray}}{{^isByteArray}}{{#isFreeFormObject}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isFreeFormObject}}{{^isFreeFormObject}}{{#isAnyType}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isAnyType}}{{^isAnyType}}{{name}} == other.{{name}}{{/isAnyType}}{{/isFreeFormObject}}{{/isByteArray}}{{/isMap}}{{/isArray}}{{/vars}}{{#isAdditionalPropertiesTrue}} &&
         const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties){{/isAdditionalPropertiesTrue}};
   }
 
@@ -1150,7 +1150,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([{{#vars}}{{#isArray}}const DeepCollectionEquality().hash({{name}}){{/isArray}}{{^isArray}}{{#isMap}}const DeepCollectionEquality().hash({{name}}){{/isMap}}{{^isMap}}{{#isByteArray}}const DeepCollectionEquality().hash({{name}}){{/isByteArray}}{{^isByteArray}}{{name}}{{/isByteArray}}{{/isMap}}{{/isArray}}{{^-last}}, {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}{{#hasVars}}, {{/hasVars}}const DeepCollectionEquality().hash(additionalProperties){{/isAdditionalPropertiesTrue}}]);
+  int get hashCode => Object.hashAll([{{#vars}}{{#isArray}}const DeepCollectionEquality().hash({{name}}){{/isArray}}{{^isArray}}{{#isMap}}const DeepCollectionEquality().hash({{name}}){{/isMap}}{{^isMap}}{{#isByteArray}}const DeepCollectionEquality().hash({{name}}){{/isByteArray}}{{^isByteArray}}{{#isFreeFormObject}}const DeepCollectionEquality().hash({{name}}){{/isFreeFormObject}}{{^isFreeFormObject}}{{#isAnyType}}const DeepCollectionEquality().hash({{name}}){{/isAnyType}}{{^isAnyType}}{{name}}{{/isAnyType}}{{/isFreeFormObject}}{{/isByteArray}}{{/isMap}}{{/isArray}}{{^-last}}, {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}{{#hasVars}}, {{/hasVars}}const DeepCollectionEquality().hash(additionalProperties){{/isAdditionalPropertiesTrue}}]);
 
   /// Dumps every field{{#isAdditionalPropertiesTrue}} and the additionalProperties map{{/isAdditionalPropertiesTrue}}; lists, maps
   /// and byte data render element-wise through Dart's own container output.

@@ -124,7 +124,7 @@ class AllowanceTier {
     return other is AllowanceTier &&
         level == other.level &&
         name == other.name &&
-        meta == other.meta &&
+        const DeepCollectionEquality().equals(meta, other.meta) &&
         serial == other.serial &&
         note == other.note &&
         const DeepCollectionEquality().equals(tags, other.tags) &&
@@ -140,7 +140,7 @@ class AllowanceTier {
   int get hashCode => Object.hashAll([
     level,
     name,
-    meta,
+    const DeepCollectionEquality().hash(meta),
     serial,
     note,
     const DeepCollectionEquality().hash(tags),

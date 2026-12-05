@@ -8551,11 +8551,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** Whether the items of an array schema are a union, inline or referenced (D235). */
     @SuppressWarnings("rawtypes")
-    private boolean itemsAreUnion(final Schema array) {
-        if (!ModelUtils.isArraySchema(array)) {
+    private boolean itemsAreUnion(final Schema container) {
+        final Schema items;
+        if (ModelUtils.isArraySchema(container)) {
+            items = ModelUtils.getSchemaItems(container);
+        } else if (ModelUtils.isMapSchema(container)
+                && container.getAdditionalProperties() instanceof Schema) {
+            items = (Schema) container.getAdditionalProperties();
+        } else {
             return false;
         }
-        final Schema items = ModelUtils.getSchemaItems(array);
         if (items == null) {
             return false;
         }
