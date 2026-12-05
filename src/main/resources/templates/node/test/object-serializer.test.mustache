@@ -3817,6 +3817,7 @@ describe('ObjectSerializer union variants', () => {
     expect(() => ObjectSerializer.serialize(wrapped)).toThrow(SerializationError);
     expect(() => ObjectSerializer.serialize(wrapped)).toThrow('is not a variant of PetFood');
   });
+
 });
 
 describe('ObjectSerializer misc behaviours', () => {
@@ -4264,7 +4265,17 @@ function roundTripEquals(first: unknown, second: unknown): boolean {
   if (Array.isArray(first) && Array.isArray(second)) {
     return first.length === second.length && first.every((item: unknown, index: number) => roundTripEquals(item, second[index]));
   }
+  if (isRoundTripRecord(first) && isRoundTripRecord(second)) {
+    const keys = Object.keys(first);
+    return keys.length === Object.keys(second).length
+      && keys.every((key) => Object.prototype.hasOwnProperty.call(second, key) && roundTripEquals(first[key], second[key]));
+  }
   return first === second;
+}
+
+/** Whether a value is a plain JSON object (a map), compared by its entries rather than its identity. */
+function isRoundTripRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value) && Object.getPrototypeOf(value) === Object.prototype;
 }
 
 /** Draws a JSON value for a round-trip schema from the faker. */

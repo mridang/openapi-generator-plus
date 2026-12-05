@@ -165,22 +165,22 @@ function check{{{classname}}}(value: Record<string, unknown>, prefix: string): v
       }
 {{/isPattern}}
 {{#isMinimum}}
-      if (Number(property) < {{{limit}}}) {
+      if (Number(property) < {{{limitDouble}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
 {{/isMinimum}}
 {{#isMaximum}}
-      if (Number(property) > {{{limit}}}) {
+      if (Number(property) > {{{limitDouble}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-      if (Number(property) <= {{{limit}}}) {
+      if (Number(property) <= {{{limitDouble}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-      if (Number(property) >= {{{limit}}}) {
+      if (Number(property) >= {{{limitDouble}}}) {
         ConstraintValidator.refuse(path, {{#lambda.tsString}}{{{message}}}{{/lambda.tsString}});
       }
 {{/isExclusiveMaximum}}

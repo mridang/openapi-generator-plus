@@ -6566,7 +6566,28 @@ function roundTripEquals(first: unknown, second: unknown): boolean {
       )
     );
   }
+  if (isRoundTripRecord(first) && isRoundTripRecord(second)) {
+    const keys = Object.keys(first);
+    return (
+      keys.length === Object.keys(second).length &&
+      keys.every(
+        (key) =>
+          Object.prototype.hasOwnProperty.call(second, key) &&
+          roundTripEquals(first[key], second[key]),
+      )
+    );
+  }
   return first === second;
+}
+
+/** Whether a value is a plain JSON object (a map), compared by its entries rather than its identity. */
+function isRoundTripRecord(value: unknown): value is Record<string, unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.getPrototypeOf(value) === Object.prototype
+  );
 }
 
 /** Draws a JSON value for a round-trip schema from the faker. */
