@@ -12,15 +12,83 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
-public record AllowanceTier
+public record AllowanceTier : global::System.Text.Json.Serialization.IJsonOnDeserialized
 {
+    /// <summary>
+    /// Parameterless constructor used by System.Text.Json. Required members are
+    /// populated through their init accessors during deserialization, so no
+    /// constructor parameters are needed. This keeps the type trim-safe:
+    /// ILLink cannot strip the names of constructor parameters that do not
+    /// exist, so the model deserializes correctly under
+    /// <c>PublishTrimmed</c>/Blazor WASM, unlike a parameterized
+    /// <c>[JsonConstructor]</c>.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonConstructor]
+    public AllowanceTier() { }
+
+    /// <summary>
+    /// Convenience constructor accepting every required property.
+    /// <c>[SetsRequiredMembers]</c> declares that it satisfies the
+    /// <c>required</c> members, so existing <c>new AllowanceTier(...)</c> call
+    /// sites keep compiling. Its parameter names are never read by the
+    /// serializer, so they are safe to trim.
+    /// </summary>
+    [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
+    public AllowanceTier(string _default)
+    {
+        this.Default = _default;
+    }
+
     [JsonPropertyName("level")]
     public int? Level { get; init; }
 
     [JsonPropertyName("name")]
     public string? Name { get; init; }
 
-    /// <summary>Value-equality based on all declared fields.</summary>
+    [JsonRequired]
+    [JsonPropertyName("default")]
+    public required string Default
+    {
+        get => _default;
+        init => _default = value;
+    }
+
+    private readonly string _default = null!;
+
+    [JsonPropertyName("meta")]
+    public object? Meta { get; init; }
+
+    [JsonPropertyName("serial")]
+    public long? Serial { get; init; }
+
+    [JsonPropertyName("note")]
+    public string? Note { get; init; }
+
+    [JsonPropertyName("tags")]
+    public List<string>? Tags { get; init; }
+
+    [JsonPropertyName("extras")]
+    public Dictionary<string, string>? Extras { get; init; }
+
+    /// <summary>
+    /// Runs after a payload is decoded into this model. A required property
+    /// that arrived as an explicit null is refused here, with a
+    /// <see cref="System.Text.Json.JsonException"/>. Nothing is checked when a
+    /// model is constructed in code: the check belongs to decoding only.
+    /// </summary>
+    void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()
+    {
+        if (_default is null)
+        {
+            throw new System.Text.Json.JsonException(
+                "Required property 'default' on AllowanceTier was null"
+            );
+        }
+    }
+
+    /// <summary>Value-equality based on all declared fields. Generated so
+    /// model instances work correctly as HashSet/Dictionary keys and in
+    /// test assertions.</summary>
     public virtual bool Equals(AllowanceTier? other)
     {
         return other is not null
@@ -28,6 +96,18 @@ public record AllowanceTier
                 ReferenceEquals(this, other)
                 || EqualityComparer<int?>.Default.Equals(this.Level, other.Level)
                     && EqualityComparer<string?>.Default.Equals(this.Name, other.Name)
+                    && EqualityComparer<string>.Default.Equals(this.Default, other.Default)
+                    && EqualityComparer<object?>.Default.Equals(this.Meta, other.Meta)
+                    && EqualityComparer<long?>.Default.Equals(this.Serial, other.Serial)
+                    && EqualityComparer<string?>.Default.Equals(this.Note, other.Note)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Tags,
+                        other.Tags
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Extras,
+                        other.Extras
+                    )
             );
     }
 
@@ -36,6 +116,12 @@ public record AllowanceTier
         HashCode hash = default;
         hash.Add(this.Level);
         hash.Add(this.Name);
+        hash.Add(this.Default);
+        hash.Add(this.Meta);
+        hash.Add(this.Serial);
+        hash.Add(this.Note);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Tags));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Extras));
         return hash.ToHashCode();
     }
 
@@ -46,6 +132,15 @@ public record AllowanceTier
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Level=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Level));
         sb.Append(", Name=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Name));
+        sb.Append(", Default=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Default));
+        sb.Append(", Meta=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Meta));
+        sb.Append(", Serial=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Serial));
+        sb.Append(", Note=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Note));
+        sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
+        sb.Append(", Extras=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Extras));
         sb.Append('}');
         return sb.ToString();
     }

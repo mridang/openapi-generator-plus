@@ -130,6 +130,10 @@ var constraintsAllowanceTierName = []constraintCheck{
 	{kind: constraintMaxLength, limit: 3, rule: "must be at most 3 characters long"},
 }
 
+var constraintsAllowanceTierSerial = []constraintCheck{
+	{kind: constraintMaximum, limit: 18014398509481983, rule: "must be less than or equal to 18014398509481983"},
+}
+
 var constraintsEdgeCasesSlug = []constraintCheck{
 	{kind: constraintPattern, pattern: "^\\d+/[a-z]+$", rule: "must match the pattern ^\\d+/[a-z]+$"},
 }
@@ -464,6 +468,9 @@ func validateAllowanceTierConstraints(o *models.AllowanceTier, path string) erro
 		return err
 	}
 	if err := checkConstraints(o.Name, joinConstraintPath(path, "name"), constraintsAllowanceTierName); err != nil {
+		return err
+	}
+	if err := checkConstraints(o.Serial, joinConstraintPath(path, "serial"), constraintsAllowanceTierSerial); err != nil {
 		return err
 	}
 	return nil

@@ -174,6 +174,11 @@ def _check_allowance_tier(value: Any, prefix: str) -> None:
         path = _join(prefix, "name")
         if isinstance(field_value, str) and len(field_value) > 3:
             _refuse(path, "must be at most 3 characters long")
+    field_value = getattr(value, "serial", None)
+    if field_value is not None:
+        path = _join(prefix, "serial")
+        if _is_number(field_value) and field_value > 18014398509481983:
+            _refuse(path, "must be less than or equal to 18014398509481983")
 
 
 def _check_edge_cases(value: Any, prefix: str) -> None:

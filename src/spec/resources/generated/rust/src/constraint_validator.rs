@@ -367,6 +367,15 @@ impl Validated for crate::models::AllowanceTier {
             }];
             check(&self.name, &join(path, "name"), CHECKS)?;
         }
+        {
+            const CHECKS: &[Check] = &[Check {
+                kind: Kind::Maximum,
+                limit: 1.8014398509481984E16,
+                pattern: "",
+                rule: "must be less than or equal to 18014398509481983",
+            }];
+            check(&self.serial, &join(path, "serial"), CHECKS)?;
+        }
         Ok(())
     }
 }

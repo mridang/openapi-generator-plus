@@ -28,7 +28,8 @@ use serde::{Deserialize, Serialize};
 /// let v = JsonValue::from(serde_json::json!({ "key": "value" }));
 /// assert!(v.is_object());
 /// ```
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+/// Defaults to JSON `null`, so a model that derives `Default` over a free-form field compiles.
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct JsonValue(serde_json::Value);
 

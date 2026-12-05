@@ -16,12 +16,27 @@ defmodule PetstoreClient.Models.AllowanceTier do
 
   @type t :: %__MODULE__{
           level: integer() | nil,
-          name: String.t() | nil
+          name: String.t() | nil,
+          default: String.t(),
+          meta: map() | nil,
+          serial: integer() | nil,
+          note: String.t() | nil,
+          tags: [String.t()] | nil,
+          extras: %{String.t() => String.t()} | nil
         }
 
+  @enforce_keys [
+    :default
+  ]
   defstruct [
     :level,
-    :name
+    :name,
+    :default,
+    :meta,
+    :serial,
+    :note,
+    :tags,
+    :extras
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -29,7 +44,13 @@ defmodule PetstoreClient.Models.AllowanceTier do
   def attribute_map do
     %{
       level: "level",
-      name: "name"
+      name: "name",
+      default: "default",
+      meta: "meta",
+      serial: "serial",
+      note: "note",
+      tags: "tags",
+      extras: "extras"
     }
   end
 
@@ -44,7 +65,13 @@ defmodule PetstoreClient.Models.AllowanceTier do
   def json_key_order do
     [
       "level",
-      "name"
+      "name",
+      "default",
+      "meta",
+      "serial",
+      "note",
+      "tags",
+      "extras"
     ]
   end
 
@@ -67,6 +94,7 @@ defmodule PetstoreClient.Models.AllowanceTier do
   @spec required_fields() :: [String.t()]
   def required_fields do
     []
+    |> List.insert_at(-1, "default")
   end
 
   @doc """
@@ -95,7 +123,13 @@ defmodule PetstoreClient.Models.AllowanceTier do
   def openapi_types do
     %{
       level: "integer()",
-      name: "String.t()"
+      name: "String.t()",
+      default: "String.t()",
+      meta: "map()",
+      serial: "integer()",
+      note: "String.t()",
+      tags: "[String.t()]",
+      extras: "%{String.t() => String.t()}"
     }
   end
 end

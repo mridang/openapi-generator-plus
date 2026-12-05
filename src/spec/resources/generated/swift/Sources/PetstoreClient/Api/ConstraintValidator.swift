@@ -348,6 +348,15 @@ extension AllowanceTier: ConstraintValidated {
           rule: "must be at most 3 characters long")
       ]
     ),
+    (
+      "serial",
+      [
+        ConstraintCheck(
+          .maximum,
+          integerLimit: 18_014_398_509_481_983,
+          rule: "must be less than or equal to 18014398509481983")
+      ]
+    ),
   ]
 
   func validateConstraints(path: String) throws {
@@ -357,6 +366,9 @@ extension AllowanceTier: ConstraintValidated {
     try ConstraintValidator.check(
       self.name, path: ConstraintValidator.join(path, "name"),
       checks: Self.constraintChecks.first { $0.name == "name" }?.checks ?? [])
+    try ConstraintValidator.check(
+      self.serial, path: ConstraintValidator.join(path, "serial"),
+      checks: Self.constraintChecks.first { $0.name == "serial" }?.checks ?? [])
   }
 }
 

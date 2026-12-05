@@ -13,6 +13,7 @@ use super::*;
 
 /// Pet A pet in the store. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
 /// See <https://example.com/docs/pet> Learn more about the Pet model
+
 /// Typed enum for Pet.status.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum PetStatusEnum {

@@ -13,6 +13,19 @@ from pydantic import ConfigDict, Field
 from pydantic import StrictInt, StrictStr
 from petstore_client._types import ApiModel, hash_model
 from typing import Dict, List, Optional
+from enum import Enum
+
+
+class AllowanceGradeEnum(str, Enum):
+    """Allowance - grade"""
+
+    NUMBER_1 = 1
+    NUMBER_2 = 2
+    NUMBER_3 = 3
+
+    def __str__(self) -> str:
+        """The wire value, so interpolating a member gives the text the server sees."""
+        return str(self.value)
 
 
 class Allowance(ApiModel):
@@ -25,6 +38,7 @@ class Allowance(ApiModel):
         default=None, alias="count", ge=-2147483648, le=2147483647
     )
     ratio: Optional[LaxFloat] = Field(default=None, alias="ratio")
+    grade: Optional[AllowanceGradeEnum] = Field(default=None, alias="grade")
     step: Optional[StrictInt] = Field(
         default=None, alias="step", ge=-2147483648, le=2147483647
     )

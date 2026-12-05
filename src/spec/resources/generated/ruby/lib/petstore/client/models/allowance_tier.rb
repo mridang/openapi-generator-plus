@@ -24,7 +24,13 @@ module Petstore::Client
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         level: 'level',
-        name: 'name'
+        name: 'name',
+        default: 'default',
+        meta: 'meta',
+        serial: 'serial',
+        note: 'note',
+        tags: 'tags',
+        extras: 'extras'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -35,7 +41,13 @@ module Petstore::Client
       # unknown one; a model never checks it when it is built.
       OPENAPI_TYPES = {
         level: 'Integer',
-        name: 'String'
+        name: 'String',
+        default: 'String',
+        meta: 'Object',
+        serial: 'Integer',
+        note: 'String',
+        tags: 'Array<String>',
+        extras: 'Hash<String, String>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -112,6 +124,12 @@ module Petstore::Client
 
       attribute :level, Types::Any.optional.meta(omittable: true)
       attribute :name, Types::Any.optional.meta(omittable: true)
+      attribute :default, Types::Required
+      attribute :meta, Types::Any.optional.meta(omittable: true)
+      attribute :serial, Types::Any.optional.meta(omittable: true)
+      attribute :note, Types::Any.optional.meta(omittable: true)
+      attribute :tags, Types::Any.optional.meta(omittable: true)
+      attribute :extras, Types::Any.optional.meta(omittable: true)
     end
   end
 end

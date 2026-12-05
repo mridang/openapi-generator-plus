@@ -10,7 +10,9 @@
 
 package com.example.petstore.models;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -18,6 +20,59 @@ import javax.annotation.Nullable;
 /** Allowance. */
 @com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = Allowance.Builder.class)
 public class Allowance {
+
+  /** Allowed values for the {@code grade} property. */
+  public enum GradeEnum {
+    /** The {@code 1} value. */
+    NUMBER_1(1),
+    /** The {@code 2} value. */
+    NUMBER_2(2),
+    /** The {@code 3} value. */
+    NUMBER_3(3);
+
+    private final int value;
+
+    GradeEnum(int value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public int getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static GradeEnum fromValue(int value) {
+      for (GradeEnum b : values()) {
+        if (b.value == value) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum GradeEnum");
+    }
+  }
 
   /** The {@code label} property. */
   @JsonProperty("label")
@@ -33,6 +88,11 @@ public class Allowance {
   @JsonProperty("ratio")
   @Nullable
   public final Double ratio;
+
+  /** The {@code grade} property. */
+  @JsonProperty("grade")
+  @Nullable
+  public final GradeEnum grade;
 
   /** The {@code step} property. */
   @JsonProperty("step")
@@ -72,6 +132,7 @@ public class Allowance {
     this.label = builder.label;
     this.count = builder.count;
     this.ratio = builder.ratio;
+    this.grade = builder.grade;
     this.step = builder.step;
     this.codes =
         builder.codes == null
@@ -108,6 +169,7 @@ public class Allowance {
     builder.label = this.label;
     builder.count = this.count;
     builder.ratio = this.ratio;
+    builder.grade = this.grade;
     builder.step = this.step;
     builder.codes = this.codes;
     builder.limits = this.limits;
@@ -128,6 +190,7 @@ public class Allowance {
     @Nullable private String label;
     @Nullable private Integer count;
     @Nullable private Double ratio;
+    @Nullable private GradeEnum grade;
     @Nullable private Integer step;
     @Nullable private List<String> codes;
     @Nullable private Map<String, Integer> limits;
@@ -169,6 +232,18 @@ public class Allowance {
     @JsonProperty("ratio")
     public Builder ratio(@Nullable Double ratio) {
       this.ratio = ratio;
+      return this;
+    }
+
+    /**
+     * Sets the "grade" property.
+     *
+     * @param grade the new value
+     * @return this builder
+     */
+    @JsonProperty("grade")
+    public Builder grade(@Nullable GradeEnum grade) {
+      this.grade = grade;
       return this;
     }
 
@@ -272,6 +347,7 @@ public class Allowance {
     return java.util.Objects.equals(this.label, other.label)
         && java.util.Objects.equals(this.count, other.count)
         && java.util.Objects.equals(this.ratio, other.ratio)
+        && java.util.Objects.equals(this.grade, other.grade)
         && java.util.Objects.equals(this.step, other.step)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.codes, other.codes)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.limits, other.limits)
@@ -285,6 +361,7 @@ public class Allowance {
         label,
         count,
         ratio,
+        grade,
         step,
         com.example.petstore.ObjectSerializer.structuralHashCode(codes),
         com.example.petstore.ObjectSerializer.structuralHashCode(limits),
@@ -299,6 +376,7 @@ public class Allowance {
     sb.append("label=").append(label);
     sb.append(", count=").append(count);
     sb.append(", ratio=").append(ratio);
+    sb.append(", grade=").append(grade);
     sb.append(", step=").append(step);
     sb.append(", codes=").append(com.example.petstore.ObjectSerializer.structuralToString(codes));
     sb.append(", limits=").append(com.example.petstore.ObjectSerializer.structuralToString(limits));

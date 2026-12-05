@@ -39,6 +39,9 @@ class Allowance implements \Ds\Hashable, \Stringable
     #[SerializedName('ratio')]
     public readonly ?float $ratio;
 
+    #[SerializedName('grade')]
+    public readonly ?AllowanceGradeEnum $grade;
+
     #[SerializedName('step')]
     public readonly ?int $step;
 
@@ -66,6 +69,7 @@ class Allowance implements \Ds\Hashable, \Stringable
         ?string $label = null,
         ?int $count = null,
         ?float $ratio = null,
+        ?AllowanceGradeEnum $grade = null,
         ?int $step = null,
         ?\Ds\Vector $codes = null,
         ?\Ds\Map $limits = null,
@@ -75,6 +79,7 @@ class Allowance implements \Ds\Hashable, \Stringable
         $this->label = $label;
         $this->count = $count;
         $this->ratio = $ratio;
+        $this->grade = $grade;
         $this->step = $step;
         $this->codes = $codes;
         $this->limits = $limits;
@@ -91,6 +96,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,
@@ -108,6 +114,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,
@@ -125,6 +132,25 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $ratio,
+            grade: $this->grade,
+            step: $this->step,
+            codes: $this->codes,
+            limits: $this->limits,
+            tier: $this->tier,
+            parts: $this->parts,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with grade replaced. This model is not changed.
+     */
+    public function withGrade(?AllowanceGradeEnum $grade): self
+    {
+        return new self(
+            label: $this->label,
+            count: $this->count,
+            ratio: $this->ratio,
+            grade: $grade,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,
@@ -142,6 +168,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $step,
             codes: $this->codes,
             limits: $this->limits,
@@ -161,6 +188,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $codes,
             limits: $this->limits,
@@ -180,6 +208,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $limits,
@@ -197,6 +226,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,
@@ -216,6 +246,7 @@ class Allowance implements \Ds\Hashable, \Stringable
             label: $this->label,
             count: $this->count,
             ratio: $this->ratio,
+            grade: $this->grade,
             step: $this->step,
             codes: $this->codes,
             limits: $this->limits,

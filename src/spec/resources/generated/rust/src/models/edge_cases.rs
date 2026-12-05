@@ -12,6 +12,7 @@
 use super::*;
 
 /// EdgeCases Edge-case property shapes mirrored from real protobuf-derived specs.
+
 /// Typed enum for EdgeCases.phase.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum EdgeCasesPhaseEnum {

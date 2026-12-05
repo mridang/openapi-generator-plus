@@ -4756,6 +4756,10 @@ components:
           format: double
           exclusiveMinimum: 0
           exclusiveMaximum: 1
+        grade:
+          type: integer
+          format: int32
+          enum: [1, 2, 3]
         step:
           type: integer
           format: int32
@@ -4782,6 +4786,7 @@ components:
 
     AllowanceTier:
       type: object
+      required: [default]
       properties:
         level:
           type: integer
@@ -4790,6 +4795,31 @@ components:
         name:
           type: string
           maxLength: 3
+        # A reserved word: escaped in Java and named in the constructor's javadoc.
+        default:
+          type: string
+        # A free-form object: rust maps it to the SDK's JsonValue, which must default (null).
+        meta:
+          type: object
+        # An integer bound beyond 2^53: not exact as a double, so no literal may be rounded (Java).
+        serial:
+          type: integer
+          format: int64
+          maximum: 18014398509481983
+        # Zero lower bounds constrain nothing (#83 follow-up): no check is emitted for them.
+        note:
+          type: string
+          minLength: 0
+        tags:
+          type: array
+          minItems: 0
+          items:
+            type: string
+        extras:
+          type: object
+          minProperties: 0
+          additionalProperties:
+            type: string
 
   # Reusable components of every kind (#56). The memo operations reference the
   # parameter, responses, request body, header, example and path item; the link

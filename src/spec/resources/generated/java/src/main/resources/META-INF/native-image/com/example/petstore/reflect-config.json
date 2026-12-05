@@ -59,6 +59,13 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.Allowance$GradeEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.AllowanceTier",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,

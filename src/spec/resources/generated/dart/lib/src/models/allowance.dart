@@ -14,12 +14,43 @@ import '../object_serializer.dart';
 import 'allowance_tier.dart';
 
 /// Allowance is a model class generated from the OpenAPI schema.
+/// Typed integer enum for Allowance.grade.
+enum AllowanceGradeEnum {
+  /// Represents the value 1.
+  number1(1),
+
+  /// Represents the value 2.
+  number2(2),
+
+  /// Represents the value 3.
+  number3(3);
+
+  final int value;
+  const AllowanceGradeEnum(this.value);
+
+  /// Returns the enum value matching the given [value], or throws.
+  static AllowanceGradeEnum fromJson(int value) {
+    return AllowanceGradeEnum.values.firstWhere(
+      (e) => e.value == value,
+      orElse: () =>
+          throw ArgumentError('Unknown AllowanceGradeEnum value: $value'),
+    );
+  }
+
+  int toJson() => value;
+
+  @override
+  String toString() => value.toString();
+}
+
 class Allowance {
   final String? label;
 
   final int? count;
 
   final double? ratio;
+
+  final AllowanceGradeEnum? grade;
 
   final int? step;
 
@@ -35,6 +66,7 @@ class Allowance {
     this.label,
     this.count,
     this.ratio,
+    this.grade,
     this.step,
     this.codes,
     this.limits,
@@ -51,6 +83,10 @@ class Allowance {
         count: readInt32OrNull(json['count']),
 
         ratio: readDoubleOrNull(json['ratio']),
+
+        grade: json['grade'] != null
+            ? AllowanceGradeEnum.fromJson(json['grade'] as int)
+            : null,
 
         step: readInt32OrNull(json['step']),
 
@@ -89,6 +125,9 @@ class Allowance {
     if (ratio != null) {
       json['ratio'] = ratio;
     }
+    if (grade != null) {
+      json['grade'] = grade?.toJson();
+    }
     if (step != null) {
       json['step'] = step;
     }
@@ -116,6 +155,7 @@ class Allowance {
     Object? label = copyUnset,
     Object? count = copyUnset,
     Object? ratio = copyUnset,
+    Object? grade = copyUnset,
     Object? step = copyUnset,
     Object? codes = copyUnset,
     Object? limits = copyUnset,
@@ -126,6 +166,7 @@ class Allowance {
       label: copyField<String>(label, this.label),
       count: copyField<int>(count, this.count),
       ratio: copyField<double>(ratio, this.ratio),
+      grade: copyField<AllowanceGradeEnum>(grade, this.grade),
       step: copyField<int>(step, this.step),
       codes: copyField<List<String>>(codes, this.codes),
       limits: copyField<Map<String, int>>(limits, this.limits),
@@ -145,6 +186,7 @@ class Allowance {
         label == other.label &&
         count == other.count &&
         ratio == other.ratio &&
+        grade == other.grade &&
         step == other.step &&
         const DeepCollectionEquality().equals(codes, other.codes) &&
         const DeepCollectionEquality().equals(limits, other.limits) &&
@@ -162,6 +204,7 @@ class Allowance {
     label,
     count,
     ratio,
+    grade,
     step,
     const DeepCollectionEquality().hash(codes),
     const DeepCollectionEquality().hash(limits),
@@ -175,5 +218,5 @@ class Allowance {
   /// unchanged.
   @override
   String toString() =>
-      'Allowance(label: $label, count: $count, ratio: $ratio, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts)';
+      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts)';
 }

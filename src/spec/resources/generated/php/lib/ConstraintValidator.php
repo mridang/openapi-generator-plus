@@ -285,6 +285,13 @@ final class ConstraintValidator
                 self::refuse($path, 'must be at most 3 characters long');
             }
         }
+        $property = $value->serial;
+        if ($property !== null) {
+            $path = self::join($prefix, 'serial');
+            if ($property > 18014398509481983) {
+                self::refuse($path, 'must be less than or equal to 18014398509481983');
+            }
+        }
     }
 
     /**

@@ -1,5 +1,13 @@
 module Petstore::Client::Models
   class Allowance < Dry::Struct
+    class GradeEnum
+      NUMBER_1: Integer
+      NUMBER_2: Integer
+      NUMBER_3: Integer
+      VALUES: Array[Integer]
+      def self.all_vars: () -> Array[Integer]
+      def self.validate!: (Integer?) -> Integer?
+    end
     ATTRIBUTE_MAP: Hash[Symbol, String]
     JSON_KEY_MAP: Hash[String, Symbol]
     OPENAPI_TYPES: Hash[Symbol, String]
@@ -12,6 +20,7 @@ module Petstore::Client::Models
     attr_reader label: String?
     attr_reader count: Integer?
     attr_reader ratio: Float?
+    attr_reader grade: Integer?
     attr_reader step: Integer?
     attr_reader codes: Array[String]?
     attr_reader limits: Hash[String, Integer]?

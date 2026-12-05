@@ -10,10 +10,24 @@
 import Foundation
 
 /// Allowance is a model class generated from the OpenAPI schema.
+/// Typed enum for Allowance.grade.
+public enum AllowanceGradeEnum: Int, Codable, Sendable, CaseIterable, CustomStringConvertible {
+  case number1 = 1
+  case number2 = 2
+  case number3 = 3
+
+  /// The wire value (`"active"`, `2`), not the case name, so interpolating
+  /// the enum prints what the server sees.
+  public var description: String {
+    return "\(rawValue)"
+  }
+}
+
 public struct Allowance: Codable, Sendable, Equatable, Hashable {
   public let label: String?
   public let count: Int?
   public let ratio: Double?
+  public let grade: AllowanceGradeEnum?
   public let step: Int?
   public let codes: [String]?
   public let limits: [String: Int]?
@@ -24,6 +38,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     case label = "label"
     case count = "count"
     case ratio = "ratio"
+    case grade = "grade"
     case step = "step"
     case codes = "codes"
     case limits = "limits"
@@ -33,13 +48,14 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
 
   /// Creates a new Allowance instance.
   public init(
-    label: String? = nil, count: Int? = nil, ratio: Double? = nil, step: Int? = nil,
-    codes: [String]? = nil, limits: [String: Int]? = nil, tier: AllowanceTier? = nil,
-    parts: [AllowanceTier]? = nil
+    label: String? = nil, count: Int? = nil, ratio: Double? = nil, grade: AllowanceGradeEnum? = nil,
+    step: Int? = nil, codes: [String]? = nil, limits: [String: Int]? = nil,
+    tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil
   ) {
     self.label = label
     self.count = count
     self.ratio = ratio
+    self.grade = grade
     self.step = step
     self.codes = codes
     self.limits = limits
@@ -51,14 +67,14 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
-    label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none, step: Int?? = .none,
-    codes: [String]?? = .none, limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none,
-    parts: [AllowanceTier]?? = .none
+    label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none,
+    grade: AllowanceGradeEnum?? = .none, step: Int?? = .none, codes: [String]?? = .none,
+    limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none
   ) -> Allowance {
     return Allowance(
       label: label ?? self.label, count: count ?? self.count, ratio: ratio ?? self.ratio,
-      step: step ?? self.step, codes: codes ?? self.codes, limits: limits ?? self.limits,
-      tier: tier ?? self.tier, parts: parts ?? self.parts)
+      grade: grade ?? self.grade, step: step ?? self.step, codes: codes ?? self.codes,
+      limits: limits ?? self.limits, tier: tier ?? self.tier, parts: parts ?? self.parts)
   }
 
   /// Decodes this instance from the given decoder.
@@ -77,6 +93,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
     self.count = try container.decodeInt32IfPresent(forKey: .count)
     self.ratio = try container.decodeIfPresent(Double.self, forKey: .ratio)
+    self.grade = try container.decodeIfPresent(AllowanceGradeEnum.self, forKey: .grade)
     /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
     self.step = try container.decodeInt32IfPresent(forKey: .step)
     self.codes = try container.decodeIfPresent([String].self, forKey: .codes)
@@ -96,6 +113,7 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(label), forKey: .label)
     try container.encodeIfPresent(ObjectSerializer.ordered(count), forKey: .count)
     try container.encodeIfPresent(ObjectSerializer.ordered(ratio), forKey: .ratio)
+    try container.encodeIfPresent(ObjectSerializer.ordered(grade), forKey: .grade)
     try container.encodeIfPresent(ObjectSerializer.ordered(step), forKey: .step)
     try container.encodeIfPresent(ObjectSerializer.ordered(codes), forKey: .codes)
     try container.encodeIfPresent(ObjectSerializer.ordered(limits), forKey: .limits)

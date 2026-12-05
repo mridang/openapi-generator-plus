@@ -32,6 +32,7 @@ export class Allowance {
     "label",
     "count",
     "ratio",
+    "grade",
     "step",
     "codes",
     "limits",
@@ -72,6 +73,8 @@ export class Allowance {
   /** @maximum 1 */
   @Expose({ name: "ratio" })
   readonly ratio?: number;
+  @Expose({ name: "grade" })
+  readonly grade?: AllowanceGradeEnum;
   /** @multipleOf 5 */
   @Expose({ name: "step" })
   readonly step?: number;
@@ -229,6 +232,15 @@ export class Allowance {
         }
       }
     }
+    if (this.grade != null) {
+      const gradeValues = Object.values(AllowanceGradeEnum);
+      if (!(gradeValues as readonly unknown[]).includes(this.grade)) {
+        throw new TypeError(
+          `Unknown enum value for grade (AllowanceGradeEnum): ${JSON.stringify(this.grade)}. ` +
+            `Expected one of [${gradeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+        );
+      }
+    }
   }
 
   /**
@@ -267,6 +279,9 @@ export class Allowance {
       return false;
     }
     if (!Allowance.__deepEquals(this.ratio, (other as Allowance).ratio)) {
+      return false;
+    }
+    if (!Allowance.__deepEquals(this.grade, (other as Allowance).grade)) {
       return false;
     }
     if (!Allowance.__deepEquals(this.step, (other as Allowance).step)) {
@@ -369,3 +384,11 @@ export class Allowance {
     return false;
   }
 }
+
+export const AllowanceGradeEnum = {
+  Number1: 1,
+  Number2: 2,
+  Number3: 3,
+} as const;
+export type AllowanceGradeEnum =
+  (typeof AllowanceGradeEnum)[keyof typeof AllowanceGradeEnum];

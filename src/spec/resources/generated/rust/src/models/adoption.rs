@@ -12,6 +12,7 @@
 use super::*;
 
 /// Adoption An adoption request for a pet
+
 /// Typed enum for Adoption.status.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum AdoptionStatusEnum {

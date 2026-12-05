@@ -14,10 +14,50 @@ defmodule PetstoreClient.Models.Allowance do
 
   """
 
+  defmodule GradeEnum do
+    @moduledoc "Allowed values of Allowance.grade"
+
+    @typedoc "One of the allowed enum atoms for Allowance.grade."
+    @type t :: :number_1 | :number_2 | :number_3
+
+    @doc "Enum value `number_1`"
+    def number_1, do: :number_1
+
+    @doc "Enum value `number_2`"
+    def number_2, do: :number_2
+
+    @doc "Enum value `number_3`"
+    def number_3, do: :number_3
+
+    @doc "All allowed values as atoms."
+    @spec all_values() :: [t(), ...]
+    def all_values do
+      [number_1(), number_2(), number_3()]
+    end
+
+    @doc "Map an atom to its wire value."
+    @spec value(t()) :: 1 | 2 | 3
+    def value(:number_1), do: 1
+    def value(:number_2), do: 2
+    def value(:number_3), do: 3
+
+    @doc """
+    Map a wire value back to its atom, the inverse of `value/1`.
+
+    Returns `{:error, value}` for an unrecognised wire value.
+    """
+    @spec from_value(term()) :: t() | {:error, term()}
+    def from_value(1), do: :number_1
+    def from_value(2), do: :number_2
+    def from_value(3), do: :number_3
+    def from_value(value), do: {:error, value}
+  end
+
   @type t :: %__MODULE__{
           label: String.t() | nil,
           count: integer() | nil,
           ratio: float() | nil,
+          grade: GradeEnum.t() | nil,
           step: integer() | nil,
           codes: [String.t()] | nil,
           limits: %{String.t() => integer()} | nil,
@@ -29,6 +69,7 @@ defmodule PetstoreClient.Models.Allowance do
     :label,
     :count,
     :ratio,
+    :grade,
     :step,
     :codes,
     :limits,
@@ -43,6 +84,7 @@ defmodule PetstoreClient.Models.Allowance do
       label: "label",
       count: "count",
       ratio: "ratio",
+      grade: "grade",
       step: "step",
       codes: "codes",
       limits: "limits",
@@ -64,6 +106,7 @@ defmodule PetstoreClient.Models.Allowance do
       "label",
       "count",
       "ratio",
+      "grade",
       "step",
       "codes",
       "limits",
@@ -76,6 +119,7 @@ defmodule PetstoreClient.Models.Allowance do
   # for a model with none the function only returns false.
   @doc false
   def int32_key?("count"), do: true
+  def int32_key?("grade"), do: true
   def int32_key?("step"), do: true
   def int32_key?(_key), do: false
 
@@ -122,6 +166,7 @@ defmodule PetstoreClient.Models.Allowance do
       label: "String.t()",
       count: "integer()",
       ratio: "float()",
+      grade: "Enum<number_1=#1,number_2=#2,number_3=#3>",
       step: "integer()",
       codes: "[String.t()]",
       limits: "%{String.t() => integer()}",

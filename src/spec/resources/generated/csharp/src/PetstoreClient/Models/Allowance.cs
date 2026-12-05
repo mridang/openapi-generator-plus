@@ -14,6 +14,68 @@ namespace PetstoreClient.Models;
 
 public record Allowance
 {
+    [JsonConverter(typeof(GradeEnumConverter))]
+    public enum GradeEnum
+    {
+        Number1,
+
+        Number2,
+
+        Number3,
+    }
+
+    /// <summary>
+    /// Serializes <see cref="GradeEnum"/> to and from its OpenAPI wire string
+    /// values -- an explicit replacement for the
+    /// <c>[JsonStringEnumMemberName]</c> attribute.
+    /// </summary>
+    private sealed class GradeEnumConverter : JsonConverter<GradeEnum>
+    {
+        public override GradeEnum Read(
+            ref System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
+            {
+                throw new System.Text.Json.JsonException(
+                    $"Expected a JSON string for enum GradeEnum but got {reader.TokenType}."
+                );
+            }
+
+            string? value = reader.GetString();
+            return value switch
+            {
+                "1" => GradeEnum.Number1,
+                "2" => GradeEnum.Number2,
+                "3" => GradeEnum.Number3,
+                _ => throw new System.Text.Json.JsonException(
+                    $"Unknown value '{value}' for enum GradeEnum."
+                ),
+            };
+        }
+
+        public override void Write(
+            System.Text.Json.Utf8JsonWriter writer,
+            GradeEnum value,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            writer.WriteStringValue(
+                value switch
+                {
+                    GradeEnum.Number1 => "1",
+                    GradeEnum.Number2 => "2",
+                    GradeEnum.Number3 => "3",
+                    _ => throw new System.Text.Json.JsonException(
+                        $"Unknown value '{value}' for enum GradeEnum."
+                    ),
+                }
+            );
+        }
+    }
+
     [JsonPropertyName("label")]
     public string? Label { get; init; }
 
@@ -22,6 +84,9 @@ public record Allowance
 
     [JsonPropertyName("ratio")]
     public double? Ratio { get; init; }
+
+    [JsonPropertyName("grade")]
+    public GradeEnum? Grade { get; init; }
 
     [JsonPropertyName("step")]
     public int? Step { get; init; }
@@ -47,6 +112,7 @@ public record Allowance
                 || EqualityComparer<string?>.Default.Equals(this.Label, other.Label)
                     && EqualityComparer<int?>.Default.Equals(this.Count, other.Count)
                     && EqualityComparer<double?>.Default.Equals(this.Ratio, other.Ratio)
+                    && EqualityComparer<GradeEnum?>.Default.Equals(this.Grade, other.Grade)
                     && EqualityComparer<int?>.Default.Equals(this.Step, other.Step)
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
                         this.Codes,
@@ -70,6 +136,7 @@ public record Allowance
         hash.Add(this.Label);
         hash.Add(this.Count);
         hash.Add(this.Ratio);
+        hash.Add(this.Grade);
         hash.Add(this.Step);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Codes));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Limits));
@@ -86,6 +153,7 @@ public record Allowance
         sb.Append("Label=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Label));
         sb.Append(", Count=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Count));
         sb.Append(", Ratio=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ratio));
+        sb.Append(", Grade=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Grade));
         sb.Append(", Step=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Step));
         sb.Append(", Codes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Codes));
         sb.Append(", Limits=")
