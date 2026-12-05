@@ -2812,6 +2812,30 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a anyOf union in a language that flattens still names its variants")
+    void anyOfNamesItsVariantsWhenFlattening() {
+        final CodegenModel union = modelNamed("TreatmentRecord");
+        union.anyOf = new TreeSet<>(Set.of("Medication", "Surgery"));
+        assertEquals(
+                Set.of("Medication", "Surgery"),
+                codegen("node").referencedModelNames(union, Set.of("Medication", "Surgery")));
+    }
+
+    @Test
+    @DisplayName("a language whose models share one package gives its model files no sibling imports")
+    void sharedPackageModelsAreNotImported() {
+        final CodegenModel order = modelNamed("Order");
+        order.vars = new ArrayList<>(List.of(modelProperty("pet", "Pet")));
+        final Map<String, ModelsMap> all = new java.util.TreeMap<>();
+        all.put("Order", modelsMapOf(order));
+        all.put("Pet", modelsMapOf(modelNamed("Pet")));
+
+        codegen("kotlin").applyCentralModelImports(all);
+
+        assertTrue(order.imports.isEmpty());
+    }
+
+    @Test
     @DisplayName("the walker never names the model's own class")
     void walkerLeavesOutTheOwnClass() {
         final CodegenModel node = modelNamed("Node");

@@ -10899,6 +10899,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Whether a model file imports the other models it refers to. The default is {@code true}. A
+     * language whose models share one package or namespace returns {@code false}: a sibling
+     * import there is unused, and the linter reports it.
+     *
+     * @return whether a model file gets imports for the models it references
+     */
+    protected boolean modelFilesImportModels() {
+        return true;
+    }
+
+    /**
      * Whether a model file prints its composed types (oneOf, anyOf, allOf, interfaces and the
      * discriminator mapping targets) as code, and so needs their imports. The default is {@code true}.
      * A language that flattens a composition into its properties, and names only the parent it
@@ -11034,7 +11045,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Set<String> fileNames = new TreeSet<>();
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                final Set<String> names = referencedModelNames(model, known);
+                final Set<String> names = modelFilesImportModels()
+                        ? referencedModelNames(model, known)
+                        : new TreeSet<>();
                 fileNames.addAll(names);
                 model.imports.removeIf(imp -> known.contains(imp) && !names.contains(imp));
                 model.imports.addAll(names);

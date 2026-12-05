@@ -1166,13 +1166,13 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * A oneOf union names its variants in its own file; a classic subtype names its base only as
-     * {@code extends}, and every other model flattens its composed members into its properties, so
-     * none of those is printed and none is imported.
+     * A oneOf or anyOf union names its variants in its own file; a classic subtype names its base
+     * only as {@code extends}, and every other model flattens its composed members into its
+     * properties, so none of those is printed and none is imported.
      */
     @Override
     protected boolean printsCompositionTypes(final org.openapitools.codegen.CodegenModel model) {
-        return !model.oneOf.isEmpty();
+        return !model.oneOf.isEmpty() || !model.anyOf.isEmpty();
     }
 
     /** {@inheritDoc} */
