@@ -146,7 +146,7 @@ class Allowance {
         referencesByName: json['referencesByName'] != null
             ? deserializeMap(
                 json['referencesByName'] as Map<String, dynamic>,
-                (Object? e) => Reference.fromJson(e as Map<String, dynamic>),
+                (Object? e) => Reference.fromJson(e),
               )
             : null,
       );
