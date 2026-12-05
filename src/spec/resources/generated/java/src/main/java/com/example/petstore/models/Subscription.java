@@ -84,6 +84,11 @@ public class Subscription {
   @Nullable
   public final Stage stage;
 
+  /** The {@code bucket} property. */
+  @JsonProperty("bucket")
+  @Nullable
+  public final Bucket bucket;
+
   /** The {@code interval} property. */
   @JsonProperty("interval")
   @Nullable
@@ -106,6 +111,7 @@ public class Subscription {
     this.tier = builder.tier;
     this.rank = java.util.Objects.requireNonNull(builder.rank, "rank is required");
     this.stage = builder.stage;
+    this.bucket = builder.bucket;
     this.interval = builder.interval;
   }
 
@@ -129,6 +135,7 @@ public class Subscription {
     builder.tier = this.tier;
     builder.rank = this.rank;
     builder.stage = this.stage;
+    builder.bucket = this.bucket;
     builder.interval = this.interval;
     return builder;
   }
@@ -145,6 +152,7 @@ public class Subscription {
     @Nullable private Tier tier = Tier.MEDIUM;
     @Nullable private Rank rank;
     @Nullable private Stage stage;
+    @Nullable private Bucket bucket;
     @Nullable private IntervalEnum interval;
 
     private Builder() {}
@@ -182,6 +190,18 @@ public class Subscription {
     @JsonProperty("stage")
     public Builder stage(@Nullable Stage stage) {
       this.stage = stage;
+      return this;
+    }
+
+    /**
+     * Sets the "bucket" property.
+     *
+     * @param bucket the new value
+     * @return this builder
+     */
+    @JsonProperty("bucket")
+    public Builder bucket(@Nullable Bucket bucket) {
+      this.bucket = bucket;
       return this;
     }
 
@@ -228,12 +248,13 @@ public class Subscription {
     return java.util.Objects.equals(this.tier, other.tier)
         && java.util.Objects.equals(this.rank, other.rank)
         && java.util.Objects.equals(this.stage, other.stage)
+        && java.util.Objects.equals(this.bucket, other.bucket)
         && java.util.Objects.equals(this.interval, other.interval);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(tier, rank, stage, interval);
+    return java.util.Objects.hash(tier, rank, stage, bucket, interval);
   }
 
   @Override
@@ -243,6 +264,7 @@ public class Subscription {
     sb.append("tier=").append(tier);
     sb.append(", rank=").append(rank);
     sb.append(", stage=").append(stage);
+    sb.append(", bucket=").append(bucket);
     sb.append(", interval=").append(interval);
     sb.append("}");
     return sb.toString();

@@ -20,6 +20,7 @@ export * from "./audit.js";
 export * from "./availability.js";
 export * from "./binary-vault.js";
 export * from "./blobs.js";
+export * from "./bucket.js";
 export * from "./car.js";
 export * from "./category.js";
 export * from "./circle.js";

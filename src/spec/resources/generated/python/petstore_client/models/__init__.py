@@ -25,6 +25,7 @@ from petstore_client.models.audit import Audit as Audit
 from petstore_client.models.availability import Availability as Availability
 from petstore_client.models.binary_vault import BinaryVault as BinaryVault
 from petstore_client.models.blobs import Blobs as Blobs
+from petstore_client.models.bucket import Bucket as Bucket
 from petstore_client.models.car import Car as Car
 from petstore_client.models.category import Category as Category
 from petstore_client.models.circle import Circle as Circle

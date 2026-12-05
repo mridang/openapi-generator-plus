@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 namespace PetstoreClient\Api\Options;
 
+use PetstoreClient\Models\Bucket;
+
 /**
  * Options for the listPetCatalog operation.
  */
@@ -30,6 +32,7 @@ class ListPetCatalogOptions
      * @param \PetstoreClient\CancellationToken|null $cancellationToken Cancels this call; the transport's token cancels it too
      */
     public function __construct(
+        public readonly ?Bucket $bucket = null,
         public readonly ?int $limit = null,
         public readonly ?string $cursor = null,
         public readonly ?int $timeout = null,
@@ -65,6 +68,7 @@ class ListPetCatalogOptions
     public function withPageCursor(?string $cursor): self
     {
         return new self(
+            bucket: $this->bucket,
             limit: $this->limit,
             cursor: $cursor,
             timeout: $this->timeout,

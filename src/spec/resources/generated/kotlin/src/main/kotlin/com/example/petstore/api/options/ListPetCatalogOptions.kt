@@ -1,9 +1,13 @@
 package com.example.petstore.api.options
 
+import com.example.petstore.models.Bucket
+
 /**
  * Options for the listPetCatalog operation.
  */
 class ListPetCatalogOptions(
+    /** Bucket to filter the catalog by, an integer enum with non-contiguous values */
+    val bucket: Bucket? = null,
     /** The number of pets on a page */
     val limit: Int? = null,
     /** Where to continue, as returned in next_cursor of the previous page */
@@ -37,6 +41,7 @@ class ListPetCatalogOptions(
      * uses it to send each page with its own cursor and leaves the caller's options untouched.
      */
     internal fun copy(
+        bucket: Bucket? = this.bucket,
         limit: Int? = this.limit,
         cursor: String? = this.cursor,
         timeout: Long? = this.timeout,
@@ -45,6 +50,7 @@ class ListPetCatalogOptions(
         rawQuery: String? = this.rawQuery,
     ): ListPetCatalogOptions =
         ListPetCatalogOptions(
+            bucket = bucket,
             limit = limit,
             cursor = cursor,
             timeout = timeout,

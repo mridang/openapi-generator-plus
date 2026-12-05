@@ -1223,6 +1223,12 @@ paths:
       security:
         - petStoreBearer: []
       parameters:
+        - name: bucket
+          in: query
+          description: Bucket to filter the catalog by, an integer enum with non-contiguous values
+          required: false
+          schema:
+            $ref: '#/components/schemas/Bucket'
         - name: limit
           in: query
           description: The number of pets on a page
@@ -4429,6 +4435,20 @@ components:
         "1": The lowest rank.
         "3": The highest rank.
 
+    # Integer enum whose values are not contiguous and include powers of two,
+    # so the C# analyzer CA1027 reads it as a flags enum. It is a value set,
+    # not a bit set, and must not be marked [Flags].
+    Bucket:
+      type: integer
+      format: int32
+      enum:
+        - 0
+        - 1
+        - 2
+        - 4
+        - 8
+        - 12
+
     Stage:
       type: string
       enum:
@@ -4456,6 +4476,8 @@ components:
           $ref: '#/components/schemas/Rank'
         stage:
           $ref: '#/components/schemas/Stage'
+        bucket:
+          $ref: '#/components/schemas/Bucket'
         interval:
           type: string
           enum:

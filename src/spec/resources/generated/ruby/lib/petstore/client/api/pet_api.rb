@@ -1777,6 +1777,14 @@ module Petstore::Client
         path = '/pet/catalog'
         # @type var query_params: Hash[String, untyped]
         query_params = {}
+        unless options.nil? || options.bucket.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'bucket', options.bucket, 'Bucket', nil, 'form', true,
+              false
+            )
+          )
+        end
         unless options.nil? || options.limit.nil?
           query_params.merge!(
             ::Petstore::Client::ValueSerializer.query_entries(

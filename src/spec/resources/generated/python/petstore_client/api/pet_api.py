@@ -3520,6 +3520,24 @@ class PetApi(BaseApi):
         """
         path = "/pet/catalog"
         query_params: Dict[str, Any] = {}
+        if options is not None and options.bucket is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "bucket",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "bucket",
+                            options.bucket,
+                            "query",
+                            "Bucket",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
         if options is not None and options.limit is not None:
             query_params.update(
                 ValueSerializer.query_entries(

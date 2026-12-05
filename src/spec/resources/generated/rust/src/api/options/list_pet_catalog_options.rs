@@ -1,9 +1,12 @@
+use crate::models::*;
 use std::collections::HashMap;
 use std::time::Duration;
 
 /// Options for the list_pet_catalog operation.
 #[derive(Debug, Clone, Default)]
 pub struct ListPetCatalogOptions {
+    /// Bucket to filter the catalog by, an integer enum with non-contiguous values
+    pub bucket: Option<Bucket>,
     /// The number of pets on a page
     pub limit: Option<i32>,
     /// Where to continue, as returned in next_cursor of the previous page
@@ -28,6 +31,12 @@ impl ListPetCatalogOptions {
     /// Creates a new ListPetCatalogOptions with default values.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// Sets the bucket field.
+    pub fn bucket(mut self, bucket: Bucket) -> Self {
+        self.bucket = Some(bucket);
+        self
     }
 
     /// Sets the limit field.
