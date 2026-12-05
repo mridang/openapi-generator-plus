@@ -17,17 +17,16 @@ public record Allowance
     [JsonConverter(typeof(GradeEnumConverter))]
     public enum GradeEnum
     {
-        Number1,
+        Number1 = 1,
 
-        Number2,
+        Number2 = 2,
 
-        Number3,
+        Number3 = 3,
     }
 
     /// <summary>
-    /// Serializes <see cref="GradeEnum"/> to and from its OpenAPI wire string
-    /// values -- an explicit replacement for the
-    /// <c>[JsonStringEnumMemberName]</c> attribute.
+    /// Serializes <see cref="GradeEnum"/> to and from its OpenAPI wire integer
+    /// values; unknown values throw a <see cref="System.Text.Json.JsonException"/>.
     /// </summary>
     private sealed class GradeEnumConverter : JsonConverter<GradeEnum>
     {
@@ -37,19 +36,19 @@ public record Allowance
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
+            if (reader.TokenType != System.Text.Json.JsonTokenType.Number)
             {
                 throw new System.Text.Json.JsonException(
-                    $"Expected a JSON string for enum GradeEnum but got {reader.TokenType}."
+                    $"Expected a JSON number for enum GradeEnum but got {reader.TokenType}."
                 );
             }
 
-            string? value = reader.GetString();
+            long value = reader.GetInt64();
             return value switch
             {
-                "1" => GradeEnum.Number1,
-                "2" => GradeEnum.Number2,
-                "3" => GradeEnum.Number3,
+                1 => GradeEnum.Number1,
+                2 => GradeEnum.Number2,
+                3 => GradeEnum.Number3,
                 _ => throw new System.Text.Json.JsonException(
                     $"Unknown value '{value}' for enum GradeEnum."
                 ),
@@ -62,12 +61,12 @@ public record Allowance
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            writer.WriteStringValue(
+            writer.WriteNumberValue(
                 value switch
                 {
-                    GradeEnum.Number1 => "1",
-                    GradeEnum.Number2 => "2",
-                    GradeEnum.Number3 => "3",
+                    GradeEnum.Number1 => 1,
+                    GradeEnum.Number2 => 2,
+                    GradeEnum.Number3 => 3,
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum GradeEnum."
                     ),
