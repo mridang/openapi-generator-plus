@@ -194,6 +194,30 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
     }
 
     /**
+     * A free-form object held as an stdClass is written as a JSON object, even
+     * when empty, and a union held as a value (a list or map element, which is
+     * not a property read through getAttributeValue) is written as the value it
+     * holds. Symfony would otherwise normalize both to no attributes at all.
+     *
+     * @param array<string, mixed> $context
+     * @return \ArrayObject<array-key, mixed>|array<array-key, mixed>|string|int|float|bool|null
+     */
+    public function normalize(mixed $object, ?string $format = null, array $context = []): \ArrayObject|array|string|int|float|bool|null
+    {
+        if ($object instanceof \stdClass) {
+            return \PetstoreClient\ObjectSerializer::freeFormObjectWire($object);
+        }
+        if (is_object($object) && method_exists($object, 'getActualInstance')) {
+            /** @var \ArrayObject<array-key, mixed>|array<array-key, mixed>|string|int|float|bool|null $wire */
+            $wire = \PetstoreClient\ObjectSerializer::unionWireValue($object);
+
+            return $wire;
+        }
+
+        return parent::normalize($object, $format, $context);
+    }
+
+    /**
      * @param array<string, mixed> $context
      */
     protected function setAttributeValue(object $object, string $attribute, mixed $value, ?string $format = null, array $context = []): void
@@ -233,6 +257,12 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
         $parameterType = $parameter->getType();
         if ($parameterType instanceof \ReflectionNamedType) {
             $className = $parameterType->getName();
+            /* A free-form object (`type: object`, no properties) is a JSON object held as an
+             * stdClass. Symfony refuses an array for an object type, so the decoded array is
+             * converted here. */
+            if ($className === 'object' && is_array($parameterData)) {
+                return \PetstoreClient\ObjectSerializer::toFreeFormObject($parameterData);
+            }
             /* A oneOf or anyOf property holds a wire value that need not be an
              * object (a scalar or a list for an OAS 3.1 type array), so it is
              * resolved through the union's own build() rules. */
@@ -301,6 +331,8 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
                             );
                         }
                         $items[$itemKey] = $serializer->denormalize($item, $innerType, $format, $context);
+                    } elseif ($innerType === 'object' && is_array($item)) {
+                        $items[$itemKey] = \PetstoreClient\ObjectSerializer::toFreeFormObject($item);
                     } else {
                         $items[$itemKey] = $item;
                     }
