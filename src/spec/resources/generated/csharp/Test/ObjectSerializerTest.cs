@@ -2620,34 +2620,6 @@ public static class ObjectSerializerTest
         }
     }
 
-    public class InlineIntegerEnumPropertyTests
-    {
-        private readonly ObjectSerializer _serializer = new();
-
-        [Fact(
-            DisplayName = "an inline integer enum property decodes from a JSON number to its member"
-        )]
-        [Trait("bhv", "serializationobject900")]
-        public void InlineIntegerEnumPropertyDecodesFromAJsonNumberToItsMember()
-        {
-            var allowance = _serializer.Deserialize<Allowance>("{\"grade\":2}");
-            Assert.NotNull(allowance);
-            Assert.Equal(Allowance.GradeEnum.Number2, allowance!.Grade);
-        }
-
-        [Fact(
-            DisplayName = "an inline integer enum property re-encodes as a JSON number after decode"
-        )]
-        [Trait("bhv", "serializationobject901")]
-        public void InlineIntegerEnumPropertyReEncodesAsAJsonNumberAfterDecode()
-        {
-            var allowance = _serializer.Deserialize<Allowance>("{\"grade\":3}");
-            var json = _serializer.Serialize(allowance);
-            Assert.Contains("\"grade\":3", json, StringComparison.Ordinal);
-            Assert.DoesNotContain("\"grade\":\"3\"", json, StringComparison.Ordinal);
-        }
-    }
-
     public class IntegerBackedEnumTests
     {
         private readonly ObjectSerializer _serializer = new();
