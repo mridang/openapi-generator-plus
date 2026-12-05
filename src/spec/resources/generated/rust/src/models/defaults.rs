@@ -11,7 +11,6 @@
 
 use super::*;
 
-/// Defaults is a model class generated from the OpenAPI schema.
 /// Serde default for the optional `retries` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
 /// omitted `retries` deserializes to `Some(3)` rather
@@ -303,6 +302,7 @@ fn default_readings() -> Option<Vec<ReadingLevel>> {
     }])
 }
 
+/// Defaults is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Defaults {
     #[serde(

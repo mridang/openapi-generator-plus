@@ -11,7 +11,6 @@
 
 use super::*;
 
-/// StockItem is a model class generated from the OpenAPI schema.
 /// Serde default for the optional `availability` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
 /// omitted `availability` deserializes to `Some(Availability::OnHold)` rather
@@ -21,6 +20,7 @@ fn default_availability() -> Option<Availability> {
     Some(Availability::OnHold)
 }
 
+/// StockItem is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct StockItem {
     #[serde(rename = "priority")]

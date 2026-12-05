@@ -11,8 +11,6 @@
 
 use super::*;
 
-/// Adoption An adoption request for a pet
-
 /// Typed enum for Adoption.status.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum AdoptionStatusEnum {
@@ -101,6 +99,7 @@ impl<'de> serde::Deserialize<'de> for AdoptionClassEnum {
     }
 }
 
+/// Adoption An adoption request for a pet
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Adoption {
     #[serde(

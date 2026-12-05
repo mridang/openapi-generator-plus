@@ -11,13 +11,13 @@
 
 use super::*;
 
-/// Letter is a model class generated from the OpenAPI schema.
 /// Serde default for the discriminator `kind`: a payload that leaves out
 /// `kind` takes the value this schema's mapping declares.
 fn default_kind() -> String {
     "letter".to_string()
 }
 
+/// Letter is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Letter {
     /* Discriminator field — always present on the wire so the parent
