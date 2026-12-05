@@ -651,6 +651,26 @@ class BetterDartCodegenTest {
     org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
   }
 
+  @Test
+  void aMapOfAUnionMarksItsValuesSoTheyDecodeWithoutAMapCast() {
+    final io.swagger.v3.oas.models.media.Schema<Object> level = new io.swagger.v3.oas.models.media.Schema<>();
+    level.setAnyOf(new java.util.ArrayList<>(java.util.List.of(new io.swagger.v3.oas.models.media.StringSchema())));
+    final io.swagger.v3.oas.models.media.Schema<Object> levelsByName = new io.swagger.v3.oas.models.media.Schema<>();
+    levelsByName.setType("object");
+    levelsByName.setAdditionalProperties(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Level"));
+    final io.swagger.v3.oas.models.OpenAPI api = new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components());
+    api.getComponents().addSchemas("Level", level);
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(api);
+
+    final org.openapitools.codegen.CodegenProperty property =
+        codegen.fromProperty("levelsByName", levelsByName, false, false);
+
+    org.junit.jupiter.api.Assertions.assertEquals(true, property.isMap);
+    org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
+  }
+
     @Test
     void duplicateBarrelFileNamesAreExportedOnce() {
         assertThat(BetterDartCodegen.distinctExports(List.of("pet_options", "pet_options", "store_options")))
