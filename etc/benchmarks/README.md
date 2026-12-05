@@ -1,0 +1,22 @@
+This directory benchmarks the generator on real-world OpenAPI documents: each spec is generated into all twelve SDKs and every generated SDK is compiled, so a spec that breaks the generator or one language shows up without anyone redoing the setup by hand.
+
+Run one spec with `etc/benchmarks/run.sh <name>`, or `etc/benchmarks/run.sh <name> generate` to stop after generation.
+The script needs Docker and a JDK 25 (`etc/ci-local.sh` finds it the same way the specs do).
+It prints a table with, per language, whether generation and compilation succeeded, how long each took, and the first error line; it exits non-zero when a generator crashed.
+The spec and every generated SDK stay in a fresh temporary directory whose path it prints, with the logs and any warnings under `logs/`; nothing is committed.
+
+To add a spec, create a directory named with one lowercase word, such as `stripe`, and put the raw URL of the document on the first line of `spec.url`.
+Add a `README.md` of five lines or fewer saying what the spec is, its licence and what it stresses.
+Specs are downloaded at run time and never committed, because most are licensed and all of them change.
+A generator failure on a spec is recorded in that directory's `FINDINGS.md` (language, symptom, first error lines), not fixed in the generator from the benchmark.
+
+Planned next specs, each to be added as its own directory when it is run:
+
+| Name | Raw URL |
+|---|---|
+| stripe | https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json |
+| twilio | https://raw.githubusercontent.com/twilio/twilio-oai/main/spec/json/twilio_api_v2010.json |
+| openai | https://raw.githubusercontent.com/openai/openai-openapi/master/openapi.yaml |
+| discord | https://raw.githubusercontent.com/discord/discord-api-spec/main/specs/openapi.json |
+| github | https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json |
+| cloudflare | https://raw.githubusercontent.com/cloudflare/api-schemas/main/openapi.json |

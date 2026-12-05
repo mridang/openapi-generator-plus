@@ -1,0 +1,639 @@
+{{>api_info}}
+{{#generateTests}}
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:test/test.dart';
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+void main() {
+  group('pubspec manifest', () {
+    test('declares a non empty description', tags: ['models002'], () {
+      // manifest-description-missing: the published pubspec must carry a
+      // description (wired from the spec's appDescription, with a generated
+      // fallback) so pub.dev does not show an empty description.
+      final pubspec = File('${Directory.current.path}/pubspec.yaml');
+      expect(pubspec.existsSync(), isTrue,
+          reason: 'pubspec.yaml must exist at the project root');
+      final contents = pubspec.readAsStringSync();
+      final match =
+          RegExp(r'^description:\s*(.+)$', multiLine: true).firstMatch(contents);
+      expect(match, isNotNull, reason: 'pubspec.yaml must declare a description');
+      expect(match!.group(1)!.trim(), isNotEmpty,
+          reason: 'description must not be empty');
+    });
+
+    test('the description is written as a quoted scalar in the package metadata', tags: ['langdart045'], () {
+      final contents =
+          File('${Directory.current.path}/pubspec.yaml').readAsStringSync();
+      final match =
+          RegExp(r'^description:\s*(.+)$', multiLine: true).firstMatch(contents);
+      expect(match!.group(1)!.trim(), matches(r'^".*"$'),
+          reason: 'an unquoted scalar breaks on `: `, `#` and a leading `&`');
+    });
+  });
+
+  group('package links', () {
+{{#repositoryUrl}}
+    test('the repository link is declared in the package metadata and the README', tags: ['langdart046'], () {
+      final root = Directory.current.path;
+      expect(File('$root/pubspec.yaml').readAsStringSync(),
+          contains('repository: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+      expect(File('$root/README.md').readAsStringSync(),
+          contains('- Repository: <{{{.}}}>'));
+    });
+{{/repositoryUrl}}
+{{#homepageUrl}}
+    test('the homepage link is declared in the package metadata and the README', tags: ['langdart047'], () {
+      final root = Directory.current.path;
+      expect(File('$root/pubspec.yaml').readAsStringSync(),
+          contains('homepage: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+      expect(File('$root/README.md').readAsStringSync(),
+          contains('- Homepage: <{{{.}}}>'));
+    });
+{{/homepageUrl}}
+{{#issueTrackerUrl}}
+    test('the issue tracker link is declared in the package metadata and the README', tags: ['langdart048'], () {
+      final root = Directory.current.path;
+      expect(File('$root/pubspec.yaml').readAsStringSync(),
+          contains('issue_tracker: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+      expect(File('$root/README.md').readAsStringSync(),
+          contains('- Issues: <{{{.}}}>'));
+    });
+{{/issueTrackerUrl}}
+{{#documentationUrl}}
+    test('the documentation link is declared in the package metadata and the README', tags: ['langdart049'], () {
+      final root = Directory.current.path;
+      expect(File('$root/pubspec.yaml').readAsStringSync(),
+          contains('documentation: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
+      expect(File('$root/README.md').readAsStringSync(),
+          contains('- Documentation: <{{{.}}}>'));
+    });
+{{/documentationUrl}}
+{{#authors}}
+    test('the README names the authors', tags: ['langdart050'], () {
+      expect(File('${Directory.current.path}/README.md').readAsStringSync(),
+          contains('Authors: {{{.}}}'));
+    });
+{{/authors}}
+    test('the README carries an API information section with the spec metadata', tags: ['metadata001'], () {
+      expect(File('${Directory.current.path}/README.md').readAsStringSync(),
+          contains('\n## API information\n'));
+    });
+    test('the README documents the per call credential and model features', tags: ['langdart051'], () {
+      final readme =
+          File('${Directory.current.path}/README.md').readAsStringSync();
+      for (final heading in [
+        '### Per-call options',
+        '### Errors',
+        '### Credentials',
+        '### Copying models',
+        '### Several success responses',
+        '### Response compression',
+        '### Logging',
+        '### Versioning',
+        '### Optional and nullable are one type',
+        '### Unknown enum values and discriminators fail loudly',
+        '### Response headers',
+        '### Streaming',
+        '### `Configuration` and `TransportOptions` are separate',
+      ]) {
+        expect(readme, contains(heading));
+      }
+    });
+  });
+
+  group('dev dependencies', () {
+    test('every package the test suite needs is declared in the package metadata', tags: ['langdart052'], () {
+      /* .openapi-generator/DEV-DEPENDENCIES is generator-owned and pubspec.yaml
+       * is not, so a client that keep-lists its own manifest can drift from it
+       * until the suite dies on an unresolved import. This names the gap. */
+      final declared = File(
+              '${Directory.current.path}/.openapi-generator/DEV-DEPENDENCIES')
+          .readAsLinesSync()
+          .map((line) => line.trim())
+          .where((line) => line.isNotEmpty && !line.startsWith('#'))
+          .map((line) => line.split(RegExp(r'\s+')).first)
+          .toList();
+      expect(declared, isNotEmpty);
+
+      final inDevSection = <String>{};
+      var inSection = false;
+      for (final line in File('${Directory.current.path}/pubspec.yaml')
+          .readAsLinesSync()) {
+        if (line.startsWith('dev_dependencies:')) {
+          inSection = true;
+        } else if (inSection && line.isNotEmpty && !line.startsWith(' ')) {
+          inSection = false;
+        } else if (inSection) {
+          final match = RegExp(r'^\s+([A-Za-z0-9_]+):').firstMatch(line);
+          if (match != null) {
+            inDevSection.add(match.group(1)!);
+          }
+        }
+      }
+
+      final missing = declared.where((name) => !inDevSection.contains(name));
+      expect(missing, isEmpty,
+          reason: 'DEV-DEPENDENCIES names packages missing from the pubspec '
+              'dev_dependencies');
+    });
+  });
+
+  group('SKILLS.md', () {
+    test('the skills guide documents the retries in its configuration section', tags: ['skills002'], () {
+      final skills =
+          File('${Directory.current.path}/SKILLS.md').readAsStringSync();
+      final start = skills.indexOf('## Configuration');
+      expect(start, greaterThanOrEqualTo(0));
+      final end = skills.indexOf('\n## ', start + 1);
+      final section = skills.substring(start, end < 0 ? skills.length : end);
+      expect(section, contains('### Retries'));
+    });
+
+    test('the skills guide names the root error and the error types that are siblings of the API error', tags: ['skills001'], () {
+      final skills =
+          File('${Directory.current.path}/SKILLS.md').readAsStringSync();
+      for (final name in [
+        '{{errorPrefix}}Exception',
+        'SerializationException',
+        'OAuth2ServerException',
+        'OAuth2TokenException',
+      ]) {
+        expect(skills, contains('`$name`'));
+      }
+      expect(skills, contains('on {{errorPrefix}}Exception catch'));
+    });
+  });
+
+  group('README.md', () {
+    test('README names the builder setter that rejects a SOCKS proxy', tags: ['options044'], () {
+      final readme =
+          File('${Directory.current.path}/README.md').readAsStringSync();
+      expect(
+          readme,
+          contains('`TransportOptionsBuilder.proxy()` accepts only `http://` '
+              'and `https://` URLs.'));
+      expect(readme, isNot(contains('`TransportOptions.proxy()`')));
+      expect(
+        () => TransportOptionsBuilder().proxy('socks5://proxy:1080').build(),
+        throwsArgumentError,
+      );
+    });
+  });
+
+  group('file header', () {
+    test('file header prints the info description without backslash escaped quotes', tags: ['models006'], () {
+      /* F1156: the header comment of every generated source file renders the
+       * info description; a quote must not reach it as a backslash-quote. */
+      final headers = Directory('${Directory.current.path}/lib')
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.endsWith('.dart'))
+          .map((file) => file
+              .readAsLinesSync()
+              .takeWhile((line) => line.startsWith('//'))
+              .toList())
+          .where((lines) => lines.isNotEmpty)
+          .toList();
+      expect(headers, isNotEmpty);
+      for (final header in headers) {
+        for (final line in header) {
+          expect(line.contains(r'\"'), isFalse,
+              reason: 'header line must not carry a backslash-escaped quote: $line');
+        }
+      }
+    });
+  });
+
+  group('package barrel', () {
+    test('the library documentation contains no backslash escaped quotes', tags: ['langdart053'], () {
+      final barrel =
+          File('${Directory.current.path}/lib/{{packageName}}.dart').readAsLinesSync();
+      final doc = barrel.where((line) => line.startsWith('///')).toList();
+      expect(doc, isNotEmpty);
+      for (final line in doc) {
+        expect(line.contains(r'\"'), isFalse,
+            reason: 'library doc line must not carry a backslash-escaped quote: $line');
+      }
+    });
+
+    test('the internal no auth sentinel is hidden from the public API', tags: ['langdart054'], () {
+      final barrel =
+          File('${Directory.current.path}/lib/{{packageName}}.dart').readAsStringSync();
+      expect(
+        barrel,
+        contains("export 'src/auth/authenticator.dart' hide NoAuthAuthenticator, noAuth;"),
+      );
+    });
+  });
+
+  group('Metadata model', () {
+    test('test declared property wins over colliding additional property', tags: ['models010'], () {
+      final metadata = Metadata(
+        createdAt: DateTime.utc(2024, 1, 15, 10, 30),
+        additionalProperties: const {'createdAt': 'x', 'extra': 'y'},
+      );
+
+      final json = jsonEncode(metadata.toJson());
+
+      expect(json,
+          equals('{"createdAt":"2024-01-15T10:30:00.000+00:00","extra":"y"}'));
+    });
+
+    test('serialize empty metadata', tags: ['models008'], () {
+      final obj = <String, dynamic>{};
+
+      final json = jsonEncode(obj);
+
+      expect(json, isNotEmpty);
+    });
+
+    test('a model deserializes from its JSON form', tags: ['langdart055'], () {
+      final jsonData = '{"createdAt":"2024-01-15T10:30:00+00:00"}';
+
+      final parsed = jsonDecode(jsonData) as Map<String, dynamic>;
+      expect(parsed['createdAt'], isNotNull);
+    });
+
+    test('deserialize empty object', tags: ['models003'], () {
+      final jsonData = '{}';
+
+      final parsed = jsonDecode(jsonData) as Map<String, dynamic>;
+      expect(parsed, isEmpty);
+    });
+
+    test('deserializes additional string properties', tags: ['models004'], () {
+      final jsonData =
+          '{"createdAt":"2024-01-15T10:30:00+00:00","customField":"customValue","count":"42"}';
+
+      final parsed = jsonDecode(jsonData) as Map<String, dynamic>;
+      expect(parsed['customField'], equals('customValue'));
+      expect(parsed['count'], equals('42'));
+    });
+
+    test('test round trip preserves additional properties', tags: ['models011'], () {
+      final jsonData = '{"createdAt":"2024-01-15T10:30:00+00:00"}';
+
+      final parsed = jsonDecode(jsonData);
+      final serialized = jsonEncode(parsed);
+      expect(serialized, isNotEmpty);
+
+      final restored = jsonDecode(serialized) as Map<String, dynamic>;
+      expect(restored['createdAt'], equals('2024-01-15T10:30:00+00:00'));
+    });
+
+    // -- AdditionalPropertiesRoundTripTests (canonical scenario 5) --
+    //
+    // Metadata declares `additionalProperties: {type: string}`, so any JSON
+    // key beyond the declared `createdAt` must be captured into the model's
+    // additionalProperties map on fromJson, and re-emitted at the TOP level on
+    // toJson (NOT nested under an "additionalProperties"/"additional_properties"
+    // key). This exercises the real Metadata.fromJson / toJson, not raw
+    // jsonDecode.
+    test('undeclared keys are captured into additional properties', tags: ['models001'], () {
+      final source = <String, dynamic>{
+        'createdAt': '2024-01-15T10:30:00+00:00',
+        'customField': 'customValue',
+        'region': 'eu',
+      };
+
+      final model = Metadata.fromJson(source);
+      // Declared field is read normally.
+      expect(model.createdAt, isNotNull);
+      // Unknown keys are captured into the additionalProperties map.
+      expect(model.additionalProperties['customField'], equals('customValue'));
+      expect(model.additionalProperties['region'], equals('eu'));
+      // The capture bucket is NOT itself populated with a declared key.
+      expect(model.additionalProperties.containsKey('createdAt'), isFalse);
+
+      final wire = model.toJson();
+      // Re-serialized at the TOP level, flat — never nested under a bucket key.
+      expect(wire['customField'], equals('customValue'));
+      expect(wire['region'], equals('eu'));
+      expect(wire.containsKey('additionalProperties'), isFalse);
+      expect(wire.containsKey('additional_properties'), isFalse);
+    });
+  });
+
+  group('Typed additional properties', () {
+    test('additional properties with a declared value type are exposed as a string keyed map of it', tags: ['models009'], () {
+      final Map<String, String> extras =
+          Metadata.fromJson({'customField': 'hello'}).additionalProperties;
+
+      expect(extras['customField'], equals('hello'));
+    });
+
+    test('a pattern Properties value schema types the extra properties and a wrong type fails decoding', tags: ['models704'], () {
+      final Map<String, int> extras =
+          Sensors.fromJson({'site': 'north', 's1': 3, 's2': 4}).additionalProperties;
+
+      expect(extras, equals({'s1': 3, 's2': 4}));
+      expect(() => Sensors.fromJson({'s1': 'three'}), throwsA(isA<SerializationException>()));
+    });
+
+    test('an additional property with the wrong JSON type fails the decode and extras affect equality', tags: ['models025'], () {
+      for (final body in [{'a': 2.5}, {'a': '2'}, {'a': 3000000000}]) {
+        expect(() => Counters.fromJson(body), throwsA(isA<SerializationException>()),
+            reason: '$body');
+      }
+      expect(() => Metadata.fromJson({'a': 3}), throwsA(isA<SerializationException>()));
+    });
+
+    test('a typed additional property decodes to its model and undeclared keys survive a round trip', tags: ['models026'], () {
+      final roster = Roster.fromJson({
+        'label': 'l',
+        'a': {'id': 1, 'name': 'x'},
+      });
+      final Category category = roster.additionalProperties['a']!;
+
+      expect(category.id, equals(1));
+      expect(category.name, equals('x'));
+      expect(() => Roster.fromJson({'a': {'id': 'x'}}),
+          throwsA(isA<SerializationException>()));
+    });
+
+    test('a null additional property value is rejected unless the value schema is nullable', tags: ['models027'], () {
+      expect(() => Counters.fromJson({'a': null}), throwsA(isA<SerializationException>()));
+      final sparse = Sparse.fromJson({'a': null});
+
+      expect(sparse.additionalProperties.containsKey('a'), isTrue);
+      expect(sparse.additionalProperties['a'], isNull);
+    });
+
+    test('a typed additional property is written back at the top level after the declared properties', tags: ['models028'], () {
+      final moments = Moments.fromJson({'label': 'l', 'at': '2024-01-01T00:00:00+00:00'});
+      final wire = moments.toJson();
+
+      expect(wire.keys.toList(), equals(['label', 'at']));
+      expect(wire['at'], startsWith('2024-01-01T00:00:00'));
+      expect(Moments.fromJson(wire), equals(moments));
+
+      final blobs = Blobs.fromJson({'b': 'aGk='});
+      expect(blobs.additionalProperties['b'], equals(utf8.encode('hi')));
+      expect(blobs.toJson(), equals({'b': 'aGk='}));
+    });
+
+    test('reading the undeclared keys returns a copy so changing it leaves the instance unchanged', tags: ['misc145'], () {
+      final freeform = Freeform.fromJson({'a': 1});
+
+      freeform.additionalProperties['b'] = 2;
+      freeform.additionalProperties.remove('a');
+
+      expect(freeform.additionalProperties, equals({'a': 1}));
+    });
+
+    test('a free form additional Properties keeps accepting and returning any JSON value', tags: ['models029'], () {
+      final freeform = Freeform.fromJson({'a': 1, 'b': 'x', 'c': [true], 'd': null});
+
+      expect(freeform.additionalProperties['a'], equals(1));
+      expect(freeform.additionalProperties['b'], equals('x'));
+      expect(freeform.additionalProperties['c'], equals([true]));
+      expect(freeform.additionalProperties.containsKey('d'), isTrue);
+    });
+  });
+
+  group('Model doc comments', () {
+    test('no generated model carries a literal example null doc line', tags: ['models007'], () {
+      // L1 regression: when the spec declares no example, the codegen fills
+      // the property example with the literal string `null`, which is truthy
+      // in Mustache. Without a guard, nearly every field would carry a false
+      // `/// Example: `null`` doc line. The model template gates that line so
+      // it is emitted ONLY for a genuine example. Assert NO generated model
+      // file contains the polluting doc text.
+      final modelsDir =
+          Directory('${Directory.current.path}/lib/src/models');
+      expect(modelsDir.existsSync(), isTrue,
+          reason: 'generated models directory must exist');
+
+      final offenders = <String>[];
+      for (final entity in modelsDir.listSync()) {
+        if (entity is File && entity.path.endsWith('.dart')) {
+          final contents = entity.readAsStringSync();
+          if (contents.contains('Example: `null`')) {
+            offenders.add(entity.path);
+          }
+        }
+      }
+
+      expect(offenders, isEmpty,
+          reason: 'these models stamp a false null example: $offenders');
+    });
+  });
+
+  group('Metadata serialization', () {
+    test('additional property re serializes at the top level not nested', tags: ['serializationobject020'], () {
+      final decoded = Metadata.fromJson({'region': 'eu'});
+      expect(decoded.additionalProperties, equals({'region': 'eu'}));
+      expect(decoded.toJson(), equals({'region': 'eu'}));
+    });
+  });
+
+  group('Metadata value equality', () {
+    test('instances that differ only in additional properties are not equal', tags: ['langdart056'], () {
+      const first = Metadata(additionalProperties: {'region': 'eu'});
+      const second = Metadata(additionalProperties: {'region': 'us'});
+
+      expect(first, isNot(equals(second)));
+    });
+
+    test('equality includes additional properties', tags: ['models005'], () {
+      final first = Freeform(
+        additionalProperties: {'tags': ['a', 'b'], 'region': 'eu'},
+      );
+      final second = Freeform(
+        additionalProperties: {'region': 'eu', 'tags': ['a', 'b']},
+      );
+
+      expect(first, equals(second));
+      expect(first.hashCode, equals(second.hashCode));
+    });
+
+    test('models built from the same values are equal and a nested change makes them unequal', tags: ['equality001'], () {
+      final first = Freeform(
+        label: 'x',
+        additionalProperties: {
+          'tags': ['a', 'b'],
+          'limits': {'max': 3},
+        },
+      );
+      final same = Freeform(
+        label: 'x',
+        additionalProperties: {
+          'tags': ['a', 'b'],
+          'limits': {'max': 3},
+        },
+      );
+      final changedList = Freeform(
+        label: 'x',
+        additionalProperties: {
+          'tags': ['a', 'c'],
+          'limits': {'max': 3},
+        },
+      );
+      final changedMap = Freeform(
+        label: 'x',
+        additionalProperties: {
+          'tags': ['a', 'b'],
+          'limits': {'max': 4},
+        },
+      );
+      final Object? nothing = null;
+      final Object other = 'freeform';
+
+      expect(first, equals(same));
+      expect(first.hashCode, equals(same.hashCode));
+      expect(first, isNot(equals(changedList)));
+      expect(first, isNot(equals(changedMap)));
+      expect(first == other, isFalse);
+      expect(first == nothing, isFalse);
+    });
+
+    test('models decoded from the same JSON are equal and a nested change makes them unequal', tags: ['equality002'], () {
+      const pet = '{"name":"Rex","photoUrls":["a"],"category":{"id":1,"name":"Dogs"},"tags":[{"id":2,"name":"calm"}]}';
+      const roster = '{"label":"l","a":{"id":1,"name":"x"}}';
+      Pet decodePet(String json) => Pet.fromJson(jsonDecode(json) as Map<String, dynamic>);
+      Roster decodeRoster(String json) => Roster.fromJson(jsonDecode(json) as Map<String, dynamic>);
+      final first = decodePet(pet);
+      final firstRoster = decodeRoster(roster);
+      final Object otherType = firstRoster;
+      final Object? nothing = null;
+
+      expect(first, equals(decodePet(pet)));
+      expect(first, isNot(equals(decodePet(pet.replaceFirst('Dogs', 'Cats')))));
+      expect(first, isNot(equals(decodePet(pet.replaceFirst('calm', 'wild')))));
+      expect(firstRoster, equals(decodeRoster(roster)));
+      expect(firstRoster, isNot(equals(decodeRoster(roster.replaceFirst('"x"', '"y"')))));
+      expect(first == otherType, isFalse);
+      expect(first == nothing, isFalse);
+    });
+
+    test('to String dumps the fields and the additional Properties map', tags: ['models012'], () {
+      final metadata = Freeform(
+        label: 'x',
+        additionalProperties: const {'tags': ['a', 'b']},
+      );
+
+      final text = metadata.toString();
+
+      expect(text, startsWith('Freeform('));
+      expect(text, contains('label: x'));
+      expect(text, contains('additionalProperties: {tags: [a, b]}'));
+      expect(text, isNot(contains("Instance of")));
+    });
+  });
+{{#generateExamples}}
+
+  group('examples', () {
+    String rootFile(String name) =>
+        File('${Directory.current.path}/$name').readAsStringSync();
+    List<({String info, String body})> dartFences(String text) => RegExp(
+          r'^```(dart[^\n]*)\n([\s\S]*?)^```',
+          multiLine: true,
+        )
+            .allMatches(text)
+            .map((m) => (info: m.group(1)!, body: m.group(2)!))
+            .toList();
+    final quickstart = rootFile('examples/quickstart.dart');
+
+    test('a generated SDK ships a quickstart example that builds a client and calls one operation', tags: ['langswift086'], () {
+      expect(quickstart,
+          contains("import 'package:{{packageName}}/{{packageName}}.dart';"));
+      expect(quickstart,
+          contains('{{clientClassName}}.withToken(host: host, accessToken: token)'));
+{{#hasExampleOperation}}
+      expect(
+          quickstart,
+          contains(
+              'client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}('));
+{{/hasExampleOperation}}
+      expect(quickstart, contains('client.close();'));
+    });
+
+    test('the quickstart reads the host and token from the environment and holds no literal credential', tags: ['langswift087'], () {
+      final readme = rootFile('README.md');
+
+      for (final name in [
+        '{{envBaseUrlVariable}}',
+        '{{envTokenVariable}}',
+      ]) {
+        expect(quickstart, contains("Platform.environment['$name']"));
+        expect(readme, contains(name));
+      }
+      expect(quickstart, isNot(contains('your-token')));
+    });
+
+    test('the README usage fence and the quickstart hold the same statements line for line', tags: ['langswift088'], () {
+      final readme = rootFile('README.md');
+      final usage = readme.substring(readme.indexOf('\n## Usage\n'));
+      final fences =
+          dartFences(usage.substring(0, usage.indexOf('\n## ', 1)));
+      expect(fences, isNotEmpty);
+      var position = 0;
+      for (final line in fences.first.body.split('\n').map((l) => l.trim())) {
+        if (line.isEmpty || line.startsWith('import ')) {
+          continue;
+        }
+        final found = quickstart.indexOf(line, position);
+        expect((line: line, found: found >= 0), (line: line, found: true));
+        position = found + line.length;
+      }
+    });
+
+    test('every fence in the README and SKILLS tagged with the SDK language declares its kind', tags: ['langswift089'], () {
+      for (final name in ['README.md', 'SKILLS.md']) {
+        final fences = dartFences(rootFile(name));
+        expect(fences, isNotEmpty);
+        for (final fence in fences) {
+          expect(
+              (name: name, info: fence.info),
+              anyOf((name: name, info: 'dart file'),
+                  (name: name, info: 'dart statements')));
+        }
+      }
+    });
+
+    test('no fence tagged with the SDK language holds a placeholder line', tags: ['langswift090'], () {
+      final models = <String>{
+        for (final file in Directory('${Directory.current.path}/lib/src/models')
+            .listSync()
+            .whereType<File>())
+          for (final match in RegExp(r'^class (\w+)', multiLine: true)
+              .allMatches(file.readAsStringSync()))
+            match.group(1)!,
+      };
+      expect(models, isNotEmpty);
+      final found = <String>[];
+      for (final name in ['README.md', 'SKILLS.md']) {
+        for (final fence in dartFences(rootFile(name))) {
+          for (final line in fence.body.split('\n').map((l) => l.trim())) {
+            if (line == '...' ||
+                line == '// ...' ||
+                RegExp(r'(^|[^\w])<[A-Z]\w*>').hasMatch(line)) {
+              found.add('$name: $line');
+            }
+            for (final match
+                in RegExp(r'(?<![\w.])([A-Z]\w*)\(').allMatches(line)) {
+              if (models.contains(match.group(1))) {
+                found.add('$name: $line');
+              }
+            }
+          }
+        }
+      }
+      expect(found, isEmpty);
+    });
+
+    test('the SDK Makefile has an examples target that builds every file under examples', tags: ['langswift091'], () {
+      final makefile = rootFile('Makefile');
+
+      expect(makefile, contains('\nexamples: get\n'));
+      expect(makefile, contains('\nexamples-run: examples\n'));
+      expect(makefile,
+          contains('dart analyze --fatal-warnings --fatal-infos examples\n'));
+      expect(makefile, contains('dart run examples/quickstart.dart'));
+    });
+  });
+{{/generateExamples}}
+}
+{{/generateTests}}

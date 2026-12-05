@@ -1,0 +1,106 @@
+{{>api_info}}
+
+package {{invokerPackage}}
+
+import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.DisplayName
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+class ApiResultTest {
+
+    @Test
+    @Tag("results003")
+    @DisplayName("exposes status Code data raw Body and headers")
+    fun exposesAllFields() {
+        val result = ApiResult(
+            statusCode = 200,
+            data = "payload",
+            rawBody = "{\"value\":\"payload\"}",
+            headers = ResponseHeaders.of(mapOf("Content-Type" to listOf("application/json")))
+        )
+        assertEquals(200, result.statusCode)
+        assertEquals("payload", result.data)
+        assertEquals("{\"value\":\"payload\"}", result.rawBody)
+        assertEquals("application/json", result.headers["Content-Type"])
+    }
+
+    @Test
+    @Tag("results001")
+    @DisplayName("allows nil data for empty responses")
+    fun allowsNullData() {
+        val result = ApiResult<String>(
+            statusCode = 204,
+            data = null,
+            rawBody = "",
+            headers = ResponseHeaders.of(emptyMap())
+        )
+        assertEquals(204, result.statusCode)
+        assertNull(result.data)
+        assertTrue(result.rawBody.isEmpty())
+        assertTrue(result.headers.names().isEmpty())
+    }
+
+    @Test
+    @Tag("langkotlin004")
+    @DisplayName("two result values with equal fields compare equal and hash alike")
+    fun twoResultValuesWithEqualFieldsCompareEqualAndHashAlike() {
+        val a = ApiResult(200, "x", "raw", ResponseHeaders.of(mapOf("h" to listOf("v"))))
+        val b = ApiResult(200, "x", "raw", ResponseHeaders.of(mapOf("h" to listOf("v"))))
+        assertEquals(a, b)
+        assertEquals(a.hashCode(), b.hashCode())
+    }
+
+    @Test
+    @Tag("serialization079")
+    @DisplayName("copying a model with named changes returns a new instance with only those fields changed")
+    fun copyingAModelWithNamedChangesReturnsANewInstanceWithOnlyThoseFieldsChanged() {
+        val original = ApiResult(200, "x", "raw", ResponseHeaders.of(mapOf("h" to listOf("v"))))
+        val copied = original.copy(statusCode = 201)
+        assertEquals(201, copied.statusCode)
+        assertEquals("x", copied.data)
+        assertEquals("raw", copied.rawBody)
+        assertEquals(ResponseHeaders.of(mapOf("h" to listOf("v"))), copied.headers)
+    }
+
+    @Test
+    @Tag("results002")
+    @DisplayName("exposes headers")
+    fun exposesHeaders() {
+        val result = ApiResult(200, "x", "raw", ResponseHeaders.of(mapOf("X-Request-ID" to listOf("abc"))))
+        assertEquals(ResponseHeaders.of(mapOf("X-Request-ID" to listOf("abc"))), result.headers)
+    }
+
+    @Test
+    @Tag("results004")
+    @DisplayName("an API result exposes the deserialized data")
+    fun exposesDeserializedData() {
+        val result = ApiResult(200, 42, "42", ResponseHeaders.of(emptyMap()))
+        assertEquals(42, result.data)
+    }
+
+    @Test
+    @Tag("results005")
+    @DisplayName("a result exposes the raw response body")
+    fun exposesRawBody() {
+        val result = ApiResult(200, "x", "{\"raw\":true}", ResponseHeaders.of(emptyMap()))
+        assertEquals("{\"raw\":true}", result.rawBody)
+    }
+
+
+    @Test
+    @Tag("results007")
+    @DisplayName("a result returns the payload raw body and response headers together exactly as supplied")
+    fun aResultReturnsThePayloadRawBodyAndResponseHeadersTogetherExactlyAsSupplied() = runBlocking<Unit> {
+        val result = ApiResult(
+            statusCode = 201,
+            data = "payload",
+            rawBody = "{\"value\":\"payload\"}",
+            headers = ResponseHeaders.of(mapOf("X-Id" to listOf("42"))),
+        )
+        assertEquals("payload", result.data)
+        assertEquals("{\"value\":\"payload\"}", result.rawBody)
+        assertEquals("42", result.headers["X-Id"])
+    }
+}

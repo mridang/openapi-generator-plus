@@ -1,0 +1,104 @@
+// UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
+// the object and decodes each declared property; keys match the declared wire
+// names exactly, so a key that differs only in letter case is an undeclared
+// key.
+{{#isAdditionalPropertiesTrue}}
+// An undeclared key is kept in AdditionalProperties.
+{{/isAdditionalPropertiesTrue}}
+{{#isUnevaluatedPropertiesFalse}}
+// An undeclared key is rejected (unevaluatedProperties:false).
+{{/isUnevaluatedPropertiesFalse}}
+{{^isAdditionalPropertiesTrue}}
+{{^isUnevaluatedPropertiesFalse}}
+// An undeclared key is skipped.
+{{/isUnevaluatedPropertiesFalse}}
+{{/isAdditionalPropertiesTrue}}
+// A required key that is missing, or null where null is not allowed, is an
+// error; an absent key that declares a default takes that default.
+func (o *{{classname}}) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "{{classname}}")
+	if err != nil {
+		return err
+	}
+	var out {{classname}}
+{{#vars}}
+	if value, ok := members["{{baseName}}"]; ok {
+{{#vendorExtensions.decodeRejectsNull}}
+		if isJSONNull(value) {
+			return fmt.Errorf("required field '{{baseName}}' must not be null in {{classname}}")
+		}
+{{/vendorExtensions.decodeRejectsNull}}
+{{#vendorExtensions.hasDecodeCheck}}
+		if err := decodeChecked(value, &out.{{name}}, "{{baseName}}", {{vendorExtensions.decodeCheck}}); err != nil {
+			return err
+		}
+{{/vendorExtensions.hasDecodeCheck}}
+{{^vendorExtensions.hasDecodeCheck}}
+		if err := unmarshalValue(value, &out.{{name}}); err != nil {
+			return err
+		}
+{{/vendorExtensions.hasDecodeCheck}}
+	}
+{{/vars}}
+{{#isAdditionalPropertiesTrue}}
+	for _, key := range undeclaredKeys(members{{#vars}}, "{{baseName}}"{{/vars}}) {
+		value := members[key]
+{{#vendorExtensions.hasTypedAdditionalProperties}}
+{{^vendorExtensions.additionalPropertiesValue.isNullable}}
+		/* A typed extra decodes like an element of a map of the same type:
+		 * a null is rejected unless the value schema is nullable. */
+		if isJSONNull(value) {
+			return fmt.Errorf("additional property '%s' must not be null in {{classname}}", key)
+		}
+{{/vendorExtensions.additionalPropertiesValue.isNullable}}
+{{#vendorExtensions.additionalPropertiesValue.isByteArray}}
+		if err := checkBase64(key, value); err != nil {
+			return err
+		}
+{{/vendorExtensions.additionalPropertiesValue.isByteArray}}
+{{/vendorExtensions.hasTypedAdditionalProperties}}
+		var extra {{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}}
+		if err := unmarshalValue(value, &extra); err != nil {
+			return err
+		}
+		if out.AdditionalProperties == nil {
+			out.AdditionalProperties = make(map[string]{{#vendorExtensions.additionalPropertiesValue}}{{#isNullable}}*{{/isNullable}}{{{dataType}}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any{{/vendorExtensions.additionalPropertiesValue}})
+		}
+		out.AdditionalProperties[key] = extra
+	}
+{{/isAdditionalPropertiesTrue}}
+{{#isUnevaluatedPropertiesFalse}}
+	if keys := undeclaredKeys(members{{#vars}}, "{{baseName}}"{{/vars}}); len(keys) > 0 {
+		return fmt.Errorf("unknown property '%s' on {{classname}} (unevaluatedProperties:false)", keys[0])
+	}
+{{/isUnevaluatedPropertiesFalse}}
+{{#vendorExtensions.decodeAppliesOptionalDefaults}}
+	/* Rather than pre-seed optional fields that declare a schema default
+	 * before decoding, the decode checks which keys it read and gives each
+	 * absent one its default here; a key that is present, null included,
+	 * keeps what it decoded to, matching the other SDKs. */
+{{/vendorExtensions.decodeAppliesOptionalDefaults}}
+{{#vars}}
+{{#vendorExtensions.decodeRequiresKey}}
+	if _, ok := members["{{baseName}}"]; !ok {
+		return fmt.Errorf("required field '{{baseName}}' is missing in {{classname}}")
+	}
+{{/vendorExtensions.decodeRequiresKey}}
+{{#vendorExtensions.decodeRequiredDefault}}
+	if _, ok := members["{{baseName}}"]; !ok {
+		/* A required property that carries a default (the synthetic discriminator
+		 * default, or a schema default) is satisfied by that default when absent. */
+		var default{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} = {{{defaultValue}}}
+		out.{{name}} = default{{name}}
+	}
+{{/vendorExtensions.decodeRequiredDefault}}
+{{#vendorExtensions.decodeOptionalDefault}}
+	if _, ok := members["{{baseName}}"]; !ok {
+		var default{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} = {{{defaultValue}}}
+		out.{{name}} = &default{{name}}
+	}
+{{/vendorExtensions.decodeOptionalDefault}}
+{{/vars}}
+	*o = out
+	return nil
+}

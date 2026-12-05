@@ -1,0 +1,54 @@
+{{>api_info}}
+
+import type { ResponseHeaders } from '../response-headers{{importFileExtension}}';
+import { ApiError } from './api-error{{importFileExtension}}';
+import type { ApiErrorOptions } from './api-error{{importFileExtension}}';
+import { ClientError } from './client-error{{importFileExtension}}';
+import { systemClock, type Clock } from '../clock{{importFileExtension}}';
+
+/**
+ * Exception for HTTP 429 Too Many Requests.
+ */
+export class TooManyRequestsError<T = unknown> extends ClientError<T> {
+  /* The clock the Retry-After date is read against: the client's, when the error came from one. */
+  private readonly clock: Clock;
+
+  constructor(
+    message: string = '',
+    responseHeaders: ResponseHeaders | null = null,
+    responseBody: string | null = null,
+    errorBody: T | null = null,
+    options?: ApiErrorOptions
+  ) {
+    super(429, message, responseHeaders, responseBody, errorBody, options);
+    this.name = 'TooManyRequestsError';
+    this.clock = options?.clock ?? systemClock;
+  }
+
+  /**
+   * The `Retry-After` response header as a number of seconds to wait: the
+   * header's own seconds, or the time left until its HTTP date (never
+   * negative, rounded up). `null` when the header is absent or unparseable.
+   */
+  get retryAfter(): number | null {
+    if (this.responseHeaders == null) {
+      return null;
+    }
+    const raw = this.responseHeaders.get('retry-after');
+    if (raw === undefined) {
+      return null;
+    }
+    const value = raw.trim();
+    if (/^\d+(\.\d+)?$/.test(value)) {
+      return Number(value);
+    }
+    const seconds = Math.ceil((Date.parse(value) - this.clock.now()) / 1000);
+    return Number.isFinite(seconds) ? Math.max(seconds, 0) : null;
+  }
+}
+
+ApiError.registerStatusError(
+  429,
+  (_statusCode, message, headers, body, errorBody, options) =>
+    new TooManyRequestsError(message, headers, body, errorBody, options)
+);

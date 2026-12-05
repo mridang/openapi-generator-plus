@@ -1,0 +1,30 @@
+{{>api_info}}
+import Foundation
+
+/// What a ``CallObserver`` is told when a call has ended.
+public struct CallOutcome: Sendable {
+    /// The HTTP status code, or 0 when no response arrived.
+    public let statusCode: Int
+
+    /// The response headers (see ``ResponseHeaders``), or nil when no response
+    /// arrived. A response without headers has an empty container, never nil.
+    public let headers: ResponseHeaders?
+
+    /// The very error the caller receives, or nil when the call succeeded.
+    public let error: (any Error)?
+
+    /// The time from the moment the clock is read just after
+    /// ``CallHook/start(info:headers:)`` returns, to the moment the outcome is
+    /// known, before ``CallObserver/finish(_:)`` runs. It is measured on the
+    /// client's clock (``SDKClock``), so a fake clock gives the duration it was
+    /// moved by, and the time the hook's own `start` takes is excluded.
+    public let duration: Duration
+
+    /// Creates the outcome of one call.
+    public init(statusCode: Int, headers: ResponseHeaders?, error: (any Error)?, duration: Duration = .zero) {
+        self.statusCode = statusCode
+        self.headers = headers
+        self.error = error
+        self.duration = duration
+    }
+}

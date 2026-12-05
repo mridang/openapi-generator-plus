@@ -1,0 +1,399 @@
+{{>api_info}}
+
+use std::collections::VecDeque;
+use std::pin::Pin;
+use std::task::{Context, Poll};
+
+use futures_core::Stream;
+
+use crate::api_http_response::ResponseHeaders;
+use crate::byte_stream::ByteStream;
+use crate::errors::serialization_error::SerializationError;
+use crate::event_stream::LineSplitter;
+
+/// Decodes one line of a JSON Lines response into an item.
+pub(crate) type LineDecoder<T> = Box<dyn Fn(&str) -> Result<T, SerializationError> + Send + Sync>;
+
+/// The record separator of RFC 7464.
+const RECORD_SEPARATOR: &str = "\u{1e}";
+
+/// The message of a JSON text sequence body with no record separator before its content.
+const MISSING_RECORD_SEPARATOR: &str =
+    "Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)";
+
+/// The items of a JSON Lines response, decoded one per line as they arrive.
+/// Blank lines are skipped, and a last line without a newline counts. A line that
+/// does not decode is a [`SerializationError`] that names its 1-based line number
+/// and ends the stream, as does a line over `max_event_bytes`.
+///
+/// With `with_record_separator` the same class reads
+/// a JSON text sequence (RFC 7464): a record starts with the RS byte 0x1E at the
+/// start of a line and runs to the next record, so it may span lines. A record with
+/// no content is skipped, a record that does not decode names its 1-based record
+/// number and ends the stream, a final record without a newline is decoded, and a
+/// body with no RS byte at all is a serialization error that names record 1.
+///
+/// It is a [`Stream`] of `Result<T, Box<dyn Error + Send + Sync>>`: iterate it
+/// with `StreamExt::next`. [`close`](Self::close) is idempotent and aborts the
+/// connection instead of draining it; dropping the stream does the same, so
+/// stopping early never leaves a connection busy. A failure of the connection
+/// after the headers is the last item, and closing the client cancels the streams
+/// still open. The `Debug` and `Display` forms show the status code and the lines
+/// read, never the content.
+pub struct JsonLinesStream<T> {
+    source: ByteStream,
+    lines: LineSplitter,
+    decoder: LineDecoder<T>,
+    method: String,
+    path: String,
+    ready: VecDeque<String>,
+    failed_line: Option<String>,
+    line_number: u64,
+    ended: bool,
+    done: bool,
+    record_separated: bool,
+    record: Option<String>,
+    record_number: u64,
+    saw_separator: bool,
+}
+
+impl<T> JsonLinesStream<T> {
+    /// Wraps an open response body.
+    pub(crate) fn new(
+        source: ByteStream,
+        decoder: LineDecoder<T>,
+        max_line_bytes: usize,
+        method: &str,
+        path: &str,
+    ) -> Self {
+        Self {
+            source,
+            lines: LineSplitter::new(max_line_bytes),
+            decoder,
+            method: method.to_string(),
+            path: path.to_string(),
+            ready: VecDeque::new(),
+            failed_line: None,
+            line_number: 0,
+            ended: false,
+            done: false,
+            record_separated: false,
+            record: None,
+            record_number: 0,
+            saw_separator: false,
+        }
+    }
+
+    /// Reads the body as a JSON text sequence (RFC 7464) when `record_separated` is
+    /// true, instead of as JSON Lines.
+    pub(crate) fn with_record_separator(mut self, record_separated: bool) -> Self {
+        self.record_separated = record_separated;
+        self
+    }
+
+    /// Returns the HTTP status code of the response.
+    pub fn status_code(&self) -> u16 {
+        self.source.status_code()
+    }
+
+    /// Returns the response headers, with lower-cased names.
+    pub fn headers(&self) -> &ResponseHeaders {
+        self.source.headers()
+    }
+
+    /// The number of lines read so far, blank ones included.
+    pub fn lines_read(&self) -> u64 {
+        self.line_number
+    }
+
+    /// Folds one line into the open record. Returns the number and text of the record
+    /// that the line closed, if any; `Err` when content comes before the first RS.
+    fn take_record(&mut self, line: String) -> Result<Option<(u64, String)>, ()> {
+        if let Some(rest) = line.strip_prefix(RECORD_SEPARATOR) {
+            let closed = self.record.take().map(|text| (self.record_number, text));
+            self.record = Some(rest.to_string());
+            self.record_number += 1;
+            self.saw_separator = true;
+            return Ok(closed);
+        }
+        match self.record.as_mut() {
+            Some(open) => {
+                open.push('\n');
+                open.push_str(&line);
+                Ok(None)
+            }
+            None if line.trim().is_empty() => Ok(None),
+            None => Err(()),
+        }
+    }
+
+    /// Decodes one finished record: the item, the serialization error that ends the
+    /// stream, or nothing for a record with no content.
+    fn decode_record(&mut self, text: &str, number: u64) -> Option<Result<T, Box<dyn std::error::Error + Send + Sync>>> {
+        if text.trim().is_empty() {
+            return None;
+        }
+        match (self.decoder)(text) {
+            Ok(item) => Some(Ok(item)),
+            Err(error) => {
+                let message = format!(
+                    "Record {} of the JSON sequence response does not decode: {}",
+                    number, error
+                );
+                let failure = self.failure(message, Some(Box::new(error)));
+                self.close();
+                Some(Err(failure))
+            }
+        }
+    }
+
+    /// Aborts the connection and ends the stream; the next read finds it ended.
+    /// Closing again does nothing.
+    pub fn close(&mut self) {
+        self.done = true;
+        self.ready.clear();
+        self.record = None;
+        self.source.close();
+    }
+
+    fn failure(&self, message: String, cause: Option<Box<dyn std::error::Error + Send + Sync>>) -> Box<dyn std::error::Error + Send + Sync> {
+        Box::new(
+            SerializationError::new(message, cause)
+                .with_response(self.source.status_code(), self.source.headers(), "")
+                .with_request(&self.method, &self.path),
+        )
+    }
+}
+
+impl<T> Stream for JsonLinesStream<T> {
+    type Item = Result<T, Box<dyn std::error::Error + Send + Sync>>;
+
+    fn poll_next(mut self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<Option<Self::Item>> {
+        let this = &mut *self;
+        loop {
+            if this.done {
+                return Poll::Ready(None);
+            }
+            if let Some(line) = this.ready.pop_front() {
+                this.line_number += 1;
+                if this.record_separated {
+                    match this.take_record(line) {
+                        Err(()) => {
+                            let failure = this.failure(MISSING_RECORD_SEPARATOR.to_string(), None);
+                            this.close();
+                            return Poll::Ready(Some(Err(failure)));
+                        }
+                        Ok(Some((number, text))) => {
+                            if let Some(result) = this.decode_record(&text, number) {
+                                return Poll::Ready(Some(result));
+                            }
+                        }
+                        Ok(None) => {}
+                    }
+                    continue;
+                }
+                if line.trim().is_empty() {
+                    continue;
+                }
+                return match (this.decoder)(&line) {
+                    Ok(item) => Poll::Ready(Some(Ok(item))),
+                    Err(error) => {
+                        let message = format!(
+                            "Line {} of the JSON Lines response does not decode: {}",
+                            this.line_number, error
+                        );
+                        let failure = this.failure(message, Some(Box::new(error)));
+                        this.close();
+                        Poll::Ready(Some(Err(failure)))
+                    }
+                };
+            }
+            if let Some(message) = this.failed_line.take() {
+                let failure = this.failure(
+                    format!(
+                        "Line {} of the JSON Lines response is too long: {}",
+                        this.line_number + 1,
+                        message
+                    ),
+                    None,
+                );
+                this.close();
+                return Poll::Ready(Some(Err(failure)));
+            }
+            if this.ended {
+                if this.record_separated {
+                    if !this.saw_separator {
+                        let failure = this.failure(MISSING_RECORD_SEPARATOR.to_string(), None);
+                        this.close();
+                        return Poll::Ready(Some(Err(failure)));
+                    }
+                    if let Some(text) = this.record.take() {
+                        let number = this.record_number;
+                        if let Some(result) = this.decode_record(&text, number) {
+                            return Poll::Ready(Some(result));
+                        }
+                    }
+                }
+                this.close();
+                return Poll::Ready(None);
+            }
+            match Pin::new(&mut this.source).poll_next(cx) {
+                Poll::Pending => return Poll::Pending,
+                Poll::Ready(Some(Ok(chunk))) => {
+                    let mut lines = Vec::new();
+                    let split = this.lines.push(&chunk, &mut lines);
+                    this.ready.extend(lines);
+                    if let Err(too_long) = split {
+                        this.failed_line = Some(too_long.to_string());
+                    }
+                }
+                Poll::Ready(Some(Err(error))) => {
+                    this.close();
+                    return Poll::Ready(Some(Err(error)));
+                }
+                Poll::Ready(None) => {
+                    if let Some(last) = this.lines.finish() {
+                        this.ready.push_back(last);
+                    }
+                    this.ended = true;
+                }
+            }
+        }
+    }
+}
+
+impl<T> std::fmt::Debug for JsonLinesStream<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let read = if self.record_separated { self.record_number } else { self.line_number };
+        write!(
+            f,
+            "JsonLinesStream(status={}, lines_read={})",
+            self.source.status_code(),
+            read
+        )
+    }
+}
+
+impl<T> std::fmt::Display for JsonLinesStream<T> {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Debug::fmt(self, f)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use bytes::Bytes;
+    use futures_util::StreamExt;
+
+    use super::*;
+
+    fn bytes(text: &'static str) -> ByteStream {
+        ByteStream::new(
+            200,
+            ResponseHeaders::default(),
+            Box::pin(futures_util::stream::iter(vec![Ok(Bytes::from(text))])),
+        )
+    }
+
+    fn text_lines(source: ByteStream, limit: usize) -> JsonLinesStream<String> {
+        JsonLinesStream::new(source, Box::new(|line| Ok(line.to_string())), limit, "GET", "/items")
+    }
+
+    async fn collect(mut stream: JsonLinesStream<String>) -> Vec<String> {
+        let mut items = Vec::new();
+        while let Some(item) = stream.next().await {
+            items.push(item.expect("an item"));
+        }
+        items
+    }
+
+    #[tokio::test]
+    /* bhv: streaming002 */
+    async fn a_json_lines_stream_yields_one_decoded_item_per_line_and_skips_blank_lines() {
+        let items = collect(text_lines(bytes("a\n\n  \nb\nc\n"), 1024)).await;
+        assert_eq!(vec!["a", "b", "c"], items);
+    }
+
+    #[tokio::test]
+    /* bhv: streaming003 */
+    async fn a_json_lines_stream_accepts_crlf_line_ends_and_a_last_line_without_a_newline() {
+        let items = collect(text_lines(bytes("a\r\nb\r\nc"), 1024)).await;
+        assert_eq!(vec!["a", "b", "c"], items);
+    }
+
+    #[tokio::test]
+    /* bhv: streaming004 */
+    async fn a_json_lines_line_that_does_not_decode_raises_a_serialization_error_naming_its_line() {
+        let decoder: LineDecoder<i64> = Box::new(|line| {
+            line.parse::<i64>()
+                .map_err(|e| SerializationError::new("not a number".to_string(), Some(Box::new(e))))
+        });
+        let mut stream = JsonLinesStream::new(bytes("1\n2\nnope\n4\n"), decoder, 1024, "GET", "/items");
+        assert_eq!(1, stream.next().await.expect("item").expect("decoded"));
+        assert_eq!(2, stream.next().await.expect("item").expect("decoded"));
+        let failure = stream.next().await.expect("the failure").expect_err("line 3 does not decode");
+        let failure = failure.downcast::<SerializationError>().expect("a serialization error");
+        assert!(failure.to_string().contains("Line 3"), "{}", failure);
+        assert_eq!(Some(200), failure.status_code());
+        assert!(stream.next().await.is_none(), "the stream ended at the bad line");
+        assert_eq!("JsonLinesStream(status=200, lines_read=3)", format!("{stream}"));
+    }
+
+    fn records(text: &'static str) -> JsonLinesStream<String> {
+        text_lines(bytes(text), 1024).with_record_separator(true)
+    }
+
+    #[tokio::test]
+    /* bhv: streaming034 */
+    async fn a_json_sequence_stream_yields_one_decoded_item_per_record() {
+        let items = collect(records("\u{1e}{\"a\":1}\n\u{1e}{\"b\":2}\n")).await;
+        assert_eq!(vec!["{\"a\":1}", "{\"b\":2}"], items);
+    }
+
+    #[tokio::test]
+    /* bhv: streaming035 */
+    async fn a_json_sequence_record_may_span_several_lines() {
+        let items = collect(records("\u{1e}{\"a\":\n1}\n\u{1e}[2,\n3]\n")).await;
+        assert_eq!(vec!["{\"a\":\n1}", "[2,\n3]"], items);
+    }
+
+    #[tokio::test]
+    /* bhv: streaming036 */
+    async fn an_empty_json_sequence_record_is_skipped() {
+        let items = collect(records("\u{1e}\n\u{1e}{\"a\":1}\n\u{1e}  \n")).await;
+        assert_eq!(vec!["{\"a\":1}"], items);
+    }
+
+    #[tokio::test]
+    /* bhv: streaming037 */
+    async fn a_json_sequence_record_that_does_not_decode_names_its_record_number_and_ends_the_stream() {
+        let decoder: LineDecoder<i64> = Box::new(|record| {
+            record
+                .parse::<i64>()
+                .map_err(|e| SerializationError::new("not a number".to_string(), Some(Box::new(e))))
+        });
+        let mut stream = JsonLinesStream::new(
+            bytes("\u{1e}1\n\u{1e}2\n\u{1e}nope\n\u{1e}4\n"),
+            decoder,
+            1024,
+            "GET",
+            "/items",
+        )
+        .with_record_separator(true);
+        assert_eq!(1, stream.next().await.expect("item").expect("decoded"));
+        assert_eq!(2, stream.next().await.expect("item").expect("decoded"));
+        let failure = stream.next().await.expect("the failure").expect_err("record 3 does not decode");
+        let failure = failure.downcast::<SerializationError>().expect("a serialization error");
+        assert!(failure.to_string().contains("Record 3"), "{}", failure);
+        assert!(stream.next().await.is_none(), "the stream ended at the bad record");
+    }
+
+    #[tokio::test]
+    /* bhv: streaming038 */
+    async fn a_json_sequence_body_with_no_record_separator_is_a_serialization_error_naming_record_one() {
+        let mut stream = records("{\"a\":1}\n");
+        let failure = stream.next().await.expect("the failure").expect_err("no record separator");
+        let failure = failure.downcast::<SerializationError>().expect("a serialization error");
+        assert!(failure.to_string().contains("Record 1"), "{}", failure);
+    }
+}

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+name: petstore_client
+description: "A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, \"quoted\" text, it's $USD and #{x}. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes."
+version: 2.4.1
+homepage: "https://acme.example.com/petstore"
+repository: "https://git.example.com/acme/petstore-client.git"
+issue_tracker: "https://git.example.com/acme/petstore-client/issues"
+documentation: "https://docs.example.com/petstore"
+
+environment:
+  sdk: '>=3.11.0 <4.0.0'
+
+dependencies:
+  collection: ^1.18.0
+  decimal: ^2.3.3
+  http: ^1.5.0
+  http_parser: ^4.0.0
+  mime: ^1.0.0
+
+dev_dependencies:
+  faker: ^2.2.0
+  lints: ^5.0.0
+  test: ^1.25.0
+  coverage: ^1.11.0
+  junitreport: ^2.0.0
+  opentelemetry: ^0.18.11
+  testcontainers_core: ^1.0.3

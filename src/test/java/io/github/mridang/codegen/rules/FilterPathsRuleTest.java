@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import static io.github.mridang.codegen.rules.SpecAssertions.assertThat;
+import io.swagger.v3.oas.models.Paths;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 class FilterPathsRuleTest extends BaseRuleTest<FilterPathsRule> {
 
@@ -55,5 +58,25 @@ class FilterPathsRuleTest extends BaseRuleTest<FilterPathsRule> {
         rule.apply(openAPI, config, logger);
 
         assertThat(openAPI).hasPaths();
+    }
+
+    @Test
+    @DisplayName("Should leave a document with empty paths as it is, without failing")
+    void shouldLeaveEmptyPathsAlone() {
+        OpenAPI openAPI = new OpenAPI().paths(new Paths());
+
+        assertDoesNotThrow(() -> rule.apply(openAPI, Map.of(FilterPathsRule.RULE_VALUE_KEY, "/api/.*"), logger));
+
+        assertThat(openAPI).hasPaths();
+    }
+
+    @Test
+    @DisplayName("Should leave a document with no paths object as it is, without failing")
+    void shouldLeaveAbsentPathsAlone() {
+        OpenAPI openAPI = new OpenAPI();
+
+        assertDoesNotThrow(() -> rule.apply(openAPI, Map.of(FilterPathsRule.RULE_VALUE_KEY, "/api/.*"), logger));
+
+        assertNull(openAPI.getPaths());
     }
 }

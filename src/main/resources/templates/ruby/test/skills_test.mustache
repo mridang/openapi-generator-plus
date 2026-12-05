@@ -1,0 +1,90 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+# Guards that the SKILLS.md examples can be run as written.
+describe 'SKILLS' do
+  parallelize_me!
+
+  def error_handling_example
+    skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
+    section = skills.split('## Error Handling', 2).last.to_s
+    section.match(/```ruby file\n(.*?)```/m)&.captures&.first.to_s
+  end
+
+  # bhv: langruby080
+  it 'the skills document defines the error handling example as a method taking the operation' do
+    _(error_handling_example).must_include 'def {{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}{{operationId}}{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}_or_report(client'
+    _(error_handling_example).must_include '  client.{{#apiInfo}}{{#apis}}{{#-first}}{{#operations}}{{#operation}}{{#-first}}{{clientPropertyName}}.{{operationId}}{{/-first}}{{/operation}}{{/operations}}{{/-first}}{{/apis}}{{/apiInfo}}('
+  end
+
+  # bhv: langruby081
+  it 'the Error Handling example in the skills document leaves no undefined variable' do
+    _(error_handling_example).wont_include '(request)'
+  end
+
+  # bhv: skills001
+  it 'the skills guide names the root error and the error types that are siblings of the API error' do
+    skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
+    section = skills.split('## Error Handling', 2).last.to_s.split('## Configuration', 2).first.to_s
+    %w[SerializationError OAuth2ServerError OAuth2TokenError].each do |name|
+      _(section).must_include "`#{name}`"
+    end
+    _(section).must_include '{{apiErrorParent}}'
+  end
+
+  # bhv: langruby082
+  it 'the error handling example in the skills document rescues the root error type' do
+    _(error_handling_example).must_include 'rescue {{moduleName}}::Errors::SerializationError => e'
+    _(error_handling_example).must_include 'rescue {{apiErrorParent}} => e'
+  end
+
+  # bhv: skills002
+  it 'the skills guide documents the retries in its configuration section' do
+    skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
+    section = skills.split('## Configuration', 2).last.to_s
+    _(section).must_include '### Retries'
+    _(section).must_include 'max_retries(0)'
+    _(section).must_include '`Retry-After`'
+  end
+
+  # bhv: langruby083
+  it 'the skills document lists transport subsections in canonical order' do
+    skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
+    section = skills.split('## Configuration', 2).last.to_s.split('## API Methods', 2).first.to_s
+    headings = section.scan(/^### (.+)$/).flatten
+    wanted = ['Custom Transport Options', 'Custom HTTP client', 'Retries', 'Cancellation']
+    _(headings.select { |heading| wanted.include?(heading) }).must_equal wanted
+  end
+
+  # bhv: langruby084
+  it 'the Error Handling example in the skills document parses' do
+    _(RubyVM::InstructionSequence.compile(error_handling_example)).wont_be_nil
+  end
+
+  # bhv: langruby085
+  it 'the skills document names the environment variable of every credential and option' do
+    skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
+{{#securitySchemeEnvVars}}
+    _(skills).must_include '| `{{schemeId}}` | `{{fieldSnake}}` | `{{envName}}` |'
+{{/securitySchemeEnvVars}}
+    _(skills).must_include '### Credentials from the environment'
+    _(skills).must_include '### Per-call options'
+  end
+
+  # bhv: langruby086
+  it 'the skills document documents credentials per security scheme closing the client and cookies' do
+    skills = File.read(File.join(File.expand_path('..', File.dirname(__FILE__)), 'SKILLS.md'))
+{{#hasClientSchemes}}
+    _(skills).must_include '### Credentials per security scheme'
+{{#clientSchemes}}
+    _(skills).must_include '`{{argName}}:`'
+{{/clientSchemes}}
+    _(skills).must_include 'there is no per-call override'
+{{/hasClientSchemes}}
+    _(skills).must_include '### Closing the client'
+    _(skills).must_include 'a request already in flight finishes'
+    _(skills).must_include '### Cookie parameters'
+    _(skills).must_include 'RFC 6265 cookie-octet'
+  end
+end

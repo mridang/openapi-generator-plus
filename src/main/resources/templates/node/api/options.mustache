@@ -1,0 +1,55 @@
+{{#modelImports}}
+import type { {{.}} } from '../../models/index.js';
+{{/modelImports}}
+{{#hasTemporalImport}}
+import type { Temporal } from 'temporal-polyfill';
+{{/hasTemporalImport}}
+{{#hasBrandImports}}
+import type { {{brandImports}} } from '../../brand.js';
+{{/hasBrandImports}}
+{{#hasBodySourceImport}}
+import type { BodySource } from '../../body-source.js';
+{{/hasBodySourceImport}}
+{{#hasModelImports}}
+
+{{/hasModelImports}}
+/**
+ * Options for the {{operationId}} operation.
+ */
+export interface {{className}} {
+{{#params}}
+{{#hasPluralExamples}}
+  /**
+{{#description}}
+   * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+{{/description}}
+{{#pluralExamples}}
+   * @example {{paramName}}: {{#lambda.tsComment}}{{{summary}}} - {{{value}}}{{/lambda.tsComment}}
+{{/pluralExamples}}
+{{#deprecated}}
+   * @deprecated This parameter is deprecated.
+{{/deprecated}}
+   */
+{{/hasPluralExamples}}
+{{^hasPluralExamples}}
+{{#deprecated}}
+{{#description}}
+  /**
+   * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+   *
+   * @deprecated This parameter is deprecated.
+   */
+{{/description}}
+{{^description}}
+  /** @deprecated This parameter is deprecated. */
+{{/description}}
+{{/deprecated}}
+{{^deprecated}}
+{{#description}}
+  /** {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}} */
+{{/description}}
+{{/deprecated}}
+{{/hasPluralExamples}}
+  readonly {{paramName}}{{^required}}?{{/required}}: {{dataType}}{{#isNullable}} | null{{/isNullable}};
+{{/params}}
+}

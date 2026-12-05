@@ -1,0 +1,232 @@
+package io.github.mridang.codegen.generators.go;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
+import org.openapitools.codegen.CodegenParameter;
+import org.openapitools.codegen.CodegenProperty;
+
+class BetterGoCodegenTest {
+
+  private static Map<String, Object> arg(String kind) {
+    final Map<String, Object> m = new HashMap<>();
+    m.put("isPath", "path".equals(kind));
+    m.put("isOptions", "options".equals(kind));
+    m.put("isServer", "server".equals(kind));
+    m.put("paramName", kind);
+    return m;
+  }
+
+  private static List<Object> names(List<Map<String, Object>> args) {
+    final List<Object> out = new ArrayList<>();
+    for (final Map<String, Object> a : args) {
+      out.add(a.get("paramName"));
+    }
+    return out;
+  }
+
+  @Test
+  void byteOrderMarkInAnEnumValueIsWrittenAsAnEscape() {
+    assertThat(new BetterGoCodegen().toEnumValue("gold\uFEFF", "string"))
+        .isEqualTo("\"gold\\ufeff\"");
+  }
+
+  @Test
+  void movesTheServerInFrontOfTheOptionsObject() {
+    final List<Map<String, Object>> args = new ArrayList<>();
+    args.add(arg("path"));
+    args.add(arg("options"));
+    args.add(arg("server"));
+    BetterGoCodegen.moveServerBeforeOptions(args);
+    assertThat(names(args)).containsExactly("path", "server", "options");
+  }
+
+  @Test
+  void leavesAServerOnlySignatureUnchanged() {
+    final List<Map<String, Object>> args = new ArrayList<>();
+    args.add(arg("path"));
+    args.add(arg("server"));
+    BetterGoCodegen.moveServerBeforeOptions(args);
+    assertThat(names(args)).containsExactly("path", "server");
+  }
+
+  /* F1154: an apiKey name goes into a Go string literal, so a quote, a backslash and a control
+  character are escaped while a dollar sign and an interpolation opener stay literal. */
+  @Test
+  void escapesQuoteBackslashAndControlCharactersInAnApiKeyName() {
+    assertThat(BetterGoCodegen.goStringBody("X-Api\"Key\\")).isEqualTo("X-Api\\\"Key\\\\");
+    assertThat(BetterGoCodegen.goStringBody("X-$Key#{x}")).isEqualTo("X-$Key#{x}");
+    assertThat(BetterGoCodegen.goStringBody("a\nb\u0001")).isEqualTo("a\\nb\\x01");
+  }
+
+  /* F308: an integer enum member is PascalCase like every other enum member. */
+  @Test
+  void anIntegerEnumMemberIsPascalCase() {
+    assertThat(BetterGoCodegen.pascalFromUpperSnake("NUMBER_1")).isEqualTo("Number1");
+    assertThat(BetterGoCodegen.pascalFromUpperSnake("NUMBER_MINUS_1")).isEqualTo("NumberMinus1");
+    assertThat(BetterGoCodegen.pascalFromUpperSnake("NUMBER_1_DOT_5")).isEqualTo("Number1Dot5");
+    assertThat(new BetterGoCodegen().toEnumVarName("-2", "int32")).isEqualTo("NumberMinus2");
+  }
+
+  /* F878: a oneOf variant is named from its Go type in the typed constructor and accessors. */
+  @Test
+  void aUnionVariantIsNamedFromItsGoType() {
+    assertThat(BetterGoCodegen.variantName("DryFood")).isEqualTo("DryFood");
+    assertThat(BetterGoCodegen.variantName("string")).isEqualTo("String");
+    assertThat(BetterGoCodegen.variantName("[]byte")).isEqualTo("ByteSlice");
+    assertThat(BetterGoCodegen.variantName("[][]byte")).isEqualTo("ByteSliceSlice");
+    assertThat(BetterGoCodegen.variantName("map[string]int32")).isEqualTo("Int32Map");
+    assertThat(BetterGoCodegen.variantName("uuid.UUID")).isEqualTo("UUID");
+    assertThat(BetterGoCodegen.variantName("*Pet")).isEqualTo("Pet");
+  }
+
+  /* F877: a slice, a map, a string or a byte slice comes back by value, a model by pointer. */
+  @Test
+  void aSliceMapStringOrByteSliceIsReturnedByValue() {
+    assertThat(BetterGoCodegen.returnsByValue("[]Pet")).isTrue();
+    assertThat(BetterGoCodegen.returnsByValue("[]byte")).isTrue();
+    assertThat(BetterGoCodegen.returnsByValue("map[string]int32")).isTrue();
+    assertThat(BetterGoCodegen.returnsByValue("string")).isTrue();
+    assertThat(BetterGoCodegen.returnsByValue("Pet")).isFalse();
+    assertThat(BetterGoCodegen.returnsByValue("int32")).isFalse();
+    assertThat(BetterGoCodegen.returnsByValue(null)).isFalse();
+  }
+
+  /* F1055: a path or body parameter named like something the operation body declares is
+  renamed, so the generated method still compiles. */
+  @Test
+  void renamesAParameterNamedLikeAnInjectedArgumentOrALocal() {
+    final BetterGoCodegen codegen = new BetterGoCodegen();
+    assertThat(codegen.toParamName("options")).isEqualTo("optionsParam");
+    assertThat(codegen.toParamName("ctx")).isEqualTo("ctxParam");
+    assertThat(codegen.toParamName("path")).isEqualTo("pathParam");
+    assertThat(codegen.toParamName("callOptions")).isEqualTo("callOptionsParam");
+    assertThat(codegen.toParamName("name")).isEqualTo("name");
+  }
+
+  /* F827: per-call settings are the variadic RequestOption of every operation, so no Options
+  struct is minted for an operation without parameters. */
+  @Test
+  void callSettingsRideTheVariadicTailNotAMintedOptionsStruct() {
+    assertThat(new BetterGoCodegen().mintsOptionsForEveryOperation()).isFalse();
+  }
+
+  private static CodegenProperty refProperty(@Nullable String defaultValue, Object isEnum) {
+    final CodegenProperty prop = new CodegenProperty();
+    prop.defaultValue = defaultValue;
+    prop.vendorExtensions.put("siblingDefaultIsEnum", isEnum);
+    prop.vendorExtensions.put("siblingDefaultEnumType", "Availability");
+    prop.vendorExtensions.put("siblingDefaultEnumVar", "OnHold");
+    return prop;
+  }
+
+  /* F866: a default next to a $ref to an enum becomes the property's default, as the constant. */
+  @Test
+  void aSiblingEnumDefaultBecomesThePropertyDefault() {
+    final CodegenProperty prop = refProperty(null, true);
+    new BetterGoCodegen().fixEnumDefaultValue(prop, new CodegenModel());
+    assertThat(prop.defaultValue).isEqualTo("AvailabilityOnHold");
+  }
+
+  @Test
+  void aSiblingDefaultNeverReplacesTheSchemasOwnDefault() {
+    final CodegenProperty prop = refProperty("\"x\"", true);
+    new BetterGoCodegen().fixEnumDefaultValue(prop, new CodegenModel());
+    assertThat(prop.defaultValue).isEqualTo("\"x\"");
+  }
+
+  @Test
+  void aSiblingDefaultOnANonEnumReferenceLeavesTheDefaultUnset() {
+    final CodegenProperty prop = refProperty(null, false);
+    new BetterGoCodegen().fixEnumDefaultValue(prop, new CodegenModel());
+    assertThat(prop.defaultValue).isNull();
+  }
+
+  /** Exposes the protected reserved-word lookup of BetterGoCodegen to this test. */
+  private static final class ReservedWordProbe extends BetterGoCodegen {
+    boolean isReserved(String word) {
+      return isReservedWord(word);
+    }
+  }
+
+  @Test
+  void treatsPredeclaredIdentifiersAddedSinceGo118AsReserved() {
+    final ReservedWordProbe codegen = new ReservedWordProbe();
+    assertThat(codegen.isReserved("any")).isTrue();
+    assertThat(codegen.isReserved("comparable")).isTrue();
+    assertThat(codegen.isReserved("clear")).isTrue();
+    assertThat(codegen.isReserved("max")).isTrue();
+    assertThat(codegen.isReserved("min")).isTrue();
+  }
+
+  @Test
+  void multipartFileFieldsAreBodySourcesAndArraysOfThem() {
+    final CodegenOperation op = new CodegenOperation();
+    op.isMultipart = true;
+    final CodegenParameter file = new CodegenParameter();
+    file.isFile = true;
+    file.dataType = "io.Reader";
+    final CodegenParameter files = new CodegenParameter();
+    files.isArray = true;
+    files.dataType = "[]io.Reader";
+    final CodegenProperty fileItems = new CodegenProperty();
+    fileItems.isFile = true;
+    files.items = fileItems;
+    final CodegenParameter caption = new CodegenParameter();
+    caption.dataType = "string";
+    op.formParams = new ArrayList<>(List.of(file, files, caption));
+    op.allParams = new ArrayList<>(op.formParams);
+    BetterGoCodegen.markMultipartFiles(op);
+    assertThat(file.dataType).isEqualTo("*BodySource");
+    assertThat(files.dataType).isEqualTo("[]*BodySource");
+    assertThat(caption.dataType).isEqualTo("string");
+  }
+
+  @Test
+  void anArrayOfAnInlineEnumIsASliceOfTheModelsEnum() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(java.util.List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    modes.setDefault(java.util.List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ObjectSchema defaults =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    defaults.addProperty("modes", modes);
+    final BetterGoCodegen codegen = new BetterGoCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Defaults", defaults);
+    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
+
+    codegen.postProcessModelProperty(model, property);
+
+    org.junit.jupiter.api.Assertions.assertFalse(property.isEnum);
+    org.junit.jupiter.api.Assertions.assertEquals("[]DefaultsModesEnum", property.dataType);
+    org.junit.jupiter.api.Assertions.assertTrue(
+        property.defaultValue.contains("DefaultsModesEnumLow"), property.defaultValue);
+  }
+
+  @Test
+  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterGoCodegen codegen = new BetterGoCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "NewStringReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "string", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "NewInt64ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int64", "7"));
+  }
+
+  @Test
+  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+    org.junit.jupiter.api.Assertions.assertNull(
+        new BetterGoCodegen().formatUnionDefault("ReadingLevel", 0, "[]string", "nil"));
+  }
+}

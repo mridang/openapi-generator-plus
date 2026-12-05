@@ -1,0 +1,138 @@
+{{>api_info}}
+
+package {{invokerPackage}};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+class CallHookTest {
+
+    /** A hand-written clock that moves only when the test advances it, so the duration is exact. */
+    private static final class ManualClock implements Clock {
+        private long nanos;
+
+        void advance(Duration duration) {
+            nanos += duration.toNanos();
+        }
+
+        @Override
+        public Instant instant() {
+            return Instant.EPOCH.plusNanos(nanos);
+        }
+
+        @Override
+        public long nanoTime() {
+            return nanos;
+        }
+
+        @Override
+        public void sleep(Duration duration) {
+            advance(duration);
+        }
+    }
+
+    private static final CallInfo INFO =
+            new CallInfo("echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost");
+
+    private static CallHook recording(String name, List<String> events) {
+        return (info, headers) -> {
+            events.add("start " + name);
+            return outcome -> events.add("finish " + name);
+        };
+    }
+
+    @Test
+    @Tag("hooks020")
+    @DisplayName("chained hooks start in order finish their observers in reverse and skip a no op hook")
+    void chainedHooksStartInOrderFinishTheirObserversInReverseAndSkipANoOpHook() {
+        {
+            List<String> events = new ArrayList<>();
+            CallHook chained = CallHook.chain(recording("a", events), recording("b", events));
+
+            CallObserver observer = chained.start(INFO, new HashMap<>());
+            assertNotNull(observer);
+            observer.finish(new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
+
+            assertEquals(List.of("start a", "start b", "finish b", "finish a"), events);
+        }
+        {
+            List<String> events = new ArrayList<>();
+            CallHook silent = (info, headers) -> null;
+
+            CallObserver observer =
+                    CallHook.chain(silent, recording("a", events), silent).start(INFO, new HashMap<>());
+            assertNotNull(observer);
+            observer.finish(new CallOutcome(200, ApiHttpResponse.ResponseHeaders.empty(), null, Duration.ZERO));
+            assertEquals(List.of("start a", "finish a"), events);
+            assertNull(CallHook.chain(silent).start(INFO, new HashMap<>()));
+        }
+        {
+            CallHook first = (info, headers) -> {
+                headers.put("X-First", "1");
+                return null;
+            };
+            Map<String, String> seen = new HashMap<>();
+            CallHook second = (info, headers) -> {
+                seen.putAll(headers);
+                return null;
+            };
+
+            CallHook.chain(first, second).start(INFO, new HashMap<>());
+
+            assertEquals("1", seen.get("X-First"));
+        }
+        {
+            List<String> events = new ArrayList<>();
+            IllegalStateException failure = new IllegalStateException("refused");
+            CallHook failing = (info, headers) -> {
+                throw failure;
+            };
+
+            IllegalStateException caught = assertThrows(
+                    IllegalStateException.class,
+                    () -> CallHook.chain(recording("a", events), failing, recording("b", events))
+                            .start(INFO, new HashMap<>()));
+
+            assertSame(failure, caught);
+            assertEquals(List.of("start a", "finish a"), events);
+        }
+        {
+            ManualClock clock = new ManualClock();
+            CallInfo timed =
+                    new CallInfo("echo_operation", "GET", "/items/{id}", "http://localhost/items/7", "localhost", clock);
+            List<CallOutcome> outcomes = new ArrayList<>();
+            CallHook measuring = (info, headers) -> {
+                clock.advance(Duration.ofMillis(100));
+                return outcomes::add;
+            };
+            IllegalStateException refused = new IllegalStateException("refused");
+            CallHook slowRefusal = (info, headers) -> {
+                clock.advance(Duration.ofMillis(40));
+                throw refused;
+            };
+
+            assertThrows(
+                    IllegalStateException.class,
+                    () -> CallHook.chain(measuring, slowRefusal).start(timed, new HashMap<>()));
+
+            assertEquals(1, outcomes.size());
+            assertEquals(Duration.ofMillis(40), outcomes.get(0).duration());
+        }
+    }
+
+
+
+}

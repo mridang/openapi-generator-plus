@@ -12,6 +12,8 @@ import java.util.Map;
 
 import static io.github.mridang.codegen.rules.SpecAssertions.HttpMethod;
 import static io.github.mridang.codegen.rules.SpecAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class StripParametersRuleTest extends BaseRuleTest<StripParametersRule> {
 
@@ -72,5 +74,25 @@ public class StripParametersRuleTest extends BaseRuleTest<StripParametersRule> {
             .hasParameterComponents("Shared-Header-To-Remove")
             .forOperation(HttpMethod.GET, "/ref-test")
             .hasParameters("paramToKeep");
+    }
+
+    @Test
+    @DisplayName("Should leave a document with empty paths as it is, without failing")
+    void shouldLeaveEmptyPathsAlone() {
+        OpenAPI openAPI = new OpenAPI().paths(new io.swagger.v3.oas.models.Paths());
+
+        assertDoesNotThrow(() -> rule.apply(openAPI, Map.of(StripParametersRule.RULE_VALUE_KEY, "page"), logger));
+
+        assertThat(openAPI).hasPaths();
+    }
+
+    @Test
+    @DisplayName("Should leave a document with no paths object as it is, without failing")
+    void shouldLeaveAbsentPathsAlone() {
+        OpenAPI openAPI = new OpenAPI();
+
+        assertDoesNotThrow(() -> rule.apply(openAPI, Map.of(StripParametersRule.RULE_VALUE_KEY, "page"), logger));
+
+        assertNull(openAPI.getPaths());
     }
 }

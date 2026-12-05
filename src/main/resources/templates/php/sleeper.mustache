@@ -1,0 +1,19 @@
+{{>api_info}}
+namespace {{invokerPackage}};
+
+/**
+ * The wait between two attempts (retry backoff, SSE reconnect delay, device-flow polling).
+ *
+ * The SDK waits through this seam so that a caller or a test can replace the real wait.
+ */
+interface Sleeper
+{
+    /**
+     * Wait for the given number of seconds.
+     *
+     * @param float $seconds how long to wait
+     *
+     * @throws CancelledException when the call is cancelled during the wait
+     */
+    public function sleep(float $seconds): void;
+}

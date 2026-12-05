@@ -1,0 +1,352 @@
+#!/usr/bin/env bash
+# Benchmark a real-world OpenAPI spec: generate it into all twelve SDKs with this repository's
+# generator, then compile each generated SDK in the container image its Spec class uses.
+#
+#   etc/benchmarks/run.sh <name>            generate, then compile
+#   etc/benchmarks/run.sh <name> generate   stop after generation
+#   etc/benchmarks/run.sh <name> smoke      generate, then run each SDK against a mock server
+#
+# The spec URL is read from etc/benchmarks/<name>/spec.url. Everything produced lands in a fresh
+# directory under ${TMPDIR:-/tmp}, printed first; nothing is written into the repository except
+# the Maven build output under target/. Exits 1 when any generation crashed, or, in smoke mode,
+# when any SDK fails its smoke program.
+#
+# Smoke mode starts a Prism mock of the spec (static examples) on a dedicated Docker network. Each
+# language then builds its SDK in its profile image and runs etc/benchmarks/<name>/smoke/<file>,
+# a minimal program that uses the SDK's public API to call one list, one get-by-id and one
+# create-with-body operation, and asserts that each comes back typed. The mock and the network
+# are removed on exit; the mock's log and every language log stay in the work directory.
+set -euo pipefail
+
+LANGUAGES="${LANGUAGES:-java kotlin csharp php python ruby node dart go rust swift elixir}"
+MOCK_IMAGE="stoplight/prism:5.8.2"
+
+root="$(cd "$(dirname "$0")/../.." && pwd)"
+name="${1:?usage: etc/benchmarks/run.sh <name> [generate|smoke]}"
+mode="${2:-compile}"
+case "$mode" in
+  compile | generate | smoke) ;;
+  *)
+    echo "usage: etc/benchmarks/run.sh <name> [generate|smoke]" >&2
+    exit 2
+    ;;
+esac
+
+spec_url="$(head -n 1 "$root/etc/benchmarks/$name/spec.url" | tr -d '[:space:]')"
+work="$(mktemp -d "${TMPDIR:-/tmp}/openapi-bench-$name.XXXXXX")"
+mkdir -p "$work/logs" "$work/sdk" "$work/mock"
+echo "work dir: $work"
+
+spec="$work/$(basename "${spec_url%%\?*}")"
+curl -fsSL "$spec_url" -o "$spec"
+echo "spec:     $spec_url"
+echo "version:  $(grep -m1 -oE '"?openapi"?[[:space:]]*:[[:space:]]*"?[0-9.]+' "$spec" || echo unknown)"
+
+# The names the generator derives from the document title (see BenchmarkRunner): the package and
+# module names of each language are these words in its own convention, so the build and smoke
+# commands below never name the fixture.
+title="$(grep -m1 -E '^[[:space:]]*"?title"?[[:space:]]*:' "$spec" | sed -E 's/^[^:]*:[[:space:]]*//; s/^"//; s/",?[[:space:]]*$//; s/,?[[:space:]]*$//')"
+words="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9' ' ')"
+snake="$(printf '%s\n' $words | paste -sd_ -)"
+kebab="$(printf '%s\n' $words | paste -sd- -)"
+flat="$(printf '%s\n' $words | paste -sd '' -)"
+pascal="$(for w in $words; do printf '%s%s' "$(printf '%s' "${w%"${w#?}"}" | tr 'a-z' 'A-Z')" "${w#?}"; done)"
+
+# The mock serves the spec from a directory, so the files it references by relative path (listed
+# one per line in spec.files, relative to the spec's own URL) are fetched next to it.
+if [ "$mode" = smoke ]; then
+  # mock.sed, when present, rewrites the example values the mock serves; the spec itself is untouched.
+  if [ -f "$root/etc/benchmarks/$name/mock.sed" ]; then
+    sed -f "$root/etc/benchmarks/$name/mock.sed" "$spec" > "$work/mock/$(basename "$spec")"
+  else
+    cp "$spec" "$work/mock/"
+  fi
+  if [ -f "$root/etc/benchmarks/$name/spec.files" ]; then
+    spec_base="${spec_url%/*}"
+    while IFS= read -r rel; do
+      rel="$(printf '%s' "$rel" | tr -d '[:space:]')"
+      [ -n "$rel" ] || continue
+      mkdir -p "$work/mock/$(dirname "$rel")"
+      curl -fsSL "$spec_base/$rel" -o "$work/mock/$rel"
+    done < "$root/etc/benchmarks/$name/spec.files"
+  fi
+fi
+
+# The generator is the test-scope helper ClientGenerator, run through BenchmarkRunner, on the
+# classpath Maven resolves for the test scope. ci-local.sh supplies JDK 25 for both steps.
+"$root/etc/ci-local.sh" mvn -B -q test-compile dependency:build-classpath \
+  -Dmdep.outputFile=target/benchmark.classpath -Dmdep.includeScope=test \
+  > "$work/logs/maven.log" 2>&1 || {
+  echo "maven build failed: $work/logs/maven.log" >&2
+  exit 1
+}
+classpath="$root/target/test-classes:$root/target/classes:$(cat "$root/target/benchmark.classpath")"
+
+# The image, setup and compile command of each language, copied from the Spec classes: the
+# runtime image is getRuntimeImage(), SETUP is the part of getSetupCommands() that installs the
+# dependencies the compile needs (the docs, lint and tool installs are left out), and BUILD is the
+# compile command of the language's BuildSpec. The seven languages without a BuildSpec use the
+# type-check or static-analysis command of their spec instead, because they have no compile step.
+# SMOKE_FILE is the program in etc/benchmarks/<name>/smoke/ and SMOKE_RUN runs it once the SDK
+# builds; the program is mounted read-only at /smoke.
+profile() {
+  SETUP=""
+  SMOKE_FILE=""
+  SMOKE_RUN=""
+  case "$1" in
+    java)
+      IMAGE="maven:3.9-eclipse-temurin-25-alpine"
+      BUILD="mvn compile -B"
+      SMOKE_FILE="java.java"
+      SMOKE_RUN='mvn -q -B dependency:build-classpath -Dmdep.outputFile=target/cp.txt && cp /smoke/java.java Smoke.java && java -cp "target/classes:$(cat target/cp.txt)" Smoke.java'
+      ;;
+    kotlin)
+      IMAGE="gradle:9-jdk21@sha256:4a011ed0edfe2feb7dace27d1fedf22caf217918b59932a95605cb7beec142c4"
+      BUILD="gradle assemble compileTestKotlinJvm --console=plain"
+      SMOKE_FILE="kotlin.kt"
+      # The examples source set is compiled with the tests; the smoke program takes the place of the
+      # quickstart there, so runQuickstart runs it with the SDK's own test runtime class path.
+      SMOKE_RUN="cp /smoke/kotlin.kt src/examples/kotlin/com/example/$flat/examples/Quickstart.kt && gradle runQuickstart --console=plain"
+      ;;
+    csharp)
+      IMAGE="mcr.microsoft.com/dotnet/sdk:10.0-alpine"
+      BUILD="dotnet build src/$pascal/$pascal.csproj"
+      SMOKE_FILE="csharp.cs"
+      # The quickstart project references the SDK; the smoke program takes the place of its Program.cs.
+      SMOKE_RUN="cp /smoke/csharp.cs examples/Quickstart/Program.cs && dotnet run --project examples/Quickstart/Quickstart.csproj"
+      ;;
+    php)
+      IMAGE="composer:2@sha256:1b73755de4f19775ba6087fd5313664493e06fab72b6fc27dc2044e87bb7c4c3"
+      SETUP="COMPOSER_PROCESS_TIMEOUT=600 composer install --no-interaction --prefer-dist"
+      # ext-zstd is not installed in the image, so phpstan reports the zstd_* functions as
+      # undefined in lib/. Those, and only those, are ignored; any other finding fails.
+      BUILD='vendor/bin/phpstan analyse --no-progress --memory-limit=-1 --error-format=raw > phpstan.out 2>&1; rc=$?; cat phpstan.out; if [ $rc -ne 0 ] && grep -v "Function zstd_[a-z_]* not found" phpstan.out | grep -q ":[0-9]*:"; then exit 1; fi; exit 0'
+      SMOKE_FILE="php.php"
+      SMOKE_RUN="cp /smoke/php.php smoke.php && php smoke.php"
+      ;;
+    python)
+      IMAGE="python:3.14-alpine"
+      SETUP="pip install --quiet -e . --group dev"
+      # The test folder exists only when the generated tests are emitted; check it only then.
+      BUILD="mypy ${snake}/ && if [ -d test ]; then mypy test/; fi"
+      SMOKE_FILE="python.py"
+      SMOKE_RUN="python /smoke/python.py"
+      ;;
+    ruby)
+      IMAGE="ruby:4.0-alpine"
+      SETUP="apk add --no-cache gcc g++ make musl-dev linux-headers > /dev/null 2>&1; bundle install --quiet"
+      BUILD="bundle exec steep check"
+      SMOKE_FILE="ruby.rb"
+      SMOKE_RUN="ruby -Ilib /smoke/ruby.rb"
+      ;;
+    node)
+      IMAGE="node:24-alpine"
+      SETUP="npm install"
+      # tsconfig.jest.json belongs to the generated tests; type-check it only when it exists.
+      BUILD="npx tsc --noEmit && if [ -f tsconfig.jest.json ]; then npx tsc -p tsconfig.jest.json; fi"
+      SMOKE_FILE="node.ts"
+      # The package's exports point at dist/, so the SDK is built first; the program runs from the
+      # SDK root so that it can import the package by name.
+      SMOKE_RUN="npm run build > build.log 2>&1 && cp /smoke/node.ts smoke.mts && node smoke.mts"
+      ;;
+    dart)
+      IMAGE="dart:stable@sha256:6440c7d5fd8713b0706d0b6190eb2be7ad896101e225fc9d7657034b23ab0592"
+      SETUP="dart pub get"
+      BUILD="dart analyze --fatal-warnings --fatal-infos"
+      SMOKE_FILE="dart.dart"
+      SMOKE_RUN="cp /smoke/dart.dart smoke.dart && dart run smoke.dart"
+      ;;
+    go)
+      IMAGE="golang:1.26-alpine"
+      BUILD="go build ./..."
+      SMOKE_FILE="go.go"
+      SMOKE_RUN="mkdir -p cmd/smoke && cp /smoke/go.go cmd/smoke/main.go && go run ./cmd/smoke"
+      ;;
+    rust)
+      IMAGE="rust:1.96-slim"
+      BUILD="CARGO_BUILD_JOBS=2 cargo build"
+      SMOKE_FILE="rust.rs"
+      SMOKE_RUN="mkdir -p examples && cp /smoke/rust.rs examples/smoke.rs && cargo run --quiet --example smoke"
+      ;;
+    swift)
+      IMAGE="swift:6.2@sha256:4e50a9e711e8682a8c42bacfeed204568adfd6985a63b3789a165f28d296a28a"
+      SETUP="swift package resolve"
+      BUILD="SWIFT_SDK_STRICT_WARNINGS=1 swift build"
+      SMOKE_FILE="swift.swift"
+      # The Quickstart executable target is the smoke program's slot; swift run builds it with the SDK.
+      SMOKE_RUN="cp /smoke/swift.swift examples/quickstart.swift && swift run Quickstart"
+      ;;
+    elixir)
+      IMAGE="elixir:1.19-alpine"
+      SETUP="mix local.hex --force && mix local.rebar --force && mix deps.get"
+      BUILD="mix compile --warnings-as-errors --force"
+      SMOKE_FILE="elixir.exs"
+      SMOKE_RUN="cp /smoke/elixir.exs smoke.exs && mix run smoke.exs"
+      ;;
+  esac
+}
+
+# Start the Prism mock on its own network. The language containers reach it by name, so the
+# mock's name is the host in SMOKE_BASE_URL. Prism 5.8.2 is pinned: the floating 5 tag crashes at
+# start-up (TypeError in createServer.js, reading node:cluster's default export).
+mock_net=""
+mock_name=""
+cleanup() {
+  local rc=$?
+  if [ -n "$mock_name" ]; then
+    docker logs "$mock_name" > "$work/logs/mock.log" 2>&1 || true
+    docker rm -f "$mock_name" > /dev/null 2>&1 || true
+  fi
+  if [ -n "$mock_net" ]; then
+    docker network rm "$mock_net" > /dev/null 2>&1 || true
+  fi
+  return "$rc"
+}
+
+start_mock() {
+  mock_net="openapi-smoke-$$"
+  mock_name="openapi-smoke-mock-$$"
+  docker network create --label com.mridang.openapi.benchmark=1 "$mock_net" > /dev/null
+  docker run -d --name "$mock_name" --network "$mock_net" --label com.mridang.openapi.benchmark=1 \
+    -v "$work/mock:/spec:ro" "$MOCK_IMAGE" mock -h 0.0.0.0 "/spec/$(basename "$spec")" > /dev/null
+  for _ in $(seq 1 90); do
+    if [ "$(docker inspect -f '{{.State.Running}}' "$mock_name")" != true ]; then
+      break
+    fi
+    if docker exec "$mock_name" node -e \
+      "require('http').get('http://127.0.0.1:4010/', () => process.exit(0)).on('error', () => process.exit(1))" \
+      > /dev/null 2>&1; then
+      echo "mock:     http://$mock_name:4010 ($MOCK_IMAGE)"
+      return 0
+    fi
+    sleep 2
+  done
+  echo "mock server did not start: $work/logs/mock.log" >&2
+  docker logs "$mock_name" > "$work/logs/mock.log" 2>&1 || true
+  return 1
+}
+
+# A run that crashed earlier can leave containers or networks behind; remove them so they cannot
+# hold the disk or collide with this run. Containers go first, because a network with an attached
+# container cannot be removed.
+remove_leftovers() {
+  local id
+  for id in $(docker ps -aq --filter label=com.mridang.openapi.benchmark=1); do
+    docker rm -f "$id" > /dev/null 2>&1 || true
+  done
+  for id in $(docker network ls -q --filter label=com.mridang.openapi.benchmark=1); do
+    docker network rm "$id" > /dev/null 2>&1 || true
+  done
+}
+
+if [ "$mode" = smoke ]; then
+  remove_leftovers
+  trap cleanup EXIT
+  start_mock
+fi
+
+results="$work/results.tsv"
+: > "$results"
+crashed=0
+failed=0
+
+for lang in $LANGUAGES; do
+  out="$work/sdk/$lang"
+  log="$work/logs/$lang.generate.log"
+
+  start=$(date +%s)
+  rc=0
+  "$root/etc/ci-local.sh" java -cp "$classpath" io.github.mridang.codegen.generators.BenchmarkRunner \
+    "$lang" "$spec" "$out" > "$log" 2>&1 || rc=$?
+  gen_s=$(($(date +%s) - start))
+  grep -iE 'warn' "$log" > "$work/logs/$lang.warnings.txt" || true
+
+  generated=yes
+  compiled=skipped
+  build_col=skipped
+  compile_s=0
+  first_error=""
+  if [ "$rc" -ne 0 ]; then
+    generated=no
+    crashed=$((crashed + 1))
+    sed -n '/Exception in thread/,$p' "$log" > "$work/logs/$lang.crash.txt" || true
+    first_error="$(grep -m1 'Caused by' "$log" || grep -m1 'Exception in thread' "$log" || true)"
+    [ -n "$first_error" ] || first_error="generator exit $rc"
+  elif [ "$mode" = compile ]; then
+    profile "$lang"
+    script="cp -a /src /work && cd /work"
+    [ -n "$SETUP" ] && script="$script && ($SETUP)"
+    script="$script && ($BUILD)"
+    clog="$work/logs/$lang.compile.log"
+    start=$(date +%s)
+    rc=0
+    # One language at a time, each docker step under 600 seconds, up to three attempts.
+    attempts=0
+    while [ "$attempts" -lt 3 ]; do
+      attempts=$((attempts + 1))
+      rc=0
+      timeout 600 docker run --rm --label com.mridang.openapi.benchmark=1 \
+        -v "$out:/src:ro" "$IMAGE" sh -c "$script" > "$clog" 2>&1 || rc=$?
+      [ "$rc" -eq 0 ] && break
+    done
+    compile_s=$(($(date +%s) - start))
+    if [ "$rc" -eq 0 ]; then
+      compiled=yes
+    else
+      compiled=no
+      first_error="$(grep -m1 -iE 'error|failed|fatal' "$clog" || true)"
+      [ -n "$first_error" ] || first_error="compile exit $rc"
+    fi
+  elif [ "$mode" = smoke ]; then
+    profile "$lang"
+    compiled=PASS
+    slog="$work/logs/$lang.smoke.log"
+    if [ -z "$SMOKE_FILE" ]; then
+      compiled=FAIL
+      failed=$((failed + 1))
+      first_error="no smoke program in profile()"
+      : > "$slog"
+    else
+      # The build and the program run are reported separately: a build that the static check
+      # rejects still runs the program, so the table says whether the SDK works at run time too.
+      script="cp -a /src /work && cd /work"
+      [ -n "$SETUP" ] && script="$script && ($SETUP)"
+      script="$script; ($BUILD); echo BUILD_EXIT=\$?; ($SMOKE_RUN); echo SMOKE_EXIT=\$?"
+      start=$(date +%s)
+      rc=0
+      timeout 900 docker run --rm --label com.mridang.openapi.benchmark=1 --network "$mock_net" \
+        -e SMOKE_BASE_URL="http://$mock_name:4010" -e SMOKE_TOKEN=smoke-token \
+        -v "$out:/src:ro" -v "$root/etc/benchmarks/$name/smoke:/smoke:ro" \
+        "$IMAGE" sh -c "$script" > "$slog" 2>&1 || rc=$?
+      compile_s=$(($(date +%s) - start))
+      build_exit="$(sed -n 's/^BUILD_EXIT=//p' "$slog" | tail -1)"
+      smoke_exit="$(sed -n 's/^SMOKE_EXIT=//p' "$slog" | tail -1)"
+      build_state=ok
+      [ "${build_exit:-1}" -eq 0 ] || build_state=FAIL
+      run_state=PASS
+      [ "${smoke_exit:-1}" -eq 0 ] || run_state=FAIL
+      compiled="$run_state"
+      if [ "$rc" -ne 0 ] || [ "$build_state" = FAIL ] || [ "$run_state" = FAIL ]; then
+        compiled=FAIL
+        failed=$((failed + 1))
+        first_error="$(grep -m1 -E '^FAIL|rror|xception|failed|fatal|\.(rb|ts|go|py|php|java|kt|cs|rs|swift|dart|ex|exs):[0-9]+' "$slog" || true)"
+        [ -n "$first_error" ] || first_error="build=$build_state run=$run_state (exit $rc)"
+      fi
+      build_col="$build_state"
+    fi
+  fi
+  first_error="$(printf '%s' "$first_error" | tr '\t' ' ' | cut -c1-160)"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$lang" "$generated" "$compiled" "$gen_s" "$compile_s" "${build_col:-skipped}" "$first_error" >> "$results"
+  echo "done  $lang  generated=$generated result=$compiled"
+done
+
+echo
+printf '%-9s %-10s %-8s %-8s %7s %9s  %s\n' language generated result build "gen s" "run s" "first error line"
+while IFS="$(printf '\t')" read -r lang generated compiled gen_s compile_s build first_error; do
+  printf '%-9s %-10s %-8s %-8s %7s %9s  %s\n' "$lang" "$generated" "$compiled" "$build" "$gen_s" "$compile_s" "$first_error"
+done < "$results"
+echo
+echo "logs: $work/logs"
+echo "generated SDKs: $work/sdk"
+
+[ "$crashed" -eq 0 ] && [ "$failed" -eq 0 ]

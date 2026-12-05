@@ -1,0 +1,94 @@
+{{>api_info}}
+{{#generateTests}}
+import 'package:test/test.dart';
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+void main() {
+  group('ApiResult', () {
+    test('exposes status Code data raw Body and headers', tags: ['results003'], () {
+      final result = ApiResult<String>(
+        statusCode: 200,
+        data: 'payload',
+        rawBody: '{"value":"payload"}',
+        headers: ResponseHeaders.fromMap({'content-type': 'application/json'}),
+      );
+
+      expect(result.statusCode, equals(200));
+      expect(result.data, equals('payload'));
+      expect(result.rawBody, equals('{"value":"payload"}'));
+      expect(result.headers.value('content-type'), equals('application/json'));
+    });
+
+    test('allows nil data for empty responses', tags: ['results001'], () {
+      final result = ApiResult<String>(
+        statusCode: 204,
+        data: null,
+        rawBody: '',
+        headers: ResponseHeaders.fromMap({}),
+      );
+
+      expect(result.statusCode, equals(204));
+      expect(result.data, isNull);
+      expect(result.rawBody, isEmpty);
+      expect(result.headers.names, isEmpty);
+    });
+
+    test('an API result exposes the deserialized data', tags: ['results004'], () {
+      final data = {'id': 1, 'name': 'example'};
+      final result = ApiResult<Map<String, Object?>>(
+        statusCode: 200,
+        data: data,
+        rawBody: '{"id":1,"name":"example"}',
+        headers: ResponseHeaders.fromMap({}),
+      );
+
+      expect(result.data, equals(data));
+    });
+
+    test('a result exposes the raw response body', tags: ['results005'], () {
+      final result = ApiResult<String>(
+        statusCode: 200,
+        data: 'payload',
+        rawBody: '{"value":"payload"}',
+        headers: ResponseHeaders.fromMap({}),
+      );
+
+      expect(result.rawBody, equals('{"value":"payload"}'));
+    });
+
+    test('the headers of a response are a copy taken when the response is built', tags: ['results006'], () {
+      final source = {'content-type': ['text/plain']};
+      final response = ApiHttpResponse(
+          statusCode: 200, body: '', headers: ResponseHeaders(source));
+      source['x'] = ['y'];
+      expect(response.headers.value('x'), isNull);
+    });
+
+    test('exposes headers', tags: ['results002'], () {
+      final source = {'content-type': ['application/json']};
+      final result = ApiResult<String>(
+        statusCode: 200,
+        data: 'payload',
+        rawBody: '',
+        headers: ResponseHeaders(source),
+      );
+
+      source['x-added'] = ['late'];
+
+      expect(result.headers.value('x-added'), isNull);
+    });
+    test('a result returns the payload raw body and response headers together exactly as supplied', tags: ['results007'], () {
+      final result = ApiResult<Map<String, dynamic>>(
+        statusCode: 200,
+        data: {'id': 1},
+        rawBody: '{"id": 1}',
+        headers: ResponseHeaders.fromMap({'Content-Type': 'application/json'}),
+      );
+
+      expect(result.data, equals({'id': 1}));
+      expect(result.rawBody, equals('{"id": 1}'));
+      expect(result.headers.value('Content-Type'), equals('application/json'));
+    });
+  });
+}
+{{/generateTests}}

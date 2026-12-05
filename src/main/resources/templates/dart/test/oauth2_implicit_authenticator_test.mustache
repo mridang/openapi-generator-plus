@@ -1,0 +1,200 @@
+{{>api_info}}
+{{#generateTests}}
+import 'package:test/test.dart';
+import 'package:{{packageName}}/{{packageName}}.dart';
+
+OAuth2ImplicitAuthenticator _createAuthenticator() {
+  return OAuth2ImplicitAuthenticator(
+    host: 'https://api.example.com',
+    clientId: 'my-client-id',
+    authorizationUrl: 'https://auth.example.com/authorize',
+    scopes: ['read', 'write'],
+  );
+}
+
+void main() {
+  group('OAuth2ImplicitAuthenticator', () {
+    test('builds authorization url with response type token', tags: ['authoauthtwoimplicit003'], () {
+      final auth = _createAuthenticator();
+
+      final url = auth.buildAuthorizationUrl();
+
+      expect(url, contains('response_type=token'));
+      expect(url, startsWith('https://auth.example.com/authorize?'));
+    });
+
+    test('builds authorization url with client id', tags: ['authoauthtwoimplicit002'], () {
+      final auth = _createAuthenticator();
+
+      final url = auth.buildAuthorizationUrl();
+
+      expect(url, contains('client_id=my-client-id'));
+    });
+
+    test('builds authorization url with scopes', tags: ['authoauthtwoimplicit004'], () {
+      final auth = _createAuthenticator();
+
+      final url = auth.buildAuthorizationUrl();
+
+      expect(url, contains('scope=read%20write'));
+    });
+
+    test('omits an empty state from the authorization url', tags: ['authoauthtwoauthcode018'], () {
+      final auth = _createAuthenticator();
+
+      final url = auth.buildAuthorizationUrl('');
+
+      expect(url, isNot(contains('state=')));
+    });
+
+    test('builds authorization url with state', tags: ['authoauthtwoauthcode007'], () {
+      final auth = _createAuthenticator();
+
+      final url = auth.buildAuthorizationUrl('my-state');
+
+      expect(url, contains('state=my-state'));
+    });
+
+    test('an implicit access token may contain a tab', tags: ['authoauthtwoimplicit016'], () {
+      final auth = _createAuthenticator();
+
+      auth.setAccessToken('tab\tinside');
+
+      expect(auth.authHeaders()['Authorization'], equals('Bearer tab\tinside'));
+    });
+
+    test('get auth headers returns bearer after set access token', tags: ['authoauthtwoimplicit007'], () {
+      final auth = _createAuthenticator();
+      auth.setAccessToken('implicit-tok');
+
+      final headers = auth.authHeaders();
+
+      expect(headers['Authorization'], equals('Bearer implicit-tok'));
+    });
+
+    test('throws when access token set to empty', tags: ['authoauthtwoimplicit013'], () {
+      final auth = _createAuthenticator();
+      auth.setAccessToken('');
+
+      expect(
+        () => auth.authHeaders(),
+        throwsA(isA<StateError>().having((e) => e.message, 'message',
+            contains('Must set the access token before making API requests'))),
+      );
+    });
+
+    test('throws when access token not set', tags: ['authoauthtwoimplicit012'], () {
+      final auth = _createAuthenticator();
+
+      expect(
+        () => auth.authHeaders(),
+        throwsA(isA<StateError>().having((e) => e.message, 'message',
+            contains('Must set the access token before making API requests'))),
+      );
+    });
+
+    test('a rejected access token never appears in the construction error', tags: ['langdart061'], () {
+      final auth = _createAuthenticator();
+      Object? thrown;
+      try {
+        auth.setAccessToken('tok-\r\nInjected: yes');
+      } on ArgumentError catch (e) {
+        thrown = e;
+      }
+      final error = thrown as ArgumentError;
+      expect(
+        error.message,
+        equals(
+          'Access token must contain only printable ASCII characters '
+          '(RFC 7230 §3.2.6)',
+        ),
+      );
+      expect(error.invalidValue, isNull);
+      expect(error.toString(), isNot(contains('tok-')));
+    });
+
+    test('get host returns configured host', tags: ['authoauthtwoauthcode014'], () {
+      final auth = _createAuthenticator();
+
+      expect(auth.host(), equals('https://api.example.com'));
+    });
+
+    test('redacts secret', tags: ['authbasic006'], () {
+      final auth = _createAuthenticator();
+      auth.setAccessToken('implicit-tok');
+
+      expect(auth.toString(), isNot(contains('implicit-tok')));
+      expect(auth.toString(), contains('***'));
+    });
+  });
+
+  group('OAuth2ImplicitAuthenticator wire format', () {
+    test('rejects a non ASCII access token with the RFC 7230 message', tags: ['authoauthtwoimplicit014'], () {
+      final auth = _createAuthenticator();
+
+      expect(
+        () => auth.setAccessToken('tök'),
+        throwsA(
+          isA<ArgumentError>().having(
+            (e) => e.message,
+            'message',
+            equals(
+              'Access token must contain only printable ASCII characters (RFC 7230 §3.2.6)',
+            ),
+          ),
+        ),
+      );
+    });
+
+    test('an empty or control character key or token is refused however it is supplied', tags: ['auth009'], () {
+      final auth = _createAuthenticator();
+
+      for (final token in ['a\rb', 'a\nb', 'a\x00b']) {
+        expect(() => auth.setAccessToken(token), throwsArgumentError);
+      }
+      expect(() => auth.authHeaders(), throwsStateError);
+    });
+
+    test('the implicit flow builds an exact authorize URL with response type token and 20 scopes', tags: ['auth049'], () {
+      expect(
+        _createAuthenticator().buildAuthorizationUrl(),
+        equals(
+          'https://auth.example.com/authorize?response_type=token&client_id=my-client-id&scope=read%20write',
+        ),
+      );
+    });
+
+    test('the implicit authorization URL percent encodes reserved punctuation and keeps tilde', tags: ['authoauthtwoauthcode004'], () {
+      final url = _createAuthenticator().buildAuthorizationUrl("a~b*c!d'e(f)");
+
+      expect(url, endsWith('&state=a~b%2Ac%21d%27e%28f%29'));
+    });
+
+    test('the redacted repr shows the non secret fields', tags: ['authoauthtwoauthcode025'], () {
+      final auth = _createAuthenticator();
+      auth.setAccessToken('implicit-tok');
+
+      expect(
+        auth.toString(),
+        equals(
+          'OAuth2ImplicitAuthenticator(host: https://api.example.com, clientId: my-client-id, authorizationUrl: https://auth.example.com/authorize, scopes: [read, write], accessToken: ***)',
+        ),
+      );
+    });
+
+    test('generated scheme wrapper uses its spec url and scopes', tags: ['authoauthtwoimplicit006'], () {
+      final auth = BrowserAuthImplicitAuthenticator(
+        host: 'https://api.example.com',
+        clientId: 'cid',
+      );
+
+      expect(
+        auth.buildAuthorizationUrl(),
+        equals(
+          'https://auth.example.com/authorize?response_type=token&client_id=cid&scope=read',
+        ),
+      );
+    });
+  });
+}
+{{/generateTests}}

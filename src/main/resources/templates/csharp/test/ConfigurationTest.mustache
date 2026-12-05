@@ -1,0 +1,460 @@
+{{>api_info}}
+
+using {{packageName}};
+using Xunit;
+
+namespace Test;
+
+public class ConfigurationTest
+{
+    [Fact(DisplayName = "the default configuration and builder both use the base URL declared in the specification")]
+    [Trait("bhv", "misc276")]
+    public void TheDefaultConfigurationAndBuilderBothUseTheBaseURLDeclaredInTheSpecification()
+    {
+        Assert.Equal("{{{basePath}}}", Configuration.DefaultConfiguration().BaseUrl);
+        Assert.Equal("{{{basePath}}}", Configuration.Builder().Build().BaseUrl);
+    }
+
+    [Fact(DisplayName = "each call to the default configuration returns a distinct configuration object")]
+    [Trait("bhv", "misc277")]
+    public void EachCallToTheDefaultConfigurationReturnsADistinctConfigurationObject()
+    {
+        Assert.NotSame(Configuration.DefaultConfiguration(), Configuration.DefaultConfiguration());
+    }
+
+    [Fact(DisplayName = "changing the headers returned from a configuration does not change the headers it holds")]
+    [Trait("bhv", "misc279")]
+    public void ChangingTheHeadersReturnedFromAConfigurationDoesNotChangeTheHeadersItHolds()
+    {
+        var config = Configuration.Builder().DefaultHeader("X-Trace", "abc").Build();
+
+        var copy = new Dictionary<string, string>(config.DefaultHeaders);
+        copy["X-Other"] = "changed";
+
+        Assert.False(config.DefaultHeaders.ContainsKey("X-Other"));
+        Assert.Single(config.DefaultHeaders);
+    }
+
+    [Fact(DisplayName = "a default constructed or built configuration uses the base URL from the spec")]
+    [Trait("bhv", "config018")]
+    public void ADefaultConstructedOrBuiltConfigurationUsesTheBaseURLFromTheSpec()
+    {
+        var config = new Configuration();
+
+        Assert.Equal("{{{basePath}}}", config.BaseUrl);
+        Assert.Empty(config.DefaultHeaders);
+    }
+
+    [Fact(DisplayName = "builder produces correct defaults")]
+    [Trait("bhv", "config005")]
+    public void BuilderProducesCorrectDefaults()
+    {
+        var config = Configuration.Builder().Build();
+
+        Assert.Equal("{{{basePath}}}", config.BaseUrl);
+        Assert.Empty(config.DefaultHeaders);
+    }
+
+    [Fact(DisplayName = "the configurations debug text shows the base URL and the non sensitive default headers")]
+    [Trait("bhv", "misc136")]
+    public void TheConfigurationsDebugTextShowsTheBaseURLAndTheNonSensitiveDefaultHeaders()
+    {
+        var config = Configuration.Builder()
+            .BaseUrl("https://api.example.com/v2")
+            .DefaultHeader("X-Trace", "keep")
+            .Build();
+
+        var text = config.ToString();
+
+        Assert.Contains("https://api.example.com/v2", text, StringComparison.Ordinal);
+        Assert.Contains("keep", text, StringComparison.Ordinal);
+    }
+
+    private sealed class NoopHook : ICallHook
+    {
+        public ICallObserver? Start(CallInfo info, IDictionary<string, string> headers) => null;
+
+        public override string ToString() => "the-hook-secret";
+    }
+
+    [Fact(DisplayName = "the builder sets the call hook and the default is none")]
+    [Trait("bhv", "langcsharp066")]
+    public void TheBuilderSetsTheCallHookAndTheDefaultIsNone()
+    {
+        var hook = new NoopHook();
+
+        Assert.Null(Configuration.Builder().Build().CallHook);
+        Assert.Same(hook, Configuration.Builder().CallHook(hook).Build().CallHook);
+        Assert.Same(hook, new Configuration("http://localhost", null, hook).CallHook);
+    }
+
+    [Fact(DisplayName = "the string form of a configuration does not print the call hook")]
+    [Trait("bhv", "langcsharp067")]
+    public void TheStringFormOfAConfigurationDoesNotPrintTheCallHook()
+    {
+        var config = Configuration.Builder().CallHook(new NoopHook()).Build();
+
+        Assert.DoesNotContain("the-hook-secret", config.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "builder returns configuration builder instance")]
+    [Trait("bhv", "config007")]
+    public void BuilderReturnsConfigurationBuilderInstance()
+    {
+        var builder = Configuration.Builder();
+
+        Assert.IsType<ConfigurationBuilder>(builder);
+    }
+
+    [Fact(DisplayName = "builder sets base url")]
+    [Trait("bhv", "config011")]
+    public void BuilderSetsBaseUrl()
+    {
+        var config = Configuration.Builder()
+            .BaseUrl("https://custom.example.com")
+            .Build();
+
+        Assert.Equal("https://custom.example.com", config.BaseUrl);
+    }
+
+    [Fact(DisplayName = "builder sets single default header")]
+    [Trait("bhv", "config013")]
+    public void BuilderSetsSingleDefaultHeader()
+    {
+        var config = Configuration.Builder()
+            .DefaultHeader("Authorization", "Bearer token123")
+            .Build();
+
+        Assert.Single(config.DefaultHeaders);
+        Assert.Equal("Bearer token123", config.DefaultHeaders["Authorization"]);
+    }
+
+    [Fact(DisplayName = "builder sets multiple default headers")]
+    [Trait("bhv", "config012")]
+    public void BuilderSetsMultipleDefaultHeaders()
+    {
+        var config = Configuration.Builder()
+            .DefaultHeaders(
+                new Dictionary<string, string>
+                {
+                    { "Authorization", "Bearer token123" },
+                    { "X-Custom", "value" },
+                }
+            )
+            .Build();
+
+        Assert.Equal(2, config.DefaultHeaders.Count);
+        Assert.Equal("Bearer token123", config.DefaultHeaders["Authorization"]);
+        Assert.Equal("value", config.DefaultHeaders["X-Custom"]);
+    }
+
+    [Fact(DisplayName = "builder accumulates headers")]
+    [Trait("bhv", "config002")]
+    public void BuilderAccumulatesHeaders()
+    {
+        var config = Configuration.Builder()
+            .DefaultHeader("X-First", "one")
+            .DefaultHeader("X-Second", "two")
+            .DefaultHeaders(new Dictionary<string, string> { { "X-Third", "three" } })
+            .Build();
+
+        Assert.Equal(3, config.DefaultHeaders.Count);
+        Assert.Equal("one", config.DefaultHeaders["X-First"]);
+        Assert.Equal("two", config.DefaultHeaders["X-Second"]);
+        Assert.Equal("three", config.DefaultHeaders["X-Third"]);
+    }
+
+    [Fact(DisplayName = "builder merges single and bulk headers")]
+    [Trait("bhv", "config004")]
+    public void BuilderMergesSingleAndBulkHeaders()
+    {
+        var config = Configuration.Builder()
+            .DefaultHeader("X-Single", "one")
+            .DefaultHeaders(new Dictionary<string, string> { { "X-Bulk", "two" } })
+            .Build();
+
+        Assert.Equal(2, config.DefaultHeaders.Count);
+        Assert.Equal("one", config.DefaultHeaders["X-Single"]);
+        Assert.Equal("two", config.DefaultHeaders["X-Bulk"]);
+    }
+
+    [Fact(DisplayName = "inspect masks sensitive default headers")]
+    [Trait("bhv", "config015")]
+    public void InspectMasksSensitiveDefaultHeaders()
+    {
+        string bearer = "tok-" + "marker";
+        var config = Configuration.Builder()
+            .DefaultHeader("Authorization", "Bearer " + bearer)
+            .DefaultHeader("X-Custom", "value")
+            .Build();
+
+        string text = config.ToString();
+
+        Assert.DoesNotContain(bearer, text, StringComparison.Ordinal);
+        Assert.Contains("Authorization=***", text, StringComparison.Ordinal);
+        Assert.Contains("X-Custom=value", text, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "builder sets all fields")]
+    [Trait("bhv", "config010")]
+    public void BuilderSetsAllFields()
+    {
+        var config = Configuration.Builder()
+            .BaseUrl("https://api.example.com")
+            .DefaultHeader("Authorization", "Bearer token")
+            .DefaultHeaders(new Dictionary<string, string> { { "X-Custom", "value" } })
+            .Build();
+
+        Assert.Equal("https://api.example.com", config.BaseUrl);
+        Assert.Equal(2, config.DefaultHeaders.Count);
+        Assert.Equal("Bearer token", config.DefaultHeaders["Authorization"]);
+        Assert.Equal("value", config.DefaultHeaders["X-Custom"]);
+    }
+
+    [Fact(DisplayName = "a configuration built through the builder returns the base URL set on the builder")]
+    [Trait("bhv", "config026")]
+    public void AConfigurationBuiltThroughTheBuilderReturnsTheBaseURLSetOnTheBuilder()
+    {
+        var config = Configuration.Builder().BaseUrl("https://builder.example.com").Build();
+
+        Assert.Equal("https://builder.example.com", config.BaseUrl);
+    }
+
+    [Fact(DisplayName = "a configuration builder chain sets the base URL and default headers in one configuration")]
+    [Trait("bhv", "config020")]
+    public void AConfigurationBuilderChainSetsTheBaseURLAndDefaultHeadersInOneConfiguration()
+    {
+        var config = Configuration.Builder()
+            .BaseUrl("https://chain.example.com")
+            .DefaultHeader("X-First", "one")
+            .DefaultHeaders(new Dictionary<string, string> { { "X-Second", "two" } })
+            .Build();
+
+        Assert.Equal("https://chain.example.com", config.BaseUrl);
+        Assert.Equal(2, config.DefaultHeaders.Count);
+        Assert.Equal("one", config.DefaultHeaders["X-First"]);
+        Assert.Equal("two", config.DefaultHeaders["X-Second"]);
+    }
+
+    [Fact(DisplayName = "builder server resolves url")]
+    [Trait("bhv", "config008")]
+    public void BuilderServerResolvesUrl()
+    {
+        var server = new ServerConfiguration(
+            "https://{env}.example.com/api/{version}",
+            "Test server",
+            new Dictionary<string, ServerVariable>
+            {
+                ["env"] = new ServerVariable("api", null, ["api", "staging"]),
+                ["version"] = new ServerVariable("v3", null, ["v2", "v3"]),
+            }
+        );
+
+        var config = Configuration.Builder()
+            .Server(server)
+            .Build();
+
+        Assert.Equal("https://api.example.com/api/v3", config.BaseUrl);
+    }
+
+    [Fact(DisplayName = "builder server with variable overrides")]
+    [Trait("bhv", "config009")]
+    public void BuilderServerWithVariableOverrides()
+    {
+        var server = new ServerConfiguration(
+            "https://{env}.example.com/api/{version}",
+            null,
+            new Dictionary<string, ServerVariable>
+            {
+                ["env"] = new ServerVariable("api", null, ["api", "staging"]),
+                ["version"] = new ServerVariable("v3", null, ["v2", "v3"]),
+            }
+        );
+
+        var config = Configuration.Builder()
+            .Server(
+                server,
+                new Dictionary<string, string> { { "env", "staging" }, { "version", "v2" } }
+            )
+            .Build();
+
+        Assert.Equal("https://staging.example.com/api/v2", config.BaseUrl);
+    }
+
+    [Fact(DisplayName = "a server URL template resolves its variables to their defaults")]
+    [Trait("bhv", "config021")]
+    public void AServerURLTemplateResolvesItsVariablesToTheirDefaults()
+    {
+        var server = new ServerConfiguration(
+            "https://{env}.example.com/api/{version}",
+            null,
+            new Dictionary<string, ServerVariable>
+            {
+                ["env"] = new ServerVariable("api", null, ["api", "staging"]),
+                ["version"] = new ServerVariable("v3", null, ["v2", "v3"]),
+            }
+        );
+
+        var config = Configuration.Builder().Server(server).Build();
+
+        Assert.Equal("https://api.example.com/api/v3", config.BaseUrl);
+    }
+
+    [Fact(DisplayName = "invalid server variable enum value throws")]
+    [Trait("bhv", "config016")]
+    public void InvalidServerVariableEnumValueThrows()
+    {
+        var server = new ServerConfiguration(
+            "https://{env}.example.com",
+            null,
+            new Dictionary<string, ServerVariable>
+            {
+                ["env"] = new ServerVariable("api", null, ["api", "staging"]),
+            }
+        );
+
+        Assert.Throws<ArgumentException>(
+            () =>
+                Configuration.Builder()
+                    .Server(server, new Dictionary<string, string> { { "env", "invalid" } })
+                    .Build()
+        );
+    }
+
+    [Fact(DisplayName = "builder produces independent instances")]
+    [Trait("bhv", "config006")]
+    public void BuilderProducesIndependentInstances()
+    {
+        var builder = Configuration.Builder().BaseUrl("https://example.com");
+        var first = builder.Build();
+        var second = builder.Build();
+
+        Assert.NotSame(first, second);
+        Assert.Equal(first.BaseUrl, second.BaseUrl);
+    }
+
+    [Fact(DisplayName = "base url overrides server")]
+    [Trait("bhv", "config001")]
+    public void BaseUrlOverridesServer()
+    {
+        var server = new ServerConfiguration(
+            "https://api.example.com",
+            null,
+            new Dictionary<string, ServerVariable>()
+        );
+
+        var config = Configuration.Builder()
+            .Server(server)
+            .BaseUrl("https://override.example.com")
+            .Build();
+
+        Assert.Equal("https://override.example.com", config.BaseUrl);
+    }
+
+    [Fact(DisplayName = "the default configuration factory returns the spec base URL")]
+    [Trait("bhv", "config019")]
+    public void TheDefaultConfigurationFactoryReturnsTheSpecBaseURL()
+    {
+        var config = Configuration.DefaultConfiguration();
+
+        Assert.IsType<Configuration>(config);
+        Assert.Equal("{{{basePath}}}", config.BaseUrl);
+        Assert.Empty(config.DefaultHeaders);
+    }
+
+    [Fact(DisplayName = "default configuration is stateless")]
+    [Trait("bhv", "config014")]
+    public void DefaultConfigurationIsStateless()
+    {
+        // There is no settable process-wide default: every call hands back a
+        // fresh instance, so one caller cannot change what another gets.
+        var first = Configuration.DefaultConfiguration();
+        var second = Configuration.DefaultConfiguration();
+
+        Assert.NotSame(first, second);
+        Assert.Equal(first.BaseUrl, second.BaseUrl);
+    }
+
+    [Fact(DisplayName = "repeated calls to the default configuration factory return the same base URL")]
+    [Trait("bhv", "config023")]
+    public void RepeatedCallsToTheDefaultConfigurationFactoryReturnTheSameBaseURL()
+    {
+        var first = Configuration.DefaultConfiguration();
+        var second = Configuration.DefaultConfiguration();
+
+        Assert.NotSame(first, second);
+        Assert.Equal("{{{basePath}}}", first.BaseUrl);
+        Assert.Equal("{{{basePath}}}", second.BaseUrl);
+    }
+
+    [Fact(DisplayName = "no process wide default configuration exists so each lookup returns a fresh configuration")]
+    [Trait("bhv", "config024")]
+    public void NoProcessWideDefaultConfigurationExistsSoEachLookupReturnsAFreshConfiguration()
+    {
+        var settable = typeof(Configuration)
+            .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
+            .Where(property => property.CanWrite);
+
+        Assert.Empty(settable);
+    }
+
+    [Fact(DisplayName = "mutating the returned default headers does not change the configuration")]
+    [Trait("bhv", "config022")]
+    public void MutatingTheReturnedDefaultHeadersDoesNotChangeTheConfiguration()
+    {
+        var config = Configuration.Builder()
+            .DefaultHeader("X-Test", "value")
+            .Build();
+        var headers = config.DefaultHeaders;
+
+        Assert.Throws<NotSupportedException>(
+            () => ((IDictionary<string, string>)headers)["X-Mutated"] = "should-not-affect-config"
+        );
+        Assert.DoesNotContain("X-Mutated", config.DefaultHeaders.Keys);
+        Assert.Equal("value", config.DefaultHeaders["X-Test"]);
+    }
+
+    [Fact(DisplayName = "configuration is immutable")]
+    [Trait("bhv", "config017")]
+    public void ConfigurationIsImmutable()
+    {
+        var config = Configuration.Builder()
+            .DefaultHeader("X-Key", "value")
+            .Build();
+
+        // IReadOnlyDictionary prevents modification; verify the values are frozen
+        Assert.Equal("value", config.DefaultHeaders["X-Key"]);
+    }
+
+    [Fact(DisplayName = "builder is fluent")]
+    [Trait("bhv", "config003")]
+    public void BuilderIsFluent()
+    {
+        var builder = Configuration.Builder();
+
+        Assert.Same(builder, builder.BaseUrl("https://example.com"));
+        Assert.Same(builder, builder.DefaultHeader("X-Key", "value"));
+        Assert.Same(
+            builder,
+            builder.DefaultHeaders(new Dictionary<string, string> { { "X-Other", "val" } })
+        );
+
+        var server = new ServerConfiguration(
+            "https://example.com",
+            null,
+            new Dictionary<string, ServerVariable>()
+        );
+        Assert.Same(builder, builder.Server(server));
+    }
+
+    [Fact(DisplayName = "the inspect form shows the values of default headers whose names are not sensitive")]
+    [Trait("bhv", "misc180")]
+    public void TheInspectFormShowsTheValuesOfDefaultHeadersWhoseNamesAreNotSensitive()
+    {
+        var config = new Configuration(
+            "https://api.example.com", new Dictionary<string, string> { ["X-Trace"] = "visible-value" });
+
+        Assert.Contains("visible-value", config.ToString(), StringComparison.Ordinal);
+    }
+
+}

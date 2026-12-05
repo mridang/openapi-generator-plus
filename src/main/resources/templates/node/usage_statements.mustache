@@ -1,0 +1,27 @@
+const host = process.env.{{envBaseUrlVariable}};
+if (host === undefined) {
+  throw new Error('{{envBaseUrlVariable}} is not set');
+}
+const token = process.env.{{envTokenVariable}};
+if (token === undefined) {
+  throw new Error('{{envTokenVariable}} is not set');
+}
+const client = {{clientClassName}}.withToken(host, token);
+{{#hasExampleOperation}}
+{{#exampleOperation}}
+try {
+{{#returnType}}
+  const result = await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}();
+  console.log(result);
+{{/returnType}}
+{{^returnType}}
+  await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{nickname}}();
+{{/returnType}}
+} finally {
+  await client.close();
+}
+{{/exampleOperation}}
+{{/hasExampleOperation}}
+{{^hasExampleOperation}}
+await client.close();
+{{/hasExampleOperation}}

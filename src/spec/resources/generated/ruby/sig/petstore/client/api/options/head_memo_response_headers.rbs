@@ -1,0 +1,19 @@
+module Petstore::Client
+  module Api
+    module Options
+      # The response headers an operation declares, read in their declared
+      # types; a header the response does not carry is nil. Instances are
+      # frozen after construction, so only readers are exposed.
+      class HeadMemoResponseHeaders
+        DECIMAL: Regexp
+        attr_reader x_revision: Integer?
+        def initialize: (?x_revision: Integer?) -> void
+        def self.from_headers: (ResponseHeaders | Hash[String, String] headers) -> HeadMemoResponseHeaders
+        def self.lines_of: (ResponseHeaders headers, String name) -> Array[String]?
+        def self.parse_value: (String name, String kind, String parser, String value) -> untyped
+        def self.parse_integer: (String value, Integer bound) -> Integer?
+        def self.parse_date_time: (String value) -> Time?
+      end
+    end
+  end
+end

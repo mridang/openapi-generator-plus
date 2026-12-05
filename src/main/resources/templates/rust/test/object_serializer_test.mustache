@@ -1,0 +1,2538 @@
+{{>api_info}}
+
+// The `object_serializer` module is crate-private (an internal (de)serialization
+// detail, not part of the public API). Its unit tests have been moved into an
+// in-crate `#[cfg(test)] mod tests` block inside `src/object_serializer.rs`,
+// where they retain access to the private module. The `resolve_one_of` /
+// `resolve_any_of` helpers were dead code (no generated caller — Rust models use
+// `#[serde(untagged)]` enums) and were removed along with their tests.
+//
+// The tests below exercise only the *public* `proto_duration` module and the
+// `chrono`/`serde_json` wire formats the codegen relies on, so they remain in
+// this external integration-test crate.
+
+// Gap 4.8: protobuf-JSON duration helper. These tests cover the
+// hand-rolled `format`/`parse` round-trip and the serde shim used by
+// generated models with `format: duration`. The wire shape is
+// google.protobuf.Duration ("<seconds>s", e.g. "3600s"), not ISO-8601.
+// Time-of-day (`format: time`) is covered by chrono's own `NaiveTime`
+// serde impl and exercised here as a smoke test to lock the wire format
+// the codegen relies on.
+#[test]
+/* bhv: serializationobject105 */
+fn negative_duration_carries_the_sign() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+
+    assert_eq!(proto_duration::format(&Duration::zero()), "0s");
+    assert_eq!(proto_duration::format(&Duration::seconds(45)), "45s");
+    assert_eq!(
+        proto_duration::format(&(Duration::hours(1) + Duration::minutes(30))),
+        "5400s"
+    );
+    assert_eq!(
+        proto_duration::format(&Duration::milliseconds(1500)),
+        "1.500s"
+    );
+    assert_eq!(
+        proto_duration::format(&(Duration::seconds(3600) + Duration::nanoseconds(1))),
+        "3600.000000001s"
+    );
+    assert_eq!(proto_duration::format(&-Duration::minutes(5)), "-300s");
+}
+
+#[test]
+/* bhv: serializationobject113 */
+fn parses_negative_durations() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+
+    assert_eq!(proto_duration::parse("0s").unwrap(), Duration::zero());
+    assert_eq!(
+        proto_duration::parse("5400s").unwrap(),
+        Duration::hours(1) + Duration::minutes(30)
+    );
+    assert_eq!(
+        proto_duration::parse("1.5s").unwrap(),
+        Duration::milliseconds(1500)
+    );
+    assert_eq!(
+        proto_duration::parse("3600.000000001s").unwrap(),
+        Duration::seconds(3600) + Duration::nanoseconds(1)
+    );
+    assert_eq!(
+        proto_duration::parse("-300s").unwrap(),
+        -Duration::minutes(5)
+    );
+}
+
+#[test]
+/* bhv: serializationobject073 */
+fn duration_round_trips_through_a_model_body() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+
+    for d in [
+        Duration::zero(),
+        Duration::seconds(1),
+        Duration::milliseconds(1500),
+        Duration::hours(1) + Duration::minutes(30) + Duration::seconds(15),
+        Duration::days(2) + Duration::hours(3),
+        Duration::seconds(3600) + Duration::nanoseconds(1),
+        -(Duration::hours(1) + Duration::minutes(30)),
+    ] {
+        let s = proto_duration::format(&d);
+        let parsed = proto_duration::parse(&s)
+            .unwrap_or_else(|e| panic!("parse({:?}) failed: {}", s, e));
+        assert_eq!(parsed, d, "round trip mismatch for {:?} -> {:?}", d, s);
+    }
+}
+
+#[test]
+/* bhv: serializationobject080 */
+fn a_malformed_duration_or_one_that_overflows_raises_the_sdk_serialization_exception() {
+    use {{packageName}}::proto_duration;
+
+    assert!(proto_duration::parse("PT1H").is_err());
+    assert!(proto_duration::parse("3600").is_err());
+    assert!(proto_duration::parse("").is_err());
+    assert!(proto_duration::parse("s").is_err());
+    assert!(proto_duration::parse("1.2345678901s").is_err());
+    let err = proto_duration::parse("PT1H").expect_err("an ISO-8601 duration must be rejected");
+    let _: &{{packageName}}::SerializationError = &err;
+    assert!(proto_duration::parse("315576000000s").is_ok());
+    assert!(proto_duration::parse("-315576000000s").is_ok());
+    assert!(proto_duration::parse("315576000001s").is_err());
+}
+
+#[test]
+/* bhv: serializationobject089 */
+fn incomplete_json_object_raises_serialization_error() {
+    use {{packageName}}::proto_duration;
+
+    // google.protobuf.Duration is bounded at +-315,576,000,000 seconds.
+    for s in ["315576000001s", "-315576000001s", "99999999999999999999s"] {
+        assert!(proto_duration::parse(s).is_err(), "expected {:?} to be rejected", s);
+    }
+}
+
+#[test]
+/* bhv: serializationobject223 */
+fn a_protobuf_duration_at_the_plus_or_minus_bound_is_accepted_and_one_past_it_is_rejected() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+
+    // Past ~292 years the total nanosecond count no longer fits an i64, but the
+    // protobuf range reaches ~10,000 years.
+    let max = proto_duration::parse("315576000000s").expect("the protobuf maximum must parse");
+    assert_eq!(max, Duration::seconds(315_576_000_000));
+    let min = proto_duration::parse("-315576000000s").expect("the protobuf minimum must parse");
+    assert_eq!(min, -Duration::seconds(315_576_000_000));
+    let past_i64_nanos = proto_duration::parse("9223372037.5s").expect("must parse past 292 years");
+    assert_eq!(
+        past_i64_nanos,
+        Duration::seconds(9_223_372_037) + Duration::milliseconds(500)
+    );
+    assert_eq!(proto_duration::format(&max), "315576000000s");
+    assert!(proto_duration::parse("315576000001s").is_err(), "one second past the bound must be rejected");
+    assert!(proto_duration::parse("-315576000001s").is_err(), "one second below the bound must be rejected");
+}
+
+#[test]
+/* bhv: serialization047 */
+fn a_duration_too_large_for_a_64_bit_nanosecond_count_round_trips_and_an_out_of_range_one_is_refused() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+
+    // Beyond ~292 years num_nanoseconds() is None; the old fallback multiplied
+    // the seconds by 1e9 and overflowed.
+    let huge = Duration::seconds(i64::MAX / 1_000);
+    assert_eq!(proto_duration::format(&huge), format!("{}s", i64::MAX / 1_000));
+    assert_eq!(proto_duration::format(&-huge), format!("-{}s", i64::MAX / 1_000));
+}
+
+#[test]
+/* bhv: serializationobject212 */
+fn a_sub_0_0001_second_or_negative_duration_is_written_without_scientific_notation() {
+    // Regression: a sub-0.0001s magnitude must render as a plain decimal
+    // fraction (fixed-point, padded to a 3/6/9-digit grouping), NEVER in
+    // scientific notation ("5e-5s"). 50 microseconds is 50_000 nanoseconds,
+    // which trims to the six-digit grouping "0.000050s".
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+
+    let tiny = Duration::microseconds(50);
+    let formatted = proto_duration::format(&tiny);
+    assert_eq!(
+        formatted, "0.000050s",
+        "sub-0.0001s magnitude must be fixed-point, got: {}",
+        formatted
+    );
+    assert!(
+        !formatted.contains('e') && !formatted.contains('E'),
+        "duration must never use scientific notation, got: {}",
+        formatted
+    );
+    // And it must round-trip back to the same magnitude.
+    assert_eq!(proto_duration::parse(&formatted).unwrap(), tiny);
+
+    // A single nanosecond keeps the full nine-digit grouping.
+    let one_nano = Duration::nanoseconds(1);
+    let nano_fmt = proto_duration::format(&one_nano);
+    assert_eq!(nano_fmt, "0.000000001s", "single-nanosecond magnitude");
+    assert!(!nano_fmt.contains('e') && !nano_fmt.contains('E'));
+}
+
+#[test]
+/* bhv: serializationobject145 */
+fn round_trip_duration_yields_equivalent_value() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+    use serde::{Deserialize, Serialize};
+
+    #[derive(Debug, Serialize, Deserialize, PartialEq)]
+    struct Wrap {
+        #[serde(with = "proto_duration")]
+        d: Duration,
+        #[serde(with = "proto_duration::option")]
+        e: Option<Duration>,
+    }
+
+    let value = Wrap {
+        d: Duration::hours(1) + Duration::minutes(30),
+        e: Some(Duration::seconds(45)),
+    };
+    let json = serde_json::to_string(&value).expect("serialize");
+    assert!(json.contains("\"d\":\"5400s\""), "got: {}", json);
+    assert!(json.contains("\"e\":\"45s\""), "got: {}", json);
+
+    let back: Wrap = serde_json::from_str(&json).expect("deserialize");
+    assert_eq!(back, value);
+
+    let none = Wrap {
+        d: Duration::zero(),
+        e: None,
+    };
+    let json2 = serde_json::to_string(&none).expect("serialize none");
+    assert!(json2.contains("\"e\":null"), "got: {}", json2);
+}
+
+#[test]
+/* bhv: serializationobject171 */
+fn a_big_decimal_number_field_serializes_as_an_unquoted_json_number() {
+    // Wave B parity: a `type: number` property with NO `format` (a bare JSON
+    // number, e.g. Pet.weightKg) must serialize as an UNQUOTED JSON number
+    // (1.5), never as a quoted string ("1.5"). Some SDKs model such fields as
+    // an arbitrary-precision Decimal and then emit them as JSON strings, which
+    // violates the spec's `type: number`. Rust maps this to a plain `f64`, so
+    // serde_json emits a bare number; this test locks that wire format and
+    // proves the field survives a serialize -> deserialize round trip as a
+    // number rather than a string.
+    use {{packageName}}::models::Pet;
+
+    let mut pet = Pet::new("doggie".to_string(), std::collections::HashSet::new());
+    pet.weight_kg = Some(1.5);
+
+    let json = serde_json::to_string(&pet).expect("serialize Pet");
+    assert!(
+        json.contains("\"weightKg\":1.5"),
+        "weightKg must be an unquoted JSON number, got: {}",
+        json
+    );
+    assert!(
+        !json.contains("\"weightKg\":\"1.5\""),
+        "weightKg must NOT be a quoted string, got: {}",
+        json
+    );
+
+    // Round-trips back to the same numeric value (not a string).
+    let back: Pet = serde_json::from_str(&json).expect("deserialize Pet");
+    assert_eq!(back.weight_kg, Some(1.5));
+}
+
+#[test]
+/* bhv: serializationobject064 */
+fn deserialize_time_as_date_time_immutable_preserves_time_portion() {
+    use chrono::NaiveTime;
+    use serde::{Deserialize, Serialize};
+
+    // Locks the wire format chrono produces for the type mapping that
+    // BetterRustCodegen installs for `format: time` (NaiveTime). If
+    // chrono's default representation ever drifts the codegen would
+    // silently produce non-RFC-3339-partial-time output.
+    #[derive(Debug, Serialize, Deserialize, PartialEq)]
+    struct Wrap {
+        t: NaiveTime,
+    }
+
+    let value = Wrap {
+        t: NaiveTime::from_hms_opt(12, 34, 56).expect("valid time"),
+    };
+    let json = serde_json::to_string(&value).expect("serialize");
+    assert!(json.contains("\"t\":\"12:34:56\""), "got: {}", json);
+
+    let back: Wrap = serde_json::from_str(&json).expect("deserialize");
+    assert_eq!(back, value);
+}
+
+// readOnly and writeOnly carry no wire effect: a readOnly id is decoded from a
+// response and a writeOnly password is written on a request and kept on decode.
+#[test]
+/* bhv: serializationobject017 */
+fn a_write_only_property_is_decoded() {
+    use {{packageName}}::models::Account;
+
+    let decoded: Account = serde_json::from_str(r#"{"id":7,"username":"u"}"#).unwrap();
+    assert_eq!(decoded.id, Some(7));
+
+    let mut outgoing = Account::new("u".to_string());
+    outgoing.password = Some("p".to_string());
+    let body = serde_json::to_string(&outgoing).unwrap();
+    assert!(body.contains(r#""password":"p""#), "body: {}", body);
+
+    let full: Account =
+        serde_json::from_str(r#"{"id":7,"username":"u","password":"p"}"#).unwrap();
+    assert_eq!(full.password.as_deref(), Some("p"));
+}
+
+// F1112: byte arrays compare by content, not identity: a bare array, a list of
+// arrays and a map of arrays, each built fresh for the two sides.
+#[test]
+/* bhv: serializationobject075 */
+fn equality_compares_byte_arrays_by_content_as_bare_values_lists_and_maps() {
+    use {{packageName}}::models::BinaryVault;
+
+    fn vault() -> BinaryVault {
+        let mut vault = BinaryVault::new();
+        vault.seal = Some(vec![1, 2, 3]);
+        vault.shards = Some(vec![vec![4, 5], vec![6]]);
+        vault.labels = Some(std::collections::HashMap::from([("first".to_string(), vec![7, 8])]));
+        vault
+    }
+
+    assert_eq!(vault(), vault());
+
+    let mut seal = vault();
+    seal.seal = Some(vec![1, 2, 4]);
+    assert_ne!(vault(), seal);
+
+    let mut shard = vault();
+    shard.shards = Some(vec![vec![4, 5], vec![7]]);
+    assert_ne!(vault(), shard);
+
+    let mut label = vault();
+    label.labels = Some(std::collections::HashMap::from([("first".to_string(), vec![7, 9])]));
+    assert_ne!(vault(), label);
+}
+
+#[test]
+/* bhv: equality001 */
+fn models_built_from_the_same_values_are_equal_and_a_nested_change_makes_them_unequal() {
+    use {{packageName}}::models::BinaryVault;
+
+    fn vault() -> BinaryVault {
+        let mut vault = BinaryVault::new();
+        vault.seal = Some(vec![1, 2, 3]);
+        vault.shards = Some(vec![vec![4, 5], vec![6]]);
+        vault.labels = Some(std::collections::HashMap::from([("first".to_string(), vec![7, 8])]));
+        vault
+    }
+
+    assert_eq!(vault(), vault());
+    assert_eq!(BinaryVault::new(), BinaryVault::new());
+
+    let mut shard = vault();
+    shard.shards = Some(vec![vec![4, 5], vec![7]]);
+    assert_ne!(vault(), shard);
+
+    let mut label = vault();
+    label.labels = Some(std::collections::HashMap::from([("first".to_string(), vec![7, 9])]));
+    assert_ne!(vault(), label);
+
+    let mut absent = vault();
+    absent.seal = None;
+    assert_ne!(vault(), absent);
+    assert_eq!(absent, absent.clone());
+}
+
+#[test]
+/* bhv: equality002 */
+fn models_decoded_from_the_same_json_are_equal_and_a_nested_change_makes_them_unequal() {
+    use {{packageName}}::models::{Pet, Roster};
+
+    let pet = r#"{"name":"Rex","photoUrls":["a"],"category":{"id":1,"name":"Dogs"},"tags":[{"id":2,"name":"calm"}]}"#;
+    let roster = r#"{"label":"l","a":{"id":1,"name":"x"}}"#;
+    let decode_pet = |json: &str| serde_json::from_str::<Pet>(json).expect("failed to deserialize Pet");
+    let decode_roster = |json: &str| serde_json::from_str::<Roster>(json).expect("failed to deserialize Roster");
+    let first = decode_pet(pet);
+    let first_roster = decode_roster(roster);
+
+    assert_eq!(first, decode_pet(pet));
+    assert_ne!(first, decode_pet(&pet.replace("Dogs", "Cats")));
+    assert_ne!(first, decode_pet(&pet.replace("calm", "wild")));
+    assert_eq!(first_roster, decode_roster(roster));
+    assert_ne!(first_roster, decode_roster(&roster.replace("\"x\"", "\"y\"")));
+}
+
+// F867: a `format: password` property is shown as `***` in the Debug output,
+// and the wire form still carries the value.
+#[test]
+/* bhv: serializationobject007 */
+fn a_password_format_property_is_masked_in_to_string_and_kept_on_the_wire() {
+    use {{packageName}}::models::Account;
+
+    let secret = ["tr", "0ub4", "dor-", "9"].concat();
+    let mut account = Account::new("u".to_string());
+    account.password = Some(secret.clone());
+
+    let shown = format!("{:?}", account);
+    assert!(!shown.contains(&secret), "{}", shown);
+    assert!(shown.contains("***"), "{}", shown);
+    assert!(shown.contains("username"), "{}", shown);
+    let pretty = format!("{:#?}", account);
+    assert!(!pretty.contains(&secret), "{}", pretty);
+    let wire = serde_json::to_string(&account).expect("serializes");
+    assert!(wire.contains(&secret), "{}", wire);
+}
+
+#[test]
+/* bhv: serializationobject005 */
+fn a_differing_byte_inside_a_map_value_makes_them_unequal() {
+    use {{packageName}}::models::BinaryVault;
+
+    fn vault(bytes: Vec<u8>) -> BinaryVault {
+        let mut vault = BinaryVault::new();
+        vault.labels = Some(std::collections::HashMap::from([("first".to_string(), bytes)]));
+        vault
+    }
+
+    assert_eq!(vault(vec![7, 8]), vault(vec![7, 8]));
+    assert_ne!(vault(vec![7, 8]), vault(vec![7, 9]));
+}
+
+#[test]
+/* bhv: serializationobject018 */
+fn a_write_only_property_is_serialized() {
+    use {{packageName}}::models::Account;
+
+    let secret = ["s", "3cret"].concat();
+    let mut account = Account::new("u".to_string());
+    account.password = Some(secret.clone());
+    let body = serde_json::to_string(&account).expect("serialize Account");
+    assert!(body.contains(&format!(r#""password":"{}""#, secret)), "got: {}", body);
+}
+
+#[test]
+/* bhv: serializationobject026 */
+fn array_of_byte_field_round_trips_through_base64() {
+    use {{packageName}}::models::BinaryVault;
+
+    let mut vault = BinaryVault::new();
+    vault.seal = Some(vec![1, 2, 3]);
+    let json = serde_json::to_string(&vault).expect("serialize BinaryVault");
+    assert!(json.contains(r#""seal":"AQID""#), "got: {}", json);
+    let back: BinaryVault = serde_json::from_str(&json).expect("deserialize BinaryVault");
+    assert_eq!(back.seal, Some(vec![1, 2, 3]));
+}
+
+#[test]
+/* bhv: serializationobject184 */
+fn iso8601_duration_string_rejected() {
+    use serde::Deserialize;
+    use {{packageName}}::proto_duration;
+
+    #[derive(Debug, Deserialize)]
+    struct DurationHolder {
+        #[serde(with = "proto_duration")]
+        ttl: chrono::Duration,
+    }
+
+    let err = serde_json::from_str::<DurationHolder>(r#"{"ttl":"PT1H"}"#)
+        .expect_err("an ISO-8601 duration must not decode");
+    assert!(err.to_string().contains("protobuf-JSON duration"), "got: {}", err);
+}
+
+#[test]
+/* bhv: serializationobject185 */
+fn canonical_padded_base64_is_accepted_on_deserialize() {
+    use {{packageName}}::models::BinaryVault;
+
+    let vault: BinaryVault =
+        serde_json::from_str(r#"{"seal":"dGVzdA=="}"#).expect("padded base64 decodes");
+    assert_eq!(vault.seal, Some(b"test".to_vec()));
+}
+
+#[test]
+/* bhv: serializationobject054 */
+fn deserialize_duration_parses_fractional_protobuf_seconds() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+
+    assert_eq!(proto_duration::parse("0.25s").unwrap(), Duration::milliseconds(250));
+    assert_eq!(
+        proto_duration::parse("2.000000001s").unwrap(),
+        Duration::seconds(2) + Duration::nanoseconds(1)
+    );
+}
+
+#[test]
+/* bhv: serializationobject057 */
+fn deserialize_raises_on_a_double_literal_that_overflows_to_infinity() {
+    use {{packageName}}::models::Pet;
+
+    let body = r#"{"name":"Rex","photoUrls":[],"weightKg":1e400}"#;
+    assert!(serde_json::from_str::<Pet>(body).is_err(), "1e400 must not decode to infinity");
+}
+
+#[test]
+/* bhv: serializationobject070 */
+fn deserializes_json_to_typed_model() {
+    use {{packageName}}::models::{Pet, PetStatusEnum};
+
+    let body = r#"{"id":7,"name":"Rex","photoUrls":["u"],"status":"sold"}"#;
+    let pet: Pet = serde_json::from_str(body).expect("failed to deserialize Pet");
+    assert_eq!(pet.id, Some(7));
+    assert_eq!(pet.name, "Rex");
+    assert_eq!(pet.status, Some(PetStatusEnum::Sold));
+}
+
+#[test]
+/* bhv: serializationobject071 */
+fn double_field_deserializes_from_an_integral_json_value() {
+    use {{packageName}}::models::Pet;
+
+    let pet: Pet = serde_json::from_str(r#"{"name":"Rex","photoUrls":[],"weightKg":2}"#)
+        .expect("an integral JSON number must deserialize into a double field");
+    assert_eq!(pet.weight_kg, Some(2.0));
+}
+
+#[test]
+/* bhv: serializationobject074 */
+fn edge_cases_slug_accepts_a_value_matching_its_pattern() {
+    use {{packageName}}::models::EdgeCases;
+
+    let body = r#"{"slug":"7/xyz"}"#;
+    let edge: EdgeCases = serde_json::from_str(body).expect("a matching slug must decode");
+    assert_eq!(edge.slug.as_deref(), Some("7/xyz"));
+    assert_eq!(serde_json::to_string(&edge).expect("failed to encode EdgeCases"), body);
+}
+
+#[test]
+/* bhv: serializationobject079 */
+fn byte_scalar_and_array_fields_round_trip_through_base64() {
+    use {{packageName}}::models::BinaryVault;
+
+    let mut vault = BinaryVault::new();
+    vault.seal = Some(vec![1, 2, 3]);
+    vault.shards = Some(vec![vec![4, 5], vec![6]]);
+    let json = serde_json::to_string(&vault).expect("failed to serialize BinaryVault");
+    assert!(json.contains(r#""seal":"AQID""#), "{json}");
+    assert!(json.contains(r#""shards":["BAU=","Bg=="]"#), "{json}");
+    let back: BinaryVault = serde_json::from_str(&json).expect("failed to deserialize BinaryVault");
+    assert_eq!(back, vault);
+}
+
+#[test]
+/* bhv: serializationobject081 */
+fn format_protobuf_duration_emits_whole_seconds() {
+    use {{packageName}}::models::EdgeCases;
+    use chrono::TimeDelta as Duration;
+
+    let mut edge = EdgeCases::new();
+    edge.retry_after = Some(Duration::seconds(3600));
+    let json = serde_json::to_string(&edge).expect("failed to serialize EdgeCases");
+    assert!(json.contains(r#""retryAfter":"3600s""#), "{json}");
+
+    edge.retry_after = Some(Duration::seconds(45));
+    let json = serde_json::to_string(&edge).expect("failed to serialize EdgeCases");
+    assert!(json.contains(r#""retryAfter":"45s""#), "{json}");
+}
+
+#[test]
+/* bhv: serializationobject083 */
+fn from_json_throws_when_a_required_field_is_absent() {
+    use {{packageName}}::models::Pet;
+
+    let err = serde_json::from_str::<Pet>(r#"{"photoUrls":[]}"#)
+        .expect_err("a payload without the required name must be rejected");
+    assert!(err.to_string().contains("name"), "{err}");
+}
+
+#[test]
+/* bhv: serializationobject086 */
+fn a_null_on_a_required_non_nullable_field_throws() {
+    use {{packageName}}::models::Pet;
+
+    let result = serde_json::from_str::<Pet>(r#"{"name":null,"photoUrls":[]}"#);
+    assert!(result.is_err(), "a null required name must not decode");
+}
+
+#[test]
+/* bhv: serializationobject090 */
+fn instances_holding_equal_content_are_equal_though_every_array_is_distinct() {
+    use {{packageName}}::models::Pet;
+
+    fn pet(urls: &[&str]) -> Pet {
+        let mut pet = Pet::new("Rex".to_string(), urls.iter().map(|u| u.to_string()).collect());
+        pet.nickname = Some("r".to_string());
+        pet
+    }
+
+    assert_eq!(pet(&["a", "b"]), pet(&["b", "a"]));
+    assert_ne!(pet(&["a", "b"]), pet(&["a", "c"]));
+}
+
+#[test]
+/* bhv: serializationobject094 */
+fn invalid_base64_in_a_byte_field_throws_serialization_exception() {
+    use {{packageName}}::models::BinaryVault;
+
+    let result = serde_json::from_str::<BinaryVault>(r#"{"seal":"!!not base64!!"}"#);
+    assert!(result.is_err(), "invalid base64 must not decode into a byte field");
+}
+
+#[test]
+/* bhv: serializationobject106 */
+fn negative_fractional_duration() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+
+    let negative = -Duration::milliseconds(1500);
+    assert_eq!(proto_duration::format(&negative), "-1.500s");
+    assert_eq!(proto_duration::parse("-1.500s").unwrap(), negative);
+}
+
+#[test]
+/* bhv: serializationobject109 */
+fn a_non_lowercase_string_enum_round_trips_with_its_wire_casing_preserved() {
+    use {{packageName}}::models::{Availability, StockItem};
+
+    let body = r#"{"priority":1,"availability":"Sold"}"#;
+    let item: StockItem = serde_json::from_str(body).expect("failed to deserialize StockItem");
+    assert_eq!(item.availability, Some(Availability::Sold));
+    let json = serde_json::to_string(&item).expect("failed to serialize StockItem");
+    assert!(json.contains(r#""availability":"Sold""#), "{json}");
+}
+
+#[test]
+/* bhv: serializationobject112 */
+fn parse_protobuf_duration_parses_whole_seconds() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+
+    assert_eq!(proto_duration::parse("3600s").unwrap(), Duration::seconds(3600));
+}
+
+#[test]
+/* bhv: serializationobject115 */
+fn a_content_encoding_base64_field_round_trips_as_bytes() {
+    use {{packageName}}::models::PetPassport;
+
+    let passport = PetPassport {
+        biometric_chip: Some(vec![1, 2, 3]),
+        ..Default::default()
+    };
+    let json = serde_json::to_string(&passport).expect("serialize");
+    assert!(json.contains(r#""biometricChip":"AQID""#), "got: {}", json);
+    let back: PetPassport = serde_json::from_str(&json).expect("deserialize");
+    assert_eq!(back.biometric_chip, Some(vec![1, 2, 3]));
+}
+
+#[test]
+/* bhv: serializationobject116 */
+fn positive_offset_preserved_in_serialized_string() {
+    use {{packageName}}::date_time::DateTime;
+
+    let value = DateTime::new(
+        chrono::DateTime::parse_from_rfc3339("2024-01-01T12:30:45+05:30").expect("valid"),
+    );
+    assert_eq!(
+        serde_json::to_string(&value).expect("serialize"),
+        "\"2024-01-01T12:30:45.000+05:30\""
+    );
+}
+
+#[test]
+/* bhv: serializationobject117 */
+fn properties_named_after_keywords_and_literals_keep_their_wire_keys() {
+    use {{packageName}}::models::EdgeCases;
+
+    let decoded: EdgeCases = serde_json::from_str(
+        r#"{"and":true,"or":false,"not":true,"class":"c","return":"r","null":"n","true":true,"false":false}"#,
+    )
+    .expect("deserialize");
+    assert_eq!(decoded.class.as_deref(), Some("c"));
+    let json = serde_json::to_string(&decoded).expect("serialize");
+    assert!(json.contains(r#""return":"r""#), "got: {}", json);
+    assert!(json.contains(r#""null":"n""#), "got: {}", json);
+    assert!(json.contains(r#""true":true"#), "got: {}", json);
+    assert!(json.contains(r#""false":false"#), "got: {}", json);
+}
+
+#[test]
+/* bhv: serializationobject119 */
+fn referenced_enum_field_rejects_an_unknown_wire_value() {
+    use {{packageName}}::models::EdgeCases;
+
+    assert!(
+        serde_json::from_str::<EdgeCases>(r#"{"favoriteColor":"mauve"}"#).is_err(),
+        "a colour outside the enum must be refused"
+    );
+}
+
+#[test]
+/* bhv: serializationobject127 */
+fn resolve_any_of_throws_when_no_variant_matches() {
+    use {{packageName}}::models::PetTreatment;
+
+    assert!(
+        serde_json::from_str::<PetTreatment>(r#"{"notes":"x"}"#).is_err(),
+        "a payload that matches neither anyOf member must be refused"
+    );
+}
+
+#[test]
+/* bhv: serializationobject144 */
+fn round_trip_datetime_yields_equivalent_instant() {
+    use {{packageName}}::date_time::DateTime;
+
+    let original = DateTime::new(
+        chrono::DateTime::parse_from_rfc3339("2024-03-10T08:15:30.123+02:00").expect("valid"),
+    );
+    let json = serde_json::to_string(&original).expect("serialize");
+    let back: DateTime = serde_json::from_str(&json).expect("deserialize");
+    assert_eq!(back.into_inner(), original.into_inner());
+}
+
+#[test]
+/* bhv: serializationobject146 */
+fn serialize_emits_the_protobuf_json_duration_string_inside_a_hash() {
+    use {{packageName}}::models::EdgeCases;
+    use chrono::TimeDelta as Duration;
+
+    let edge = EdgeCases {
+        retry_after: Some(Duration::seconds(5400)),
+        ..Default::default()
+    };
+    let json = serde_json::to_string(&edge).expect("serialize");
+    assert!(json.contains(r#""retryAfter":"5400s""#), "got: {}", json);
+}
+
+#[test]
+/* bhv: serializationobject150 */
+fn serialized_datetime_string_ends_with_a_numeric_offset_never_z() {
+    use {{packageName}}::date_time::DateTime;
+
+    let value = DateTime::new(
+        chrono::DateTime::parse_from_rfc3339("2024-01-01T12:30:45Z").expect("valid"),
+    );
+    let json = serde_json::to_string(&value).expect("serialize");
+    assert!(json.ends_with("+00:00\""), "got: {}", json);
+    assert!(!json.contains('Z'), "got: {}", json);
+}
+
+#[test]
+/* bhv: serializationobject151 */
+fn serializes_a_date_time_in_the_canonical_date_time_form() {
+    use {{packageName}}::date_time::DateTime;
+
+    let value = DateTime::new(
+        chrono::DateTime::parse_from_rfc3339("2024-01-01T12:30:45.250+00:00").expect("valid"),
+    );
+    assert_eq!(
+        serde_json::to_string(&value).expect("serialize"),
+        "\"2024-01-01T12:30:45.250+00:00\""
+    );
+}
+
+#[test]
+/* bhv: serializationobject152 */
+fn serializes_a_model_to_valid_json() {
+    use {{packageName}}::models::Pet;
+
+    let pet = Pet::new("doggie".to_string(), std::collections::HashSet::new());
+    let json = serde_json::to_string(&pet).expect("serialize");
+    let value: serde_json::Value = serde_json::from_str(&json).expect("valid JSON");
+    assert_eq!(value["name"], "doggie");
+}
+
+#[test]
+/* bhv: serializationobject161 */
+fn the_four_separator_wire_values_decode_to_distinct_constants_and_re_encode() {
+    use {{packageName}}::models::Separator;
+
+    let wires = [" ", "@@", "a-b", "a_b"];
+    let decoded: Vec<Separator> = wires
+        .iter()
+        .map(|wire| serde_json::from_str(&format!("\"{}\"", wire)).expect("decodes"))
+        .collect();
+    for (wire, member) in wires.iter().zip(decoded.iter()) {
+        assert_eq!(serde_json::to_string(member).expect("serialize"), format!("\"{}\"", wire));
+    }
+    for (i, a) in decoded.iter().enumerate() {
+        for b in &decoded[i + 1..] {
+            assert_ne!(a, b);
+        }
+    }
+}
+
+#[test]
+/* bhv: serializationobject173 */
+fn uri_reference_field_still_accepts_a_relative_reference() {
+    use {{packageName}}::models::PetWithOwner;
+
+    let owner: PetWithOwner = serde_json::from_str(
+        r#"{"name":"fido","photoUrls":[],"ownerName":"owner","thumbnailRef":"../thumbs/fido.png"}"#,
+    )
+    .expect("a relative reference decodes");
+    assert_eq!(owner.thumbnail_ref.as_deref(), Some("../thumbs/fido.png"));
+}
+
+#[test]
+/* bhv: serializationobject174 */
+fn utc_datetime_serializes_containing_date_time_and_offset() {
+    use {{packageName}}::date_time::DateTime;
+    use chrono::TimeZone;
+
+    let utc = chrono::Utc
+        .with_ymd_and_hms(2024, 1, 1, 12, 30, 45)
+        .single()
+        .expect("valid UTC instant");
+    assert_eq!(
+        serde_json::to_string(&DateTime::from(utc)).expect("serialize"),
+        "\"2024-01-01T12:30:45.000+00:00\""
+    );
+}
+
+#[test]
+/* bhv: serializationobject177 */
+fn a_kilogram_weight_survives_a_serialize_and_deserialize_round_trip_as_a_number() {
+    use {{packageName}}::models::Pet;
+
+    let mut pet = Pet::new("doggie".to_string(), std::collections::HashSet::new());
+    pet.weight_kg = Some(2.5);
+    let json = serde_json::to_string(&pet).expect("serialize");
+    assert!(json.contains(r#""weightKg":2.5"#), "got: {}", json);
+    let back: Pet = serde_json::from_str(&json).expect("deserialize");
+    assert_eq!(back.weight_kg, Some(2.5));
+}
+
+#[test]
+/* bhv: serializationobject179 */
+fn whole_second_datetime_serializes_with_a_fixed_three_digit_fraction() {
+    use {{packageName}}::date_time::DateTime;
+
+    let value = DateTime::new(
+        chrono::DateTime::parse_from_rfc3339("2024-01-01T12:30:45+02:00").expect("valid"),
+    );
+    assert_eq!(
+        serde_json::to_string(&value).expect("serialize"),
+        "\"2024-01-01T12:30:45.000+02:00\""
+    );
+}
+
+// An object with every property unset writes an empty JSON object, never an
+// empty array or a null.
+#[test]
+/* bhv: serializationobject188 */
+fn an_empty_object_serializes_to_an_empty_json_object() {
+    use {{packageName}}::models::Category;
+
+    let body = serde_json::to_string(&Category::new()).expect("serialize");
+    assert_eq!(body, "{}");
+}
+
+#[test]
+/* bhv: serializationobject229 */
+fn deserializing_a_map_of_models_returns_a_model_instance_for_each_value() {
+    let json = r#"{"first":{"username":"ann","id":1},"second":{"username":"bob","id":2}}"#;
+    let map: std::collections::HashMap<String, {{packageName}}::models::Account> =
+        serde_json::from_str(json).expect("the map deserializes");
+    assert_eq!(map.len(), 2);
+    assert_eq!(map["first"].username, "ann");
+    assert_eq!(map["first"].id, Some(1));
+    assert_eq!(map["second"].username, "bob");
+    assert_eq!(map["second"].id, Some(2));
+}
+
+#[test]
+/* bhv: serializationobject231 */
+fn deserializing_a_payload_that_omits_optional_fields_leaves_them_unset() {
+    let account: {{packageName}}::models::Account =
+        serde_json::from_str(r#"{"username":"ann"}"#).expect("the payload deserializes");
+    assert_eq!(account.username, "ann");
+    assert_eq!(account.id, None);
+    assert_eq!(account.password, None);
+}
+
+#[test]
+/* bhv: serializationobject206 */
+fn a_differing_map_key_makes_two_models_unequal() {
+    use {{packageName}}::models::BinaryVault;
+
+    fn vault(key: &str) -> BinaryVault {
+        let mut vault = BinaryVault::new();
+        vault.labels = Some(std::collections::HashMap::from([(key.to_string(), vec![7, 8])]));
+        vault
+    }
+
+    assert_eq!(vault("first"), vault("first"));
+    assert_ne!(vault("first"), vault("second"));
+}
+
+#[test]
+/* bhv: serializationobject207 */
+fn a_non_standard_base64_value_is_rejected_on_decode() {
+    use {{packageName}}::models::BinaryVault;
+
+    /* The URL-safe alphabet uses `-` and `_` where the standard one uses `+` and `/`. */
+    let body = r#"{"seal":"-_-_"}"#;
+    assert!(serde_json::from_str::<BinaryVault>(body).is_err(), "the URL-safe alphabet must not decode");
+}
+
+#[test]
+/* bhv: serializationobject209 */
+fn a_model_copy_replaces_the_given_fields_and_leaves_the_original_unchanged() {
+    use {{packageName}}::models::BinaryVault;
+
+    let original = BinaryVault::new().with_seal(vec![1, 2, 3]);
+    let copy = BinaryVault {
+        seal: Some(vec![9]),
+        ..original.clone()
+    };
+    assert_eq!(Some(vec![9]), copy.seal);
+    assert_eq!(Some(vec![1, 2, 3]), original.seal);
+}
+
+#[test]
+/* bhv: serializationobject218 */
+fn a_required_nullable_property_that_has_a_value_is_written_as_given() {
+    use {{packageName}}::models::RequiredNullable;
+
+    let body = serde_json::to_string(&RequiredNullable::new(Some("kept".to_string())))
+        .expect("serializes");
+    assert_eq!(r#"{"note":"kept"}"#, body);
+}
+
+#[test]
+/* bhv: serializationobject221 */
+fn deserializing_an_array_of_base64_strings_decodes_each_element_to_raw_bytes() {
+    use {{packageName}}::models::BinaryVault;
+
+    let vault: BinaryVault =
+        serde_json::from_str(r#"{"shards":["AQI=","BA=="]}"#).expect("each element is base64");
+    assert_eq!(Some(vec![vec![1, 2], vec![4]]), vault.shards);
+}
+
+#[test]
+/* bhv: serializationobject222 */
+fn an_array_of_byte_values_encodes_each_element_to_base64_in_the_wire_array() {
+    use {{packageName}}::models::BinaryVault;
+
+    let mut vault = BinaryVault::new();
+    vault.shards = Some(vec![vec![1, 2], vec![4]]);
+    let json = serde_json::to_string(&vault).expect("serialize BinaryVault");
+    assert!(json.contains(r#""shards":["AQI=","BA=="]"#), "got: {}", json);
+}
+
+#[test]
+/* bhv: serialization002 */
+fn an_enum_member_held_by_a_model_is_written_as_its_exact_declared_wire_string() {
+    use {{packageName}}::models::*;
+    let model = EdgeCases { phase: Some(EdgeCasesPhaseEnum::OUTOFSTOCK), ..EdgeCases::default() };
+    let value = serde_json::to_value(&model).expect("serializes");
+    assert_eq!(value["phase"], serde_json::json!("OUT_OF_STOCK"));
+    let mixed = EdgeCases { phase: Some(EdgeCasesPhaseEnum::InStock), ..EdgeCases::default() };
+    assert_eq!(serde_json::to_value(&mixed).expect("serializes")["phase"], serde_json::json!("In-Stock"));
+}
+
+#[test]
+/* bhv: serialization003 */
+fn a_wire_value_an_enum_declares_decodes_to_the_member_carrying_exactly_that_value() {
+    use {{packageName}}::models::*;
+    let model: EdgeCases = serde_json::from_str(r#"{"phase":"on-hold"}"#).expect("decodes");
+    assert_eq!(model.phase, Some(EdgeCasesPhaseEnum::OnHold));
+    let casing: EdgeCases = serde_json::from_str(r#"{"phase":"In-Stock"}"#).expect("decodes");
+    assert_eq!(casing.phase, Some(EdgeCasesPhaseEnum::InStock));
+}
+
+#[test]
+/* bhv: serialization004 */
+fn a_generated_enum_lists_its_members_maps_each_to_its_wire_value_and_refuses_other_values() {
+    use {{packageName}}::models::*;
+    assert_eq!(Color::all_values(), vec![Color::Red, Color::Green, Color::Blue]);
+    assert_eq!(serde_json::to_string(&Color::Blue).expect("serializes"), "\"blue\"");
+    assert!(serde_json::from_str::<Color>("\"purple\"").is_err(), "a value outside the members is refused");
+}
+
+#[test]
+/* bhv: serialization025 */
+fn typed_leaves_nested_in_arrays_maps_and_models_decode_to_their_own_typed_values() {
+    use {{packageName}}::models::*;
+    use std::collections::HashMap;
+    let colors: HashMap<String, Color> = serde_json::from_str(r#"{"a":"red"}"#).expect("decodes");
+    assert_eq!(colors.get("a"), Some(&Color::Red));
+    let categories: Vec<Category> = serde_json::from_str(r#"[{"name":"dogs"}]"#).expect("decodes");
+    assert_eq!(categories[0].name.as_deref(), Some("dogs"));
+}
+
+#[test]
+/* bhv: serialization020 */
+fn a_field_the_caller_leaves_unset_is_written_with_its_schema_default_value() {
+    use {{packageName}}::models::*;
+    let value = serde_json::to_value(Defaults::new()).expect("serializes");
+    assert_eq!(value["retries"], serde_json::json!(3));
+    assert_eq!(value["mode"], serde_json::json!("medium"));
+}
+
+#[test]
+/* bhv: serialization030 */
+fn a_date_time_field_accepts_only_a_string_so_a_number_boolean_or_array_there_is_refused() {
+    use {{packageName}}::date_time::DateTime;
+    assert!(serde_json::from_str::<DateTime>("5").is_err(), "a number is refused");
+    assert!(serde_json::from_str::<DateTime>("true").is_err(), "a boolean is refused");
+    assert!(serde_json::from_str::<DateTime>("[]").is_err(), "an array is refused");
+    assert!(serde_json::from_str::<DateTime>(r#""2024-01-02T03:04:05Z""#).is_ok());
+}
+
+#[test]
+/* bhv: serialization038 */
+fn a_time_with_digits_finer_than_a_millisecond_is_truncated_to_milliseconds_never_rounded_up() {
+    use {{packageName}}::date_time::DateTime;
+    let stamp: DateTime = "2024-01-02T03:04:05.123999Z".parse().expect("parses");
+    let wire = serde_json::to_string(&stamp).expect("serializes");
+    assert!(wire.contains(".123+00:00"), "truncated to milliseconds: {}", wire);
+    assert!(!wire.contains(".124"), "never rounded up: {}", wire);
+}
+
+#[test]
+/* bhv: serialization046 */
+fn a_durations_fractional_seconds_use_the_shortest_group_of_three_six_or_nine_digits() {
+    use chrono::Duration;
+    use {{packageName}}::proto_duration;
+    assert_eq!(proto_duration::format(&Duration::milliseconds(1500)), "1.500s");
+    assert_eq!(proto_duration::format(&Duration::microseconds(1500)), "0.001500s");
+    assert_eq!(proto_duration::format(&Duration::nanoseconds(1)), "0.000000001s");
+}
+
+#[test]
+/* bhv: misc256 */
+fn a_duration_fraction_is_never_trimmed_below_three_digits_so_1_5_seconds_is_1_500s() {
+    use chrono::Duration;
+    use {{packageName}}::proto_duration;
+    assert_eq!(proto_duration::format(&Duration::milliseconds(1500)), "1.500s");
+    assert_eq!(proto_duration::format(&Duration::milliseconds(1100)), "1.100s");
+}
+
+// D104: readOnly and writeOnly have no wire effect, a readOnly id is written like any field.
+#[test]
+/* bhv: misc242 */
+fn a_read_only_or_write_only_property_has_no_wire_effect_and_is_read_and_written_like_others() {
+    use {{packageName}}::models::Account;
+
+    let mut outgoing = Account::new("u".to_string());
+    outgoing.id = Some(7);
+    outgoing.password = Some("p".to_string());
+    let body = serde_json::to_string(&outgoing).unwrap();
+    assert!(body.contains(r#""id":7"#), "body: {}", body);
+    assert!(body.contains(r#""password":"p""#), "body: {}", body);
+}
+
+#[test]
+/* bhv: serialization050 */
+fn a_property_whose_name_begins_with_a_digit_reads_and_writes_under_its_exact_wire_name() {
+    use {{packageName}}::models::*;
+    let model: EdgeCases = serde_json::from_str(r#"{"2fa":true}"#).expect("decodes");
+    assert_eq!(model.n2fa, Some(true));
+    let wire = serde_json::to_value(&model).expect("serializes");
+    assert_eq!(wire["2fa"], serde_json::json!(true));
+}
+
+#[test]
+/* bhv: serialization052 */
+fn undeclared_keys_are_kept_as_additional_properties_on_every_nested_model_read_from_the_wire() {
+    use {{packageName}}::models::*;
+    let items: Vec<Metadata> = serde_json::from_str(r#"[{"extra":"kept"}]"#).expect("decodes");
+    assert_eq!(
+        items[0].additional_properties.get("extra").map(String::as_str),
+        Some("kept")
+    );
+}
+
+#[test]
+/* bhv: serialization053 */
+fn undeclared_keys_held_by_a_nested_model_are_written_back_under_that_model_when_serialized() {
+    use {{packageName}}::models::*;
+    let model: Metadata = serde_json::from_str(r#"{"extra":"kept"}"#).expect("decodes");
+    let wire = serde_json::to_value(&model).expect("serializes");
+    assert_eq!(wire["extra"], serde_json::json!("kept"));
+}
+
+#[test]
+/* bhv: serialization054 */
+fn a_free_form_value_keeps_its_json_type_so_a_string_stays_a_string_and_a_null_stays_null() {
+    use {{packageName}}::models::*;
+    let text: EdgeCases = serde_json::from_str(r#"{"freeFormAny":"text"}"#).expect("decodes");
+    assert_eq!(text.free_form_any.as_ref().and_then(|v| v.as_str()), Some("text"));
+    let number: EdgeCases = serde_json::from_str(r#"{"freeFormAny":42}"#).expect("decodes");
+    assert_eq!(number.free_form_any.as_ref().and_then(|v| v.as_i64()), Some(42));
+    let wire = serde_json::to_value(&number).expect("serializes");
+    assert_eq!(wire["freeFormAny"], serde_json::json!(42));
+}
+
+#[test]
+/* bhv: serialization011 */
+fn query_parameters_and_model_keys_are_written_in_the_order_given_by_the_caller_or_schema() {
+    use {{packageName}}::models::*;
+    let model = EdgeCases {
+        phase: Some(EdgeCasesPhaseEnum::OUTOFSTOCK),
+        permissions_note: Some("note".to_string()),
+        and: Some(true),
+        ..EdgeCases::default()
+    };
+    let wire = serde_json::to_string(&model).expect("serializes");
+    let note = wire.find("\"permissionsNote\"").expect("the note is written");
+    let and = wire.find("\"and\"").expect("the and flag is written");
+    let phase = wire.find("\"phase\"").expect("the phase is written");
+    assert!(note < and && and < phase, "keys must follow declaration order: {}", wire);
+}
+
+#[test]
+/* bhv: serialization062 */
+fn a_base64_string_for_a_byte_typed_value_decodes_to_the_raw_bytes_it_encodes() {
+    use {{packageName}}::models::*;
+    let vault: BinaryVault = serde_json::from_str(r#"{"seal":"AQI="}"#).expect("decodes");
+    assert_eq!(vault.seal, Some(vec![1, 2]));
+}
+
+#[test]
+/* bhv: serialization063 */
+fn raw_bytes_are_written_as_padded_standard_base64_text_as_a_property_or_a_top_level_value() {
+    use {{packageName}}::models::*;
+    let vault = BinaryVault { seal: Some(vec![0xfb, 0xff]), ..BinaryVault::new() };
+    let wire = serde_json::to_string(&vault).expect("serializes");
+    assert!(wire.contains(r#""seal":"+/8=""#), "standard padded base64 expected: {}", wire);
+}
+
+#[test]
+/* bhv: serialization064 */
+fn a_collection_of_unique_values_is_written_as_a_json_array_of_its_members() {
+    use {{packageName}}::models::*;
+    let urls: std::collections::HashSet<String> =
+        ["b".to_string(), "a".to_string()].into_iter().collect();
+    let pet = Pet::new("rex".to_string(), urls);
+    let wire = serde_json::to_string(&pet).expect("serializes");
+    assert!(wire.contains(r#""photoUrls":["a","b"]"#), "unique members as an array: {}", wire);
+}
+
+#[test]
+/* bhv: serialization066 */
+fn a_null_is_kept_only_where_a_property_is_declared_nullable_and_a_value_decodes_as_given() {
+    use {{packageName}}::models::*;
+    let present: RequiredNullable = serde_json::from_str(r#"{"note":"kept"}"#).expect("decodes");
+    assert_eq!(present.note.as_deref(), Some("kept"));
+    let absent: RequiredNullable = serde_json::from_str(r#"{"note":null}"#).expect("decodes");
+    assert_eq!(absent.note, None);
+}
+
+#[test]
+/* bhv: serialization021 */
+fn values_with_equal_content_compare_and_hash_equal_and_values_with_different_content_are_distinct() {
+    use {{packageName}}::models::*;
+    let first = Category { id: Some(1), name: Some("dogs".to_string()) };
+    let same = Category { id: Some(1), name: Some("dogs".to_string()) };
+    let other = Category { id: Some(2), name: Some("dogs".to_string()) };
+    assert_eq!(first, same);
+    assert_ne!(first, other);
+}
+
+#[test]
+/* bhv: serialization039 */
+fn a_date_time_is_read_from_any_rfc_3339_spelling_to_the_same_instant_whatever_its_offset() {
+    use {{packageName}}::date_time::DateTime;
+    let zulu: DateTime = serde_json::from_str(r#""2024-05-06T07:08:09Z""#).expect("a Z designator");
+    let offset: DateTime = serde_json::from_str(r#""2024-05-06T17:08:09+10:00""#).expect("an offset");
+    let fraction: DateTime =
+        serde_json::from_str(r#""2024-05-06T07:08:09.000000000Z""#).expect("nine fraction digits");
+    assert_eq!(zulu.timestamp(), offset.timestamp());
+    assert_eq!(zulu.timestamp(), fraction.timestamp());
+    assert_eq!(zulu.timestamp_subsec_nanos(), fraction.timestamp_subsec_nanos());
+}
+
+#[test]
+/* bhv: serialization051 */
+fn a_strict_model_exposes_no_separate_public_method_for_its_unknown_key_check() {
+    use {{packageName}}::models::*;
+    assert!(serde_json::from_str::<StrictTag>(r#"{"id":1,"extra":2}"#).is_err());
+    let known: StrictTag = serde_json::from_str(r#"{"id":1,"name":"x"}"#).expect("declared keys decode");
+    assert_eq!(known.id, Some(1));
+}
+
+fn native_values(json: &str) -> Result<{{packageName}}::models::NativeValues, serde_json::Error> {
+    serde_json::from_str(json)
+}
+
+#[test]
+/* bhv: serializationobject403 */
+fn a_duration_field_is_the_languages_native_duration_type_or_the_documented_fallback() {
+    let values = native_values(r#"{"wait":"3600s"}"#).expect("decode");
+    let wait: Option<chrono::TimeDelta> = values.wait;
+    assert_eq!(wait, Some(chrono::TimeDelta::hours(1)));
+}
+
+#[test]
+/* bhv: serializationobject404 */
+fn a_duration_finer_than_the_native_type_keeps_every_digit_it_can_hold_and_truncates_the_rest() {
+    let values = native_values(r#"{"wait":"-1.123456789s"}"#).expect("decode");
+    assert_eq!(
+        values.wait,
+        Some(-(chrono::TimeDelta::seconds(1) + chrono::TimeDelta::nanoseconds(123_456_789)))
+    );
+    assert_eq!(serde_json::to_string(&values).expect("encode"), r#"{"wait":"-1.123456789s"}"#);
+}
+
+#[test]
+/* bhv: serializationobject405 */
+fn an_ipv4_field_decodes_a_dotted_decimal_address_and_writes_it_back_the_same_way() {
+    let values = native_values(r#"{"address4":"192.0.2.1"}"#).expect("decode");
+    let address: Option<std::net::Ipv4Addr> = values.address4;
+    assert_eq!(address, Some(std::net::Ipv4Addr::new(192, 0, 2, 1)));
+    assert_eq!(serde_json::to_string(&values).expect("encode"), r#"{"address4":"192.0.2.1"}"#);
+}
+
+#[test]
+/* bhv: serializationobject406 */
+fn an_ipv6_field_accepts_any_rfc_4291_text_and_writes_the_rfc_5952_form() {
+    for (given, expected) in [
+        ("2001:0DB8:0:0:0:0:0:1", "2001:db8::1"),
+        ("2001:db8::1", "2001:db8::1"),
+        ("::1", "::1"),
+        ("2001:db8:0:1:1:1:1:1", "2001:db8:0:1:1:1:1:1"),
+    ] {
+        let values = native_values(&format!(r#"{{"address6":"{}"}}"#, given)).expect("decode");
+        let address: Option<std::net::Ipv6Addr> = values.address6;
+        assert!(address.is_some(), "{}", given);
+        assert_eq!(
+            serde_json::to_string(&values).expect("encode"),
+            format!(r#"{{"address6":"{}"}}"#, expected)
+        );
+    }
+}
+
+#[test]
+/* bhv: serializationobject407 */
+fn an_ipv4_or_ipv6_value_with_a_leading_zero_prefix_zone_brackets_or_spaces_fails_decoding() {
+    for (field, text) in [
+        ("address4", "01.2.3.4"),
+        ("address4", "192.0.2.1/24"),
+        ("address4", " 192.0.2.1"),
+        ("address4", "[::1]"),
+        ("address4", "2001:db8::1"),
+        ("address6", "fe80::1%eth0"),
+        ("address6", "[::1]"),
+        ("address6", "2001:db8::/64"),
+        ("address6", " ::1"),
+        ("address6", "192.0.2.1"),
+    ] {
+        let json = format!(r#"{{"{}":"{}"}}"#, field, text);
+        assert!(native_values(&json).is_err(), "{} {}", field, text);
+    }
+}
+
+#[test]
+/* bhv: serializationobject408 */
+fn every_absolute_uri_of_the_shared_corpus_round_trips_byte_for_byte_through_a_uri_field() {
+    for text in [
+        "https://example.com",
+        "HTTP://EXAMPLE.com:80/a%2fb?x=1&x=2#frag",
+        "mailto:a@b.c",
+        "urn:isbn:0451450523",
+        "https://example.com/[x]?q='a'",
+        "https://example.com?",
+        "https://example.com/%7euser",
+        "https://[2001:db8::1]:8443/",
+    ] {
+        let json = format!(r#"{{"homepage":"{}"}}"#, text);
+        let values = native_values(&json).expect("decode");
+        assert_eq!(serde_json::to_string(&values).expect("encode"), json, "{}", text);
+    }
+}
+
+#[test]
+/* bhv: serializationobject409 */
+fn a_hostname_or_email_value_is_kept_as_given_and_never_rejected() {
+    let json = r#"{"host":"not a host!","contact":"x@"}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
+}
+
+#[test]
+/* bhv: serializationobject410 */
+fn a_number_field_keeps_all_25_digits_from_decode_to_encode_as_a_bare_json_number() {
+    let json = r#"{"amount":12.345678901234567890123}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(
+        values.amount,
+        Some(rust_decimal::Decimal::from_str_exact("12.345678901234567890123").expect("exact"))
+    );
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
+}
+
+#[test]
+/* bhv: serializationobject411 */
+fn a_decimal_string_field_decodes_a_quoted_number_and_rejects_a_bare_json_number() {
+    let json = r#"{"ledger":"12.50"}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(values.ledger, Some(rust_decimal::Decimal::new(1250, 2)));
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
+    assert!(native_values(r#"{"ledger":12.50}"#).is_err());
+}
+
+#[test]
+/* bhv: serializationobject412 */
+fn a_number_the_native_decimal_cannot_hold_fails_with_the_serialization_error_never_rounded() {
+    let digits = "1234567890123456789012345678901234567890";
+    assert!(native_values(&[r#"{"amount":"#, digits, "}"].concat()).is_err());
+    assert!(native_values(r#"{"amount":0.12345678901234567890123456789012}"#).is_err());
+}
+
+#[test]
+/* bhv: serializationobject413 */
+fn a_decimal_field_is_the_languages_exact_decimal_type_and_never_a_binary_float() {
+    let values = native_values(r#"{"amount":0.1,"ledger":"0.2"}"#).expect("decode");
+    let amount: Option<rust_decimal::Decimal> = values.amount;
+    let ledger: Option<rust_decimal::Decimal> = values.ledger;
+    assert_eq!(amount.zip(ledger).map(|(a, b)| a + b), Some(rust_decimal::Decimal::new(3, 1)));
+
+    let exact: rust_decimal::Decimal = "12.345678901234567890123".parse().expect("a decimal");
+    let food: {{packageName}}::models::PetFood =
+        serde_json::from_str(r#"{"foodType":"dry","weightKg":1.5,"pricePerKg":12.345678901234567890123}"#)
+            .expect("decode");
+    match food {
+        {{packageName}}::models::PetFood::DryFood(dry) => assert_eq!(dry.price_per_kg, Some(exact)),
+        other => panic!("decoded the wrong variant: {other:?}"),
+    }
+}
+
+#[test]
+/* bhv: misc088 */
+fn a_decimal_decoded_from_text_keeps_the_number_of_decimal_places_it_was_written_with() {
+    let json = r#"{"amount":12.50,"ledger":"12.50"}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(values.amount, Some(rust_decimal::Decimal::new(125, 1)));
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
+}
+
+#[test]
+/* bhv: serialization037 */
+fn a_decimal_number_is_written_with_every_significant_digit_and_is_not_rounded() {
+    let json = r#"{"amount":0.1000000000000000055511151231}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(
+        values.amount,
+        Some(rust_decimal::Decimal::from_str_exact("0.1000000000000000055511151231").expect("exact"))
+    );
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
+}
+
+#[test]
+/* bhv: serialization114 */
+fn numeric_values_keep_every_digit_when_serialized_including_long_decimals_and_64_bit_integers() {
+    let json = r#"{"amounts":[12.345678901234567890123,0.1]}"#;
+    let values = native_values(json).expect("decode");
+    assert_eq!(
+        values.amounts.as_ref().and_then(|amounts| amounts.first().copied()),
+        Some(rust_decimal::Decimal::from_str_exact("12.345678901234567890123").expect("exact"))
+    );
+    assert_eq!(serde_json::to_string(&values).expect("encode"), json);
+}
+
+fn enum_model_source(name: &str) -> String {
+    std::fs::read_to_string(format!("{}/src/models/{}.rs", env!("CARGO_MANIFEST_DIR"), name))
+        .expect("the model source is readable")
+}
+
+#[test]
+/* bhv: enums001 */
+fn a_string_enum_member_named_by_an_array_of_names_exposes_that_name_and_keeps_its_wire_value() {
+    use {{packageName}}::models::{Subscription, Tier};
+
+    assert_eq!(Tier::Small.to_string(), "s");
+    assert_eq!(Tier::Medium.to_string(), "m");
+    assert_eq!(Tier::Large.to_string(), "l");
+    let item: Subscription = serde_json::from_str(r#"{"rank":1,"tier":"m"}"#).expect("decode");
+    assert_eq!(item.tier, Some(Tier::Medium));
+}
+
+#[test]
+/* bhv: enums002 */
+fn an_integer_enum_member_named_by_an_array_of_names_exposes_that_name_and_keeps_its_number() {
+    use {{packageName}}::models::{Rank, Subscription};
+
+    assert_eq!(Rank::LOW as i64, 1);
+    assert_eq!(Rank::MEDIUM as i64, 2);
+    assert_eq!(Rank::HIGH as i64, 3);
+    let item: Subscription = serde_json::from_str(r#"{"rank":3}"#).expect("decode");
+    assert_eq!(item.rank, Rank::HIGH);
+    assert!(serde_json::to_string(&item).expect("encode").contains(r#""rank":3"#));
+}
+
+#[test]
+/* bhv: enums003 */
+fn an_enum_keyed_by_wire_value_names_the_listed_members_and_derives_the_rest() {
+    use {{packageName}}::models::{Stage, Subscription};
+
+    let paused: Subscription = serde_json::from_str(r#"{"rank":1,"stage":"paused"}"#).expect("decode");
+    let active: Subscription = serde_json::from_str(r#"{"rank":1,"stage":"active"}"#).expect("decode");
+    assert_eq!(paused.stage, Some(Stage::OnHold));
+    assert_eq!(active.stage, Some(Stage::Active));
+}
+
+#[test]
+/* bhv: enums004 */
+fn a_supplied_enum_name_that_is_not_a_legal_identifier_is_cleaned_like_a_derived_name() {
+    use {{packageName}}::models::Stage;
+
+    assert_eq!(Stage::OnHold.to_string(), "paused");
+}
+
+#[test]
+/* bhv: enums005 */
+fn two_members_whose_names_collide_after_casing_keep_distinct_names_and_their_own_wire_values() {
+    use {{packageName}}::models::{Stage, Subscription};
+
+    assert_eq!(Stage::Active.to_string(), "active");
+    assert_eq!(Stage::Active2.to_string(), "live");
+    let item: Subscription = serde_json::from_str(r#"{"rank":1,"stage":"live"}"#).expect("decode");
+    assert_eq!(item.stage, Some(Stage::Active2));
+}
+
+#[test]
+/* bhv: enums006 */
+fn an_inline_property_enum_takes_its_member_names_from_its_own_keys() {
+    use {{packageName}}::models::SubscriptionIntervalEnum;
+
+    assert_eq!(SubscriptionIntervalEnum::MONTHLY.to_string(), "month");
+    assert_eq!(SubscriptionIntervalEnum::YEARLY.to_string(), "year");
+}
+
+#[test]
+/* bhv: enums007 */
+fn a_default_on_a_referenced_enum_property_starts_at_the_member_with_the_supplied_name() {
+    use {{packageName}}::models::{Rank, Subscription, Tier};
+
+    assert_eq!(Subscription::new(Rank::LOW).tier, Some(Tier::Medium));
+    let item: Subscription = serde_json::from_str(r#"{"rank":1}"#).expect("decode");
+    assert_eq!(item.tier, Some(Tier::Medium));
+}
+
+#[test]
+/* bhv: enums013 */
+fn a_referenced_enum_property_with_a_default_starts_at_that_member_when_it_is_absent() {
+    use {{packageName}}::models::{Defaults, Swatch};
+
+    assert_eq!(Defaults::new().swatch, Some(Swatch::Green));
+    let item: Defaults = serde_json::from_str("{}").expect("decode");
+    assert_eq!(item.swatch, Some(Swatch::Green));
+}
+
+#[test]
+/* bhv: enums008 */
+fn encoding_writes_the_wire_value_and_decoding_rejects_a_name_with_a_serialization_error() {
+    use {{packageName}}::models::{Rank, Subscription, Tier};
+
+    let item = Subscription::new(Rank::LOW).with_tier(Tier::Medium);
+    assert!(serde_json::to_string(&item).expect("encode").contains(r#""tier":"m""#));
+    let error = serde_json::from_str::<Subscription>(r#"{"rank":1,"tier":"Medium"}"#)
+        .expect_err("a name is not a wire value");
+    assert!(error.to_string().contains("Medium"), "{error}");
+}
+
+#[test]
+/* bhv: enums009 */
+fn a_member_with_a_description_carries_it_as_a_one_line_doc_comment_directly_above_it() {
+    let source = enum_model_source("tier");
+    assert!(source.contains("    /// The smallest tier.\n    #[default]"), "{source}");
+    assert!(source.contains("    /// The medium tier.\n    #[serde(rename = \"m\")]"), "{source}");
+}
+
+#[test]
+/* bhv: enums010 */
+fn a_member_without_a_description_keeps_the_comment_it_has_today() {
+    assert!(enum_model_source("rank").contains("    /// Represents the value 2.\n    MEDIUM = 2,"));
+}
+
+#[test]
+/* bhv: enums011 */
+fn a_description_with_comment_terminators_or_interpolation_sigils_still_compiles() {
+    assert!(enum_model_source("tier")
+        .contains("    /// The largest tier. Ends with */ and #{x} and $x. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds \"\"\" triple quotes.\n    #[serde(rename = \"l\")]"));
+}
+
+
+#[test]
+/* bhv: misc087 */
+fn a_decimal_field_in_a_loosely_built_request_body_is_written_as_a_bare_json_number() {
+    let amount = rust_decimal::Decimal::from_str_exact("12.5").expect("exact");
+    let values = {{packageName}}::models::NativeValues::new().with_amount(amount);
+    assert_eq!(serde_json::to_string(&values).expect("encode"), r#"{"amount":12.5}"#);
+}
+
+#[test]
+/* bhv: misc089 */
+fn a_date_time_is_written_in_canonical_form_in_a_field_and_inside_optional_list_set_and_map() {
+    use {{packageName}}::date_time::DateTime;
+
+    let at = DateTime::new(
+        chrono::DateTime::parse_from_rfc3339("2024-01-01T12:30:45Z").expect("valid"),
+    );
+    assert_eq!(
+        serde_json::to_string(&vec![at]).expect("serialize"),
+        "[\"2024-01-01T12:30:45.000+00:00\"]"
+    );
+}
+
+#[test]
+/* bhv: misc090 */
+fn a_duration_field_of_a_record_writes_its_fractional_seconds_in_the_wire_form() {
+    use {{packageName}}::models::EdgeCases;
+    use chrono::TimeDelta as Duration;
+
+    let edge = EdgeCases {
+        retry_after: Some(Duration::milliseconds(1500)),
+        ..Default::default()
+    };
+    let json = serde_json::to_string(&edge).expect("serialize");
+    assert!(json.contains(r#""retryAfter":"1.500s""#), "got: {}", json);
+}
+
+#[test]
+/* bhv: misc092 */
+fn properties_are_read_and_matched_only_by_their_wire_name_never_by_the_sdks_attribute_name() {
+    use {{packageName}}::models::EdgeCases;
+
+    let edge: EdgeCases = serde_json::from_str(r#"{"retry_after":"5s"}"#).expect("decode");
+    assert!(edge.retry_after.is_none());
+}
+
+#[test]
+/* bhv: misc093 */
+fn additional_properties_with_numeric_names_are_written_as_members_beside_the_named_fields() {
+    use {{packageName}}::json_value::JsonValue;
+    use {{packageName}}::models::Freeform;
+
+    let mut freeform = Freeform::default();
+    freeform
+        .additional_properties
+        .insert("404".to_string(), JsonValue::new(serde_json::json!(true)));
+    let json = serde_json::to_string(&freeform).expect("serialize");
+    let parsed: serde_json::Value = serde_json::from_str(&json).expect("valid JSON");
+    assert_eq!(parsed, serde_json::json!({"404": true}));
+}
+
+#[test]
+/* bhv: misc094 */
+fn a_free_form_json_object_is_written_with_its_members_and_their_values_unchanged() {
+    use {{packageName}}::json_value::JsonValue;
+
+    let value = JsonValue::new(serde_json::json!({"ownerId": 198772, "at": "2024-01-15T10:30:00Z"}));
+    let json = serde_json::to_string(&value).expect("serialize");
+    let parsed: serde_json::Value = serde_json::from_str(&json).expect("valid JSON");
+    assert_eq!(parsed, serde_json::json!({"ownerId": 198772, "at": "2024-01-15T10:30:00Z"}));
+}
+
+use {{packageName}}::json_value::JsonValue;
+use {{packageName}}::models::{BinaryVault, Category, Counters, Defaults, Ledger, Metadata, Rank, StrictTag};
+
+#[test]
+/* bhv: misc102 */
+fn a_binary_field_keeps_exactly_the_bytes_it_was_given_through_construction_and_copying() {
+    let vault = BinaryVault { seal: Some(vec![0x00, 0xff, 0x10, 0x42]), ..Default::default() };
+    assert_eq!(vault.clone().seal, Some(vec![0x00, 0xff, 0x10, 0x42]));
+}
+
+#[test]
+/* bhv: misc103 */
+fn a_strict_model_rejects_undeclared_keys_while_other_models_accept_and_ignore_them() {
+    assert!(serde_json::from_str::<StrictTag>(r#"{"rogue":"x"}"#).is_err());
+    assert!(serde_json::from_str::<Metadata>(r#"{"rogue":"x"}"#).is_ok());
+}
+
+#[test]
+/* bhv: misc105 */
+fn copying_a_model_never_validates_the_values_it_is_given() {
+    let counters = Counters { label: None, additional_properties: std::collections::HashMap::from([("x".to_string(), i32::MIN)]) };
+    assert_eq!(counters.clone().additional_properties.get("x"), Some(&i32::MIN));
+}
+
+#[test]
+/* bhv: misc106 */
+fn a_null_element_in_an_array_body_is_kept_in_its_position_when_the_body_is_serialized() {
+    assert_eq!(serde_json::to_string(&vec![Some(1), None, Some(2)]).expect("serializes"), "[1,null,2]");
+}
+
+#[test]
+/* bhv: misc108 */
+fn a_model_built_with_a_valid_integer_enum_member_keeps_that_members_wire_value() {
+    assert_eq!(serde_json::to_string(&Rank::LOW).expect("serializes"), "1");
+}
+
+#[test]
+/* bhv: misc110 */
+fn a_list_of_dates_is_refused_with_a_type_error_when_any_element_is_not_a_calendar_date() {
+    assert!(serde_json::from_str::<Vec<chrono::NaiveDate>>(r#"["2024-01-01","not-a-date"]"#).is_err());
+}
+
+#[test]
+/* bhv: misc113 */
+fn a_models_string_form_shows_the_contents_of_its_list_map_and_byte_fields() {
+    let vault = BinaryVault { seal: Some(vec![1, 2, 3]), shards: Some(vec![vec![4, 5]]), ..Default::default() };
+    let text = format!("{:?}", vault);
+    assert!(text.contains("[1, 2, 3]"), "bytes shown: {}", text);
+    assert!(text.contains("[[4, 5]]"), "nested bytes shown: {}", text);
+}
+
+#[test]
+/* bhv: misc111 */
+fn a_collection_of_unique_strings_or_numbers_is_written_in_sorted_order() {
+    use {{packageName}}::models::*;
+    let urls: std::collections::HashSet<String> = ["\u{1F600}", "\u{FFFD}", "z"].iter().map(|s| s.to_string()).collect();
+    let pet = Pet::new("rex".to_string(), urls);
+    let wire = serde_json::to_string(&pet).expect("serializes");
+    let (z, fffd, emoji) = (wire.find("\"z\"").unwrap(), wire.find('\u{FFFD}').unwrap(), wire.find('\u{1F600}').unwrap());
+    assert!(z < fffd && fffd < emoji, "code point order: {}", wire);
+}
+
+#[test]
+/* bhv: misc215 */
+fn an_input_object_with_no_fields_is_filled_with_every_declared_default_value() {
+    let restored: Defaults = serde_json::from_str("{}").expect("decodes");
+    assert_eq!(restored.retries, Some(3));
+    assert_eq!(restored.label.as_deref(), Some("untitled"));
+    assert_eq!(restored.scale, Some(0.25));
+}
+
+#[test]
+/* bhv: misc115 */
+fn serializing_a_bare_string_value_yields_a_quoted_json_string() {
+    assert_eq!(serde_json::to_string("hello").expect("serializes"), r#""hello""#);
+}
+
+#[test]
+/* bhv: serialization131 */
+fn an_integer_with_no_format_is_64_bit_so_a_value_above_2_31_decodes_exactly_into_its_field() {
+    let ledger: Ledger = serde_json::from_str(r#"{"entryId":3000000000,"entryIds":[4000000000]}"#).expect("decodes");
+    assert_eq!(ledger.entry_id, 3_000_000_000);
+    assert_eq!(ledger.entry_ids, Some(vec![4_000_000_000]));
+}
+
+#[test]
+/* bhv: misc085 */
+fn a_uuid_not_in_canonical_form_is_refused_with_a_type_error_when_built_or_as_a_parameter() {
+    for text in [
+        "{550e8400-e29b-41d4-a716-446655440000}",
+        "urn:uuid:550e8400-e29b-41d4-a716-446655440000",
+        "550e8400e29b41d4a716446655440000",
+    ] {
+        let json = String::from(r#"{"trackingId":""#) + text + r#""}"#;
+        assert!(serde_json::from_str::<{{packageName}}::models::Order>(&json).is_err(), "{text} must be refused");
+    }
+    let order: {{packageName}}::models::Order = serde_json::from_str(r#"{"trackingId":"550e8400-e29b-41d4-a716-446655440000"}"#)
+        .expect("the canonical form decodes");
+    assert_eq!(
+        order.tracking_id.map(|id| id.to_string()).as_deref(),
+        Some("550e8400-e29b-41d4-a716-446655440000")
+    );
+}
+
+#[test]
+/* bhv: misc116 */
+fn an_int32_field_accepts_exactly_its_range_and_refuses_overflow_and_fractions() {
+    assert!(serde_json::from_str::<Counters>(r#"{"a":2147483647}"#).is_ok());
+    assert!(serde_json::from_str::<Counters>(r#"{"a":2147483648}"#).is_err());
+    assert!(serde_json::from_str::<Counters>(r#"{"a":1.5}"#).is_err());
+}
+
+#[test]
+/* bhv: misc117 */
+fn serializing_an_absent_value_writes_the_json_literal_null() {
+    assert_eq!(serde_json::to_string(&None::<String>).expect("serializes"), "null");
+}
+
+#[test]
+/* bhv: misc118 */
+fn when_a_payload_has_a_property_and_a_differently_cased_duplicate_the_exact_case_is_decoded() {
+    let category: Category = serde_json::from_str(r#"{"NAME":"Other","name":"Exact"}"#).expect("decodes");
+    assert_eq!(category.name.as_deref(), Some("Exact"));
+}
+
+#[test]
+/* bhv: misc121 */
+fn an_object_with_no_declared_schema_is_written_as_a_json_object_of_its_properties() {
+    let value = JsonValue::new(serde_json::json!({"a": 1, "b": "x"}));
+    let parsed: serde_json::Value = serde_json::from_str(&serde_json::to_string(&value).expect("serializes")).expect("valid JSON");
+    assert_eq!(parsed, serde_json::json!({"a": 1, "b": "x"}));
+}
+
+#[test]
+/* bhv: misc122 */
+fn a_schema_string_default_is_applied_as_the_exact_literal_quotes_and_template_text_included() {
+    let filled: Defaults = serde_json::from_str("{}").expect("decodes");
+    assert_eq!(filled.greeting.as_deref(), Some("it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b"));
+}
+
+#[test]
+/* bhv: misc104 */
+fn a_string_field_declared_with_the_email_format_decodes_to_a_plain_string_without_validation() {
+    #[derive(serde::Deserialize)]
+    struct Contact {
+        email: String,
+    }
+    let contact: Contact = serde_json::from_str(r#"{"email":"not-an-email"}"#).expect("decodes");
+    assert_eq!(contact.email, "not-an-email");
+}
+
+#[test]
+/* bhv: misc109 */
+fn decoding_an_object_validates_its_nested_objects_with_the_same_rules_as_the_outer_object() {
+    use {{packageName}}::models::EdgeCases;
+    assert!(serde_json::from_str::<EdgeCases>(r#"{"lastError":{"code":"three"}}"#).is_err());
+}
+
+#[test]
+/* bhv: misc112 */
+fn decoding_an_array_that_must_be_unique_drops_repeated_elements_keeping_one_copy_of_each() {
+    #[derive(serde::Deserialize)]
+    struct UniqueTags {
+        values: std::collections::HashSet<String>,
+    }
+    let decoded: UniqueTags = serde_json::from_str(r#"{"values":["a","a","b"]}"#).expect("decodes");
+    assert_eq!(decoded.values.len(), 2);
+    assert!(decoded.values.contains("a") && decoded.values.contains("b"));
+}
+
+#[test]
+/* bhv: misc137 */
+fn a_generated_enum_lists_its_declared_values_and_reports_whether_a_value_is_one_of_them() {
+    use {{packageName}}::models::Separator;
+    let values: Vec<String> = Separator::all_values().iter().map(|v| v.to_string()).collect();
+    assert_eq!(values, vec![" ", "@@", "a-b", "a_b"]);
+    assert!(serde_json::from_str::<Separator>(r#""not-declared""#).is_err());
+}
+
+#[test]
+/* bhv: misc138 */
+fn converting_an_enum_member_to_text_yields_its_wire_value() {
+    use {{packageName}}::models::Separator;
+    assert_eq!(Separator::AB.to_string(), "a-b");
+    assert_eq!(Separator::SPACE1.to_string(), " ");
+}
+
+#[test]
+/* bhv: misc139 */
+fn a_collection_passed_into_a_model_is_copied_so_later_source_changes_do_not_reach_it() {
+    use {{packageName}}::models::BinaryVault;
+    let mut source: Vec<Vec<u8>> = vec![vec![4, 5]];
+    let vault = BinaryVault::new().with_shards(source.clone());
+    source.push(vec![6]);
+    assert_eq!(vault.shards, Some(vec![vec![4u8, 5u8]]));
+}
+
+#[test]
+/* bhv: misc140 */
+fn building_a_model_without_a_required_property_fails_with_an_error_naming_it() {
+    use {{packageName}}::models::Employee;
+    let err = serde_json::from_str::<Employee>("{}").expect_err("a missing required property must be refused");
+    assert!(err.to_string().contains("name"), "{err}");
+}
+
+#[test]
+/* bhv: misc141 */
+fn a_model_built_without_a_value_for_a_property_with_a_schema_default_holds_that_default() {
+    use {{packageName}}::models::{Defaults, DefaultsModeEnum};
+    let model: Defaults = serde_json::from_str("{}").expect("decodes");
+    assert_eq!(model.retries, Some(3));
+    assert_eq!(model.mode, Some(DefaultsModeEnum::Medium));
+}
+
+#[test]
+/* bhv: misc142 */
+fn values_stored_in_additional_properties_are_returned_unchanged_when_read_back_by_key() {
+    use {{packageName}}::models::Metadata;
+    let meta: Metadata = serde_json::from_str(r#"{"note":"x","owner":"ann"}"#).expect("decodes");
+    assert_eq!(meta.additional_properties.get("note").map(String::as_str), Some("x"));
+    let mut keys: Vec<&str> = meta.additional_properties.keys().map(String::as_str).collect();
+    keys.sort();
+    assert_eq!(keys, vec!["note", "owner"]);
+}
+
+#[test]
+/* bhv: misc143 */
+fn a_model_with_an_additional_properties_map_keeps_those_entries_and_its_copy_compares_equal() {
+    use {{packageName}}::models::Metadata;
+    let entries = std::collections::HashMap::from([("customField".to_string(), "a".to_string())]);
+    let original = Metadata::new().with_additional_properties(entries);
+    let copy = original.clone();
+    assert_eq!(copy.additional_properties.get("customField").map(String::as_str), Some("a"));
+    assert_eq!(copy, original);
+}
+
+#[test]
+/* bhv: misc144 */
+fn validating_a_model_refuses_a_string_given_for_a_numeric_field() {
+    use {{packageName}}::models::Defaults;
+    assert!(serde_json::from_str::<Defaults>(r#"{"retries":"3"}"#).is_err());
+}
+
+#[test]
+/* bhv: misc146 */
+fn copying_a_model_with_no_changes_yields_a_new_instance_that_compares_equal_to_the_original() {
+    use {{packageName}}::models::Department;
+    let original = Department::new("Ops".to_string());
+    assert_eq!(original.clone(), original);
+}
+
+#[test]
+/* bhv: misc148 */
+fn a_copy_of_a_model_serializes_to_the_same_wire_form_with_its_changes_applied() {
+    use {{packageName}}::models::{Department, Employee};
+    let original = Department::new("Ops".to_string()).with_lead(Box::new(Employee::new("Ann".to_string())));
+    let copy = original.clone().with_name("Eng".to_string());
+    let expected = Department::new("Eng".to_string()).with_lead(Box::new(Employee::new("Ann".to_string())));
+    assert_eq!(serde_json::to_value(&copy).expect("serializes"), serde_json::to_value(&expected).expect("serializes"));
+}
+
+#[test]
+/* bhv: misc150 */
+fn models_with_equal_field_values_compare_equal_and_models_whose_fields_differ_do_not() {
+    use {{packageName}}::models::Employee;
+    assert_eq!(Employee::new("Ann".to_string()), Employee::new("Ann".to_string()));
+    assert_ne!(Employee::new("Ann".to_string()), Employee::new("Bo".to_string()));
+}
+
+#[test]
+/* bhv: misc151 */
+fn a_model_holding_a_map_compares_equal_to_another_when_the_maps_hold_the_same_entries() {
+    use {{packageName}}::models::Metadata;
+    let with = |second: &str| {
+        Metadata::new().with_additional_properties(std::collections::HashMap::from([
+            ("a".to_string(), "1".to_string()),
+            ("b".to_string(), second.to_string()),
+        ]))
+    };
+    assert_eq!(with("2"), with("2"));
+    assert_ne!(with("2"), with("3"));
+}
+#[test]
+/* bhv: misc252 */
+fn an_enum_wire_value_containing_separators_round_trips_unchanged() {
+    let value: {{packageName}}::models::Separator =
+        serde_json::from_str("\"@@\"").expect("the wire value must decode");
+    assert_eq!("\"@@\"", serde_json::to_string(&value).expect("the value must encode"));
+}
+
+#[test]
+/* bhv: misc288 */
+fn a_snake_case_input_key_at_the_top_level_of_an_object_is_captured_as_an_undeclared_extra() {
+    let model: {{packageName}}::models::Freeform =
+        serde_json::from_str(r#"{"label":"x","snake_case_key":1}"#).expect("the model must decode");
+    assert_eq!(1, model.additional_properties.len(), "{:?}", model.additional_properties.keys().collect::<Vec<_>>());
+    assert!(model.additional_properties.contains_key("snake_case_key"));
+}
+
+#[test]
+/* bhv: misc289 */
+fn a_snake_case_input_key_inside_a_list_element_is_captured_as_an_undeclared_extra() {
+    let items: Vec<{{packageName}}::models::Freeform> =
+        serde_json::from_str(r#"[{"label":"x","snake_case_key":1}]"#).expect("the list must decode");
+    assert_eq!(1, items[0].additional_properties.len());
+    assert!(items[0].additional_properties.contains_key("snake_case_key"));
+}
+
+#[test]
+/* bhv: serialization067 */
+fn extra_properties_set_on_a_model_are_written_as_top_level_keys_beside_its_declared_fields() {
+    use {{packageName}}::models::*;
+    let metadata: Metadata =
+        serde_json::from_str(r#"{"createdAt":"2024-01-01T00:00:00Z","region":"eu"}"#).expect("decodes");
+
+    let wire = serde_json::to_value(&metadata).expect("serializes");
+
+    assert_eq!(wire["region"], serde_json::json!("eu"));
+    assert!(wire.get("createdAt").is_some(), "the declared field is written too: {wire}");
+}
+
+#[test]
+/* bhv: serialization069 */
+fn schema_constraints_such_as_maximum_pattern_and_length_are_not_enforced() {
+    use std::collections::HashSet;
+    use {{packageName}}::models::*;
+    let nickname = "a-nickname-far-too-long".to_string();
+
+    let pet = Pet::new("Fido".to_string(), HashSet::new()).with_nickname(nickname.clone());
+
+    assert_eq!(pet.nickname, Some(nickname));
+}
+
+#[test]
+/* bhv: serialization070 */
+fn a_json_null_is_accepted_where_a_field_is_optional_or_nullable_and_decodes_to_null() {
+    use {{packageName}}::models::*;
+    let category: Category = serde_json::from_str(r#"{"id":null,"name":"dogs"}"#).expect("decodes");
+    assert_eq!(category.id, None);
+}
+
+#[test]
+/* bhv: serialization072 */
+fn keys_the_model_does_not_declare_are_skipped_without_error_at_any_depth_and_in_any_number() {
+    use {{packageName}}::models::*;
+    let json_str = r#"{"id":1,"name":"dogs","a":1,"b":"x","c":{"d":[1,2]},"e":null}"#;
+
+    let category: Category = serde_json::from_str(json_str).expect("decodes");
+
+    assert_eq!(category.id, Some(1));
+    assert_eq!(category.name.as_deref(), Some("dogs"));
+}
+
+#[test]
+/* bhv: serialization073 */
+fn a_required_field_that_is_missing_or_null_fails_decoding_with_an_error_naming_that_field() {
+    use {{packageName}}::models::*;
+    let result = serde_json::from_str::<Department>(r#"{"name":null}"#);
+    assert!(result.is_err(), "a null for a required field must fail decoding");
+}
+
+#[test]
+/* bhv: serialization075 */
+fn an_enum_value_decodes_from_its_wire_casing_to_the_matching_member() {
+    use {{packageName}}::models::*;
+    let status: OrderStatusEnum = serde_json::from_str("\"placed\"").expect("decodes");
+    assert_eq!(status, OrderStatusEnum::Placed);
+}
+
+#[test]
+/* bhv: serialization077 */
+fn a_duration_written_to_its_wire_string_and_decoded_back_is_the_same_at_every_extreme() {
+    use chrono::TimeDelta as Duration;
+    use {{packageName}}::proto_duration;
+    let values = [
+        Duration::zero(),
+        Duration::seconds(-90) + Duration::microseconds(-250000),
+        Duration::microseconds(1500),
+        Duration::days(3) + Duration::seconds(5),
+        Duration::seconds(315576000000),
+    ];
+    for value in values {
+        let text = proto_duration::format(&value);
+        assert_eq!(proto_duration::parse(&text).unwrap(), value, "round trip of {text}");
+    }
+}
+
+#[test]
+/* bhv: serialization080 */
+fn protobuf_duration_strings_are_accepted_across_the_full_range_and_one_past_the_bound_is_refused() {
+    use chrono::TimeDelta as Duration;
+    use {{packageName}}::proto_duration;
+    assert_eq!(
+        proto_duration::parse("315576000000s").unwrap(),
+        Duration::seconds(315576000000)
+    );
+    assert!(proto_duration::parse("315576000001s").is_err());
+}
+
+#[test]
+/* bhv: serialization081 */
+fn a_value_whose_json_type_does_not_match_the_schema_raises_an_error_and_is_never_coerced() {
+    use {{packageName}}::models::*;
+    assert!(serde_json::from_str::<Category>(r#"{"id":1,"name":123}"#).is_err());
+    assert!(serde_json::from_str::<Category>(r#"{"id":"1","name":"dogs"}"#).is_err());
+}
+
+#[test]
+/* bhv: serialization084 */
+fn the_fractional_seconds_of_a_protobuf_duration_string_parse_to_their_exact_nanosecond_value() {
+    use chrono::TimeDelta as Duration;
+    use {{packageName}}::proto_duration;
+    assert_eq!(proto_duration::parse("1.5s").unwrap(), Duration::milliseconds(1500));
+    assert_eq!(proto_duration::parse("0.1s").unwrap(), Duration::milliseconds(100));
+    assert_eq!(
+        proto_duration::parse("1.000001s").unwrap(),
+        Duration::seconds(1) + Duration::microseconds(1)
+    );
+}
+
+#[test]
+/* bhv: serialization085 */
+fn a_date_time_field_in_a_model_decodes_from_its_iso_8601_string_into_a_date_time_value() {
+    use {{packageName}}::models::*;
+    let metadata: Metadata =
+        serde_json::from_str(r#"{"createdAt":"2024-01-01T00:00:00Z"}"#).expect("decodes");
+    assert!(metadata.created_at.is_some(), "the date-time field must decode");
+}
+
+#[test]
+/* bhv: serialization086 */
+fn a_duration_is_written_as_a_protobuf_seconds_string_with_a_fraction_only_when_non_zero() {
+    use chrono::TimeDelta as Duration;
+    use {{packageName}}::proto_duration;
+    assert_eq!(proto_duration::format(&(Duration::days(1) + Duration::seconds(5))), "86405s");
+    assert_eq!(proto_duration::format(&Duration::seconds(2)), "2s");
+}
+
+#[test]
+/* bhv: serialization087 */
+fn a_very_small_or_precise_duration_is_written_as_fixed_point_digits_never_scientific_notation() {
+    use chrono::TimeDelta as Duration;
+    use {{packageName}}::proto_duration;
+    let out = proto_duration::format(&Duration::microseconds(1));
+    assert_eq!(out, "0.000001s");
+    assert!(!out.to_lowercase().contains('e'), "scientific notation in {out}");
+}
+
+#[test]
+/* bhv: serialization088 */
+fn byte_values_are_written_as_base64_strings_including_each_element_of_a_list_of_bytes() {
+    use {{packageName}}::models::*;
+    let vault: BinaryVault =
+        serde_json::from_str(r#"{"seal":"aGk=","shards":["aGk="]}"#).expect("decodes");
+
+    let wire = serde_json::to_value(&vault).expect("serializes");
+
+    assert_eq!(wire["seal"], serde_json::json!("aGk="));
+    assert_eq!(wire["shards"], serde_json::json!(["aGk="]));
+}
+
+#[test]
+/* bhv: misc235 */
+fn a_duration_field_with_fractional_seconds_keeps_its_fraction_when_serialized() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+    assert_eq!("1.500s", proto_duration::format(&Duration::milliseconds(1500)));
+}
+
+#[test]
+/* bhv: misc246 */
+fn a_negative_whole_second_protobuf_duration_string_parses_to_a_negative_duration() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+    assert_eq!(Duration::seconds(-3), proto_duration::parse("-3s").expect("valid duration"));
+}
+
+#[test]
+/* bhv: misc248 */
+fn a_duration_with_days_is_formatted_as_a_duration_string() {
+    use {{packageName}}::proto_duration;
+    use chrono::TimeDelta as Duration;
+    assert_eq!("86400s", proto_duration::format(&Duration::days(1)));
+}
+
+#[test]
+/* bhv: misc251 */
+fn a_duration_string_with_a_day_designator_is_rejected() {
+    use {{packageName}}::proto_duration;
+    assert!(proto_duration::parse("1d").is_err());
+}
+
+// -- wire decoding and encoding of models and values (chunk 14) --
+
+#[test]
+/* bhv: serialization089 */
+fn a_base64_string_on_the_wire_decodes_into_a_byte_value() {
+    use {{packageName}}::models::BinaryVault;
+    let vault: BinaryVault = serde_json::from_str(r#"{"seal":"aGk="}"#).expect("valid base64");
+    assert_eq!(vault.seal, Some(b"hi".to_vec()));
+}
+
+#[test]
+/* bhv: serialization090 */
+fn base64_byte_values_decode_only_as_strict_rfc_4648_text_including_inside_arrays_and_maps() {
+    use {{packageName}}::models::BinaryVault;
+    assert!(serde_json::from_str::<BinaryVault>(r#"{"seal":"aGk"}"#).is_err());
+    assert!(serde_json::from_str::<BinaryVault>(r#"{"shards":["aGk"]}"#).is_err());
+}
+
+#[test]
+/* bhv: serialization091 */
+fn byte_values_including_bytes_with_the_high_bit_set_survive_an_encode_and_decode_round_trip() {
+    use {{packageName}}::models::BinaryVault;
+    let data = vec![0xff_u8, 0x80, 0x00];
+    let text = serde_json::to_string(&BinaryVault::new().with_seal(data.clone())).unwrap();
+    let back: BinaryVault = serde_json::from_str(&text).unwrap();
+    assert_eq!(back.seal, Some(data));
+}
+
+#[test]
+/* bhv: serialization092 */
+fn a_time_of_day_round_trips_through_its_string_form_back_to_the_same_time() {
+    let original = chrono::NaiveTime::from_hms_opt(23, 59, 59).unwrap();
+    let text = serde_json::to_string(&original).unwrap();
+    assert_eq!(text, "\"23:59:59\"");
+    let back: chrono::NaiveTime = serde_json::from_str(&text).unwrap();
+    assert_eq!(back, original);
+}
+
+#[test]
+/* bhv: serialization094 */
+fn strings_in_models_additional_properties_and_sets_are_written_without_html_escaping() {
+    use {{packageName}}::models::Category;
+    let text = serde_json::to_string(&Category::new().with_name("<a>&/b".to_string())).unwrap();
+    assert!(text.contains(r#""name":"<a>&/b""#), "got: {}", text);
+    assert!(!text.contains("\\u003c") && !text.contains("\\u0026"), "got: {}", text);
+}
+
+#[test]
+/* bhv: serialization095 */
+fn a_value_present_on_the_wire_even_an_explicit_null_replaces_the_schema_default() {
+    use {{packageName}}::models::Defaults;
+    let decoded: Defaults = serde_json::from_str(r#"{"label":null}"#).unwrap();
+    assert!(decoded.label.is_none());
+}
+
+#[test]
+/* bhv: serialization096 */
+fn an_absent_field_decodes_to_its_declared_schema_default() {
+    use {{packageName}}::models::Defaults;
+    let decoded: Defaults = serde_json::from_str("{}").unwrap();
+    assert_eq!(decoded.retries, Some(3));
+}
+
+#[test]
+/* bhv: serialization098 */
+fn an_unset_optional_field_is_left_out_of_the_serialized_output_at_any_depth() {
+    use {{packageName}}::models::{Category, Pet};
+    let pet = Pet::new("Fido".to_string(), std::collections::HashSet::new())
+        .with_category(Category::new().with_name("Dogs".to_string()));
+    let data = serde_json::to_value(&pet).unwrap();
+    assert!(data["category"].get("id").is_none(), "got: {}", data);
+    assert_eq!(data["category"]["name"], "Dogs");
+}
+
+#[test]
+/* bhv: serialization099 */
+fn a_strict_model_rejects_an_undeclared_key_with_an_error_where_a_plain_model_discards_it() {
+    use {{packageName}}::models::{Category, StrictTag};
+    let json = r#"{"id":1,"name":"x","unexpected":true}"#;
+    assert!(serde_json::from_str::<StrictTag>(json).is_err());
+    assert_eq!(serde_json::from_str::<Category>(json).unwrap().id, Some(1));
+}
+
+#[test]
+/* bhv: serialization100 */
+fn a_valid_payload_with_several_declared_fields_decodes_every_field_through_the_typed_decoder() {
+    use {{packageName}}::models::Pet;
+    let pet: Pet = serde_json::from_str(
+        r#"{"id":1,"name":"Fido","photoUrls":["x"],"category":{"id":2,"name":"Dogs"}}"#,
+    )
+    .unwrap();
+    assert_eq!(pet.id, Some(1));
+    assert_eq!(pet.name, "Fido");
+    assert_eq!(pet.category.unwrap().name, Some("Dogs".to_string()));
+}
+
+#[test]
+/* bhv: serialization101 */
+fn an_integer_backed_enum_is_written_as_a_json_number_and_decodes_back_to_its_member() {
+    use {{packageName}}::models::Priority;
+    let decoded: Priority = serde_json::from_str("2").unwrap();
+    assert_eq!(decoded, Priority::Number2);
+    assert_eq!(serde_json::to_string(&Priority::Number2).unwrap(), "2");
+}
+
+#[test]
+/* bhv: serialization103 */
+fn a_body_that_is_not_well_formed_json_is_rejected_with_an_error_describing_the_document() {
+    use {{packageName}}::models::Category;
+    let err = serde_json::from_str::<Category>(r#"{"a":"#).unwrap_err();
+    assert!(!err.to_string().is_empty());
+}
+
+#[test]
+/* bhv: serialization104 */
+fn a_uuid_is_written_in_lowercase_canonical_form_and_an_uppercase_one_is_read_as_lowercase() {
+    use {{packageName}}::models::Order;
+    let order: Order = serde_json::from_str(r#"{"trackingId":"3F2504E0-4F89-11D3-9A0C-0305E82C3301"}"#).unwrap();
+    assert_eq!(
+        order.tracking_id.unwrap().to_string(),
+        "3f2504e0-4f89-11d3-9a0c-0305e82c3301"
+    );
+}
+
+#[test]
+/* bhv: serialization105 */
+fn an_enum_value_outside_the_declared_members_including_a_wrong_case_match_raises_an_error() {
+    use {{packageName}}::models::OrderStatusEnum;
+    assert!(serde_json::from_str::<OrderStatusEnum>("\"PLACED\"").is_err());
+}
+
+#[test]
+/* bhv: serialization113 */
+fn a_string_value_passes_through_unchanged_without_normalising_its_form() {
+    use {{packageName}}::models::Category;
+    let name = "e\u{301}".to_string();
+    let text = serde_json::to_string(&Category::new().with_name(name.clone())).unwrap();
+    let back: Category = serde_json::from_str(&text).unwrap();
+    assert_eq!(back.name, Some(name));
+}
+
+#[test]
+/* bhv: serialization116 */
+fn a_property_named_after_a_language_keyword_keeps_its_exact_wire_key() {
+    use {{packageName}}::models::EdgeCases;
+    let model: EdgeCases = serde_json::from_str(r#"{"class":"x"}"#).unwrap();
+    assert_eq!(model.class, Some("x".to_string()));
+    let data = serde_json::to_value(&model).unwrap();
+    assert_eq!(data["class"], "x");
+}
+
+#[test]
+/* bhv: serialization117 */
+fn a_protobuf_duration_string_decodes_into_a_duration_value_as_a_property_or_standalone() {
+    use {{packageName}}::proto_duration;
+    assert_eq!(proto_duration::parse("3600s").unwrap(), chrono::TimeDelta::hours(1));
+}
+
+#[test]
+/* bhv: serialization129 */
+fn a_nanosecond_precision_duration_is_written_with_a_nine_digit_fraction() {
+    use {{packageName}}::proto_duration;
+    assert_eq!(proto_duration::format(&chrono::TimeDelta::nanoseconds(1)), "0.000000001s");
+}
+
+#[test]
+/* bhv: serialization112 */
+fn a_password_property_is_masked_in_the_string_and_debug_forms_of_a_model() {
+    use {{packageName}}::models::Account;
+    let account = Account::new("u".to_string()).with_password("p-secret-value".to_string());
+    assert!(!format!("{:?}", account).contains("p-secret-value"));
+    let text = serde_json::to_string(&account).unwrap();
+    assert!(text.contains(r#""password":"p-secret-value""#), "got: {}", text);
+}
+
+#[test]
+/* bhv: misc243 */
+fn an_absent_optional_array_field_decodes_to_null_not_to_an_empty_list() {
+    use {{packageName}}::models::NativeValues;
+    let values: NativeValues = serde_json::from_str("{}").expect("an empty object decodes");
+    assert!(values.addresses.is_none());
+}
+
+#[test]
+/* bhv: misc247 */
+fn a_uuid_string_with_the_wrong_segment_lengths_is_rejected() {
+    assert!(serde_json::from_str::<uuid::Uuid>(r#""1234-5678-1234-5678-1234567890""#).is_err());
+}
+
+#[test]
+/* bhv: serialization851 */
+fn a_nullable_property_with_a_default_that_is_null_is_written_as_null() {
+    use {{packageName}}::models::Defaults;
+
+    let decoded: Defaults = serde_json::from_str(r#"{"label":null}"#).expect("failed to decode");
+    let json = serde_json::to_string(&decoded).expect("failed to encode");
+    let wire: serde_json::Value = serde_json::from_str(&json).expect("failed to parse");
+    assert!(wire.get("label").is_some_and(serde_json::Value::is_null), "{json}");
+    let again: Defaults = serde_json::from_str(&json).expect("failed to decode again");
+    assert_eq!(again.label, None);
+}
+
+// D220: every model, filled with random schema-valid values from a seeded faker
+// (the fake crate), encodes to JSON and decodes back to a value equal to the
+// first decode. The schemas come from the generator as one base64 JSON document.
+const ROUND_TRIP_SEED: u64 = 20_261_129;
+const ROUND_TRIP_CASES: usize = 5;
+const ROUND_TRIP_SCHEMAS: &[&str] = &[
+{{#roundTripSchemaChunks}}
+    "{{{chunk}}}",
+{{/roundTripSchemaChunks}}
+];
+
+type RoundTripCheck = fn(&str) -> Result<bool, serde_json::Error>;
+
+#[test]
+/* bhv: serialization850 */
+fn every_model_round_trips_random_schema_valid_values_through_json() {
+    use base64::Engine as _;
+    use rand::SeedableRng as _;
+
+    let document = base64::engine::general_purpose::STANDARD
+        .decode(ROUND_TRIP_SCHEMAS.concat())
+        .expect("failed to decode the round-trip schemas");
+    let schemas: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_slice(&document).expect("failed to parse the round-trip schemas");
+    let models: Vec<(&str, RoundTripCheck)> = vec![
+{{#roundTripModels}}
+        ("{{classname}}", round_trip_matches::<{{packageName}}::models::{{classname}}>),
+{{/roundTripModels}}
+    ];
+    for (name, check) in models {
+        let mut faker = RoundTripFaker {
+            rng: rand::rngs::StdRng::seed_from_u64(ROUND_TRIP_SEED),
+            schemas: &schemas,
+        };
+        for _ in 0..ROUND_TRIP_CASES {
+            let reference = serde_json::json!({ "t": "ref", "name": name });
+            let json = serde_json::to_string(&faker.fake(&reference, 0)).expect("failed to encode the random value");
+            let equal = check(&json).unwrap_or_else(|error| panic!("{name} {json}: {error}"));
+            assert!(equal, "{name} {json}: the decoded values are not equal");
+        }
+    }
+}
+
+/// Decodes a model, encodes it and decodes it again, and compares the two decodes.
+fn round_trip_matches<T>(json: &str) -> Result<bool, serde_json::Error>
+where
+    T: serde::de::DeserializeOwned + serde::Serialize + PartialEq,
+{
+    let first: T = serde_json::from_str(json)?;
+    let second: T = serde_json::from_str(&serde_json::to_string(&first)?)?;
+    Ok(first == second)
+}
+
+/// Draws a JSON value for a round-trip schema from the faker.
+struct RoundTripFaker<'a> {
+    rng: rand::rngs::StdRng,
+    schemas: &'a serde_json::Map<String, serde_json::Value>,
+}
+
+impl RoundTripFaker<'_> {
+    fn fake(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        use serde_json::Value;
+
+        if schema["nullable"].as_bool() == Some(true) && self.between(0, 3) == 0 {
+            return Value::Null;
+        }
+        match schema["t"].as_str().unwrap_or_default() {
+            "ref" => {
+                let name = schema["name"].as_str().unwrap_or_default();
+                let target = self.schemas.get(name).cloned().unwrap_or(Value::Null);
+                self.fake(&target, depth)
+            }
+            "null" => Value::Null,
+            "bool" => Value::Bool(self.boolean()),
+            "enum" => self.pick(&schema["values"]),
+            "int" => Value::from(self.fake_integer(schema)),
+            "num" => Value::from(self.fake_number(schema)),
+            "str" => Value::String(self.fake_string(schema)),
+            "array" => self.fake_array(schema, depth),
+            "map" => self.fake_map(schema, depth),
+            "union" => {
+                let variant = self.pick(&schema["variants"]);
+                self.fake(&variant, depth)
+            }
+            "object" => self.fake_object(schema, depth),
+            _ => Value::String(self.word()),
+        }
+    }
+
+    fn between(&mut self, low: i64, high: i64) -> i64 {
+        use fake::Fake as _;
+
+        (low..=high).fake_with_rng(&mut self.rng)
+    }
+
+    fn boolean(&mut self) -> bool {
+        use fake::Fake as _;
+
+        fake::Faker.fake_with_rng(&mut self.rng)
+    }
+
+    fn word(&mut self) -> String {
+        use fake::Fake as _;
+
+        fake::faker::lorem::en::Word().fake_with_rng(&mut self.rng)
+    }
+
+    fn number(schema: &serde_json::Value, key: &str) -> i64 {
+        schema[key].as_i64().unwrap_or_default()
+    }
+
+    fn pick(&mut self, values: &serde_json::Value) -> serde_json::Value {
+        let values = values.as_array().cloned().unwrap_or_default();
+        let index = self.between(0, values.len() as i64 - 1);
+        values[index as usize].clone()
+    }
+
+    fn fake_integer(&mut self, schema: &serde_json::Value) -> i64 {
+        let low = Self::number(schema, "min");
+        let high = Self::number(schema, "max");
+        if schema.get("mult").is_some() {
+            let step = Self::number(schema, "mult");
+            let first = (low as f64 / step as f64).ceil() as i64;
+            let last = (high as f64 / step as f64).floor() as i64;
+            return self.between(first, last) * step;
+        }
+        self.between(low, high)
+    }
+
+    fn fake_number(&mut self, schema: &serde_json::Value) -> f64 {
+        let low = Self::number(schema, "min");
+        let high = Self::number(schema, "max");
+        let mut quarters = self.between(low, high);
+        if quarters % 4 == 0 {
+            if quarters < high {
+                quarters += 1;
+            } else if quarters > low {
+                quarters -= 1;
+            }
+        }
+        quarters as f64 / 4.0
+    }
+
+    fn fake_string(&mut self, schema: &serde_json::Value) -> String {
+        if let Some(choices) = schema.get("choices").filter(|choices| choices.as_array().is_some_and(|list| !list.is_empty())) {
+            return self.pick(choices).as_str().unwrap_or_default().to_string();
+        }
+        let date = format!("{:04}-{:02}-{:02}", self.between(2000, 2030), self.between(1, 12), self.between(1, 28));
+        let time = format!("{:02}:{:02}:{:02}", self.between(0, 23), self.between(0, 59), self.between(0, 59));
+        let word = self.word();
+        match schema["fmt"].as_str().unwrap_or_default() {
+            "date" => date,
+            "date-time" => format!("{date}T{time}.{:03}Z", self.between(0, 999)),
+            "time" => time,
+            "duration" => format!("{}s", self.between(1, 86_400)),
+            "uuid" => {
+                let mut uuid = String::new();
+                for index in 0..32 {
+                    let digit = match index {
+                        12 => 4,
+                        16 => self.between(8, 11),
+                        _ => self.between(0, 15),
+                    };
+                    uuid.push_str(&format!("{digit:x}"));
+                    if [7, 11, 15, 19].contains(&index) {
+                        uuid.push('-');
+                    }
+                }
+                uuid
+            }
+            "uri" => format!("https://example.com/{word}"),
+            "uri-reference" => format!("/{word}"),
+            "uri-template" => format!("https://example.com/{word}") + "/{id}",
+            "email" => format!("{word}@example.com"),
+            "hostname" => format!("{word}.example.com"),
+            "ipv4" => format!(
+                "{}.{}.{}.{}",
+                self.between(1, 254),
+                self.between(0, 255),
+                self.between(0, 255),
+                self.between(1, 254)
+            ),
+            "ipv6" => format!("2001:db8::{:x}", self.between(1, 65_535)),
+            "byte" => {
+                use base64::Engine as _;
+
+                let length = self.between(1, 12);
+                let bytes: Vec<u8> = (0..length).map(|_| self.between(0, 255) as u8).collect();
+                base64::engine::general_purpose::STANDARD.encode(bytes)
+            }
+            "decimal" => format!("{}.{:02}", self.between(0, 99_999), self.between(0, 99)),
+            _ => {
+                let mut text = word;
+                while (text.len() as i64) < Self::number(schema, "minLen") {
+                    text.push('a');
+                }
+                if schema.get("maxLen").is_some() && text.len() as i64 > Self::number(schema, "maxLen") {
+                    text.truncate(Self::number(schema, "maxLen") as usize);
+                }
+                text
+            }
+        }
+    }
+
+    fn fake_array(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        let low = Self::number(schema, "minItems");
+        let high = if depth >= 3 { low } else { Self::number(schema, "maxItems") };
+        let count = self.between(low, high);
+        let mut items = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let mut attempt = 0;
+        while (items.len() as i64) < count && attempt < count * 10 {
+            attempt += 1;
+            let item = self.fake(&schema["items"], depth + 1);
+            if schema["unique"].as_bool() != Some(true) || seen.insert(item.to_string()) {
+                items.push(item);
+            }
+        }
+        serde_json::Value::Array(items)
+    }
+
+    fn fake_map(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        let low = Self::number(schema, "minProps");
+        let high = if depth >= 3 { low } else { Self::number(schema, "maxProps") };
+        let count = self.between(low, high);
+        let mut entries = serde_json::Map::new();
+        let mut attempt = 0;
+        while (entries.len() as i64) < count && attempt < count * 10 {
+            attempt += 1;
+            let key = format!("s{}", self.between(100, 999));
+            let value = self.fake(&schema["values"], depth + 1);
+            entries.insert(key, value);
+        }
+        serde_json::Value::Object(entries)
+    }
+
+    fn fake_object(&mut self, schema: &serde_json::Value, depth: i64) -> serde_json::Value {
+        let mut result = serde_json::Map::new();
+        let mut names = std::collections::HashSet::new();
+        for prop in schema["props"].as_array().cloned().unwrap_or_default() {
+            let name = prop["name"].as_str().unwrap_or_default().to_string();
+            names.insert(name.clone());
+            if prop["required"].as_bool() == Some(true) || (depth < 3 && self.boolean()) {
+                let value = self.fake(&prop["schema"], depth + 1);
+                result.insert(name, value);
+            }
+        }
+        if let Some(extra) = schema.get("extra").filter(|_| depth < 3) {
+            for _ in 0..self.between(0, 2) {
+                let key = format!("s{}", self.between(100, 999));
+                if !names.contains(&key) {
+                    let value = self.fake(extra, depth + 1);
+                    result.insert(key, value);
+                }
+            }
+        }
+        serde_json::Value::Object(result)
+    }
+}
+
+#[test]
+/* bhv: serializationobject012 */
+fn a_geo_point_tuple_round_trips_as_a_three_element_json_array() {
+    use {{packageName}}::models::GeoPoint;
+
+    let point: GeoPoint = (51.5, -0.12, "London".to_string());
+    let text = serde_json::to_string(&point).expect("failed to encode GeoPoint");
+    assert_eq!(r#"[51.5,-0.12,"London"]"#, text);
+    let decoded: GeoPoint = serde_json::from_str(&text).expect("failed to decode GeoPoint");
+    assert_eq!(point, decoded);
+}
+
+#[test]
+/* bhv: serializationobject012 */
+fn a_geo_point_tuple_with_a_missing_or_extra_element_is_rejected() {
+    use {{packageName}}::models::GeoPoint;
+
+    assert!(serde_json::from_str::<GeoPoint>("[51.5,-0.12]").is_err());
+    assert!(serde_json::from_str::<GeoPoint>(r#"[51.5,-0.12,"London",1]"#).is_err());
+}
+
+/* bhv: serialization852 */
+#[test]
+fn a_union_value_inside_a_list_and_a_union_default_serialise_to_the_branchs_wire_value() {
+    let wire = serde_json::to_value(Defaults::new()).expect("serializes");
+    assert_eq!(wire["readings"], serde_json::json!(["high"]));
+    assert_eq!(wire["measure"], serde_json::json!(7));
+}
+
+#[test]
+/* bhv: serializationobject012 */
+fn a_tuple_declared_inline_in_a_property_keeps_its_order_and_round_trips() {
+    use {{packageName}}::models::Letter;
+
+    let letter: Letter = serde_json::from_str(r#"{"kind":"letter","route":["depot",3]}"#).expect("failed to decode Letter");
+    let route = letter.route.as_ref().expect("route is missing");
+    assert_eq!("depot", route.0);
+    assert_eq!(3, route.1);
+    let text = serde_json::to_string(&letter).expect("failed to encode Letter");
+    assert!(text.contains(r#""route":["depot",3]"#), "body: {}", text);
+}

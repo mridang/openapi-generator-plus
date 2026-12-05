@@ -1,0 +1,243 @@
+{{>api_info}}
+
+import type { ResponseHeaders } from './response-headers{{importFileExtension}}';
+import type { ByteStream } from './byte-stream{{importFileExtension}}';
+import { LineReader, TooLongError } from './event-stream{{importFileExtension}}';
+import { SerializationError } from './errors/serialization-error{{importFileExtension}}';
+
+/** What ends the iteration, distinct from any item a line can decode to. */
+const END = Symbol('end');
+
+/** The record separator of RFC 7464. */
+const RECORD_SEPARATOR = '\u001e';
+
+/**
+ * The items of a JSON Lines response, decoded one per line as they arrive.
+ * Blank lines are skipped, and a last line without a newline counts. A line
+ * that does not decode raises a `SerializationError` that names its 1-based
+ * line number and ends the stream, as does a line over `maxEventBytes`.
+ *
+ * It is an `AsyncIterable` (`for await`), and {@link close} is idempotent and
+ * aborts the connection instead of draining it, so close it when you stop
+ * early (leaving a `for await` loop does it for you). Closing the client
+ * cancels the streams still open. The string form shows the status code and the
+ * lines read, never the content.
+ *
+ * With `recordSeparated` the same class reads a JSON text sequence (RFC 7464): a
+ * record starts with the RS byte 0x1E at the start of a line and runs to the next
+ * record, so it may span lines. A record with no content is skipped, a record that
+ * does not decode names its 1-based record number and ends the stream, a final
+ * record without a newline is decoded, and a body with no RS byte at all is a
+ * serialization error that names record 1.
+ */
+export class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDisposable {
+  private readonly lines: LineReader;
+  private lineNumber = 0;
+  private done = false;
+  /** The record being read in record mode, or null before the first record. */
+  private record: string | null = null;
+  private recordNumber = 0;
+  private sawRecordSeparator = false;
+
+  /**
+   * Wraps an open response body.
+   *
+   * @param source the open body; this stream closes it
+   * @param decoder decodes one line into an item; a failure is raised as a `SerializationError`
+   * @param maxLineBytes the longest a line may be
+   * @param method the HTTP method of the request, for errors
+   * @param path the path of the request, for errors
+   * @param recordSeparated true for a JSON text sequence (RFC 7464), false for JSON Lines
+   */
+  constructor(
+    private readonly source: ByteStream,
+    private readonly decoder: (line: string) => T,
+    maxLineBytes: number,
+    private readonly method: string,
+    private readonly path: string,
+    private readonly recordSeparated = false
+  ) {
+    this.lines = new LineReader(source.getReader(), maxLineBytes);
+  }
+
+  /** The HTTP status code of the response. */
+  get statusCode(): number {
+    return this.source.statusCode;
+  }
+
+  /** The lower-cased response headers. */
+  get headers(): ResponseHeaders {
+    return this.source.headers;
+  }
+
+  private response(): { statusCode: number; responseHeaders: ResponseHeaders; responseBody: null; requestMethod: string; requestPath: string } {
+    return {
+      statusCode: this.source.statusCode,
+      responseHeaders: this.source.headers,
+      responseBody: null,
+      requestMethod: this.method,
+      requestPath: this.path
+    };
+  }
+
+  /** The next item, or the end of the stream. */
+  async next(): Promise<IteratorResult<T>> {
+    if (this.done) {
+      return { done: true, value: undefined };
+    }
+    try {
+      const item = await this.advance();
+      if (item === END) {
+        await this.close();
+        return { done: true, value: undefined };
+      }
+      return { done: false, value: item };
+    } catch (error) {
+      const wasClosed = this.done;
+      await this.close();
+      if (wasClosed) {
+        return { done: true, value: undefined };
+      }
+      throw error;
+    }
+  }
+
+  private async advance(): Promise<T | typeof END> {
+    return this.recordSeparated ? this.advanceRecord() : this.advanceLine();
+  }
+
+  private async readRawLine(): Promise<string | null> {
+    try {
+      return await this.lines.readLine();
+    } catch (error) {
+      if (error instanceof TooLongError) {
+        const unit = this.recordSeparated
+          ? `Record ${this.recordNumber + 1} of the JSON sequence`
+          : `Line ${this.lineNumber + 1} of the JSON Lines`;
+        throw new SerializationError(`${unit} response is too long: ${error.message}`, error, this.response());
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Reads records. A line that starts with RS opens a record and ends the one
+   * before it, which is decoded (a record with no content is skipped); any other
+   * line continues the open record with a newline in front of it.
+   */
+  private async advanceRecord(): Promise<T | typeof END> {
+    for (;;) {
+      const line = await this.readRawLine();
+      if (line === null) {
+        if (!this.sawRecordSeparator) {
+          throw this.missingSeparator();
+        }
+        const last = this.record;
+        this.record = null;
+        const item = last === null ? END : this.decodeRecord(last, this.recordNumber);
+        return item;
+      }
+      if (line.startsWith(RECORD_SEPARATOR)) {
+        const previous = this.record;
+        const previousNumber = this.recordNumber;
+        this.record = line.slice(1);
+        this.recordNumber++;
+        this.sawRecordSeparator = true;
+        const item = previous === null ? END : this.decodeRecord(previous, previousNumber);
+        if (item !== END) {
+          return item;
+        }
+        continue;
+      }
+      if (this.record === null) {
+        if (line.trim() === '') {
+          continue;
+        }
+        throw this.missingSeparator();
+      }
+      this.record = `${this.record}\n${line}`;
+    }
+  }
+
+  /** Decodes one finished record; END (skipped) for a record with no content. */
+  private decodeRecord(text: string, number: number): T | typeof END {
+    if (text.trim() === '') {
+      return END;
+    }
+    try {
+      return this.decoder(text);
+    } catch (error) {
+      const cause = error instanceof Error ? error : new Error(String(error));
+      throw new SerializationError(
+        `Record ${number} of the JSON sequence response does not decode: ${cause.message}`,
+        cause,
+        this.response()
+      );
+    }
+  }
+
+  private missingSeparator(): SerializationError {
+    return new SerializationError(
+      'Record 1 of the JSON sequence response does not start with the record separator (RS, 0x1E)',
+      undefined,
+      this.response()
+    );
+  }
+
+  private async advanceLine(): Promise<T | typeof END> {
+    for (;;) {
+      const line = await this.readRawLine();
+      if (line === null) {
+        return END;
+      }
+      this.lineNumber++;
+      if (line.trim() === '') {
+        continue;
+      }
+      try {
+        return this.decoder(line);
+      } catch (error) {
+        const cause = error instanceof Error ? error : new Error(String(error));
+        throw new SerializationError(
+          `Line ${this.lineNumber} of the JSON Lines response does not decode: ${cause.message}`,
+          cause,
+          this.response()
+        );
+      }
+    }
+  }
+
+  /** Ends the iteration early and closes the stream (what leaving a `for await` loop does). */
+  async return(): Promise<IteratorResult<T>> {
+    await this.close();
+    return { done: true, value: undefined };
+  }
+
+  [Symbol.asyncIterator](): this {
+    return this;
+  }
+
+  /** Closes the stream and aborts the connection; later calls do nothing. */
+  async close(): Promise<void> {
+    this.done = true;
+    await this.source.close();
+  }
+
+  async [Symbol.asyncDispose](): Promise<void> {
+    await this.close();
+  }
+
+  /** Describes the stream by its status code and the lines read, never the content. */
+  toString(): string {
+    const read = this.recordSeparated ? this.recordNumber : this.lineNumber;
+    return `JsonLinesStream{statusCode=${this.source.statusCode}, linesRead=${read}}`;
+  }
+
+  toJSON(): Record<string, unknown> {
+    return { statusCode: this.source.statusCode, linesRead: this.lineNumber };
+  }
+
+  [Symbol.for('nodejs.util.inspect.custom')](): string {
+    return this.toString();
+  }
+}

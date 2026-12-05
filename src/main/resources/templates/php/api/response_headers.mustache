@@ -1,0 +1,164 @@
+{{>api_info}}
+
+namespace {{namespace}};
+
+use {{invokerPackage}}\ResponseHeaders;
+{{#parsesAny}}
+use {{invokerPackage}}\Errors\SerializationException;
+{{/parsesAny}}
+
+/**
+ * The response headers the success response of the {{operationId}} operation declares, each in its
+ * declared type. A header the response did not carry is null.
+ */
+final class {{className}}
+{
+    /**
+{{#responseHeaders}}
+     * @param {{phpDocType}}|null ${{varName}} The `{{wireName}}` header{{#hasDescription}}: {{#lambda.phpdocDescription}}{{{description}}}{{/lambda.phpdocDescription}}{{/hasDescription}}
+{{#hasExample}}
+     *     Example: {{#lambda.phpdocDescription}}{{{example}}}{{/lambda.phpdocDescription}}
+{{/hasExample}}
+{{/responseHeaders}}
+     */
+    public function __construct(
+{{#responseHeaders}}
+        public readonly ?{{phpType}} ${{varName}} = null,
+{{/responseHeaders}}
+    ) {
+    }
+
+    /**
+     * Reads the declared headers from the headers of the response, such as the `headers` of the
+     * `ApiResult` the `WithHttpInfo` variant returns. Header names are compared without case. A
+     * scalar header reads its first value with {@see ResponseHeaders::getFirstHeader()}; a list header
+     * takes every value, splits each on commas and trims each item, except Set-Cookie, whose values are
+     * taken one by one with {@see ResponseHeaders::getHeader()}, since a cookie may carry a comma. An
+     * absent header stays null.
+     *
+     * @param ResponseHeaders $headers the headers of the response
+{{#parsesAny}}
+     * @throws SerializationException when a declared header does not parse as its declared type
+{{/parsesAny}}
+     */
+    public static function from(ResponseHeaders $headers): self
+    {
+{{#responseHeaders}}
+{{^isArray}}
+{{#isString}}
+        ${{varName}} = $headers->getFirstHeader('{{wireName}}');
+{{/isString}}
+{{^isString}}
+        $raw = $headers->getFirstHeader('{{wireName}}');
+        ${{varName}} = $raw === null ? null : {{#isInteger}}self::parseInt('{{wireName}}', '{{kind}}', $raw){{/isInteger}}{{#isLong}}self::parseInt('{{wireName}}', '{{kind}}', $raw){{/isLong}}{{#isNumber}}self::parseFloat('{{wireName}}', $raw){{/isNumber}}{{#isBoolean}}self::parseBool('{{wireName}}', $raw){{/isBoolean}}{{#isDateTime}}self::parseDateTime('{{wireName}}', $raw){{/isDateTime}};
+{{/isString}}
+{{/isArray}}
+{{#isArray}}
+        $raw = self::items($headers, '{{wireName}}');
+        ${{varName}} = $raw === null ? null : array_map(
+            static fn (string $item): {{phpItemType}} => {{#isString}}trim($item){{/isString}}{{#isInteger}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isInteger}}{{#isLong}}self::parseInt('{{wireName}}', '{{kind}}', trim($item)){{/isLong}}{{#isNumber}}self::parseFloat('{{wireName}}', trim($item)){{/isNumber}}{{#isBoolean}}self::parseBool('{{wireName}}', trim($item)){{/isBoolean}}{{#isDateTime}}self::parseDateTime('{{wireName}}', trim($item)){{/isDateTime}},
+            $raw,
+        );
+{{/isArray}}
+{{/responseHeaders}}
+
+        return new self(
+{{#responseHeaders}}
+            {{varName}}: ${{varName}},
+{{/responseHeaders}}
+        );
+    }
+{{#hasListHeader}}
+
+    /**
+     * The items of a list header, or null when the response did not carry it. A Set-Cookie value is
+     * one item, since a cookie may carry a comma; every other header splits each of its values on commas.
+     *
+     * @return list<string>|null
+     */
+    private static function items(ResponseHeaders $headers, string $name): ?array
+    {
+        $lines = $headers->getHeader($name);
+        if ($lines === []) {
+            return null;
+        }
+        if (strtolower($name) === 'set-cookie') {
+            return $lines;
+        }
+
+        return array_merge(...array_map(static fn (string $line): array => explode(',', $line), $lines));
+    }
+{{/hasListHeader}}
+{{#parsesInt}}
+
+    /**
+     * A base-10 integer with an optional sign that fits in an int.
+     *
+     * @throws SerializationException when the value is not one
+     */
+    private static function parseInt(string $name, string $kind, string $value): int
+    {
+        if (preg_match('/^([+-]?)0*([0-9]+)$/', $value, $match) === 1) {
+            $canonical = ($match[1] === '-' && $match[2] !== '0' ? '-' : '') . $match[2];
+            $number = (int) $canonical;
+            if ((string) $number === $canonical) {
+                return $number;
+            }
+        }
+        throw new SerializationException("Response header '$name' is not a valid $kind: '$value'");
+    }
+{{/parsesInt}}
+{{#parsesFloat}}
+
+    /**
+     * A decimal number with an optional sign, fraction and exponent.
+     *
+     * @throws SerializationException when the value is not one
+     */
+    private static function parseFloat(string $name, string $value): float
+    {
+        if (preg_match('/^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$/', $value) === 1) {
+            return (float) $value;
+        }
+        throw new SerializationException("Response header '$name' is not a valid number: '$value'");
+    }
+{{/parsesFloat}}
+{{#parsesBool}}
+
+    /**
+     * Exactly `true` or `false`.
+     *
+     * @throws SerializationException when the value is neither
+     */
+    private static function parseBool(string $name, string $value): bool
+    {
+        return match ($value) {
+            'true' => true,
+            'false' => false,
+            default => throw new SerializationException(
+                "Response header '$name' is not a valid boolean: '$value'"
+            ),
+        };
+    }
+{{/parsesBool}}
+{{#parsesDateTime}}
+
+    /**
+     * An RFC 3339 date-time with an offset, read as a date-time property is read.
+     *
+     * @throws SerializationException when the value is not one
+     */
+    private static function parseDateTime(string $name, string $value): \DateTime
+    {
+        try {
+            return \{{invokerPackage}}\ObjectSerializer::parseRfc3339($value);
+        } catch (\InvalidArgumentException $e) {
+            throw new SerializationException(
+                "Response header '$name' is not a valid date-time: '$value'",
+                0,
+                $e
+            );
+        }
+    }
+{{/parsesDateTime}}
+}

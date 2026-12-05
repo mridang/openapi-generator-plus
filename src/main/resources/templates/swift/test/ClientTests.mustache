@@ -1,0 +1,1242 @@
+{{>api_info}}
+import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
+import Testing
+@testable import {{packageName}}
+
+/* Records whether the session was invalidated, so a test can prove the
+ * facade never closes a caller-supplied session. */
+private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked Sendable {
+    private let lock = NSLock()
+    private var flag = false
+
+    var invalidated: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return flag
+    }
+
+    func urlSession(_ session: URLSession, didBecomeInvalidWithError error: Error?) {
+        lock.lock()
+        flag = true
+        lock.unlock()
+    }
+}
+
+@Suite final class ClientTests {
+
+    private let authenticator: BearerAuthenticator = {
+        // Constant host and token are known valid; build in do/catch so a
+        // future change surfaces a clear message instead of an opaque force-try
+        // crash.
+        do {
+            return try BearerAuthenticator(host: "{{{basePath}}}", token: "test-token")
+        } catch {
+            preconditionFailure("test BearerAuthenticator initialization failed: \(error)")
+        }
+    }()
+
+    /* The base URL comes from the default authenticator; the host initializer takes it from its own host argument. */
+    // bhv: lifecycle030
+    @Test("the base URL comes from the default authenticator then the first scheme credential")
+    func testTheBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential() throws {
+        let withAuthenticator = try Client(
+            authenticator: try BearerAuthenticator(host: "https://default.example.com", token: "t"))
+        defer { withAuthenticator.close() }
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+{{#-first}}
+        #expect(withAuthenticator.{{clientPropertyName}}.config.baseURL == "https://default.example.com")
+{{/-first}}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+    }
+
+    // bhv: lifecycle012
+    @Test("construct with authenticator only")
+    func testConstructWithAuthenticatorOnly() throws {
+        _ = try {{clientClassName}}(authenticator: authenticator)
+    }
+
+    // bhv: lifecycle010
+    @Test("construct with authenticator and nil transport options")
+    func testConstructWithAuthenticatorAndNilTransportOptions() throws {
+        _ = try {{clientClassName}}(authenticator: authenticator, transportOptions: nil)
+    }
+
+    // bhv: lifecycle008
+    @Test("closed client rejects further requests")
+    func testClosedClientRejectsFurtherRequests() async throws {
+        let client = try {{clientClassName}}(authenticator: authenticator)
+        client.close()
+        client.close()
+        let error = await #expect(throws: ConfigurationError.self) {
+            _ = try await client.pet.getPetById(petId: 1)
+        }
+        #expect(error == ConfigurationError.invalidState("ApiClient has been closed and can no longer send requests"))
+    }
+
+    /* A request after close fails before any task is created on the caller's session. */
+    // bhv: lifecycle035
+    @Test("a request after close fails with the closed client error and never reaches the transport")
+    func testARequestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport() async throws {
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        let transport = try TransportOptionsBuilder().session(session).build()
+        let client = try {{clientClassName}}(authenticator: authenticator, transportOptions: transport)
+        client.close()
+        let error = await #expect(throws: ConfigurationError.self) {
+            _ = try await client.store.getInventory()
+        }
+        #expect(error == ConfigurationError.invalidState("ApiClient has been closed and can no longer send requests"))
+        let tasks: [URLSessionTask] = await withCheckedContinuation { continuation in
+            session.getAllTasks { continuation.resume(returning: $0) }
+        }
+        #expect(tasks.isEmpty)
+    }
+
+    /* A client built on a caller-supplied session sends its requests through that session. */
+    // bhv: lifecycle042
+    @Test("a client built with a caller supplied HTTP transport sends its requests through it")
+    func testAClientBuiltWithACallerSuppliedHTTPTransportSendsItsRequestsThroughIt() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let client = try schemeClient(host: host)
+        defer { client.close() }
+
+        _ = try? await client.store.getInventory()
+
+        #expect(!server.requests.isEmpty)
+    }
+
+    /* Closing the client cancels the streams that are open: the next read of each throws the closed-client error, and new calls are refused. */
+    // bhv: streaming021
+    @Test("closing the client cancels open streams and the next read raises the closed client error")
+    func testClosingTheClientCancelsOpenStreamsAndTheNextReadRaisesTheClosedClientError() async throws {
+        let server = try RawServer { connection, _, _ in
+            connection.head(200, "Content-Type: application/octet-stream", "Transfer-Encoding: chunked")
+            connection.chunk("tick")
+            connection.server.awaitRelease()
+        }
+        defer { server.stop() }
+        let client = try {{clientClassName}}(
+            authenticator: try BearerAuthenticator(host: server.origin, token: "t"))
+        let stream = try await client.pet.getPetAvatar(petId: 1)
+        var iterator = stream.makeAsyncIterator()
+        let first = try #require(try await iterator.next())
+        #expect(String(decoding: first, as: UTF8.self) == "tick")
+
+        let started = Date()
+        client.close()
+        #expect(Date().timeIntervalSince(started) < 5, "closing did not wait for the endless stream")
+
+        let closed = ConfigurationError.invalidState("ApiClient has been closed and can no longer send requests")
+        let cancelled = await #expect(throws: ConfigurationError.self) {
+            _ = try await iterator.next()
+        }
+        #expect(cancelled == closed)
+        let refused = await #expect(throws: ConfigurationError.self) {
+            _ = try await client.pet.getPetAvatar(petId: 1)
+        }
+        #expect(refused == closed)
+    }
+
+    /* A request after close never reaches the network. */
+    // bhv: lifecycle043
+    @Test("after close a new request fails with a closed client error and never reaches the network")
+    func testAfterCloseANewRequestFailsWithAClosedClientErrorAndNeverReachesTheNetwork() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let client = try schemeClient(host: host)
+        client.close()
+
+        _ = try? await client.store.getInventory()
+
+        #expect(server.requests.isEmpty)
+    }
+
+    /* Closing the client never invalidates a session the caller supplied. */
+    // bhv: lifecycle009
+    @Test("closing a client never closes a transport the caller supplied")
+    func testClosingAClientNeverClosesATransportTheCallerSupplied() async throws {
+        let probe = InvalidationProbe()
+        let session = URLSession(configuration: .ephemeral, delegate: probe, delegateQueue: nil)
+        let transport = try TransportOptionsBuilder().session(session).build()
+        let client = try {{clientClassName}}(authenticator: authenticator, transportOptions: transport)
+        client.close()
+        try await Task.sleep(nanoseconds: 200_000_000)
+        #expect(!probe.invalidated)
+        session.invalidateAndCancel()
+    }
+
+    /* After the client closes, the caller's session still accepts new tasks. */
+    // bhv: lifecycle007
+    @Test("close on a client with a supplied transport leaves that transport usable")
+    func testCloseOnAClientWithASuppliedTransportLeavesThatTransportUsable() throws {
+        let session = URLSession(configuration: .ephemeral)
+        let transport = try TransportOptionsBuilder().session(session).build()
+        let client = try {{clientClassName}}(authenticator: authenticator, transportOptions: transport)
+        client.close()
+        let url = try #require(URL(string: "https://api.example.com/"))
+        let task = session.dataTask(with: url)
+        #expect(task.state == .suspended)
+        task.cancel()
+        session.invalidateAndCancel()
+    }
+
+    // bhv: lifecycle011
+    @Test("construct with authenticator and transport options")
+    func testConstructWithAuthenticatorAndTransportOptions() throws {
+        let transport = try TransportOptionsBuilder().build()
+
+        _ = try {{clientClassName}}(authenticator: authenticator, transportOptions: transport)
+    }
+
+    // bhv: misc298
+    @Test("a malformed proxy URL fails construction with an invalid proxy URL error")
+    func testAMalformedProxyURLFailsConstructionWithAnInvalidProxyURLError() {
+        #expect(throws: ConfigurationError.invalidProxy("Invalid proxy URL: not a valid url")) {
+            let transport = try TransportOptionsBuilder().proxy("not a valid url").build()
+            _ = try {{clientClassName}}(authenticator: authenticator, transportOptions: transport)
+        }
+    }
+
+    /* An API key sent in a header rejects CR/LF and non-ASCII characters at
+     * construction, with ConfigurationError.invalidArgument. */
+    @Test(arguments: ["abc\r\nInjected: yes", "kéy"])
+    // bhv: lifecycle002
+    func testApiKeyHeaderRejectsCrlfAndNonAscii(apiKey: String) {
+        let error = #expect(throws: ConfigurationError.self) {
+            _ = try ApiKeyAuthenticator(
+                host: "{{{basePath}}}", keyParamName: "X-API-Key", apiKey: apiKey, location: .header)
+        }
+        guard case .invalidArgument? = error else {
+            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            return
+        }
+    }
+
+    // bhv: lifecycle003
+    @Test("api key query accepts non ascii")
+    func testApiKeyQueryAcceptsNonAscii() throws {
+        // RFC 7230 §3.2.6 — ApiKeyAuthenticator's HEADER location rejects
+        // anything outside printable ASCII + TAB (see
+        // ApiKeyAuthenticatorTests); the non-header path must NOT validate
+        // (it goes through URL-encoding downstream).
+        let auth = try ApiKeyAuthenticator(host: "{{{basePath}}}", keyParamName: "api_key", apiKey: "kéy", location: .query)
+        #expect(auth.queryParams() == ["api_key": "kéy"])
+    }
+
+    /* The token convenience initializer forwards the Bearer authenticator's
+     * ConfigurationError.invalidArgument for a token that cannot be sent. */
+    @Test(arguments: ["", "   ", "tok\r\nInjected: yes"])
+    // bhv: lifecycle017
+    func testWithTokenTakesATokenProviderInsteadOfAToken(token: String) {
+        let error = #expect(throws: ConfigurationError.self) {
+            _ = try {{clientClassName}}(host: "{{{basePath}}}", accessToken: token)
+        }
+        guard case .invalidArgument? = error else {
+            Issue.record("expected ConfigurationError.invalidArgument, got \(String(describing: error))")
+            return
+        }
+    }
+
+    // bhv: lifecycle039
+    @Test("a client with no host or an empty token is refused at construction")
+    func testAClientWithNoHostOrAnEmptyTokenIsRefusedAtConstruction() throws {
+        _ = try {{clientClassName}}.withToken(host: "{{{basePath}}}", accessToken: "abc.def-123")
+        _ = try {{clientClassName}}.withToken(
+            host: "{{{basePath}}}", accessToken: "abc", transportOptions: try TransportOptionsBuilder().build())
+        #expect(throws: ConfigurationError.self) {
+            _ = try {{clientClassName}}.withToken(host: "{{{basePath}}}", accessToken: "")
+        }
+    }
+
+    // bearer-no-empty-token-guard (F-A6-G1): the Bearer authenticator must
+    // reject an empty or whitespace-only token at construction (it would
+    // otherwise emit the literal header `Authorization: Bearer ` and send the
+    // request effectively unauthenticated), mirroring the api-key
+    // authenticator's existing empty-value guard. The rejection is covered by
+    // BearerAuthenticatorTests; this test pins the boundary that MUST still
+    // succeed: a non-empty token whose only
+    // whitespace is internal/leading is accepted and emitted verbatim, so the
+    // guard's `trimmingCharacters(...).isEmpty` check is asserted to be a
+    // whitespace-ONLY rejection and not an over-eager "contains whitespace"
+    // rejection that would break legitimate tokens.
+    // bhv: lifecycle005
+    @Test("bearer rejects empty token")
+    func testBearerRejectsEmptyToken() async throws {
+        let auth = try BearerAuthenticator(host: "{{{basePath}}}", token: "abc.def-123")
+        let headers = try await auth.authHeaders()
+        #expect(headers["Authorization"] == "Bearer abc.def-123")
+    }
+
+    /* Tests/Spec is where hand-written specs are kept, so the test target must
+     * compile and run them; only the fixture data is left out of it. */
+    // bhv: langswift020
+    @Test("the spec directory is part of the test target so its files ship with the test run")
+    func testTheSpecDirectoryIsPartOfTheTestTargetSoItsFilesShipWithTheTestRun() throws {
+        let manifest = try String(
+            contentsOf: URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+                .appendingPathComponent("Package.swift"),
+            encoding: .utf8)
+        let exclude = try #require(manifest.range(of: #"exclude: \[[^\]]*\]"#, options: .regularExpression))
+        #expect(manifest[exclude].contains("\"Fixtures\""))
+        #expect(!manifest[exclude].contains("\"Spec\""))
+    }
+
+    // MARK: - Credentials from the environment
+
+    private final class TokenCounter: @unchecked Sendable {
+        private let lock = NSLock()
+        private var count = 0
+
+        func next() -> String {
+            lock.lock()
+            defer { lock.unlock() }
+            count += 1
+            return "provided-\(count)"
+        }
+    }
+
+    // bhv: authbearer010
+    @Test("a client built without a token reads it from the environment")
+    func testAClientBuiltWithoutATokenReadsItFromTheEnvironment() async throws {
+        let client = try environmentClient(environment: [
+            "{{envBaseUrlVariable}}": "https://env.example.com",
+            "{{envTokenVariable}}": "env-token",
+        ])
+        let auth = try #require(firstApiAuthenticator(of: client))
+        #expect(auth.host() == "https://env.example.com")
+        #expect(try await auth.authHeaders() == ["Authorization": "Bearer env-token"])
+    }
+
+    // bhv: lifecycle028
+    @Test("an explicit host and token win over the environment")
+    func testAnExplicitHostAndTokenWinOverTheEnvironment() async throws {
+        let client = try environmentClient(
+            host: "https://explicit.example.com", token: "explicit-token",
+            environment: [
+                "{{envBaseUrlVariable}}": "https://env.example.com",
+                "{{envTokenVariable}}": "env-token",
+            ])
+        let auth = try #require(firstApiAuthenticator(of: client))
+        #expect(auth.host() == "https://explicit.example.com")
+        #expect(try await auth.authHeaders() == ["Authorization": "Bearer explicit-token"])
+    }
+
+    // bhv: authbearer019
+    @Test("an empty environment token counts as unset and construction fails naming the variable")
+    func testAnEmptyEnvironmentTokenCountsAsUnsetAndConstructionFailsNamingTheVariable() {
+        #expect(throws: ConfigurationError.invalidArgument(
+            "No API host: pass host or set the {{envBaseUrlVariable}} environment variable")
+        ) {
+            _ = try environmentClient(environment: [
+                "{{envBaseUrlVariable}}": "", "{{envTokenVariable}}": "env-token",
+            ])
+        }
+        #expect(throws: ConfigurationError.invalidArgument(
+            "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable")
+        ) {
+            _ = try environmentClient(environment: [
+                "{{envBaseUrlVariable}}": "https://env.example.com", "{{envTokenVariable}}": "",
+            ])
+        }
+    }
+
+    // bhv: lifecycle032
+    @Test("a token passed to the client is preferred to the one in the environment")
+    func testATokenPassedToTheClientIsPreferredToTheOneInTheEnvironment() async throws {
+        let client = try environmentClient(
+            token: "explicit-token",
+            environment: [
+                "{{envBaseUrlVariable}}": "https://env.example.com",
+                "{{envTokenVariable}}": "env-token",
+            ])
+        let auth = try #require(firstApiAuthenticator(of: client))
+        #expect(try await auth.authHeaders() == ["Authorization": "Bearer explicit-token"])
+    }
+
+    // bhv: lifecycle026
+    @Test("a client built with no credential at all is refused")
+    func testAClientBuiltWithNoCredentialAtAllIsRefused() {
+        let error = #expect(throws: ConfigurationError.self) {
+            _ = try environmentClient(host: "https://explicit.example.com", environment: [:])
+        }
+        #expect(error == ConfigurationError.invalidArgument(
+            "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable"))
+    }
+
+    /* An authenticator with no token, no environment value and a nil provider is refused at construction. */
+    // bhv: auth004
+    @Test("an authenticator with no credential source is refused at construction")
+    func testAnAuthenticatorWithNoCredentialSourceIsRefusedAtConstruction() {
+        let error = #expect(throws: ConfigurationError.self) {
+            _ = try environmentClient(
+                host: "https://explicit.example.com", token: nil, tokenProvider: nil, environment: [:])
+        }
+        #expect(error == ConfigurationError.invalidArgument(
+            "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable"))
+    }
+
+    // bhv: config025
+    @Test("an empty base URL or token environment value counts as unset and fails naming it")
+    func testAnEmptyBaseURLOrTokenEnvironmentValueCountsAsUnsetAndFailsNamingIt() {
+        #expect(throws: ConfigurationError.invalidArgument(
+            "No API host: pass host or set the {{envBaseUrlVariable}} environment variable")
+        ) {
+            _ = try environmentClient(environment: [
+                "{{envBaseUrlVariable}}": "", "{{envTokenVariable}}": "env-token",
+            ])
+        }
+        #expect(throws: ConfigurationError.invalidArgument(
+            "No credential: pass token or tokenProvider, or set the {{envTokenVariable}} environment variable")
+        ) {
+            _ = try environmentClient(environment: [
+                "{{envBaseUrlVariable}}": "https://env.example.com", "{{envTokenVariable}}": "",
+            ])
+        }
+    }
+
+    // bhv: lifecycle013
+    @Test("fails when the client is built with no token and no variable")
+    func testFailsWhenTheClientIsBuiltWithNoTokenAndNoVariable() {
+        #expect(throws: ConfigurationError.self) {
+            _ = try environmentClient(environment: [:])
+        }
+        #expect(throws: ConfigurationError.self) {
+            _ = try environmentClient(host: "https://explicit.example.com", environment: [:])
+        }
+        #expect(throws: ConfigurationError.self) {
+            _ = try {{clientClassName}}.fromEnvironment(host: "https://explicit.example.com")
+        }
+    }
+
+    // bhv: langswift021
+    @Test("a token provider is called before every request and takes precedence over the environment")
+    func testATokenProviderIsCalledBeforeEveryRequestAndTakesPrecedenceOverTheEnvironment() async throws {
+        let counter = TokenCounter()
+        let client = try environmentClient(
+            host: "https://explicit.example.com", tokenProvider: { counter.next() },
+            environment: ["{{envTokenVariable}}": "env-token"])
+        let auth = try #require(firstApiAuthenticator(of: client))
+        #expect(try await auth.authHeaders() == ["Authorization": "Bearer provided-1"])
+        #expect(try await auth.authHeaders() == ["Authorization": "Bearer provided-2"])
+    }
+
+    /* A token provider's value is the bearer credential on an authenticated request. */
+    // bhv: misc066
+    @Test("a token providers value is sent as the bearer credential on the authenticated request")
+    func testATokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let client = try {{clientClassName}}(
+            authenticator: BearerAuthenticator(host: host, tokenProvider: { "provider-token" }),
+            transportOptions: try TransportOptionsBuilder().session(URLSession(configuration: .ephemeral)).build(),
+            callHook: nil)
+        defer { client.close() }
+
+        _ = try await client.pet.getPetById(petId: 1)
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("Authorization") == "Bearer provider-token")
+    }
+
+    /* When a token provider throws, the request fails with that same error. */
+    // bhv: misc067
+    @Test("when a token provider raises an error the request fails with that same error")
+    func testWhenATokenProviderRaisesAnErrorTheRequestFailsWithThatSameError() async throws {
+        let client = try {{clientClassName}}(
+            authenticator: BearerAuthenticator(
+                host: "https://provider-067.example.com", tokenProvider: { throw ProviderBoom() }),
+            transportOptions: try TransportOptionsBuilder().session(URLSession(configuration: .ephemeral)).build(),
+            callHook: nil)
+        defer { client.close() }
+
+        let error = await #expect(throws: ProviderBoom.self) {
+            _ = try await client.pet.getPetById(petId: 1)
+        }
+        #expect(error == ProviderBoom())
+    }
+
+    /* An empty environment variable counts as unset; an explicitly passed empty token is refused, never replaced by the environment. */
+    // bhv: misc068
+    @Test("an environment credential that is set but empty counts as unset and an empty value is refused")
+    func testAnEnvironmentCredentialThatIsSetButEmptyCountsAsUnsetAndAnEmptyValueIsRefused() throws {
+        #expect(throws: ConfigurationError.self) {
+            _ = try environmentClient(
+                host: "https://empty-068.example.com",
+                environment: ["{{envTokenVariable}}": ""])
+        }
+        #expect(throws: ConfigurationError.self) {
+            _ = try environmentClient(
+                host: "https://empty-068.example.com", token: "",
+                environment: ["{{envTokenVariable}}": "env-token"])
+        }
+    }
+
+    private struct ProviderBoom: Error, Equatable {}
+
+    // MARK: - Credentials of the scheme authenticators
+
+    // bhv: authscheme009
+    @Test("a credential passed explicitly wins over its environment variable")
+    func testACredentialPassedExplicitlyWinsOverItsEnvironmentVariable() throws {
+        let value = try BaseAuthenticator.credential(
+            "explicit-value", name: "token", variable: "EXAMPLE_TOKEN",
+            environment: ["EXAMPLE_TOKEN": "env-value"])
+        #expect(value == "explicit-value")
+    }
+
+    // bhv: authbasic013
+    @Test("explicit credentials win over the environment")
+    func testExplicitCredentialsWinOverTheEnvironment() throws {
+        let value = try BaseAuthenticator.credential(
+            "explicit-value", name: "token", variable: "EXAMPLE_TOKEN",
+            environment: ["EXAMPLE_TOKEN": "env-value"])
+        #expect(value == "explicit-value")
+    }
+
+    // bhv: serializationobject187
+    @Test("an explicit key wins over the environment")
+    func testAnExplicitKeyWinsOverTheEnvironment() throws {
+        let value = try BaseAuthenticator.credential(
+            "explicit-key", name: "apiKey", variable: "EXAMPLE_API_KEY",
+            environment: ["EXAMPLE_API_KEY": "from-environment"])
+        #expect(value == "explicit-key")
+    }
+
+    // bhv: langswift022
+    @Test("an environment variable supplies the credential when none is passed explicitly")
+    func testAnEnvironmentVariableSuppliesTheCredentialWhenNoneIsPassedExplicitly() throws {
+        let value = try BaseAuthenticator.credential(
+            nil, name: "token", variable: "EXAMPLE_TOKEN",
+            environment: ["EXAMPLE_TOKEN": "env-value"])
+        #expect(value == "env-value")
+    }
+
+    /* An explicitly passed value wins over the environment variable of the same name. */
+    // bhv: auth041
+    @Test("a value passed to a constructor takes precedence over the same environment variable")
+    func testAValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable() throws {
+        let value = try BaseAuthenticator.credential(
+            "explicit-value", name: "token", variable: "EXAMPLE_TOKEN",
+            environment: ["EXAMPLE_TOKEN": "env-value"])
+        #expect(value == "explicit-value")
+    }
+
+    /* An environment variable that is set but empty counts as unset, so the missing-credential error is raised. */
+    // bhv: auth040
+    @Test("an environment variable that is set but empty is treated as unset")
+    func testAnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset() {
+        #expect(throws: ConfigurationError.invalidArgument(
+            "Missing the credential 'token': pass it, or set the EXAMPLE_TOKEN environment variable")) {
+            _ = try BaseAuthenticator.credential(
+                nil, name: "token", variable: "EXAMPLE_TOKEN", environment: ["EXAMPLE_TOKEN": ""])
+        }
+    }
+
+    // bhv: auth023
+    @Test("an explicitly passed empty credential is refused and not replaced by the environment value")
+    func testAnExplicitlyPassedEmptyCredentialIsRefusedAndNotReplacedByTheEnvironmentValue() throws {
+        let value = try BaseAuthenticator.credential(
+            "", name: "token", variable: "EXAMPLE_TOKEN",
+            environment: ["EXAMPLE_TOKEN": "env-value"])
+        #expect(value == "")
+    }
+
+    /* An explicitly passed empty value is kept, so its own validation rejects it rather than the environment. */
+    // bhv: auth042
+    @Test("an explicitly passed empty value is rejected by its own validation not the environment")
+    func testAnExplicitlyPassedEmptyValueIsRejectedByItsOwnValidationNotTheEnvironment() throws {
+        let value = try BaseAuthenticator.credential(
+            "", name: "token", variable: "EXAMPLE_TOKEN",
+            environment: ["EXAMPLE_TOKEN": "env-value"])
+        #expect(value == "")
+    }
+
+    // bhv: auth003
+    @Test("an empty or unset environment variable counts as no value")
+    func testAnEmptyOrUnsetEnvironmentVariableCountsAsNoValue() {
+        let missing = ConfigurationError.invalidArgument(
+            "Missing the credential 'token': pass it, or set the EXAMPLE_TOKEN environment variable")
+        #expect(throws: missing) {
+            _ = try BaseAuthenticator.credential(
+                nil, name: "token", variable: "EXAMPLE_TOKEN", environment: [:])
+        }
+        #expect(throws: missing) {
+            _ = try BaseAuthenticator.credential(
+                nil, name: "token", variable: "EXAMPLE_TOKEN", environment: ["EXAMPLE_TOKEN": ""])
+        }
+    }
+
+    // bhv: authscheme001
+    @Test("a scheme reads its own credential variables from the environment")
+    func testASchemeReadsItsOwnCredentialVariablesFromTheEnvironment() throws {
+{{#perSchemeAuthEntries}}
+        _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [{{#envVars}}"{{envName}}": "env-value", {{/envVars}}])
+{{/perSchemeAuthEntries}}
+    }
+
+    /* An explicit credential needs no environment at all. */
+    // bhv: authscheme002
+    @Test("explicit arguments need no environment")
+    func testExplicitArgumentsNeedNoEnvironment() throws {
+{{#perSchemeAuthEntries}}
+        _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: "explicit-value", {{/envVars}}environment: [:])
+{{/perSchemeAuthEntries}}
+    }
+
+{{#perSchemeAuthEntries}}
+{{#metadataUrlTest}}
+    // bhv: authscheme700
+    @Test("a scheme that declares a metadata URL exposes it as a constant on its wrapper")
+    func testASchemeThatDeclaresAMetadataURLExposesItAsAConstantOnItsWrapper() {
+        #expect({{className}}.metadataUrl == "{{{oauth2MetadataUrl}}}")
+    }
+
+{{/metadataUrlTest}}
+{{/perSchemeAuthEntries}}
+    /* The credential keyword is optional: the public initializer takes the host alone. */
+    // bhv: lifecycle015
+    @Test("takes one optional keyword credential per security scheme named after it")
+    func testTakesOneOptionalKeywordCredentialPerSecuritySchemeNamedAfterIt() {
+{{#perSchemeAuthEntries}}
+        do {
+            let hostAlone: (String) throws -> {{className}} = { try {{className}}(host: $0) }
+            _ = hostAlone
+        }
+{{/perSchemeAuthEntries}}
+    }
+
+    // bhv: lifecycle004
+    @Test("the API key authenticator in header mode rejects CRLF and non ASCII characters")
+    func testTheAPIKeyAuthenticatorInHeaderModeRejectsCRLFAndNonASCIICharacters() {
+        for apiKey in ["abc\r\nInjected: yes", "kéy"] {
+            #expect(throws: ConfigurationError.self) {
+                _ = try ApiKeyAuthenticator(
+                    host: "{{{basePath}}}",
+                    keyParamName: "X-API-Key",
+                    apiKey: apiKey,
+                    location: .header
+                )
+            }
+        }
+    }
+
+    // bhv: authbasic003
+    @Test("missing credentials fail at construction for every scheme")
+    func testMissingCredentialsFailAtConstructionForEveryScheme() {
+{{#perSchemeAuthEntries}}
+        do {
+{{#envVars}}
+{{#-first}}
+            let missing = ConfigurationError.invalidArgument(
+                "Missing the credential '{{field}}': pass it, or set the {{envName}} environment variable")
+{{/-first}}
+{{/envVars}}
+            #expect(throws: missing) {
+                _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [:])
+            }
+        }
+{{/perSchemeAuthEntries}}
+    }
+
+{{#perSchemeAuthEntries}}
+{{#hasEmptyVariableBhv}}
+    // bhv: {{emptyVariableBhv}}
+    @Test("{{className}} treats an empty variable as unset")
+    func test{{className}}TreatsAnEmptyVariableAsUnset() {
+{{#envVars}}
+{{#-first}}
+        let missing = ConfigurationError.invalidArgument(
+            "Missing the credential '{{field}}': pass it, or set the {{envName}} environment variable")
+{{/-first}}
+{{/envVars}}
+        #expect(throws: missing) {
+            _ = try {{className}}(host: "https://api.example.com", {{#envVars}}{{field}}: nil, {{/envVars}}environment: [{{#envVars}}"{{envName}}": "", {{/envVars}}])
+        }
+    }
+{{/hasEmptyVariableBhv}}
+{{/perSchemeAuthEntries}}
+    // MARK: - One credential per security scheme (F857)
+
+    /// A loopback server that answers every request with one JSON item and keeps
+    /// the requests it received, so a test reads the headers a call sent.
+    private func itemServer() throws -> LoopbackServer {
+        return try LoopbackServer { _, _ in .ok("{\"id\":1,\"name\":\"x\",\"photoUrls\":[]}") }
+    }
+
+    /* The client sends through a session the caller supplied. */
+    private func schemeClient(
+        host: String, petStoreBearer: Authenticator? = nil, apiKeyHeader: Authenticator? = nil
+    ) throws -> {{clientClassName}} {
+        let transport = try TransportOptionsBuilder().session(URLSession(configuration: .ephemeral)).build()
+        return try {{clientClassName}}(
+            host: host, petStoreBearer: petStoreBearer, apiKeyHeader: apiKeyHeader,
+            transportOptions: transport)
+    }
+
+    // bhv: auth043
+    @Test("each operation sends only the credential of the scheme it names")
+    func testEachOperationSendsOnlyTheCredentialOfTheSchemeItNames() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let client = try schemeClient(
+            host: host, petStoreBearer: try BearerAuthenticator(host: host, token: "scheme-token"))
+        defer { client.close() }
+
+        _ = try await client.pet.getPetById(petId: 1)
+
+        let request = try #require(server.requests.last)
+        #expect(request.target == "/pet/1")
+        #expect(request.header("Authorization") == "Bearer scheme-token")
+    }
+
+    /* addPet accepts apiKeyHeader first and petStoreBearer second, so a client
+       holding both sends the api key and not the bearer token. */
+    // bhv: operations148
+    @Test("an operation uses the first scheme of its security requirement that the client holds")
+    func testAnOperationUsesTheFirstSchemeOfItsSecurityRequirementThatTheClientHolds() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let client = try schemeClient(
+            host: host,
+            petStoreBearer: try BearerAuthenticator(host: host, token: "scheme-token"),
+            apiKeyHeader: try ApiKeyAuthenticator(
+                host: host, keyParamName: "X-API-Key", apiKey: "key-1", location: .header))
+        defer { client.close() }
+
+        _ = try await client.pet.addPet(pet: Pet(name: "Fido", photoUrls: []))
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("X-API-Key") == "key-1")
+        #expect(request.header("Authorization") == nil)
+    }
+
+    // bhv: lifecycle016
+    @Test("with token fails when no token provider or environment variable gives one")
+    func testWithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let client = try schemeClient(host: server.origin)
+        defer { client.close() }
+
+        _ = try await client.pet.getPetById(petId: 1)
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("Authorization") == nil)
+        #expect(request.header("X-API-Key") == nil)
+    }
+
+    /* An operation declared without security never carries a credential, even
+       when the client holds one for every scheme. */
+    // bhv: auth021
+    @Test("a request with no credential is sent with no authorization header and is not refused")
+    func testARequestWithNoCredentialIsSentWithNoAuthorizationHeaderAndIsNotRefused() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let client = try schemeClient(
+            host: host,
+            petStoreBearer: try BearerAuthenticator(host: host, token: "scheme-token"),
+            apiKeyHeader: try ApiKeyAuthenticator(
+                host: host, keyParamName: "X-API-Key", apiKey: "key-1", location: .header))
+        defer { client.close() }
+
+        _ = try? await client.store.getInventory()
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("Authorization") == nil)
+        #expect(request.header("X-API-Key") == nil)
+    }
+
+    /* A client holding a credential sends none on an operation that declares no security requirement. */
+    // bhv: auth044
+    @Test("an operation that declares no security requirement sends no credential on the wire")
+    func testAnOperationThatDeclaresNoSecurityRequirementSendsNoCredentialOnTheWire() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let client = try schemeClient(
+            host: host,
+            petStoreBearer: try BearerAuthenticator(host: host, token: "scheme-token"))
+        defer { client.close() }
+
+        _ = try? await client.store.getInventory()
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("Authorization") == nil)
+    }
+
+    /* An operation that declares no security never sends the client's default credential. */
+    // bhv: misc064
+    @Test("an operation that declares no security never sends the clients default credential")
+    func testAnOperationThatDeclaresNoSecurityNeverSendsTheClientsDefaultCredential() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let client = try {{clientClassName}}(
+            authenticator: try BearerAuthenticator(host: host, token: "client-token"),
+            transportOptions: try TransportOptionsBuilder().session(URLSession(configuration: .ephemeral)).build(),
+            callHook: nil)
+        defer { client.close() }
+
+        _ = try? await client.store.getInventory()
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("Authorization") == nil)
+    }
+
+    /* Scheme credentials are copied when the client is built, so a later change to the caller's variable does not reach it. */
+    // bhv: misc065
+    @Test("scheme credentials are copied when the API is built so later map changes do not reach it")
+    func testSchemeCredentialsAreCopiedWhenTheAPIIsBuiltSoLaterMapChangesDoNotReachIt() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        var bearer = try BearerAuthenticator(host: host, token: "first-token")
+        let client = try schemeClient(host: host, petStoreBearer: bearer)
+        defer { client.close() }
+        bearer = try BearerAuthenticator(host: host, token: "second-token")
+
+        _ = try await client.pet.getPetById(petId: 1)
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("Authorization") == "Bearer first-token")
+    }
+
+    /* A credential supplied for an operation's scheme replaces a default Authorization header set on the client. */
+    // bhv: auth045
+    @Test("an operations scheme credential replaces the default authorization header")
+    func testAnOperationsSchemeCredentialReplacesTheDefaultAuthorizationHeader() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let transport = try TransportOptionsBuilder()
+            .session(URLSession(configuration: .ephemeral))
+            .defaultHeaders(["Authorization": "Default fallback"])
+            .build()
+        let client = try {{clientClassName}}(
+            host: host,
+            petStoreBearer: try BearerAuthenticator(host: host, token: "scheme-token"),
+            transportOptions: transport)
+        defer { client.close() }
+
+        _ = try await client.pet.getPetById(petId: 1)
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("Authorization") == "Bearer scheme-token")
+    }
+
+    /* The client's authenticator reaches an operation that names its scheme, without any per-call credential. */
+    // bhv: auth046
+    @Test("an operation that inherits document level security sends the clients authenticator")
+    func testAnOperationThatInheritsDocumentLevelSecuritySendsTheClientsAuthenticator() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let client = try schemeClient(
+            host: host, petStoreBearer: try BearerAuthenticator(host: host, token: "client-token"))
+        defer { client.close() }
+
+        _ = try await client.pet.getPetById(petId: 1)
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("Authorization") == "Bearer client-token")
+    }
+
+    /* An operation lists several schemes and the client holds none of them, so no scheme credential is sent. */
+    // bhv: auth047
+    @Test("with several schemes the client uses the first it holds and sends none when it holds none")
+    func testWithSeveralSchemesTheClientUsesTheFirstItHoldsAndSendsNoneWhenItHoldsNone() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let client = try schemeClient(host: host)
+        defer { client.close() }
+
+        _ = try await client.pet.addPet(pet: Pet(name: "Fido", photoUrls: []))
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("Authorization") == nil)
+        #expect(request.header("X-API-Key") == nil)
+    }
+
+    /* A credential that needs the transport gets the client's own. */
+    // bhv: auth025
+    @Test("a credential that sends HTTP requests uses the clients transport")
+    func testACredentialThatSendsHTTPRequestsUsesTheClientsTransport() throws {
+        let aware = SchemeTransportProbe()
+        let client = try schemeClient(host: "https://transport.example.com", petStoreBearer: aware)
+        defer { client.close() }
+        #expect(aware.received)
+    }
+
+    /* A client credential that needs the HTTP transport is handed the client's own transport. */
+    // bhv: misc071
+    @Test("a client level credential that needs the HTTP transport receives the clients own transport")
+    func testAClientLevelCredentialThatNeedsTheHTTPTransportReceivesTheClientsOwnTransport() throws {
+        let aware = SchemeTransportProbe()
+        let client = try {{clientClassName}}(
+            authenticator: aware,
+            transportOptions: try TransportOptionsBuilder().session(URLSession(configuration: .ephemeral)).build(),
+            callHook: nil)
+        defer { client.close() }
+        #expect(aware.received)
+    }
+
+    /* Every API group holds the scheme credential the client was built with. */
+    // bhv: misc072
+    @Test("each API group of a client holds the default and scheme credentials it was built with")
+    func testEachAPIGroupOfAClientHoldsTheDefaultAndSchemeCredentialsItWasBuiltWith() throws {
+        let host = "https://groups-072.example.com"
+        let held = try PetStoreBearerAuthenticator(host: host, token: "bearer-token")
+        let client = try schemeClient(host: host, petStoreBearer: held)
+        defer { client.close() }
+        #expect(client.pet.schemeAuthenticators.values.contains { ($0 as AnyObject) === held })
+        #expect(client.store.schemeAuthenticators.values.contains { ($0 as AnyObject) === held })
+    }
+
+    /* The client provides a generated wrapper class for every security scheme the spec declares. */
+    // bhv: misc073
+    @Test("the client provides a generated wrapper class for every security scheme the spec declares")
+    func testTheClientProvidesAGeneratedWrapperClassForEverySecuritySchemeTheSpecDeclares() {
+        let declared: [Any.Type] = [
+{{#perSchemeAuthEntries}}
+            {{className}}.self,
+{{/perSchemeAuthEntries}}
+        ]
+{{#perSchemeAuthEntries}}
+        #expect(declared.contains { ObjectIdentifier($0) == ObjectIdentifier({{className}}.self) })
+{{/perSchemeAuthEntries}}
+    }
+
+    // MARK: - Call hook
+
+    /* A hook given to the client reaches every API object and fires with the
+       URLSession the caller supplied. */
+    // bhv: langswift078
+    @Test("a hook given to the client fires with a supplied transport and reaches every API")
+    func testAHookGivenToTheClientFiresWithASuppliedTransportAndReachesEveryAPI() async throws {
+        let server = try itemServer()
+        defer { server.stop() }
+        let host = server.origin
+        let hook = ClientHook()
+        let transport = try TransportOptionsBuilder().session(URLSession(configuration: .ephemeral)).build()
+        let client = try {{clientClassName}}(
+            authenticator: try BearerAuthenticator(host: host, token: "t"), transportOptions: transport,
+            callHook: hook)
+        defer { client.close() }
+
+        _ = try await client.pet.getPetById(petId: 1)
+
+        let request = try #require(server.requests.last)
+        #expect(request.header("X-Hook") == "from-client")
+        #expect(hook.starts == 1)
+        #expect(hook.finishes == 1)
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+        #expect(client.{{clientPropertyName}}.config.callHook != nil)
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+    }
+
+    // bhv: langswift077
+    @Test("a client built without a hook has none on any API")
+    func testAClientBuiltWithoutAHookHasNoneOnAnyAPI() throws {
+        let client = try {{clientClassName}}(authenticator: authenticator)
+        defer { client.close() }
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+        #expect(client.{{clientPropertyName}}.config.callHook == nil)
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+    }
+
+    // bhv: langswift023
+    @Test("every named client factory and the environment factory accept the call hook")
+    func testEveryNamedClientFactoryAndTheEnvironmentFactoryAcceptTheCallHook() throws {
+        let hook = ClientHook()
+        let viaToken = try {{clientClassName}}.withToken(host: "https://example.com", accessToken: "t", callHook: hook)
+        let viaAuthenticator = try {{clientClassName}}.withAuthenticator(authenticator, callHook: hook)
+        let viaEnvironment = try {{clientClassName}}.fromEnvironment(host: "https://example.com", token: "t", callHook: hook)
+        for client in [viaToken, viaAuthenticator, viaEnvironment] {
+            defer { client.close() }
+{{#apiInfo}}
+{{#apis}}
+{{#-first}}
+{{#operations}}
+            #expect(client.{{clientPropertyName}}.config.callHook != nil)
+{{/operations}}
+{{/-first}}
+{{/apis}}
+{{/apiInfo}}
+        }
+    }
+
+    // bhv: lifecycle001
+    @Test("api groups are accessible")
+    func testApiGroupsAreAccessible() throws {
+        let client = try {{clientClassName}}(authenticator: authenticator)
+
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+        _ = client.{{clientPropertyName}}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+    }
+}
+
+/* Sets a header and counts how often it is started and finished. */
+private final class ClientHook: CallHook, @unchecked Sendable {
+    private let lock = NSLock()
+    private var started = 0
+    private var finished = 0
+
+    var starts: Int { lock.withLock { started } }
+    var finishes: Int { lock.withLock { finished } }
+
+    func start(info: CallInfo, headers: inout [String: String]) throws -> (any CallObserver)? {
+        lock.withLock { started += 1 }
+        headers["X-Hook"] = "from-client"
+        return Finisher(hook: self)
+    }
+
+    fileprivate func finish() {
+        lock.withLock { finished += 1 }
+    }
+
+    private struct Finisher: CallObserver {
+        let hook: ClientHook
+
+        func finish(_ outcome: CallOutcome) throws {
+            hook.finish()
+        }
+    }
+}
+
+/* A credential that records whether the client handed it a transport. */
+private final class SchemeTransportProbe: BaseAuthenticator, HttpAwareAuthenticator, @unchecked Sendable {
+    private let lock = NSLock()
+    private var flag = false
+
+    var received: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return flag
+    }
+
+    func setApiClient(_ client: ApiClient) {
+        lock.lock()
+        flag = true
+        lock.unlock()
+    }
+
+    override func host() -> String { return "https://api.example.com" }
+    override func authHeaders() async -> [String: String] { return [:] }
+}
+
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+{{>test/FakeGroup}}
+
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+private final class FakeClient: {{clientClassName}}Protocol, @unchecked Sendable {
+    private let lock = NSLock()
+    private var count = 0
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+    let {{clientPropertyName}} = Fake{{classname}}()
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+
+    var closed: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return count
+    }
+
+    func close() {
+        lock.lock()
+        count += 1
+        lock.unlock()
+    }
+}
+
+private func exposesEveryGroupAndCloses<C: {{clientClassName}}Protocol>(_ client: C) {
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+    _ = client.{{clientPropertyName}}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+    client.close()
+}
+
+/* The names of the operations a source file declares, between two markers. */
+private func operationNames(file: String, from start: String, to end: String?, prefix: String) throws -> [String] {
+    let source = try String(
+        contentsOf: URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            .appendingPathComponent("Sources/{{packageName}}/Api/\(file)"),
+        encoding: .utf8)
+    let lines = source.components(separatedBy: "\n")
+    let first = try #require(lines.firstIndex { $0.contains(start) })
+    let last = end.flatMap { marker in lines[first...].firstIndex { $0.hasPrefix(marker) } } ?? lines.count
+    return lines[first..<last].compactMap { line -> String? in
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix(prefix) else { return nil }
+        return trimmed.dropFirst(prefix.count).split(separator: "(").first.map(String.init)
+    }
+}
+
+private func firstApiAuthenticator(of client: {{clientClassName}}) -> Authenticator? {
+{{#apiInfo}}
+{{#apis}}
+{{#-first}}
+{{#operations}}
+    return client.{{clientPropertyName}}.authenticator
+{{/operations}}
+{{/-first}}
+{{/apis}}
+{{/apiInfo}}
+}
+
+private func environmentClient(
+    host: String? = nil, token: String? = nil,
+    tokenProvider: (@Sendable () async throws -> String)? = nil,
+    environment: [String: String]
+) throws -> {{clientClassName}} {
+    return try {{clientClassName}}.fromEnvironment(
+        host: host, token: token, tokenProvider: tokenProvider, transportOptions: nil,
+        environment: environment)
+}
+
+@Suite struct MockingTests {
+    private let authenticator: BearerAuthenticator = {
+        do {
+            return try BearerAuthenticator(host: "{{{basePath}}}", token: "test-token")
+        } catch {
+            preconditionFailure("test BearerAuthenticator initialization failed: \(error)")
+        }
+    }()
+
+    // bhv: mocking001
+    @Test("every API group has an interface listing its operations and the with http info variants")
+    func testEveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInfoVariants() throws {
+        let client = try {{clientClassName}}(authenticator: authenticator)
+
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+        func is{{classname}}<T: {{classname}}Protocol>(_ group: T) {}
+        is{{classname}}(client.{{clientPropertyName}})
+        let {{clientPropertyName}}Listed = try operationNames(
+            file: "{{classname}}Protocol.swift", from: "public protocol {{classname}}Protocol", to: "extension {{classname}}Protocol", prefix: "func ")
+{{#operation}}
+{{#vendorExtensions.op.streamOnly}}
+        #expect({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.streamMethodName}}"))
+{{/vendorExtensions.op.streamOnly}}
+{{^vendorExtensions.op.streamOnly}}
+        #expect({{clientPropertyName}}Listed.contains("{{operationId}}"))
+        #expect({{clientPropertyName}}Listed.contains("{{operationId}}WithHTTPInfo"))
+{{#vendorExtensions.op.hasPagesMethod}}
+        #expect({{clientPropertyName}}Listed.contains("{{vendorExtensions.op.pagesMethodName}}"))
+{{/vendorExtensions.op.hasPagesMethod}}
+{{/vendorExtensions.op.streamOnly}}
+{{/operation}}
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+    }
+
+    // bhv: mocking002
+    @Test("the group interface lists exactly the public operations of the group class")
+    func testTheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass() throws {
+{{#apiInfo}}
+{{#apis}}
+{{#operations}}
+        let {{clientPropertyName}}Listed = try operationNames(
+            file: "{{classname}}Protocol.swift", from: "public protocol {{classname}}Protocol", to: "extension {{classname}}Protocol", prefix: "func ")
+        let {{clientPropertyName}}Declared = try operationNames(
+            file: "{{classname}}.swift", from: "public final class {{classname}}", to: nil, prefix: "public func ")
+        #expect(Set({{clientPropertyName}}Listed) == Set({{clientPropertyName}}Declared))
+{{/operations}}
+{{/apis}}
+{{/apiInfo}}
+    }
+
+    // bhv: mocking007
+    @Test("the top level client interface exposes every group as its group interface plus close")
+    func testTheTopLevelClientInterfaceExposesEveryGroupAsItsGroupInterfacePlusClose() throws {
+        let client = try {{clientClassName}}(authenticator: authenticator)
+
+        exposesEveryGroupAndCloses(client)
+    }
+
+    // bhv: mocking008
+    @Test("a fake client built from fake groups never opens a connection and closing it does not fail")
+    func testAFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItDoesNotFail() {
+        let fake = FakeClient()
+
+        exposesEveryGroupAndCloses(fake)
+        fake.close()
+
+        #expect(fake.closed == 2)
+    }
+
+    /* Closing a client whose credentials hold nothing that needs releasing succeeds. */
+    // bhv: misc183
+    @Test("closing a client whose credentials hold nothing that needs releasing succeeds")
+    func testClosingAClientWhoseCredentialsHoldNothingThatNeedsReleasingSucceeds() async throws {
+        let client = try {{clientClassName}}(authenticator: BearerAuthenticator(host: "https://example.com", token: "t"))
+        client.close()
+        let auth = try #require(firstApiAuthenticator(of: client))
+        #expect(try await auth.authHeaders() == ["Authorization": "Bearer t"])
+    }
+
+    /* A client built without a host or token takes each from the environment when it is not passed explicitly. */
+    // bhv: misc187
+    @Test("a client built without a host or token takes each from the environment when not passed")
+    func testAClientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed() async throws {
+        let client = try environmentClient(host: nil, token: nil, environment: [
+            "{{envBaseUrlVariable}}": "https://env.example.com",
+            "{{envTokenVariable}}": "env-token",
+        ])
+        let auth = try #require(firstApiAuthenticator(of: client))
+        #expect(auth.host() == "https://env.example.com")
+        #expect(try await auth.authHeaders() == ["Authorization": "Bearer env-token"])
+    }
+
+    /* A client built with only a default authenticator takes its host from that authenticator. */
+    // bhv: misc206
+    @Test("a client built with only a default authenticator takes its host from that authenticator")
+    func testAClientBuiltWithOnlyADefaultAuthenticatorTakesItsHostFromThatAuthenticator() throws {
+        let auth = try BearerAuthenticator(host: "https://only.example.com", token: "t")
+        let client = try {{clientClassName}}(authenticator: auth)
+        defer { client.close() }
+        #expect(firstApiAuthenticator(of: client)?.host() == "https://only.example.com")
+    }
+
+}

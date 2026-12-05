@@ -1,0 +1,500 @@
+# frozen_string_literal: true
+
+{{>api_info}}
+
+require 'base64'
+require 'minitest/autorun'
+require '{{gemName}}'
+
+# The entry point does not require the per-scheme wrappers: an autoloader maps
+# each file to its constant. Load them here, or the checks below would
+# enumerate only the generic authenticators and never see a wrapper.
+Dir[File.expand_path('../lib/{{modulePath}}/auth/**/*_authenticator.rb', File.dirname(__FILE__))].each { |file| require file }
+
+# The per-scheme authenticators subclass the generic ones, whose constructors
+# take positional arguments. A wrapper that took keywords instead would reject
+# the very call its base accepts, so no authenticator may require a keyword.
+# Answers every request with a token and a discovery document, and records the
+# URL and form body of the last request, for the generated scheme wrappers.
+class SchemeRecordingClient
+  attr_reader :url, :body
+
+  def send_request(_method, url, _headers, body, **_kwargs)
+    @url = url
+    @body = body
+    {{moduleName}}::ApiHttpResponse.new(
+      status_code: 200,
+      body: {
+        'access_token' => 'scheme_tok', 'expires_in' => 3600,
+        'authorization_endpoint' => 'https://auth.example.com/authorize',
+        'token_endpoint' => 'https://auth.example.com/token'
+      }.to_json,
+      headers: { 'content-type' => 'application/json' }
+    )
+  end
+end
+
+# Answers each token request with a refresh token that expires at once, so
+# the second call of a wrapper goes down the refresh grant, and records the URL
+# of every request in order.
+class SchemeRefreshingClient
+  attr_reader :urls
+
+  def initialize
+    @urls = []
+  end
+
+  def send_request(_method, url, _headers, _body, **_kwargs)
+    @urls << url
+    {{moduleName}}::ApiHttpResponse.new(
+      status_code: 200,
+      body: { 'access_token' => "tok_#{@urls.length}", 'refresh_token' => 'ref_tok', 'expires_in' => -1 }.to_json,
+      headers: { 'content-type' => 'application/json' }
+    )
+  end
+end
+
+describe 'scheme authenticators' do
+  parallelize_me!
+
+  def authenticator_classes
+    modules = [{{moduleName}}::Auth, {{moduleName}}::Auth::OAuth]
+    modules.flat_map { |mod| mod.constants.map { |name| mod.const_get(name) } }
+           .select { |const| const.is_a?(Class) && const < {{moduleName}}::Auth::Authenticator }
+  end
+
+  # bhv: langruby075
+  it 'the generated authenticators can be found in the gem' do
+    _(authenticator_classes).wont_be_empty
+  end
+
+  # bhv: langruby076
+  it 'scheme authenticators take positional arguments like their base authenticators' do
+    offenders = authenticator_classes.select do |klass|
+      klass.instance_method(:initialize).parameters.any? { |kind, _name| kind == :keyreq }
+    end
+    _(offenders.map(&:name)).must_equal([])
+  end
+
+  def wrappers_of(base)
+    authenticator_classes.select { |klass| klass < base }
+  end
+
+  # bhv: authapikey007
+  it 'generated scheme wrappers emit their key at their spec location' do
+    wrappers_of({{moduleName}}::Auth::ApiKeyAuthenticator).each do |klass|
+      auth = klass.new('https://api.example.com', 'wrapper-key')
+      emitted = [auth.auth_headers, auth.query_params, auth.cookie_params].reject(&:empty?)
+      _(emitted.length).must_equal 1, klass.name
+      _(emitted.first.values).must_equal ['wrapper-key'], klass.name
+      _(emitted.first.keys.first).wont_be_empty
+    end
+  end
+
+  # bhv: authapikey020
+  it 'every API key wrapper validates eagerly and redacts the key' do
+    wrappers_of({{moduleName}}::Auth::ApiKeyAuthenticator).each do |klass|
+      _(-> { klass.new('https://api.example.com', '') }).must_raise ArgumentError
+      _(klass.new('https://api.example.com', 'wrapper-key').inspect).wont_include 'wrapper-key'
+    end
+  end
+
+  # bhv: authapikey019
+  it 'wrappers reject an empty key at construction' do
+    wrappers_of({{moduleName}}::Auth::ApiKeyAuthenticator).each do |klass|
+      _(-> { klass.new('https://api.example.com', '') }).must_raise(ArgumentError, klass.name)
+    end
+  end
+
+  # bhv: authapikey025
+  it 'generated API key scheme wrappers mask the key in their debug output' do
+    wrappers_of({{moduleName}}::Auth::ApiKeyAuthenticator).each do |klass|
+      auth = klass.new('https://api.example.com', 'wrapper-key')
+      _(auth.inspect).wont_include 'wrapper-key', klass.name
+      _(auth.to_s).wont_include 'wrapper-key', klass.name
+      _(auth.inspect).must_include '***', klass.name
+    end
+  end
+{{#hasApiKeyHeaderNames}}
+
+  # bhv: auth006
+  it 'an API key in a header is sent under the header name the spec declares' do
+    emitted = wrappers_of({{moduleName}}::Auth::ApiKeyAuthenticator).flat_map do |klass|
+      klass.new('https://api.example.com', 'wrapper-key').auth_headers.keys
+    end
+{{#apiKeyHeaderNames}}
+    _(emitted).must_include '{{name}}'
+{{/apiKeyHeaderNames}}
+  end
+{{/hasApiKeyHeaderNames}}
+
+  # bhv: authbearer006
+  it 'generated scheme wrapper emits a bearer header and masks the token' do
+    wrappers_of({{moduleName}}::Auth::BearerAuthenticator).each do |klass|
+      auth = klass.new('https://api.example.com', 'wrapper-token')
+      _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer wrapper-token' }, klass.name)
+      _(auth.inspect).wont_include 'wrapper-token'
+    end
+  end
+
+  # bhv: authbasic002
+  it 'generated scheme wrapper emits a basic header and masks the password' do
+    wrappers_of({{moduleName}}::Auth::BasicAuthenticator).each do |klass|
+      auth = klass.new('https://api.example.com', 'alice', 's3cret')
+      _(auth.auth_headers).must_equal({ 'Authorization' => 'Basic YWxpY2U6czNjcmV0' }, klass.name)
+      _(auth.inspect).wont_include 's3cret'
+    end
+  end
+
+  # bhv: authbearer023
+  it 'generated bearer scheme wrappers emit a Bearer header and keep their own name' do
+    wrappers_of({{moduleName}}::Auth::BearerAuthenticator).each do |klass|
+      _(klass).wont_equal {{moduleName}}::Auth::BearerAuthenticator
+      _(klass.new('https://api.example.com', 'wrapper-token').auth_headers).must_equal({ 'Authorization' => 'Bearer wrapper-token' }, klass.name)
+    end
+  end
+
+  # bhv: misc193
+  it 'the Basic and Bearer scheme authenticators send the same header as their base authenticators' do
+    expected = {{moduleName}}::Auth::BasicAuthenticator.new('https://api.example.com', 'alice', 's3cret').auth_headers
+    wrappers_of({{moduleName}}::Auth::BasicAuthenticator).each do |klass|
+      _(klass.new('https://api.example.com', 'alice', 's3cret').auth_headers).must_equal(expected, klass.name)
+      _(-> { klass.new('https://api.example.com', 'ali:ce', 's3cret') }).must_raise ArgumentError
+    end
+
+    expected = {{moduleName}}::Auth::BearerAuthenticator.new('https://api.example.com', 'tok', env: {}).auth_headers
+    wrappers_of({{moduleName}}::Auth::BearerAuthenticator).each do |klass|
+      _(klass.new('https://api.example.com', 'tok', env: {}).auth_headers).must_equal(expected, klass.name)
+    end
+  end
+
+  # bhv: authbasic019
+  it 'generated basic scheme wrappers emit the same Basic header as the base authenticator' do
+    expected = {{moduleName}}::Auth::BasicAuthenticator.new('https://api.example.com', 'alice', 's3cret').auth_headers
+    wrappers_of({{moduleName}}::Auth::BasicAuthenticator).each do |klass|
+      _(klass.new('https://api.example.com', 'alice', 's3cret').auth_headers).must_equal(expected, klass.name)
+    end
+  end
+
+  # bhv: authbasic020
+  it 'a basic authenticator masks the password in its debug output' do
+    wrappers_of({{moduleName}}::Auth::BasicAuthenticator).each do |klass|
+      inspected = klass.new('https://api.example.com', 'alice', 's3cret').inspect
+      _(inspected).must_include klass.name
+      _(inspected).must_include 'password="***"'
+      _(inspected).wont_include 's3cret'
+    end
+  end
+
+  # One row per scheme: the wrapper, its generic base and the environment
+  # variable of each credential, as the generator named them.
+  def environment_schemes
+    [
+{{#schemeEnvironmentEntries}}
+      ['{{className}}', '{{baseClass}}', { {{#credentials}}'{{name}}' => '{{envName}}'{{^-last}}, {{/-last}}{{/credentials}} }]{{^-last}},{{/-last}}
+{{/schemeEnvironmentEntries}}
+    ]
+  end
+
+  def scheme_class(name)
+    authenticator_classes.find { |klass| klass.name.to_s.end_with?("::#{name}") }
+  end
+
+  def every_variable
+    environment_schemes.flat_map { |_name, _base, credentials| credentials.values }
+  end
+
+  # bhv: misc073
+  it 'the client provides a generated wrapper class for every security scheme the spec declares' do
+    environment_schemes.each { |name, _base, _credentials| _(scheme_class(name)).wont_be_nil }
+  end
+
+  # bhv: authscheme001
+  it 'a scheme reads its own credential variables from the environment' do
+    _(every_variable.uniq).must_equal every_variable
+  end
+
+  # bhv: langruby077
+  it 'each scheme wrapper is built from its own variables alone' do
+    environment_schemes.each do |name, _base, credentials|
+      env = credentials.values.to_h { |variable| [variable, "value-#{variable}"] }
+      _(scheme_class(name).new('https://api.example.com', env: env)).wont_be_nil
+    end
+  end
+
+  # bhv: auth004
+  it 'an authenticator with no credential source is refused at construction' do
+    environment_schemes.each do |name, _base, credentials|
+      credentials.each_value do |missing|
+        env = every_variable.reject { |variable| variable == missing }.to_h { |variable| [variable, "value-#{variable}"] }
+        _(-> { scheme_class(name).new('https://api.example.com', env: env) }).must_raise ArgumentError, "#{name} #{missing}"
+      end
+    end
+  end
+
+  # An empty variable is unset: the wrapper refuses to build and the error
+  # names the variable it was missing.
+  def assert_empty_variable_fails_naming_it(name)
+    credentials = environment_schemes.find { |scheme, _base, _credentials| scheme == name }.last
+    credentials.each_value do |empty|
+      env = every_variable.to_h { |variable| [variable, variable == empty ? '' : "value-#{variable}"] }
+      error = _(-> { scheme_class(name).new('https://api.example.com', env: env) }).must_raise ArgumentError
+      _(error.message).must_include empty
+    end
+  end
+
+  # bhv: authscheme011
+  it 'an empty environment variable of a second bearer scheme counts as unset and fails naming it' do
+    assert_empty_variable_fails_naming_it('ServiceTokenAuthenticator')
+  end
+
+  # bhv: authscheme012
+  it 'an empty API key scheme environment variable counts as unset and fails naming it' do
+    assert_empty_variable_fails_naming_it('InternalApiKeyAuthenticator')
+  end
+
+  # bhv: authscheme013
+  it 'an empty client credentials environment variable counts as unset and fails naming it' do
+    assert_empty_variable_fails_naming_it('MachineAuthClientCredentialsAuthenticator')
+  end
+
+  # bhv: authscheme014
+  it 'an empty password scheme environment variable counts as unset and fails naming it' do
+    assert_empty_variable_fails_naming_it('LegacyAuthPasswordAuthenticator')
+  end
+
+  # bhv: authscheme015
+  it 'an empty authorization code environment variable counts as unset and fails naming it' do
+    assert_empty_variable_fails_naming_it('UserAuthAuthorizationCodeAuthenticator')
+  end
+
+  # bhv: authscheme016
+  it 'an empty implicit scheme environment variable counts as unset and fails naming it' do
+    assert_empty_variable_fails_naming_it('BrowserAuthImplicitAuthenticator')
+  end
+
+  # bhv: auth003
+  it 'an empty or unset environment variable counts as no value' do
+    environment_schemes.each do |name, _base, credentials|
+      credentials.each_value do |empty|
+        env = every_variable.to_h { |variable| [variable, variable == empty ? '' : "value-#{variable}"] }
+        _(-> { scheme_class(name).new('https://api.example.com', env: env) }).must_raise ArgumentError, "#{name} #{empty}"
+      end
+    end
+  end
+
+  def assert_empty_variable_is_unset_and_named
+    environment_schemes.each do |name, _base, credentials|
+      credentials.each_value do |empty|
+        env = every_variable.to_h { |variable| [variable, variable == empty ? '' : "value-#{variable}"] }
+        error = _(-> { scheme_class(name).new('https://api.example.com', env: env) }).must_raise ArgumentError, "#{name} #{empty}"
+        _(error.message).must_include empty, name
+      end
+    end
+  end
+
+  # bhv: authscheme004
+  it 'an empty environment variable for the Admin Basic scheme counts as unset' do
+    assert_empty_variable_is_unset_and_named
+  end
+
+  # bhv: authscheme005
+  it 'an empty environment variable for the Api Key Header scheme counts as unset' do
+    assert_empty_variable_is_unset_and_named
+  end
+
+  # bhv: authscheme006
+  it 'an empty environment variable for the Api Key Query scheme counts as unset' do
+    assert_empty_variable_is_unset_and_named
+  end
+
+  # bhv: authscheme007
+  it 'an empty environment variable for the Session Cookie scheme counts as unset' do
+    assert_empty_variable_is_unset_and_named
+  end
+
+  # bhv: authscheme008
+  it 'an empty environment variable for the Sso Auth scheme counts as unset' do
+    assert_empty_variable_is_unset_and_named
+  end
+
+  # bhv: misc208
+  it 'an environment variable set to an empty value is treated as unset by the implicit authenticator' do
+    assert_empty_variable_is_unset_and_named
+  end
+
+  # bhv: authscheme010
+  it 'an empty bearer scheme environment variable counts as unset and fails naming it' do
+    environment_schemes.each do |name, base, credentials|
+      next unless base == 'BearerAuthenticator'
+
+      credentials.each_value do |empty|
+        env = every_variable.to_h { |variable| [variable, variable == empty ? '' : "value-#{variable}"] }
+        error = _(-> { scheme_class(name).new('https://api.example.com', env: env) }).must_raise(ArgumentError, name)
+        _(error.message).must_include empty, name
+      end
+    end
+  end
+
+  # bhv: auth041
+  it 'a value passed to a constructor takes precedence over the same environment variable' do
+    environment_schemes.each do |name, base, credentials|
+      env = credentials.values.to_h { |variable| [variable, "value-#{variable}"] }
+      next unless base == 'BearerAuthenticator'
+      _(scheme_class(name).new('https://api.example.com', 'given', env: env).auth_headers).must_equal({ 'Authorization' => 'Bearer given' }, name)
+    end
+  end
+
+  # bhv: authscheme009
+  it 'a credential passed explicitly wins over its environment variable' do
+    environment_schemes.each do |name, base, credentials|
+      env = credentials.values.to_h { |variable| [variable, "value-#{variable}"] }
+      klass = scheme_class(name)
+      case base
+      when 'BearerAuthenticator'
+        _(klass.new('https://api.example.com', 'given', env: env).auth_headers).must_equal({ 'Authorization' => 'Bearer given' }, name)
+      when 'ApiKeyAuthenticator'
+        auth = klass.new('https://api.example.com', 'given', env: env)
+        _([auth.auth_headers, auth.query_params, auth.cookie_params].flat_map(&:values)).must_equal ['given'], name
+      when 'BasicAuthenticator'
+        auth = klass.new('https://api.example.com', 'given', 'pw', env: env)
+        _(auth.auth_headers['Authorization']).must_equal "Basic #{Base64.strict_encode64('given:pw')}", name
+      end
+    end
+  end
+
+  # bhv: lifecycle025
+  it 'reads the environment once when the authenticator is built' do
+    environment_schemes.each do |name, base, credentials|
+      next unless base == 'BearerAuthenticator'
+
+      variable = credentials.values.first
+      env = { variable => 'first' }
+      auth = scheme_class(name).new('https://api.example.com', env: env)
+      env[variable] = 'second'
+      _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer first' }, name)
+    end
+
+    basic_env = { 'ACCOUNT_USER' => 'carol', 'ACCOUNT_PASS' => 'first' }
+    basic = {{moduleName}}::Auth::BasicAuthenticator.new(
+      'https://api.example.com', env: basic_env, username_env: 'ACCOUNT_USER', password_env: 'ACCOUNT_PASS'
+    )
+    basic_env['ACCOUNT_PASS'] = 'second'
+    _(basic.auth_headers['Authorization']).must_equal 'Basic Y2Fyb2w6Zmlyc3Q='
+
+    api_key_env = { 'OTHER_KEY' => 'first' }
+    api_key = {{moduleName}}::Auth::ApiKeyAuthenticator.new(
+      'https://api.example.com', 'X-Api-Key', nil, {{moduleName}}::Auth::ApiKeyLocation::HEADER,
+      env: api_key_env, api_key_env: 'OTHER_KEY'
+    )
+    api_key_env['OTHER_KEY'] = 'second'
+    _(api_key.auth_headers).must_equal('X-Api-Key' => 'first')
+  end
+
+  # bhv: langruby078
+  it 'a Bearer scheme wrapper takes its token provider after the variable' do
+    environment_schemes.each do |name, base, credentials|
+      next unless base == 'BearerAuthenticator'
+
+      variable = credentials.values.first
+      auth = scheme_class(name).new('https://api.example.com', token_provider: -> { 'from-provider' }, env: {})
+      _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer from-provider' }, name)
+      auth = scheme_class(name).new('https://api.example.com', token_provider: -> { 'from-provider' }, env: { variable => 'from-env' })
+      _(auth.auth_headers).must_equal({ 'Authorization' => 'Bearer from-provider' }, name)
+    end
+  end
+
+  # bhv: authoauthtwoclientcred009
+  it 'scheme wrapper sends the spec scopes to the spec token url' do
+    wrappers_of({{moduleName}}::Auth::OAuth::OAuth2ClientCredentialsAuthenticator).each do |klass|
+      client = SchemeRecordingClient.new
+      auth = klass.new('https://api.example.com', 'wrapper_id', 'wrapper_secret')
+      auth.api_client = client
+      auth.auth_headers
+      _(client.url).must_match(%r{\Ahttps://}, klass.name)
+      _(client.body).must_match(/scope=\S+/, klass.name)
+    end
+  end
+
+  # bhv: authoauthtwoauthcode020
+  it 'the authorization code scheme wrapper sends the spec scopes and urls' do
+    wrappers_of({{moduleName}}::Auth::OAuth::OAuth2AuthorizationCodeAuthenticator).each do |klass|
+      auth = klass.new('https://api.example.com', 'wrapper_id', 'wrapper_secret', 'https://app.example.com/callback')
+      url = auth.build_authorization_url
+      _(url).must_match(%r{\Ahttps://}, klass.name)
+      _(url).must_match(/[?&]scope=\S+/, klass.name)
+    end
+  end
+
+  # bhv: authscheme002
+  it 'explicit arguments need no environment' do
+    environment_schemes.each do |name, base, _credentials|
+      klass = scheme_class(name)
+      case base
+      when 'BearerAuthenticator'
+        _(klass.new('https://api.example.com', 'given', env: {}).auth_headers).must_equal({ 'Authorization' => 'Bearer given' }, name)
+      when 'ApiKeyAuthenticator'
+        auth = klass.new('https://api.example.com', 'given', env: {})
+        _([auth.auth_headers, auth.query_params, auth.cookie_params].flat_map(&:values)).must_equal ['given'], name
+      when 'BasicAuthenticator'
+        auth = klass.new('https://api.example.com', 'given', 'pw', env: {})
+        _(auth.auth_headers['Authorization']).must_equal "Basic #{Base64.strict_encode64('given:pw')}", name
+      end
+    end
+  end
+
+{{#schemeEnvironmentEntries}}
+{{#metadataUrlTest}}
+  # bhv: authscheme700
+  it 'a scheme that declares a metadata URL exposes it as a constant on its wrapper' do
+    _(scheme_class('{{className}}')::METADATA_URL).must_equal {{{metadataUrlLiteral}}}
+  end
+
+{{/metadataUrlTest}}
+{{/schemeEnvironmentEntries}}
+  # bhv: authoauthtwoimplicit006
+  it 'generated scheme wrapper uses its spec url and scopes' do
+    wrappers_of({{moduleName}}::Auth::OAuth::OAuth2ImplicitAuthenticator).each do |klass|
+      url = klass.new('https://api.example.com', 'wrapper_id').build_authorization_url
+      _(url).must_match(%r{\Ahttps://}, klass.name)
+      _(url).must_match(/[?&]scope=\S+/, klass.name)
+    end
+  end
+
+  # bhv: authoauthtwoauthcode020
+  it 'the password scheme wrapper sends the spec scopes and urls' do
+    wrappers_of({{moduleName}}::Auth::OAuth::OAuth2PasswordAuthenticator).each do |klass|
+      client = SchemeRecordingClient.new
+      auth = klass.new('https://api.example.com', 'wrapper_id', 'wrapper_secret', 'wrapper_user', 'wrapper_pass')
+      auth.api_client = client
+      auth.auth_headers
+      _(client.url).must_match(%r{\Ahttps://}, klass.name)
+      _(client.body).must_match(/scope=\S+/, klass.name)
+    end
+  end
+
+  # bhv: authoauthtwopassword022
+  it 'the password wrapper sends the first grant to the token URL and refreshes at its URL' do
+    wrappers_of({{moduleName}}::Auth::OAuth::OAuth2PasswordAuthenticator).each do |klass|
+      client = SchemeRefreshingClient.new
+      auth = klass.new('https://api.example.com', 'wrapper_id', 'wrapper_secret', 'wrapper_user', 'wrapper_pass')
+      auth.api_client = client
+      auth.auth_headers
+      auth.auth_headers
+      expected = [auth.instance_variable_get(:@token_url), auth.instance_variable_get(:@refresh_url)]
+      _(client.urls).must_equal(expected, klass.name)
+    end
+  end
+
+  # bhv: authoidc012
+  it 'generated scheme wrapper discovers from its spec url and sends the open id scope' do
+    wrappers_of({{moduleName}}::Auth::OAuth::OpenIdConnectAuthenticator).each do |klass|
+      client = SchemeRecordingClient.new
+      auth = klass.new('https://api.example.com', 'wrapper_id', 'wrapper_secret', 'https://app.example.com/callback')
+      auth.api_client = client
+      url = auth.build_authorization_url
+      _(client.url).must_match(%r{/\.well-known/openid-configuration\z}, klass.name)
+      _(url).must_match(/scope=[^&]*openid/, klass.name)
+    end
+  end
+end

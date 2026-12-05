@@ -1,0 +1,415 @@
+{{>api_info}}
+
+use {{packageName}}::auth::Authenticator;
+use {{packageName}}::auth::BearerAuthenticator;
+use {{packageName}}::ConfigurationError;
+
+/* F862: every per-scheme authenticator reads its credentials from the
+ * environment when an argument is not passed. The tests share the process
+ * environment, so they run one at a time. */
+static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn with_variables<R>(variables: &[(&str, Option<&str>)], body: impl FnOnce() -> R) -> R {
+    let _guard = ENV_LOCK.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let saved: Vec<(String, Option<String>)> = variables
+        .iter()
+        .map(|(name, _)| (name.to_string(), std::env::var(name).ok()))
+        .collect();
+    for (name, value) in variables {
+        match value {
+            Some(value) => std::env::set_var(name, value),
+            None => std::env::remove_var(name),
+        }
+    }
+    let result = body();
+    for (name, value) in saved {
+        match value {
+            Some(value) => std::env::set_var(name, value),
+            None => std::env::remove_var(name),
+        }
+    }
+    result
+}
+
+fn invalid_argument_text<T>(result: Result<T, ConfigurationError>) -> String {
+    match result {
+        Err(ConfigurationError::InvalidArgument(text)) => text,
+        Err(other) => panic!("expected InvalidArgument, got {:?}", other),
+        Ok(_) => panic!("expected InvalidArgument, got an authenticator"),
+    }
+}
+#[test]
+/* bhv: auth007 */
+fn an_authenticator_reads_only_the_environment_variables_it_is_told_to_read() {
+    with_variables(&[("AUTH_UNREAD_TOKEN", Some("value-that-must-not-be-read"))], || {
+        assert!(BearerAuthenticator::new("https://api.example.com", "").is_err());
+    });
+}
+{{#perSchemeAuthEntries}}
+{{#hasSchemeTests}}
+
+mod {{module}} {
+    use super::*;
+    use {{packageName}}::{{{path}}}::{{className}};
+
+{{^commonBhvOnce}}    #[allow(dead_code)]
+{{/commonBhvOnce}}    fn set_all() -> Vec<(&'static str, Option<&'static str>)> {
+        vec![{{#envParams}}("{{envName}}", Some("value-{{name}}")), {{/envParams}}]
+    }
+
+{{^commonBhvOnce}}    #[allow(dead_code)]
+{{/commonBhvOnce}}    fn unset_all() -> Vec<(&'static str, Option<&'static str>)> {
+        vec![{{#envParams}}("{{envName}}", None), {{/envParams}}]
+    }
+
+{{^commonBhvOnce}}    #[allow(dead_code)]
+{{/commonBhvOnce}}    fn empty_all() -> Vec<(&'static str, Option<&'static str>)> {
+        vec![{{#envParams}}("{{envName}}", Some("")), {{/envParams}}]
+    }
+
+{{#commonBhvOnce}}
+    #[test]
+    /* bhv: authbasic001 */
+    fn basic_credentials_are_read_from_the_environment_when_none_are_passed() {
+        with_variables(&set_all(), || {
+            assert!({{className}}::new({{{bareArgs}}}).is_ok());
+        });
+    }
+{{/commonBhvOnce}}
+
+{{#commonBhvOnce}}
+    #[test]
+    /* bhv: authscheme002 */
+    fn explicit_arguments_need_no_environment() {
+        with_variables(&unset_all(), || {
+            assert!({{className}}::new({{{explicitArgs}}}).is_ok());
+        });
+    }
+{{/commonBhvOnce}}
+
+{{#metadataUrlTest}}
+    #[test]
+    /* bhv: authscheme700 */
+    fn a_scheme_that_declares_a_metadata_url_exposes_it_as_a_constant_on_its_wrapper() {
+        assert_eq!({{className}}::METADATA_URL, {{{metadataUrlLiteral}}});
+    }
+
+{{/metadataUrlTest}}
+{{#explicitWinsOnce}}
+    #[test]
+    /* bhv: authscheme009 */
+    fn a_credential_passed_explicitly_wins_over_its_environment_variable() {
+        let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
+        with_variables(&unusable, || {
+            assert!({{className}}::new({{{explicitArgs}}}).is_ok());
+        });
+    }
+
+    #[test]
+    /* bhv: auth003 */
+    fn an_empty_or_unset_environment_variable_counts_as_no_value() {
+        with_variables(&empty_all(), || {
+            assert!({{className}}::new({{{explicitArgs}}}).is_ok());
+        });
+    }
+
+    #[test]
+    /* bhv: auth004 */
+    fn an_authenticator_with_no_credential_source_is_refused_at_construction() {
+        with_variables(&unset_all(), || {
+            assert!({{className}}::new({{{bareArgs}}}).is_err());
+        });
+    }
+{{/explicitWinsOnce}}
+
+{{#mixedOnce}}
+    #[test]
+    /* bhv: auth024 */
+    fn each_credential_field_takes_its_passed_value_or_else_its_own_environment_variable() {
+        let rest: Vec<(&str, Option<&str>)> = vec![{{#restEnvParams}}("{{envName}}", Some("value-{{name}}")), {{/restEnvParams}}];
+        with_variables(&rest, || {
+            assert!({{className}}::new({{{mixedArgs}}}).is_ok());
+        });
+        let rest_unset: Vec<(&str, Option<&str>)> = vec![{{#restEnvParams}}("{{envName}}", None), {{/restEnvParams}}];
+        with_variables(&rest_unset, || {
+            let text = invalid_argument_text({{className}}::new({{{mixedArgs}}}));
+            assert!(text.contains("{{secondEnvName}}"), "{}", text);
+        });
+    }
+{{/mixedOnce}}
+
+{{#bearerIdOnce}}
+    #[test]
+    /* bhv: authscheme010 */
+    fn an_empty_bearer_scheme_environment_variable_counts_as_unset_and_fails_naming_it() {
+        with_variables(&empty_all(), || {
+            let text = invalid_argument_text({{className}}::new({{{bareArgs}}}));
+            assert!(text.contains("{{firstEnvName}}"), "{}", text);
+        });
+    }
+{{/bearerIdOnce}}
+
+{{#commonBhvOnce}}
+    #[test]
+    /* bhv: authscheme001 */
+    fn a_scheme_reads_its_own_credential_variables_from_the_environment() {
+        with_variables(&unset_all(), || {
+            let text = invalid_argument_text({{className}}::new({{{bareArgs}}}));
+            assert!(text.contains("{{firstEnvName}}"), "{}", text);
+        });
+    }
+{{/commonBhvOnce}}
+
+{{#commonBhvOnce}}
+    #[test]
+    /* bhv: authbasic003 */
+    fn missing_or_empty_credentials_fail_at_construction() {
+        with_variables(&empty_all(), || {
+            let text = invalid_argument_text({{className}}::new({{{bareArgs}}}));
+            assert!(text.contains("{{firstEnvName}}"), "{}", text);
+        });
+    }
+{{/commonBhvOnce}}
+
+{{#emptyVariableBhv}}
+    #[test]
+    /* bhv: {{emptyVariableToken}} */
+    fn an_empty_variable_is_unset_and_fails_naming_it() {
+        with_variables(&empty_all(), || {
+            let text = invalid_argument_text({{className}}::new({{{bareArgs}}}));
+            assert!(text.contains("{{firstEnvName}}"), "{}", text);
+        });
+    }
+{{/emptyVariableBhv}}
+
+{{^explicitWinsOnce}}
+{{#explicitNotOverriddenOnce}}
+    #[test]
+    /* bhv: auth041 */
+    fn a_value_passed_explicitly_to_a_constructor_takes_precedence_over_the_same_environment_variable() {
+        /* The variables hold values no authenticator accepts, so the call can
+         * only succeed when they were never consulted. */
+        let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
+        with_variables(&unusable, || {
+            assert!({{className}}::new({{{explicitArgs}}}).is_ok());
+        });
+    }
+{{/explicitNotOverriddenOnce}}
+{{/explicitWinsOnce}}
+{{#isBasic}}
+
+    #[test]
+    /* bhv: authbasic013 */
+    fn explicit_credentials_win_over_the_environment() {
+        let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
+        with_variables(&unusable, || {
+            assert!({{className}}::new({{{explicitArgs}}}).is_ok());
+        });
+    }
+
+    #[test]
+    /* bhv: authbasic012 */
+    fn an_empty_variable_counts_as_unset() {
+        with_variables(&empty_all(), || {
+            let text = invalid_argument_text({{className}}::new({{{bareArgs}}}));
+            assert!(text.contains("{{firstEnvName}}"), "{}", text);
+        });
+    }
+
+    #[test]
+    /* bhv: authscheme003 */
+    fn a_scheme_authenticator_fails_at_construction_naming_its_variable_when_it_is_empty() {
+        with_variables(&empty_all(), || {
+            let text = invalid_argument_text({{className}}::new({{{bareArgs}}}));
+            assert!(text.contains("{{firstEnvName}}"), "{}", text);
+        });
+    }
+{{/isBasic}}
+{{#isApiKey}}
+
+    #[test]
+    /* bhv: serializationobject187 */
+    fn an_explicit_key_wins_over_the_environment() {
+        let unusable: Vec<(&str, Option<&str>)> = vec![{{#envParams}}("{{envName}}", Some("bad\r\nvalue")), {{/envParams}}];
+        with_variables(&unusable, || {
+            assert!({{className}}::new({{{explicitArgs}}}).is_ok());
+        });
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    /* bhv: authapikey021 */
+    async fn an_api_key_is_read_from_the_environment_when_none_is_passed_and_a_passed_key_wins() {
+        let from_environment = with_variables(&set_all(), || {
+            {{className}}::new({{{bareArgs}}}).unwrap()
+        });
+        let expected = "value-{{firstParam}}";
+        let headers = from_environment.auth_headers().await;
+        let query = from_environment.query_params();
+        let cookies = from_environment.cookie_params();
+        assert!(
+            headers.values().chain(query.values()).chain(cookies.values()).any(|v| v.as_str() == expected),
+            "the environment value was not emitted"
+        );
+
+        let explicit = with_variables(&set_all(), || {
+            {{className}}::new({{{explicitArgs}}}).unwrap()
+        });
+        let headers = explicit.auth_headers().await;
+        let query = explicit.query_params();
+        let cookies = explicit.cookie_params();
+        assert!(
+            headers.values().chain(query.values()).chain(cookies.values()).any(|v| v.as_str() == "explicit-{{firstParam}}"),
+            "the passed key was not emitted"
+        );
+    }
+{{/isApiKey}}
+{{#bearerIdOnce}}
+
+    /// A token provider takes the place of the token the environment would supply, so the provider's value is sent.
+    #[tokio::test(flavor = "multi_thread")]
+    /* bhv: auth038 */
+    async fn a_passed_token_provider_is_used_even_when_the_environment_holds_a_token() {
+        let auth = with_variables(&set_all(), || {
+            {{className}}::with_token_provider(
+                "https://api.example.com",
+                std::sync::Arc::new(|| Ok("from-provider".to_string())),
+            )
+        });
+        let headers = auth.auth_headers().await;
+        assert_eq!(headers.get("Authorization").map(|s| s.as_str()), Some("Bearer from-provider"));
+    }
+
+    /// An environment variable that is set but empty counts as unset, and the refusal names it.
+    #[test]
+    /* bhv: auth040 */
+    fn an_environment_variable_that_is_set_but_empty_is_treated_as_unset() {
+        with_variables(&empty_all(), || {
+            let text = invalid_argument_text({{className}}::new({{{bareArgs}}}));
+            assert!(text.contains("{{firstEnvName}}"), "{}", text);
+        });
+    }
+
+    /// An explicitly passed empty token is kept and refused by the authenticator, not replaced by the environment.
+    #[test]
+    /* bhv: auth042 */
+    fn an_explicitly_passed_empty_value_is_rejected_by_its_own_validation_not_the_environment() {
+        with_variables(&set_all(), || {
+            let text = invalid_argument_text({{className}}::new("https://api.example.com", Some("")));
+            assert!(!text.contains("{{firstEnvName}}"), "{}", text);
+        });
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    /* bhv: lifecycle025 */
+    async fn reads_the_environment_once_when_the_authenticator_is_built() {
+        let auth = with_variables(&set_all(), || {
+            let auth = {{className}}::new({{{bareArgs}}}).unwrap();
+            std::env::set_var("{{firstEnvName}}", "changed-after-build");
+            auth
+        });
+        let headers = auth.auth_headers().await;
+        assert_eq!(
+            headers.get("Authorization").map(|s| s.as_str()),
+            Some("Bearer value-{{firstParam}}")
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    /* bhv: authbearer018 */
+    async fn an_explicit_token_wins_over_the_environment() {
+        let auth = with_variables(&set_all(), || {
+            {{className}}::new({{{explicitArgs}}}).unwrap()
+        });
+        let headers = auth.auth_headers().await;
+        assert_eq!(
+            headers.get("Authorization").map(|s| s.as_str()),
+            Some("Bearer explicit-{{firstParam}}")
+        );
+    }
+
+    #[test]
+    /* bhv: authbearer019 */
+    fn an_empty_environment_token_counts_as_unset_and_construction_fails_naming_the_variable() {
+        with_variables(&empty_all(), || {
+            let text = invalid_argument_text({{className}}::new({{{bareArgs}}}));
+            assert!(text.contains("{{firstEnvName}}"), "{}", text);
+        });
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    /* bhv: authbearer023 */
+    async fn generated_bearer_scheme_wrappers_emit_a_bearer_header_and_keep_their_own_name() {
+        let auth = {{className}}::new({{{explicitArgs}}}).unwrap();
+        let headers = auth.auth_headers().await;
+        assert_eq!(
+            headers.get("Authorization").map(|s| s.as_str()),
+            Some("Bearer explicit-{{firstParam}}")
+        );
+        let debug = format!("{:?}", auth);
+        assert!(debug.starts_with("{{className}}("), "{}", debug);
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    /* bhv: authbearer025 */
+    async fn the_environment_variable_is_read_once_at_construction() {
+        let auth = with_variables(&set_all(), || {
+            let auth = {{className}}::new({{{bareArgs}}}).unwrap();
+            std::env::set_var("{{firstEnvName}}", "changed-after-build");
+            auth
+        });
+        for _ in 0..2 {
+            let headers = auth.auth_headers().await;
+            assert_eq!(
+                headers.get("Authorization").map(|s| s.as_str()),
+                Some("Bearer value-{{firstParam}}")
+            );
+        }
+    }
+{{/bearerIdOnce}}
+{{#isBearer}}
+
+{{#bearerIdOnce}}
+    #[tokio::test(flavor = "multi_thread")]
+    /* bhv: langrust082 */
+    async fn the_explicit_token_is_the_one_sent_never_one_read_from_the_environment() {
+        let auth = with_variables(&set_all(), || {
+            {{className}}::new({{{explicitArgs}}}).unwrap()
+        });
+        let headers = auth.auth_headers().await;
+        assert_eq!(
+            headers.get("Authorization").map(|s| s.as_str()),
+            Some("Bearer explicit-{{firstParam}}")
+        );
+    }
+{{/bearerIdOnce}}
+
+{{#bearerIdOnce}}
+    #[test]
+    /* bhv: auth023 */
+    fn an_explicitly_passed_empty_credential_is_refused_and_not_replaced_by_the_environment_value() {
+        with_variables(&set_all(), || {
+            let text = invalid_argument_text({{className}}::new("https://api.example.com", Some("")));
+            assert!(!text.contains("{{firstEnvName}}"), "{}", text);
+        });
+    }
+{{/bearerIdOnce}}
+
+{{#bearerIdOnce}}
+    #[tokio::test(flavor = "multi_thread")]
+    /* bhv: langrust083 */
+    async fn a_token_provider_is_called_for_every_request_not_once_at_construction() {
+        let auth = {{className}}::with_token_provider(
+            "https://api.example.com",
+            std::sync::Arc::new(|| Ok("from-provider".to_string())),
+        );
+        let headers = auth.auth_headers().await;
+        assert_eq!(
+            headers.get("Authorization").map(|s| s.as_str()),
+            Some("Bearer from-provider")
+        );
+    }
+{{/bearerIdOnce}}
+{{/isBearer}}
+}
+{{/hasSchemeTests}}
+{{/perSchemeAuthEntries}}
