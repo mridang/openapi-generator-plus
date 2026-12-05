@@ -2233,6 +2233,32 @@ public static class ObjectSerializerTest
         }
     }
 
+    {{! An integer enum declared inline on a property (Allowance.grade) is not a }}
+    {{! top-level enum, but it must read and write a JSON number like one. }}
+    public class InlineIntegerEnumPropertyTests
+    {
+        private readonly ObjectSerializer _serializer = new();
+
+        [Fact(DisplayName = "an inline integer enum property decodes from a JSON number to its member")]
+        [Trait("bhv", "serializationobject900")]
+        public void InlineIntegerEnumPropertyDecodesFromAJsonNumberToItsMember()
+        {
+            var allowance = _serializer.Deserialize<Allowance>("{\"grade\":2}");
+            Assert.NotNull(allowance);
+            Assert.Equal(Allowance.GradeEnum.Number2, allowance!.Grade);
+        }
+
+        [Fact(DisplayName = "an inline integer enum property re-encodes as a JSON number after decode")]
+        [Trait("bhv", "serializationobject901")]
+        public void InlineIntegerEnumPropertyReEncodesAsAJsonNumberAfterDecode()
+        {
+            var allowance = _serializer.Deserialize<Allowance>("{\"grade\":3}");
+            var json = _serializer.Serialize(allowance);
+            Assert.Contains("\"grade\":3", json, StringComparison.Ordinal);
+            Assert.DoesNotContain("\"grade\":\"3\"", json, StringComparison.Ordinal);
+        }
+    }
+
     {{! Scenario 1 — integer-backed enum wire form. }}
     {{! Priority is an integer-backed enum (Number1=1, Number2=2, ...). It }}
     {{! must round-trip as a JSON NUMBER (2, not "2"): the generated }}
