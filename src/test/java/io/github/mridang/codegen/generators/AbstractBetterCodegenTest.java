@@ -34,6 +34,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -2844,5 +2845,120 @@ class AbstractBetterCodegenTest {
         codegen("java").applyCentralModelImports(all);
 
         assertEquals(Set.of("Pet", "JsonValue"), order.imports);
+    }
+
+    /** Where each language's generated golden lives, the models directory and the source extension. */
+    private static final class GoldenLanguage {
+        private final String root;
+        private final String models;
+        private final String extension;
+        private final Pattern declaration;
+        private final Pattern importStatement;
+        private final Pattern comment;
+
+        GoldenLanguage(String root, String models, String extension, Pattern declaration,
+                Pattern importStatement, Pattern comment) {
+            this.root = root;
+            this.models = models;
+            this.extension = extension;
+            this.declaration = declaration;
+            this.importStatement = importStatement;
+            this.comment = comment;
+        }
+
+        String root() { return root; }
+        String models() { return models; }
+        String extension() { return extension; }
+        Pattern declaration() { return declaration; }
+        Pattern importStatement() { return importStatement; }
+        Pattern comment() { return comment; }
+    }
+
+    /** A quoted literal, whose text names a type at runtime but is not a code reference. */
+    private static final Pattern STRING_LITERAL = Pattern.compile("\"[^\"\\n]*\"|'[^'\\n]*'|`[^`]*`");
+
+    private static final Map<String, GoldenLanguage> GOLDEN_LANGUAGES = Map.of(
+            "python", new GoldenLanguage("python/petstore_client", "python/petstore_client/models", ".py",
+                    Pattern.compile("(?m)^class (\\w+)"),
+                    Pattern.compile("(?m)^(?:from|import) [^\\n]*"),
+                    Pattern.compile("(?s)\"\"\".*?\"\"\"|'''.*?'''|#[^\\n]*")),
+            "node", new GoldenLanguage("node/src", "node/src/models", ".ts",
+                    Pattern.compile("(?m)^export (?:abstract )?(?:class|interface|type|enum|const) (\\w+)"),
+                    Pattern.compile("(?s)import\\s[^;]*?from\\s*['\"][^'\"]*['\"];?|(?m)^import ['\"][^'\"]*['\"];?"
+                            + "|(?s)export\\s*\\{[^}]*\\}\\s*from\\s*['\"][^'\"]*['\"];?"),
+                    Pattern.compile("(?s)/\\*.*?\\*/|//[^\\n]*")),
+            "dart", new GoldenLanguage("dart/lib", "dart/lib/src/models", ".dart",
+                    Pattern.compile("(?m)^(?:abstract )?(?:class|enum|mixin) (\\w+)"),
+                    Pattern.compile("(?m)^(?:import|export) [^;]*;"),
+                    Pattern.compile("(?s)/\\*.*?\\*/|//[^\\n]*")));
+
+    /**
+     * Every golden file of a language that imports each model by path (Python, Node, Dart) must
+     * import every model class it references. A reference with no import line naming the class or
+     * its file is a missing import.
+     */
+    @Test
+    @DisplayName("every golden file imports each model class it references")
+    void everyGoldenFileImportsTheModelsItReferences() throws IOException {
+        final Path generated = Path.of("src", "spec", "resources", "generated");
+        final List<String> missing = new ArrayList<>();
+        for (final Map.Entry<String, GoldenLanguage> entry : GOLDEN_LANGUAGES.entrySet()) {
+            final GoldenLanguage lang = entry.getValue();
+            final Path modelsDir = generated.resolve(lang.models());
+            final Map<String, String> stemByModel = new java.util.TreeMap<>();
+            try (Stream<Path> files = Files.list(modelsDir)) {
+                for (final Path file : files.sorted().collect(Collectors.toList())) {
+                    if (!Files.isRegularFile(file) || !file.getFileName().toString().endsWith(lang.extension())) {
+                        continue;
+                    }
+                    final String stem = stripExtension(file.getFileName().toString(), lang.extension());
+                    final java.util.regex.Matcher m = lang.declaration().matcher(Files.readString(file));
+                    while (m.find()) {
+                        stemByModel.put(m.group(1), stem);
+                    }
+                }
+            }
+            try (Stream<Path> files = Files.walk(generated.resolve(lang.root()))) {
+                for (final Path file : files.sorted().collect(Collectors.toList())) {
+                    if (!Files.isRegularFile(file) || !file.getFileName().toString().endsWith(lang.extension())) {
+                        continue;
+                    }
+                    final String source = Files.readString(file);
+                    final String imports = joinMatches(lang.importStatement().matcher(source));
+                    final String code = lang.importStatement().matcher(STRING_LITERAL.matcher(
+                            lang.comment().matcher(source).replaceAll("")).replaceAll("")).replaceAll("");
+                    final Set<String> ownNames = new java.util.HashSet<>();
+                    final java.util.regex.Matcher declared = lang.declaration().matcher(source);
+                    while (declared.find()) {
+                        ownNames.add(declared.group(1));
+                    }
+                    for (final Map.Entry<String, String> model : stemByModel.entrySet()) {
+                        final String name = model.getKey();
+                        if (ownNames.contains(name) || !Pattern.compile("(?<![\\w.])" + name + "(?![\\w]|[ \\t]*:)").matcher(code).find()) {
+                            continue;
+                        }
+                        final boolean imported = Pattern.compile("\\b" + name + "\\b").matcher(imports).find()
+                                || Pattern.compile("(?<![\\w-])" + Pattern.quote(model.getValue()) + "(?![\\w-])")
+                                        .matcher(imports).find();
+                        if (!imported) {
+                            missing.add(generated.relativize(file) + " references " + name);
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue(missing.isEmpty(), "missing model imports:\n" + String.join("\n", missing));
+    }
+
+    private static String stripExtension(String fileName, String extension) {
+        return fileName.substring(0, fileName.length() - extension.length());
+    }
+
+    private static String joinMatches(java.util.regex.Matcher matcher) {
+        final List<String> found = new ArrayList<>();
+        while (matcher.find()) {
+            found.add(matcher.group());
+        }
+        return String.join("\n", found);
     }
 }
