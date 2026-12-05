@@ -22,6 +22,7 @@ import java.net.URI
 import java.time.Duration
 import java.time.LocalDate
 import kotlin.collections.List
+import kotlin.collections.Map
 
 @Serializable
 data class NativeValues(
@@ -106,6 +107,28 @@ data class NativeValues(
      */
     @SerialName("contact")
     val contact: String? = null,
+    /**
+     * The `labels` property.
+     */
+    @SerialName("labels")
+    val labels: Map<String, String>?,
+    /**
+     * The `tags` property.
+     */
+    @SerialName("tags")
+    @com.example.petstore.WritesNull
+    val tags: List<String>? = null,
+    /**
+     * The `aliases` property.
+     */
+    @SerialName("aliases")
+    @com.example.petstore.WritesNull
+    val aliases: Map<String, String>? = null,
+    /**
+     * The `counters` property.
+     */
+    @SerialName("counters")
+    val counters: Map<String, Long>,
 ) {
     /* Kotlin's synthesized data-class equals/hashCode compare Array and
      * ByteArray by reference identity (and List<ByteArray> bottoms out in
@@ -148,6 +171,10 @@ data class NativeValues(
         }
         if (host != other.host) return false
         if (contact != other.contact) return false
+        if (labels != other.labels) return false
+        if (tags != other.tags) return false
+        if (aliases != other.aliases) return false
+        if (counters != other.counters) return false
         return true
     }
 
@@ -164,6 +191,10 @@ data class NativeValues(
         result = 31 * result + (since?.hashCode() ?: 0)
         result = 31 * result + (host?.hashCode() ?: 0)
         result = 31 * result + (contact?.hashCode() ?: 0)
+        result = 31 * result + (labels?.hashCode() ?: 0)
+        result = 31 * result + (tags?.hashCode() ?: 0)
+        result = 31 * result + (aliases?.hashCode() ?: 0)
+        result = 31 * result + counters.hashCode()
         return result
     }
 
@@ -186,6 +217,10 @@ data class NativeValues(
             "since=" + renderForToString(since),
             "host=" + renderForToString(host),
             "contact=" + renderForToString(contact),
+            "labels=" + renderForToString(labels),
+            "tags=" + renderForToString(tags),
+            "aliases=" + renderForToString(aliases),
+            "counters=" + renderForToString(counters),
         ).joinToString(", ", "NativeValues(", ")")
 
     private fun renderForToString(value: Any?): String =

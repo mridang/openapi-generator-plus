@@ -33,7 +33,11 @@ module Petstore::Client
         wait: 'wait',
         since: 'since',
         host: 'host',
-        contact: 'contact'
+        contact: 'contact',
+        labels: 'labels',
+        tags: 'tags',
+        aliases: 'aliases',
+        counters: 'counters'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -53,7 +57,11 @@ module Petstore::Client
         wait: 'ISO8601::Duration',
         since: 'Date',
         host: 'String',
-        contact: 'String'
+        contact: 'String',
+        labels: 'Hash<String, String>',
+        tags: 'Array<String>',
+        aliases: 'Hash<String, String>',
+        counters: 'Hash<String, Integer>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -88,7 +96,9 @@ module Petstore::Client
       # whose key must be present, and the optional ones with a schema default
       # (D222), whose nil was set by the caller.
       # @type var required_nullable: Hash[Symbol, bool]
-      required_nullable = {}
+      required_nullable = {
+        labels: true
+      }
       REQUIRED_NULLABLE = required_nullable.freeze
 
       # Properties declared +format: password+. #inspect prints them as +***+
@@ -154,6 +164,10 @@ module Petstore::Client
       attribute :host, Types::Any.optional.meta(omittable: true)
       # @example a@example.com
       attribute :contact, Types::Any.optional.meta(omittable: true)
+      attribute :labels, Types::Any
+      attribute :tags, Types::Any.optional.meta(omittable: true)
+      attribute :aliases, Types::Any.optional.meta(omittable: true)
+      attribute :counters, Types::Required.default({}.freeze)
     end
   end
 end

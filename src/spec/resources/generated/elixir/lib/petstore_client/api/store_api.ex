@@ -2697,6 +2697,50 @@ defmodule PetstoreClient.Api.StoreApi do
         query_params
       end
 
+    query_params =
+      if not is_nil(options) and not is_nil(options.wait) and options.wait != [] do
+        query_params ++
+          [
+            {"wait",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "wait",
+                 options.wait,
+                 :query,
+                 "boolean()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.to_string) and options.to_string != [] do
+        query_params ++
+          [
+            {"toString",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "toString",
+                 options.to_string,
+                 :query,
+                 "boolean()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
     header_params = %{}
 
     header_params =

@@ -2208,6 +2208,17 @@ paths:
           schema:
             type: number
             format: decimal
+        # A query parameter named like an Object method (Java's wait()) is the option accessor
+        # that must not clash with the final Object.wait().
+        - name: wait
+          in: query
+          schema:
+            type: boolean
+        # Object's toString() is the same clash for a query parameter named toString.
+        - name: toString
+          in: query
+          schema:
+            type: boolean
       responses:
         '200':
           description: Successful operation
@@ -3977,6 +3988,9 @@ components:
     # which broke at least one generator against a real protobuf-derived spec.
     NativeValues:
       type: object
+      required:
+        - labels
+        - counters
       properties:
         address4:
           type: string
@@ -4024,6 +4038,26 @@ components:
           type: string
           format: email
           example: a@example.com
+        # Nullable OAS 3.1 containers: a required map (a PHP \Ds\Map property), an optional
+        # nullable array (a \Ds\Vector) and an optional nullable map.
+        labels:
+          type: [object, "null"]
+          additionalProperties:
+            type: string
+        tags:
+          type: [array, "null"]
+          items:
+            type: string
+        aliases:
+          type: [object, "null"]
+          additionalProperties:
+            type: string
+        # A required map with a default: the default names the collection type in every language.
+        counters:
+          type: object
+          additionalProperties:
+            type: integer
+          default: {}
 
     EdgeCases:
       type: object

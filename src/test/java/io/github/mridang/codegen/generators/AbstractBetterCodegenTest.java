@@ -259,6 +259,37 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("an OAS 3.1 nullable map is a nullable map of its value type, not the any-type")
+    void nullableOas31MapIsANullableMap() {
+        final io.swagger.v3.oas.models.media.Schema<Object> map = new io.swagger.v3.oas.models.media.Schema<>();
+        map.setTypes(new java.util.LinkedHashSet<>(List.of("object", "null")));
+        map.setAdditionalProperties(new io.swagger.v3.oas.models.media.StringSchema());
+
+        final CodegenProperty property = codegen("java").fromProperty("metadata", map, true, false);
+
+        assertTrue(property.isContainer);
+        assertTrue(property.isMap);
+        assertTrue(property.isNullable);
+        assertFalse(property.isAnyType);
+        assertEquals("String", property.items.dataType);
+    }
+
+    @Test
+    @DisplayName("an OAS 3.1 nullable array is a nullable array of its item type")
+    void nullableOas31ArrayIsANullableArray() {
+        final io.swagger.v3.oas.models.media.Schema<Object> array = new io.swagger.v3.oas.models.media.Schema<>();
+        array.setTypes(new java.util.LinkedHashSet<>(List.of("array", "null")));
+        array.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+
+        final CodegenProperty property = codegen("java").fromProperty("tags", array, false, false);
+
+        assertTrue(property.isArray);
+        assertTrue(property.isNullable);
+        assertFalse(property.isAnyType);
+        assertEquals("String", property.items.dataType);
+    }
+
+    @Test
     @DisplayName("server enum constants are legal upper-snake identifiers")
     void serverEnumConstantNames() {
         assertEquals("US", AbstractBetterCodegen.serverEnumConstantName("us"));

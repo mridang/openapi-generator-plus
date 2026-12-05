@@ -64,11 +64,11 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{>api/operation_doc_examples}}
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{>phpdoc_type}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
 {{#isArray}}
-     * @param {{{dataType}}} ${{paramName}}
+     * @param {{>phpdoc_type}} ${{paramName}}
 {{/isArray}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
@@ -77,11 +77,11 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
+     * @param {{>phpdoc_type}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}{{#isDeprecated}} (deprecated){{/isDeprecated}}
 {{/description}}
 {{^description}}
 {{#isArray}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}}
+     * @param {{>phpdoc_type}}{{^required}}|null{{/required}} ${{paramName}}
 {{/isArray}}
 {{/description}}
 {{#vendorExtensions.pluralExamples}}
@@ -182,21 +182,21 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
     /**
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+     * @param {{>phpdoc_type}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}
-     * @param {{{dataType}}} ${{paramName}}
+     * @param {{>phpdoc_type}} ${{paramName}}
 {{/isArray}}
 {{/description}}
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+     * @param {{>phpdoc_type}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}}
+     * @param {{>phpdoc_type}}{{^required}}|null{{/required}} ${{paramName}}
 {{/isArray}}
 {{/description}}
 {{/bodyParam}}
@@ -234,7 +234,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
      * One page of the list: the first when $pageUrl is null, else the URL the Link header named.
      *
 {{#pathParams}}
-     * @param {{{dataType}}} ${{paramName}}
+     * @param {{>phpdoc_type}} ${{paramName}}
 {{/pathParams}}
      * @param {{vendorExtensions.op.optionsClassName}}|null $options
      * @param string|null $pageUrl
@@ -300,21 +300,21 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
     /**
 {{#pathParams}}
 {{#description}}
-     * @param {{{dataType}}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+     * @param {{>phpdoc_type}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}
-     * @param {{{dataType}}} ${{paramName}}
+     * @param {{>phpdoc_type}} ${{paramName}}
 {{/isArray}}
 {{/description}}
 {{/pathParams}}
 {{#bodyParam}}
 {{#description}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+     * @param {{>phpdoc_type}}{{^required}}|null{{/required}} ${{paramName}} {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/description}}
 {{^description}}
 {{#isArray}}
-     * @param {{{dataType}}}{{^required}}|null{{/required}} ${{paramName}}
+     * @param {{>phpdoc_type}}{{^required}}|null{{/required}} ${{paramName}}
 {{/isArray}}
 {{/description}}
 {{/bodyParam}}

@@ -1460,6 +1460,22 @@ public class StoreApi extends BaseApi implements StoreApiInterface {
               "amount", options.amount(), "query", "BigDecimal", null, "form", true),
           false);
     }
+    if (options != null && options.waitValue() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "wait",
+          ValueSerializer.serializeStyled(
+              "wait", options.waitValue(), "query", "Boolean", null, "form", true),
+          false);
+    }
+    if (options != null && options.toStringValue() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "toString",
+          ValueSerializer.serializeStyled(
+              "toString", options.toStringValue(), "query", "Boolean", null, "form", true),
+          false);
+    }
     Map<String, String> headerParams = new HashMap<>();
     if (options != null && options.xAddress6() != null) {
       headerParams.put(

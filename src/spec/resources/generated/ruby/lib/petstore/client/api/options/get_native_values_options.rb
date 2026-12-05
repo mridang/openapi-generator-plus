@@ -26,14 +26,18 @@ module Petstore::Client
       # @param address4 [IPAddr]
       # @param delay [ISO8601::Duration]
       # @param amount [BigDecimal]
+      # @param wait [Boolean]
+      # @param to_string [Boolean]
       # @param x_address6 [IPAddr]
       class GetNativeValuesOptions
-        attr_reader :address4, :delay, :amount, :x_address6, :timeout, :headers, :max_retries, :raw_query
+        attr_reader :address4, :delay, :amount, :wait, :to_string, :x_address6, :timeout, :headers, :max_retries, :raw_query
 
-        def initialize(address4: nil, delay: nil, amount: nil, x_address6: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
+        def initialize(address4: nil, delay: nil, amount: nil, wait: nil, to_string: nil, x_address6: nil, timeout: nil, headers: nil, max_retries: nil, raw_query: nil)
           @address4 = address4
           @delay = delay
           @amount = amount
+          @wait = wait
+          @to_string = to_string
           @x_address6 = x_address6
           @timeout = timeout
           @headers = headers&.dup&.freeze

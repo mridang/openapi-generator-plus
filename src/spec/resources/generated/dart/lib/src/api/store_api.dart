@@ -1247,6 +1247,34 @@ class StoreApi extends BaseApi implements StoreApiInterface {
         false,
       );
     }
+    if (options != null && options.wait != null) {
+      queryParams['wait'] = maybeAllowReserved(
+        serializeStyled(
+          'wait',
+          options.wait,
+          'query',
+          'bool',
+          '',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+    if (options != null && options.toString != null) {
+      queryParams['toString'] = maybeAllowReserved(
+        serializeStyled(
+          'toString',
+          options.toString,
+          'query',
+          'bool',
+          '',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
 
     final headerParams = <String, String>{};
     if (options != null && options.xAddress6 != null) {
