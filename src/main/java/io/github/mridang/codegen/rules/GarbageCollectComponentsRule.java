@@ -16,7 +16,7 @@ import java.util.*;
  * <p>
  * This should be run *after* other rules that might remove references.
  */
-public class GarbageCollectComponentsRule implements CustomNormalizationRule {
+public class GarbageCollectComponentsRule<T> implements CustomNormalizationRule {
 
     @Override
     public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
