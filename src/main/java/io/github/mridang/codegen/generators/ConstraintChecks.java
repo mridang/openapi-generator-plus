@@ -272,6 +272,9 @@ public final class ConstraintChecks {
         final Map<String, Object> c = check(keyword, text, rule + text);
         c.put("limitDouble", doubleLiteral(text));
         c.put("limitIsInteger", !text.contains("."));
+        /* An integer a double cannot hold exactly: a language whose integers are doubles on one of
+         * its platforms (JavaScript) cannot write it as an integer literal. */
+        c.put("limitBeyondDouble", !text.contains(".") && new BigDecimal(text).abs().compareTo(EXACT_DOUBLE_LIMIT) > 0);
         return c;
     }
 
