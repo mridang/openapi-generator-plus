@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
  * the parameter from the operation but does not delete the shared component
  * from the global components list.
  */
-public class StripParametersRule implements CustomNormalizationRule {
+public class StripParametersRule extends RuleBase implements CustomNormalizationRule {
 
     @Override
     public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
