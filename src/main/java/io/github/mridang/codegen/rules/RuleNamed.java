@@ -13,4 +13,8 @@ public interface RuleNamed {
     default String ruleName() {
         return "rule";
     }
+
+    default String describe() {
+        return ruleName();
+    }
 }
