@@ -10,6 +10,8 @@ public abstract class RuleBase {
      *
      * @return the row count
      */
+    public abstract int removedCount();
+
     public int size() {
         return 0;
     }
