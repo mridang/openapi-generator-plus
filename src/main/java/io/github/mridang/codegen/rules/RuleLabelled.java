@@ -3,7 +3,7 @@ package io.github.mridang.codegen.rules;
 /**
  * Names a normalization rule.
  */
-public interface RuleNamed {
+public interface RuleLabelled {
 
     /**
      * Returns the name of the rule.
