@@ -1775,7 +1775,7 @@ class AbstractBetterCodegenTest {
         codegen.postProcessOperationsWithModels(objs, new ArrayList<>());
         final Map<?, ?> operations = (Map<?, ?>) objs.get("operations");
         assertAll(
-                () -> assertEquals("_default", operations.get("clientPropertyName")),
+                () -> assertEquals("defaultValue", operations.get("clientPropertyName")),
                 () -> assertEquals("Default", operations.get("clientAccessorSuffix")));
     }
 
