@@ -77,7 +77,7 @@ public class StripParametersRule implements CustomNormalizationRule {
         logger.info("STRIP_PARAMS rule completed.");
     }
 
-    public String describeRule() {
+    protected String describeRule() {
         return "strip-parameters";
     }
 
