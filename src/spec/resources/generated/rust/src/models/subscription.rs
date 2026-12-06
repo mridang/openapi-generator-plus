@@ -11,7 +11,6 @@
 
 use super::*;
 
-/// Subscription is a model class generated from the OpenAPI schema.
 /// Serde default for the optional `tier` field: when the property is
 /// ABSENT from the wire payload the schema's `default` applies, so an
 /// omitted `tier` deserializes to `Some(Tier::Medium)` rather
@@ -58,6 +57,7 @@ impl<'de> serde::Deserialize<'de> for SubscriptionIntervalEnum {
     }
 }
 
+/// Subscription is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Subscription {
     #[serde(

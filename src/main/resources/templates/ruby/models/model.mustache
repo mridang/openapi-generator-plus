@@ -794,6 +794,9 @@ module {{moduleName}}
       {{#isWriteOnly}}
       # @return [Object] Write-only property.
       {{/isWriteOnly}}
+      {{#vendorExtensions.defaultPrelude}}
+      {{{.}}}
+      {{/vendorExtensions.defaultPrelude}}
       {{#required}}
       attribute :{{name}}, {{#vendorExtensions.rubyTupleClass}}Types::Instance(::{{moduleName}}::Models::{{vendorExtensions.rubyTupleClass}}){{#isNullable}}.optional{{/isNullable}}{{/vendorExtensions.rubyTupleClass}}{{^vendorExtensions.rubyTupleClass}}{{#isNullable}}Types::Any{{/isNullable}}{{^isNullable}}Types::Required{{/isNullable}}{{/vendorExtensions.rubyTupleClass}}{{#defaultValue}}.default({{{.}}}){{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}}.default({{vendorExtensions.siblingDefaultEnumType}}::{{vendorExtensions.siblingDefaultEnumVar}}){{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
       {{/required}}

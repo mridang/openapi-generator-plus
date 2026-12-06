@@ -424,6 +424,10 @@ class ObjectSerializer
             return self::sanitizeForSerialization($items);
         }
 
+        if ($data instanceof \stdClass) {
+            return self::freeFormObjectWire($data);
+        }
+
         if (is_object($data) && self::isTupleValue($data)) {
             return self::tupleToWire($data);
         }
@@ -650,6 +654,64 @@ class ObjectSerializer
     private static function asJsonObject(array $fields): array|\ArrayObject
     {
         return $fields !== [] && array_is_list($fields) ? new \ArrayObject($fields) : $fields;
+    }
+
+    /**
+     * The stdClass a free-form `type: object` value is held as.
+     *
+     * A decoded JSON object and a decoded JSON array are both PHP arrays, so an
+     * array cannot tell `{}` from `[]`. A free-form object is always a JSON object,
+     * so every array at an object position becomes an stdClass (an empty one stays
+     * `{}`). A non-empty JSON list keeps its shape, with its elements converted.
+     *
+     * @param array<array-key, mixed> $value
+     */
+    public static function toFreeFormObject(array $value): \stdClass
+    {
+        return (object) array_map(
+            self::toFreeFormValue(...),
+            $value
+        );
+    }
+
+    private static function toFreeFormValue(mixed $value): mixed
+    {
+        if (!is_array($value)) {
+            return $value;
+        }
+        if ($value !== [] && array_is_list($value)) {
+            return array_map(self::toFreeFormValue(...), $value);
+        }
+
+        return self::toFreeFormObject($value);
+    }
+
+    /**
+     * Writes a free-form stdClass as an ArrayObject, which always encodes as a
+     * JSON object (an empty one as `{}`). Field order is kept as held.
+     *
+     * @return \ArrayObject<array-key, mixed>
+     */
+    public static function freeFormObjectWire(\stdClass $value): \ArrayObject
+    {
+        $fields = [];
+        foreach (get_object_vars($value) as $name => $item) {
+            $fields[$name] = self::freeFormWireValue($item);
+        }
+
+        return new \ArrayObject($fields);
+    }
+
+    private static function freeFormWireValue(mixed $value): mixed
+    {
+        if ($value instanceof \stdClass) {
+            return self::freeFormObjectWire($value);
+        }
+        if (is_array($value)) {
+            return array_map(self::freeFormWireValue(...), $value);
+        }
+
+        return $value;
     }
 
     /**

@@ -3016,11 +3016,11 @@ class ObjectSerializerTest {
       assertEquals(true, edge.and);
       assertEquals(false, edge.or);
       assertEquals(true, edge.not);
-      assertEquals("c", edge._class);
-      assertEquals("r", edge._return);
-      assertEquals("n", edge._null);
-      assertEquals(true, edge._true);
-      assertEquals(false, edge._false);
+      assertEquals("c", edge.classValue);
+      assertEquals("r", edge.returnValue);
+      assertEquals("n", edge.nullValue);
+      assertEquals(true, edge.trueValue);
+      assertEquals(false, edge.falseValue);
       assertEquals(json, serializer.serialize(edge));
     }
 
@@ -5387,7 +5387,7 @@ class ObjectSerializerTest {
   void propertyNamedAfterALanguageKeywordKeepsItsExactWireKey() {
     com.example.petstore.models.EdgeCases edge =
         decode("{\"and\":true,\"class\":\"economy\"}", com.example.petstore.models.EdgeCases.class);
-    assertEquals("economy", edge._class);
+    assertEquals("economy", edge.classValue);
     assertTrue(
         serializer.serialize(edge).contains("\"class\":\"economy\""), serializer.serialize(edge));
   }

@@ -152,18 +152,6 @@ impl {{classname}} {
 {{^isEnum}}
 {{^oneOf}}
 {{^anyOf}}
-{{#description}}
-/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
-{{/description}}
-{{^description}}
-/// {{classname}} is a model class generated from the OpenAPI schema.
-{{/description}}
-{{#externalDocumentation}}
-/// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
-{{/externalDocumentation}}
-{{#isDeprecated}}
-#[deprecated(note = "This schema is deprecated.")]
-{{/isDeprecated}}
 {{#vars}}
 {{#vendorExtensions.enumClass}}
 {{#vendorExtensions.integerEnum}}{{>integer_enum}}{{/vendorExtensions.integerEnum}}
@@ -264,6 +252,21 @@ fn default_{{vendorExtensions.defaultFnName}}() -> {{{dataType}}} {
 {{/defaultValue}}
 {{/isDiscriminator}}
 {{/vars}}
+{{! The model doc comment sits directly above the struct. The inline enums
+    above carry their own docs, so the model doc must come after them, or a
+    blank line would separate it from the struct (clippy empty_line_after_doc_comments). }}
+{{#description}}
+/// {{classname}} {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
+{{/description}}
+{{^description}}
+/// {{classname}} is a model class generated from the OpenAPI schema.
+{{/description}}
+{{#externalDocumentation}}
+/// See <{{url}}> {{#lambda.docCommentLine}}{{{description}}}{{/lambda.docCommentLine}}
+{{/externalDocumentation}}
+{{#isDeprecated}}
+#[deprecated(note = "This schema is deprecated.")]
+{{/isDeprecated}}
 {{! When any optional field carries a schema `default`, the derived `Default`
     impl would seed that field with `None` — diverging from `new()`, which
     seeds the declared schema default. To keep the two constructors in lockstep

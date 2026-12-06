@@ -133,7 +133,10 @@ export class Allowance {
       const wire = (obj as Record<string, unknown>)["reference"];
       return wire === undefined || wire === null
         ? wire
-        : ObjectSerializer.deserializeUnion(wire, ["bigint", "string"]);
+        : ObjectSerializer.deserializeUnionField(obj, "reference", [
+            "bigint",
+            "string",
+          ]);
     },
     { toClassOnly: true },
   )
@@ -305,10 +308,11 @@ export class Allowance {
         const __v = __raw_referencesByName[__k];
         /* A union value is a scalar, an array or an object, so it goes through the union decoder. */
         if (__v != null) {
-          __out_referencesByName[__k] = ObjectSerializer.deserializeUnion(__v, [
-            "bigint",
-            "string",
-          ]) as Reference;
+          __out_referencesByName[__k] = ObjectSerializer.deserializeUnionField(
+            __raw_referencesByName,
+            __k,
+            ["bigint", "string"],
+          ) as Reference;
         }
       }
       Object.assign(this, { referencesByName: __out_referencesByName });

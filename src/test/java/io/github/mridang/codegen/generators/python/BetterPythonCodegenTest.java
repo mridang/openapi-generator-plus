@@ -309,6 +309,57 @@ class BetterPythonCodegenTest {
   }
 
   @Test
+  void anIntegerInlineEnumClassIsBasedOnInt() {
+    final io.swagger.v3.oas.models.media.IntegerSchema grade =
+        new io.swagger.v3.oas.models.media.IntegerSchema();
+    grade.setFormat("int32");
+    grade.setEnum(List.of(1, 2, 3));
+
+    final org.openapitools.codegen.CodegenProperty property = inlineEnumProperty("Allowance", grade);
+
+    assertEquals("int", property.vendorExtensions.get("enumBase"));
+  }
+
+  @Test
+  void aStringInlineEnumClassIsBasedOnStr() {
+    final io.swagger.v3.oas.models.media.StringSchema tier =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    tier.setEnum(List.of("low", "high"));
+
+    final org.openapitools.codegen.CodegenProperty property = inlineEnumProperty("Allowance", tier);
+
+    assertEquals("str", property.vendorExtensions.get("enumBase"));
+  }
+
+  @Test
+  void anArrayOfIntegerInlineEnumIsBasedOnIntFromItsItems() {
+    final io.swagger.v3.oas.models.media.IntegerSchema grade =
+        new io.swagger.v3.oas.models.media.IntegerSchema();
+    grade.setEnum(List.of(1, 2, 3));
+    final io.swagger.v3.oas.models.media.ArraySchema grades =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    grades.setItems(grade);
+
+    final org.openapitools.codegen.CodegenProperty property = inlineEnumProperty("Allowance", grades);
+
+    assertEquals("int", property.vendorExtensions.get("enumBase"));
+  }
+
+  /** Builds a model holding one property, runs the Python post-processing and returns it. */
+  private static org.openapitools.codegen.CodegenProperty inlineEnumProperty(
+      final String name, final io.swagger.v3.oas.models.media.Schema<?> schema) {
+    final io.swagger.v3.oas.models.media.ObjectSchema holder =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    holder.addProperty("value", schema);
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel(name, holder);
+    final org.openapitools.codegen.CodegenProperty property = model.vars.get(0);
+    codegen.postProcessModelProperty(model, property);
+    return property;
+  }
+
+  @Test
   void aDecimalArrayDefaultHoldsDecimalsBuiltFromTheirText() {
     final io.swagger.v3.oas.models.media.NumberSchema amount =
         new io.swagger.v3.oas.models.media.NumberSchema();

@@ -361,4 +361,59 @@ class BetterRubyCodegenTest {
                 "Hash[String, untyped]",
                 BetterRubyCodegen.replaceWord("Hash[String, Object]", "Object", "untyped"));
     }
+
+    @Test
+    void anEmptyMapDefaultIsBoundToALocalAnnotatedWithItsType() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        codegen.processOpts();
+        codegen.processOpenAPI(new OpenAPI());
+        final io.swagger.v3.oas.models.media.MapSchema map =
+                new io.swagger.v3.oas.models.media.MapSchema();
+        map.setAdditionalProperties(new io.swagger.v3.oas.models.media.IntegerSchema());
+        map.setDefault(Map.of());
+
+        final org.openapitools.codegen.CodegenProperty property =
+                codegen.fromProperty("counters", map, true, false);
+
+        assertEquals("counters_default.freeze", property.defaultValue);
+        assertEquals(
+                "counters_default = {} #: Hash[String, Integer]",
+                property.vendorExtensions.get("defaultPrelude"));
+    }
+
+    @Test
+    void anEmptyArrayDefaultIsBoundToALocalAnnotatedWithItsType() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        codegen.processOpts();
+        codegen.processOpenAPI(new OpenAPI());
+        final io.swagger.v3.oas.models.media.ArraySchema array =
+                new io.swagger.v3.oas.models.media.ArraySchema();
+        array.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+        array.setDefault(List.of());
+
+        final org.openapitools.codegen.CodegenProperty property =
+                codegen.fromProperty("tags", array, true, false);
+
+        assertEquals("tags_default.freeze", property.defaultValue);
+        assertEquals(
+                "tags_default = [] #: Array[String]",
+                property.vendorExtensions.get("defaultPrelude"));
+    }
+
+    @Test
+    void aNonEmptyMapDefaultIsWrittenInlineWithoutAPrelude() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        codegen.processOpts();
+        codegen.processOpenAPI(new OpenAPI());
+        final io.swagger.v3.oas.models.media.MapSchema map =
+                new io.swagger.v3.oas.models.media.MapSchema();
+        map.setAdditionalProperties(new io.swagger.v3.oas.models.media.IntegerSchema());
+        map.setDefault(Map.of("a", 1));
+
+        final org.openapitools.codegen.CodegenProperty property =
+                codegen.fromProperty("counters", map, true, false);
+
+        assertEquals("{ 'a' => 1 }.freeze", property.defaultValue);
+        assertEquals(null, property.vendorExtensions.get("defaultPrelude"));
+    }
 }

@@ -1609,6 +1609,21 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             org.openapitools.codegen.CodegenProperty property) {
         super.postProcessModelProperty(model, property);
         keepStringForUriSubformats(property, "string");
+        routeFreeFormObjectThroughStructuralEquality(property);
+    }
+
+    /**
+     * A free-form {@code type: object} property (no declared properties) decodes to a JSON element,
+     * which {@code EqualityComparer<object>} compares by its document and position, so two decodes
+     * of the same JSON are never equal. Flagging it as an any-type makes the model compare and hash
+     * it by content through {@code ObjectSerializer.StructuralEquals}, like the any-type properties.
+     * A free-form container already compares structurally, so only a bare value is flagged.
+     */
+    static void routeFreeFormObjectThroughStructuralEquality(
+            final org.openapitools.codegen.CodegenProperty property) {
+        if (property.isFreeFormObject && !property.isContainer) {
+            property.isAnyType = true;
+        }
     }
 
     /**

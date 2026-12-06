@@ -108,15 +108,15 @@ public class EdgeCases {
   @Nullable
   public final Boolean not;
 
-  /** The {@code _class} property. */
+  /** The {@code classValue} property. */
   @JsonProperty("class")
   @Nullable
-  public final String _class;
+  public final String classValue;
 
-  /** The {@code _return} property. */
+  /** The {@code returnValue} property. */
   @JsonProperty("return")
   @Nullable
-  public final String _return;
+  public final String returnValue;
 
   /** Back-off interval before retrying (protobuf-JSON duration, e.g. "3600s") */
   @JsonProperty("retryAfter")
@@ -138,20 +138,20 @@ public class EdgeCases {
   @Nullable
   public final Separator separator;
 
-  /** The {@code _null} property. */
+  /** The {@code nullValue} property. */
   @JsonProperty("null")
   @Nullable
-  public final String _null;
+  public final String nullValue;
 
-  /** The {@code _true} property. */
+  /** The {@code trueValue} property. */
   @JsonProperty("true")
   @Nullable
-  public final Boolean _true;
+  public final Boolean trueValue;
 
-  /** The {@code _false} property. */
+  /** The {@code falseValue} property. */
   @JsonProperty("false")
   @Nullable
-  public final Boolean _false;
+  public final Boolean falseValue;
 
   /** The {@code lastError} property. */
   @JsonProperty("lastError")
@@ -194,15 +194,15 @@ public class EdgeCases {
     this.and = builder.and;
     this.or = builder.or;
     this.not = builder.not;
-    this._class = builder._class;
-    this._return = builder._return;
+    this.classValue = builder.classValue;
+    this.returnValue = builder.returnValue;
     this.retryAfter = builder.retryAfter;
     this.expiresAt = builder.expiresAt;
     this.n2fa = builder.n2fa;
     this.separator = builder.separator;
-    this._null = builder._null;
-    this._true = builder._true;
-    this._false = builder._false;
+    this.nullValue = builder.nullValue;
+    this.trueValue = builder.trueValue;
+    this.falseValue = builder.falseValue;
     this.lastError = builder.lastError;
     this.outcome = builder.outcome;
     this.cutoff = builder.cutoff;
@@ -233,15 +233,15 @@ public class EdgeCases {
     builder.and = this.and;
     builder.or = this.or;
     builder.not = this.not;
-    builder._class = this._class;
-    builder._return = this._return;
+    builder.classValue = this.classValue;
+    builder.returnValue = this.returnValue;
     builder.retryAfter = this.retryAfter;
     builder.expiresAt = this.expiresAt;
     builder.n2fa = this.n2fa;
     builder.separator = this.separator;
-    builder._null = this._null;
-    builder._true = this._true;
-    builder._false = this._false;
+    builder.nullValue = this.nullValue;
+    builder.trueValue = this.trueValue;
+    builder.falseValue = this.falseValue;
     builder.lastError = this.lastError;
     builder.outcome = this.outcome;
     builder.cutoff = this.cutoff;
@@ -265,15 +265,15 @@ public class EdgeCases {
     @Nullable private Boolean and;
     @Nullable private Boolean or;
     @Nullable private Boolean not;
-    @Nullable private String _class;
-    @Nullable private String _return;
+    @Nullable private String classValue;
+    @Nullable private String returnValue;
     @Nullable private Duration retryAfter;
     @Nullable private OffsetDateTime expiresAt;
     @Nullable private Boolean n2fa;
     @Nullable private Separator separator;
-    @Nullable private String _null;
-    @Nullable private Boolean _true;
-    @Nullable private Boolean _false;
+    @Nullable private String nullValue;
+    @Nullable private Boolean trueValue;
+    @Nullable private Boolean falseValue;
     @Nullable private ModelError lastError;
     @Nullable private Result outcome;
     @Nullable private LocalTime cutoff;
@@ -362,7 +362,7 @@ public class EdgeCases {
      */
     @JsonProperty("class")
     public Builder classValue(@Nullable String classValue) {
-      this._class = classValue;
+      this.classValue = classValue;
       return this;
     }
 
@@ -374,7 +374,7 @@ public class EdgeCases {
      */
     @JsonProperty("return")
     public Builder returnValue(@Nullable String returnValue) {
-      this._return = returnValue;
+      this.returnValue = returnValue;
       return this;
     }
 
@@ -434,7 +434,7 @@ public class EdgeCases {
      */
     @JsonProperty("null")
     public Builder nullValue(@Nullable String nullValue) {
-      this._null = nullValue;
+      this.nullValue = nullValue;
       return this;
     }
 
@@ -446,7 +446,7 @@ public class EdgeCases {
      */
     @JsonProperty("true")
     public Builder trueValue(@Nullable Boolean trueValue) {
-      this._true = trueValue;
+      this.trueValue = trueValue;
       return this;
     }
 
@@ -458,7 +458,7 @@ public class EdgeCases {
      */
     @JsonProperty("false")
     public Builder falseValue(@Nullable Boolean falseValue) {
-      this._false = falseValue;
+      this.falseValue = falseValue;
       return this;
     }
 
@@ -556,15 +556,15 @@ public class EdgeCases {
         && java.util.Objects.equals(this.and, other.and)
         && java.util.Objects.equals(this.or, other.or)
         && java.util.Objects.equals(this.not, other.not)
-        && java.util.Objects.equals(this._class, other._class)
-        && java.util.Objects.equals(this._return, other._return)
+        && java.util.Objects.equals(this.classValue, other.classValue)
+        && java.util.Objects.equals(this.returnValue, other.returnValue)
         && java.util.Objects.equals(this.retryAfter, other.retryAfter)
         && java.util.Objects.equals(this.expiresAt, other.expiresAt)
         && java.util.Objects.equals(this.n2fa, other.n2fa)
         && java.util.Objects.equals(this.separator, other.separator)
-        && java.util.Objects.equals(this._null, other._null)
-        && java.util.Objects.equals(this._true, other._true)
-        && java.util.Objects.equals(this._false, other._false)
+        && java.util.Objects.equals(this.nullValue, other.nullValue)
+        && java.util.Objects.equals(this.trueValue, other.trueValue)
+        && java.util.Objects.equals(this.falseValue, other.falseValue)
         && java.util.Objects.equals(this.lastError, other.lastError)
         && java.util.Objects.equals(this.outcome, other.outcome)
         && java.util.Objects.equals(this.cutoff, other.cutoff)
@@ -581,15 +581,15 @@ public class EdgeCases {
         and,
         or,
         not,
-        _class,
-        _return,
+        classValue,
+        returnValue,
         retryAfter,
         expiresAt,
         n2fa,
         separator,
-        _null,
-        _true,
-        _false,
+        nullValue,
+        trueValue,
+        falseValue,
         lastError,
         outcome,
         cutoff,
@@ -607,15 +607,15 @@ public class EdgeCases {
     sb.append(", and=").append(and);
     sb.append(", or=").append(or);
     sb.append(", not=").append(not);
-    sb.append(", _class=").append(_class);
-    sb.append(", _return=").append(_return);
+    sb.append(", classValue=").append(classValue);
+    sb.append(", returnValue=").append(returnValue);
     sb.append(", retryAfter=").append(retryAfter);
     sb.append(", expiresAt=").append(expiresAt);
     sb.append(", n2fa=").append(n2fa);
     sb.append(", separator=").append(separator);
-    sb.append(", _null=").append(_null);
-    sb.append(", _true=").append(_true);
-    sb.append(", _false=").append(_false);
+    sb.append(", nullValue=").append(nullValue);
+    sb.append(", trueValue=").append(trueValue);
+    sb.append(", falseValue=").append(falseValue);
     sb.append(", lastError=").append(lastError);
     sb.append(", outcome=").append(outcome);
     sb.append(", cutoff=").append(cutoff);

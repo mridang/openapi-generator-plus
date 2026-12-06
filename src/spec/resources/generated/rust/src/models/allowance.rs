@@ -11,7 +11,6 @@
 
 use super::*;
 
-/// Allowance is a model class generated from the OpenAPI schema.
 /// Allowance is an enumeration of allowed integer values.
 ///
 /// Integer-backed enums serialize as JSON numbers, which serde's string-only
@@ -57,6 +56,7 @@ impl AllowanceGradeEnum {
     }
 }
 
+/// Allowance is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Allowance {
     #[serde(rename = "label", skip_serializing_if = "Option::is_none")]

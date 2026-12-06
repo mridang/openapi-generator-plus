@@ -1534,9 +1534,9 @@ PetstoreClient.Models.AdoptionResult: public override string ToString()
 PetstoreClient.Models.AdoptionResult: public static bool op_Equality(PetstoreClient.Models.AdoptionResult? left, PetstoreClient.Models.AdoptionResult? right)
 PetstoreClient.Models.AdoptionResult: public static bool op_Inequality(PetstoreClient.Models.AdoptionResult? left, PetstoreClient.Models.AdoptionResult? right)
 PetstoreClient.Models.AdoptionResult: public virtual bool Equals(PetstoreClient.Models.AdoptionResult? other)
-PetstoreClient.Models.Allowance.GradeEnum: Number1 = 0
-PetstoreClient.Models.Allowance.GradeEnum: Number2 = 1
-PetstoreClient.Models.Allowance.GradeEnum: Number3 = 2
+PetstoreClient.Models.Allowance.GradeEnum: Number1 = 1
+PetstoreClient.Models.Allowance.GradeEnum: Number2 = 2
+PetstoreClient.Models.Allowance.GradeEnum: Number3 = 3
 PetstoreClient.Models.Allowance: protected .ctor(PetstoreClient.Models.Allowance original)
 PetstoreClient.Models.Allowance: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Allowance: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
