@@ -106,6 +106,7 @@ function noContentStream(): ByteStream
  *
  * @return SseStream<mixed>
  */
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 function openEvents(\Closure $opener, ?StreamOptions $options = null, ?\Closure $decoder = null, ?string $terminator = null, bool $hasBody = false, bool $singleUseBody = false): SseStream
 {
     return SseStream::open(
@@ -190,6 +191,7 @@ test('an empty JSON sequence record is skipped', function (): void {
 })->group('streaming036');
 
 test('a JSON sequence record that does not decode names its record number and ends the stream', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $stream = EventStream::jsonLines(eventBytes("\x1e1\n\x1e2\n\x1enope\n\x1e4\n"), numberDecoder(), 1024, 'GET', '/items', true);
     $seen = [];
 
@@ -224,6 +226,7 @@ test('a line or event longer than the limit raises a serialization error and end
     expect($lines->valid())->toBeFalse();
 
     $ids = [];
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $events = openEvents(scriptedOpener(["data: " . str_repeat('y', 50) . "\n\n"], $ids), new StreamOptions(reconnectDelay: 1, maxEventBytes: 10));
     expect(fn (): array => eventData($events))->toThrow(SerializationException::class);
 })->group('streaming005');
@@ -241,6 +244,7 @@ test('an SSE stream yields the id event data and retry of each event with messag
     $stream = openEvents(scriptedOpener(["id: 7\nevent: tick\nretry: 250\ndata: one\n\n"], $ids));
     $event = $stream->getIterator()->current();
     expect($event)->toBeInstanceOf(ServerSentEvent::class);
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     expect([$event->id, $event->event, $event->data, $event->retry, $event->raw])->toBe(['7', 'tick', 'one', 250, 'one']);
 })->group('sse001');
 
@@ -323,6 +327,7 @@ test('an SSE stream does not reconnect after a 204 a 4xx or a non event stream r
     expect($none)->toHaveCount(1);
 
     $refused = [];
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $stream = openEvents(scriptedOpener(["data: a\n\n", new ApiException(404, 'missing', new ResponseHeaders([]), '{}')], $refused));
     try {
         $delivered = eventData($stream);
@@ -332,6 +337,7 @@ test('an SSE stream does not reconnect after a 204 a 4xx or a non event stream r
     }
 
     $wrongType = [];
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $html = new ByteStream(200, new ResponseHeaders(['content-type' => 'text/html']), static fn (): ?string => null, static function (): void {
     });
     $stream = openEvents(scriptedOpener(["data: a\n\n", $html], $wrongType));
@@ -380,6 +386,7 @@ test('an SSE request with a body is reconnected only when reconnect is on never 
 
 test('an SSE event with an id and no data is not dispatched but updates the last event id', function (): void {
     $ids = [];
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $stream = openEvents(scriptedOpener(["data: a\nid: 1\n\nid: 2\n\n", "data: b\nid: 3\n\n", noContentStream()], $ids));
 
     expect(eventData($stream))->toBe(['a', 'b']);
@@ -403,6 +410,7 @@ test('the configured SSE terminator ends the stream and is not delivered', funct
 
 test('an SSE error event raises the API error with the status and data and is not reconnected', function (): void {
     $ids = [];
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $stream = openEvents(scriptedOpener(["event: update\ndata: fine\n\nevent: error\ndata: {\"why\":\"bad\"}\n\n", "data: again\n\n"], $ids));
     $iterator = $stream->getIterator();
 

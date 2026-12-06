@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -319,6 +320,7 @@ final class OAuth2TokenManager
         $this->accessToken = $accessToken;
         $idToken = $responseBody['id_token'] ?? null;
         $this->lastIdToken = $idToken === null ? null : (is_string($idToken) ? $idToken : '');
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if (isset($responseBody['refresh_token']) && is_string($responseBody['refresh_token']) && $responseBody['refresh_token'] !== '') {
             $this->refreshToken = $responseBody['refresh_token'];
         }
@@ -394,6 +396,7 @@ final class OAuth2TokenManager
          * transport via $noRedirect=true so the 3xx surfaces here and is
          * refused below. A transport failure propagates unchanged as
          * NetworkException / NetworkTimeoutException. */
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $response = $this->apiClient->sendRequest('POST', $url, $headers, $body, noRedirect: true, noDefaultHeaders: true);
         if ($response->statusCode < 200 || $response->statusCode >= 300) {
             /* Any non-2xx answer, a refused 3xx included, is an

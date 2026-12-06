@@ -30,8 +30,10 @@ final class RecordingCallHook implements CallHook
      * @param (\Closure(array<string, string>): array<string, string>)|null $edit        returns the edited headers
      * @param \Throwable|null                                              $failOnStart  thrown by start
      * @param \Throwable|null                                              $failOnFinish thrown by finish
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param bool                                                         $observe      whether start returns an observer
      * @param string                                                       $name         label used in the event log
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \ArrayObject<int, string>|null                               $log          event log shared with other hooks
      */
     public function __construct(

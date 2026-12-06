@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -162,6 +163,7 @@ test('generated scheme wrapper emits a bearer header and masks the token', funct
 })->group('authbearer006');
 
 /**
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * Runs $body with the token environment variable of PetStoreBearerAuthenticator set to $value (null unsets it), then restores it.
  */
 function withBearerTokenEnvironment(?string $value, callable $body): void
@@ -204,6 +206,7 @@ test('a client built without a host or token takes each from the environment whe
     });
 })->group('misc187');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('an empty bearer scheme environment variable counts as unset and fails naming it', function (?string $value): void {
     withBearerTokenEnvironment($value, function (): void {
         expect(fn () => new PetStoreBearerAuthenticator('https://api.example.com'))
@@ -214,6 +217,7 @@ test('an empty bearer scheme environment variable counts as unset and fails nami
     'empty' => [''],
 ]);
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('an environment credential that is set but empty counts as unset and an empty value is refused', function (): void {
     withBearerTokenEnvironment('', function (): void {
         expect(fn () => new PetStoreBearerAuthenticator('https://api.example.com'))
@@ -244,6 +248,7 @@ test('an explicit argument wins over the token provider which wins over the envi
 
 test('a passed token provider is used even when the environment holds a token', function (): void {
     withBearerTokenEnvironment('from-environment', function (): void {
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $fromProvider = new PetStoreBearerAuthenticator('https://api.example.com', null, fn (): string => 'from-provider');
         expect($fromProvider->getAuthHeaders()['Authorization'])->toBe('Bearer from-provider');
     });

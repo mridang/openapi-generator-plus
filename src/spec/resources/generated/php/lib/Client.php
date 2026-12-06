@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -162,6 +163,7 @@ class Client implements \PetstoreClient\ClientInterface
      *                                              operation uses the scheme its security requirement names;
      *                                              once any scheme credential is given, an operation whose
      *                                              requirement none of them meets sends no credential.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param Authenticator|null  $adoptionClientAuth        The credential of the `adoptionClientAuth` security scheme. Each
      *                                              operation uses the scheme its security requirement names;
      *                                              once any scheme credential is given, an operation whose
@@ -286,10 +288,14 @@ class Client implements \PetstoreClient\ClientInterface
             ->baseUrl($hostAuthenticator->getHost())
             ->callHook($callHook)
             ->build();
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->adoptions = new AdoptionsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->health = new HealthApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         $this->pet = new PetApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->problems = new ProblemsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->store = new StoreApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
     }
 
@@ -357,6 +363,7 @@ class Client implements \PetstoreClient\ClientInterface
      *
      * @param string $host API base URL.
      * @param string $accessToken Bearer token.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TransportOptions|null $transportOptions Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).
      * @param ApiClient|null $apiClient Optional custom transport (e.g. a {@see Psr18ApiClient}).
      * @param CallHook|null $callHook Optional hook called once around every operation call.
@@ -407,6 +414,7 @@ class Client implements \PetstoreClient\ClientInterface
      * same transport configuration.
      *
      * @param Authenticator $authenticator Provides host URL and auth headers.
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param TransportOptions|null $transportOptions Optional HTTP transport configuration (proxy, TLS, timeouts, etc.).
      * @param ApiClient|null $apiClient Optional custom transport (e.g. a {@see Psr18ApiClient}).
      * @param CallHook|null $callHook Optional hook called once around every operation call.

@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -138,10 +139,12 @@ test('generated scheme wrapper emits a basic header and masks the password', fun
 })->group('authbasic002');
 
 /**
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * Runs $body with the user name and password environment variables of PetStoreBasicAuthenticator set (null unsets one), then restores them.
  */
 function withBasicEnvironment(?string $user, ?string $secret, callable $body): void
 {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $names = ['SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_USERNAME' => $user, 'SWAGGER_PETSTORE_OPEN_API_3_0_PET_STORE_BASIC_PASSWORD' => $secret];
     $previous = [];
     foreach ($names as $name => $value) {
@@ -268,6 +271,7 @@ function assertBasicWrappersRefuseEmptyVariable(string $field, string $user, str
         }
         $matched++;
         $variables = basicWrapperEnvVariables($class);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         withBasicEnvValues([$variables['username'] => $user, $variables['password'] => $secret], function () use ($class, $variables, $field): void {
             expect(fn () => basicWrapper($class, 'https://api.example.com'))
                 ->toThrow(\InvalidArgumentException::class, $variables[$field]);
@@ -399,6 +403,7 @@ function rfcDigestAuthenticator(): DigestAuthenticator
 function rfcDigestChallenge(string $algorithm): string
 {
     return 'Digest realm="http-auth@example.org", qop="auth, auth-int", algorithm=' . $algorithm
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         . ', nonce="7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v", opaque="FQhe/qaU925kfnzjCev0ciny7QMkPqMAFRtzCUYo5tdS"';
 }
 
@@ -409,6 +414,7 @@ function rfcDigestAnswer(string $algorithm, string $response): string
 {
     return 'Digest username="Mufasa", realm="http-auth@example.org", '
         . 'nonce="7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v", uri="/dir/index.html", algorithm=' . $algorithm
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         . ', response="' . $response . '", qop=auth, nc=00000001, cnonce="f2/wE4q74E6zIJEtWaHKaf5wv/H5QzzpXusqGemxURZJ", '
         . 'opaque="FQhe/qaU925kfnzjCev0ciny7QMkPqMAFRtzCUYo5tdS"';
 }
@@ -422,6 +428,7 @@ test('the MD5 answer to the RFC 7616 example challenge has the expected response
     expect($auth->getAuthHeaders())->toBe([]);
 })->group('authdigest700');
 
+/* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('the SHA 256 digest answer to the RFC 7616 example challenge has the expected response', function (string $algorithm, string $response): void {
     $auth = rfcDigestAuthenticator();
     expect($auth->acceptChallenge(rfcDigestChallenge($algorithm)))->toBeTrue();
@@ -435,9 +442,11 @@ test('the SHA 256 digest answer to the RFC 7616 example challenge has the expect
 test('a challenge without qop is answered in the RFC 2069 form', function (): void {
     $auth = rfcDigestAuthenticator();
     expect($auth->acceptChallenge(
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         'Basic realm="other", digest realm="http-auth@example.org", nonce="7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v"'
     ))->toBeTrue();
     expect($auth->authorization('GET', '/dir/index.html'))->toBe(
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         'Digest username="Mufasa", realm="http-auth@example.org", nonce="7ypf/xlj9XXwfDPEoM4URrv/xwf94BcCAzFZH4GiTo0v", '
         . 'uri="/dir/index.html", response="7b2cc3b30e75b4777ea31027084363fd"'
     );

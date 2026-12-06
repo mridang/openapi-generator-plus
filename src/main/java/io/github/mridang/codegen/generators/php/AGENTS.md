@@ -477,11 +477,15 @@ Test: `BetterPHPCodegenTest` (every-operation flag, which fields read the enviro
 - Not run by a spec: the warnings-fatal phpDocumentor docs build (`make docs`, deferred).
 - Typed `int64` values above 2^53 lose precision through Symfony's `float` step (README caveat; not fixable without changing the wire layer).
 
+## Line length (the guard in AbstractBetterCodegen)
+
+Rule: phpcs enforces PSR-12's 120 columns on every PHP file outside `vendor/`. A line still longer after formatting is marked by `AbstractBetterCodegen.enforceMaxLineLength()` through the shared placement: `/* phpcs:ignore Generic.Files.LineLength.TooLong */` on the line above code, ` * phpcs:ignore Generic.Files.LineLength.TooLong` above a docblock line, and `phpcs:disable` / `phpcs:enable` comments around a heredoc, because a comment inside one would be part of its text. `BetterPHPCodegen.lineLengthDirectives` supplies only the limit, the comment form, the three directives and the heredoc opener. Test: `BetterPHPCodegenTest.aLongPhpLineIsMarkedWithABlockCommentPhpcsReads`.
+
 ## Build-breaking rules
 
 - No `//` line comments in generated php (`PhpFormattingSpec`, `^\s*//`); use `/* */` or `/** */`. `rector.php` alone is exempt.
 - No HTML entities in generated code (`&amp;` and the like); write `&` and use `{{{triple}}}` or the `phpdocDescription` lambda.
-- No generated file disables a tool or sniff (`phpcs:ignoreFile` is banned); name a sniff in `phpcs.xml` with a reason (currently only `PSR1.Files.SideEffects` and `Generic.Files.LineLength`).
+- No generated file disables a tool or sniff (`phpcs:ignoreFile` is banned); name a sniff in `phpcs.xml` with a reason (currently only `PSR1.Files.SideEffects`).
 - Every class must autoload under strict PSR-4, one class per file (`composer dump-autoload --optimize --strict-psr`).
 - PHPStan level 9 must pass over sources and tests; PHPDoc generics are required on every `\Ds\*` type (`missingType.generics`).
 - Formatting runs Rector, then php-cs-fixer, then phpcbf (exit 1 tolerated), and the output must pass `phpcs`, `php-cs-fixer check` and a Rector dry run unchanged.

@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -113,7 +114,9 @@ final class ConstraintValidator
             self::checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries($value, $prefix);
             return;
         }
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($value instanceof \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields) {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             self::checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields($value, $prefix);
             return;
         }
@@ -484,6 +487,7 @@ final class ConstraintValidator
      * @param string $prefix the path of the value in the body, empty at the root
      * @throws \InvalidArgumentException naming the path and the rule of the first violation
      */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     private static function checkPetPageNumberPage(\PetstoreClient\Models\PetPageNumberPage $value, string $prefix): void
     {
         $property = $value->items;
@@ -520,6 +524,7 @@ final class ConstraintValidator
      * @param string $prefix the path of the value in the body, empty at the root
      * @throws \InvalidArgumentException naming the path and the rule of the first violation
      */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     private static function checkPetStoreCatalogEntryBatchOfRevisionHistoryEntries(\PetstoreClient\Models\PetStoreCatalogEntryBatchOfRevisionHistoryEntries $value, string $prefix): void
     {
         $property = $value->entries;
@@ -534,12 +539,15 @@ final class ConstraintValidator
     }
 
     /**
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * Check a value of the PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields model.
      *
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param \PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $value  the value
      * @param string $prefix the path of the value in the body, empty at the root
      * @throws \InvalidArgumentException naming the path and the rule of the first violation
      */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     private static function checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(\PetstoreClient\Models\PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields $value, string $prefix): void
     {
         $property = $value->label;

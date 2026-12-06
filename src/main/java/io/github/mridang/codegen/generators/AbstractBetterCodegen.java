@@ -10494,7 +10494,149 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected List<String> markLongLine(String relativePath, List<String> lines, int index) {
+        final LineLengthDirectives directives = lineLengthDirectives(relativePath);
+        if (directives == null) {
+            return null;
+        }
+        final List<String> marked = new ArrayList<>(lines);
+        final int[] string = enclosingMultiLineString(lines, index, directives.multiLineStringOpen());
+        if (string.length == 2) {
+            final String start = lines.get(string[0]);
+            final String indent = start.substring(0, start.length() - start.stripLeading().length());
+            final String disable = indent + directives.comment(directives.disable());
+            if (string[0] > 0 && lines.get(string[0] - 1).equals(disable)) {
+                return marked;
+            }
+            marked.add(string[1] + 1, indent + directives.comment(directives.enable()));
+            marked.add(string[0], disable);
+            return marked;
+        }
+        final String line = lines.get(index);
+        final String indent = line.substring(0, line.length() - line.stripLeading().length());
+        final String mark =
+                insideBlockComment(lines, index)
+                        ? indent + "* " + directives.ignoreNextLine()
+                        : indent + directives.comment(directives.ignoreNextLine());
+        if (index > 0 && lines.get(index - 1).equals(mark)) {
+            return marked;
+        }
+        marked.add(index, mark);
+        return marked;
+    }
+
+    /**
+     * How a language's linter is told to skip its line-length check, in the linter's own words. The
+     * default {@link #markLongLine} needs nothing else: it puts {@code ignoreNextLine} in a comment on
+     * the line above a long line (as {@code * ignoreNextLine} inside a block comment), and puts
+     * {@code disable} and {@code enable} around a multi-line string, where a comment would become part
+     * of the text.
+     *
+     * <p>{@code commentOpen} and {@code commentClose} wrap a comment, such as {@code //} and nothing,
+     * {@code #} and nothing, or {@code /*} and {@code *}{@code /}
+     * {@code ignoreNextLine} is the directive that skips the check on the next line
+     * {@code disable} is the directive that turns the check off until {@code enable}
+     * {@code enable} is the directive that turns the check back on
+     * {@code multiLineStringOpen} matches a line that opens a multi-line string; its first group is the
+     *     word that closes it, or {@code null} when the language has none the linter measures
+     */
+    public static final class LineLengthDirectives {
+        private final String commentOpen;
+        private final String commentClose;
+        private final String ignoreNextLine;
+        private final String disable;
+        private final String enable;
+        @Nullable private final Pattern multiLineStringOpen;
+
+        public LineLengthDirectives(
+                String commentOpen,
+                String commentClose,
+                String ignoreNextLine,
+                String disable,
+                String enable,
+                @Nullable Pattern multiLineStringOpen) {
+            this.commentOpen = commentOpen;
+            this.commentClose = commentClose;
+            this.ignoreNextLine = ignoreNextLine;
+            this.disable = disable;
+            this.enable = enable;
+            this.multiLineStringOpen = multiLineStringOpen;
+        }
+
+        /** The directive as a comment of its own, such as {@code // directive} or {@code /* directive *}{@code /}. */
+        public String comment(String directive) {
+            return commentOpen + " " + directive + (commentClose.isEmpty() ? "" : " " + commentClose);
+        }
+
+        public String ignoreNextLine() {
+            return ignoreNextLine;
+        }
+
+        public String disable() {
+            return disable;
+        }
+
+        public String enable() {
+            return enable;
+        }
+
+        @Nullable
+        public Pattern multiLineStringOpen() {
+            return multiLineStringOpen;
+        }
+    }
+
+    /**
+     * The directives for one generated file, or {@code null} (the default) when the language does not
+     * lint that file's line length, in which case the file is left as it is.
+     *
+     * @param relativePath the file's path under the output directory, with forward slashes
+     * @return the directives, or {@code null}
+     */
+    @Nullable
+    protected LineLengthDirectives lineLengthDirectives(String relativePath) {
         return null;
+    }
+
+    /** The first and last line of the multi-line string that holds line {@code index}, or an empty array when it is in none. */
+    private static int[] enclosingMultiLineString(List<String> lines, int index, @Nullable Pattern open) {
+        if (open == null) {
+            return new int[0];
+        }
+        int start = -1;
+        Pattern close = null;
+        for (int line = 0; line < lines.size(); line++) {
+            if (close == null) {
+                final java.util.regex.Matcher opening = open.matcher(lines.get(line));
+                if (line < index && opening.find()) {
+                    start = line;
+                    close = Pattern.compile("^\\s*" + Pattern.quote(opening.group(1)) + "\\b");
+                }
+            } else if (close.matcher(lines.get(line)).find()) {
+                if (line >= index) {
+                    return line == index ? new int[0] : new int[] {start, line};
+                }
+                close = null;
+            }
+        }
+        return new int[0];
+    }
+
+    /**
+     * Whether line {@code index} is a {@code *} line of a {@code /* … *}{@code /} block comment: it starts
+     * with {@code *}, and the lines above it that also start with {@code *} lead up to one that opens the
+     * comment.
+     */
+    private static boolean insideBlockComment(List<String> lines, int index) {
+        for (int line = index; line >= 0; line--) {
+            final String text = lines.get(line).trim();
+            if (line < index && text.startsWith("/*")) {
+                return !text.contains("*/");
+            }
+            if (!text.startsWith("*") || text.startsWith("*/")) {
+                return false;
+            }
+        }
+        return false;
     }
 
     /**

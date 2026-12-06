@@ -2,6 +2,7 @@
 
 /**
  * Swagger Petstore - OpenAPI 3.0
+ * phpcs:ignore Generic.Files.LineLength.TooLong
  * A simplified Pet Store API for integration testing. Covers pets & owners, <admin> notes, "quoted" text, it's $USD and #{x}.
  * # A line that starts with a hash mark, which a comment reads as a marker.
  * A line that closes *_/ early, and one that holds """ triple quotes.
@@ -128,6 +129,7 @@ class ApiException extends OpenAPIException
      * @param ResponseHeaders|null $responseHeaders HTTP response headers
      * @param string|null $requestMethod HTTP method of the request that got this response
      * @param string|null $requestPath path (or URL) of that request; the query string is dropped
+     * phpcs:ignore Generic.Files.LineLength.TooLong
      * @param array<int|string, \Closure(int, ResponseHeaders|null, string|null, string|null, string|null): self> $errorSchemas
      *        the error factories of the operation by declared status (an exact status first, then
      *        4XX or 5XX, then default); a status with a factory is built by it, and without
@@ -516,11 +518,13 @@ class ApiException extends OpenAPIException
         if ($this->requestMethod !== null && $this->requestPath !== null) {
             $rendered .= "\nRequest: " . $this->requestMethod . ' ' . $this->requestPath;
         }
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         if ($this->responseHeaders instanceof \PetstoreClient\ResponseHeaders && $this->responseHeaders->lines() !== []) {
             $shown = [];
             foreach ($this->responseHeaders->lines() as $name => $lines) {
                 $secret = in_array(
                     $name,
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
                     ['authorization', 'proxy-authorization', 'cookie', 'set-cookie', 'www-authenticate', 'proxy-authenticate'],
                     true
                 ) || preg_match('/key|token|secret/', $name) === 1;
@@ -530,6 +534,7 @@ class ApiException extends OpenAPIException
                 $shown[$name] = count($values) === 1 ? $values[0] : $values;
             }
             ksort($shown);
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
             $rendered .= "\nResponse headers: " . json_encode($shown, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         }
         if ($this->responseBody !== null && $this->responseBody !== '') {
