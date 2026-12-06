@@ -81,6 +81,10 @@ public class StripParametersRule implements CustomNormalizationRule {
         return "strip";
     }
 
+    public static List<String> splitNames(String value) {
+        return Arrays.stream(value.split("\\|")).map(String::trim).collect(Collectors.toList());
+    }
+
     public static class NoPathsException extends RuntimeException {
         private static final long serialVersionUID = 781561L;
 
