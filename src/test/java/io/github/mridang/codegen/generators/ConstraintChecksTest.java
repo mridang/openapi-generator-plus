@@ -30,6 +30,19 @@ class ConstraintChecksTest {
   }
 
   @Test
+  @DisplayName("an integer bound a double cannot hold exactly is flagged, a smaller one is not")
+  void integerBoundBeyondExactDoubleIsFlagged() {
+    final CodegenProperty prop = new CodegenProperty();
+    prop.isLong = true;
+    final IntegerSchema beyond = new IntegerSchema();
+    beyond.setMaximum(new BigDecimal("18014398509481983"));
+    final IntegerSchema small = new IntegerSchema();
+    small.setMaximum(new BigDecimal("10"));
+    assertEquals(true, ConstraintChecks.checksFor(prop, beyond).get(0).get("limitBeyondDouble"));
+    assertEquals(false, ConstraintChecks.checksFor(prop, small).get(0).get("limitBeyondDouble"));
+  }
+
+  @Test
   @DisplayName("a fractional bound or a number property has no integer limit")
   void fractionalOrNumberBoundHasNoIntegerLimit() {
     final CodegenProperty integer = new CodegenProperty();

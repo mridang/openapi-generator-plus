@@ -1047,7 +1047,14 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                         c.put("comparand", "Decimal.parse('" + c.get("limit") + "')");
                         kinds[4] = true;
                     } else {
-                        c.put("comparand", String.valueOf(c.get("limit")));
+                        /* dart2js compiles an int to a JavaScript number, so an integer bound beyond
+                         * 2^53 is written as the double it rounds to; the VM compares int and double. */
+                        c.put(
+                                "comparand",
+                                String.valueOf(
+                                        Boolean.TRUE.equals(c.get("limitBeyondDouble"))
+                                                ? c.get("limitDouble")
+                                                : c.get("limit")));
                     }
                     kinds[0] |= Boolean.TRUE.equals(c.get("isPattern"));
                     kinds[1] |= Boolean.TRUE.equals(c.get("isMultipleOf"));
