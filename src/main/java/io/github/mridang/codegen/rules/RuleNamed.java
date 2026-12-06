@@ -14,5 +14,4 @@ public interface RuleNamed {
         return "rule";
     }
 
-    String describe();
 }
