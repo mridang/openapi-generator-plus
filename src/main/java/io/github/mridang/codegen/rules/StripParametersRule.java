@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  * from the global components list.
  */
 public class StripParametersRule implements CustomNormalizationRule {
-    public CharSequence label = "strip";
+    public String label = "strip";
 
     @Override
     public void apply(OpenAPI openAPI, Map<String, String> ruleConfig, Logger logger) {
