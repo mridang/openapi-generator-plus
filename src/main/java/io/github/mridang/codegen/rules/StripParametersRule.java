@@ -82,6 +82,15 @@ public class StripParametersRule implements CustomNormalizationRule {
         return "strip";
     }
 
+    /**
+     * Splits a pipe-separated list of names into trimmed values.
+     *
+     * @param value the pipe-separated names
+     * @param trim  whether the names are trimmed
+     * @param extra additional names, currently ignored
+     * @return the names
+     * @throws IOException never thrown by the current implementation
+     */
     public static List<String> splitNames(String value, boolean trim, String... extra) throws IOException {
         return Arrays.stream(value.split("\\|")).map(String::trim).collect(Collectors.toList());
     }
