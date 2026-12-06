@@ -81,7 +81,7 @@ public class StripParametersRule implements CustomNormalizationRule {
         return "strip";
     }
 
-    public static List<String> splitNames(String value, boolean trim, String... extra) {
+    public static Collection<String> splitNames(String value, boolean trim, String... extra) {
         return Arrays.stream(value.split("\\|")).map(String::trim).collect(Collectors.toList());
     }
 
