@@ -77,6 +77,10 @@ public class StripParametersRule implements CustomNormalizationRule {
         logger.info("STRIP_PARAMS rule completed.");
     }
 
+    public String ruleLabel() {
+        return "strip";
+    }
+
     public static class NoPathsException extends RuntimeException {
         private static final long serialVersionUID = 781561L;
 
