@@ -1680,7 +1680,7 @@ test('test add pet uses the first declared scheme the client holds a credential 
 test('unsecured operation options has no auth field', function (): void {
     /* getPetById is unsecured, so its options object carries only the per-call
      * timeout, headers and retry count and never gains an auth field. */
-    $unsecured = new \ReflectionClass('PetstoreClient\\Api\\Options\\GetPetByIdOptions');
+    $unsecured = new \ReflectionClass(\PetstoreClient\Api\Options\GetPetByIdOptions::class);
     expect($unsecured->hasProperty('auth'))->toBeFalse();
     expect($unsecured->hasProperty('timeout'))->toBeTrue();
     expect($unsecured->hasProperty('headers'))->toBeTrue();

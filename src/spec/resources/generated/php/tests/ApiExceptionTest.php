@@ -376,6 +376,16 @@ test('the error factory of an operation is chosen by exact status then range the
         ->toBe(\PetstoreClient\Errors\NotFoundException::class);
 })->group('errors203');
 
+test('a body that does not match its declared error schema keeps the raw body and a cause', function (): void {
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $ex = \PetstoreClient\Errors\UnexpectedFailureException::fromErrorResponse(400, new ResponseHeaders([]), '[1, 2', 'GET', '/x');
+
+    expect($ex::class)->toBe(ApiException::fromResponse(400, new ResponseHeaders([]), '[1, 2', 'GET', '/x')::class);
+    expect($ex->getResponseBody())->toBe('[1, 2');
+    expect($ex->getStatusCode())->toBe(400);
+    expect($ex->getPrevious())->toBeInstanceOf(SerializationException::class);
+})->group('errors204');
+
 /* phpcs:ignore Generic.Files.LineLength.TooLong */
 test('from response records the request method and path without the query string', function (int $status, string $expected): void {
     /* phpcs:ignore Generic.Files.LineLength.TooLong */

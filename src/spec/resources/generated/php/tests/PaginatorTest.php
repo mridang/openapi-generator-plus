@@ -332,11 +332,9 @@ test('a repeated cursor or an offset that does not advance raises a pagination e
     $items = pagedApi($server)->listPetCatalogPages()->items();
 
     $first = $items->current();
-    assert($first instanceof Pet);
     expect($first->name)->toBe('p1');
     $items->next();
     $second = $items->current();
-    assert($second instanceof Pet);
     expect($second->name)->toBe('p2');
     try {
         $items->next();
@@ -364,7 +362,6 @@ test('an error on a later page is raised after the earlier items are delivered a
 
     try {
         foreach ($items as $pet) {
-            assert($pet instanceof Pet);
             $delivered[] = $pet->name;
         }
         test()->fail('Expected the second page to fail');
@@ -423,7 +420,6 @@ test('the per call timeout headers and retry count apply to each page request', 
         PHP);
     $items = pagedApi($slow, 0)->listPetCatalogPages(new ListPetCatalogOptions(timeout: 300))->items();
     $first = $items->current();
-    assert($first instanceof Pet);
     expect($first->name)->toBe('p0-0');
     expect(fn () => $items->next())->toThrow(NetworkTimeoutException::class);
 })->group('pagination017');
@@ -434,7 +430,6 @@ test('stopping early sends no further request and leaves nothing to close', func
 
     $items = $paginator->items();
     $first = $items->current();
-    assert($first instanceof Pet);
     expect($first->name)->toBe('p0-0');
     unset($items);
     expect($server->hits())->toBe(1);
@@ -462,7 +457,6 @@ test('cancelling mid iteration aborts the in flight page request and is not a ti
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     $items = pagedApi($server, 0)->listPetCatalogPages(new ListPetCatalogOptions(timeout: 20000, cancellationToken: $token))->items();
     $first = $items->current();
-    assert($first instanceof Pet);
     expect($first->name)->toBe('p0-0');
     CancellationScope::cancelAfter($token, 300);
     $started = microtime(true);
@@ -504,7 +498,6 @@ test('a page that does not decode fails with a serialization error after the ear
     $items = pagedApi($server)->listPetCatalogPages()->items();
 
     $first = $items->current();
-    assert($first instanceof Pet);
     expect($first->name)->toBe('p0-0');
     expect(fn () => $items->next())->toThrow(SerializationException::class);
     expect($items->valid())->toBeFalse();
@@ -562,7 +555,6 @@ test('an error from a Link driven page request carries the path without the quer
     $items = pagedApi($server)->listPetFeedPages()->items();
 
     $first = $items->current();
-    assert($first instanceof Pet);
     expect($first->name)->toBe('f0');
     try {
         $items->next();
@@ -677,7 +669,6 @@ test('a next URL in the body is followed and a next URL on another origin is ref
     $items = pagedApi($origin, 0, ['Authorization' => 'Bearer secret'])->listPetNextUrlPages()->items();
 
     $first = $items->current();
-    assert($first instanceof Pet);
     expect($first->name)->toBe('f0');
     try {
         $items->next();

@@ -12,14 +12,14 @@ use PetstoreClient\Test\RecordingCallHook;
 test('a default constructed or built configuration uses the base URL from the spec', function (): void {
     $config = new Configuration();
 
-    expect($config->baseUrl)->toBe('http://localhost');
+    expect($config->baseUrl)->toBe('/api/v3');
     expect($config->defaultHeaders)->toBe([]);
 })->group('config018');
 
 test('builder produces correct defaults', function (): void {
     $config = Configuration::builder()->build();
 
-    expect($config->baseUrl)->toBe('http://localhost');
+    expect($config->baseUrl)->toBe('/api/v3');
     expect($config->defaultHeaders)->toBe([]);
 })->group('config005');
 
@@ -211,7 +211,7 @@ test('the default configuration factory returns the spec base URL', function ():
     $config = Configuration::defaultConfiguration();
 
     expect($config)->toBeInstanceOf(Configuration::class);
-    expect($config->baseUrl)->toBe('http://localhost');
+    expect($config->baseUrl)->toBe('/api/v3');
     expect($config->defaultHeaders)->toBe([]);
 })->group('config019');
 
@@ -441,8 +441,8 @@ test('a configuration built through the builder returns the base URL set on the 
 })->group('config026');
 
 test('the default configuration and builder both use the base URL declared in the specification', function (): void {
-    expect((new Configuration())->baseUrl)->toBe('http://localhost');
-    expect(Configuration::builder()->build()->baseUrl)->toBe('http://localhost');
+    expect((new Configuration())->baseUrl)->toBe('/api/v3');
+    expect(Configuration::builder()->build()->baseUrl)->toBe('/api/v3');
 })->group('misc276');
 
 test('each call to the default configuration returns a distinct configuration object', function (): void {
@@ -527,6 +527,7 @@ test('a generated SDK ships a quickstart example that builds a client and calls 
 
     expect($quickstart)->toContain("require __DIR__ . '/../vendor/autoload.php';");
     expect($quickstart)->toContain('$client = Client::withToken($host, $token);');
+    expect($quickstart)->toContain('$client->health->pingHealth();');
     expect($quickstart)->toContain('$client->close();');
 })->group('langswift086');
 
@@ -534,7 +535,7 @@ test('the quickstart reads the host and token from the environment and holds no 
     $quickstart = examplesRootFile('examples/quickstart.php');
     $readme = examplesRootFile('README.md');
 
-    foreach (['T_BASE_URL', 'T_TOKEN'] as $name) {
+    foreach (['SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL', 'SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN'] as $name) {
         expect($quickstart)->toContain("getenv('" . $name . "')");
         expect($readme)->toContain($name);
     }

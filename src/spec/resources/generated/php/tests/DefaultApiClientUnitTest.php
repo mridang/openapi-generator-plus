@@ -968,6 +968,55 @@ test('sensitive header names includes api key header names', function (): void {
     }
 })->group('transport056');
 
+test('api key header stripped on cross origin redirect', function (): void {
+    /* End-to-end check: caller passes the spec-declared apiKey-in-header
+     * names, server replies 302 to a different origin. Those headers must
+     * NOT be present on the follow-up request (cross-origin sensitive-header
+     * strip extended to API-key names per 3.1). The header names are derived
+     * from the spec's apiKey-in-header security schemes at codegen time, so a
+     * spec without such schemes omits this test entirely. */
+    $hop1 = new MockResponse('', [
+        'http_code' => 302,
+        'response_headers' => ['Location' => 'https://other.example.com/final'],
+    ]);
+    $capturedHeaders = [];
+    $hop2 = new MockResponse(
+        'ok',
+        ['http_code' => 200],
+    );
+    $transport = TransportOptions::builder()->followRedirects(true)->build();
+    /* MockHttpClient records request options on its responses. We use a
+     * closure form so we can capture the headers sent on hop 2. */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $mock = new MockHttpClient(function ($method, $url, array $options) use (&$capturedHeaders, $hop1, $hop2): \Symfony\Component\HttpClient\Response\MockResponse {
+        static $hop = 0;
+        $hop++;
+        if ($hop === 1) {
+            return $hop1;
+        }
+        /** @var array<int, string> $hdrs */
+        $hdrs = $options['headers'] ?? [];
+        foreach ($hdrs as $line) {
+            $parts = explode(':', $line, 2);
+            if (count($parts) === 2) {
+                $capturedHeaders[strtolower(trim($parts[0]))] = trim($parts[1]);
+            }
+        }
+        return $hop2;
+    });
+    $client = new StubbedDefaultApiClient($mock, $transport);
+
+    $client->sendRequest('GET', 'https://api.example.com/start', [
+        'X-API-Key' => 'secret-key',
+        'X-Internal-Key' => 'secret-key',
+        'X-Legacy-Key' => 'secret-key',
+    ], null);
+
+    expect($capturedHeaders)->not->toHaveKey('x-api-key');
+    expect($capturedHeaders)->not->toHaveKey('x-internal-key');
+    expect($capturedHeaders)->not->toHaveKey('x-legacy-key');
+})->group('redirects011');
+
 test('strips default headers and credential named headers on a cross origin redirect', function (): void {
     $seen = [];
     $hop = 0;

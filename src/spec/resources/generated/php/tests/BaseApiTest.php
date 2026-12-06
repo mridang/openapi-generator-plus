@@ -12,6 +12,7 @@ use PetstoreClient\Servers;
 use PetstoreClient\TransportOptions;
 use PetstoreClient\Auth\Authenticator;
 use PetstoreClient\Auth\BearerAuthenticator;
+use PetstoreClient\Auth\DigestAuthenticator;
 use PetstoreClient\Auth\ApiKeyAuthenticator;
 use PetstoreClient\Auth\ApiKeyLocation;
 use PetstoreClient\Errors\ApiException;
@@ -1141,7 +1142,7 @@ test('a text plain body for a model return is rejected naming the content type',
             \PetstoreClient\Errors\SerializationException::class,
             "Content-Type 'text/plain'"
         );
-})->group('errors035')->with(['\PetstoreClient\Models\Pet', 'int', 'array<string>']);
+})->group('errors035')->with([\PetstoreClient\Models\Pet::class, 'int', 'array<string>']);
 
 test('an unexpected content type error names the operation rather than the HTTP verb', function (): void {
     $client = new class implements ApiClient {
@@ -2125,6 +2126,68 @@ test('a bearer authenticator never replays', function (): void {
         ->toThrow(UnauthorizedException::class);
     expect($requests)->toHaveCount(1);
 })->group('retries002');
+
+/**
+ * A digest authenticator for Mufasa whose client nonce is fixed to `c`.
+ */
+function digestAuthenticator(): DigestAuthenticator
+{
+    $auth = new DigestAuthenticator('https://api.example.com', 'Mufasa', implode(' ', ['Circle', 'of', 'Life']));
+    (new \ReflectionProperty(DigestAuthenticator::class, 'cnonceSource'))->setValue(
+        $auth,
+        static fn (): string => 'c'
+    );
+
+    return $auth;
+}
+
+/**
+ * The 401 a server sends with its Digest challenge.
+ */
+function digestChallenge(): ApiHttpResponse
+{
+    return new ApiHttpResponse(401, '{}', new ResponseHeaders([
+        'content-type' => 'application/json',
+        'www-authenticate' => 'Basic realm="other", Digest realm="r", nonce="n", qop="auth"',
+    ]));
+}
+
+/**
+ * The pattern of the answer to that challenge for GET /items?q=a%20b with the nonce count.
+ */
+function digestAnswer(string $nc): string
+{
+    return '/\ADigest username="Mufasa", realm="r", nonce="n", uri="\/items\?q=a%20b", '
+        . 'response="[0-9a-f]{32}", qop=auth, nc=' . $nc . ', cnonce="c"\z/';
+}
+
+test('a Digest 401 is answered once and a second 401 is returned as is', function (): void {
+    $client = new ScriptedApiClient([digestChallenge()]);
+    $api = new TestableApi($client, new Configuration('http://localhost'), digestAuthenticator());
+
+    $api->call('GET', '/items', ['q' => 'a b'], [], null, ['application/json'], null);
+
+    expect($client->requests)->toHaveCount(2);
+    expect(sentHeader($client->requests[0]['headers'], 'Authorization'))->toBeNull();
+    expect(sentHeader($client->requests[1]['headers'], 'Authorization'))->toMatch(digestAnswer('00000001'));
+
+    $refusing = new ScriptedApiClient([digestChallenge(), digestChallenge()]);
+    $refused = new TestableApi($refusing, new Configuration('http://localhost'), digestAuthenticator());
+    expect(fn (): mixed => $refused->call('GET', '/items', ['q' => 'a b'], [], null, ['application/json'], null))
+        ->toThrow(UnauthorizedException::class);
+    expect($refusing->requests)->toHaveCount(2);
+})->group('authdigest702');
+
+test('a later request answers the remembered challenge up front with the nonce count incremented', function (): void {
+    $client = new ScriptedApiClient([digestChallenge()]);
+    $api = new TestableApi($client, new Configuration('http://localhost'), digestAuthenticator());
+
+    $api->call('GET', '/items', ['q' => 'a b'], [], null, ['application/json'], null);
+    $api->call('GET', '/items', ['q' => 'a b'], [], null, ['application/json'], null);
+
+    expect($client->requests)->toHaveCount(3);
+    expect(sentHeader($client->requests[2]['headers'], 'Authorization'))->toMatch(digestAnswer('00000002'));
+})->group('authdigest703');
 
 test('appends auth cookies to a Cookie header the operation already set', function (): void {
     $auth = new TestAuthenticator(cookies: ['session' => 'abc123']);

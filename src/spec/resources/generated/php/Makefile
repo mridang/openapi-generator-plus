@@ -36,4 +36,4 @@ examples: install
 	vendor/bin/phpstan analyse --no-progress --memory-limit=-1 examples
 
 examples-run: examples
-	T_BASE_URL="$(API_BASE_URL)" T_TOKEN=placeholder php examples/quickstart.php
+	SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL="$(API_BASE_URL)" SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN=placeholder php examples/quickstart.php

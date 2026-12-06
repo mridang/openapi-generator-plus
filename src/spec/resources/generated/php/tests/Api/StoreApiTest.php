@@ -586,7 +586,6 @@ test('get Timestamp Groups decodes date time leaves into Date', function (): voi
     expect($group)->toBeInstanceOf(\Ds\Map::class);
     $at = $group->get('at');
     expect($at)->toBeInstanceOf(\DateTime::class);
-    assert($at instanceof \DateTime);
     expect($at->getTimestamp())->toBe(1705312800);
 })->group('operations115');
 
