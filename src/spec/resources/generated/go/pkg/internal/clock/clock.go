@@ -83,6 +83,11 @@ func AfterFunc(clk Clock, d time.Duration, f func()) (stop func() bool) {
 func WithTimeout(parent context.Context, clk Clock, d time.Duration) (context.Context, context.CancelFunc) {
 	bounded, cancelBounded := context.WithTimeout(parent, d)
 	ctx := &timeoutContext{Context: bounded, done: make(chan struct{})}
+	// A parent that is already done ends this context now, so Err and Done
+	// agree as soon as it is returned, not after the watcher goroutine runs.
+	if err := bounded.Err(); err != nil {
+		ctx.finish(err)
+	}
 	stop := AfterFunc(clk, d, func() { ctx.finish(context.DeadlineExceeded) })
 	go func() {
 		select {
