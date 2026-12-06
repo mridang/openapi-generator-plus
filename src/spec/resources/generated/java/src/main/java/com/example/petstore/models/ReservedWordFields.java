@@ -18,17 +18,17 @@ import javax.annotation.Nullable;
     builder = ReservedWordFields.Builder.class)
 public class ReservedWordFields {
 
-  /** The {@code _default} property. */
+  /** The {@code defaultValue} property. */
   @JsonProperty("default")
-  public final String _default;
+  public final String defaultValue;
 
   /**
    * Creates an instance with all required properties.
    *
-   * @param _default the {@code _default} property
+   * @param defaultValue the {@code defaultValue} property
    */
-  public ReservedWordFields(String _default) {
-    this(new Builder().defaultValue(_default));
+  public ReservedWordFields(String defaultValue) {
+    this(new Builder().defaultValue(defaultValue));
   }
 
   /* The one place an instance is made, so the required properties are checked for the
@@ -36,7 +36,8 @@ public class ReservedWordFields {
    * unmodifiable one, so the instance never shares a list with its caller. */
   private ReservedWordFields(Builder builder) {
     builder.requireNullableProperties();
-    this._default = java.util.Objects.requireNonNull(builder._default, "_default is required");
+    this.defaultValue =
+        java.util.Objects.requireNonNull(builder.defaultValue, "defaultValue is required");
   }
 
   /**
@@ -56,7 +57,7 @@ public class ReservedWordFields {
    */
   public Builder toBuilder() {
     Builder builder = new Builder();
-    builder._default = this._default;
+    builder.defaultValue = this.defaultValue;
     return builder;
   }
 
@@ -69,7 +70,7 @@ public class ReservedWordFields {
       setterVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
-    @Nullable private String _default;
+    @Nullable private String defaultValue;
 
     private Builder() {}
 
@@ -81,7 +82,7 @@ public class ReservedWordFields {
      */
     @JsonProperty("default")
     public Builder defaultValue(String defaultValue) {
-      this._default = defaultValue;
+      this.defaultValue = defaultValue;
       return this;
     }
 
@@ -113,19 +114,19 @@ public class ReservedWordFields {
     if (!(o instanceof ReservedWordFields other)) {
       return false;
     }
-    return java.util.Objects.equals(this._default, other._default);
+    return java.util.Objects.equals(this.defaultValue, other.defaultValue);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(_default);
+    return java.util.Objects.hash(defaultValue);
   }
 
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append(getClass().getSimpleName()).append("{");
-    sb.append("_default=").append(_default);
+    sb.append("defaultValue=").append(defaultValue);
     sb.append("}");
     return sb.toString();
   }
