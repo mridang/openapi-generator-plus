@@ -145,7 +145,7 @@ module Petstore::Client
       field = value.serial
       unless field.nil?
         path = "#{prefix}serial"
-        fail_at(path, 'must be less than or equal to 18014398509481983') if above?(field, 18014398509481983)
+        fail_at(path, 'must be less than or equal to 18014398509481983') if above?(field, 18_014_398_509_481_983)
       end
       nil
     end

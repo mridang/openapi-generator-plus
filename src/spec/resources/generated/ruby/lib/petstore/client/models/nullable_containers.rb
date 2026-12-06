@@ -116,7 +116,8 @@ module Petstore::Client
       attribute :labels, Types::Any
       attribute :tags, Types::Any.optional.meta(omittable: true)
       attribute :aliases, Types::Any.optional.meta(omittable: true)
-      attribute :counters, Types::Required.default({}.freeze)
+      counters_default = {} # : Hash[String, Integer]
+      attribute :counters, Types::Required.default(counters_default.freeze)
     end
   end
 end
