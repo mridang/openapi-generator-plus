@@ -3,7 +3,7 @@ package io.github.mridang.codegen.rules;
 /**
  * A shared base for normalization rules.
  */
-public class RuleBase {
+public abstract class RuleBase {
 
     /**
      * Returns the number of rows the rule has touched.
