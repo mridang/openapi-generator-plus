@@ -75,7 +75,7 @@ public class Adoption {
     }
   }
 
-  /** Allowed values for the {@code _class} property. */
+  /** Allowed values for the {@code classValue} property. */
   public enum ClassEnum {
     /** The {@code "economy"} value. */
     ECONOMY("economy"),
@@ -166,10 +166,10 @@ public class Adoption {
   @Nullable
   public final String type;
 
-  /** The {@code _class} property. */
+  /** The {@code classValue} property. */
   @JsonProperty("class")
   @Nullable
-  public final ClassEnum _class;
+  public final ClassEnum classValue;
 
   /**
    * Creates an instance with all required properties.
@@ -200,7 +200,7 @@ public class Adoption {
     this.coverage = builder.coverage;
     this.object = builder.object;
     this.type = builder.type;
-    this._class = builder._class;
+    this.classValue = builder.classValue;
   }
 
   /**
@@ -229,7 +229,7 @@ public class Adoption {
     builder.coverage = this.coverage;
     builder.object = this.object;
     builder.type = this.type;
-    builder._class = this._class;
+    builder.classValue = this.classValue;
     return builder;
   }
 
@@ -251,7 +251,7 @@ public class Adoption {
     @Nullable private Coverage coverage;
     @Nullable private String object;
     @Nullable private String type;
-    @Nullable private ClassEnum _class;
+    @Nullable private ClassEnum classValue;
 
     private Builder() {}
 
@@ -371,7 +371,7 @@ public class Adoption {
      */
     @JsonProperty("class")
     public Builder classValue(@Nullable ClassEnum classValue) {
-      this._class = classValue;
+      this.classValue = classValue;
       return this;
     }
 
@@ -412,7 +412,7 @@ public class Adoption {
         && java.util.Objects.equals(this.coverage, other.coverage)
         && java.util.Objects.equals(this.object, other.object)
         && java.util.Objects.equals(this.type, other.type)
-        && java.util.Objects.equals(this._class, other._class);
+        && java.util.Objects.equals(this.classValue, other.classValue);
   }
 
   @Override
@@ -427,7 +427,7 @@ public class Adoption {
         coverage,
         object,
         type,
-        _class);
+        classValue);
   }
 
   @Override
@@ -443,7 +443,7 @@ public class Adoption {
     sb.append(", coverage=").append(coverage);
     sb.append(", object=").append(object);
     sb.append(", type=").append(type);
-    sb.append(", _class=").append(_class);
+    sb.append(", classValue=").append(classValue);
     sb.append("}");
     return sb.toString();
   }

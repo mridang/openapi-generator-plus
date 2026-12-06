@@ -21,6 +21,7 @@ import io.swagger.v3.oas.models.security.Scopes;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -213,6 +214,34 @@ class BetterJavaCodegenTest {
         assertEquals("timeoutParam", codegen.toParamName("timeout"));
         assertEquals("maxRetriesParam", codegen.toParamName("maxRetries"));
         assertEquals("headersParam", codegen.toParamName("headers"));
+    }
+
+    /* A reserved word is escaped to a name Checkstyle's ParameterName and MemberName accept. */
+    @Test
+    void reservedWordsEscapeToCheckstyleLegalNames() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        Pattern legal = Pattern.compile("^[a-z]([a-z0-9][a-zA-Z0-9]*)?$");
+        assertEquals("defaultValue", codegen.toVarName("default"));
+        assertEquals("defaultValue", codegen.toParamName("default"));
+        for (String word : List.of("default", "class", "return", "null", "true", "false", "_")) {
+            String escaped = codegen.toVarName(word);
+            assertTrue(legal.matcher(escaped).matches(), escaped);
+            assertEquals(escaped, codegen.toParamName(word));
+        }
+    }
+
+    /* An inline enum of an escaped property is named after the wire name, not the escape. */
+    @Test
+    void inlineEnumOfAReservedWordPropertyKeepsItsWireName() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        CodegenProperty escaped = new CodegenProperty();
+        escaped.baseName = "class";
+        escaped.name = codegen.toVarName("class");
+        assertEquals("ClassEnum", codegen.toEnumName(escaped));
+        CodegenProperty plain = new CodegenProperty();
+        plain.baseName = "defaultValue";
+        plain.name = codegen.toVarName("defaultValue");
+        assertEquals("DefaultValueEnum", codegen.toEnumName(plain));
     }
 
     /* F857 - the per-call authenticator is gone, so a parameter named auth keeps its name. */

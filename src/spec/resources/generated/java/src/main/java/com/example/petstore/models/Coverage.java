@@ -15,9 +15,9 @@ public enum Coverage {
   /** The {@code "basic"} value. */
   BASIC("basic"),
   /** The {@code "try"} value. */
-  _TRY("try"),
+  TRY_VALUE("try"),
   /** The {@code "class"} value. */
-  _CLASS("class"),
+  CLASS_VALUE("class"),
   /** The {@code "gold﻿"} value. */
   GOLD("gold﻿");
 

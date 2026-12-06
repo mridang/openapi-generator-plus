@@ -2602,7 +2602,7 @@ com.example.petstore.models.Adoption$StatusEnum: public static final com.example
 com.example.petstore.models.Adoption: public boolean equals(java.lang.Object)
 com.example.petstore.models.Adoption: public com.example.petstore.models.Adoption$Builder toBuilder()
 com.example.petstore.models.Adoption: public com.example.petstore.models.Adoption(java.util.UUID, java.lang.Long, java.time.OffsetDateTime, java.lang.Boolean, com.example.petstore.models.Adoption$StatusEnum)
-com.example.petstore.models.Adoption: public final com.example.petstore.models.Adoption$ClassEnum _class
+com.example.petstore.models.Adoption: public final com.example.petstore.models.Adoption$ClassEnum classValue
 com.example.petstore.models.Adoption: public final com.example.petstore.models.Adoption$StatusEnum status
 com.example.petstore.models.Adoption: public final com.example.petstore.models.Coverage coverage
 com.example.petstore.models.Adoption: public final java.lang.Boolean homeVisit
@@ -2852,9 +2852,9 @@ com.example.petstore.models.Coverage: public static com.example.petstore.models.
 com.example.petstore.models.Coverage: public static com.example.petstore.models.Coverage valueOf(java.lang.String)
 com.example.petstore.models.Coverage: public static com.example.petstore.models.Coverage[] values()
 com.example.petstore.models.Coverage: public static final com.example.petstore.models.Coverage BASIC
+com.example.petstore.models.Coverage: public static final com.example.petstore.models.Coverage CLASS_VALUE
 com.example.petstore.models.Coverage: public static final com.example.petstore.models.Coverage GOLD
-com.example.petstore.models.Coverage: public static final com.example.petstore.models.Coverage _CLASS
-com.example.petstore.models.Coverage: public static final com.example.petstore.models.Coverage _TRY
+com.example.petstore.models.Coverage: public static final com.example.petstore.models.Coverage TRY_VALUE
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults build()
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder amounts(java.util.List<java.math.BigDecimal>)
 com.example.petstore.models.Defaults$Builder: public com.example.petstore.models.Defaults$Builder categories(java.util.List<com.example.petstore.models.Category>)
@@ -2993,17 +2993,17 @@ com.example.petstore.models.EdgeCases: public final com.example.petstore.models.
 com.example.petstore.models.EdgeCases: public final com.example.petstore.models.ModelError lastError
 com.example.petstore.models.EdgeCases: public final com.example.petstore.models.Result outcome
 com.example.petstore.models.EdgeCases: public final com.example.petstore.models.Separator separator
-com.example.petstore.models.EdgeCases: public final java.lang.Boolean _false
-com.example.petstore.models.EdgeCases: public final java.lang.Boolean _true
 com.example.petstore.models.EdgeCases: public final java.lang.Boolean and
+com.example.petstore.models.EdgeCases: public final java.lang.Boolean falseValue
 com.example.petstore.models.EdgeCases: public final java.lang.Boolean n2fa
 com.example.petstore.models.EdgeCases: public final java.lang.Boolean not
 com.example.petstore.models.EdgeCases: public final java.lang.Boolean or
+com.example.petstore.models.EdgeCases: public final java.lang.Boolean trueValue
 com.example.petstore.models.EdgeCases: public final java.lang.Object freeFormAny
-com.example.petstore.models.EdgeCases: public final java.lang.String _class
-com.example.petstore.models.EdgeCases: public final java.lang.String _null
-com.example.petstore.models.EdgeCases: public final java.lang.String _return
+com.example.petstore.models.EdgeCases: public final java.lang.String classValue
+com.example.petstore.models.EdgeCases: public final java.lang.String nullValue
 com.example.petstore.models.EdgeCases: public final java.lang.String permissionsNote
+com.example.petstore.models.EdgeCases: public final java.lang.String returnValue
 com.example.petstore.models.EdgeCases: public final java.lang.String slug
 com.example.petstore.models.EdgeCases: public final java.time.Duration retryAfter
 com.example.petstore.models.EdgeCases: public final java.time.LocalTime cutoff
@@ -3715,7 +3715,7 @@ com.example.petstore.models.ReservedWordFields$Builder: public com.example.petst
 com.example.petstore.models.ReservedWordFields: public boolean equals(java.lang.Object)
 com.example.petstore.models.ReservedWordFields: public com.example.petstore.models.ReservedWordFields$Builder toBuilder()
 com.example.petstore.models.ReservedWordFields: public com.example.petstore.models.ReservedWordFields(java.lang.String)
-com.example.petstore.models.ReservedWordFields: public final java.lang.String _default
+com.example.petstore.models.ReservedWordFields: public final java.lang.String defaultValue
 com.example.petstore.models.ReservedWordFields: public int hashCode()
 com.example.petstore.models.ReservedWordFields: public java.lang.String toString()
 com.example.petstore.models.ReservedWordFields: public static com.example.petstore.models.ReservedWordFields$Builder builder()

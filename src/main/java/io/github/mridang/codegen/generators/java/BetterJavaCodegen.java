@@ -637,6 +637,36 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return modelName;
     }
 
+    /**
+     * Escapes a Java reserved word with a {@code Value} suffix, so {@code default} becomes
+     * {@code defaultValue} and {@code TRY} (an enum constant) becomes {@code TRY_VALUE}. The shared
+     * {@code _} prefix is not usable: Checkstyle's ParameterName and MemberName need a leading
+     * lowercase letter, so every escaped constructor parameter and field failed the static
+     * analysis. A bare underscore has no stem, so it becomes {@code underscoreValue}.
+     */
+    @Override
+    public String escapeReservedWord(String name) {
+        final String stem = name.replaceFirst("^_+", "");
+        if (stem.isEmpty()) {
+            return "underscoreValue";
+        }
+        return stem.chars().noneMatch(Character::isLowerCase) ? stem + "_VALUE" : stem + "Value";
+    }
+
+    /**
+     * Names an inline enum after the property's own name, not its {@code Value} escape: the
+     * {@code class} property's enum is {@code ClassEnum}, as it was before the escape changed. The
+     * wire name decides whether the property was escaped, so a real property named
+     * {@code defaultValue} keeps the name {@code DefaultValueEnum}.
+     */
+    @Override
+    public String toEnumName(CodegenProperty property) {
+        final String wire = property.baseName == null ? property.name : property.baseName;
+        final String cased = applyVarNameCasing(sanitizeName(wire));
+        final String name = isReservedWord(cased) ? cased : property.name;
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Enum";
+    }
+
     /** Applies the {@link #toModelName} prefix to $ref property and parameter types. */
     @Override
     @SuppressWarnings("rawtypes")
@@ -1559,17 +1589,12 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
     /**
      * Records what the immutable model needs from a property: how its collection is copied and
-     * the name of its builder method. A property named like a reserved word is escaped with a
-     * leading underscore, which is no legal method or parameter name for Checkstyle, so its
-     * builder method takes a {@code Value} suffix instead.
+     * the name of its builder method. The builder method is named after the property, which is
+     * already escaped when it is a reserved word (see {@link #escapeReservedWord}).
      */
     private static void decorateForBuilder(CodegenProperty property) {
         recordCollectionCopy(property);
-        property.vendorExtensions.put(
-                "builderName",
-                property.name != null && property.name.startsWith("_")
-                        ? property.name.replaceFirst("^_+", "") + "Value"
-                        : property.name);
+        property.vendorExtensions.put("builderName", property.name);
     }
 
     /**
