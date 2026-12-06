@@ -10495,7 +10495,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final List<String> marked = new ArrayList<>(lines);
         final int[] string = enclosingMultiLineString(lines, index, directives.multiLineStringOpen());
-        if (string != null) {
+        if (string.length == 2) {
             final String start = lines.get(string[0]);
             final String indent = start.substring(0, start.length() - start.stripLeading().length());
             final String disable = indent + directives.comment(directives.disable());
@@ -10592,11 +10592,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return null;
     }
 
-    /** The first and last line of the multi-line string that holds line {@code index}, or null. */
-    @Nullable
+    /** The first and last line of the multi-line string that holds line {@code index}, or an empty array when it is in none. */
     private static int[] enclosingMultiLineString(List<String> lines, int index, @Nullable Pattern open) {
         if (open == null) {
-            return null;
+            return new int[0];
         }
         int start = -1;
         Pattern close = null;
@@ -10609,12 +10608,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             } else if (close.matcher(lines.get(line)).find()) {
                 if (line >= index) {
-                    return line == index ? null : new int[] {start, line};
+                    return line == index ? new int[0] : new int[] {start, line};
                 }
                 close = null;
             }
         }
-        return null;
+        return new int[0];
     }
 
     /**
