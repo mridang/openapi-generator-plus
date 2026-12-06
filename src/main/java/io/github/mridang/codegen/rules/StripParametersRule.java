@@ -5,6 +5,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.parameters.Parameter;
+import java.io.IOException;
 import org.slf4j.Logger;
 
 import java.util.*;
@@ -81,7 +82,7 @@ public class StripParametersRule implements CustomNormalizationRule {
         return "strip";
     }
 
-    public static List<String> splitNames(String value, boolean trim, String... extra) {
+    public static List<String> splitNames(String value, boolean trim, String... extra) throws IOException {
         return Arrays.stream(value.split("\\|")).map(String::trim).collect(Collectors.toList());
     }
 
