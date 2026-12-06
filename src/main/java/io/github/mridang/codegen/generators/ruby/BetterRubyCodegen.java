@@ -1354,7 +1354,36 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         for (final Map.Entry<String, String> entry : entries) {
             pairs.add(entry.getKey() + " => " + entry.getValue());
         }
+        if (pairs.isEmpty()) {
+            return "{}.freeze";
+        }
         return "{ " + String.join(", ", pairs) + " }.freeze";
+    }
+
+    /** The empty container defaults (D225), which Steep cannot type without an annotation. */
+    private static final Set<String> EMPTY_CONTAINER_DEFAULTS = Set.of("[].freeze", "{}.freeze");
+
+    /**
+     * Binds an empty array or map default to a local annotated with its RBS type, then
+     * defaults to that local. Steep reports an empty literal with no annotation
+     * (UnannotatedEmptyCollection), so the literal carries its type on the line it is bound
+     * on, the same form the models use for {@code additional_properties_default}.
+     */
+    @Override
+    @SuppressWarnings("rawtypes")
+    public CodegenProperty fromProperty(
+            String name, Schema p, boolean required, boolean schemaIsFromAdditionalProperties) {
+        final CodegenProperty property =
+                super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
+        if (Boolean.TRUE.equals(property.vendorExtensions.get("containerDefault"))
+                && EMPTY_CONTAINER_DEFAULTS.contains(property.defaultValue)) {
+            final String local = property.name + "_default";
+            final String literal = property.defaultValue.replace(".freeze", "");
+            property.vendorExtensions.put(
+                    "defaultPrelude", local + " = " + literal + " #: " + toRbsType(property.dataType));
+            property.defaultValue = local + ".freeze";
+        }
+        return property;
     }
 
     /**
@@ -1492,6 +1521,9 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 .put(
                         "rbsApiType",
                         (fragment, writer) -> writer.write(toRbsApiType(fragment.execute())))
+                .put(
+                        "rubyNumber",
+                        (fragment, writer) -> writer.write(rubyNumberLiteral(fragment.execute())))
                 .put(
                         "stripGenerics",
                         (fragment, writer) -> {
@@ -1961,6 +1993,17 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     "client_id", "client_secret", "redirect_uri", "[]");
         }
         return List.of();
+    }
+
+    /**
+     * Groups the digits of a whole-number literal of five or more digits with {@code _}, the
+     * form Style/NumericLiterals asks for (9_000_000_000); the value is unchanged.
+     */
+    static String rubyNumberLiteral(String literal) {
+        final String text = literal.trim();
+        return text.matches("-?\\d{5,}")
+                ? text.replaceAll("(\\d)(?=(\\d{3})+$)", "$1_")
+                : text;
     }
 
     /**

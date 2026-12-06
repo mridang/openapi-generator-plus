@@ -69,40 +69,40 @@ module {{moduleName}}
         path = "#{prefix}{{baseName}}"
 {{#checks}}
 {{#isMinLength}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.length, {{limit}})
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.length, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
 {{/isMinLength}}
 {{#isMaxLength}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.length, {{limit}})
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.length, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
 {{/isMaxLength}}
 {{#isPattern}}
         fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if mismatch?({{#lambda.uppercase}}{{#lambda.rubySnake}}{{classname}}{{/lambda.rubySnake}}_{{name}}{{/lambda.uppercase}}_PATTERN, field)
 {{/isPattern}}
 {{#isMinimum}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field, {{limit}})
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
 {{/isMinimum}}
 {{#isMaximum}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field, {{limit}})
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') unless above?(field, {{limit}})
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') unless above?(field, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') unless below?(field, {{limit}})
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') unless below?(field, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
 {{/isExclusiveMaximum}}
 {{#isMultipleOf}}
         fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') unless multiple_of?(field, {{limitDouble}})
 {{/isMultipleOf}}
 {{#isMinItems}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.size, {{limit}})
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.size, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
 {{/isMinItems}}
 {{#isMaxItems}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.size, {{limit}})
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.size, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
 {{/isMaxItems}}
 {{#isMinProperties}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.size, {{limit}})
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if below?(field.size, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
 {{/isMinProperties}}
 {{#isMaxProperties}}
-        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.size, {{limit}})
+        fail_at(path, '{{#lambda.rubyQuoted}}{{{message}}}{{/lambda.rubyQuoted}}') if above?(field.size, {{#lambda.rubyNumber}}{{{limit}}}{{/lambda.rubyNumber}})
 {{/isMaxProperties}}
 {{/checks}}
 {{#hasNestedModel}}
