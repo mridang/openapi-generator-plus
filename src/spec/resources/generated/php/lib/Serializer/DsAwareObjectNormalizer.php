@@ -204,6 +204,7 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
      * @param array<string, mixed> $context
      * @return \ArrayObject<array-key, mixed>|array<array-key, mixed>|string|int|float|bool|null
      */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function normalize(mixed $object, ?string $format = null, array $context = []): \ArrayObject|array|string|int|float|bool|null
     {
         if ($object instanceof \stdClass) {
