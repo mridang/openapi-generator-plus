@@ -87,12 +87,17 @@ Allowance.__validate(): void
 Allowance.constructor(data?: Partial<Allowance>)
 Allowance.equals(other: unknown): boolean
 Allowance.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Allowance.readonly byGroup?: { [key: string]: AllowanceTier[]; } | undefined
 Allowance.readonly codes?: string[] | undefined
 Allowance.readonly count?: number | undefined
+Allowance.readonly grade?: AllowanceGradeEnum | undefined
 Allowance.readonly label?: string | undefined
 Allowance.readonly limits?: { [key: string]: number; } | undefined
 Allowance.readonly parts?: AllowanceTier[] | undefined
 Allowance.readonly ratio?: number | undefined
+Allowance.readonly reference?: Reference | undefined
+Allowance.readonly referencesByName?: { [key: string]: Reference; } | undefined
+Allowance.readonly rows?: AllowanceTier[][] | undefined
 Allowance.readonly step?: number | undefined
 Allowance.readonly tier?: AllowanceTier | undefined
 Allowance.static readonly __decimalFields: ReadonlySet<string>
@@ -105,8 +110,13 @@ AllowanceTier.__validate(): void
 AllowanceTier.constructor(data?: Partial<AllowanceTier>)
 AllowanceTier.equals(other: unknown): boolean
 AllowanceTier.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+AllowanceTier.readonly extras?: { [key: string]: string; } | undefined
 AllowanceTier.readonly level?: number | undefined
+AllowanceTier.readonly meta?: object | undefined
 AllowanceTier.readonly name?: string | undefined
+AllowanceTier.readonly note?: string | undefined
+AllowanceTier.readonly serial?: bigint | undefined
+AllowanceTier.readonly tags?: string[] | undefined
 AllowanceTier.static readonly __decimalFields: ReadonlySet<string>
 AllowanceTier.static readonly __propertyNames: ReadonlySet<string>
 AllowanceTier.static readonly __requiredNullableFields: ReadonlySet<string>
@@ -597,6 +607,8 @@ GetMultiServerPetInfoServerRegional.readonly region: GetMultiServerPetInfoServer
 GetNativeValuesOptions.readonly address4?: string | undefined
 GetNativeValuesOptions.readonly amount?: Decimal | undefined [uses decimal.js:Decimal]
 GetNativeValuesOptions.readonly delay?: Temporal.Duration | undefined [uses temporal-spec:Temporal.Duration]
+GetNativeValuesOptions.readonly toString?: boolean | undefined
+GetNativeValuesOptions.readonly wait?: boolean | undefined
 GetNativeValuesOptions.readonly xAddress6?: string | undefined
 GetOrderByTrackingIdOptions.readonly sessionId: UUID
 GetOrderByTrackingIdOptions.readonly since: Date
@@ -683,6 +695,7 @@ Letter.static readonly __stringDecimalFields: ReadonlySet<string>
 Letter.static readonly __uuidFields: ReadonlySet<string>
 Letter.with(patch: Partial<Letter>): Letter
 ListPetArchiveOptions.readonly cursor?: string | undefined
+ListPetCatalogOptions.readonly bucket?: Bucket | undefined
 ListPetCatalogOptions.readonly cursor?: string | undefined
 ListPetCatalogOptions.readonly limit?: number | undefined
 ListPetEventsOptions.readonly since?: string | undefined
@@ -823,6 +836,20 @@ NetworkError.constructor(message: string, options?: ApiErrorOptions)
 NetworkTimeoutError.constructor(message: string, options?: ApiErrorOptions)
 NotFoundError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
 NotImplementedError.constructor<T = unknown>(message?: string, responseHeaders?: ResponseHeaders | null, responseBody?: string | null, errorBody?: T | null, options?: ApiErrorOptions)
+NullableContainers.__validate(): void
+NullableContainers.constructor(data?: Partial<NullableContainers>)
+NullableContainers.equals(other: unknown): boolean
+NullableContainers.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+NullableContainers.readonly aliases?: { [key: string]: string; } | null | undefined
+NullableContainers.readonly counters: { [key: string]: number; }
+NullableContainers.readonly labels: { [key: string]: string; } | null
+NullableContainers.readonly tags?: string[] | null | undefined
+NullableContainers.static readonly __decimalFields: ReadonlySet<string>
+NullableContainers.static readonly __propertyNames: ReadonlySet<string>
+NullableContainers.static readonly __requiredNullableFields: ReadonlySet<string>
+NullableContainers.static readonly __stringDecimalFields: ReadonlySet<string>
+NullableContainers.static readonly __uuidFields: ReadonlySet<string>
+NullableContainers.with(patch: Partial<NullableContainers>): NullableContainers
 OAuth2AuthorizationCodeAuthenticator.buildAuthorizationUrl(state?: string): string
 OAuth2AuthorizationCodeAuthenticator.constructor(host: string, clientId: string, clientSecret: string, authorizationUrl: string, tokenUrl: string, redirectUri: string, scopes: string[], refreshUrl?: string | null, tokenManager?: OAuth2TokenManager, pkce?: PkceState)
 OAuth2AuthorizationCodeAuthenticator.exchangeCode(code: string): Promise<void>
@@ -1655,6 +1682,17 @@ ReserveStockResponse.getActualInstance(): ReserveStockResponseType
 ReserveStockResponse.isReservation(): boolean
 ReserveStockResponse.isReservationReceipt(): boolean
 ReserveStockResponse.static readonly ONE_OF_SCHEMAS: string[]
+ReservedWordFields.__validate(): void
+ReservedWordFields.constructor(data?: Partial<ReservedWordFields>)
+ReservedWordFields.equals(other: unknown): boolean
+ReservedWordFields.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+ReservedWordFields.readonly default: string
+ReservedWordFields.static readonly __decimalFields: ReadonlySet<string>
+ReservedWordFields.static readonly __propertyNames: ReadonlySet<string>
+ReservedWordFields.static readonly __requiredNullableFields: ReadonlySet<string>
+ReservedWordFields.static readonly __stringDecimalFields: ReadonlySet<string>
+ReservedWordFields.static readonly __uuidFields: ReadonlySet<string>
+ReservedWordFields.with(patch: Partial<ReservedWordFields>): ReservedWordFields
 ReservedWordRequired.__validate(): void
 ReservedWordRequired.constructor(data?: Partial<ReservedWordRequired>)
 ReservedWordRequired.equals(other: unknown): boolean
@@ -2033,6 +2071,7 @@ Subscription.__validate(): void
 Subscription.constructor(data?: Partial<Subscription>)
 Subscription.equals(other: unknown): boolean
 Subscription.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+Subscription.readonly bucket?: Bucket | undefined
 Subscription.readonly interval?: SubscriptionIntervalEnum | undefined
 Subscription.readonly rank: Rank
 Subscription.readonly stage?: Stage | undefined
@@ -2310,6 +2349,7 @@ class NetworkError extends ApiError
 class NetworkTimeoutError extends NetworkError
 class NotFoundError<T = unknown> extends ClientError<T>
 class NotImplementedError<T = unknown> extends ServerError<T>
+class NullableContainers
 class OAuth2AuthorizationCodeAuthenticator implements HttpAwareAuthenticator
 class OAuth2ClientCredentialsAuthenticator implements HttpAwareAuthenticator
 class OAuth2DeviceAuthorizationAuthenticator implements HttpAwareAuthenticator
@@ -2370,6 +2410,7 @@ class RequiredNullable
 class Reservation
 class ReservationReceipt
 class ReserveStockResponse
+class ReservedWordFields
 class ReservedWordRequired
 class ResponseHeaders
 class ResponseTooLargeError extends ApiError
@@ -2418,7 +2459,9 @@ class Vehicle
 class WetFood
 const AdoptionClassEnum: { readonly Economy: "economy"; readonly Business: "business"; }
 const AdoptionStatusEnum: { readonly Pending: "pending"; readonly Approved: "approved"; readonly Rejected: "rejected"; }
+const AllowanceGradeEnum: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
 const Availability: { readonly Available: "Available"; readonly Sold: "Sold"; readonly OnHold: "on-hold"; readonly Oclock: "o'clock"; readonly AB: "a\\b"; readonly Eq: "$eq"; readonly X: "#{x}"; }
+const Bucket: { readonly Number0: 0; readonly Number1: 1; readonly Number2: 2; readonly Number4: 4; readonly Number8: 8; readonly Number12: 12; }
 const Color: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; }
 const Coverage: { readonly Basic: "basic"; readonly _Try: "try"; readonly _Class: "class"; readonly Gold: "gold "; }
 const DefaultsModeEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
@@ -2436,10 +2479,13 @@ const PetStatusEnum: { readonly Available: "available"; readonly Pending: "pendi
 const PetWithOwnerStatusEnum: { readonly Available: "available"; readonly Pending: "pending"; readonly Sold: "sold"; }
 const Priority: { readonly Number1: 1; readonly Number2: 2; readonly Number3: 3; }
 const Rank: { readonly LOW: 1; readonly MEDIUM: 2; readonly HIGH: 3; }
+const ReferenceVariants: readonly string[]
 const Separator: { readonly SPACE1: " "; readonly VALUE00400040: "@@"; readonly AB: "a-b"; readonly AB2: "a_b"; }
+const SetPetAvatarThumbnailRequestVariants: readonly string[]
 const Stage: { readonly OnHold: "paused"; readonly Active: "active"; readonly Active2: "live"; }
 const SubscriptionIntervalEnum: { readonly MONTHLY: "month"; readonly YEARLY: "year"; }
 const Swatch: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blue"; }
+const TallyVariants: readonly string[]
 const Tier: { readonly Small: "s"; readonly Medium: "m"; readonly Large: "l"; }
 const UploadPetDocumentDocumentTypeEnum: { readonly HealthCertificate: "health_certificate"; readonly VaccinationRecord: "vaccination_record"; readonly MicrochipRecord: "microchip_record"; }
 const systemClock: Clock
@@ -2516,9 +2562,11 @@ opentelemetry/OpenTelemetryCallHookOptions.readonly tracerProvider?: TracerProvi
 type AdoptionClassEnum = (typeof AdoptionClassEnum)[keyof typeof AdoptionClassEnum]
 type AdoptionResultType = ApprovedAdoption | RejectedAdoption
 type AdoptionStatusEnum = (typeof AdoptionStatusEnum)[keyof typeof AdoptionStatusEnum]
+type AllowanceGradeEnum = (typeof AllowanceGradeEnum)[keyof typeof AllowanceGradeEnum]
 type Availability = (typeof Availability)[keyof typeof Availability]
 type BodyStream = ReadableStream<Uint8Array> | AsyncIterable<Uint8Array | string>
 type BodyStreamFactory = () => BodyStream | Promise<BodyStream>
+type Bucket = (typeof Bucket)[keyof typeof Bucket]
 type Color = (typeof Color)[keyof typeof Color]
 type ContentDecoder = (encoded: Uint8Array) => Uint8Array
 type Coverage = (typeof Coverage)[keyof typeof Coverage]
@@ -2550,6 +2598,7 @@ type Rank = (typeof Rank)[keyof typeof Rank]
 type ReadingInlineLevelType = number | string
 type ReadingLevelType = number | string
 type ReadingShapeType = Array<string> | { [key: string]: string }
+type Reference = bigint | string
 type ReserveStockResponseType = Reservation | ReservationReceipt
 type Separator = (typeof Separator)[keyof typeof Separator]
 type SetPetAvatarThumbnailRequest = Array<Uint8Array> | Uint8Array
@@ -2557,6 +2606,7 @@ type Stage = (typeof Stage)[keyof typeof Stage]
 type StatusErrorFactory = (statusCode: number, message: string, responseHeaders: ResponseHeaders | null, responseBody: string | null, errorBody: unknown, options?: ApiErrorOptions,) => ApiError
 type SubscriptionIntervalEnum = (typeof SubscriptionIntervalEnum)[keyof typeof SubscriptionIntervalEnum]
 type Swatch = (typeof Swatch)[keyof typeof Swatch]
+type Tally = Medication | { [key: string]: number }
 type Tier = (typeof Tier)[keyof typeof Tier]
 type TreatmentChoiceType = Medication | Surgery
 type TreatmentRecordType = Medication | Surgery

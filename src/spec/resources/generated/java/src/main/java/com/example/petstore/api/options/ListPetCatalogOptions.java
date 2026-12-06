@@ -1,10 +1,12 @@
 package com.example.petstore.api.options;
 
+import com.example.petstore.models.Bucket;
 import java.util.Map;
 import javax.annotation.Nullable;
 
 /** Options for the listPetCatalog operation. */
 public final class ListPetCatalogOptions {
+  @Nullable private Bucket bucket;
   @Nullable private Integer limit;
   @Nullable private String cursor;
   @Nullable private Integer timeout;
@@ -14,6 +16,31 @@ public final class ListPetCatalogOptions {
 
   /** Creates an options instance with the required parameters. */
   public ListPetCatalogOptions() {}
+
+  /**
+   * Sets the {@code bucket} parameter.
+   *
+   * <p>Bucket to filter the catalog by, an integer enum with non-contiguous values.
+   *
+   * @param bucket Bucket to filter the catalog by, an integer enum with non-contiguous values.
+   * @return this options instance for chaining
+   */
+  public ListPetCatalogOptions bucket(Bucket bucket) {
+    this.bucket = bucket;
+    return this;
+  }
+
+  /**
+   * Returns the {@code bucket} parameter.
+   *
+   * <p>Bucket to filter the catalog by, an integer enum with non-contiguous values.
+   *
+   * @return the {@code bucket} parameter, or {@code null} if unset
+   */
+  @Nullable
+  public Bucket bucket() {
+    return bucket;
+  }
 
   /**
    * Sets the {@code limit} parameter.
@@ -74,6 +101,7 @@ public final class ListPetCatalogOptions {
    */
   public ListPetCatalogOptions copy() {
     ListPetCatalogOptions copy = new ListPetCatalogOptions();
+    copy.bucket = this.bucket;
     copy.limit = this.limit;
     copy.cursor = this.cursor;
     copy.timeout = timeout;

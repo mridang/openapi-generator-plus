@@ -21,16 +21,46 @@ module Petstore::Client
   module Models
     # Model class for Allowance.
     class Allowance < Dry::Struct
+      # Allowed values of the grade property.
+      class GradeEnum
+        NUMBER_1 = 1
+        NUMBER_2 = 2
+        NUMBER_3 = 3
+
+        # Frozen set of all allowed values, used for validation.
+        VALUES = [NUMBER_1, NUMBER_2, NUMBER_3].freeze
+
+        def self.all_vars
+          VALUES
+        end
+
+        # Validate that +value+ is a recognized enum value.
+        #
+        # @param value [Object] the value to validate
+        # @return [Object] the value, if valid
+        # @raise [ArgumentError] if +value+ is not in {VALUES}
+        def self.validate!(value)
+          return value if value.nil? || VALUES.include?(value)
+
+          raise ArgumentError, "Unknown enum value for Allowance::GradeEnum: #{value.inspect} (allowed: #{VALUES.inspect})"
+        end
+      end
+
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         label: 'label',
         count: 'count',
         ratio: 'ratio',
+        grade: 'grade',
         step: 'step',
         codes: 'codes',
         limits: 'limits',
         tier: 'tier',
-        parts: 'parts'
+        parts: 'parts',
+        rows: 'rows',
+        by_group: 'byGroup',
+        reference: 'reference',
+        references_by_name: 'referencesByName'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -43,11 +73,16 @@ module Petstore::Client
         label: 'String',
         count: 'Integer',
         ratio: 'Float',
+        grade: 'Allowance::GradeEnum',
         step: 'Integer',
         codes: 'Array<String>',
         limits: 'Hash<String, Integer>',
         tier: 'AllowanceTier',
-        parts: 'Array<AllowanceTier>'
+        parts: 'Array<AllowanceTier>',
+        rows: 'Array<Array<AllowanceTier>>',
+        by_group: 'Hash<String, Array<AllowanceTier>>',
+        reference: 'Reference',
+        references_by_name: 'Hash<String, Reference>'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -128,11 +163,16 @@ module Petstore::Client
       attribute :label, Types::Any.optional.meta(omittable: true)
       attribute :count, Types::Any.optional.meta(omittable: true)
       attribute :ratio, Types::Any.optional.meta(omittable: true)
+      attribute :grade, Types::Any.optional.meta(omittable: true)
       attribute :step, Types::Any.optional.meta(omittable: true)
       attribute :codes, Types::Any.optional.meta(omittable: true)
       attribute :limits, Types::Any.optional.meta(omittable: true)
       attribute :tier, Types::Any.optional.meta(omittable: true)
       attribute :parts, Types::Any.optional.meta(omittable: true)
+      attribute :rows, Types::Any.optional.meta(omittable: true)
+      attribute :by_group, Types::Any.optional.meta(omittable: true)
+      attribute :reference, Types::Any.optional.meta(omittable: true)
+      attribute :references_by_name, Types::Any.optional.meta(omittable: true)
     end
   end
 end

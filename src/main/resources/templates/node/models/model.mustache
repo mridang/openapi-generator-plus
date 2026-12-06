@@ -78,6 +78,9 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{/isDeprecated}}
 {{^wrapsOneOf}}
 export type {{classname}} = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
+/* The variants of this union, read by the serializer when another variant names this alias (a
+ * recursive map value). A type alias has no class to decode into, so it carries no decoder. */
+export const {{classname}}Variants: readonly string[] = [{{#oneOf}}'{{{.}}}'{{^-last}}, {{/-last}}{{/oneOf}}];
 {{/wrapsOneOf}}
 {{#wrapsOneOf}}
 export type {{classname}}Type = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
@@ -746,7 +749,9 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   @Transform(
     ({ obj }) => {
       const wire = (obj as Record<string, unknown>)['{{baseName}}'];
-      return wire === undefined || wire === null ? wire : ObjectSerializer.deserialize(wire, {{complexType}});
+      return wire === undefined || wire === null
+        ? wire
+        : {{#vendorExtensions.prop.complexTypeIsUnionAlias}}ObjectSerializer.deserializeUnionField(obj, '{{baseName}}', [{{#vendorExtensions.prop.unionSchemas}}'{{{.}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.prop.unionSchemas}}]){{/vendorExtensions.prop.complexTypeIsUnionAlias}}{{^vendorExtensions.prop.complexTypeIsUnionAlias}}ObjectSerializer.deserialize(wire, {{complexType}}){{/vendorExtensions.prop.complexTypeIsUnionAlias}};
     },
     { toClassOnly: true }
   )
@@ -1384,11 +1389,19 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
       const __out_{{name}}: Record<string, {{vendorExtensions.prop.mapValueComplexType}}> = {};
       for (const __k of Object.keys(__raw_{{name}})) {
         const __v = __raw_{{name}}[__k];
+{{^vendorExtensions.prop.mapValueIsUnion}}
         if (__v instanceof {{vendorExtensions.prop.mapValueComplexType}}) {
           __out_{{name}}[__k] = __v;
         } else if (__v != null && typeof __v === 'object') {
           __out_{{name}}[__k] = new {{vendorExtensions.prop.mapValueComplexType}}(__v as Partial<{{vendorExtensions.prop.mapValueComplexType}}>);
         }
+{{/vendorExtensions.prop.mapValueIsUnion}}
+{{#vendorExtensions.prop.mapValueIsUnion}}
+        /* A union value is a scalar, an array or an object, so it goes through the union decoder. */
+        if (__v != null) {
+          __out_{{name}}[__k] = {{#vendorExtensions.prop.mapValueIsUnionAlias}}ObjectSerializer.deserializeUnionField(__raw_{{name}}, __k, [{{#vendorExtensions.prop.mapValueUnionSchemas}}'{{{.}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.prop.mapValueUnionSchemas}}]) as {{vendorExtensions.prop.mapValueComplexType}}{{/vendorExtensions.prop.mapValueIsUnionAlias}}{{^vendorExtensions.prop.mapValueIsUnionAlias}}ObjectSerializer.deserialize(__v, {{vendorExtensions.prop.mapValueComplexType}}) as {{vendorExtensions.prop.mapValueComplexType}}{{/vendorExtensions.prop.mapValueIsUnionAlias}};
+        }
+{{/vendorExtensions.prop.mapValueIsUnion}}
       }
       Object.assign(this, { {{name}}: __out_{{name}} });
     }

@@ -86,3 +86,5 @@ class Petstore::Client::Models::ApprovedAdoption < Dry::Struct | models are Dry:
 class Petstore::Client::Models::RejectedAdoption < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::PetStoreCatalogEntryBatchOfRevisionHistoryEntries < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
 class Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
+class Petstore::Client::Models::ReservedWordFields < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model
+class Petstore::Client::Models::NullableContainers < Dry::Struct | models are Dry::Struct classes by design, so the dry-struct API (new, attributes, schema) is part of every model

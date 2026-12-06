@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.media.ArraySchema;
+import io.swagger.v3.oas.models.media.IntegerSchema;
+import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.ObjectSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
@@ -501,6 +503,97 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  void anArrayOfAnIntegerEnumReferenceIsDecodedFromAnInt() {
+    final IntegerSchema kind = new IntegerSchema();
+    kind.setEnum(List.of(0, 1));
+    final ArraySchema kinds = new ArraySchema();
+    kinds.setItems(new Schema<>().$ref("#/components/schemas/ChannelKind"));
+    final ObjectSchema holder = new ObjectSchema();
+    holder.addProperty("kinds", kinds);
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(new OpenAPI().components(new Components().addSchemas("ChannelKind", kind)));
+    final CodegenModel model = codegen.fromModel("Holder", holder);
+    final CodegenProperty property = model.vars.get(0);
+
+    codegen.postProcessModelProperty(model, property);
+
+    assertThat(property.items.isEnumRef).isTrue();
+    assertThat(property.items.isInteger).isTrue();
+  }
+
+  @Test
+  void aReferenceToAStringAliasIsAString() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(
+        new OpenAPI().components(new Components().addSchemas("SnowflakeType", new StringSchema())));
+    assertThat(codegen.getSchemaType(new Schema<>().$ref("#/components/schemas/SnowflakeType")))
+        .isEqualTo("String");
+  }
+
+  @Test
+  void aReferenceToAModelNamedLikeACoreTypeGetsThePrefix() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(
+        new OpenAPI()
+            .components(
+                new Components()
+                    .addSchemas(
+                        "Error", new ObjectSchema().addProperty("message", new StringSchema()))));
+    assertThat(codegen.getSchemaType(new Schema<>().$ref("#/components/schemas/Error")))
+        .isEqualTo("ModelError");
+  }
+
+  @Test
+  void aStandardHeaderNameInTheStripSetIsNotRepeated() {
+    final Map<String, Object> authorization = new HashMap<>();
+    authorization.put("nameLower", "authorization");
+    final Map<String, Object> apiKey = new HashMap<>();
+    apiKey.put("nameLower", "x-api-key");
+
+    final List<Map<String, Object>> kept =
+        BetterDartCodegen.withoutStandardHeaderNames(List.of(authorization, apiKey));
+
+    assertThat(kept).containsExactly(apiKey);
+  }
+
+  @Test
+  void aMapVariantOfAOneOfDecodesThroughItsElementDecoder() {
+    final CodegenProperty values = new CodegenProperty();
+    values.dataType = "String";
+    values.isPrimitiveType = true;
+    final CodegenProperty variant = new CodegenProperty();
+    variant.dataType = "Map<String, String>";
+    variant.isMap = true;
+    variant.items = values;
+
+    assertThat(BetterDartCodegen.variantDecode(variant))
+        .isEqualTo("deserializeMap(json, (Object? e) => e as String)");
+  }
+
+  @Test
+  void aMapVariantOfIntegersDecodesEachValueAsAnInt32() {
+    final CodegenProperty values = new CodegenProperty();
+    values.dataType = "int";
+    values.isPrimitiveType = true;
+    values.isInteger = true;
+    final CodegenProperty variant = new CodegenProperty();
+    variant.dataType = "Map<String, int>";
+    variant.isMap = true;
+    variant.items = values;
+
+    assertThat(BetterDartCodegen.variantDecode(variant))
+        .isEqualTo("deserializeMap(json, (Object? e) => readInt32(e))");
+  }
+
+  @Test
+  void aModelVariantOfAOneOfDecodesThroughItsFromJson() {
+    final CodegenProperty variant = new CodegenProperty();
+    variant.dataType = "Medication";
+
+    assertThat(BetterDartCodegen.variantDecode(variant)).isEqualTo("Medication.fromJson(json)");
+  }
+
+  @Test
   void anArrayOfAnInlineEnumIsTypedAsAListOfTheModelsEnum() {
     final StringSchema mode = new StringSchema();
     mode.setEnum(List.of("low", "high"));
@@ -555,6 +648,26 @@ class BetterDartCodegenTest {
     final org.openapitools.codegen.CodegenProperty property =
         codegen.fromProperty("readings", levels, false, false);
 
+    org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
+  }
+
+  @Test
+  void aMapOfAUnionMarksItsValuesSoTheyDecodeWithoutAMapCast() {
+    final io.swagger.v3.oas.models.media.Schema<Object> level = new io.swagger.v3.oas.models.media.Schema<>();
+    level.setAnyOf(new java.util.ArrayList<>(java.util.List.of(new io.swagger.v3.oas.models.media.StringSchema())));
+    final io.swagger.v3.oas.models.media.Schema<Object> levelsByName = new io.swagger.v3.oas.models.media.Schema<>();
+    levelsByName.setType("object");
+    levelsByName.setAdditionalProperties(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Level"));
+    final io.swagger.v3.oas.models.OpenAPI api = new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components());
+    api.getComponents().addSchemas("Level", level);
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.setOpenAPI(api);
+
+    final org.openapitools.codegen.CodegenProperty property =
+        codegen.fromProperty("levelsByName", levelsByName, false, false);
+
+    org.junit.jupiter.api.Assertions.assertEquals(true, property.isMap);
     org.junit.jupiter.api.Assertions.assertEquals(true, property.items.vendorExtensions.get("isUnionItem"));
   }
 

@@ -893,6 +893,22 @@ class StoreApi :
                 false,
             )
         }
+        if (options?.wait != null) {
+            ValueSerializer.putQuery(
+                queryParams,
+                "wait",
+                ValueSerializer.serializeStyled("wait", options!!.wait, "query", "Boolean", null, "form", true),
+                false,
+            )
+        }
+        if (options?.toString != null) {
+            ValueSerializer.putQuery(
+                queryParams,
+                "toString",
+                ValueSerializer.serializeStyled("toString", options!!.toString, "query", "Boolean", null, "form", true),
+                false,
+            )
+        }
         val headerParams = mutableMapOf<String, String>()
         if (options?.xAddress6 != null) {
             headerParams["X-Address6"] =

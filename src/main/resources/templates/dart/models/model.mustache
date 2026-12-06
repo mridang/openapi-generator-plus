@@ -852,7 +852,13 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
 {{/isPrimitiveType}}
 {{^isPrimitiveType}}
+{{#isArray}}
+{{! A list nested in a list is written at any depth by wireJson, which recurses. }}
+    json['{{baseName}}'] = wireJson({{name}});
+{{/isArray}}
+{{^isArray}}
     json['{{baseName}}'] = wireList({{name}}, {{name}}.map((e) => {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}ToJson(e){{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}e.toJson(){{/vendorExtensions.dartTupleCodec}}));
+{{/isArray}}
 {{/isPrimitiveType}}
 {{/isByteArray}}
 {{/items}}
@@ -886,9 +892,12 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{#items.vendorExtensions.isDecimalString}}
     json['{{baseName}}'] = {{name}}.map((k, v) => MapEntry(k, decimalText(v)));
 {{/items.vendorExtensions.isDecimalString}}
-{{^items.isByteArray}}{{^items.isDateTime}}{{^items.isDate}}{{^items.isUuid}}{{^items.vendorExtensions.isDuration}}{{^items.vendorExtensions.isDecimalString}}
+{{#items.isArray}}
+    json['{{baseName}}'] = wireJson({{name}});
+{{/items.isArray}}
+{{^items.isArray}}{{^items.isByteArray}}{{^items.isDateTime}}{{^items.isDate}}{{^items.isUuid}}{{^items.vendorExtensions.isDuration}}{{^items.vendorExtensions.isDecimalString}}
     json['{{baseName}}'] = {{name}};
-{{/items.vendorExtensions.isDecimalString}}{{/items.vendorExtensions.isDuration}}{{/items.isUuid}}{{/items.isDate}}{{/items.isDateTime}}{{/items.isByteArray}}
+{{/items.vendorExtensions.isDecimalString}}{{/items.vendorExtensions.isDuration}}{{/items.isUuid}}{{/items.isDate}}{{/items.isDateTime}}{{/items.isByteArray}}{{/items.isArray}}
 {{/isMap}}
 {{^isMap}}
 {{#isPrimitiveType}}
@@ -931,6 +940,11 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/isEnum}}
 {{^isEnum}}
 {{#isArray}}
+{{#items.isArray}}
+{{! A list nested in a list is written at any depth by wireJson, which recurses. }}
+      json['{{baseName}}'] = wireJson({{name}});
+{{/items.isArray}}
+{{^items.isArray}}
 {{#items}}
 {{#isByteArray}}
       json['{{baseName}}'] = {{name}}?.map((e) => base64Encode(e)).toList();
@@ -965,6 +979,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/isPrimitiveType}}
 {{/isByteArray}}
 {{/items}}
+{{/items.isArray}}
 {{/isArray}}
 {{^isArray}}
 {{#isByteArray}}
@@ -1125,7 +1140,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is {{classname}}{{#vars}} &&
-        {{#isArray}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isArray}}{{^isArray}}{{#isMap}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isMap}}{{^isMap}}{{#isByteArray}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isByteArray}}{{^isByteArray}}{{name}} == other.{{name}}{{/isByteArray}}{{/isMap}}{{/isArray}}{{/vars}}{{#isAdditionalPropertiesTrue}} &&
+        {{#isArray}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isArray}}{{^isArray}}{{#isMap}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isMap}}{{^isMap}}{{#isByteArray}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isByteArray}}{{^isByteArray}}{{#isFreeFormObject}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isFreeFormObject}}{{^isFreeFormObject}}{{#isAnyType}}const DeepCollectionEquality().equals({{name}}, other.{{name}}){{/isAnyType}}{{^isAnyType}}{{name}} == other.{{name}}{{/isAnyType}}{{/isFreeFormObject}}{{/isByteArray}}{{/isMap}}{{/isArray}}{{/vars}}{{#isAdditionalPropertiesTrue}} &&
         const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties){{/isAdditionalPropertiesTrue}};
   }
 
@@ -1135,7 +1150,7 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([{{#vars}}{{#isArray}}const DeepCollectionEquality().hash({{name}}){{/isArray}}{{^isArray}}{{#isMap}}const DeepCollectionEquality().hash({{name}}){{/isMap}}{{^isMap}}{{#isByteArray}}const DeepCollectionEquality().hash({{name}}){{/isByteArray}}{{^isByteArray}}{{name}}{{/isByteArray}}{{/isMap}}{{/isArray}}{{^-last}}, {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}{{#hasVars}}, {{/hasVars}}const DeepCollectionEquality().hash(additionalProperties){{/isAdditionalPropertiesTrue}}]);
+  int get hashCode => Object.hashAll([{{#vars}}{{#isArray}}const DeepCollectionEquality().hash({{name}}){{/isArray}}{{^isArray}}{{#isMap}}const DeepCollectionEquality().hash({{name}}){{/isMap}}{{^isMap}}{{#isByteArray}}const DeepCollectionEquality().hash({{name}}){{/isByteArray}}{{^isByteArray}}{{#isFreeFormObject}}const DeepCollectionEquality().hash({{name}}){{/isFreeFormObject}}{{^isFreeFormObject}}{{#isAnyType}}const DeepCollectionEquality().hash({{name}}){{/isAnyType}}{{^isAnyType}}{{name}}{{/isAnyType}}{{/isFreeFormObject}}{{/isByteArray}}{{/isMap}}{{/isArray}}{{^-last}}, {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}{{#hasVars}}, {{/hasVars}}const DeepCollectionEquality().hash(additionalProperties){{/isAdditionalPropertiesTrue}}]);
 
   /// Dumps every field{{#isAdditionalPropertiesTrue}} and the additionalProperties map{{/isAdditionalPropertiesTrue}}; lists, maps
   /// and byte data render element-wise through Dart's own container output.
@@ -1490,7 +1505,7 @@ class {{classname}} {
 {{#composedSchemas}}
 {{#oneOf}}
     try {
-      return {{classname}}._({{{dataType}}}.fromJson(json));
+      return {{classname}}._({{{vendorExtensions.dartVariantDecode}}});
     } catch (_) {}
 {{/oneOf}}
 {{/composedSchemas}}

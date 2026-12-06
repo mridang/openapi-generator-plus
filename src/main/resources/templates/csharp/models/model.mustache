@@ -490,6 +490,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 
     {{#vars}}{{^vendorExtensions.x-inherited}}
     {{#isEnum}}
+    {{#isInteger}}{{>nested_integer_enum}}{{/isInteger}}{{#isLong}}{{>nested_integer_enum}}{{/isLong}}{{^isInteger}}{{^isLong}}
     [JsonConverter(typeof({{enumName}}Converter))]
     public enum {{enumName}}
     {
@@ -548,6 +549,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
         }
     }
 
+    {{/isLong}}{{/isInteger}}
     {{/isEnum}}
     {{/vendorExtensions.x-inherited}}{{/vars}}
     {{#vars}}{{^vendorExtensions.x-inherited}}
@@ -828,6 +830,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 
 {{/vendorExtensions.x-allof-child}}    {{#vars}}{{^vendorExtensions.x-inherited}}
     {{#isEnum}}
+    {{#isInteger}}{{>nested_integer_enum}}{{/isInteger}}{{#isLong}}{{>nested_integer_enum}}{{/isLong}}{{^isInteger}}{{^isLong}}
     [JsonConverter(typeof({{enumName}}Converter))]
     public enum {{enumName}}
     {
@@ -886,6 +889,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
         }
     }
 
+    {{/isLong}}{{/isInteger}}
     {{/isEnum}}
     {{/vendorExtensions.x-inherited}}{{/vars}}
     {{#vars}}{{^vendorExtensions.x-inherited}}

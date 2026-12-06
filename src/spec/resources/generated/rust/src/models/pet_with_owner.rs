@@ -11,9 +11,8 @@
 
 use super::*;
 
-/// PetWithOwner A pet record extended with owner information
 /// Typed enum for PetWithOwner.status.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum PetWithOwnerStatusEnum {
     /// Represents the value "available".
     #[default]
@@ -54,6 +53,7 @@ impl<'de> serde::Deserialize<'de> for PetWithOwnerStatusEnum {
     }
 }
 
+/// PetWithOwner A pet record extended with owner information
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct PetWithOwner {
     /// Example: `10`

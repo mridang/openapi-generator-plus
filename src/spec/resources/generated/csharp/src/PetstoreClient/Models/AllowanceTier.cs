@@ -20,6 +20,21 @@ public record AllowanceTier
     [JsonPropertyName("name")]
     public string? Name { get; init; }
 
+    [JsonPropertyName("meta")]
+    public object? Meta { get; init; }
+
+    [JsonPropertyName("serial")]
+    public long? Serial { get; init; }
+
+    [JsonPropertyName("note")]
+    public string? Note { get; init; }
+
+    [JsonPropertyName("tags")]
+    public List<string>? Tags { get; init; }
+
+    [JsonPropertyName("extras")]
+    public Dictionary<string, string>? Extras { get; init; }
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(AllowanceTier? other)
     {
@@ -28,6 +43,20 @@ public record AllowanceTier
                 ReferenceEquals(this, other)
                 || EqualityComparer<int?>.Default.Equals(this.Level, other.Level)
                     && EqualityComparer<string?>.Default.Equals(this.Name, other.Name)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Meta,
+                        other.Meta
+                    )
+                    && EqualityComparer<long?>.Default.Equals(this.Serial, other.Serial)
+                    && EqualityComparer<string?>.Default.Equals(this.Note, other.Note)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Tags,
+                        other.Tags
+                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
+                        this.Extras,
+                        other.Extras
+                    )
             );
     }
 
@@ -36,6 +65,11 @@ public record AllowanceTier
         HashCode hash = default;
         hash.Add(this.Level);
         hash.Add(this.Name);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Meta));
+        hash.Add(this.Serial);
+        hash.Add(this.Note);
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Tags));
+        hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Extras));
         return hash.ToHashCode();
     }
 
@@ -46,6 +80,13 @@ public record AllowanceTier
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Level=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Level));
         sb.Append(", Name=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Name));
+        sb.Append(", Meta=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Meta));
+        sb.Append(", Serial=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Serial));
+        sb.Append(", Note=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Note));
+        sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
+        sb.Append(", Extras=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Extras));
         sb.Append('}');
         return sb.ToString();
     }

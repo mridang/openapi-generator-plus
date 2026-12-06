@@ -191,4 +191,18 @@ class MultipleSuccessResponsesRuleTest extends BaseRuleTest<MultipleSuccessRespo
 
         assertEquals("ReserveStockResponse2", Objects.requireNonNull(op(api).getExtensions()).get(MultipleSuccessResponsesRule.X_SUCCESS_UNION));
     }
+
+    @Test
+    @DisplayName("Should not name the union after a component that differs only in case or separators")
+    void unionNameAvoidsCollisionsAcrossCaseAndSeparators() {
+        final OpenAPI api = spec(new ApiResponses()
+                .addApiResponse("200", json(ref("Reservation")))
+                .addApiResponse("201", json(ref("Receipt"))));
+        api.getComponents().addSchemas("ReserveStockResponse", new ObjectSchema());
+        op(api).setOperationId("reserve_stock");
+
+        rule.apply(api, Map.of(), logger);
+
+        assertEquals("Reserve_stockResponse2", Objects.requireNonNull(op(api).getExtensions()).get(MultipleSuccessResponsesRule.X_SUCCESS_UNION));
+    }
 }

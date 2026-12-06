@@ -168,6 +168,13 @@ defmodule PetstoreClient.ConstraintValidator do
       :ok
     end)
 
+    check_field(value.serial, prefix <> "serial", fn field, path ->
+      if field > 18_014_398_509_481_983,
+        do: fail(path, "must be less than or equal to 18014398509481983")
+
+      :ok
+    end)
+
     :ok
   end
 

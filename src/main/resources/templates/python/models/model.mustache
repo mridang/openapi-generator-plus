@@ -435,7 +435,7 @@ if TYPE_CHECKING:
 {{#vendorExtensions.enumClass}}
 
 
-class {{classname}}{{enumName}}(str, Enum):
+class {{classname}}{{enumName}}({{#vendorExtensions.enumBase}}{{{.}}}{{/vendorExtensions.enumBase}}{{^vendorExtensions.enumBase}}str{{/vendorExtensions.enumBase}}, Enum):
     """{{classname}} - {{baseName}}"""
 
     {{#allowableValues}}

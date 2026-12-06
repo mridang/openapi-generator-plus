@@ -14,6 +14,7 @@ defmodule PetstoreClient.Api.Options.ListPetCatalogOptions do
   """
 
   @type t :: %__MODULE__{
+          bucket: PetstoreClient.Models.Bucket.t() | nil,
           limit: integer() | nil,
           cursor: String.t() | nil,
           timeout: pos_integer() | nil,
@@ -22,7 +23,8 @@ defmodule PetstoreClient.Api.Options.ListPetCatalogOptions do
           raw_query: String.t() | nil
         }
 
-  defstruct limit: nil,
+  defstruct bucket: nil,
+            limit: nil,
             cursor: nil,
             # Per-call settings: milliseconds for this call (replacing the transport's
             # timeout), headers added to this call, and how many times it is retried

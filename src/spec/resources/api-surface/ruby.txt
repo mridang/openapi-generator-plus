@@ -229,8 +229,10 @@ Petstore::Client::Api::Options::GetNativeValuesOptions#headers()
 Petstore::Client::Api::Options::GetNativeValuesOptions#max_retries()
 Petstore::Client::Api::Options::GetNativeValuesOptions#raw_query()
 Petstore::Client::Api::Options::GetNativeValuesOptions#timeout()
+Petstore::Client::Api::Options::GetNativeValuesOptions#to_string()
+Petstore::Client::Api::Options::GetNativeValuesOptions#wait()
 Petstore::Client::Api::Options::GetNativeValuesOptions#x_address6()
-Petstore::Client::Api::Options::GetNativeValuesOptions.new(address4: ?, delay: ?, amount: ?, x_address6: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetNativeValuesOptions]
+Petstore::Client::Api::Options::GetNativeValuesOptions.new(address4: ?, delay: ?, amount: ?, wait: ?, to_string: ?, x_address6: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: GetNativeValuesOptions]
 Petstore::Client::Api::Options::GetOrderByIdOptions#headers()
 Petstore::Client::Api::Options::GetOrderByIdOptions#max_retries()
 Petstore::Client::Api::Options::GetOrderByIdOptions#raw_query()
@@ -369,6 +371,7 @@ Petstore::Client::Api::Options::ListPetArchiveOptions#max_retries()
 Petstore::Client::Api::Options::ListPetArchiveOptions#raw_query()
 Petstore::Client::Api::Options::ListPetArchiveOptions#timeout()
 Petstore::Client::Api::Options::ListPetArchiveOptions.new(cursor: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetArchiveOptions]
+Petstore::Client::Api::Options::ListPetCatalogOptions#bucket()
 Petstore::Client::Api::Options::ListPetCatalogOptions#copy_with(**changes) [doc param changes: Hash{Symbol => Object}; return: ListPetCatalogOptions]
 Petstore::Client::Api::Options::ListPetCatalogOptions#cursor()
 Petstore::Client::Api::Options::ListPetCatalogOptions#headers()
@@ -376,7 +379,7 @@ Petstore::Client::Api::Options::ListPetCatalogOptions#limit()
 Petstore::Client::Api::Options::ListPetCatalogOptions#max_retries()
 Petstore::Client::Api::Options::ListPetCatalogOptions#raw_query()
 Petstore::Client::Api::Options::ListPetCatalogOptions#timeout()
-Petstore::Client::Api::Options::ListPetCatalogOptions.new(limit: ?, cursor: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetCatalogOptions]
+Petstore::Client::Api::Options::ListPetCatalogOptions.new(bucket: ?, limit: ?, cursor: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ListPetCatalogOptions]
 Petstore::Client::Api::Options::ListPetEventsOptions#copy_with(**changes) [doc param changes: Hash{Symbol => Object}; return: ListPetEventsOptions]
 Petstore::Client::Api::Options::ListPetEventsOptions#headers()
 Petstore::Client::Api::Options::ListPetEventsOptions#max_retries()
@@ -1137,24 +1140,40 @@ Petstore::Client::Models::AdoptionResult.openapi_discriminator_name()
 Petstore::Client::Models::AdoptionResult.openapi_one_of()
 Petstore::Client::Models::AdoptionResult.rejected_adoption_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::AdoptionResult.serialize_oneof(value)
+Petstore::Client::Models::Allowance#attribute by_group?: Hash<String, Array<AllowanceTier>>
 Petstore::Client::Models::Allowance#attribute codes?: Array<String>
 Petstore::Client::Models::Allowance#attribute count?: Integer
+Petstore::Client::Models::Allowance#attribute grade?: Allowance::GradeEnum
 Petstore::Client::Models::Allowance#attribute label?: String
 Petstore::Client::Models::Allowance#attribute limits?: Hash<String, Integer>
 Petstore::Client::Models::Allowance#attribute parts?: Array<AllowanceTier>
 Petstore::Client::Models::Allowance#attribute ratio?: Float
+Petstore::Client::Models::Allowance#attribute reference?: Reference
+Petstore::Client::Models::Allowance#attribute references_by_name?: Hash<String, Reference>
+Petstore::Client::Models::Allowance#attribute rows?: Array<Array<AllowanceTier>>
 Petstore::Client::Models::Allowance#attribute step?: Integer
 Petstore::Client::Models::Allowance#attribute tier?: AllowanceTier
 Petstore::Client::Models::Allowance#inspect() [doc return: String]
 Petstore::Client::Models::Allowance#to_s()
 Petstore::Client::Models::Allowance#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Allowance]
 Petstore::Client::Models::Allowance::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Allowance::GradeEnum.all_vars()
+Petstore::Client::Models::Allowance::GradeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::Allowance::GradeEnum::NUMBER_1 = 1
+Petstore::Client::Models::Allowance::GradeEnum::NUMBER_2 = 2
+Petstore::Client::Models::Allowance::GradeEnum::NUMBER_3 = 3
+Petstore::Client::Models::Allowance::GradeEnum::VALUES = [1, 2, 3]
 Petstore::Client::Models::Allowance::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Allowance::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Allowance::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Allowance::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::AllowanceTier#attribute extras?: Hash<String, String>
 Petstore::Client::Models::AllowanceTier#attribute level?: Integer
+Petstore::Client::Models::AllowanceTier#attribute meta?: Object
 Petstore::Client::Models::AllowanceTier#attribute name?: String
+Petstore::Client::Models::AllowanceTier#attribute note?: String
+Petstore::Client::Models::AllowanceTier#attribute serial?: Integer
+Petstore::Client::Models::AllowanceTier#attribute tags?: Array<String>
 Petstore::Client::Models::AllowanceTier#inspect() [doc return: String]
 Petstore::Client::Models::AllowanceTier#to_s()
 Petstore::Client::Models::AllowanceTier#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: AllowanceTier]
@@ -1240,6 +1259,15 @@ Petstore::Client::Models::Blobs::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Blobs::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Blobs::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Blobs::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Bucket.all_vars()
+Petstore::Client::Models::Bucket.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::Bucket::NUMBER_0 = 0
+Petstore::Client::Models::Bucket::NUMBER_1 = 1
+Petstore::Client::Models::Bucket::NUMBER_12 = 12
+Petstore::Client::Models::Bucket::NUMBER_2 = 2
+Petstore::Client::Models::Bucket::NUMBER_4 = 4
+Petstore::Client::Models::Bucket::NUMBER_8 = 8
+Petstore::Client::Models::Bucket::VALUES = [0, 1, 2, 4, 8, 12]
 Petstore::Client::Models::Car#attribute door_count: Integer
 Petstore::Client::Models::Car#attribute plate: String
 Petstore::Client::Models::Car#attribute vehicle_type: String
@@ -1553,6 +1581,18 @@ Petstore::Client::Models::NativeValues::JSON_KEY_MAP = Hash
 Petstore::Client::Models::NativeValues::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::NativeValues::OPENAPI_TYPES = Hash
 Petstore::Client::Models::NativeValues::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::NullableContainers#attribute aliases?: Hash<String, String>
+Petstore::Client::Models::NullableContainers#attribute counters: Hash<String, Integer>
+Petstore::Client::Models::NullableContainers#attribute labels: Hash<String, String>
+Petstore::Client::Models::NullableContainers#attribute tags?: Array<String>
+Petstore::Client::Models::NullableContainers#inspect() [doc return: String]
+Petstore::Client::Models::NullableContainers#to_s()
+Petstore::Client::Models::NullableContainers#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: NullableContainers]
+Petstore::Client::Models::NullableContainers::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::NullableContainers::JSON_KEY_MAP = Hash
+Petstore::Client::Models::NullableContainers::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::NullableContainers::OPENAPI_TYPES = Hash
+Petstore::Client::Models::NullableContainers::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Order#attribute complete?: Boolean
 Petstore::Client::Models::Order#attribute id?: Integer
 Petstore::Client::Models::Order#attribute pet_id?: Integer
@@ -1938,6 +1978,9 @@ Petstore::Client::Models::ReadingShape::Composite#eql?(other)
 Petstore::Client::Models::ReadingShape::Composite#hash()
 Petstore::Client::Models::ReadingShape::Composite#method_missing(name, *args, &&)
 Petstore::Client::Models::ReadingShape::Composite.new(instances) [doc param instances: Array<Object>; return: Composite]
+Petstore::Client::Models::Reference.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::Reference.openapi_one_of()
+Petstore::Client::Models::Reference.serialize_oneof(value)
 Petstore::Client::Models::RejectedAdoption#attribute adoption_id: String
 Petstore::Client::Models::RejectedAdoption#attribute outcome: String
 Petstore::Client::Models::RejectedAdoption#attribute reason: String
@@ -1998,6 +2041,15 @@ Petstore::Client::Models::ReserveStockResponse.openapi_one_of()
 Petstore::Client::Models::ReserveStockResponse.reservation_receipt_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::ReserveStockResponse.reservation_variant?(value) [doc param value: Object; return: Boolean]
 Petstore::Client::Models::ReserveStockResponse.serialize_oneof(value)
+Petstore::Client::Models::ReservedWordFields#attribute default: String
+Petstore::Client::Models::ReservedWordFields#inspect() [doc return: String]
+Petstore::Client::Models::ReservedWordFields#to_s()
+Petstore::Client::Models::ReservedWordFields#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: ReservedWordFields]
+Petstore::Client::Models::ReservedWordFields::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::ReservedWordFields::JSON_KEY_MAP = Hash
+Petstore::Client::Models::ReservedWordFields::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::ReservedWordFields::OPENAPI_TYPES = Hash
+Petstore::Client::Models::ReservedWordFields::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::ReservedWordRequired#attribute event: String
 Petstore::Client::Models::ReservedWordRequired#attribute type: String
 Petstore::Client::Models::ReservedWordRequired#inspect() [doc return: String]
@@ -2146,6 +2198,7 @@ Petstore::Client::Models::StrictTag::JSON_KEY_MAP = Hash
 Petstore::Client::Models::StrictTag::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::StrictTag::OPENAPI_TYPES = Hash
 Petstore::Client::Models::StrictTag::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Subscription#attribute bucket?: Bucket
 Petstore::Client::Models::Subscription#attribute interval?: Subscription::IntervalEnum
 Petstore::Client::Models::Subscription#attribute rank: Rank
 Petstore::Client::Models::Subscription#attribute stage?: Stage
@@ -2190,6 +2243,12 @@ Petstore::Client::Models::Tag::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Tag::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Tag::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Tag::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Tally.as_medication(value) [doc param value: Object; return: Medication, nil]
+Petstore::Client::Models::Tally.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::Tally.from_medication(variant) [doc param variant: Medication; raise: ArgumentError; return: Medication]
+Petstore::Client::Models::Tally.medication_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::Tally.openapi_one_of()
+Petstore::Client::Models::Tally.serialize_oneof(value)
 Petstore::Client::Models::Tier.all_vars()
 Petstore::Client::Models::Tier.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::Tier::LARGE = "l"
@@ -2594,6 +2653,7 @@ class Petstore::Client::Models::Adoption::ClassEnum
 class Petstore::Client::Models::Adoption::StatusEnum
 class Petstore::Client::Models::AdoptionOutcome < Dry::Struct
 class Petstore::Client::Models::Allowance < Dry::Struct
+class Petstore::Client::Models::Allowance::GradeEnum
 class Petstore::Client::Models::AllowanceTier < Dry::Struct
 class Petstore::Client::Models::ApiResponse < Dry::Struct
 class Petstore::Client::Models::ApprovedAdoption < Dry::Struct
@@ -2602,6 +2662,7 @@ class Petstore::Client::Models::Audit < Dry::Struct
 class Petstore::Client::Models::Availability
 class Petstore::Client::Models::BinaryVault < Dry::Struct
 class Petstore::Client::Models::Blobs < Dry::Struct
+class Petstore::Client::Models::Bucket
 class Petstore::Client::Models::Car < Petstore::Client::Models::Vehicle
 class Petstore::Client::Models::Category < Dry::Struct
 class Petstore::Client::Models::Circle < Petstore::Client::Models::Shape
@@ -2630,6 +2691,7 @@ class Petstore::Client::Models::Memo < Dry::Struct
 class Petstore::Client::Models::Metadata < Dry::Struct
 class Petstore::Client::Models::Moments < Dry::Struct
 class Petstore::Client::Models::NativeValues < Dry::Struct
+class Petstore::Client::Models::NullableContainers < Dry::Struct
 class Petstore::Client::Models::Order < Dry::Struct
 class Petstore::Client::Models::Order::StatusEnum
 class Petstore::Client::Models::Packet < Dry::Struct
@@ -2669,6 +2731,7 @@ class Petstore::Client::Models::RejectedRequest < Dry::Struct
 class Petstore::Client::Models::RequiredNullable < Dry::Struct
 class Petstore::Client::Models::Reservation < Dry::Struct
 class Petstore::Client::Models::ReservationReceipt < Dry::Struct
+class Petstore::Client::Models::ReservedWordFields < Dry::Struct
 class Petstore::Client::Models::ReservedWordRequired < Dry::Struct
 class Petstore::Client::Models::Result < Dry::Struct
 class Petstore::Client::Models::Roster < Dry::Struct
@@ -2734,8 +2797,10 @@ module Petstore::Client::Models::PetTreatment
 module Petstore::Client::Models::ReadingInlineLevel
 module Petstore::Client::Models::ReadingLevel
 module Petstore::Client::Models::ReadingShape
+module Petstore::Client::Models::Reference
 module Petstore::Client::Models::ReserveStockResponse
 module Petstore::Client::Models::SetPetAvatarThumbnailRequest
+module Petstore::Client::Models::Tally
 module Petstore::Client::Models::TreatmentChoice
 module Petstore::Client::Models::TreatmentRecord
 module Petstore::Client::Servers

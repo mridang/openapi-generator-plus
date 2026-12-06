@@ -217,6 +217,12 @@ void _checkAllowanceTier(AllowanceTier value, String prefix) {
       _fail(path, 'must be at most 3 characters long');
     }
   }
+  if (value.serial case final field?) {
+    final path = _at(prefix, 'serial');
+    if (field > 1.8014398509481984E16) {
+      _fail(path, 'must be less than or equal to 18014398509481983');
+    }
+  }
 }
 
 /// Checks the properties of a [EdgeCases] in declaration order.

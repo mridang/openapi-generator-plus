@@ -1486,6 +1486,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return "[\"" + String.join("\", \"", scopes.keySet()) + "\"]";
     }
 
+    /** The members System.Object declares, which an option property must not hide (CS0108). */
+    @Override
+    protected Set<String> rootObjectMemberNames() {
+        return Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize");
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String generateOptionsFileContent(
@@ -1499,7 +1505,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             final Map<String, Object> param = new HashMap<>();
             param.put("paramName", p.paramName);
             param.put("baseName", p.baseName);
-            param.put("pascalParamName", NamingConvention.PASCAL_CASE.apply(p.paramName));
+            param.put("pascalParamName", accessorName(NamingConvention.PASCAL_CASE.apply(p.paramName)));
             param.put("dataType", p.dataType);
             param.put("required", p.required);
             param.put("requiredNullable", isRequiredNullableQuery(p));
@@ -1603,6 +1609,21 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             org.openapitools.codegen.CodegenProperty property) {
         super.postProcessModelProperty(model, property);
         keepStringForUriSubformats(property, "string");
+        routeFreeFormObjectThroughStructuralEquality(property);
+    }
+
+    /**
+     * A free-form {@code type: object} property (no declared properties) decodes to a JSON element,
+     * which {@code EqualityComparer<object>} compares by its document and position, so two decodes
+     * of the same JSON are never equal. Flagging it as an any-type makes the model compare and hash
+     * it by content through {@code ObjectSerializer.StructuralEquals}, like the any-type properties.
+     * A free-form container already compares structurally, so only a bare value is flagged.
+     */
+    static void routeFreeFormObjectThroughStructuralEquality(
+            final org.openapitools.codegen.CodegenProperty property) {
+        if (property.isFreeFormObject && !property.isContainer) {
+            property.isAnyType = true;
+        }
     }
 
     /**

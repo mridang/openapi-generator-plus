@@ -72,7 +72,7 @@ class StockItem {
       json['availability'] = availability?.toJson();
     }
     if (matrix != null) {
-      json['matrix'] = wireListOrNull(matrix, matrix);
+      json['matrix'] = wireJson(matrix);
     }
     return json;
   }

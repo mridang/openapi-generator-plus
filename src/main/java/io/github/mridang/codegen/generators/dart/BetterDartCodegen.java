@@ -11,6 +11,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -216,10 +217,54 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 && "decimal".equals(schema.getFormat())) {
             return "Decimal";
         }
-        if (schema.get$ref() != null && CORE_TYPE_CLASHES.contains(type)) {
+        if (schema.get$ref() != null && CORE_TYPE_CLASHES.contains(type)
+                && type.equals(simpleRefName(schema.get$ref()))) {
             return "Model" + type;
         }
         return type;
+    }
+
+    /**
+     * The component a {@code $ref} names, without its path. A reference to a component whose
+     * schema is a plain scalar resolves to that scalar, so only a reference that names a core
+     * type itself is prefixed; a string alias such as {@code SnowflakeType} stays {@code String}.
+     */
+    static String simpleRefName(final String ref) {
+        return ref.substring(ref.lastIndexOf('/') + 1);
+    }
+
+    /**
+     * The header names the client always treats as sensitive. The client's set literal already
+     * holds them, so a spec apiKey header with one of these names is left out of the extension.
+     */
+    private static final Set<String> STRIP_SET_STANDARD_HEADERS =
+            Set.of("authorization", "cookie", "proxy-authorization");
+
+    /**
+     * Drops the spec apiKey header names the client's cross-origin strip set already holds. Dart
+     * declares that set as a constant, which the analyzer rejects when an element repeats, and a
+     * spec naming {@code Authorization} as an apiKey header would repeat {@code authorization}.
+     */
+    private void dropStandardHeaderNames() {
+        final Object raw = additionalProperties.get("apiKeyHeaderNames");
+        if (raw instanceof List) {
+            final List<Map<String, Object>> kept = withoutStandardHeaderNames((List<?>) raw);
+            additionalProperties.put("apiKeyHeaderNames", kept);
+            additionalProperties.put("hasApiKeyHeaderNames", !kept.isEmpty());
+        }
+    }
+
+    /** The entries of {@code headers} whose lowercase name is not one the client already lists. */
+    @SuppressWarnings("unchecked")
+    static List<Map<String, Object>> withoutStandardHeaderNames(final List<?> headers) {
+        final List<Map<String, Object>> kept = new ArrayList<>();
+        for (final Object header : headers) {
+            final Map<String, Object> entry = (Map<String, Object>) header;
+            if (!STRIP_SET_STANDARD_HEADERS.contains(entry.get("nameLower"))) {
+                kept.add(entry);
+            }
+        }
+        return kept;
     }
 
     /**
@@ -1002,7 +1047,14 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                         c.put("comparand", "Decimal.parse('" + c.get("limit") + "')");
                         kinds[4] = true;
                     } else {
-                        c.put("comparand", String.valueOf(c.get("limit")));
+                        /* dart2js compiles an int to a JavaScript number, so an integer bound beyond
+                         * 2^53 is written as the double it rounds to; the VM compares int and double. */
+                        c.put(
+                                "comparand",
+                                String.valueOf(
+                                        Boolean.TRUE.equals(c.get("limitBeyondDouble"))
+                                                ? c.get("limitDouble")
+                                                : c.get("limit")));
                     }
                     kinds[0] |= Boolean.TRUE.equals(c.get("isPattern"));
                     kinds[1] |= Boolean.TRUE.equals(c.get("isMultipleOf"));
@@ -1082,6 +1134,9 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     @SuppressWarnings("rawtypes")
     private void propagateEnumRefBackingType(CodegenProperty property) {
+        if (property.items != null) {
+            propagateEnumRefBackingType(property.items);
+        }
         if (!property.isEnumRef || this.openAPI == null) {
             return;
         }
@@ -1227,6 +1282,61 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * Gives every oneOf variant of a model the expression that decodes it, as
+     * {@code vendorExtensions.dartVariantDecode}, so the model template emits it as it is. The
+     * decision is made here, once per variant, and not in the template's branches.
+     */
+    private static void markVariantDecodes(final Map<String, ModelsMap> objs) {
+        for (final ModelsMap modelsMap : objs.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model.getComposedSchemas() == null || model.getComposedSchemas().getOneOf() == null) {
+                    continue;
+                }
+                for (final CodegenProperty variant : model.getComposedSchemas().getOneOf()) {
+                    variant.vendorExtensions.put("dartVariantDecode", variantDecode(variant));
+                }
+            }
+        }
+    }
+
+    /**
+     * The expression that decodes a oneOf variant from {@code json}. A map variant decodes through
+     * {@code deserializeMap} with the element decoder of its values; any other variant through its
+     * own {@code fromJson}.
+     */
+    static String variantDecode(final CodegenProperty variant) {
+        if (!variant.isMap) {
+            return variant.dataType + ".fromJson(json)";
+        }
+        return "deserializeMap(json, " + elementDecoder(variant.items) + ")";
+    }
+
+    /**
+     * Renders the element decoder of a container's values from the shared {@code deserialize_arg}
+     * partial, so the leaf rules (enums, dates, decimals, nested containers) live in one place.
+     */
+    private static String elementDecoder(final CodegenProperty items) {
+    return Mustache.compiler()
+                .escapeHTML(false)
+                .withLoader(
+                        name ->
+                                new InputStreamReader(
+                                        Objects.requireNonNull(
+                                                BetterDartCodegen.class
+                                                        .getClassLoader()
+                                                        .getResourceAsStream(
+                                                                "templates/dart/"
+                                                                        + name
+                                                                        + ".mustache"),
+                                                name),
+                                        StandardCharsets.UTF_8))
+                .compile("{{>deserialize_arg}}")
+                .execute(items)
+                .trim();
+    }
+
+    /**
      * Realises a classic allOf base and its children (S4) for the Dart template. The shared pass
      * marks them with {@code x-} keys; this pass copies what the template reads under names
      * without the prefix, lists the subtypes a base decodes to (only children that compose it, so
@@ -1238,6 +1348,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         markTuples(result);
+        markVariantDecodes(result);
         final Map<String, CodegenModel> byName = new HashMap<>();
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
@@ -1519,6 +1630,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public void processOpenAPI(final OpenAPI openAPI) {
         super.processOpenAPI(openAPI);
+        dropStandardHeaderNames();
         // The barrel exports a file only when the registration above emits it. Two of those
         // files are shared by several schemes, so the barrel needs the disjunction as one flag.
         additionalProperties.put(

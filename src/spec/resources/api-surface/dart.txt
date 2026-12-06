@@ -143,29 +143,47 @@ AdoptionsApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Ad
 AdoptionsApiInterface::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApiInterface::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 AdoptionsApiInterface::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
-Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset})
-Allowance::Allowance({String? label, int? count, double? ratio, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts})
+Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset})
+Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName})
 Allowance::Allowance.fromJson(Map<String, dynamic> json)
 Allowance::Map<String, dynamic> toJson()
 Allowance::String toString()
 Allowance::bool ==(Object other)
+Allowance::final AllowanceGradeEnum? grade
 Allowance::final AllowanceTier? tier
 Allowance::final List<AllowanceTier>? parts
+Allowance::final List<List<AllowanceTier>>? rows
 Allowance::final List<String>? codes
+Allowance::final Map<String, List<AllowanceTier>>? byGroup
+Allowance::final Map<String, Reference>? referencesByName
 Allowance::final Map<String, int>? limits
+Allowance::final Reference? reference
 Allowance::final String? label
 Allowance::final double? ratio
 Allowance::final int? count
 Allowance::final int? step
 Allowance::int get hashCode
-AllowanceTier::AllowanceTier copyWith({Object? level = copyUnset, Object? name = copyUnset})
-AllowanceTier::AllowanceTier({int? level, String? name})
+AllowanceGradeEnum::AllowanceGradeEnum(int value)
+AllowanceGradeEnum::String toString()
+AllowanceGradeEnum::enum value number1
+AllowanceGradeEnum::enum value number2
+AllowanceGradeEnum::enum value number3
+AllowanceGradeEnum::final int value
+AllowanceGradeEnum::int toJson()
+AllowanceGradeEnum::static AllowanceGradeEnum fromJson(int value)
+AllowanceTier::AllowanceTier copyWith({Object? level = copyUnset, Object? name = copyUnset, Object? meta = copyUnset, Object? serial = copyUnset, Object? note = copyUnset, Object? tags = copyUnset, Object? extras = copyUnset})
+AllowanceTier::AllowanceTier({int? level, String? name, Object? meta, int? serial, String? note, List<String>? tags, Map<String, String>? extras})
 AllowanceTier::AllowanceTier.fromJson(Map<String, dynamic> json)
 AllowanceTier::Map<String, dynamic> toJson()
 AllowanceTier::String toString()
 AllowanceTier::bool ==(Object other)
+AllowanceTier::final List<String>? tags
+AllowanceTier::final Map<String, String>? extras
+AllowanceTier::final Object? meta
 AllowanceTier::final String? name
+AllowanceTier::final String? note
 AllowanceTier::final int? level
+AllowanceTier::final int? serial
 AllowanceTier::int get hashCode
 ApiClient::ApiClient()
 ApiClient::Future<ApiHttpResponse> sendRequest(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, CancellationToken? cancellationToken})
@@ -336,6 +354,17 @@ BodySource::String toString()
 BodySource::bool get isReplayable
 BodySource::int? get length
 BrowserAuthImplicitAuthenticator::BrowserAuthImplicitAuthenticator({required String host, String? clientId, Map<String, String>? environment})
+Bucket::Bucket(int value)
+Bucket::String toString()
+Bucket::enum value number0
+Bucket::enum value number1
+Bucket::enum value number12
+Bucket::enum value number2
+Bucket::enum value number4
+Bucket::enum value number8
+Bucket::final int value
+Bucket::int toJson()
+Bucket::static Bucket fromJson(int value)
 ByteStream::ByteStream({required int statusCode, required ResponseHeaders headers, required Stream<List<int>> source})
 ByteStream::Future<Uint8List> readAll()
 ByteStream::Future<void> close()
@@ -825,7 +854,7 @@ GetNativeAmountOptions::final Map<String, String>? headers
 GetNativeAmountOptions::final String? rawQuery
 GetNativeAmountOptions::final int? maxRetries
 GetNativeAmountOptions::final int? timeout
-GetNativeValuesOptions::GetNativeValuesOptions({String? address4, Duration? delay, Decimal? amount, String? xAddress6, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken}) [uses decimal:Decimal]
+GetNativeValuesOptions::GetNativeValuesOptions({String? address4, Duration? delay, Decimal? amount, bool? wait, bool? toString_, String? xAddress6, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken}) [uses decimal:Decimal]
 GetNativeValuesOptions::final CancellationToken? cancellationToken
 GetNativeValuesOptions::final Decimal? amount [uses decimal:Decimal]
 GetNativeValuesOptions::final Duration? delay
@@ -833,6 +862,8 @@ GetNativeValuesOptions::final Map<String, String>? headers
 GetNativeValuesOptions::final String? address4
 GetNativeValuesOptions::final String? rawQuery
 GetNativeValuesOptions::final String? xAddress6
+GetNativeValuesOptions::final bool? toString_
+GetNativeValuesOptions::final bool? wait
 GetNativeValuesOptions::final int? maxRetries
 GetNativeValuesOptions::final int? timeout
 GetOrderByIdOptions::GetOrderByIdOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
@@ -1052,7 +1083,8 @@ ListPetArchiveOptions::final String? rawQuery
 ListPetArchiveOptions::final int? maxRetries
 ListPetArchiveOptions::final int? timeout
 ListPetCatalogOptions::ListPetCatalogOptions withCursor(String cursor)
-ListPetCatalogOptions::ListPetCatalogOptions({int? limit, String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetCatalogOptions::ListPetCatalogOptions({Bucket? bucket, int? limit, String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+ListPetCatalogOptions::final Bucket? bucket
 ListPetCatalogOptions::final CancellationToken? cancellationToken
 ListPetCatalogOptions::final Map<String, String>? headers
 ListPetCatalogOptions::final String? cursor
@@ -1211,6 +1243,17 @@ NetworkException::NetworkException({required String message, Object? cause, Stri
 NetworkTimeoutException::NetworkTimeoutException({required String message, Object? cause, String? requestMethod, String? requestPath})
 NotFoundException::NotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 NotImplementedException::NotImplementedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+NullableContainers::Map<String, dynamic> toJson()
+NullableContainers::NullableContainers copyWith({Object? labels = copyUnset, Object? tags = copyUnset, Object? aliases = copyUnset, Map<String, int>? counters})
+NullableContainers::NullableContainers({required Map<String, String>? labels, List<String>? tags, Map<String, String>? aliases, Map<String, int> counters = const <String, int>{}})
+NullableContainers::NullableContainers.fromJson(Map<String, dynamic> json)
+NullableContainers::String toString()
+NullableContainers::bool ==(Object other)
+NullableContainers::final List<String>? tags
+NullableContainers::final Map<String, String>? aliases
+NullableContainers::final Map<String, String>? labels
+NullableContainers::final Map<String, int> counters
+NullableContainers::int get hashCode
 OAuth2AuthorizationCodeAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 OAuth2AuthorizationCodeAuthenticator::Future<void> exchangeCode(String code, {void Function(String?)? idTokenCheck})
 OAuth2AuthorizationCodeAuthenticator::Map<String, String> authHeaders()
@@ -1988,6 +2031,19 @@ RecordPetCatalogEntryOptions::final Map<String, String>? headers
 RecordPetCatalogEntryOptions::final String? rawQuery
 RecordPetCatalogEntryOptions::final int? maxRetries
 RecordPetCatalogEntryOptions::final int? timeout
+Reference::Object? get actualInstance
+Reference::Object? toJson()
+Reference::Reference(Object? actualInstance)
+Reference::Reference.fromJson(Object? json)
+Reference::Reference.int(int value)
+Reference::Reference.string(String value)
+Reference::String toString()
+Reference::String? get asString
+Reference::bool ==(Object other)
+Reference::bool get isInt
+Reference::bool get isString
+Reference::int get hashCode
+Reference::int? get asInt
 RegisterPetWebhookOptions::RegisterPetWebhookOptions({required String callbackUri, required String url, Object? filter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 RegisterPetWebhookOptions::final CancellationToken? cancellationToken
 RegisterPetWebhookOptions::final Map<String, String>? headers
@@ -2066,6 +2122,14 @@ ReserveStockResponse::bool ==(Object other)
 ReserveStockResponse::bool get isReservation
 ReserveStockResponse::bool get isReservationReceipt
 ReserveStockResponse::int get hashCode
+ReservedWordFields::Map<String, dynamic> toJson()
+ReservedWordFields::ReservedWordFields copyWith({String? default_})
+ReservedWordFields::ReservedWordFields({required String default_})
+ReservedWordFields::ReservedWordFields.fromJson(Map<String, dynamic> json)
+ReservedWordFields::String toString()
+ReservedWordFields::bool ==(Object other)
+ReservedWordFields::final String default_
+ReservedWordFields::int get hashCode
 ReservedWordRequired::Map<String, dynamic> toJson()
 ReservedWordRequired::ReservedWordRequired copyWith({String? type, String? event})
 ReservedWordRequired::ReservedWordRequired({required String type, required String event})
@@ -2455,10 +2519,11 @@ SubmitAllowanceOptions::final int? maxRetries
 SubmitAllowanceOptions::final int? timeout
 Subscription::Map<String, dynamic> toJson()
 Subscription::String toString()
-Subscription::Subscription copyWith({Object? tier = copyUnset, Rank? rank, Object? stage = copyUnset, Object? interval = copyUnset})
-Subscription::Subscription({Tier? tier = Tier.medium, required Rank rank, Stage? stage, SubscriptionIntervalEnum? interval})
+Subscription::Subscription copyWith({Object? tier = copyUnset, Rank? rank, Object? stage = copyUnset, Object? bucket = copyUnset, Object? interval = copyUnset})
+Subscription::Subscription({Tier? tier = Tier.medium, required Rank rank, Stage? stage, Bucket? bucket, SubscriptionIntervalEnum? interval})
 Subscription::Subscription.fromJson(Map<String, dynamic> json)
 Subscription::bool ==(Object other)
+Subscription::final Bucket? bucket
 Subscription::final Rank rank
 Subscription::final Stage? stage
 Subscription::final SubscriptionIntervalEnum? interval
@@ -2509,6 +2574,16 @@ TakeLockOptions::final Map<String, String>? headers
 TakeLockOptions::final String? rawQuery
 TakeLockOptions::final int? maxRetries
 TakeLockOptions::final int? timeout
+Tally::Medication? get asMedication
+Tally::Object? get actualInstance
+Tally::Object? toJson()
+Tally::String toString()
+Tally::Tally(Object? actualInstance)
+Tally::Tally.fromJson(Object? json)
+Tally::Tally.medication(Medication value)
+Tally::bool ==(Object other)
+Tally::bool get isMedication
+Tally::int get hashCode
 Tier::String toJson()
 Tier::String toString()
 Tier::Tier(String value)
@@ -2900,6 +2975,7 @@ class NetworkException extends ApiException
 class NetworkTimeoutException extends NetworkException
 class NotFoundException extends ClientException
 class NotImplementedException extends ServerException
+class NullableContainers
 class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
 class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
 class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
@@ -2960,6 +3036,7 @@ class ReadingInlineLevel
 class ReadingLevel
 class ReadingShape
 class RecordPetCatalogEntryOptions
+class Reference
 class RegisterPetWebhookOptions
 class RejectedAdoption
 class RejectedRequest
@@ -2970,6 +3047,7 @@ class Reservation
 class ReservationReceipt
 class ReserveStockOptions
 class ReserveStockResponse
+class ReservedWordFields
 class ReservedWordRequired
 class ResponseTooLargeException extends ApiException
 class Result
@@ -3008,6 +3086,7 @@ class Surgery
 class SystemClock extends Clock
 class Tag
 class TakeLockOptions
+class Tally
 class TooManyRequestsException extends ClientException
 class TraceContextUtil
 class TraceMemoOptions
@@ -3042,8 +3121,10 @@ const ServerConfiguration server1
 const ServerConfiguration server2
 enum AdoptionClassEnum
 enum AdoptionStatusEnum
+enum AllowanceGradeEnum
 enum ApiKeyLocation
 enum Availability
+enum Bucket
 enum ClientAuthMethod
 enum Color
 enum Coverage

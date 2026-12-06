@@ -13,6 +13,19 @@ from pydantic import ConfigDict, Field
 from pydantic import StrictInt, StrictStr
 from petstore_client._types import ApiModel, hash_model
 from typing import Dict, List, Optional
+from enum import Enum
+
+
+class AllowanceGradeEnum(int, Enum):
+    """Allowance - grade"""
+
+    NUMBER_1 = 1
+    NUMBER_2 = 2
+    NUMBER_3 = 3
+
+    def __str__(self) -> str:
+        """The wire value, so interpolating a member gives the text the server sees."""
+        return str(self.value)
 
 
 class Allowance(ApiModel):
@@ -25,6 +38,7 @@ class Allowance(ApiModel):
         default=None, alias="count", ge=-2147483648, le=2147483647
     )
     ratio: Optional[LaxFloat] = Field(default=None, alias="ratio")
+    grade: Optional[AllowanceGradeEnum] = Field(default=None, alias="grade")
     step: Optional[StrictInt] = Field(
         default=None, alias="step", ge=-2147483648, le=2147483647
     )
@@ -32,6 +46,14 @@ class Allowance(ApiModel):
     limits: Optional[Dict[str, StrictInt]] = Field(default=None, alias="limits")
     tier: Optional[AllowanceTier] = Field(default=None, alias="tier")
     parts: Optional[List[AllowanceTier]] = Field(default=None, alias="parts")
+    rows: Optional[List[List[AllowanceTier]]] = Field(default=None, alias="rows")
+    by_group: Optional[Dict[str, List[AllowanceTier]]] = Field(
+        default=None, alias="byGroup"
+    )
+    reference: Optional[Reference] = Field(default=None, alias="reference")
+    references_by_name: Optional[Dict[str, Reference]] = Field(
+        default=None, alias="referencesByName"
+    )
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs
@@ -49,5 +71,6 @@ class Allowance(ApiModel):
 
 from petstore_client._types import LaxFloat
 from petstore_client.models.allowance_tier import AllowanceTier
+from petstore_client.models.reference import Reference
 
 Allowance.model_rebuild(raise_errors=False)

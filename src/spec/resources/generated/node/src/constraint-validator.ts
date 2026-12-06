@@ -170,10 +170,10 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
     const property = value["count"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "count");
-      if (Number(property) < 1) {
+      if (Number(property) < 1.0) {
         ConstraintValidator.refuse(path, "must be greater than or equal to 1");
       }
-      if (Number(property) > 10) {
+      if (Number(property) > 10.0) {
         ConstraintValidator.refuse(path, "must be less than or equal to 10");
       }
     }
@@ -182,10 +182,10 @@ function checkAllowance(value: Record<string, unknown>, prefix: string): void {
     const property = value["ratio"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "ratio");
-      if (Number(property) <= 0) {
+      if (Number(property) <= 0.0) {
         ConstraintValidator.refuse(path, "must be greater than 0");
       }
-      if (Number(property) >= 1) {
+      if (Number(property) >= 1.0) {
         ConstraintValidator.refuse(path, "must be less than 1");
       }
     }
@@ -264,7 +264,7 @@ function checkAllowanceTier(
     const property = value["level"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "level");
-      if (Number(property) < 0) {
+      if (Number(property) < 0.0) {
         ConstraintValidator.refuse(path, "must be greater than or equal to 0");
       }
     }
@@ -275,6 +275,18 @@ function checkAllowanceTier(
       const path = ConstraintValidator.join(prefix, "name");
       if (ConstraintValidator.codePoints(property) > 3) {
         ConstraintValidator.refuse(path, "must be at most 3 characters long");
+      }
+    }
+  }
+  {
+    const property = value["serial"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "serial");
+      if (Number(property) > 1.8014398509481984e16) {
+        ConstraintValidator.refuse(
+          path,
+          "must be less than or equal to 18014398509481983",
+        );
       }
     }
   }
@@ -312,10 +324,10 @@ function checkOrder(value: Record<string, unknown>, prefix: string): void {
     const property = value["quantity"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "quantity");
-      if (Number(property) < 1) {
+      if (Number(property) < 1.0) {
         ConstraintValidator.refuse(path, "must be greater than or equal to 1");
       }
-      if (Number(property) > 100) {
+      if (Number(property) > 100.0) {
         ConstraintValidator.refuse(path, "must be less than or equal to 100");
       }
     }
@@ -647,7 +659,7 @@ function checkPriceBounds(
     const property = value["amount"];
     if (property != null) {
       const path = ConstraintValidator.join(prefix, "amount");
-      if (Number(property) <= 0) {
+      if (Number(property) <= 0.0) {
         ConstraintValidator.refuse(path, "must be greater than 0");
       }
     }

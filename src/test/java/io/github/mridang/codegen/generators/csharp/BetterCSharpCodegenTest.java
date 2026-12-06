@@ -33,6 +33,39 @@ class BetterCSharpCodegenTest {
   void leavesAPlainApiKeyNameUnchanged() {
     assertThat(BetterCSharpCodegen.escapeStringLiteralBody("X-API-Key")).isEqualTo("X-API-Key");
   }
+
+  @Test
+  void aFreeFormObjectPropertyIsComparedByContent() {
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.isFreeFormObject = true;
+
+    BetterCSharpCodegen.routeFreeFormObjectThroughStructuralEquality(property);
+
+    assertThat(property.isAnyType).isTrue();
+  }
+
+  @Test
+  void aFreeFormObjectContainerIsLeftToItsStructuralPath() {
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.isFreeFormObject = true;
+    property.isContainer = true;
+
+    BetterCSharpCodegen.routeFreeFormObjectThroughStructuralEquality(property);
+
+    assertThat(property.isAnyType).isFalse();
+  }
+
+  @Test
+  void aTypedPropertyIsNotFlaggedAsAnyType() {
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+
+    BetterCSharpCodegen.routeFreeFormObjectThroughStructuralEquality(property);
+
+    assertThat(property.isAnyType).isFalse();
+  }
   private static Map<String, Object> arg(final String kind, final boolean nullable) {
     final Map<String, Object> arg = new HashMap<>();
     arg.put("kind", kind);
@@ -289,4 +322,13 @@ class BetterCSharpCodegenTest {
     assertThat(BetterCSharpCodegen.isValueTypeScalar("string")).isFalse();
     assertThat(BetterCSharpCodegen.isValueTypeScalar(null)).isFalse();
   }
+
+    /* CS0108: an option property named like a System.Object member would hide it. */
+    @Test
+    void anOptionNamedLikeAnObjectMemberIsRenamed() {
+        BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+
+        assertThat(codegen.rootObjectMemberNames()).contains("ToString", "GetHashCode", "Equals", "GetType");
+        assertThat(codegen.rootObjectMemberNames()).doesNotContain("Address");
+    }
 }

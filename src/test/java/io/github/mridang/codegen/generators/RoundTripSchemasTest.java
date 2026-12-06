@@ -56,6 +56,7 @@ class RoundTripSchemasTest {
             "            when: {type: string, format: date-time}",
             "            tags: {type: array, uniqueItems: true, items: {type: string}}",
             "            loose: {type: array, items: {}}",
+            "            meta: {type: object}",
             "      additionalProperties: {type: integer}",
             "    Colour:",
             "      type: string",
@@ -154,6 +155,15 @@ class RoundTripSchemasTest {
                 () -> assertEquals("date-time", property(first, "when").get("schema").get("fmt").asText()),
                 () -> assertTrue(property(first, "tags").get("schema").get("unique").asBoolean()),
                 () -> assertEquals(0, property(first, "loose").get("schema").get("maxItems").asInt()));
+    }
+
+    /* A free-form object must get an object: a scalar in its place is refused by every typed SDK. */
+    @Test
+    void aFreeFormObjectIsAMapOfAnyValue() throws Exception {
+        final JsonNode meta = property(document(describe()).get("ModelFirst"), "meta").get("schema");
+
+        assertEquals("map", meta.get("t").asText());
+        assertEquals("any", meta.get("values").get("t").asText());
     }
 
     @Test

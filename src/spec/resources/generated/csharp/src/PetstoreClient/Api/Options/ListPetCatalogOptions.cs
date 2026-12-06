@@ -1,4 +1,5 @@
 #nullable enable
+using PetstoreClient.Models;
 
 namespace PetstoreClient.Api.Options;
 
@@ -7,6 +8,9 @@ namespace PetstoreClient.Api.Options;
 /// </summary>
 public sealed class ListPetCatalogOptions
 {
+    /// <summary>Bucket to filter the catalog by, an integer enum with non-contiguous values</summary>
+    public Bucket? Bucket { get; init; }
+
     /// <summary>The number of pets on a page</summary>
     public int? Limit { get; init; }
 
@@ -57,6 +61,7 @@ public sealed class ListPetCatalogOptions
     {
         return new ListPetCatalogOptions
         {
+            Bucket = this.Bucket,
             Limit = this.Limit,
             Cursor = cursor,
             Timeout = this.Timeout,

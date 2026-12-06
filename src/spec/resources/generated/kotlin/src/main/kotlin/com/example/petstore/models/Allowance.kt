@@ -39,6 +39,11 @@ data class Allowance(
     @Serializable(with = com.example.petstore.StrictDoubleSerializer::class)
     val ratio: Double? = null,
     /**
+     * The `grade` property.
+     */
+    @SerialName("grade")
+    val grade: GradeEnum? = null,
+    /**
      * The `step` property.
      */
     @SerialName("step")
@@ -64,4 +69,58 @@ data class Allowance(
      */
     @SerialName("parts")
     val parts: List<AllowanceTier>? = null,
-)
+    /**
+     * The `rows` property.
+     */
+    @SerialName("rows")
+    val rows: List<List<AllowanceTier>>? = null,
+    /**
+     * The `byGroup` property.
+     */
+    @SerialName("byGroup")
+    val byGroup: Map<String, List<AllowanceTier>>? = null,
+    /**
+     * The `reference` property.
+     */
+    @SerialName("reference")
+    val reference: Reference? = null,
+    /**
+     * The `referencesByName` property.
+     */
+    @SerialName("referencesByName")
+    val referencesByName: Map<String, Reference>? = null,
+) {
+    @Serializable(with = GradeEnum.Serializer::class)
+    enum class GradeEnum(
+        val value: Int,
+    ) {
+        NUMBER_1(1),
+        NUMBER_2(2),
+        NUMBER_3(3),
+        ;
+
+        /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
+        override fun toString(): String = value.toString()
+
+        companion object {
+            fun fromValue(value: Int): GradeEnum =
+                entries.firstOrNull { it.value == value }
+                    ?: throw IllegalArgumentException("Unexpected value '$value' for enum GradeEnum")
+        }
+
+        internal object Serializer : kotlinx.serialization.KSerializer<GradeEnum> {
+            override val descriptor =
+                kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
+                    "GradeEnum",
+                    kotlinx.serialization.descriptors.PrimitiveKind.INT,
+                )
+
+            override fun serialize(
+                encoder: kotlinx.serialization.encoding.Encoder,
+                value: GradeEnum,
+            ) = encoder.encodeInt(value.value)
+
+            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): GradeEnum = fromValue(decoder.decodeInt())
+        }
+    }
+}

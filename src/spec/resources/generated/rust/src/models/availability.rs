@@ -10,7 +10,7 @@
  */
 
 /// Stock availability, non-lowercase string enum
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum Availability {
     /// Represents the value "Available".
     #[default]

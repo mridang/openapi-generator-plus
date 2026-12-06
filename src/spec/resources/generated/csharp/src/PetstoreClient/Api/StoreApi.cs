@@ -1318,6 +1318,36 @@ public class StoreApi : BaseApi, IStoreApi
                 false
             );
         }
+        if (options != null && options.Wait is not null)
+        {
+            queryParams["wait"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "wait",
+                    options.Wait,
+                    "query",
+                    "bool",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        if (options != null && options.ToStringValue is not null)
+        {
+            queryParams["toString"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "toString",
+                    options.ToStringValue,
+                    "query",
+                    "bool",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
         Dictionary<string, string> headerParams = [];
         if (options != null && options.XAddress6 is not null)
         {

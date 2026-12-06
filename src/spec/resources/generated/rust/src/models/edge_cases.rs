@@ -11,9 +11,8 @@
 
 use super::*;
 
-/// EdgeCases Edge-case property shapes mirrored from real protobuf-derived specs.
 /// Typed enum for EdgeCases.phase.
-#[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum EdgeCasesPhaseEnum {
     /// Represents the value "In-Stock".
     #[default]
@@ -54,6 +53,7 @@ impl<'de> serde::Deserialize<'de> for EdgeCasesPhaseEnum {
     }
 }
 
+/// EdgeCases Edge-case property shapes mirrored from real protobuf-derived specs.
 #[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
 pub struct EdgeCases {
     #[serde(rename = "freeFormAny", skip_serializing_if = "Option::is_none")]

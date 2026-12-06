@@ -250,6 +250,13 @@ internal static class ConstraintValidator
     {
         Minimum((double?)model.Level, 0.0, prefix, "level", "must be greater than or equal to 0");
         MaxLength(model.Name, 3, prefix, "name", "must be at most 3 characters long");
+        Maximum(
+            (double?)model.Serial,
+            1.8014398509481984E16,
+            prefix,
+            "serial",
+            "must be less than or equal to 18014398509481983"
+        );
     }
 
     private static void ValidateEdgeCases(

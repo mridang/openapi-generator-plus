@@ -2160,6 +2160,14 @@ class PetApi :
         val callRawQuery: String? = options?.rawQuery
         var path = "/pet/catalog"
         val queryParams = mutableMapOf<String, Any?>()
+        if (options?.bucket != null) {
+            ValueSerializer.putQuery(
+                queryParams,
+                "bucket",
+                ValueSerializer.serializeStyled("bucket", options!!.bucket, "query", "Bucket", null, "form", true),
+                false,
+            )
+        }
         if (options?.limit != null) {
             ValueSerializer.putQuery(
                 queryParams,
