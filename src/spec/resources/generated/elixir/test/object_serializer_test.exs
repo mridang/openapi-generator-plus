@@ -2922,6 +2922,11 @@ defmodule PetstoreClient.ObjectSerializerTest do
         PetstoreClient.ObjectSerializer.deserialize(~s({"phase":"on-hold"}), "EdgeCases")
 
       assert decoded.phase == :on_hold
+
+      allowance =
+        PetstoreClient.ObjectSerializer.deserialize(~s({"confirmed":true}), "Allowance")
+
+      assert allowance.confirmed == :_true
     end
 
     @tag bhv: "serialization004"

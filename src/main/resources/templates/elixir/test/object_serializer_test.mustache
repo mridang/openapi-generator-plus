@@ -2657,6 +2657,11 @@ defmodule {{moduleName}}.ObjectSerializerTest do
         {{moduleName}}.ObjectSerializer.deserialize(~s({"phase":"on-hold"}), "EdgeCases")
 
       assert decoded.phase == :on_hold
+
+      allowance =
+        {{moduleName}}.ObjectSerializer.deserialize(~s({"confirmed":true}), "Allowance")
+
+      assert allowance.confirmed == :_true
     end
 
     @tag bhv: "serialization004"
