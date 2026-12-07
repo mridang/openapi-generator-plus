@@ -4870,6 +4870,9 @@ defmodule PetstoreClient.ObjectSerializerTest do
       assert PetstoreClient.ObjectSerializer.deserialize(json, "Defaults").label == nil
     end
 
+    # Every model is checked over max_runs generated values, which takes longer than
+    # ExUnit's default 60 second timeout once every enum round-trips correctly.
+    @tag timeout: 300_000
     @tag bhv: "serialization850"
     test "every model round-trips random schema-valid values through JSON" do
       schemas = @round_trip_schemas |> Enum.join() |> Base.decode64!() |> Jason.decode!()
