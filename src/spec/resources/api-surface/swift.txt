@@ -1590,6 +1590,50 @@ PetstoreClient.JsonLinesStream: var debugDescription: String { get }
 PetstoreClient.JsonLinesStream: var description: String { get }
 PetstoreClient.JsonLinesStream: var headers: ResponseHeaders { get }
 PetstoreClient.JsonLinesStream: var statusCode: Int { get }
+PetstoreClient.LabelFilter: conforms to Swift.Copyable
+PetstoreClient.LabelFilter: conforms to Swift.Decodable
+PetstoreClient.LabelFilter: conforms to Swift.Encodable
+PetstoreClient.LabelFilter: conforms to Swift.Equatable
+PetstoreClient.LabelFilter: conforms to Swift.Hashable
+PetstoreClient.LabelFilter: conforms to Swift.Sendable
+PetstoreClient.LabelFilter: conforms to Swift.SendableMetatype
+PetstoreClient.LabelFilter: func actualInstance() -> Any
+PetstoreClient.LabelFilter: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.LabelFilter: func encode(to: any Encoder) throws
+PetstoreClient.LabelFilter: func hash(into: inout Hasher)
+PetstoreClient.LabelFilter: init(_: LabelMatch)
+PetstoreClient.LabelFilter: init(_: LabelNot)
+PetstoreClient.LabelFilter: init(from: any Decoder) throws
+PetstoreClient.LabelFilter: static func == (: LabelFilter,: LabelFilter) -> Bool
+PetstoreClient.LabelFilter: static func fromLabelMatch(_: LabelMatch) -> LabelFilter
+PetstoreClient.LabelFilter: static func fromLabelNot(_: LabelNot) -> LabelFilter
+PetstoreClient.LabelFilter: var asLabelMatch: LabelMatch? { get }
+PetstoreClient.LabelFilter: var asLabelNot: LabelNot? { get }
+PetstoreClient.LabelFilter: var isLabelMatch: Bool { get }
+PetstoreClient.LabelFilter: var isLabelNot: Bool { get }
+PetstoreClient.LabelMatch: conforms to Swift.Decodable
+PetstoreClient.LabelMatch: conforms to Swift.Encodable
+PetstoreClient.LabelMatch: conforms to Swift.Equatable
+PetstoreClient.LabelMatch: conforms to Swift.Hashable
+PetstoreClient.LabelMatch: conforms to Swift.Sendable
+PetstoreClient.LabelMatch: conforms to Swift.SendableMetatype
+PetstoreClient.LabelMatch: func copy(label: String? = nil) -> LabelMatch
+PetstoreClient.LabelMatch: func encode(to: any Encoder) throws
+PetstoreClient.LabelMatch: init(from: any Decoder) throws
+PetstoreClient.LabelMatch: init(label: String)
+PetstoreClient.LabelMatch: let label: String
+PetstoreClient.LabelNot: @Indirect var not: LabelFilter { get set }
+PetstoreClient.LabelNot: conforms to Swift.Decodable
+PetstoreClient.LabelNot: conforms to Swift.Encodable
+PetstoreClient.LabelNot: conforms to Swift.Equatable
+PetstoreClient.LabelNot: conforms to Swift.Hashable
+PetstoreClient.LabelNot: conforms to Swift.Sendable
+PetstoreClient.LabelNot: conforms to Swift.SendableMetatype
+PetstoreClient.LabelNot: func copy(not: LabelFilter? = nil, additionalProperties: [String: AnyCodable]? = nil) -> LabelNot
+PetstoreClient.LabelNot: func encode(to: any Encoder) throws
+PetstoreClient.LabelNot: init(from: any Decoder) throws
+PetstoreClient.LabelNot: init(not: LabelFilter, additionalProperties: [String: AnyCodable] = [:])
+PetstoreClient.LabelNot: let additionalProperties: [String: AnyCodable]
 PetstoreClient.Ledger: conforms to Swift.Decodable
 PetstoreClient.Ledger: conforms to Swift.Encodable
 PetstoreClient.Ledger: conforms to Swift.Equatable
@@ -2343,6 +2387,8 @@ PetstoreClient.PetApi: func recordPetCatalogEntry(petId: Int64, petStoreCatalogE
 PetstoreClient.PetApi: func recordPetCatalogEntryWithHTTPInfo(petId: Int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, options: RecordPetCatalogEntryOptions? = nil) async throws -> ApiResult<Void>
 PetstoreClient.PetApi: func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws
 PetstoreClient.PetApi: func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions) async throws -> ApiResult<Void>
+PetstoreClient.PetApi: func schedulePetReminder(petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil) async throws
+PetstoreClient.PetApi: func schedulePetReminderWithHTTPInfo(petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil) async throws -> ApiResult<Void>
 PetstoreClient.PetApi: func setPetAvatar(petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil) async throws
 PetstoreClient.PetApi: func setPetAvatarJpeg(petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil) async throws
 PetstoreClient.PetApi: func setPetAvatarJpegWithHTTPInfo(petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil) async throws -> ApiResult<Void>
@@ -2525,6 +2571,10 @@ PetstoreClient.PetApiProtocol: func recordPetCatalogEntryWithHTTPInfo(petId: Int
 PetstoreClient.PetApiProtocol: func recordPetCatalogEntryWithHTTPInfo(petId: Int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, options: RecordPetCatalogEntryOptions?) async throws -> ApiResult<Void>
 PetstoreClient.PetApiProtocol: func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws
 PetstoreClient.PetApiProtocol: func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions) async throws -> ApiResult<Void>
+PetstoreClient.PetApiProtocol: func schedulePetReminder(petId: Int64, options: SchedulePetReminderOptions) async throws
+PetstoreClient.PetApiProtocol: func schedulePetReminder(petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?) async throws
+PetstoreClient.PetApiProtocol: func schedulePetReminderWithHTTPInfo(petId: Int64, options: SchedulePetReminderOptions) async throws -> ApiResult<Void>
+PetstoreClient.PetApiProtocol: func schedulePetReminderWithHTTPInfo(petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?) async throws -> ApiResult<Void>
 PetstoreClient.PetApiProtocol: func setPetAvatar(petId: Int64, setPetAvatarRequest: SetPetAvatarRequest) async throws
 PetstoreClient.PetApiProtocol: func setPetAvatar(petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?) async throws
 PetstoreClient.PetApiProtocol: func setPetAvatarJpeg(petId: Int64, body: BodySource) async throws
@@ -3314,6 +3364,15 @@ PetstoreClient.SDKClock: func now() -> Date
 PetstoreClient.SDKClock: func sleep(for: Duration) async throws
 PetstoreClient.SDKClock: func uptime() -> Duration
 PetstoreClient.SDKClock: static var system: SystemClock { get }
+PetstoreClient.SchedulePetReminderOptions: conforms to Swift.Sendable
+PetstoreClient.SchedulePetReminderOptions: conforms to Swift.SendableMetatype
+PetstoreClient.SchedulePetReminderOptions: init(channel: String, snoozeMinutes: Int64? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.SchedulePetReminderOptions: let channel: String
+PetstoreClient.SchedulePetReminderOptions: let headers: [String: String]?
+PetstoreClient.SchedulePetReminderOptions: let maxRetries: Int?
+PetstoreClient.SchedulePetReminderOptions: let rawQuery: String?
+PetstoreClient.SchedulePetReminderOptions: let snoozeMinutes: Int64?
+PetstoreClient.SchedulePetReminderOptions: let timeout: Int?
 PetstoreClient.SearchStoreOptions: conforms to Swift.Sendable
 PetstoreClient.SearchStoreOptions: conforms to Swift.SendableMetatype
 PetstoreClient.SearchStoreOptions: init(q: PhotoMetadata? = nil, labels: [String]? = nil, at: DateComponents? = nil, xFilter: [String: String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -4528,6 +4587,9 @@ PetstoreClient: struct GetTreeOptions
 PetstoreClient: struct GetUpstreamOptions
 PetstoreClient: struct HeadMemoOptions
 PetstoreClient: struct HeadMemoResponseHeaders
+PetstoreClient: struct LabelFilter
+PetstoreClient: struct LabelMatch
+PetstoreClient: struct LabelNot
 PetstoreClient: struct Ledger
 PetstoreClient: struct Letter
 PetstoreClient: struct ListNativeAmountsOptions
@@ -4609,6 +4671,7 @@ PetstoreClient: struct ReservedWordFields
 PetstoreClient: struct ReservedWordRequired
 PetstoreClient: struct ResponseHeaders
 PetstoreClient: struct Roster
+PetstoreClient: struct SchedulePetReminderOptions
 PetstoreClient: struct SearchStoreOptions
 PetstoreClient: struct Sensors
 PetstoreClient: struct SerializationError
