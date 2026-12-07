@@ -683,6 +683,38 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  void anArrayWhoseItemsNameADeclaredEnumIsTypedAsAListOfThatEnum() {
+    final CodegenProperty items = new CodegenProperty();
+    items.isEnumRef = true;
+    items.dataType = "InboxAgentActionsEnum";
+    final CodegenProperty actions = new CodegenProperty();
+    actions.isArray = true;
+    actions.isContainer = true;
+    actions.items = items;
+    actions.dataType = "List<String>";
+
+    new BetterDartCodegen().postProcessModelProperty(new CodegenModel(), actions);
+
+    assertThat(actions.dataType).isEqualTo("List<InboxAgentActionsEnum>");
+  }
+
+  @Test
+  void aSetWhoseItemsNameADeclaredEnumKeepsItsSetType() {
+    final CodegenProperty items = new CodegenProperty();
+    items.isEnumRef = true;
+    items.dataType = "InboxAgentActionsEnum";
+    final CodegenProperty actions = new CodegenProperty();
+    actions.isArray = true;
+    actions.isContainer = true;
+    actions.items = items;
+    actions.dataType = "Set<String>";
+
+    new BetterDartCodegen().postProcessModelProperty(new CodegenModel(), actions);
+
+    assertThat(actions.dataType).isEqualTo("Set<InboxAgentActionsEnum>");
+  }
+
+  @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterDartCodegen codegen = new BetterDartCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(

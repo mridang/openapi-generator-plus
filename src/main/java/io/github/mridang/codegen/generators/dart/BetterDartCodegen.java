@@ -949,6 +949,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         propagateEnumRefBackingType(property);
         tagRequiredNullable(property);
         typeInlineEnumArray(model, property);
+        typeEnumRefArray(property);
         tagDecodeDefault(property);
         constUnionDefault(property);
     }
@@ -963,6 +964,23 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 && property.defaultValue != null && !property.defaultValue.startsWith("const ")) {
             property.defaultValue = "const " + property.defaultValue;
         }
+    }
+
+    /**
+     * An array whose elements name a declared enum by reference is typed as a list of that enum,
+     * as {@link #typeInlineEnumArray} types an inline one (D225). The shared layer can resolve an
+     * inline enum to a declared enum after the array's type is set, so the container can still
+     * read {@code List<String>} while its items name the enum, and the enum's member is then
+     * passed where a string is expected. The container type is taken from the items here.
+     */
+    static void typeEnumRefArray(final CodegenProperty property) {
+        final CodegenProperty items = property.items;
+        if (property.isEnum || !property.isArray || items == null || !items.isEnumRef
+                || items.dataType == null) {
+            return;
+        }
+        final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
+        property.dataType = (unique ? "Set<" : "List<") + items.dataType + ">";
     }
 
     /**
