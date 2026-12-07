@@ -252,7 +252,7 @@ public class {{classname}} {
    * @return {@code true} when the wrapped variant is a {@code {{{dataType}}}}
    */
   public boolean is{{vendorExtensions.variantName}}() {
-    return actualInstance instanceof {{{dataType}}};
+    return {{#vendorExtensions.isObjectVariant}}actualInstance != null{{/vendorExtensions.isObjectVariant}}{{^vendorExtensions.isObjectVariant}}actualInstance instanceof {{{dataType}}}{{/vendorExtensions.isObjectVariant}};
   }
 
   /**
@@ -261,9 +261,16 @@ public class {{classname}} {
    * @return the variant, or empty when this union holds another variant
    */
   public java.util.Optional<{{{dataType}}}> as{{vendorExtensions.variantName}}() {
+{{#vendorExtensions.isObjectVariant}}
+    return actualInstance != null
+        ? java.util.Optional.of(actualInstance)
+        : java.util.Optional.empty();
+{{/vendorExtensions.isObjectVariant}}
+{{^vendorExtensions.isObjectVariant}}
     return actualInstance instanceof {{{dataType}}} variant
         ? java.util.Optional.of(variant)
         : java.util.Optional.empty();
+{{/vendorExtensions.isObjectVariant}}
   }
 {{/vendorExtensions.isPlainVariant}}
 {{/composedSchemas.oneOf}}
@@ -488,7 +495,7 @@ public class {{classname}} {
    * @return {@code true} when a retained variant is a {@code {{{dataType}}}}
    */
   public boolean is{{vendorExtensions.variantName}}() {
-    return matchedInstances.stream().anyMatch(instance -> instance instanceof {{{dataType}}});
+    return matchedInstances.stream().anyMatch(instance -> {{#vendorExtensions.isObjectVariant}}instance != null{{/vendorExtensions.isObjectVariant}}{{^vendorExtensions.isObjectVariant}}instance instanceof {{{dataType}}}{{/vendorExtensions.isObjectVariant}});
   }
 
   /**
@@ -498,9 +505,16 @@ public class {{classname}} {
    */
   public java.util.Optional<{{{dataType}}}> as{{vendorExtensions.variantName}}() {
     for (Object instance : matchedInstances) {
+{{#vendorExtensions.isObjectVariant}}
+      if (instance != null) {
+        return java.util.Optional.of(instance);
+      }
+{{/vendorExtensions.isObjectVariant}}
+{{^vendorExtensions.isObjectVariant}}
       if (instance instanceof {{{dataType}}} variant) {
         return java.util.Optional.of(variant);
       }
+{{/vendorExtensions.isObjectVariant}}
     }
     return java.util.Optional.empty();
   }

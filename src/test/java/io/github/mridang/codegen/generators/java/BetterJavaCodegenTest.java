@@ -342,6 +342,22 @@ class BetterJavaCodegenTest {
     }
 
     @Test
+    void anObjectVariantIsTestedByANullCheckBecauseInstanceofObjectIsRejected() {
+        CodegenProperty object = new CodegenProperty();
+        object.dataType = "Object";
+        CodegenProperty reservation = new CodegenProperty();
+        reservation.dataType = "Reservation";
+        CodegenModel model = new CodegenModel();
+        model.setComposedSchemas(
+                new CodegenComposedSchemas(List.of(), List.of(object, reservation), List.of(), null));
+
+        BetterJavaCodegen.nameUnionVariants(model);
+
+        assertEquals(true, object.vendorExtensions.get("isObjectVariant"));
+        assertEquals(false, reservation.vendorExtensions.get("isObjectVariant"));
+    }
+
+    @Test
     void onlyAnOperationWithNothingButAnOptionalBodyGetsTheNoArgumentOverload() {
         CodegenOperation op = new CodegenOperation();
         op.bodyParam = new CodegenParameter();

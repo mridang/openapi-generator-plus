@@ -1761,6 +1761,9 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 }
                 variant.vendorExtensions.put("variantName", name.length() == 0 ? "Value" : name.toString());
                 variant.vendorExtensions.put("isPlainVariant", type.matches("[A-Za-z_][A-Za-z0-9_.]*"));
+                /* Object accepts every non-null value, so its test is a null check: Error Prone
+                 * (BadInstanceof) rejects instanceof Object as equivalent to a null check. */
+                variant.vendorExtensions.put("isObjectVariant", "Object".equals(type));
             }
         }
     }
