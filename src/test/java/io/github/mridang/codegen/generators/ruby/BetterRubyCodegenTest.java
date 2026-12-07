@@ -36,6 +36,16 @@ class BetterRubyCodegenTest {
     }
 
     @Test
+    void anEnumOfAnEscapedPropertyIsNamedFromItsWireNameSoItIsAValidConstant() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        final org.openapitools.codegen.CodegenProperty prop =
+                new org.openapitools.codegen.CodegenProperty();
+        prop.name = "_method";
+        prop.baseName = "method";
+        assertEquals("MethodEnum", codegen.toEnumName(prop));
+    }
+
+    @Test
     void quoteInAnApiKeyNameIsEscaped() {
         assertEquals("'X-Api\\'Key'", BetterRubyCodegen.toRubyStringLiteral("X-Api'Key"));
     }

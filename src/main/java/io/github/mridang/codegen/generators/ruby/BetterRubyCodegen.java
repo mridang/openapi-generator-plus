@@ -1547,6 +1547,21 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
+     * The enum class of a property whose name was escaped (a leading underscore, such as {@code _method}
+     * for {@code method}) is named from the wire name, because an underscore cannot start a Ruby constant.
+     *
+     * @param property the enum-typed property
+     * @return the enum class name, starting with an upper-case letter
+     */
+    @Override
+    public String toEnumName(final CodegenProperty property) {
+        if (property.name == null || !property.name.startsWith("_")) {
+            return super.toEnumName(property);
+        }
+        return org.openapitools.codegen.utils.StringUtils.camelize(property.baseName) + "Enum";
+    }
+
+    /**
      * Overrides the base class to add RBS type-conversion
      * lambdas ({@code rbsType}, {@code rbsApiType},
      * {@code stripGenerics}, {@code camelize}) for generating
