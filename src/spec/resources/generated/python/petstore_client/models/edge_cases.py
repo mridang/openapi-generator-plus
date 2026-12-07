@@ -13,7 +13,8 @@ from typing import Optional
 
 from pydantic import ConfigDict, Field, StrictBool, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._duration import ProtobufDuration
+from petstore_client._types import ApiModel, OffsetDateTime, TimeOfDay, hash_model
 
 
 class EdgeCasesPhaseEnum(str, Enum):
@@ -78,9 +79,6 @@ class EdgeCases(ApiModel):
         return hash_model(self)
 
 
-from petstore_client._duration import ProtobufDuration
-from petstore_client._types import OffsetDateTime
-from petstore_client._types import TimeOfDay
 from petstore_client.models.color import Color
 from petstore_client.models.error import Error
 from petstore_client.models.result import Result

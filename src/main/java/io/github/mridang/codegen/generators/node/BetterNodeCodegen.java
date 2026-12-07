@@ -962,9 +962,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                     if (p.isQueryParam || p.isHeaderParam || p.isFormParam || p.isCookieParam) {
                         continue;
                     }
-                    if (p.dataType != null && BRAND_TYPES.contains(p.dataType)) {
-                        brands.add(p.dataType);
-                    }
+                    brands.addAll(brandsNamedBy(p));
                 }
             }
         }
@@ -973,6 +971,23 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     private static final Set<String> BRAND_TYPES = Set.of("UUID", "URI", "Email", "Decimal");
+
+    /**
+     * The branded scalars a parameter's type names. The type is read as a whole, so a list such as
+     * {@code Array<UUID>} (an {@code emailId} or {@code domainId} filter) names {@code UUID}, and a
+     * brand is imported for it; a bare check on the type alone missed the wrapped form.
+     */
+    static Set<String> brandsNamedBy(final CodegenParameter p) {
+        final Set<String> named = new java.util.TreeSet<>();
+        if (p.dataType != null) {
+            for (final String word : p.dataType.split("\\W+")) {
+                if (BRAND_TYPES.contains(word)) {
+                    named.add(word);
+                }
+            }
+        }
+        return named;
+    }
 
     /**
      * Registers the node-only Mustache lambdas: {@code tsString} renders its
@@ -1047,6 +1062,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * {@code $ref}, so without this a property typed {@code Error} would import
      * and decorate the global {@code Error} while the model file exports
      * {@code ModelError}.
+     *
+     * <p>The same holds for a schema named like a language primitive, such as
+     * {@code Email} or {@code UUID}: the model file is written as {@code ModelEmail}
+     * (see {@link #getModelNameCollisionPrefix}), so a reference must name that class
+     * too, and not the branded scalar of the same name. A {@code format: email}
+     * string is not a reference, so it keeps the {@code Email} brand.
      */
     @SuppressWarnings("rawtypes")
     @Override
@@ -1055,6 +1076,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         /* An unformatted integer was given int64 by NormalizeIntegerWidthRule; #270 keeps it a number. */
         if ("bigint".equals(type) && NormalizeIntegerWidthRule.isUnformattedInteger(schema)) {
             return "number";
+        }
+        if (schema != null && schema.get$ref() != null && languageSpecificPrimitives.contains(type)) {
+            return toModelName(type);
         }
         return SHADOWING_MODEL_NAMES.contains(type) ? toModelName(type) : type;
     }
@@ -1270,9 +1294,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         hasJsonLinesStream |=
                                 Boolean.TRUE.equals(((Map<?, ?>) marked).get("streamsJsonLines"));
                     }
+                    hasEnums |= markDeclaredInlineEnums(op);
                     for (final CodegenParameter param : op.allParams) {
                         if (param.isEnum) {
-                            hasEnums = true;
                             final String opIdCamelCase =
                                     NamingConvention.PASCAL_CASE.apply(
                                             op.operationId);
@@ -2513,9 +2537,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         // Branded and decimal parameter types come from the brand module.
         final Set<String> brands = new java.util.TreeSet<>();
         for (final CodegenParameter p : optionsParams) {
-            if (p.dataType != null && BRAND_TYPES.contains(p.dataType)) {
-                brands.add(p.dataType);
-            }
+            brands.addAll(brandsNamedBy(p));
         }
 
         // A file part of a multipart body is a BodySource, imported from the body-source module.
@@ -2852,6 +2874,42 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      *
      * @param op the operation whose return type to mark
      */
+    /**
+     * Decides which of an operation's inline enums this API file declares, and records the decision in the
+     * operation's {@code op} decorator as {@code declaresEnums}. The same operation can sit under several tags,
+     * so the generator writes it into several API files, and each file would export the same enum name; the
+     * barrel re-exports every API file, which makes those names clash (TS2308). An enum is therefore declared
+     * by the first API file that carries it, and a later file declares it again only when its values differ.
+     *
+     * @return {@code true} when this file declares at least one enum
+     */
+    private boolean markDeclaredInlineEnums(final CodegenOperation op) {
+        boolean declares = false;
+        for (final CodegenParameter param : op.allParams) {
+            if (!param.isEnum) {
+                continue;
+            }
+            final String name = NamingConvention.PASCAL_CASE.apply(op.operationId) + param.enumName;
+            final Object values =
+                    param.allowableValues == null ? null : param.allowableValues.get("values");
+            if (!declaredInlineEnums.containsKey(name)
+                    || !Objects.equals(declaredInlineEnums.get(name), values)) {
+                declares = true;
+                declaredInlineEnums.putIfAbsent(name, values);
+            }
+        }
+        if (op.vendorExtensions == null) {
+            op.vendorExtensions = new HashMap<>();
+        }
+        final Object existing = op.vendorExtensions.get("op");
+        @SuppressWarnings("unchecked")
+        final Map<String, Object> deco =
+                existing instanceof Map ? (Map<String, Object>) existing : new HashMap<>();
+        deco.put("declaresEnums", declares);
+        op.vendorExtensions.put("op", deco);
+        return declares;
+    }
+
     static void markDecimalReturn(final CodegenOperation op) {
         if (op.returnProperty == null || op.returnType == null) {
             return;
@@ -3233,6 +3291,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** The generated model and enum class names, recorded by {@link #postProcessAllModels}. */
     private final Set<String> modelClassNames = new HashSet<>();
+
+    /** Inline enum name to its values, for every inline enum an API file has declared so far. */
+    private final Map<String, Object> declaredInlineEnums = new HashMap<>();
 
     @Override
     @Nullable

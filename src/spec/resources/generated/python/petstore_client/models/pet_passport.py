@@ -12,7 +12,7 @@ from typing import List, Optional
 
 from pydantic import ConfigDict, Field
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, Base64Bytes, OffsetDateTime, hash_model
 
 
 class PetPassport(ApiModel):
@@ -51,8 +51,6 @@ class PetPassport(ApiModel):
         return hash_model(self)
 
 
-from petstore_client._types import Base64Bytes
-from petstore_client._types import OffsetDateTime
 from petstore_client.models.pet import Pet
 
 PetPassport.model_rebuild(raise_errors=False)

@@ -13,7 +13,7 @@ from typing import Optional
 
 from pydantic import ConfigDict, Field, StrictBool, StrictInt
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, OffsetDateTime, hash_model
 
 
 class OrderStatusEnum(str, Enum):
@@ -63,7 +63,6 @@ class Order(ApiModel):
         return hash_model(self)
 
 
-from petstore_client._types import OffsetDateTime
 import uuid
 
 Order.model_rebuild(raise_errors=False)

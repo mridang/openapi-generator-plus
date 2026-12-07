@@ -12,7 +12,7 @@ from typing import Optional
 
 from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, JsonNumber, LaxFloat, hash_model
 
 
 class DryFood(ApiModel):
@@ -37,8 +37,5 @@ class DryFood(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
-
-from petstore_client._types import JsonNumber
-from petstore_client._types import LaxFloat
 
 DryFood.model_rebuild(raise_errors=False)

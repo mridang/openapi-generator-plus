@@ -10,7 +10,7 @@
 from __future__ import annotations
 from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, OffsetDateTime, hash_model
 
 
 class ApprovedAdoption(ApiModel):
@@ -36,7 +36,6 @@ class ApprovedAdoption(ApiModel):
         return hash_model(self)
 
 
-from petstore_client._types import OffsetDateTime
 import uuid
 
 ApprovedAdoption.model_rebuild(raise_errors=False)

@@ -12,7 +12,7 @@ from typing import Optional
 
 from pydantic import ConfigDict, Field, StrictBool, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, OffsetDateTime, hash_model
 
 
 class PhotoMetadata(ApiModel):
@@ -39,7 +39,6 @@ class PhotoMetadata(ApiModel):
         return hash_model(self)
 
 
-from petstore_client._types import OffsetDateTime
 from petstore_client.models.photo_metadata_location import PhotoMetadataLocation
 
 PhotoMetadata.model_rebuild(raise_errors=False)

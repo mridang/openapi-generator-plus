@@ -12,7 +12,16 @@ from typing import List, Optional
 
 from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._duration import ProtobufDuration
+from petstore_client._types import (
+    ApiModel,
+    DecimalStr,
+    Ipv4Address,
+    Ipv6Address,
+    JsonNumber,
+    UrlStr,
+    hash_model,
+)
 
 
 class NativeValues(ApiModel):
@@ -56,11 +65,5 @@ class NativeValues(ApiModel):
 
 
 from datetime import date
-from petstore_client._duration import ProtobufDuration
-from petstore_client._types import DecimalStr
-from petstore_client._types import Ipv4Address
-from petstore_client._types import Ipv6Address
-from petstore_client._types import JsonNumber
-from petstore_client._types import UrlStr
 
 NativeValues.model_rebuild(raise_errors=False)

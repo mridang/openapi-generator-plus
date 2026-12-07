@@ -12,7 +12,7 @@ from typing import List, Optional
 
 from pydantic import ConfigDict, Field
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, UrlStr, hash_model
 
 
 class PetNextUrlPage(ApiModel):
@@ -41,7 +41,6 @@ class PetNextUrlPage(ApiModel):
         return hash_model(self)
 
 
-from petstore_client._types import UrlStr
 from petstore_client.models.pet import Pet
 
 PetNextUrlPage.model_rebuild(raise_errors=False)

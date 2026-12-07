@@ -638,4 +638,15 @@ class BetterPythonCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("True", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+  @Test
+  void theImportTableNamesEveryTypesModuleAlias() {
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    assertEquals(
+        "from openapi_client._types import JsonNumber",
+        codegen.libraryTypeImports().get("JsonNumber"));
+    assertEquals(
+        "from openapi_client._types import OffsetDateTime",
+        codegen.libraryTypeImports().get("OffsetDateTime"));
+  }
 }

@@ -1429,12 +1429,21 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return !name.contains("/") && !name.equals("__init__.py");
     }
 
-    /** {@inheritDoc} The package's private types come from its _types module. */
+    /**
+     * {@inheritDoc} The package's private types come from its _types module. Every package-private name a
+     * property can use is here too, JsonNumber included: a member of an anyOf or oneOf is typed without going
+     * through a property, so only this table brings its import in.
+     */
     @Override
     protected Map<String, String> libraryTypeImports() {
         final Map<String, String> imports = new HashMap<>(PYTHON_LIBRARY_IMPORTS);
         for (final String name : List.of("ApiModel", "hash_model", "lenient_init")) {
             imports.put(name, "from " + packageName + "._types import " + name);
+        }
+        for (final Map.Entry<String, String> entry : getPropertyTypeImportMap().entrySet()) {
+            if (entry.getValue().startsWith("from " + packageName + ".")) {
+                imports.put(entry.getKey(), entry.getValue());
+            }
         }
         imports.keySet().removeAll(modelClassNames);
         return imports;

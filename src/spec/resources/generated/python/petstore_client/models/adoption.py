@@ -14,7 +14,7 @@ from typing import Optional
 
 from pydantic import ConfigDict, Field, StrictBool, StrictInt, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, JsonNumber, OffsetDateTime, hash_model
 
 
 class AdoptionStatusEnum(str, Enum):
@@ -70,8 +70,6 @@ class Adoption(ApiModel):
         return hash_model(self)
 
 
-from petstore_client._types import JsonNumber
-from petstore_client._types import OffsetDateTime
 from petstore_client.models.coverage import Coverage
 import uuid
 

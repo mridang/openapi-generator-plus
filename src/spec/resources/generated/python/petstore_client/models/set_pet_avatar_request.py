@@ -10,7 +10,7 @@
 from __future__ import annotations
 from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, Base64Bytes, hash_model
 
 
 class SetPetAvatarRequest(ApiModel):
@@ -35,7 +35,5 @@ class SetPetAvatarRequest(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
-
-from petstore_client._types import Base64Bytes
 
 SetPetAvatarRequest.model_rebuild(raise_errors=False)

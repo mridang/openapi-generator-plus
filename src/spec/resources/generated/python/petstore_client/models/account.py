@@ -12,7 +12,7 @@ from typing import Optional
 
 from pydantic import ConfigDict, Field, StrictInt, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, PasswordStr, hash_model
 
 
 class Account(ApiModel):
@@ -44,7 +44,5 @@ class Account(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
-
-from petstore_client._types import PasswordStr
 
 Account.model_rebuild(raise_errors=False)

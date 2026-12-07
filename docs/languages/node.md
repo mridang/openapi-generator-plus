@@ -187,6 +187,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 
 ## Known limits
 
+- A schema named like a branded scalar (`Email`, `UUID`, `URI`, `Decimal`) or like `Error` or `Result` is generated as `Model<Name>` (for example `ModelEmail`), and every reference to it names that class, not the brand. An enum that the same operation declares under several tags is declared once, by the first API file that carries it, so the barrel exports one copy.
 - `typeMappings` and `importMappings` are not supported (D221): a type you put in place of a schema cannot be tested by the generated suite or kept the same in all twelve SDKs. The generator logs one warning when either option is set, and the generated SDK may not build or round-trip with it.
 - An unformatted `type: integer` above 2^53 is not preserved: it stays a `number` (D252). An `int64` is a `bigint` and is exact (its digits come from the JSON source text, so a runtime without that access refuses an `int64` above 2^53 rather than rounding it). A `Decimal` you build yourself with `new Decimal('12.50')` drops the trailing zero (decimal.js keeps no scale) and is written as `12.5`; only a decoded value keeps the places it was written with.
 - A tuple (`prefixItems`, D188) is a type alias with no runtime constructor. A property that holds one, directly or as the items of an array, is decoded as the JSON array without checking each element against its item type, so a wrong element type reaches the caller as it arrived.

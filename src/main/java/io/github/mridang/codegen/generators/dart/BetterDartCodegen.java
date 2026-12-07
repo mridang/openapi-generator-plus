@@ -2955,6 +2955,15 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return isModelSourceFile(relativePath) ? DART_DELIMITERS : null;
     }
 
+    /**
+     * {@inheritDoc} A Dart enum of a property is declared in the model file that owns the property, and a model
+     * that reuses an identical enum refers to it by that name, so the deriver imports it from the owner's file.
+     */
+    @Override
+    protected boolean enumsLiveInOwningModel() {
+        return true;
+    }
+
     /** Whether a file is a generated model or enum source file, the only kind the deriver claims. */
     private static boolean isModelSourceFile(final String relativePath) {
         return relativePath.startsWith("lib/src/models/") && relativePath.endsWith(".dart");

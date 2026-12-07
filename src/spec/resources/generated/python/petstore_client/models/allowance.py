@@ -13,7 +13,7 @@ from typing import Dict, List, Optional
 
 from pydantic import ConfigDict, Field, StrictInt, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, LaxFloat, hash_model
 
 
 class AllowanceGradeEnum(int, Enum):
@@ -110,7 +110,6 @@ class Allowance(ApiModel):
         return hash_model(self)
 
 
-from petstore_client._types import LaxFloat
 from petstore_client.models.allowance_tier import AllowanceTier
 from petstore_client.models.reference import Reference
 

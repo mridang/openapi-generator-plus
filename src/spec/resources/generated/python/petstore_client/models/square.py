@@ -12,7 +12,7 @@ from typing import Optional
 
 from pydantic import ConfigDict, Field, StrictStr
 
-from petstore_client._types import hash_model
+from petstore_client._types import LaxFloat, hash_model
 
 from petstore_client.models.shape import Shape
 
@@ -39,7 +39,5 @@ class Square(Shape):
     def __hash__(self) -> int:
         return hash_model(self)
 
-
-from petstore_client._types import LaxFloat
 
 Square.model_rebuild(raise_errors=False)

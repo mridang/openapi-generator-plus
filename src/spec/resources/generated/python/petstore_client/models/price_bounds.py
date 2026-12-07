@@ -10,7 +10,7 @@
 from __future__ import annotations
 from pydantic import ConfigDict, Field
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, JsonNumber, hash_model
 
 
 class PriceBounds(ApiModel):
@@ -33,7 +33,5 @@ class PriceBounds(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
-
-from petstore_client._types import JsonNumber
 
 PriceBounds.model_rebuild(raise_errors=False)

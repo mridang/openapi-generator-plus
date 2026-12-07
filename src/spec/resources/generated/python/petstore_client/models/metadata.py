@@ -20,7 +20,7 @@ from pydantic import (
     model_validator,
 )
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, OffsetDateTime, hash_model
 
 
 class Metadata(ApiModel):
@@ -148,7 +148,5 @@ class Metadata(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
-
-from petstore_client._types import OffsetDateTime
 
 Metadata.model_rebuild(raise_errors=False)

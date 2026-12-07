@@ -11111,11 +11111,38 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** Model simple name to import path, recorded by {@link #applyCentralModelImports} for the import deriver. */
     private Map<String, String> modelImportPaths = Collections.emptyMap();
 
-    private Map<String, String> modelImportPathTable(final Set<String> known) {
+    /**
+     * Whether a language declares an inline enum inside the model file that owns the property, rather than in a
+     * file of its own. Such an enum is named {@code <Owner><Property>Enum}, and another model that reuses it (the
+     * generator shares an identical enum between models) must import it from the owner's file. Default
+     * {@code false}; a language that does this returns {@code true}.
+     */
+    protected boolean enumsLiveInOwningModel() {
+        return false;
+    }
+
+    private Map<String, String> modelImportPathTable(final Set<String> known, final Map<String, ModelsMap> result) {
         final Map<String, String> table = new TreeMap<>();
         for (final String name : known) {
             final String mapping = importMapping().get(name);
             table.put(name, mapping != null ? mapping : toModelImport(name));
+        }
+        if (enumsLiveInOwningModel()) {
+            for (final ModelsMap modelsMap : result.values()) {
+                for (final ModelMap modelMap : modelsMap.getModels()) {
+                    final CodegenModel model = modelMap.getModel();
+                    for (final CodegenProperty property : model.vars) {
+                        for (final CodegenProperty candidate :
+                                property.items != null ? List.of(property, property.items) : List.of(property)) {
+                            // An array of enum carries the enum name on the array property, not on its items.
+                            if (candidate.enumName != null) {
+                                table.putIfAbsent(
+                                        model.classname + candidate.enumName, toModelImport(model.classname));
+                            }
+                        }
+                    }
+                }
+            }
         }
         return table;
     }
@@ -11907,7 +11934,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 known.add(modelMap.getModel().classname);
             }
         }
-        modelImportPaths = modelImportPathTable(known);
+        modelImportPaths = modelImportPathTable(known, result);
         final String contextKey = getModelImportContextKey();
         for (final ModelsMap modelsMap : result.values()) {
             final Set<String> fileNames = new TreeSet<>();

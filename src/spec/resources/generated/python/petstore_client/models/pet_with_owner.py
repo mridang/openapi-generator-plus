@@ -13,7 +13,7 @@ from typing import List, Optional, Set
 
 from pydantic import ConfigDict, Field, StrictInt, StrictStr
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, JsonNumber, UrlStr, hash_model
 
 
 class PetWithOwnerStatusEnum(str, Enum):
@@ -100,8 +100,6 @@ class PetWithOwner(ApiModel):
         return hash_model(self)
 
 
-from petstore_client._types import JsonNumber
-from petstore_client._types import UrlStr
 from petstore_client.models.category import Category
 from petstore_client.models.geo_point import GeoPoint
 from petstore_client.models.tag import Tag

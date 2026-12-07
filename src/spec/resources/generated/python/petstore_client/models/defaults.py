@@ -22,7 +22,13 @@ from pydantic import (
     model_serializer,
 )
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import (
+    ApiModel,
+    JsonNumber,
+    LaxFloat,
+    OffsetDateTime,
+    hash_model,
+)
 
 
 class DefaultsModeEnum(str, Enum):
@@ -143,9 +149,6 @@ class Defaults(ApiModel):
 
 
 from datetime import date
-from petstore_client._types import JsonNumber
-from petstore_client._types import LaxFloat
-from petstore_client._types import OffsetDateTime
 from petstore_client.models.category import Category
 from petstore_client.models.defaults_measure import DefaultsMeasure
 from petstore_client.models.reading_level import ReadingLevel

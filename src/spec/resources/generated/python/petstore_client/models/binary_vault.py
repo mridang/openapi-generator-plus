@@ -12,7 +12,7 @@ from typing import Dict, List, Optional
 
 from pydantic import ConfigDict, Field
 
-from petstore_client._types import ApiModel, hash_model
+from petstore_client._types import ApiModel, Base64Bytes, hash_model
 
 
 class BinaryVault(ApiModel):
@@ -49,7 +49,5 @@ class BinaryVault(ApiModel):
     def __hash__(self) -> int:
         return hash_model(self)
 
-
-from petstore_client._types import Base64Bytes
 
 BinaryVault.model_rebuild(raise_errors=False)

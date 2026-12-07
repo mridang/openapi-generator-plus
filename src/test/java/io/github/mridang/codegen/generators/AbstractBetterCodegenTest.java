@@ -23,6 +23,7 @@ import io.github.mridang.codegen.generators.swift.BetterSwiftCodegen;
 import java.io.IOException;
 import java.math.BigDecimal;
 import javax.annotation.Nullable;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -2946,6 +2947,42 @@ class AbstractBetterCodegenTest {
         codegen("kotlin").applyCentralModelImports(all);
 
         assertTrue(order.imports.isEmpty());
+    }
+
+    @Test
+    @DisplayName("a Dart model that reuses an enum declared by another model imports that model's file")
+    void dartReusedInlineEnumIsImportedFromItsOwner(@TempDir final Path dir) throws IOException {
+        final CodegenModel owner = modelNamed("InboxAgent");
+        final CodegenProperty actions = new CodegenProperty();
+        actions.name = "actions";
+        actions.isArray = true;
+        actions.enumName = "ActionsEnum";
+        actions.items = new CodegenProperty();
+        actions.items.isEnum = true;
+        actions.items.enumName = "ActionsEnum";
+        owner.vars = new ArrayList<>(List.of(actions));
+        final Map<String, ModelsMap> all = new java.util.TreeMap<>();
+        all.put("InboxAgent", modelsMapOf(owner));
+        final CodegenModel update = modelNamed("UpdateInboxAgentOptions");
+        all.put("UpdateInboxAgentOptions", modelsMapOf(update));
+        final AbstractBetterCodegen dart = new BetterDartCodegen();
+        dart.applyCentralModelImports(all);
+        final Path file = dir.resolve("lib/src/models/update_inbox_agent_options.dart");
+        Files.createDirectories(file.getParent());
+        Files.writeString(
+                file,
+                "import '../object_serializer.dart';\n\n"
+                        + "class UpdateInboxAgentOptions {\n"
+                        + "  final List<InboxAgentActionsEnum>? actions;\n"
+                        + "}\n",
+                StandardCharsets.UTF_8);
+        dart.setOutputDir(dir.toString());
+
+        dart.deriveFileImports();
+
+        assertTrue(
+                Files.readString(file)
+                        .contains("import '" + dart.toModelImport("InboxAgent") + "';"));
     }
 
     @Test

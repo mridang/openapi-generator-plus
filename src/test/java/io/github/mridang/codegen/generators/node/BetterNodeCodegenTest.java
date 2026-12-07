@@ -1020,4 +1020,63 @@ class BetterNodeCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+  @Test
+  void aReferenceToAPrimitiveNamedSchemaNamesTheModelNotTheBrand() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    final io.swagger.v3.oas.models.media.Schema<?> reference =
+        new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/Email");
+
+    assertEquals("ModelEmail", codegen.getSchemaType(reference));
+  }
+
+  @Test
+  void anInlineEnumIsDeclaredByOnlyOneApiFileWhenAnOperationSitsUnderTwoTags() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI());
+    final CodegenOperation users = enumOperation();
+    final CodegenOperation library = enumOperation();
+
+    codegen.postProcessOperationsWithModels(apiFile("UsersApi", users), new ArrayList<>());
+    codegen.postProcessOperationsWithModels(apiFile("LibraryApi", library), new ArrayList<>());
+
+    assertEquals(true, ((Map<?, ?>) users.vendorExtensions.get("op")).get("declaresEnums"));
+    assertEquals(false, ((Map<?, ?>) library.vendorExtensions.get("op")).get("declaresEnums"));
+  }
+
+  /** An operation with one inline enum parameter, as the same operation carries it under each of its tags. */
+  private static CodegenOperation enumOperation() {
+    final CodegenParameter type = new CodegenParameter();
+    type.isEnum = true;
+    type.enumName = "TypeEnum";
+    type.allowableValues = new HashMap<>(Map.of("values", new ArrayList<>(List.of("artist", "user"))));
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "check-current-user-follows";
+    op.allParams = new ArrayList<>(List.of(type));
+    op.vendorExtensions = new HashMap<>();
+    return op;
+  }
+
+  private static org.openapitools.codegen.model.OperationsMap apiFile(
+      String classname, CodegenOperation op) {
+    final org.openapitools.codegen.model.OperationMap group =
+        new org.openapitools.codegen.model.OperationMap();
+    group.setClassname(classname);
+    group.setOperation(new ArrayList<>(List.of(op)));
+    final org.openapitools.codegen.model.OperationsMap objs =
+        new org.openapitools.codegen.model.OperationsMap();
+    objs.put("operations", group);
+    return objs;
+  }
+
+  @Test
+  void aWrappedBrandInAParameterTypeIsImported() {
+    final CodegenParameter list = new CodegenParameter();
+    list.dataType = "Array<UUID>";
+    final CodegenParameter plain = new CodegenParameter();
+    plain.dataType = "string";
+
+    assertEquals(Set.of("UUID"), BetterNodeCodegen.brandsNamedBy(list));
+    assertTrue(BetterNodeCodegen.brandsNamedBy(plain).isEmpty());
+  }
 }
