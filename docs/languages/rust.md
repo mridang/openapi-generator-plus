@@ -39,7 +39,7 @@ The crate forbids `unsafe` code (`unsafe_code = "forbid"`).
 | `oneOf` | `enum` with payloads | Deserialised by hand-written code. |
 | `anyOf` | struct of `Option` slots | |
 
-Recursive properties are wrapped in `Box<T>`. Model names that would shadow the prelude (`Result`, `Option`, `Vec`, `Box`, `Some`, `None`, `Ok`, `Err`) get a `Model` prefix. Property names that are Rust keywords become raw identifiers (`r#type`).
+Recursive properties are wrapped in `Box<T>`. A cycle that runs through a `oneOf` or `anyOf` union is boxed the same way: a union is an enum that holds its variants by value, so a variant that holds the union back would otherwise have no size. Model names that would shadow the prelude (`Result`, `Option`, `Vec`, `Box`, `Some`, `None`, `Ok`, `Err`) get a `Model` prefix. Property names that are Rust keywords become raw identifiers (`r#type`).
 
 A `prefixItems` tuple (OpenAPI 3.1, issue #85) is a native Rust tuple, not a struct. A tuple schema becomes a type alias such as `pub type GeoPoint = (f64, f64, String);`, with one element per position in declared order at that position's normal type, and serde reads and writes it as a JSON array. A nullable element is `Option<T>`. A body whose array is shorter or longer than the declared length fails to decode as a malformed body (`SerializationError`), and encoding writes exactly the declared elements in order.
 

@@ -765,6 +765,15 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * A union is an enum that holds its variants by value, so a cycle that passes through a union needs the
+     * indirection on the cycle's property too (the enum and the struct it holds would otherwise have no size).
+     */
+    @Override
+    protected boolean recursesThroughUnionVariants() {
+        return true;
+    }
+
+    /**
      * Flags a recursive model property so the model template stores it behind an
      * {@code @Indirect} reference. Read in the template as
      * {@code vendorExtensions.isSelfRecursive}. Idempotent.

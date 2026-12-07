@@ -38,7 +38,7 @@ On Linux the package uses `FoundationNetworking`.
 | `enum` | `enum: String, Codable, Sendable, CaseIterable` | Integer enum members are named `number1`, `numberMinus1` and so on. A boolean enum has no Swift raw type, so it conforms to `Codable` by hand. |
 | `oneOf`, `anyOf` | wrapper with `actualInstance` | Read the value with the generic `actualInstance(as:)`. |
 
-Recursive models use an `@Indirect` wrapper. Model names that would shadow Swift types become `ModelError` and `ModelResult`.
+Recursive models use an `@Indirect` wrapper. A cycle that runs through a `oneOf` or `anyOf` union is indirected the same way. Model names that would shadow Swift types become `ModelError` and `ModelResult`.
 
 A `prefixItems` tuple (issue #85) is a Swift tuple, so `GeoPoint` with number, number and string items is `(Double, Double, String)`, and a property that names it is typed with that tuple. A tuple is not `Codable`, so the containing model reads and writes the property as a JSON array through `ObjectSerializer` helpers, and a JSON array of any other length is refused with a `DecodingError`. Tuples of two to eight elements are supported as property types; a tuple used as a whole response or request body, inside an array, or with more or fewer elements is not yet wired through the operation code.
 

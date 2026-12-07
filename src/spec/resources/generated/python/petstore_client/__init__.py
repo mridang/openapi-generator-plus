@@ -103,6 +103,9 @@ __all__ = [
     "Freeform",
     "FulfilmentState",
     "GeoPoint",
+    "LabelFilter",
+    "LabelMatch",
+    "LabelNot",
     "Ledger",
     "Letter",
     "LetterRoute",
@@ -358,6 +361,15 @@ from petstore_client.models.fulfilment_state import (
 )
 from petstore_client.models.geo_point import (
     GeoPoint as GeoPoint,
+)
+from petstore_client.models.label_filter import (
+    LabelFilter as LabelFilter,
+)
+from petstore_client.models.label_match import (
+    LabelMatch as LabelMatch,
+)
+from petstore_client.models.label_not import (
+    LabelNot as LabelNot,
 )
 from petstore_client.models.ledger import (
     Ledger as Ledger,

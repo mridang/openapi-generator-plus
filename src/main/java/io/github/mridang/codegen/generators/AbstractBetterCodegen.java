@@ -12083,6 +12083,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         }
                     }
                 }
+                if (recursesThroughUnionVariants()) {
+                    for (final Set<String> variants :
+                            List.of(unionVariantsOf(model.oneOf), unionVariantsOf(model.anyOf))) {
+                        for (final String variant : variants) {
+                            if (modelNames.contains(variant)) {
+                                targets.add(variant);
+                            }
+                        }
+                    }
+                }
             }
         }
         for (final ModelsMap mm : models.values()) {
@@ -12107,6 +12117,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 }
             }
         }
+    }
+
+    /**
+     * Opt-in for {@link #indirectRecursiveProperties}: whether a {@code oneOf} or {@code anyOf} union is an
+     * edge of a reference cycle. A value-type language that stores a union as an enum holding its variants
+     * by value (Rust, Swift) cannot size a struct whose property reaches the union back to itself, so the
+     * cycle's property needs the indirection. A language whose union is an interface (Go) does not. Default
+     * {@code false}.
+     */
+    protected boolean recursesThroughUnionVariants() {
+        return false;
+    }
+
+    private static Set<String> unionVariantsOf(final @Nullable Set<String> variants) {
+        return variants == null ? Set.of() : variants;
     }
 
     /**

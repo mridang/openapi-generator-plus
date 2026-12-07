@@ -365,6 +365,15 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * A union is an enum that holds its variants by value, so a cycle that passes through a union needs the
+     * indirection on the cycle's property too (the enum and the struct it holds would otherwise have no size).
+     */
+    @Override
+    protected boolean recursesThroughUnionVariants() {
+        return true;
+    }
+
+    /**
      * Boxes a recursive model property so the struct has a known, finite size.
      * {@code Box<T>} is transparent to serde, so (de)serialization is
      * unaffected. Idempotent: a property already boxed (it appears in several

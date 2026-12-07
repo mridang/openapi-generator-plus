@@ -3688,6 +3688,28 @@ components:
           description: The label text.
           example: vaccinated
 
+    # A mutually recursive union: LabelFilter is a oneOf whose LabelNot variant holds a LabelFilter.
+    # Each language must break the cycle (Rust and Swift box or indirect the property that closes it).
+    LabelFilter:
+      oneOf:
+        - $ref: '#/components/schemas/LabelMatch'
+        - $ref: '#/components/schemas/LabelNot'
+    LabelMatch:
+      type: object
+      required:
+        - label
+      properties:
+        label:
+          type: string
+    LabelNot:
+      type: object
+      additionalProperties: false
+      required:
+        - not
+      properties:
+        not:
+          $ref: '#/components/schemas/LabelFilter'
+
     PetPassport:
       type: object
       properties:

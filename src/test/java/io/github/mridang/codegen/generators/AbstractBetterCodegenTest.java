@@ -724,6 +724,57 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("Rust boxes a property that closes a cycle through a union variant")
+  void aPropertyClosingAUnionCycleIsBoxedInRust() {
+    final AbstractBetterCodegen codegen = codegen("rust");
+    final OpenAPI api = new OpenAPI().components(new Components());
+    codegen.setOpenAPI(api);
+    final Map<String, ModelsMap> all = unionCycleModels();
+    codegen.postProcessAllModels(all);
+    assertEquals("Box<FilterExpression>", unionCycleProperty(all).dataType);
+  }
+
+  @Test
+  @DisplayName("Go leaves a property that reaches its model through a union variant unboxed")
+  void aUnionCycleIsNotIndirectedInGo() {
+    final AbstractBetterCodegen codegen = codegen("go");
+    final OpenAPI api = new OpenAPI().components(new Components());
+    codegen.setOpenAPI(api);
+    final Map<String, ModelsMap> all = unionCycleModels();
+    codegen.postProcessAllModels(all);
+    assertEquals("FilterExpression", unionCycleProperty(all).dataType);
+  }
+
+  /** FilterExpression is a oneOf whose FilterNot variant holds a required FilterExpression back. */
+  private static Map<String, ModelsMap> unionCycleModels() {
+    final CodegenProperty not = new CodegenProperty();
+    not.baseName = "not";
+    not.name = "not";
+    not.complexType = "FilterExpression";
+    not.dataType = "FilterExpression";
+    not.required = true;
+    final CodegenModel filterNot = new CodegenModel();
+    filterNot.name = "FilterNot";
+    filterNot.classname = "FilterNot";
+    filterNot.vars = new ArrayList<>(List.of(not));
+    filterNot.allVars = new ArrayList<>(List.of(not));
+    filterNot.requiredVars = new ArrayList<>(List.of(not));
+    final CodegenModel expression = new CodegenModel();
+    expression.name = "FilterExpression";
+    expression.classname = "FilterExpression";
+    expression.oneOf = new java.util.TreeSet<>(List.of("FilterNot"));
+    final Map<String, ModelsMap> all = new java.util.TreeMap<>();
+    all.put("FilterExpression", modelsMapOf(expression));
+    all.put("FilterNot", modelsMapOf(filterNot));
+    return all;
+  }
+
+  private static CodegenProperty unionCycleProperty(Map<String, ModelsMap> all) {
+    final CodegenModel filterNot = Objects.requireNonNull(all.get("FilterNot")).getModels().get(0).getModel();
+    return Objects.requireNonNull(filterNot.vars).get(0);
+  }
+
+  @Test
   @DisplayName("a variant reused by a later union keeps the union that declared it first")
   void aVariantKeepsTheFirstUnionThatClaimsIt() {
     final AbstractBetterCodegen codegen = codegen("java");
