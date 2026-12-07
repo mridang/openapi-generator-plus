@@ -2103,9 +2103,33 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 nameUnionVariants(model);
                 markValueTypeReferences(model, tupleTypes);
                 markGuardedRequiredProperties(model);
+                markObsoleteAttribute(model);
             }
         }
         return result;
+    }
+
+    /**
+     * Decides which deprecated properties carry {@code [Obsolete]}. C# rejects the attribute on a
+     * {@code required} member (CS9042, an error that {@code --warnaserror} does not change), so a
+     * deprecated property written with the {@code required} keyword keeps its deprecation in the
+     * doc remark only, as a deprecated Options parameter does (T2-3). A defaulted required
+     * property has no {@code required} keyword, so it keeps the attribute.
+     */
+    static void markObsoleteAttribute(final CodegenModel model) {
+        for (final CodegenProperty property : model.vars) {
+            property.vendorExtensions.put("obsoleteAttribute", carriesObsoleteAttribute(property));
+        }
+    }
+
+    /**
+     * Returns {@code true} when a property's generated member carries {@code [Obsolete]}: it is
+     * deprecated and is not a {@code required} member (see {@link #markObsoleteAttribute}).
+     */
+    static boolean carriesObsoleteAttribute(final CodegenProperty property) {
+        final boolean hasDefault = property.defaultValue != null && !property.defaultValue.isEmpty();
+        final boolean requiredMember = property.required && !hasDefault;
+        return property.deprecated && !requiredMember;
     }
 
     /** The C# value types a string format maps to: {@code uuid} is Guid, {@code date-time} is DateTimeOffset. */
@@ -2227,7 +2251,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return true;
         }
         for (final CodegenProperty prop : model.allVars) {
-            if (prop.deprecated
+            if (carriesObsoleteAttribute(prop)
                     || deprecatedModels.contains(prop.complexType)
                     || (prop.items != null && deprecatedModels.contains(prop.items.complexType))) {
                 return true;

@@ -562,8 +562,10 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{/isWriteOnly}}
 {{#deprecated}}
     /// <remarks>Deprecated.</remarks>
-    [Obsolete("This property is deprecated.")]
 {{/deprecated}}
+{{#vendorExtensions.obsoleteAttribute}}
+    [Obsolete("This property is deprecated.")]
+{{/vendorExtensions.obsoleteAttribute}}
 {{#vendorExtensions.isIpv4}}
     [JsonConverter(typeof(Ipv4AddressConverter))]
 {{/vendorExtensions.isIpv4}}
@@ -897,8 +899,10 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{/isWriteOnly}}
 {{#deprecated}}
     /// <remarks>Deprecated.</remarks>
-    [Obsolete("This property is deprecated.")]
 {{/deprecated}}
+{{#vendorExtensions.obsoleteAttribute}}
+    [Obsolete("This property is deprecated.")]
+{{/vendorExtensions.obsoleteAttribute}}
 {{#vendorExtensions.isIpv4}}
     [JsonConverter(typeof(Ipv4AddressConverter))]
 {{/vendorExtensions.isIpv4}}

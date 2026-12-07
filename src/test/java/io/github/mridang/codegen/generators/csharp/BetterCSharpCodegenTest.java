@@ -323,6 +323,49 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
+  void aDeprecatedRequiredPropertyCarriesItsDeprecationInTheDocOnly() {
+    final CodegenModel model = new CodegenModel();
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.deprecated = true;
+    property.required = true;
+    model.vars.add(property);
+
+    BetterCSharpCodegen.markObsoleteAttribute(model);
+
+    assertThat(property.vendorExtensions.get("obsoleteAttribute")).isEqualTo(false);
+  }
+
+  @Test
+  void aDeprecatedOptionalPropertyCarriesTheObsoleteAttribute() {
+    final CodegenModel model = new CodegenModel();
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.deprecated = true;
+    property.required = false;
+    model.vars.add(property);
+
+    BetterCSharpCodegen.markObsoleteAttribute(model);
+
+    assertThat(property.vendorExtensions.get("obsoleteAttribute")).isEqualTo(true);
+  }
+
+  @Test
+  void aDeprecatedRequiredPropertyWithADefaultCarriesTheObsoleteAttribute() {
+    final CodegenModel model = new CodegenModel();
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.deprecated = true;
+    property.required = true;
+    property.defaultValue = "\"dog\"";
+    model.vars.add(property);
+
+    BetterCSharpCodegen.markObsoleteAttribute(model);
+
+    assertThat(property.vendorExtensions.get("obsoleteAttribute")).isEqualTo(true);
+  }
+
+  @Test
   void requiredValueTypeScalarsAreRecognised() {
     assertThat(BetterCSharpCodegen.isValueTypeScalar("Guid")).isTrue();
     assertThat(BetterCSharpCodegen.isValueTypeScalar("DateTimeOffset")).isTrue();

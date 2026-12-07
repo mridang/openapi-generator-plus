@@ -158,6 +158,12 @@ Why: the generated API reads the parameter itself, and `dotnet build --warnaserr
 Where: `api/options.mustache`, `BetterCSharpCodegen.postProcessAllModels`, `editorconfig.mustache`.
 Test: `CSharpStaticAnalysisSpec`.
 
+### A deprecated required property carries no [Obsolete] (CS9042, forced)
+Rule: a deprecated model property gets `[Obsolete]` only when it is not a `required` member. A deprecated required property (no default) keeps its deprecation in the doc remark `<remarks>Deprecated.</remarks>` alone; a required property with a default has no `required` keyword and keeps the attribute. The codegen decides this per property (`markObsoleteAttribute` sets the vendor extension `obsoleteAttribute`, and `carriesObsoleteAttribute` is the one predicate also used for the file-level pragma).
+Why: the compiler rejects `ObsoleteAttribute` on a required member with CS9042, an error that `--warnaserror` does not change; the generated model also reads the property itself, so the attribute would break both the build and the self-use. The other languages were checked only by grepping the Kotlin and PHP model templates for their deprecation markers (Kotlin `@Deprecated` on a constructor property is a warning, not a build error, under this repository's settings) and by reading the three benchmark logs (Spotify, Clay, Resend); none of those logs shows a deprecated-required build error outside C#. The other nine model templates were not searched.
+Where: `models/model.mustache`, `BetterCSharpCodegen.markObsoleteAttribute`, `BetterCSharpCodegen.carriesObsoleteAttribute`.
+Test: `BetterCSharpCodegenTest` (`aDeprecatedRequiredPropertyCarriesItsDeprecationInTheDocOnly`, `aDeprecatedOptionalPropertyCarriesTheObsoleteAttribute`, `aDeprecatedRequiredPropertyWithADefaultCarriesTheObsoleteAttribute`).
+
 ### Deprecation marker on every variant (T2-5)
 Rule: a deprecated operation carries `[Obsolete]` on the data method, the `WithHttpInfoAsync` variant and every server or content-type overload. Do not collapse them to one marker.
 Why: the obsolete-within-obsolete rule keeps self-consumption warning free under warnings as errors.
