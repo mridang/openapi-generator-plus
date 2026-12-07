@@ -2492,7 +2492,7 @@ petstore_client.models.adoption.Adoption.fee_usd: decimal.Decimal | None (alias 
 petstore_client.models.adoption.Adoption.home_visit: bool (alias 'homeVisit')
 petstore_client.models.adoption.Adoption.id: uuid.UUID
 petstore_client.models.adoption.Adoption.model_config: dict
-petstore_client.models.adoption.Adoption.object: str | None
+petstore_client.models.adoption.Adoption.object_: str | None (alias 'object')
 petstore_client.models.adoption.Adoption.pet_id: int (alias 'petId')
 petstore_client.models.adoption.Adoption.status: petstore_client.models.adoption.AdoptionStatusEnum
 petstore_client.models.adoption.Adoption.type: str | None

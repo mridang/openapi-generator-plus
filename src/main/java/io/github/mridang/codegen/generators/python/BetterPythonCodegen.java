@@ -308,6 +308,23 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return name + "_";
     }
 
+    /**
+     * The pydantic {@code BaseModel} members a model inherits (its deprecated v1-style classmethods
+     * and methods), plus {@code object}, which the generated class body uses as a type: a field
+     * named {@code object} is read as that type by every annotation after it, which mypy reports as
+     * "not valid as a type". A field named {@code schema} or {@code json} shadows the inherited
+     * method and mypy reports an incompatible assignment, so the property is escaped and its alias
+     * keeps the wire name.
+     */
+    private static final Set<String> BASE_MODEL_MEMBER_NAMES = Set.of(
+            "construct", "copy", "dict", "from_orm", "json", "object", "parse_file", "parse_obj",
+            "parse_raw", "schema", "schema_json", "update_forward_refs", "validate");
+
+    @Override
+    protected Set<String> inheritedMemberNames() {
+        return BASE_MODEL_MEMBER_NAMES;
+    }
+
     /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {

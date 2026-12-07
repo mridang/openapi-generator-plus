@@ -28,6 +28,14 @@ import org.junit.jupiter.api.io.TempDir;
 class BetterRubyCodegenTest {
 
     @Test
+    void aPropertyNamedAsADryStructOrObjectMemberIsEscapedWithItsWireNameKept() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        assertEquals("_attributes", codegen.toVarName("attributes"));
+        assertEquals("_send", codegen.toVarName("send"));
+        assertEquals("name", codegen.toVarName("name"));
+    }
+
+    @Test
     void quoteInAnApiKeyNameIsEscaped() {
         assertEquals("'X-Api\\'Key'", BetterRubyCodegen.toRubyStringLiteral("X-Api'Key"));
     }

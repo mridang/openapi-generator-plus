@@ -1531,6 +1531,22 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
+     * The methods a generated model inherits from Dry::Struct and Object that the model code calls
+     * or that callers rely on. {@code attributes} is Dry::Struct's hash of values, which {@code
+     * with} splats, and {@code send} is the call {@code inspect} makes to read each field: an
+     * attribute reader of either name replaces the method, so the property is escaped and the
+     * wire key in {@code JSON_KEY_MAP} is unchanged.
+     */
+    private static final Set<String> MODEL_MEMBER_NAMES = Set.of(
+            "attributes", "clone", "dup", "freeze", "hash", "inspect", "method", "public_send",
+            "send", "to_h", "to_hash", "to_s", "with");
+
+    @Override
+    protected Set<String> inheritedMemberNames() {
+        return MODEL_MEMBER_NAMES;
+    }
+
+    /**
      * Overrides the base class to add RBS type-conversion
      * lambdas ({@code rbsType}, {@code rbsApiType},
      * {@code stripGenerics}, {@code camelize}) for generating

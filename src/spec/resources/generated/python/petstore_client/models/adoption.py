@@ -52,7 +52,7 @@ class Adoption(ApiModel):
     status: AdoptionStatusEnum = Field(alias="status")
     fee_usd: Optional[JsonNumber] = Field(default=Decimal("0.5"), alias="feeUsd")
     coverage: Optional[Coverage] = Field(default=None, alias="coverage")
-    object: Optional[StrictStr] = Field(default=None, alias="object")
+    object_: Optional[StrictStr] = Field(default=None, alias="object")
     type: Optional[StrictStr] = Field(default=None, alias="type")
     class_: Optional[AdoptionClassEnum] = Field(default=None, alias="class")
 

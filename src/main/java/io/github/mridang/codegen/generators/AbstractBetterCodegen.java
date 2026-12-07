@@ -5372,7 +5372,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return whether to apply reserved-word escaping
      */
     protected boolean shouldEscapeReservedVarName(String name) {
-        return isReservedWord(name);
+        return isReservedWord(name) || inheritedMemberNames().contains(name);
+    }
+
+    /**
+     * Returns the members a generated model inherits from its language's base type (pydantic's
+     * {@code BaseModel}, Dry::Struct, and the like), plus any name the generated class body uses
+     * as a type. A property with one of these names would shadow the member and break the
+     * generated code, so {@link #toVarName} escapes it like a reserved word. The wire name is
+     * kept by the property's own mapping, so the escape changes no bytes on the wire. Empty by
+     * default.
+     *
+     * @return the member names a property must not take verbatim
+     */
+    protected Set<String> inheritedMemberNames() {
+        return Set.of();
     }
 
     // =========================================================================

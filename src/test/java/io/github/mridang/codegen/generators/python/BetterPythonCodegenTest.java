@@ -38,6 +38,14 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 class BetterPythonCodegenTest {
 
     @Test
+    void aPropertyNamedAsABaseModelMemberIsEscapedWithItsWireNameKept() {
+        final BetterPythonCodegen codegen = new BetterPythonCodegen();
+        assertEquals("schema_", codegen.toVarName("schema"));
+        assertEquals("object_", codegen.toVarName("object"));
+        assertEquals("name", codegen.toVarName("name"));
+    }
+
+    @Test
     void quoteAndBackslashInAnApiKeyNameAreEscaped() {
         assertEquals("X-Api\\\"Key\\\\", BetterPythonCodegen.pythonStringBody("X-Api\"Key\\"));
     }
