@@ -11832,9 +11832,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         addNonNull(names, model.parent);
         if (printsCompositionTypes(model)) {
-            addNonNull(names, model.oneOf);
-            addNonNull(names, model.anyOf);
-            addNonNull(names, model.allOf);
+            addComposedMemberNames(names, model.oneOf);
+            addComposedMemberNames(names, model.anyOf);
+            addComposedMemberNames(names, model.allOf);
             addNonNull(names, model.interfaces);
             if (model.discriminator != null && model.discriminator.getMappedModels() != null) {
                 for (final CodegenDiscriminator.MappedModel mapped
@@ -11945,6 +11945,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         addNonNull(names, param.baseType);
         collectPropertyModelNames(param.items, names, seen);
     }
+
+    /**
+     * Adds the model names a composed member spells out. A member that wraps a model in a type, such as
+     * {@code List[Item]} for an array variant of an anyOf, is one string, so every identifier in it is
+     * a candidate; the caller keeps only the known models.
+     */
+    private static void addComposedMemberNames(final Set<String> names, @Nullable final Collection<String> members) {
+        if (members == null) {
+            return;
+        }
+        for (final String member : members) {
+            final java.util.regex.Matcher identifiers = COMPOSED_MEMBER_IDENTIFIER.matcher(member);
+            while (identifiers.find()) {
+                names.add(identifiers.group());
+            }
+        }
+    }
+
+    private static final Pattern COMPOSED_MEMBER_IDENTIFIER = Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
 
     private static void addNonNull(final Set<String> names, @Nullable final String name) {
         if (name != null) {

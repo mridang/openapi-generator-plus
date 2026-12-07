@@ -2987,6 +2987,16 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("an anyOf member that wraps a model in a type names that model, so the file imports it")
+    void anyOfMemberWrappingAModelNamesIt() {
+        final CodegenModel model = modelNamed("FilterPredicateValue");
+        model.anyOf = new TreeSet<>(Set.of("StrictStr", "List[FilterPredicateValueAnyOfInner]"));
+        assertEquals(
+                Set.of("FilterPredicateValueAnyOfInner"),
+                codegen("python").referencedModelNames(model, Set.of("FilterPredicateValueAnyOfInner")));
+    }
+
+    @Test
     @DisplayName("a language whose models share one package gives its model files no sibling imports")
     void sharedPackageModelsAreNotImported() {
         final CodegenModel order = modelNamed("Order");
