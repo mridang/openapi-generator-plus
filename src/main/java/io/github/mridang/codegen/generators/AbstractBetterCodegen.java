@@ -40,6 +40,8 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.SortedSet;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.net.URI;
 import java.util.function.Predicate;
@@ -10465,6 +10467,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             writeOptionsBarrelFiles(accumulatedOptionsFiles);
         }
         reconcileSignatureFilesManifest();
+        deriveFileImports();
         runFormatterInDocker(getFormatterDockerImage(), getFormatterCommands());
         enforceMaxLineLength();
     }
@@ -10595,6 +10598,144 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected LineLengthDirectives lineLengthDirectives(String relativePath) {
         return null;
+    }
+
+    // =========================================================================
+    // Import derivation (issue #297, theme 1). The feature is off until a language's
+    // importDelimiters returns delimiters for a file; every other hook here is its default.
+    // See ImportDeriver for the scan and the report-only switch.
+    // =========================================================================
+
+    /**
+     * The library types a language's files may use: simple name to the import path that brings it in.
+     * Default empty.
+     */
+    protected Map<String, String> libraryTypeImports() {
+        return Collections.emptyMap();
+    }
+
+    /**
+     * The library names a file may use after a dot, because the language calls them on a receiver (an
+     * extension function). Any other identifier after a dot is a member, not a use. Default empty.
+     */
+    protected Set<String> dottedLibraryUses() {
+        return Collections.emptySet();
+    }
+
+    /** Imports that stay in a derived import list even when no identifier of the file names them. Default empty. */
+    protected Set<String> neverDropImports() {
+        return Collections.emptySet();
+    }
+
+    /**
+     * The line that imports one path, in the language's syntax. Default is the path itself; the
+     * language's {@link #rewriteImportBlock} calls it.
+     */
+    protected String formatImportLine(String importPath) {
+        return importPath;
+    }
+
+    /**
+     * The import paths a rendered file has now, read from its import block. Report-only mode compares
+     * them with the derived list. Default empty.
+     */
+    protected Set<String> presentImports(String relativePath, String fileText) {
+        return Collections.emptySet();
+    }
+
+    /**
+     * Rewrites a rendered file so that its import block holds exactly the given paths, formatted with
+     * {@link #formatImportLine}. Called only for a file that {@link #importDelimiters} claims and only
+     * when report-only mode is off. Default returns the text unchanged.
+     *
+     * @param relativePath the file's path under the output directory, with forward slashes
+     * @param fileText the rendered file
+     * @param imports the derived import paths, sorted
+     * @return the file text to write
+     */
+    protected String rewriteImportBlock(String relativePath, String fileText, SortedSet<String> imports) {
+        return fileText;
+    }
+
+    /**
+     * The comment and string delimiters of one generated file, or {@code null} (the default) when the
+     * language does not derive that file's imports.
+     *
+     * @param relativePath the file's path under the output directory, with forward slashes
+     * @return the delimiters, or {@code null}
+     */
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(String relativePath) {
+        return null;
+    }
+
+    /** Model simple name to import path, recorded by {@link #applyCentralModelImports} for the import deriver. */
+    private Map<String, String> modelImportPaths = Collections.emptyMap();
+
+    private Map<String, String> modelImportPathTable(final Set<String> known) {
+        final Map<String, String> table = new TreeMap<>();
+        for (final String name : known) {
+            final String mapping = importMapping().get(name);
+            table.put(name, mapping != null ? mapping : toModelImport(name));
+        }
+        return table;
+    }
+
+    /**
+     * Derives the import block of every file that {@link #importDelimiters} claims, from the identifiers
+     * the file uses. In report-only mode it logs the changes and writes nothing. Runs once the files are
+     * rendered and before the formatter, so the formatter sees the final imports.
+     */
+    void deriveFileImports() {
+        final Path root = Path.of(getOutputDir());
+        final List<Path> files;
+        try (Stream<Path> walk = Files.walk(root)) {
+            files = walk.filter(Files::isRegularFile).sorted().collect(Collectors.toList());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot list the generated files in " + root, e);
+        }
+        final boolean report = ImportDeriver.reportOnlyRequested();
+        final Map<ImportDeriver.Delimiters, ImportDeriver> derivers = new HashMap<>();
+        for (Path file : files) {
+            final String relativePath = root.relativize(file).toString().replace('\\', '/');
+            final ImportDeriver.Delimiters delimiters = importDelimiters(relativePath);
+            if (delimiters == null) {
+                continue;
+            }
+            final String text;
+            try {
+                text = Files.readString(file, StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new UncheckedIOException("Cannot read " + file, e);
+            }
+            final ImportDeriver deriver =
+                    Objects.requireNonNull(
+                            derivers.computeIfAbsent(
+                                    delimiters,
+                                    d ->
+                                            new ImportDeriver(
+                                                    modelImportPaths,
+                                                    libraryTypeImports(),
+                                                    neverDropImports(),
+                                                    d,
+                                                    dottedLibraryUses())));
+            final String name = Objects.requireNonNull(file.getFileName()).toString();
+            final String stem = name.contains(".") ? name.substring(0, name.lastIndexOf('.')) : name;
+            final ImportDeriver.Plan plan =
+                    deriver.plan(text, Collections.singleton(stem), presentImports(relativePath, text));
+            if (report) {
+                ImportDeriver.report(relativePath, plan);
+                continue;
+            }
+            final String rewritten = rewriteImportBlock(relativePath, text, plan.derived());
+            if (!rewritten.equals(text)) {
+                try {
+                    Files.writeString(file, rewritten, StandardCharsets.UTF_8);
+                } catch (IOException e) {
+                    throw new UncheckedIOException("Cannot write " + file, e);
+                }
+            }
+        }
     }
 
     /** The first and last line of the multi-line string that holds line {@code index}, or an empty array when it is in none. */
@@ -11327,6 +11468,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 known.add(modelMap.getModel().classname);
             }
         }
+        modelImportPaths = modelImportPathTable(known);
         final String contextKey = getModelImportContextKey();
         for (final ModelsMap modelsMap : result.values()) {
             final Set<String> fileNames = new TreeSet<>();

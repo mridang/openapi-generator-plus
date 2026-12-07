@@ -2,6 +2,8 @@ package io.github.mridang.codegen.generators.python;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;
@@ -15,6 +17,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -75,6 +80,140 @@ class BetterPythonCodegenTest {
     @Test
     void anOrdinaryNameIsUnchanged() {
         assertEquals("X-API-Key", BetterPythonCodegen.pythonStringBody("X-API-Key"));
+    }
+
+    private static final String MODEL_WITH_UNUSED_AND_MISSING_IMPORTS =
+            "# header\n"
+                    + "from __future__ import annotations\n"
+                    + "\n"
+                    + "from typing import Any, Optional\n"
+                    + "from pydantic import BaseModel, Field\n"
+                    + "from openapi_client.models.owner import Owner\n"
+                    + "\n"
+                    + "\n"
+                    + "class Pet(BaseModel):\n"
+                    + "    name: Optional[str] = Field(default=None)\n"
+                    + "    owner: Optional[Owner] = None\n"
+                    + "    price: Optional[Decimal] = None\n";
+
+    @Test
+    void theDeriverClaimsOnlyTheModelAndEnumModules() {
+        final BetterPythonCodegen codegen = new BetterPythonCodegen();
+
+        assertNotNull(codegen.importDelimiters("openapi_client/models/pet.py"));
+        assertNull(codegen.importDelimiters("openapi_client/models/__init__.py"));
+        assertNull(codegen.importDelimiters("openapi_client/models/nested/pet.py"));
+        assertNull(codegen.importDelimiters("openapi_client/models/pet.md"));
+        assertNull(codegen.importDelimiters("openapi_client/api/pet_api.py"));
+    }
+
+    @Test
+    void anImportPathIsAlreadyItsImportStatement() {
+        assertEquals(
+                "from pydantic import Field",
+                new BetterPythonCodegen().formatImportLine("from pydantic import Field"));
+    }
+
+    @Test
+    void presentImportsReadsEveryImportStatementOfAModelFile() {
+        assertEquals(
+                Set.of(
+                        "from __future__ import annotations",
+                        "from typing import Any",
+                        "from typing import Optional",
+                        "from pydantic import BaseModel",
+                        "from pydantic import Field",
+                        "from openapi_client.models.owner import Owner"),
+                new BetterPythonCodegen()
+                        .presentImports("openapi_client/models/pet.py", MODEL_WITH_UNUSED_AND_MISSING_IMPORTS));
+    }
+
+    @Test
+    void rewriteDropsAnUnusedLibraryImportAndAddsAMissingOneAndKeepsTheModelImport() {
+        final SortedSet<String> derived =
+                new TreeSet<>(
+                        List.of(
+                                "from decimal import Decimal",
+                                "from pydantic import BaseModel",
+                                "from pydantic import Field",
+                                "from typing import Any",
+                                "from typing import Optional"));
+
+        final String rewritten =
+                new BetterPythonCodegen()
+                        .rewriteImportBlock(
+                                "openapi_client/models/pet.py",
+                                MODEL_WITH_UNUSED_AND_MISSING_IMPORTS,
+                                derived);
+
+        assertEquals(
+                "# header\n"
+                        + "from __future__ import annotations\n"
+                        + "from decimal import Decimal\n"
+                        + "from typing import Optional\n"
+                        + "\n"
+                        + "from pydantic import BaseModel, Field\n"
+                        + "\n"
+                        + "from openapi_client.models.owner import Owner\n"
+                        + "\n"
+                        + "\n"
+                        + "class Pet(BaseModel):\n"
+                        + "    name: Optional[str] = Field(default=None)\n"
+                        + "    owner: Optional[Owner] = None\n"
+                        + "    price: Optional[Decimal] = None\n",
+                rewritten);
+    }
+
+    /* A comment in the header that holds three quotes must not hide the body's uses. */
+    @Test
+    void aTripleQuoteInACommentDoesNotHideTheUsesInTheBody() {
+        final String text =
+                "# A line that holds \"\"\" triple quotes.\n"
+                        + "from __future__ import annotations\n"
+                        + "\n"
+                        + "\n"
+                        + "class Pet(ApiModel):\n"
+                        + "    \"\"\"\n"
+                        + "    Doc\n"
+                        + "    \"\"\"\n"
+                        + "    name: Optional[str] = None\n";
+
+        assertEquals(
+                "# A line that holds \"\"\" triple quotes.\n"
+                        + "from __future__ import annotations\n"
+                        + "from typing import Optional\n"
+                        + "\n"
+                        + "from openapi_client._types import ApiModel\n"
+                        + "\n"
+                        + "\n"
+                        + "class Pet(ApiModel):\n"
+                        + "    \"\"\"\n"
+                        + "    Doc\n"
+                        + "    \"\"\"\n"
+                        + "    name: Optional[str] = None\n",
+                new BetterPythonCodegen()
+                        .rewriteImportBlock("openapi_client/models/pet.py", text, new TreeSet<>()));
+    }
+
+    /* A name that appears only inside a type-expression string annotation is still a use. */
+    @Test
+    void aNameInsideAStringAnnotationIsAUse() {
+        final String text =
+                "from __future__ import annotations\n"
+                        + "\n"
+                        + "\n"
+                        + "class Pet:\n"
+                        + "    value: \"Optional[int]\" = None\n";
+
+        assertEquals(
+                "from __future__ import annotations\n"
+                        + "from typing import Optional\n"
+                        + "\n"
+                        + "\n"
+                        + "class Pet:\n"
+                        + "    value: \"Optional[int]\" = None\n",
+                new BetterPythonCodegen()
+                        .rewriteImportBlock("openapi_client/models/pet.py", text, new TreeSet<>()));
     }
 
     /* F1055: a parameter named like an argument the operation signature adds must not duplicate it. */

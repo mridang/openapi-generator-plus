@@ -16,9 +16,7 @@ import {
   decodePlainNumber,
   decodeInt64Field,
 } from "../object-serializer.js";
-import { URI } from "../brand.js";
-import { Email } from "../brand.js";
-import { Decimal } from "../brand.js";
+import { URI, Email, Decimal } from "../brand.js";
 
 /**
  * class ExternalDocumentation {

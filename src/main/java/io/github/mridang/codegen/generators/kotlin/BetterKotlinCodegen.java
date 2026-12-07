@@ -1,12 +1,15 @@
 package io.github.mridang.codegen.generators.kotlin;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -14,6 +17,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -2311,5 +2317,207 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      */
     private static boolean isSetCookie(final String name) {
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+    }
+
+    // =========================================================================
+    // Import derivation for model and enum files (issue #297, theme 1). Only the files in the model
+    // package folder are claimed; the API, test and manifest files keep the walker's import lists.
+    // =========================================================================
+
+    /** The kotlinx-serialization names the model template uses, each imported from its package. */
+    private static final List<String> SERIALIZATION_NAMES =
+            List.of(
+                    "Contextual",
+                    "ExperimentalSerializationApi",
+                    "SerialName",
+                    "Serializable",
+                    "UseSerializers",
+                    "serializer");
+
+    /**
+     * The serialization function the generated code calls on a receiver, as {@code SerializersModule.serializer}
+     * (an extension function), so its import is a use even after the dot.
+     */
+    @Override
+    protected Set<String> dottedLibraryUses() {
+        return Set.of("serializer");
+    }
+
+    /** Kotlin line comments start with two slashes; strings and char literals use quotes. */
+    private static final ImportDeriver.Delimiters DELIMITERS =
+            new ImportDeriver.Delimiters("//", "/*", "*/", "\"'");
+
+    private static final Pattern IMPORT_LINE =
+            Pattern.compile("import\\s+([\\w.]+)(?:\\s+as\\s+\\w+)?");
+
+    /**
+     * The library types a model file may name, by simple name: the import-mapped types outside
+     * {@code kotlin.collections}, which Kotlin imports by default, plus the kotlinx-serialization
+     * names and the invoker's serializer.
+     */
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        final Map<String, String> table = new TreeMap<>();
+        for (final Map.Entry<String, String> entry : importMapping().entrySet()) {
+            if (!entry.getValue().startsWith("kotlin.collections.")) {
+                table.put(entry.getKey(), entry.getValue());
+            }
+        }
+        for (final String name : SERIALIZATION_NAMES) {
+            table.put(name, "kotlinx.serialization." + name);
+        }
+        table.put("JsonClassDiscriminator", "kotlinx.serialization.json.JsonClassDiscriminator");
+        table.put("Base64ByteArraySerializer", invokerPackage + ".Base64ByteArraySerializer");
+        return table;
+    }
+
+    /**
+     * The file-level {@code @file:UseSerializers} annotation names the invoker's serializer in every
+     * model file, and nothing else names it, so the import always stays.
+     */
+    @Override
+    protected Set<String> neverDropImports() {
+        return Collections.singleton(invokerPackage + ".Base64ByteArraySerializer");
+    }
+
+    /** Kotlin's import line: {@code import com.example.Type}. */
+    @Override
+    protected String formatImportLine(String importPath) {
+        return "import " + importPath;
+    }
+
+    /** The model and enum files of the model package; every other file keeps its imports. */
+    @Override
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(String relativePath) {
+        return isModelSourceFile(relativePath) ? DELIMITERS : null;
+    }
+
+    /** The imports the file has now, read from its import block. */
+    @Override
+    protected Set<String> presentImports(String relativePath, String fileText) {
+        final List<String> lines = Arrays.asList(fileText.split("\n", -1));
+        final Set<String> present = new HashSet<>();
+        final int[] block = importBlock(lines);
+        for (int i = block[0]; i >= 0 && i < block[1]; i++) {
+            final Matcher matcher = IMPORT_LINE.matcher(lines.get(i).trim());
+            if (matcher.matches()) {
+                present.add(matcher.group(1));
+            }
+        }
+        return present;
+    }
+
+    /**
+     * Replaces the file's import block with the derived imports, in ktlint's
+     * {@code ktlint_official} order: other packages, then {@code java}, {@code javax} and
+     * {@code kotlin}. An import of a type in the file's own package is left out, since Kotlin
+     * resolves it without one. Every other line of the file is kept as it is. A file with no import
+     * block gets one after its package line.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            String relativePath, String fileText, SortedSet<String> imports) {
+        final List<String> lines =
+                new ArrayList<>(Arrays.asList(fileText.split("\n", -1)));
+        final int packageIndex = indexOfPackageLine(lines);
+        if (packageIndex < 0) {
+            return fileText;
+        }
+        final String ownPackage =
+                lines.get(packageIndex).trim().substring("package ".length()).trim();
+        final List<String> wanted = new ArrayList<>();
+        for (final String path : orderedImports(imports, ownPackage)) {
+            wanted.add(formatImportLine(path));
+        }
+        final int[] block = importBlock(lines);
+        if (block[0] < 0) {
+            if (!wanted.isEmpty()) {
+                lines.add(packageIndex + 1, "");
+                lines.addAll(packageIndex + 2, wanted);
+            }
+        } else {
+            int end = block[1];
+            if (wanted.isEmpty() && end < lines.size() && lines.get(end).isBlank()) {
+                end++;
+            }
+            lines.subList(block[0], end).clear();
+            lines.addAll(block[0], wanted);
+        }
+        return String.join("\n", lines);
+    }
+
+    /** The imports outside the file's own package, sorted the way ktlint orders them. */
+    private static List<String> orderedImports(SortedSet<String> imports, String ownPackage) {
+        final List<String> kept = new ArrayList<>();
+        for (final String path : imports) {
+            final int dot = path.lastIndexOf('.');
+            final String packageOfPath = dot < 0 ? "" : path.substring(0, dot);
+            if (!packageOfPath.equals(ownPackage)) {
+                kept.add(path);
+            }
+        }
+        kept.sort(
+                Comparator.comparingInt(BetterKotlinCodegen::importGroup)
+                        .thenComparing(Comparator.<String>naturalOrder()));
+        return kept;
+    }
+
+    /**
+     * The first and end index of the import block: from the first import line through the last one
+     * of the run of import and blank lines it starts. The start is {@code -1} when there is none.
+     */
+    private static int[] importBlock(List<String> lines) {
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < lines.size(); i++) {
+            final String line = lines.get(i).trim();
+            if (line.startsWith("import ")) {
+                if (first < 0) {
+                    first = i;
+                }
+                last = i;
+            } else if (first >= 0 && !line.isEmpty()) {
+                break;
+            }
+        }
+        return first < 0 ? new int[] {-1, -1} : new int[] {first, last + 1};
+    }
+
+    private static int indexOfPackageLine(List<String> lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).trim().startsWith("package ")) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Whether the file is a direct child of the model package folder: models and enums. */
+    private boolean isModelSourceFile(String relativePath) {
+        final String packagePath = modelPackage().replace('.', '/');
+        final String folder =
+                Path.of(getSourceFolder(), packagePath).toString().replace('\\', '/') + "/";
+        int at = 0;
+        if (!relativePath.startsWith(folder)) {
+            at = relativePath.indexOf("/" + folder);
+            if (at < 0) {
+                return false;
+            }
+            at++;
+        }
+        final String name = relativePath.substring(at + folder.length());
+        return name.endsWith(".kt") && name.indexOf('/') < 0;
+    }
+
+    /** The ktlint_official import groups: other packages, then java, javax and kotlin. */
+    private static int importGroup(String path) {
+        if (path.startsWith("java.")) {
+            return 1;
+        }
+        if (path.startsWith("javax.")) {
+            return 2;
+        }
+        return path.startsWith("kotlin.") ? 3 : 0;
     }
 }

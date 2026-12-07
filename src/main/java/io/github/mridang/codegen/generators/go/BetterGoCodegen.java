@@ -4,12 +4,14 @@ import com.google.common.base.Splitter;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -19,6 +21,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import javax.annotation.Nullable;
@@ -2803,5 +2809,179 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             }
         }
         return out.toString();
+    }
+
+    // =========================================================================
+    // Import derivation (issue #297, theme 1). The deriver claims the generated model and enum
+    // files under pkg/models. Every other file keeps the imports its template writes. Models share
+    // one package, so a model name is never an import: a same-package reference needs no line.
+    // =========================================================================
+
+    /** The files that share pkg/models with the models but have their own import blocks. */
+    private static final Set<String> MODEL_SUPPORT_FILES =
+            Set.of("set.go", "json_marshal.go", "date_time.go");
+
+    /** Go has line and block comments; its strings are double-quoted, raw or rune literals. */
+    private static final ImportDeriver.Delimiters GO_DELIMITERS =
+            new ImportDeriver.Delimiters("//", "/*", "*/", "\"'`");
+
+    /** The import block of a Go file: from its opening line to the closing parenthesis. */
+    private static final Pattern GO_IMPORT_BLOCK =
+            Pattern.compile("^import \\(\\n(.*?)^\\)\\n", Pattern.MULTILINE | Pattern.DOTALL);
+
+    /** One import spec inside a block: an optional alias, then the quoted import path. */
+    private static final Pattern GO_IMPORT_SPEC =
+            Pattern.compile("^[ \\t]*(?:\\S+[ \\t]+)?\"([^\"]+)\"", Pattern.MULTILINE);
+
+    private static final Pattern GO_PACKAGE_CLAUSE =
+            Pattern.compile("^package [^\\n]*\\n", Pattern.MULTILINE);
+
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        final Map<String, String> types = new TreeMap<>();
+        types.put("civil", "cloud.google.com/go/civil");
+        types.put("decimal", "github.com/shopspring/decimal");
+        types.put("exactdecimal", packageName + "/pkg/internal/exactdecimal");
+        types.put("fmt", "fmt");
+        types.put("io", "io");
+        types.put("json", "encoding/json");
+        types.put("netip", "net/netip");
+        types.put("protoduration", packageName + "/pkg/internal/protoduration");
+        types.put("time", "time");
+        types.put("tuple", packageName + "/pkg/tuple");
+        types.put("uuid", "github.com/google/uuid");
+        return types;
+    }
+
+    /**
+     * Nothing. An unused import is a compile error in Go, so an import the file does not use is
+     * always dropped, and a scan miss is the only way to lose one.
+     */
+    @Override
+    protected Set<String> neverDropImports() {
+        return Collections.emptySet();
+    }
+
+    /** A Go import is its path in double quotes; no alias is written. */
+    @Override
+    protected String formatImportLine(final String importPath) {
+        return "\"" + importPath + "\"";
+    }
+
+    /** The paths of the import block of a model file, with any alias removed. */
+    @Override
+    protected Set<String> presentImports(final String relativePath, final String fileText) {
+        final Set<String> present = new TreeSet<>();
+        final Matcher block = GO_IMPORT_BLOCK.matcher(fileText);
+        if (block.find()) {
+            final Matcher spec = GO_IMPORT_SPEC.matcher(block.group(1));
+            while (spec.find()) {
+                present.add(spec.group(1));
+            }
+        }
+        return present;
+    }
+
+    @Override
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
+        final String prefix = "pkg/models/";
+        if (!relativePath.startsWith(prefix) || !relativePath.endsWith(".go")) {
+            return null;
+        }
+        final String name = relativePath.substring(prefix.length());
+        if (name.contains("/") || name.endsWith("_test.go") || MODEL_SUPPORT_FILES.contains(name)) {
+            return null;
+        }
+        return GO_DELIMITERS;
+    }
+
+    /**
+     * Replaces the import block with the derived imports, in two groups as gofmt and goimports
+     * write them: the standard library, a blank line, then everything else. A block with nothing to
+     * import is removed. The derived set is widened by a second scan without the shared pass's
+     * own-type exclusion, because a model file is named after its type in snake case (time.go for a
+     * model named Time), so that exclusion could drop a package the file uses.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            final String relativePath, final String fileText, final SortedSet<String> imports) {
+        final Map<String, String> types = libraryTypeImports();
+        final Set<String> libraryPaths = new TreeSet<>(types.values());
+        final SortedSet<String> wanted = new TreeSet<>();
+        for (String path : imports) {
+            if (libraryPaths.contains(path)) {
+                wanted.add(path);
+            }
+        }
+        final ImportDeriver unscoped =
+                new ImportDeriver(
+                        Collections.emptyMap(), types, Collections.emptySet(), GO_DELIMITERS);
+        wanted.addAll(unscoped.derive(fileText));
+        final String block = goImportBlock(wanted);
+        final Matcher existing = GO_IMPORT_BLOCK.matcher(fileText);
+        if (existing.find()) {
+            int end = existing.end();
+            if (block.isEmpty() && end < fileText.length() && fileText.charAt(end) == '\n') {
+                end++;
+            }
+            return fileText.substring(0, existing.start()) + block + fileText.substring(end);
+        }
+        if (block.isEmpty()) {
+            return fileText;
+        }
+        final Matcher clause = GO_PACKAGE_CLAUSE.matcher(fileText);
+        if (!clause.find()) {
+            throw new IllegalStateException("No package clause in " + relativePath);
+        }
+        final int end = clause.end();
+        return fileText.substring(0, end) + "\n" + block + fileText.substring(end);
+    }
+
+    /**
+     * The import block for the given paths, or the empty string when there are none. The standard library
+     * comes first, then this module's own packages, then the external packages; the module and external
+     * groups each import one package per line, separated by a blank line, which is the layout the models
+     * have always had (gofmt keeps it).
+     */
+    private String goImportBlock(final SortedSet<String> imports) {
+        if (imports.isEmpty()) {
+            return "";
+        }
+        final List<String> standard = new ArrayList<>();
+        final List<String> own = new ArrayList<>();
+        final List<String> external = new ArrayList<>();
+        for (String path : imports) {
+            if (isGoStandardLibrary(path)) {
+                standard.add(path);
+            } else if (path.equals(packageName) || path.startsWith(packageName + "/")) {
+                own.add(path);
+            } else {
+                external.add(path);
+            }
+        }
+        final StringBuilder block = new StringBuilder("import (\n");
+        for (String path : standard) {
+            block.append('\t').append(formatImportLine(path)).append('\n');
+        }
+        final List<String> rest = new ArrayList<>(own);
+        rest.addAll(external);
+        for (int i = 0; i < rest.size(); i++) {
+            if (i > 0 || !standard.isEmpty()) {
+                block.append('\n');
+            }
+            block.append('\t').append(formatImportLine(rest.get(i))).append('\n');
+        }
+        return block.append(")\n").toString();
+    }
+
+    /** A path whose first segment has no dot is standard library, unless this module owns it. */
+    private boolean isGoStandardLibrary(final String path) {
+        if (path.equals(packageName) || path.startsWith(packageName + "/")) {
+            return false;
+        }
+        final int slash = path.indexOf('/');
+        final String first = slash < 0 ? path : path.substring(0, slash);
+        return !first.contains(".");
     }
 }

@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
@@ -16,12 +17,15 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
@@ -1881,5 +1885,117 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     protected Set<String> getReservedEnumMemberNames() {
         return Set.of("all_values", "ALL_VALUES");
+    }
+
+    /** One {@code alias} line of a module body, at the two-space indent a generated module uses. */
+    private static final Pattern ALIAS_LINE = Pattern.compile("  alias ([A-Z][A-Za-z0-9_.]*)");
+
+    /**
+     * Model and enum files are not claimed by the import deriver, so every file keeps the imports it has. An
+     * Elixir model names every other module by its full name, so it never needs an {@code alias}. The
+     * deriver's identifier scan would add one for a bare {@code String} or {@code Map} that a model
+     * named the same would shadow, and an unused alias fails {@code mix compile --warnings-as-errors}.
+     * The hooks below are ready for a claim here, which is a one-line change.
+     */
+    @Override
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(String relativePath) {
+        return null;
+    }
+
+    /** No library import: Elixir calls a library type by its full module name, as in {@code Decimal.t()}. */
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        return Map.of();
+    }
+
+    /** Nothing is kept by name: an {@code alias} only names a module the file already uses. */
+    @Override
+    protected Set<String> neverDropImports() {
+        return Set.of();
+    }
+
+    /** An Elixir import is an {@code alias} of the module, which then names it by its last segment. */
+    @Override
+    protected String formatImportLine(String importPath) {
+        return "  alias " + importPath;
+    }
+
+    /** The module paths named by the {@code alias} lines of the module body. */
+    @Override
+    protected Set<String> presentImports(String relativePath, String fileText) {
+        final Set<String> present = new TreeSet<>();
+        for (String line : fileText.split("\n", -1)) {
+            final Matcher matcher = ALIAS_LINE.matcher(line);
+            if (matcher.matches()) {
+                present.add(matcher.group(1));
+            }
+        }
+        return present;
+    }
+
+    /**
+     * Replaces the module's {@code alias} lines with the derived ones, at the place the first old one
+     * stood. A module with none gets them after its {@code @moduledoc} (or after {@code defmodule} when it
+     * has none), with a blank line before. Every other line is left as it is.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            String relativePath, String fileText, SortedSet<String> imports) {
+        final List<String> lines = new ArrayList<>(Arrays.asList(fileText.split("\n", -1)));
+        int at = -1;
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            if (ALIAS_LINE.matcher(lines.get(i)).matches()) {
+                lines.remove(i);
+                at = i;
+            }
+        }
+        if (at < 0) {
+            if (imports.isEmpty()) {
+                return fileText;
+            }
+            at = aliasInsertionPoint(lines);
+            if (at < 0) {
+                return fileText;
+            }
+            lines.add(at, "");
+            at++;
+        } else if (imports.isEmpty() && at > 0 && at < lines.size()
+                && lines.get(at).isBlank() && lines.get(at - 1).isBlank()) {
+            lines.remove(at);
+        }
+        final List<String> block = new ArrayList<>();
+        for (String path : imports) {
+            block.add(formatImportLine(path));
+        }
+        lines.addAll(at, block);
+        return String.join("\n", lines);
+    }
+
+    /**
+     * The line index just after the module's {@code @moduledoc}, or after {@code defmodule} when there is no
+     * {@code @moduledoc}; -1 when the module header is not found.
+     */
+    private static int aliasInsertionPoint(List<String> lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            final String line = lines.get(i);
+            if (line.startsWith("  @moduledoc \"\"\"")) {
+                for (int j = i + 1; j < lines.size(); j++) {
+                    if (lines.get(j).trim().equals("\"\"\"")) {
+                        return j + 1;
+                    }
+                }
+                return -1;
+            }
+            if (line.startsWith("  @moduledoc ") && !line.startsWith("  @moduledoc deprecated:")) {
+                return i + 1;
+            }
+        }
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).startsWith("defmodule ") && lines.get(i).endsWith(" do")) {
+                return i + 1;
+            }
+        }
+        return -1;
     }
 }

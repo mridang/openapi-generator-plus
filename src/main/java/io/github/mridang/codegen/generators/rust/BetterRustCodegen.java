@@ -8,6 +8,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.EnvVarNames;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Schema;
@@ -27,6 +28,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
@@ -2684,6 +2687,267 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         final String modPath =
                 Path.of(getOutputDir(), "src", "api", "options", "mod.rs").toString();
         writeFile(modPath, content);
+    }
+
+    // =========================================================================
+    // Import derivation (issue #297, theme 1). Only the model files, src/models/<name>.rs, are
+    // claimed: a model imports the sibling models it names as explicit `use super::Name;` lines in
+    // place of the `use super::*;` glob the template writes. Every library type is written fully
+    // qualified in the templates, so no library type needs an import.
+    // =========================================================================
+
+    /** A {@code use super::Name;} line or the {@code use super::*;} glob, to be replaced. */
+    private static final java.util.regex.Pattern SIBLING_USE_LINE =
+            java.util.regex.Pattern.compile("use super::(\\*|[A-Za-z_][A-Za-z0-9_]*);");
+
+    /** An identifier that does not continue another word. */
+    private static final java.util.regex.Pattern IDENTIFIER =
+            java.util.regex.Pattern.compile("(?<![A-Za-z0-9_])[A-Za-z_][A-Za-z0-9_]*");
+
+    /** The keywords that open a top-level item which declares a type. */
+    private static final List<String> TYPE_DECLARING_KEYWORDS =
+            List.of("struct", "enum", "union", "type", "trait");
+
+    /**
+     * The name a top-level line declares, as {@code struct}, {@code enum}, {@code union}, {@code type} or
+     * {@code trait}, with an optional {@code pub} or {@code pub(...)} in front. Null for any other line.
+     */
+    @Nullable
+    private static String declaredTypeName(final String line) {
+        String rest = line;
+        if (rest.startsWith("pub(")) {
+            final int close = rest.indexOf(')');
+            if (close < 0 || !rest.startsWith(" ", close + 1)) {
+                return null;
+            }
+            rest = rest.substring(close + 2);
+        } else if (rest.startsWith("pub ")) {
+            rest = rest.substring(4);
+        }
+        for (final String keyword : TYPE_DECLARING_KEYWORDS) {
+            if (rest.startsWith(keyword + " ")) {
+                return leadingIdentifier(rest.substring(keyword.length() + 1));
+            }
+        }
+        return null;
+    }
+
+    /** The identifier at the start of the text, which must begin with a letter or an underscore, or null. */
+    @Nullable
+    private static String leadingIdentifier(final String text) {
+        if (text.isEmpty() || !isIdentifierStart(text.charAt(0))) {
+            return null;
+        }
+        int end = 1;
+        while (end < text.length() && isIdentifierPart(text.charAt(end))) {
+            end++;
+        }
+        return text.substring(0, end);
+    }
+
+    private static boolean isIdentifierStart(final char c) {
+        return c == '_' || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
+    }
+
+    private static boolean isIdentifierPart(final char c) {
+        return isIdentifierStart(c) || (c >= '0' && c <= '9');
+    }
+
+    /** The folder of the generated models. */
+    private static final String MODEL_FOLDER = "src/models/";
+
+    /** The files of the models folder that are not models: the module index and base64 helper. */
+    private static final Set<String> NON_MODEL_FILES = Set.of("mod.rs", "base64_serde.rs");
+
+    /**
+     * Rust comments are {@code //}, doc comments included, and block comments with the C
+     * delimiters. A string is double quoted. A single quote is left out: it opens a lifetime or a
+     * char literal, and neither holds a name the deriver must see.
+     */
+    private static final ImportDeriver.Delimiters RUST_DELIMITERS =
+            new ImportDeriver.Delimiters("//", "/*", "*/", "\"");
+
+    /** No library type is imported bare by a model file, so the deriver adds none. */
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        return Map.of();
+    }
+
+    /** Every import a model file carries is derived from the names it uses, so none is unused. */
+    @Override
+    protected Set<String> neverDropImports() {
+        return Set.of();
+    }
+
+    /** A model file in the models folder; the module index and base64 helper are not claimed. */
+    @Override
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
+        if (!relativePath.startsWith(MODEL_FOLDER) || !relativePath.endsWith(".rs")) {
+            return null;
+        }
+        final String file = relativePath.substring(MODEL_FOLDER.length());
+        return file.contains("/") || NON_MODEL_FILES.contains(file) ? null : RUST_DELIMITERS;
+    }
+
+    /** {@code use super::Name;} for a sibling model, as every model file is a child of models. */
+    @Override
+    protected String formatImportLine(final String importPath) {
+        final String prefix = modelPackage() + ".";
+        final String path =
+                importPath.startsWith(prefix)
+                        ? "super::" + importPath.substring(prefix.length())
+                        : importPath;
+        return "use " + path.replace(".", "::") + ";";
+    }
+
+    /** The sibling models the file's {@code use super::Name;} lines name. The glob names none. */
+    @Override
+    protected Set<String> presentImports(final String relativePath, final String fileText) {
+        final Set<String> present = new TreeSet<>();
+        for (final String line : fileText.split("\n", -1)) {
+            final java.util.regex.Matcher matcher = SIBLING_USE_LINE.matcher(line);
+            if (matcher.matches() && !"*".equals(matcher.group(1))) {
+                present.add(modelPackage() + "." + matcher.group(1));
+            }
+        }
+        return present;
+    }
+
+    /**
+     * Replaces the file's {@code use super::} lines, the glob included, with the derived sibling
+     * imports in sorted order. Where the file has none, the imports go after its leading block
+     * comment. A derived name the file declares itself is left out. Every other line stays as the
+     * template wrote it.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            final String relativePath, final String fileText, final SortedSet<String> imports) {
+        final Set<String> declared = declaredTypeNames(fileText);
+        final Set<String> bare = bareNames(fileText);
+        final List<String> block = new ArrayList<>();
+        for (final String path : imports) {
+            final String name = path.substring(path.lastIndexOf('.') + 1);
+            if (!declared.contains(name) && bare.contains(name)) {
+                block.add(formatImportLine(path));
+            }
+        }
+        final String[] lines = fileText.split("\n", -1);
+        final List<String> kept = new ArrayList<>();
+        int at = -1;
+        for (final String line : lines) {
+            if (SIBLING_USE_LINE.matcher(line).matches()) {
+                if (at < 0) {
+                    at = kept.size();
+                }
+            } else {
+                kept.add(line);
+            }
+        }
+        if (at >= 0) {
+            kept.addAll(at, block);
+            if (block.isEmpty() && at < kept.size() && kept.get(at).isEmpty()) {
+                kept.remove(at);
+            }
+            return String.join("\n", kept);
+        }
+        if (block.isEmpty()) {
+            return fileText;
+        }
+        final int header = headerEnd(lines);
+        int rest = header;
+        while (rest < lines.length && lines[rest].isBlank()) {
+            rest++;
+        }
+        final List<String> out = new ArrayList<>(Arrays.asList(lines).subList(0, header));
+        if (header > 0) {
+            out.add("");
+        }
+        out.addAll(block);
+        out.add("");
+        out.addAll(Arrays.asList(lines).subList(rest, lines.length));
+        return String.join("\n", out);
+    }
+
+    /**
+     * The names the file uses bare: outside comments and strings, and not after a path separator
+     * or a dot. A name used only as a path segment, such as the Error of a serde path, needs none.
+     */
+    private static Set<String> bareNames(final String fileText) {
+        final String code = blankCommentsAndStrings(fileText);
+        final Set<String> names = new HashSet<>();
+        final java.util.regex.Matcher matcher = IDENTIFIER.matcher(code);
+        while (matcher.find()) {
+            int before = matcher.start() - 1;
+            while (before >= 0 && Character.isWhitespace(code.charAt(before))) {
+                before--;
+            }
+            final boolean pathSegment =
+                    before >= 1
+                            && (code.charAt(before) == '.'
+                                    || (code.charAt(before) == ':' && code.charAt(before - 1) == ':'));
+            if (!pathSegment) {
+                names.add(matcher.group());
+            }
+        }
+        return names;
+    }
+
+    /** The text with every comment and string literal blanked, keeping offsets and line breaks. */
+    private static String blankCommentsAndStrings(final String text) {
+        final StringBuilder code = new StringBuilder(text);
+        int i = 0;
+        while (i < text.length()) {
+            int end;
+            if (text.startsWith("//", i)) {
+                end = text.indexOf('\n', i);
+                end = end < 0 ? text.length() : end;
+            } else if (text.startsWith("/*", i)) {
+                end = text.indexOf("*/", i + 2);
+                end = end < 0 ? text.length() : end + 2;
+            } else if (text.charAt(i) == '"') {
+                end = i + 1;
+                while (end < text.length() && text.charAt(end) != '"') {
+                    end += text.charAt(end) == '\\' ? 2 : 1;
+                }
+                end = Math.min(end + 1, text.length());
+            } else {
+                i++;
+                continue;
+            }
+            for (int k = i; k < Math.min(end, code.length()); k++) {
+                if (code.charAt(k) != '\n') {
+                    code.setCharAt(k, ' ');
+                }
+            }
+            i = end;
+        }
+        return code.toString();
+    }
+
+    /** The names of the types the file declares at the top level. */
+    private static Set<String> declaredTypeNames(final String fileText) {
+        final Set<String> names = new HashSet<>();
+        for (final String line : fileText.split("\n", -1)) {
+            final String name = declaredTypeName(line);
+            if (name != null) {
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
+    /** The index of the line after the file's leading block comment, or 0 when there is none. */
+    private static int headerEnd(final String[] lines) {
+        if (lines.length == 0 || !lines[0].startsWith("/*")) {
+            return 0;
+        }
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].contains("*/")) {
+                return i + 1;
+            }
+        }
+        return 0;
     }
 
     /**

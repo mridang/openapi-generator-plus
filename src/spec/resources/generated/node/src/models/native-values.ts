@@ -20,9 +20,7 @@ import {
   isIpv4Address,
   isIpv6Address,
 } from "../object-serializer.js";
-import { URI } from "../brand.js";
-import { Email } from "../brand.js";
-import { Decimal } from "../brand.js";
+import { URI, Email, Decimal } from "../brand.js";
 
 export class NativeValues {
   /**
