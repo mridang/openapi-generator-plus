@@ -402,6 +402,46 @@ class BetterKotlinCodegenTest {
         assertFalse(doc.contains("Holds \\\"\\\"\\\""), doc);
     }
 
+    private static final String REQUIRED_OPTIONS_SPEC =
+            String.join(
+                    "\n",
+                    "openapi: 3.0.3",
+                    "info: {title: Order, version: '1'}",
+                    "paths:",
+                    "  /pets/{petId}/reminders:",
+                    "    post:",
+                    "      operationId: scheduleReminder",
+                    "      parameters:",
+                    "        - {name: petId, in: path, required: true, schema: {type: integer, format: int64}}",
+                    "        - {name: channel, in: query, required: true, schema: {type: string}}",
+                    "      requestBody:",
+                    "        content:",
+                    "          application/json:",
+                    "            schema: {$ref: '#/components/schemas/Label'}",
+                    "      responses:",
+                    "        '200': {description: ok}",
+                    "components:",
+                    "  schemas:",
+                    "    Label: {type: string}",
+                    "");
+
+    /** A required Options object is placed ahead of an optional body, as the shared requiredFirst order does. */
+    @Test
+    void aRequiredOptionsObjectComesBeforeAnOptionalBody(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(spec, REQUIRED_OPTIONS_SPEC);
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate(
+                "kotlin-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        final String signature = lineHolding(out, "fun scheduleReminder(");
+        final int petId = signature.indexOf("petId:");
+        final int options = signature.indexOf("options:");
+        final int body = signature.indexOf("body:");
+        assertTrue(petId >= 0 && petId < options, signature);
+        assertTrue(options < body, signature);
+    }
+
     private static String lineHolding(Path out, String marker) throws IOException {
         try (Stream<Path> files = Files.walk(out)) {
             for (final Path file : files.filter(Files::isRegularFile).collect(java.util.stream.Collectors.toList())) {

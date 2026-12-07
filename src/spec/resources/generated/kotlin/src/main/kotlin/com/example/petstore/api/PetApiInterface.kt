@@ -620,15 +620,15 @@ interface PetApiInterface {
     /** The `schedulePetReminder` operation. */
     suspend fun schedulePetReminder(
         petId: Long,
-        petLabel: PetLabel? = null,
         options: SchedulePetReminderOptions,
+        petLabel: PetLabel? = null,
     ): Unit
 
     /** The `schedulePetReminder` operation with its status code, headers and body. */
     suspend fun schedulePetReminderWithHttpInfo(
         petId: Long,
-        petLabel: PetLabel? = null,
         options: SchedulePetReminderOptions,
+        petLabel: PetLabel? = null,
     ): ApiResult<Unit>
 
     /** The `setPetAvatar` operation. */

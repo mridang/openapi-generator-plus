@@ -1838,12 +1838,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 if (deco instanceof Map) {
                     final Map<String, Object> opDeco = (Map<String, Object>) deco;
                     writeResponseHeadersFile(op, opDeco);
-                    final Object sigArgs = opDeco.get("signatureArgs");
-                    if (sigArgs instanceof List) {
-                        opDeco.put(
-                                "signatureArgs",
-                                serverBeforeOptions((List<Map<String, Object>>) sigArgs));
-                    }
                 }
             }
         }
@@ -2076,34 +2070,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
         return super.postProcessSupportingFileData(objs);
-    }
-
-    /**
-     * Moves the server entry directly before the options entry.
-     *
-     * @param args the shared signature arguments (path, body, options, server)
-     * @return a new list with the server entry directly before the options entry
-     */
-    static List<Map<String, Object>> serverBeforeOptions(final List<Map<String, Object>> args) {
-        final List<Map<String, Object>> result = new ArrayList<>();
-        Map<String, Object> options = null;
-        for (final Map<String, Object> arg : args) {
-            if (Boolean.TRUE.equals(arg.get("isOptions"))) {
-                options = arg;
-            } else if (Boolean.TRUE.equals(arg.get("isServer"))) {
-                result.add(arg);
-                if (options != null) {
-                    result.add(options);
-                    options = null;
-                }
-            } else {
-                result.add(arg);
-            }
-        }
-        if (options != null) {
-            result.add(options);
-        }
-        return result;
     }
 
     /** The java.time classes the JDK marks value-based, by simple name. */

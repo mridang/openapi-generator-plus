@@ -3206,21 +3206,21 @@ class PetApi :
      */
     override suspend fun schedulePetReminder(
         petId: Long,
-        petLabel: PetLabel?,
         options: SchedulePetReminderOptions,
+        petLabel: PetLabel?,
     ) {
         schedulePetReminderWithHttpInfo(
             petId,
-            petLabel,
             options,
+            petLabel,
         )
     }
 
     /** Same as [schedulePetReminder] but returns the full [ApiResult] (status code, headers and body). */
     override suspend fun schedulePetReminderWithHttpInfo(
         petId: Long,
-        petLabel: PetLabel?,
         options: SchedulePetReminderOptions,
+        petLabel: PetLabel?,
     ): ApiResult<Unit> {
         val callTimeout: Long? = options.timeout
         val callHeaders: Map<String, String>? = options.headers

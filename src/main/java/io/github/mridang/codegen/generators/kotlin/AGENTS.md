@@ -121,9 +121,10 @@ Where: `default_api_client.mustache` (the catch that rethrows cancellation), `re
 Test: generated `DefaultApiClientTest`.
 
 ### Parameter order (S8, 2026-11-16, owner confirmation pending) - implemented
-Rule: required parameters, then server, then the optional-parameters Options object; kotlin has no per-call cancellation handle because the coroutine context carries it. Adding security never moves an argument.
-Why: adding a security scheme must not break existing server-only call sites.
-Where: `api/api.mustache`, `api/options.mustache`.
+Rule: the shared requiredFirst order (see `../AGENTS.md`): required parameters first, then the optional ones (body, server, Options object) in spec order, so a required Options object sits ahead of an optional body. Kotlin has no per-call cancellation handle because the coroutine context carries it. Adding security never moves an argument.
+Why: adding a security scheme must not break existing server-only call sites; a required argument after an optional one is the same ordering every language now shares.
+Where: `api/api.mustache`, `api/options.mustache`, `BetterKotlinCodegen` (no reorder of its own; the shared `signatureArgs` order is used as is).
+Test: `BetterKotlinCodegenTest.aRequiredOptionsObjectComesBeforeAnOptionalBody`.
 Test: generated `PetApiTest`.
 
 ### Injected transport (S9, 2026-11-16) - implemented
