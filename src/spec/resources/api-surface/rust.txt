@@ -859,7 +859,6 @@ field petstore::models::Error::message: Option<String>
 field petstore::models::Freeform::additional_properties: HashMap<String, petstore::JsonValue>
 field petstore::models::Freeform::label: Option<String>
 field petstore::models::LabelMatch::label: String
-field petstore::models::LabelNot::additional_properties: HashMap<String, petstore::JsonValue>
 field petstore::models::LabelNot::not: Box<petstore::models::LabelFilter>
 field petstore::models::Ledger::entry_id: i64
 field petstore::models::Ledger::entry_ids: Option<Vec<i64>>
@@ -2315,7 +2314,6 @@ fn petstore::models::FulfilmentState::all_values() -> Vec<petstore::models::Fulf
 fn petstore::models::LabelMatch::new(String) -> Self
 fn petstore::models::LabelMatch::with_label(self, String) -> Self
 fn petstore::models::LabelNot::new(Box<petstore::models::LabelFilter>) -> Self
-fn petstore::models::LabelNot::with_additional_properties(self, HashMap<String, petstore::JsonValue>) -> Self
 fn petstore::models::LabelNot::with_not(self, Box<petstore::models::LabelFilter>) -> Self
 fn petstore::models::Ledger::new(i64) -> Self
 fn petstore::models::Ledger::with_entry_id(self, i64) -> Self

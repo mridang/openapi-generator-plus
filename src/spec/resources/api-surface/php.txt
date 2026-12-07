@@ -1992,13 +1992,11 @@ PetstoreClient\Models\LabelMatch::public function equals(mixed $other): bool
 PetstoreClient\Models\LabelMatch::public function hash(): mixed
 PetstoreClient\Models\LabelMatch::public function withLabel(string $label): PetstoreClient\Models\LabelMatch
 PetstoreClient\Models\LabelMatch::public readonly string $label
-PetstoreClient\Models\LabelNot::public function __construct(PetstoreClient\Models\LabelFilter $not, ?Ds\Map $additionalProperties = NULL) [doc $additionalProperties: Ds\Map<string,mixed>|null]
+PetstoreClient\Models\LabelNot::public function __construct(PetstoreClient\Models\LabelFilter $not)
 PetstoreClient\Models\LabelNot::public function __toString(): string
 PetstoreClient\Models\LabelNot::public function equals(mixed $other): bool
 PetstoreClient\Models\LabelNot::public function hash(): mixed
-PetstoreClient\Models\LabelNot::public function withAdditionalProperties(Ds\Map $additionalProperties): PetstoreClient\Models\LabelNot [doc $additionalProperties: Ds\Map<string,mixed>]
 PetstoreClient\Models\LabelNot::public function withNot(PetstoreClient\Models\LabelFilter $not): PetstoreClient\Models\LabelNot
-PetstoreClient\Models\LabelNot::public readonly Ds\Map $additionalProperties [doc Ds\Map<string,mixed>]
 PetstoreClient\Models\LabelNot::public readonly PetstoreClient\Models\LabelFilter $not
 PetstoreClient\Models\Ledger::public function __construct(int $entryId, ?Ds\Vector $entryIds = NULL) [doc $entryIds: Ds\Vector<int>|null]
 PetstoreClient\Models\Ledger::public function __toString(): string

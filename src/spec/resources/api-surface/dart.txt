@@ -1095,10 +1095,9 @@ LabelMatch::String toString()
 LabelMatch::bool ==(Object other)
 LabelMatch::final String label
 LabelMatch::int get hashCode
-LabelNot::LabelNot copyWith({LabelFilter? not, Map<String, dynamic>? additionalProperties})
-LabelNot::LabelNot({required LabelFilter not, Map<String, dynamic> additionalProperties = const {}})
+LabelNot::LabelNot copyWith({LabelFilter? not})
+LabelNot::LabelNot({required LabelFilter not})
 LabelNot::LabelNot.fromJson(Map<String, dynamic> json)
-LabelNot::Map<String, dynamic> get additionalProperties
 LabelNot::Map<String, dynamic> toJson()
 LabelNot::String toString()
 LabelNot::bool ==(Object other)

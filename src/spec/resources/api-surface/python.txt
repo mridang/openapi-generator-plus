@@ -2738,7 +2738,6 @@ petstore_client.models.label_match.LabelMatch.copy_with(self: ~_ModelT, /, **cha
 petstore_client.models.label_match.LabelMatch.label: str
 petstore_client.models.label_match.LabelMatch.model_config: dict
 petstore_client.models.label_not.LabelNot.__init__(self, /, **data: Any) -> None
-petstore_client.models.label_not.LabelNot.additional_properties: dict[str, Any]
 petstore_client.models.label_not.LabelNot.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.label_not.LabelNot.model_config: dict
 petstore_client.models.label_not.LabelNot.not_: petstore_client.models.label_filter.LabelFilter (alias 'not')

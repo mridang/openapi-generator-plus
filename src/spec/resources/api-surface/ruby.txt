@@ -1524,12 +1524,10 @@ Petstore::Client::Models::LabelMatch::JSON_KEY_MAP = Hash
 Petstore::Client::Models::LabelMatch::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::LabelMatch::OPENAPI_TYPES = Hash
 Petstore::Client::Models::LabelMatch::REQUIRED_NULLABLE = Hash
-Petstore::Client::Models::LabelNot#attribute additional_properties?: untyped
 Petstore::Client::Models::LabelNot#attribute not: LabelFilter
 Petstore::Client::Models::LabelNot#inspect() [doc return: String]
 Petstore::Client::Models::LabelNot#to_s()
 Petstore::Client::Models::LabelNot#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: LabelNot]
-Petstore::Client::Models::LabelNot::ADDITIONAL_PROPERTIES = true
 Petstore::Client::Models::LabelNot::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::LabelNot::JSON_KEY_MAP = Hash
 Petstore::Client::Models::LabelNot::OPENAPI_FORMATS = Hash

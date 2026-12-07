@@ -1629,11 +1629,10 @@ PetstoreClient.LabelNot: conforms to Swift.Equatable
 PetstoreClient.LabelNot: conforms to Swift.Hashable
 PetstoreClient.LabelNot: conforms to Swift.Sendable
 PetstoreClient.LabelNot: conforms to Swift.SendableMetatype
-PetstoreClient.LabelNot: func copy(not: LabelFilter? = nil, additionalProperties: [String: AnyCodable]? = nil) -> LabelNot
+PetstoreClient.LabelNot: func copy(not: LabelFilter? = nil) -> LabelNot
 PetstoreClient.LabelNot: func encode(to: any Encoder) throws
 PetstoreClient.LabelNot: init(from: any Decoder) throws
-PetstoreClient.LabelNot: init(not: LabelFilter, additionalProperties: [String: AnyCodable] = [:])
-PetstoreClient.LabelNot: let additionalProperties: [String: AnyCodable]
+PetstoreClient.LabelNot: init(not: LabelFilter)
 PetstoreClient.Ledger: conforms to Swift.Decodable
 PetstoreClient.Ledger: conforms to Swift.Encodable
 PetstoreClient.Ledger: conforms to Swift.Equatable

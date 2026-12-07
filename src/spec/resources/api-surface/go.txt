@@ -354,7 +354,6 @@ field petstore/pkg/models.Error.Message *string `json:"message,omitempty"`
 field petstore/pkg/models.Freeform.AdditionalProperties map[string]any `json:"-"`
 field petstore/pkg/models.Freeform.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.LabelMatch.Label string `json:"label"`
-field petstore/pkg/models.LabelNot.AdditionalProperties map[string]any `json:"-"`
 field petstore/pkg/models.LabelNot.Not petstore/pkg/models.LabelFilter `json:"not"`
 field petstore/pkg/models.Ledger.EntryId int64 `json:"entryId"`
 field petstore/pkg/models.Ledger.EntryIds *[]int64 `json:"entryIds,omitempty"`
@@ -1975,10 +1974,8 @@ method (petstore/pkg/models.LabelFilter).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.LabelMatch).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.LabelMatch).String() string
 method (petstore/pkg/models.LabelMatch).WithLabel(string) petstore/pkg/models.LabelMatch
-method (petstore/pkg/models.LabelNot).GetAdditionalProperties() map[string]any
 method (petstore/pkg/models.LabelNot).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.LabelNot).String() string
-method (petstore/pkg/models.LabelNot).WithAdditionalProperties(map[string]any) petstore/pkg/models.LabelNot
 method (petstore/pkg/models.LabelNot).WithNot(petstore/pkg/models.LabelFilter) petstore/pkg/models.LabelNot
 method (petstore/pkg/models.Ledger).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Ledger).String() string

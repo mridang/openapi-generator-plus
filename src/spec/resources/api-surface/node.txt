@@ -690,16 +690,11 @@ LabelMatch.static readonly __requiredNullableFields: ReadonlySet<string>
 LabelMatch.static readonly __stringDecimalFields: ReadonlySet<string>
 LabelMatch.static readonly __uuidFields: ReadonlySet<string>
 LabelMatch.with(patch: Partial<LabelMatch>): LabelMatch
-LabelNot.[key: string]: unknown
 LabelNot.__validate(): void
 LabelNot.constructor(data?: Partial<LabelNot>)
 LabelNot.equals(other: unknown): boolean
-LabelNot.get additionalProperties: Record<string, unknown>
 LabelNot.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 LabelNot.readonly not: LabelFilter
-LabelNot.static __additionalPropertiesKeyOf(instance: object): { value: unknown; } | undefined
-LabelNot.static __holdAdditionalPropertiesKey(instance: object, value: unknown): void
-LabelNot.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
 LabelNot.static readonly __decimalFields: ReadonlySet<string>
 LabelNot.static readonly __propertyNames: ReadonlySet<string>
 LabelNot.static readonly __requiredNullableFields: ReadonlySet<string>

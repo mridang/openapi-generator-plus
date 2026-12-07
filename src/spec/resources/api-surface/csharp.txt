@@ -1927,7 +1927,6 @@ PetstoreClient.Models.LabelNot: protected virtual System.Type EqualityContract {
 PetstoreClient.Models.LabelNot: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.LabelNot: public .ctor()
 PetstoreClient.Models.LabelNot: public .ctor(PetstoreClient.Models.LabelFilter not)
-PetstoreClient.Models.LabelNot: public System.Collections.Generic.Dictionary<string, object> AdditionalProperties { get; init; }
 PetstoreClient.Models.LabelNot: public override bool Equals(object? obj)
 PetstoreClient.Models.LabelNot: public override int GetHashCode()
 PetstoreClient.Models.LabelNot: public override string ToString()
