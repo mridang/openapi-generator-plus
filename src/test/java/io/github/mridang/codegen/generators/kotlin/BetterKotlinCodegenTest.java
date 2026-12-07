@@ -473,6 +473,21 @@ class BetterKotlinCodegenTest {
                     .map(this::renderSchemeAuthenticator)
                     .collect(java.util.stream.Collectors.toList());
         }
+
+        String renderConstraintValidator() {
+            additionalProperties().put("invokerPackage", "com.example.client");
+            return renderOptionsTemplate("constraint_validator.mustache", new java.util.HashMap<>());
+        }
+    }
+
+    /* The validator reads the Uuid properties of the models it checks, and a file that names Uuid
+     * without the opt-in does not compile (the same opt-in the model and API files carry). */
+    @Test
+    void theConstraintValidatorOptsInToTheUuidApi() {
+        assertTrue(
+                new MultiFlowRenderer()
+                        .renderConstraintValidator()
+                        .contains("@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)"));
     }
 
     /* D190 - a flow after the first gets its own class, which renders the metadata URL too. */
