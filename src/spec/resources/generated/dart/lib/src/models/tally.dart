@@ -17,8 +17,6 @@ import 'medication.dart';
 class Tally {
   final Object? _value;
 
-  const Tally._(this._value);
-
   /// Wraps a variant value, so a oneOf body can be built in code and not
   /// only decoded from JSON.
   const Tally(Object? actualInstance) : _value = actualInstance;
@@ -64,10 +62,10 @@ class Tally {
       );
     }
     try {
-      return Tally._(deserializeMap(json, (Object? e) => readInt32(e)));
+      return Tally(deserializeMap(json, (Object? e) => readInt32(e)));
     } catch (_) {}
     try {
-      return Tally._(Medication.fromJson(json));
+      return Tally(Medication.fromJson(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

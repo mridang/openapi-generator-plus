@@ -21,8 +21,6 @@ class DefaultsMeasure {
   /// generated model instance. Never null once constructed from the wire.
   final Object? _value;
 
-  const DefaultsMeasure._(this._value);
-
   /// Wraps an already-decoded value. The value must match one of the
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
   const DefaultsMeasure(Object? actualInstance) : _value = actualInstance;
@@ -63,10 +61,10 @@ class DefaultsMeasure {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory DefaultsMeasure.fromJson(Object? json) {
     try {
-      return DefaultsMeasure._(json as String);
+      return DefaultsMeasure(json as String);
     } catch (_) {}
     try {
-      return DefaultsMeasure._(json as int);
+      return DefaultsMeasure(json as int);
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape — surface a SerializationException rather than

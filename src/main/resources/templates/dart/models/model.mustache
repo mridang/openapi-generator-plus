@@ -1065,8 +1065,6 @@ class {{classname}} {
   /// generated model instance. Never null once constructed from the wire.
   final Object? _value;
 
-  const {{classname}}._(this._value);
-
   /// Wraps an already-decoded value. The value must match one of the
   /// declared oneOf variants; it is re-encoded verbatim by [toJson].
   const {{classname}}(Object? actualInstance) : _value = actualInstance;
@@ -1091,7 +1089,7 @@ class {{classname}} {
 {{#composedSchemas}}
 {{#oneOf}}
     try {
-      return {{classname}}._(
+      return {{classname}}(
 {{#isByteArray}}
         decodeBase64(json as String),
 {{/isByteArray}}
@@ -1193,8 +1191,6 @@ class {{classname}} {
   /// generated model instance. Never null once constructed from the wire.
   final Object? _value;
 
-  const {{classname}}._(this._value);
-
   /// Wraps an already-decoded value. The value must match one of the
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
   const {{classname}}(Object? actualInstance) : _value = actualInstance;
@@ -1219,7 +1215,7 @@ class {{classname}} {
 {{#composedSchemas}}
 {{#anyOf}}
     try {
-      return {{classname}}._(
+      return {{classname}}(
 {{#isByteArray}}
         decodeBase64(json as String),
 {{/isByteArray}}
@@ -1321,8 +1317,6 @@ class {{classname}} {
 class {{classname}} {
   final Object? _value;
 
-  const {{classname}}._(this._value);
-
   /// Wraps a variant value, so a oneOf body can be built in code and not
   /// only decoded from JSON.
   const {{classname}}(Object? actualInstance) : _value = actualInstance;
@@ -1370,12 +1364,12 @@ class {{classname}} {
     switch (disc) {
 {{#mappedModels}}
       case '{{{mappingName}}}':
-        return {{classname}}._({{{modelName}}}.fromJson(json));
+        return {{classname}}({{{modelName}}}.fromJson(json));
 {{/mappedModels}}
 {{#vendorExtensions.discriminatorDefault}}
       default:
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
-        return {{classname}}._({{vendorExtensions.discriminatorDefault}}.fromJson(json));
+        return {{classname}}({{vendorExtensions.discriminatorDefault}}.fromJson(json));
     }
 {{/vendorExtensions.discriminatorDefault}}
 {{^vendorExtensions.discriminatorDefault}}
@@ -1393,7 +1387,7 @@ class {{classname}} {
 {{#composedSchemas}}
 {{#oneOf}}
     try {
-      return {{classname}}._({{{vendorExtensions.dartVariantDecode}}});
+      return {{classname}}({{{vendorExtensions.dartVariantDecode}}});
     } catch (_) {}
 {{/oneOf}}
 {{/composedSchemas}}

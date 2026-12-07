@@ -21,8 +21,6 @@ class SetPetAvatarThumbnailRequest {
   /// generated model instance. Never null once constructed from the wire.
   final Object? _value;
 
-  const SetPetAvatarThumbnailRequest._(this._value);
-
   /// Wraps an already-decoded value. The value must match one of the
   /// declared oneOf variants; it is re-encoded verbatim by [toJson].
   const SetPetAvatarThumbnailRequest(Object? actualInstance)
@@ -40,10 +38,10 @@ class SetPetAvatarThumbnailRequest {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory SetPetAvatarThumbnailRequest.fromJson(Object? json) {
     try {
-      return SetPetAvatarThumbnailRequest._(decodeBase64(json as String));
+      return SetPetAvatarThumbnailRequest(decodeBase64(json as String));
     } catch (_) {}
     try {
-      return SetPetAvatarThumbnailRequest._(
+      return SetPetAvatarThumbnailRequest(
         (json as List).map((e) => decodeBase64(e as String)).toList(),
       );
     } catch (_) {}

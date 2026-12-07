@@ -18,8 +18,6 @@ import 'surgery.dart';
 class TreatmentChoice {
   final Object? _value;
 
-  const TreatmentChoice._(this._value);
-
   /// Wraps a variant value, so a oneOf body can be built in code and not
   /// only decoded from JSON.
   const TreatmentChoice(Object? actualInstance) : _value = actualInstance;
@@ -77,10 +75,10 @@ class TreatmentChoice {
       );
     }
     try {
-      return TreatmentChoice._(Medication.fromJson(json));
+      return TreatmentChoice(Medication.fromJson(json));
     } catch (_) {}
     try {
-      return TreatmentChoice._(Surgery.fromJson(json));
+      return TreatmentChoice(Surgery.fromJson(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

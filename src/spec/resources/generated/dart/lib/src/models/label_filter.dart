@@ -18,8 +18,6 @@ import 'label_not.dart';
 class LabelFilter {
   final Object? _value;
 
-  const LabelFilter._(this._value);
-
   /// Wraps a variant value, so a oneOf body can be built in code and not
   /// only decoded from JSON.
   const LabelFilter(Object? actualInstance) : _value = actualInstance;
@@ -77,10 +75,10 @@ class LabelFilter {
       );
     }
     try {
-      return LabelFilter._(LabelMatch.fromJson(json));
+      return LabelFilter(LabelMatch.fromJson(json));
     } catch (_) {}
     try {
-      return LabelFilter._(LabelNot.fromJson(json));
+      return LabelFilter(LabelNot.fromJson(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

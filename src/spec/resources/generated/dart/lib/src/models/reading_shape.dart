@@ -21,8 +21,6 @@ class ReadingShape {
   /// generated model instance. Never null once constructed from the wire.
   final Object? _value;
 
-  const ReadingShape._(this._value);
-
   /// Wraps an already-decoded value. The value must match one of the
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
   const ReadingShape(Object? actualInstance) : _value = actualInstance;
@@ -39,10 +37,10 @@ class ReadingShape {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory ReadingShape.fromJson(Object? json) {
     try {
-      return ReadingShape._((json as List).map((e) => e as String).toList());
+      return ReadingShape((json as List).map((e) => e as String).toList());
     } catch (_) {}
     try {
-      return ReadingShape._(
+      return ReadingShape(
         (json as Map).map((k, v) => MapEntry(k as String, v as String)),
       );
     } catch (_) {}

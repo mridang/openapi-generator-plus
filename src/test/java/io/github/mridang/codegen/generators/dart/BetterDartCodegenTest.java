@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.media.ArraySchema;
@@ -624,6 +625,31 @@ class BetterDartCodegenTest {
     assertThat(property.vendorExtensions.get("dartEnumClass")).isEqualTo(true);
     assertThat(property.defaultValue)
         .isEqualTo("const <DefaultsModesEnum>[DefaultsModesEnum.low, DefaultsModesEnum.high]");
+  }
+
+  @Test
+  void aOneOfWithADiscriminatorButNoMappingDeclaresNoPrivateConstructor(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Shapes\n  version: '1'\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n"
+            + "    Shape:\n      oneOf:\n"
+            + "        - $ref: '#/components/schemas/Circle'\n"
+            + "        - $ref: '#/components/schemas/Square'\n"
+            + "      discriminator:\n        propertyName: kind\n"
+            + "    Circle:\n      type: object\n      required: [kind]\n"
+            + "      properties:\n        kind: {type: string}\n"
+            + "    Square:\n      type: object\n      required: [kind]\n"
+            + "      properties:\n        kind: {type: string}\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "shapes", "skipFormatter", "true"), out, spec.toString());
+    final String shape = Files.readString(out.resolve("lib/src/models/shape.dart"));
+    assertThat(shape).doesNotContain("const Shape._(");
   }
 
   @Test

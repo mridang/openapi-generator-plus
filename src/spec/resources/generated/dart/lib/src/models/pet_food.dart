@@ -18,8 +18,6 @@ import 'wet_food.dart';
 class PetFood {
   final Object? _value;
 
-  const PetFood._(this._value);
-
   /// Wraps a variant value, so a oneOf body can be built in code and not
   /// only decoded from JSON.
   const PetFood(Object? actualInstance) : _value = actualInstance;
@@ -84,9 +82,9 @@ class PetFood {
     }
     switch (disc) {
       case 'dry':
-        return PetFood._(DryFood.fromJson(json));
+        return PetFood(DryFood.fromJson(json));
       case 'wet':
-        return PetFood._(WetFood.fromJson(json));
+        return PetFood(WetFood.fromJson(json));
       default:
         /* 4.7 — discriminator value not in the listed mappings.
            Throw a SerializationException instead of falling through, so

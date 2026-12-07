@@ -18,8 +18,6 @@ import 'packet.dart';
 class Parcel {
   final Object? _value;
 
-  const Parcel._(this._value);
-
   /// Wraps a variant value, so a oneOf body can be built in code and not
   /// only decoded from JSON.
   const Parcel(Object? actualInstance) : _value = actualInstance;
@@ -79,12 +77,12 @@ class Parcel {
     final disc = json['kind'];
     switch (disc) {
       case 'letter':
-        return Parcel._(Letter.fromJson(json));
+        return Parcel(Letter.fromJson(json));
       case 'packet':
-        return Parcel._(Packet.fromJson(json));
+        return Parcel(Packet.fromJson(json));
       default:
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
-        return Parcel._(Letter.fromJson(json));
+        return Parcel(Letter.fromJson(json));
     }
   }
 
