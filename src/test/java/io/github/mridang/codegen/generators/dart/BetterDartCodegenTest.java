@@ -653,6 +653,36 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  void aListOfMapsIsWrittenThroughEachMapsValuesAndNotByCallingToJsonOnTheMap(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Rows\n  version: '1'\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n"
+            + "    Cell:\n      type: object\n      required: [v]\n"
+            + "      properties:\n        v: {type: string}\n"
+            + "    Page:\n      type: object\n      required: [data]\n"
+            + "      properties:\n"
+            + "        data:\n          type: array\n          items:\n"
+            + "            type: object\n            additionalProperties:\n"
+            + "              $ref: '#/components/schemas/Cell'\n"
+            + "        extra:\n          type: array\n          items:\n"
+            + "            type: object\n            additionalProperties:\n"
+            + "              $ref: '#/components/schemas/Cell'\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "rows", "skipFormatter", "true"), out, spec.toString());
+    final String page = Files.readString(out.resolve("lib/src/models/page.dart"));
+    assertThat(page).doesNotContain("data.map((e) => e.toJson())");
+    assertThat(page).doesNotContain("extra?.map((e) => e.toJson())");
+    assertThat(page).contains("wireJson(data)");
+    assertThat(page).contains("wireJson(extra)");
+  }
+
+  @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterDartCodegen codegen = new BetterDartCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(

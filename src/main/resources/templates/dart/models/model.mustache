@@ -745,7 +745,13 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
     json['{{baseName}}'] = wireJson({{name}});
 {{/isArray}}
 {{^isArray}}
+{{#isMap}}
+{{! A map element has no toJson of its own; wireJson writes each of its values. }}
+    json['{{baseName}}'] = wireJson({{name}});
+{{/isMap}}
+{{^isMap}}
     json['{{baseName}}'] = wireList({{name}}, {{name}}.map((e) => {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}ToJson(e){{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}e.toJson(){{/vendorExtensions.dartTupleCodec}}));
+{{/isMap}}
 {{/isArray}}
 {{/isPrimitiveType}}
 {{/isByteArray}}
@@ -863,7 +869,12 @@ enum {{vendorExtensions.dartOwner}}{{enumName}} {
 {{/vendorExtensions.isDecimalString}}{{/vendorExtensions.isDuration}}{{/isUuid}}{{/isDate}}{{/isDateTime}}
 {{/isPrimitiveType}}
 {{^isPrimitiveType}}
+{{#isMap}}
+      json['{{baseName}}'] = wireJson({{name}});
+{{/isMap}}
+{{^isMap}}
       json['{{baseName}}'] = wireListOrNull({{name}}, {{name}}?.map((e) => {{#vendorExtensions.dartTupleCodec}}{{vendorExtensions.dartTupleCodec}}ToJson(e){{/vendorExtensions.dartTupleCodec}}{{^vendorExtensions.dartTupleCodec}}e.toJson(){{/vendorExtensions.dartTupleCodec}}));
+{{/isMap}}
 {{/isPrimitiveType}}
 {{/isByteArray}}
 {{/items}}
