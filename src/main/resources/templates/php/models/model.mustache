@@ -285,9 +285,14 @@ class {{classname}} implements \Ds\Hashable
 {{#discriminator}}
 {{#vendorExtensions.discriminatorDefault}}
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
+{{#hasMappedModels}}
         $discValue = is_array($data) ? ($data[self::DISCRIMINATOR_PROPERTY] ?? null) : null;
         $class = (is_string($discValue) ? (self::DISCRIMINATOR_MAPPING[$discValue] ?? null) : null)
             ?? \{{modelPackage}}\{{vendorExtensions.discriminatorDefault}}::class;
+{{/hasMappedModels}}
+{{^hasMappedModels}}
+        $class = \{{modelPackage}}\{{vendorExtensions.discriminatorDefault}}::class;
+{{/hasMappedModels}}
         return new self(\{{invokerPackage}}\ObjectSerializer::deserialize($data, $class));
 {{/vendorExtensions.discriminatorDefault}}
 {{^vendorExtensions.discriminatorDefault}}
@@ -309,6 +314,7 @@ class {{classname}} implements \Ds\Hashable
             );
         }
         $discValue = $data[self::DISCRIMINATOR_PROPERTY];
+{{#hasMappedModels}}
         $class = self::DISCRIMINATOR_MAPPING[$discValue] ?? null;
         if ($class === null) {
             throw new \InvalidArgumentException(
@@ -316,6 +322,12 @@ class {{classname}} implements \Ds\Hashable
             );
         }
         return new self(\{{invokerPackage}}\ObjectSerializer::deserialize($data, $class));
+{{/hasMappedModels}}
+{{^hasMappedModels}}
+        throw new \InvalidArgumentException(
+            "Unknown discriminator value '$discValue' for " . self::class
+        );
+{{/hasMappedModels}}
 {{/vendorExtensions.discriminatorDefault}}
 {{/discriminator}}
 {{^discriminator}}
@@ -535,6 +547,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      */
     public static function subtypeClass(array $payload): string
     {
+{{#hasMappedModels}}
 {{#vendorExtensions.discriminatorDefault}}
         /* defaultMapping (D187): a missing or unlisted value is the default variant. */
         $discValue = $payload[self::DISCRIMINATOR_PROPERTY] ?? null;
@@ -563,6 +576,23 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
             );
         }
         return $class;
+{{/hasMappedModels}}
+{{^hasMappedModels}}
+{{#vendorExtensions.discriminatorDefault}}
+        return \{{modelPackage}}\{{vendorExtensions.discriminatorDefault}}::class;
+{{/vendorExtensions.discriminatorDefault}}
+{{^vendorExtensions.discriminatorDefault}}
+        if (!isset($payload[self::DISCRIMINATOR_PROPERTY])) {
+            throw new \InvalidArgumentException(
+                "Missing discriminator field '" . self::DISCRIMINATOR_PROPERTY
+                . "' in " . self::class . " payload"
+            );
+        }
+        throw new \InvalidArgumentException(
+            "Unknown discriminator value for " . self::class
+        );
+{{/vendorExtensions.discriminatorDefault}}
+{{/hasMappedModels}}
     }
 
 {{/discriminator}}

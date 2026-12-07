@@ -872,4 +872,42 @@ class BetterPHPCodegenTest {
     assertThat(model).contains("enum AllowanceWeightEnum\n{");
     assertThat(model).contains("public static function tryFrom(float $value): ?self");
   }
+
+  @Test
+  @DisplayName("a discriminator that maps no variant does not look up an empty mapping")
+  void anUnmappedDiscriminatorDoesNotLookUpAnEmptyMapping(@TempDir Path tmp) throws IOException {
+    final String spec =
+        String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info: {title: Unmapped, version: '1'}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Track: {type: object, properties: {type: {type: string}, name: {type: string}}}",
+            "    Episode: {type: object, properties: {type: {type: string}, show: {type: string}}}",
+            "    Item:",
+            "      oneOf:",
+            "        - $ref: '#/components/schemas/Track'",
+            "        - $ref: '#/components/schemas/Episode'",
+            "      discriminator:",
+            "        propertyName: type",
+            "");
+    final Path specFile = tmp.resolve("openapi.yaml");
+    Files.writeString(specFile, spec);
+    final Path out = tmp.resolve("out");
+    ProbeGenerator.generate(
+            "php-plus",
+            Map.of("invokerPackage", "UnmappedClient", "skipFormatter", "true"),
+            out,
+            specFile.toString());
+
+    final String model = Files.readString(out.resolve("lib/Models/Item.php"));
+    assertFalse(
+            model.contains("self::DISCRIMINATOR_MAPPING[$discValue]"),
+            "no lookup into the empty DISCRIMINATOR_MAPPING constant");
+    assertTrue(
+            model.contains("Unknown discriminator value '$discValue' for "),
+            "an unmapped discriminator value is refused");
+  }
 }

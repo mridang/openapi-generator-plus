@@ -2911,6 +2911,12 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             && model.getComposedSchemas().getOneOf().stream().anyMatch(
                                     BetterPHPCodegen::holdsBytes));
             modelMap.put("unionVariants", unionVariants(model));
+            /* A discriminator with no mapped variant (a oneOf whose discriminator names no
+             * schema) renders an empty DISCRIMINATOR_MAPPING. PHPStan types the literal `[]`
+             * as array{}, so a lookup into it is an error; the template does not emit one. */
+            modelMap.put("hasMappedModels", model.discriminator != null
+                    && model.discriminator.getMappedModels() != null
+                    && !model.discriminator.getMappedModels().isEmpty());
             if (model.vars == null) {
                 continue;
             }
