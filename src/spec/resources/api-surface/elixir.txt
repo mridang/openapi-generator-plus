@@ -529,7 +529,7 @@
 @type PetstoreClient.Models.GeoPoint.t() :: {float(), float(), String.t()}
 @type PetstoreClient.Models.LabelFilter.t() :: term()
 @type PetstoreClient.Models.LabelMatch.t() :: %PetstoreClient.Models.LabelMatch{label: String.t()}
-@type PetstoreClient.Models.LabelNot.t() :: %PetstoreClient.Models.LabelNot{_not: PetstoreClient.Models.LabelFilter.t(), additional_properties: %{required(String.t()) => any()}}
+@type PetstoreClient.Models.LabelNot.t() :: %PetstoreClient.Models.LabelNot{_not: PetstoreClient.Models.LabelFilter.t()}
 @type PetstoreClient.Models.Ledger.t() :: %PetstoreClient.Models.Ledger{entry_id: integer(), entry_ids: [integer()] | nil}
 @type PetstoreClient.Models.Letter.t() :: %PetstoreClient.Models.Letter{kind: String.t(), pages: integer() | nil, route: PetstoreClient.Models.LetterRoute.t() | nil}
 @type PetstoreClient.Models.LetterRoute.t() :: {String.t(), integer()}
@@ -1351,7 +1351,6 @@ def PetstoreClient.Models.LabelMatch.json_key_order/0 () :: [String.t()]
 def PetstoreClient.Models.LabelMatch.openapi_types/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.LabelMatch.required_fields/0 () :: [String.t()]
 def PetstoreClient.Models.LabelMatch.required_nullable_fields/0 () :: [String.t()]
-def PetstoreClient.Models.LabelNot.additional_properties/0
 def PetstoreClient.Models.LabelNot.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.LabelNot.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.LabelNot.json_key_order/0 () :: [String.t()]
