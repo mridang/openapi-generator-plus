@@ -675,6 +675,19 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>From Erlang/OTP 27 the pattern {@code 0.0} matches only {@code +0.0}, and the compiler warns
+     * about it, which fails {@code --warnings-as-errors}. The zero member of a number enum is therefore
+     * written {@code +0.0}: the same value in {@code value/1} and in the {@code from_value/1} clause.
+     */
+    @Override
+    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
+        final String literal = super.formatEnumLiteral(kind, value);
+        return kind == EnumValueKind.NUMBER && "0.0".equals(literal) ? "+0.0" : literal;
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String getArrayTypeTemplate() {

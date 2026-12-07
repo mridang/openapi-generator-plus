@@ -407,4 +407,14 @@ class BetterElixirCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+  @Test
+  @DisplayName("the zero member of a number enum is +0.0, which OTP 27 matches without a warning")
+  void aZeroNumberEnumMemberIsWrittenAsPositiveZero() {
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    assertEquals("+0.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "0", false));
+    assertEquals("+0.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "0.0", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("0", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "0", false));
+  }
 }
