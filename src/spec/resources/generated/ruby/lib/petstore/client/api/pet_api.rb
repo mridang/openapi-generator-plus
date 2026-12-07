@@ -2712,6 +2712,78 @@ module Petstore::Client
         )
       end
 
+      # Schedule a reminder for a pet
+      # @param pet_id [Integer]
+      # @param pet_label [PetLabel]
+      # @param options [SchedulePetReminderOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [nil]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def schedule_pet_reminder(pet_id, options, pet_label = nil)
+        schedule_pet_reminder_with_http_info(pet_id, options, pet_label).data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      # @raise [::Petstore::Client::Errors::NotFoundError] on HTTP 404
+      def schedule_pet_reminder_with_http_info(pet_id, options, pet_label = nil)
+        if pet_id.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'pet_id' when calling PetApi.schedule_pet_reminder"
+        end
+
+        if options.nil? || options.channel.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'channel' when calling PetApi.schedule_pet_reminder"
+        end
+
+        if options.channel == ''
+          raise ArgumentError,
+                "Missing the required parameter 'channel' when calling PetApi.schedule_pet_reminder"
+        end
+
+        path = '/pet/{petId}/reminder'
+        path = path.gsub('{petId}', ::Petstore::Client::ValueSerializer.serialize_styled('petId', pet_id, :path, 'Integer', nil, 'simple', false).to_s)
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        unless options.nil? || options.snooze_minutes.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'snoozeMinutes', options.snooze_minutes, 'Integer', nil, 'form', true,
+              false
+            )
+          )
+        end
+        unless options.nil? || options.channel.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'channel', options.channel, 'String', nil, 'form', true,
+              false
+            )
+          )
+        end
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        # A oneOf union body resolves to a bare Ruby value (e.g. a
+        # `format: byte` variant is a plain base64-bearing String), so the
+        # union's own wire-form rules are re-applied here before
+        # serialization. #encode_oneof_body is a no-op for non-union bodies
+        # (primitives, plain models) and for discriminated / model-ref unions,
+        # whose resolved value already serializes correctly.
+        request_body = ::Petstore::Client::ObjectSerializer.encode_oneof_body(pet_label, 'PetLabel')
+        invoke_api_for_result(
+          :POST, path, query_params, header_params, request_body,
+          [],
+          'application/json',
+          nil,
+          scheme_authenticator('petStoreBasic', 'petStoreBearer'),
+          operation_id: 'PetApi.schedule_pet_reminder',
+          spec_operation_id: 'schedulePetReminder',
+          url_template: '/pet/{petId}/reminder',
+          request_options: options
+        )
+      end
+
       # Set the pet's profile photo
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # @param pet_id [Integer]

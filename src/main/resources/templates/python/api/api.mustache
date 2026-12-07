@@ -86,26 +86,18 @@ class {{classname}}Protocol(Protocol):
 {{#isBody}}
         {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}] = None{{/nullable}},
 {{/isBody}}
-{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
 {{#isOptions}}
+{{^nullable}}
         {{paramName}}: {{{dataType}}},
+{{/nullable}}
+{{#nullable}}
+        {{paramName}}: Optional[{{{dataType}}}] = None,
+{{/nullable}}
 {{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-{{/vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
 {{#isServer}}
         {{paramName}}: Optional['{{{dataType}}}'] = None,
 {{/isServer}}
 {{/vendorExtensions.op.signatureArgs}}
-{{^vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
-        {{paramName}}: Optional[{{{dataType}}}] = None,
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-{{/vendorExtensions.op.optionsParamRequired}}
 {{#vendorExtensions.hasMultipleConsumes}}
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.hasMultipleConsumes}}
@@ -122,26 +114,18 @@ class {{classname}}Protocol(Protocol):
 {{#isBody}}
         {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}] = None{{/nullable}},
 {{/isBody}}
-{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
 {{#isOptions}}
+{{^nullable}}
         {{paramName}}: {{{dataType}}},
+{{/nullable}}
+{{#nullable}}
+        {{paramName}}: Optional[{{{dataType}}}] = None,
+{{/nullable}}
 {{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-{{/vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
 {{#isServer}}
         {{paramName}}: Optional['{{{dataType}}}'] = None,
 {{/isServer}}
 {{/vendorExtensions.op.signatureArgs}}
-{{^vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
-        {{paramName}}: Optional[{{{dataType}}}] = None,
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-{{/vendorExtensions.op.optionsParamRequired}}
 {{#vendorExtensions.hasMultipleConsumes}}
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.hasMultipleConsumes}}
@@ -278,26 +262,18 @@ class {{classname}}(BaseApi):
 {{#isBody}}
         {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}] = None{{/nullable}},
 {{/isBody}}
-{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
 {{#isOptions}}
+{{^nullable}}
         {{paramName}}: {{{dataType}}},
+{{/nullable}}
+{{#nullable}}
+        {{paramName}}: Optional[{{{dataType}}}] = None,
+{{/nullable}}
 {{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-{{/vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
 {{#isServer}}
         {{paramName}}: Optional['{{{dataType}}}'] = None,
 {{/isServer}}
 {{/vendorExtensions.op.signatureArgs}}
-{{^vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
-        {{paramName}}: Optional[{{{dataType}}}] = None,
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-{{/vendorExtensions.op.optionsParamRequired}}
 {{#vendorExtensions.hasMultipleConsumes}}
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.hasMultipleConsumes}}
@@ -353,7 +329,7 @@ class {{classname}}(BaseApi):
             {{paramName}},
 {{/isPath}}
 {{#isBody}}
-            {{paramName}},
+            {{paramName}}={{paramName}},
 {{/isBody}}
 {{#isOptions}}
             options=options,
@@ -393,26 +369,18 @@ class {{classname}}(BaseApi):
 {{#isBody}}
         {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}] = None{{/nullable}},
 {{/isBody}}
-{{/vendorExtensions.op.signatureArgs}}
-{{#vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
 {{#isOptions}}
+{{^nullable}}
         {{paramName}}: {{{dataType}}},
+{{/nullable}}
+{{#nullable}}
+        {{paramName}}: Optional[{{{dataType}}}] = None,
+{{/nullable}}
 {{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-{{/vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
 {{#isServer}}
         {{paramName}}: Optional['{{{dataType}}}'] = None,
 {{/isServer}}
 {{/vendorExtensions.op.signatureArgs}}
-{{^vendorExtensions.op.optionsParamRequired}}
-{{#vendorExtensions.op.signatureArgs}}
-{{#isOptions}}
-        {{paramName}}: Optional[{{{dataType}}}] = None,
-{{/isOptions}}
-{{/vendorExtensions.op.signatureArgs}}
-{{/vendorExtensions.op.optionsParamRequired}}
 {{#vendorExtensions.hasMultipleConsumes}}
         request_content_type: Optional[str] = None,
 {{/vendorExtensions.hasMultipleConsumes}}
@@ -452,7 +420,7 @@ class {{classname}}(BaseApi):
             {{paramName}},
 {{/isPath}}
 {{#isBody}}
-            {{paramName}},
+            {{paramName}}={{paramName}},
 {{/isBody}}
 {{#isOptions}}
             options=options,

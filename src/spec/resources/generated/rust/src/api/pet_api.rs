@@ -6073,6 +6073,200 @@ impl PetApi {
         self.base.invoke_api_for_empty_result(params).await
     }
 
+    /// Schedule a reminder for a pet
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// # Errors
+    ///
+    /// The status that arrived picks the variant of [`Error`](crate::Error), which holds:
+    /// * HTTP 404: [`NotFoundError`](crate::errors::NotFoundError)
+    pub async fn schedule_pet_reminder(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> Result<(), crate::Error> {
+        let result = self
+            .schedule_pet_reminder_with_http_info(pet_id, pet_label, options)
+            .await?;
+        let _ = result;
+        Ok(())
+    }
+
+    /// Performs the schedule_pet_reminder operation and returns the full API result.
+    pub async fn schedule_pet_reminder_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> Result<ApiResult<()>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.schedule_pet_reminder_invoke(pet_id, pet_label, options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the schedule_pet_reminder operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn schedule_pet_reminder_invoke(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<()>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+
+        let mut path = "/pet/{petId}/reminder".to_string();
+        if let Some(SerializedValue::Single(v)) = value_serializer::serialize_styled(
+            "petId",
+            Some(&object_serializer::stringify_param(
+                &pet_id, "simple", false,
+            )?),
+            None,
+            "path",
+            "i64",
+            "",
+            "simple",
+            false,
+        ) {
+            /* `serialize_styled` already percent-encodes path segments (preserving
+             * the OAS 3.0 matrix/label/simple sub-delimiters), so substitute the
+             * serializer output directly — re-encoding here would double-encode
+             * (a space would become %2520, a slash %252F). */
+            path = path.replace("{petId}", &v);
+        }
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.snooze_minutes {
+                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, false));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "snoozeMinutes",
+                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    None,
+                    "query",
+                    "i64",
+                    "",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("snoozeMinutes".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("snoozeMinutes".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        /* Required query parameter: the caller must supply it via Options. A
+         * missing Options is a programming error and is rejected up front,
+         * matching the required-param validation the other SDKs perform. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(
+                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                    "Missing the required parameter '{}' when calling PetApi.schedule_pet_reminder",
+                    "channel"
+                )),
+            )
+        })?;
+
+        /* A required string must not be empty: an empty string is not a present
+         * value for a required parameter, so reject it like the other SDKs. */
+        if opts.channel.is_empty() {
+            return Err(Box::new(
+                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                    "Missing the required parameter '{}' when calling PetApi.schedule_pet_reminder",
+                    "channel"
+                )),
+            ));
+        }
+
+        /* An object-valued parameter in form style with explode=true becomes one
+         * `name=value` pair per property, in declaration order (D47). */
+        let object_pairs = object_serializer::object_query_pairs(&opts.channel, "form", true)?;
+        if let Some(pairs) = object_pairs {
+            for (k, v) in pairs {
+                query_params.push((k, v, false));
+            }
+        } else if let Some(serialized) = value_serializer::serialize_styled(
+            "channel",
+            Some(&object_serializer::stringify_param(
+                &opts.channel,
+                "form",
+                true,
+            )?),
+            None,
+            "query",
+            "String",
+            "",
+            "form",
+            true,
+        ) {
+            match serialized {
+                SerializedValue::Single(v) => {
+                    query_params.push(("channel".to_string(), v, false));
+                }
+                SerializedValue::Multi(values) => {
+                    for v in values {
+                        query_params.push(("channel".to_string(), v, false));
+                    }
+                }
+            }
+        }
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        /* Optional (not-`required`) request body. The parameter is
+         * `Option<PetLabel>`; when the caller passes `None` we send NO
+         * body at all (and invoke_api drops the Content-Type) rather than
+         * serializing a literal JSON `null`, which a strict server may reject or
+         * treat differently from an absent body. */
+        let mut request_body: Option<Vec<u8>> = None;
+        if let Some(body) = &pet_label {
+            self.base.validate_request_body(body)?;
+            request_body = Some(object_serializer::serialize(body)?.into_bytes());
+        }
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.schedule_pet_reminder",
+            method: "POST",
+            path: &path,
+            operation_id: "schedulePetReminder",
+            url_template: "/pet/{petId}/reminder",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec![],
+            content_type: request_content_type,
+            return_type: "",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* This operation inherits the global security requirement; pass
+             * None so BaseApi falls back to the client-level authenticator. */
+            auth: None,
+        };
+
+        self.base.invoke_api_for_empty_result(params).await
+    }
+
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -7820,6 +8014,18 @@ pub trait PetApiTrait {
         pet_id: i64,
         options: Option<&RegisterPetWebhookOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn schedule_pet_reminder(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>>;
+    fn schedule_pet_reminder_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
     fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -8595,6 +8801,23 @@ impl PetApiTrait for PetApi {
         options: Option<&RegisterPetWebhookOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::register_pet_webhook_with_http_info(self, pet_id, options)
+    }
+    fn schedule_pet_reminder(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> impl Future<Output = Result<(), crate::Error>> {
+        PetApi::schedule_pet_reminder(self, pet_id, pet_label, options)
+    }
+
+    fn schedule_pet_reminder_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
+        PetApi::schedule_pet_reminder_with_http_info(self, pet_id, pet_label, options)
     }
     fn set_pet_avatar(
         &self,

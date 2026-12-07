@@ -5055,6 +5055,143 @@ public class PetApi : BaseApi, IPetApi
     }
 
     /// <summary>
+    /// Schedule a reminder for a pet
+    /// </summary>
+    /// <param name="petId"></param>
+    /// <param name="petLabel"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task SchedulePetReminderAsync(
+        long petId,
+        SchedulePetReminderOptions options,
+        PetLabel? petLabel,
+        CancellationToken cancellationToken = default
+    )
+    {
+        Task<ApiResult<object?>> task = SchedulePetReminderWithHttpInfoAsync(
+            petId,
+            options,
+            petLabel,
+            cancellationToken
+        );
+        _ = await task.ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Schedule a reminder for a pet (with HTTP info)
+    /// </summary>
+    /// <param name="petId"></param>
+    /// <param name="petLabel"></param>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
+    public async Task<ApiResult<object?>> SchedulePetReminderWithHttpInfoAsync(
+        long petId,
+        SchedulePetReminderOptions options,
+        PetLabel? petLabel,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+            RequireOption(
+                null,
+                nameof(options) + ".Channel",
+                "Missing the required parameter 'channel' when calling PetApi.SchedulePetReminder"
+            );
+        }
+        ArgumentNullException.ThrowIfNull(options);
+        RequireOption(
+            options.Channel,
+            nameof(options) + "." + nameof(options.Channel),
+            "Missing the required parameter 'channel' when calling PetApi.SchedulePetReminder"
+        );
+
+        if (options.Channel.ToString().Length == 0)
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'channel' when calling PetApi.SchedulePetReminder",
+                nameof(options) + "." + nameof(options.Channel)
+            );
+        }
+
+        string path = "/pet/{petId}/reminder";
+        path = path.Replace(
+            "{" + nameof(petId) + "}",
+            (string)
+                ValueSerializer.SerializeStyled(
+                    nameof(petId),
+                    petId,
+                    "path",
+                    "long",
+                    null,
+                    "simple",
+                    false
+                )!,
+            StringComparison.Ordinal
+        );
+
+        Dictionary<string, object?> queryParams = [];
+        if (options.SnoozeMinutes is not null)
+        {
+            queryParams["snoozeMinutes"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "snoozeMinutes",
+                    options.SnoozeMinutes,
+                    "query",
+                    "long",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        if ((object?)options.Channel is not null)
+        {
+            queryParams["channel"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "channel",
+                    options.Channel,
+                    "query",
+                    "string",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<object?>(
+                "POST",
+                path,
+                queryParams,
+                headerParams,
+                petLabel,
+                [],
+                "application/json",
+                null,
+                null,
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SchedulePetReminder",
+                operationId: "schedulePetReminder",
+                urlTemplate: "/pet/{petId}/reminder",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Set the pet's profile photo
     /// </summary>
     /// <remarks>Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.</remarks>

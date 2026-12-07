@@ -64,6 +64,7 @@ use PetstoreClient\Api\Options\PostNoteXmlOptions;
 use PetstoreClient\Api\Options\ReadPetAsMachineOptions;
 use PetstoreClient\Api\Options\RecordPetCatalogEntryOptions;
 use PetstoreClient\Api\Options\RegisterPetWebhookOptions;
+use PetstoreClient\Api\Options\SchedulePetReminderOptions;
 use PetstoreClient\Api\Options\SetPetAvatarOptions;
 use PetstoreClient\Api\Options\SetPetAvatarJpegOptions;
 use PetstoreClient\Api\Options\SetPetAvatarPngOptions;
@@ -4380,6 +4381,113 @@ class PetApi extends BaseApi implements PetApiInterface
             securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
             operationId: 'registerPetWebhook',
             urlTemplate: '/pet/{petId}/webhooks',
+            cancellationToken: $options->cancellationToken,
+        );
+        return $result;
+    }
+
+    /**
+     * Schedule a reminder for a pet
+     * @param SchedulePetReminderOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function schedulePetReminder(int $petId, SchedulePetReminderOptions $options, \PetstoreClient\Models\PetLabel|null $petLabel = null): void
+    {
+        $this->schedulePetReminderWithHttpInfo($petId, $options, $petLabel);
+    }
+
+    /**
+     * @param SchedulePetReminderOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * phpcs:ignore Generic.Files.LineLength.TooLong
+     * @throws \PetstoreClient\Errors\SerializationException when the request or response body cannot be encoded or decoded
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function schedulePetReminderWithHttpInfo(int $petId, SchedulePetReminderOptions $options, \PetstoreClient\Models\PetLabel|null $petLabel = null): ApiResult
+    {
+
+        if ($options->channel === '') {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            throw new \InvalidArgumentException("Missing the required parameter 'channel' when calling PetApi.schedulePetReminder");
+        }
+
+        $path = '/pet/{petId}/reminder';
+        /** @var string $pathValue */
+        $pathValue = ValueSerializer::serializeStyled(
+            'petId',
+            $petId,
+            'path',
+            'int',
+            null,
+            'simple',
+            false,
+        );
+        /* URL-encode the styled value for use as a URL path segment, preserving
+         * sub-delimiters used by OAS 3.0 matrix/label/simple styles. */
+        $pathValue = strtr(rawurlencode($pathValue), [
+            '%3B' => ';', '%3D' => '=', '%2C' => ',', '%3A' => ':',
+            '%40' => '@', '%21' => '!', '%24' => '$', '%26' => '&',
+            '%27' => "'", '%28' => '(', '%29' => ')', '%2A' => '*',
+            '%2B' => '+',
+        ]);
+        $path = str_replace('{' . 'petId' . '}', $pathValue, $path);
+        $queryParams = [];
+        /* OAS allowReserved: query parameters declared `allowReserved: true`
+         * keep RFC 3986 reserved characters literal on the wire. Their names
+         * are collected here and threaded to the query-string builder, which
+         * swaps in the reserved-preserving encoder for exactly those values.
+         * The set is empty for every other operation, so encoding is
+         * unchanged. */
+        $allowReservedKeys = [];
+        if ($options->snoozeMinutes !== null) {
+            /* phpcs:ignore Generic.Files.LineLength.TooLong */
+            $queryParams = ValueSerializer::putQueryParam($queryParams, 'snoozeMinutes', ValueSerializer::serializeStyled(
+                'snoozeMinutes',
+                $options->snoozeMinutes,
+                'query',
+                'int',
+                null,
+                'form',
+                true,
+            ));
+        }
+        /* Required query param: always present (non-nullable on the Options
+         * object), so it is emitted unconditionally. An empty string is a
+         * legitimate value and is sent as-is. */
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $queryParams = ValueSerializer::putQueryParam($queryParams, 'channel', ValueSerializer::serializeStyled('channel', $options->channel, 'query', 'string', null, 'form', true));
+        $headerParams = [];
+        $requestBody = $petLabel;
+
+        /** @var ApiResult<null> $result */
+        $result = $this->invokeApiForResult(
+            'POST',
+            $path,
+            $queryParams,
+            $headerParams,
+            $requestBody,
+            [],
+            'application/json',
+            null,
+            /* The security requirement is passed below as scheme ids; null lets
+             * BaseApi pick the credential of the scheme the operation requires. */
+            null,
+            $allowReservedKeys,
+            timeout: $options->timeout,
+            headers: $options->headers,
+            maxRetries: $options->maxRetries,
+            rawQuery: $options->rawQuery,
+            securityRequirements: [['petStoreBasic'], ['petStoreBearer']],
+            operationId: 'schedulePetReminder',
+            urlTemplate: '/pet/{petId}/reminder',
             cancellationToken: $options->cancellationToken,
         );
         return $result;

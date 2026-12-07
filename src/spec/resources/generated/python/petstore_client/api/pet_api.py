@@ -91,6 +91,7 @@ from .options.post_note_xml_options import PostNoteXmlOptions
 from .options.read_pet_as_machine_options import ReadPetAsMachineOptions
 from .options.record_pet_catalog_entry_options import RecordPetCatalogEntryOptions
 from .options.register_pet_webhook_options import RegisterPetWebhookOptions
+from .options.schedule_pet_reminder_options import SchedulePetReminderOptions
 from .options.set_pet_avatar_options import SetPetAvatarOptions
 from .options.set_pet_avatar_jpeg_options import SetPetAvatarJpegOptions
 from .options.set_pet_avatar_png_options import SetPetAvatarPngOptions
@@ -928,6 +929,24 @@ class PetApiProtocol(Protocol):
         """The ``register_pet_webhook`` operation with its status code, headers and body."""
         ...
 
+    async def schedule_pet_reminder(
+        self,
+        pet_id: StrictInt,
+        options: SchedulePetReminderOptions,
+        pet_label: Optional[PetLabel] = None,
+    ) -> None:
+        """The ``schedule_pet_reminder`` operation."""
+        ...
+
+    async def schedule_pet_reminder_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: SchedulePetReminderOptions,
+        pet_label: Optional[PetLabel] = None,
+    ) -> "ApiResult[None]":
+        """The ``schedule_pet_reminder`` operation with its status code, headers and body."""
+        ...
+
     async def set_pet_avatar(
         self,
         pet_id: StrictInt,
@@ -1135,7 +1154,7 @@ class PetApi(BaseApi):
         :raises BadRequestException: on HTTP 400
         """
         result = await self.add_pet_with_http_info(
-            pet,
+            pet=pet,
             options=options,
         )
 
@@ -1205,7 +1224,7 @@ class PetApi(BaseApi):
         """
         result = await self.add_pet_label_with_http_info(
             pet_id,
-            pet_label,
+            pet_label=pet_label,
             options=options,
         )
 
@@ -1444,7 +1463,7 @@ class PetApi(BaseApi):
         """
         result = await self.add_pet_treatment_with_http_info(
             pet_id,
-            pet_treatment,
+            pet_treatment=pet_treatment,
             options=options,
         )
 
@@ -1676,7 +1695,7 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         """
         result = await self.create_adoption_with_http_info(
-            adoption,
+            adoption=adoption,
             options=options,
         )
 
@@ -4512,7 +4531,7 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         """
         result = await self.post_note_with_http_info(
-            post_note_request,
+            post_note_request=post_note_request,
             options=options,
         )
 
@@ -4565,7 +4584,7 @@ class PetApi(BaseApi):
         :raises ApiException: if fails to make API call
         """
         result = await self.post_note_xml_with_http_info(
-            post_note_request,
+            post_note_request=post_note_request,
             options=options,
         )
 
@@ -4700,7 +4719,7 @@ class PetApi(BaseApi):
         """
         result = await self.record_pet_catalog_entry_with_http_info(
             pet_id,
-            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
+            pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields=pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
             options=options,
         )
 
@@ -4873,6 +4892,115 @@ class PetApi(BaseApi):
             request_options=options,
         )
 
+    async def schedule_pet_reminder(
+        self,
+        pet_id: StrictInt,
+        options: SchedulePetReminderOptions,
+        pet_label: Optional[PetLabel] = None,
+    ) -> None:
+        """Schedule a reminder for a pet
+        :param pet_id:  (required)
+        :param pet_label:  (optional)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        result = await self.schedule_pet_reminder_with_http_info(
+            pet_id,
+            options=options,
+            pet_label=pet_label,
+        )
+
+        return result.data
+
+    async def schedule_pet_reminder_with_http_info(
+        self,
+        pet_id: StrictInt,
+        options: SchedulePetReminderOptions,
+        pet_label: Optional[PetLabel] = None,
+    ) -> "ApiResult[None]":
+        """Schedule a reminder for a pet (with HTTP info)
+        :param pet_id:  (required)
+        :param pet_label:  (optional)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        :raises NotFoundException: on HTTP 404
+        """
+        if pet_id is None:
+            raise ValueError(
+                "Missing the required parameter 'pet_id' when calling PetApi.schedule_pet_reminder"
+            )
+
+        if options is None or options.channel is None or options.channel == "":
+            raise ValueError(
+                "Missing the required parameter 'channel' when calling PetApi.schedule_pet_reminder"
+            )
+
+        path = "/pet/{petId}/reminder"
+        path = path.replace(
+            "{" + "petId" + "}",
+            str(
+                ValueSerializer.serialize_styled(
+                    "petId", pet_id, "path", "StrictInt", None, "simple", False
+                )
+            ),
+        )
+        query_params: Dict[str, Any] = {}
+        if options is not None and options.snooze_minutes is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "snoozeMinutes",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "snoozeMinutes",
+                            options.snooze_minutes,
+                            "query",
+                            "StrictInt",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        if options is not None and options.channel is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "channel",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "channel",
+                            options.channel,
+                            "query",
+                            "StrictStr",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        header_params: Dict[str, str] = {}
+        body = pet_label
+        return await self._invoke_api_for_result(
+            "POST",
+            path,
+            query_params,
+            header_params,
+            body,
+            [],
+            "application/json",
+            None,
+            self._scheme_authenticator("petStoreBasic", "petStoreBearer"),
+            operation_name="schedule_pet_reminder",
+            operation_id="schedulePetReminder",
+            url_template="/pet/{petId}/reminder",
+            request_options=options,
+        )
+
     async def set_pet_avatar(
         self,
         pet_id: StrictInt,
@@ -4889,7 +5017,7 @@ class PetApi(BaseApi):
         """
         result = await self.set_pet_avatar_with_http_info(
             pet_id,
-            set_pet_avatar_request,
+            set_pet_avatar_request=set_pet_avatar_request,
             options=options,
         )
 
@@ -4964,7 +5092,7 @@ class PetApi(BaseApi):
         """
         result = await self.set_pet_avatar_jpeg_with_http_info(
             pet_id,
-            body,
+            body=body,
             options=options,
         )
 
@@ -5040,7 +5168,7 @@ class PetApi(BaseApi):
         """
         result = await self.set_pet_avatar_png_with_http_info(
             pet_id,
-            body,
+            body=body,
             options=options,
         )
 
@@ -5116,7 +5244,7 @@ class PetApi(BaseApi):
         """
         result = await self.set_pet_avatar_thumbnail_with_http_info(
             pet_id,
-            set_pet_avatar_thumbnail_request,
+            set_pet_avatar_thumbnail_request=set_pet_avatar_thumbnail_request,
             options=options,
         )
 
@@ -5313,7 +5441,7 @@ class PetApi(BaseApi):
         """
         result = await self.update_pet_with_http_info(
             pet_id,
-            pet,
+            pet=pet,
             options=options,
         )
 
@@ -5580,7 +5708,7 @@ class PetApi(BaseApi):
         """
         result = await self.upload_pet_document_octet_with_http_info(
             pet_id,
-            body,
+            body=body,
             options=options,
         )
 
@@ -5670,7 +5798,7 @@ class PetApi(BaseApi):
         """
         result = await self.upload_pet_scan_with_http_info(
             pet_id,
-            body,
+            body=body,
             options=options,
             request_content_type=request_content_type,
         )

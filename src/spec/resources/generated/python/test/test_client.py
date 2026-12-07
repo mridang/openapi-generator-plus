@@ -967,6 +967,8 @@ class TestMocking:
         assert "record_pet_catalog_entry_with_http_info" in pet_listed
         assert "register_pet_webhook" in pet_listed
         assert "register_pet_webhook_with_http_info" in pet_listed
+        assert "schedule_pet_reminder" in pet_listed
+        assert "schedule_pet_reminder_with_http_info" in pet_listed
         assert "set_pet_avatar" in pet_listed
         assert "set_pet_avatar_with_http_info" in pet_listed
         assert "set_pet_avatar_jpeg" in pet_listed

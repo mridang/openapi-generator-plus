@@ -16,7 +16,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import javax.annotation.Nullable;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -167,12 +169,28 @@ class BetterNodeCodegenTest {
     }
 
     @Test
-    void aServerBeforeARequiredOptionsObjectIsSpelledOutNotOptional() {
+    void aRequiredOptionsObjectComesBeforeTheOptionalServer() {
         final CodegenOperation op = operation(true, true, true);
         new BetterNodeCodegen().populateRequestWrapper(op);
-        final Map<String, Object> server = wrapperFields(op).get(1);
-        assertEquals("GetThingServer | undefined", server.get("type"));
-        assertEquals(false, server.get("optional"));
+        assertEquals(
+                List.of("thingId", "options", "server", "requestOptions"), names(wrapperFields(op)));
+        final Map<String, Object> server = wrapperFields(op).get(2);
+        assertEquals("GetThingServer", server.get("type"));
+        assertEquals(true, server.get("optional"));
+    }
+
+    @Test
+    void anOptionalBodyComesAfterARequiredOptionsObject() {
+        final CodegenOperation op = operation(false, true, true);
+        final CodegenParameter body = new CodegenParameter();
+        body.paramName = "thingBody";
+        body.dataType = "ThingBody";
+        body.required = false;
+        op.bodyParam = body;
+        new BetterNodeCodegen().populateRequestWrapper(op);
+        assertEquals(
+                List.of("thingId", "options", "thingBody", "requestOptions"),
+                names(wrapperFields(op)));
     }
 
     @Test
@@ -1040,9 +1058,14 @@ class BetterNodeCodegenTest {
     codegen.postProcessOperationsWithModels(apiFile("UsersApi", users), new ArrayList<>());
     codegen.postProcessOperationsWithModels(apiFile("LibraryApi", library), new ArrayList<>());
 
-    assertEquals(true, ((Map<?, ?>) users.vendorExtensions.get("op")).get("declaresEnums"));
-    assertEquals(false, ((Map<?, ?>) library.vendorExtensions.get("op")).get("declaresEnums"));
+    assertEquals(true, declaresEnums(users));
+    assertEquals(false, declaresEnums(library));
   }
+
+    private static @Nullable Object declaresEnums(final CodegenOperation op) {
+        final Map<?, ?> decorator = (Map<?, ?>) Objects.requireNonNull(op.vendorExtensions).get("op");
+        return Objects.requireNonNull(decorator).get("declaresEnums");
+    }
 
   /** An operation with one inline enum parameter, as the same operation carries it under each of its tags. */
   private static CodegenOperation enumOperation() {

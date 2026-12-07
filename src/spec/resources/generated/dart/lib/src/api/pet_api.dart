@@ -77,6 +77,7 @@ import 'options/post_note_xml_options.dart';
 import 'options/read_pet_as_machine_options.dart';
 import 'options/record_pet_catalog_entry_options.dart';
 import 'options/register_pet_webhook_options.dart';
+import 'options/schedule_pet_reminder_options.dart';
 import 'options/set_pet_avatar_options.dart';
 import 'options/set_pet_avatar_jpeg_options.dart';
 import 'options/set_pet_avatar_png_options.dart';
@@ -650,6 +651,17 @@ abstract interface class PetApiInterface {
   Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
     int petId,
     RegisterPetWebhookOptions options,
+  );
+  Future<void> schedulePetReminder(
+    int petId,
+    PetLabel? petLabel,
+    SchedulePetReminderOptions options,
+  );
+
+  Future<ApiResult<void>> schedulePetReminderWithHttpInfo(
+    int petId,
+    PetLabel? petLabel,
+    SchedulePetReminderOptions options,
   );
   Future<void> setPetAvatar(
     int petId,
@@ -4655,6 +4667,111 @@ class PetApi extends BaseApi implements PetApiInterface {
       body: requestBody,
       accepts: [],
       contentType: 'application/x-www-form-urlencoded',
+      returnType: '',
+      auth: null,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      cancellationToken: options.cancellationToken,
+    );
+  }
+
+  /// Schedule a reminder for a pet
+  /// `options` options for query, header, form, and cookie parameters
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<void> schedulePetReminder(
+    int petId,
+    PetLabel? petLabel,
+    SchedulePetReminderOptions options,
+  ) async {
+    await schedulePetReminderWithHttpInfo(petId, petLabel, options);
+  }
+
+  /// Performs the schedulePetReminder operation and returns the full API result.
+  /// Throws `NotFoundException` on HTTP 404.
+  @override
+  Future<ApiResult<void>> schedulePetReminderWithHttpInfo(
+    int petId,
+    PetLabel? petLabel,
+    SchedulePetReminderOptions options,
+  ) async {
+    ArgumentError.checkNotNull(options.channel, 'channel');
+
+    if (options.channel == '') {
+      throw ArgumentError(
+        "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder",
+      );
+    }
+
+    var path = '/pet/{petId}/reminder';
+    /* Cross-cutting `path-double-encoding`: serializeStyled already
+     * percent-encodes each path segment via encodePathSegment, so wrapping
+     * the result in a second encoder would encode it twice (a space would
+     * become %2520, `a/b` would become a%252Fb). Substitute the styled
+     * value directly — it is encoded exactly once. A `format: date`
+     * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
+     * before it flows through serializeStyled. */
+    path = path.replaceAll(
+      '{'
+      'petId'
+      '}',
+      serializeStyled(
+        'petId',
+        petId,
+        'path',
+        'int',
+        '',
+        'simple',
+        false,
+      ).toString(),
+    );
+
+    final queryParams = <String, Object?>{};
+    if (options.snoozeMinutes != null) {
+      queryParams['snoozeMinutes'] = maybeAllowReserved(
+        serializeStyled(
+          'snoozeMinutes',
+          options.snoozeMinutes,
+          'query',
+          'int',
+          '',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+
+    queryParams['channel'] = maybeAllowReserved(
+      serializeStyled(
+        'channel',
+        options.channel,
+        'query',
+        'String',
+        '',
+        'form',
+        true,
+      ),
+      false,
+    );
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = petLabel;
+
+    return invokeApiForResult<void>(
+      method: 'POST',
+      operation: 'PetApi.schedulePetReminder',
+      operationId: 'schedulePetReminder',
+      urlTemplate: '/pet/{petId}/reminder',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: 'application/json',
       returnType: '',
       auth: null,
       timeout: options.timeout,

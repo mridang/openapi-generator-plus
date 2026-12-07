@@ -271,6 +271,7 @@ export 'src/api/options/post_note_xml_options.dart';
 export 'src/api/options/read_pet_as_machine_options.dart';
 export 'src/api/options/record_pet_catalog_entry_options.dart';
 export 'src/api/options/register_pet_webhook_options.dart';
+export 'src/api/options/schedule_pet_reminder_options.dart';
 export 'src/api/options/set_pet_avatar_options.dart';
 export 'src/api/options/set_pet_avatar_jpeg_options.dart';
 export 'src/api/options/set_pet_avatar_png_options.dart';

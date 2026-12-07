@@ -3025,6 +3025,83 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await invokeAPIForEmptyResult(params)
   }
 
+  /// Schedule a reminder for a pet
+  ///
+  /// - Parameters:
+  ///   - petId: The petId path parameter.
+  ///   - petLabel: The request body.
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func schedulePetReminder(
+    petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil
+  ) async throws {
+    let result = try await schedulePetReminderWithHTTPInfo(
+      petId: petId, options: options, petLabel: petLabel)
+    _ = result
+  }
+
+  /// Performs the schedulePetReminder operation and returns the full API result.
+  ///
+  /// - Throws: ``ApiError`` when the call fails. The errors this operation declares:
+  ///   - ``NotFoundError`` on HTTP 404
+  public func schedulePetReminderWithHTTPInfo(
+    petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil
+  ) async throws -> ApiResult<Void> {
+
+    guard !options.channel.isEmpty else {
+      throw ConfigurationError.invalidArgument(
+        "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder")
+    }
+
+    var path = "/pet/{petId}/reminder"
+    path = path.replacingOccurrences(
+      of: "{" + "petId" + "}",
+      with:
+        "\(ValueSerializer.serializeStyled("petId", value: petId, location: "path", schemaType: "Int64", collectionFormat: "", style: "simple", explode: false) ?? "")"
+    )
+
+    var queryParams: OrderedParams<Any?> = [:]
+    if let val = options.snoozeMinutes {
+      queryParams["snoozeMinutes"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "snoozeMinutes", value: val, location: "query", schemaType: "Int64", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
+    do {
+      let val = options.channel
+      queryParams["channel"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "channel", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = petLabel
+    let params = InvokeAPIParams(
+      method: "POST",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: [],
+      contentType: "application/json",
+      returnType: "",
+      auth: schemeAuthenticator(["petStoreBasic", "petStoreBearer"]),
+      operation: "PetApi.schedulePetReminder",
+      operationId: "schedulePetReminder",
+      urlTemplate: "/pet/{petId}/reminder",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery
+    )
+
+    return try await invokeAPIForEmptyResult(params)
+  }
+
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
   ///

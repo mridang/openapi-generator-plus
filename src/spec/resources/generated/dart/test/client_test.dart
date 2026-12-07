@@ -1030,6 +1030,8 @@ void main() {
         expect(petInterface, contains(' recordPetCatalogEntryWithHttpInfo('));
         expect(petInterface, contains(' registerPetWebhook('));
         expect(petInterface, contains(' registerPetWebhookWithHttpInfo('));
+        expect(petInterface, contains(' schedulePetReminder('));
+        expect(petInterface, contains(' schedulePetReminderWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatar('));
         expect(petInterface, contains(' setPetAvatarWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatarJpeg('));

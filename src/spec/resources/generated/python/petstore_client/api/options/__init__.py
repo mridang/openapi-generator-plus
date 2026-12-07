@@ -62,6 +62,9 @@ from .record_pet_catalog_entry_options import (
 from .register_pet_webhook_options import (
     RegisterPetWebhookOptions as RegisterPetWebhookOptions,
 )
+from .schedule_pet_reminder_options import (
+    SchedulePetReminderOptions as SchedulePetReminderOptions,
+)
 from .set_pet_avatar_options import SetPetAvatarOptions as SetPetAvatarOptions
 from .set_pet_avatar_jpeg_options import (
     SetPetAvatarJpegOptions as SetPetAvatarJpegOptions,

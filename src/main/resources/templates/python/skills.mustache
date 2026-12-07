@@ -321,7 +321,7 @@ from {{packageName}}.models import {{{dataType}}}
 
 async def {{operationId}}_or_report(client: {{clientClassName}}{{#vendorExtensions.op.signatureArgs}}{{#isPath}}, {{paramName}}: {{{dataType}}}{{/isPath}}{{#isBody}}, {{paramName}}: {{#nullable}}Optional[{{/nullable}}{{{dataType}}}{{#nullable}}]{{/nullable}}{{/isBody}}{{/vendorExtensions.op.signatureArgs}}{{#vendorExtensions.op.optionsParamRequired}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}, {{paramName}}: {{{dataType}}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}{{#vendorExtensions.op.signatureArgs}}{{#isOptions}}, {{paramName}}: Optional[{{{dataType}}}] = None{{/isOptions}}{{/vendorExtensions.op.signatureArgs}}{{/vendorExtensions.op.optionsParamRequired}}) -> None:
     try:
-        result = await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{#isPath}}{{paramName}}, {{/isPath}}{{#isBody}}{{paramName}}, {{/isBody}}{{#isOptions}}{{paramName}}={{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}})
+        result = await client.{{clientPropertyName}}.{{operationId}}({{#vendorExtensions.op.signatureArgs}}{{#isPath}}{{paramName}}, {{/isPath}}{{#isBody}}{{paramName}}={{paramName}}, {{/isBody}}{{#isOptions}}{{paramName}}={{paramName}}{{/isOptions}}{{/vendorExtensions.op.signatureArgs}})
         print(result)
     except NotFoundException as e:
         print(f"Not found: {e}")

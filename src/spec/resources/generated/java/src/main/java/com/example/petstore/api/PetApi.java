@@ -55,6 +55,7 @@ import com.example.petstore.api.options.PostNoteXmlOptions;
 import com.example.petstore.api.options.ReadPetAsMachineOptions;
 import com.example.petstore.api.options.RecordPetCatalogEntryOptions;
 import com.example.petstore.api.options.RegisterPetWebhookOptions;
+import com.example.petstore.api.options.SchedulePetReminderOptions;
 import com.example.petstore.api.options.SetPetAvatarJpegOptions;
 import com.example.petstore.api.options.SetPetAvatarOptions;
 import com.example.petstore.api.options.SetPetAvatarPngOptions;
@@ -4935,6 +4936,96 @@ public class PetApi extends BaseApi implements PetApiInterface {
         null,
         "registerPetWebhook",
         "/pet/{petId}/webhooks",
+        callRawQuery);
+  }
+
+  /**
+   * Schedule a reminder for a pet
+   *
+   * @param petId (required)
+   * @param petLabel (optional)
+   * @param options options for query, header, form, and cookie parameters
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public void schedulePetReminder(
+      Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel) {
+    schedulePetReminderWithHttpInfo(petId, options, petLabel);
+  }
+
+  /**
+   * Schedule a reminder for a pet
+   *
+   * @param petId (required)
+   * @param petLabel (optional)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  @Override
+  public ApiResult<Void> schedulePetReminderWithHttpInfo(
+      Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel) {
+    if (petId == null) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'petId' when calling PetApi.schedulePetReminder");
+    }
+    if (java.util.Objects.isNull(options)
+        || options.channel() == null
+        || options.channel().isEmpty()) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder");
+    }
+    String path =
+        "/pet/{petId}/reminder"
+            .replace(
+                "{" + "petId" + "}",
+                (String)
+                    ValueSerializer.serializeStyled(
+                        "petId", petId, "path", "Long", null, "simple", false));
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    if (options.snoozeMinutes() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "snoozeMinutes",
+          ValueSerializer.serializeStyled(
+              "snoozeMinutes", options.snoozeMinutes(), "query", "Long", null, "form", true),
+          false);
+    }
+    if (options.channel() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "channel",
+          ValueSerializer.serializeStyled(
+              "channel", options.channel(), "query", "String", null, "form", true),
+          false);
+    }
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options.timeout();
+    Integer callMaxRetries = options.maxRetries();
+    Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "schedulePetReminder",
+        "POST",
+        path,
+        queryParams,
+        headerParams,
+        petLabel,
+        new String[] {},
+        "application/json",
+        null,
+        resolveSchemeAuth("petStoreBasic", "petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "schedulePetReminder",
+        "/pet/{petId}/reminder",
         callRawQuery);
   }
 

@@ -7943,6 +7943,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             !op.bodyParam.required,
                             op.bodyParam.isNullable));
         }
+        // The server selector sits ahead of the options object, as every language already declares it, so
+        // an optional server keeps its position when the options object is optional too.
+        if (includeServer && op.servers != null && !op.servers.isEmpty()) {
+            args.add(signatureArg("server", "server", serverClassName, true, false));
+        }
         final boolean hasQuery = op.queryParams != null && !op.queryParams.isEmpty();
         final boolean hasHeader = op.headerParams != null && !op.headerParams.isEmpty();
         final boolean hasForm = op.formParams != null && !op.formParams.isEmpty();
@@ -7963,10 +7968,28 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final boolean nullable = !anyRequired;
             args.add(signatureArg("options", "options", optionsClassName, nullable, false));
         }
-        if (includeServer && op.servers != null && !op.servers.isEmpty()) {
-            args.add(signatureArg("server", "server", serverClassName, true, false));
+        return requiredFirst(args, arg -> Boolean.TRUE.equals(arg.get("nullable")));
+    }
+
+    /**
+     * Orders parameters required first, then optional, keeping the spec order inside each group. A required
+     * parameter after an optional one is a syntax error in TypeScript (TS1016) and Python ("Parameter without
+     * a default cannot follow a parameter with a default"). Every signature and request wrapper reads this one
+     * order, so no language re-sorts its own parameters.
+     */
+    protected static <T> List<T> requiredFirst(final List<T> items, final Predicate<T> optional) {
+        final List<T> ordered = new ArrayList<>(items.size());
+        for (final T item : items) {
+            if (!optional.test(item)) {
+                ordered.add(item);
+            }
         }
-        return args;
+        for (final T item : items) {
+            if (optional.test(item)) {
+                ordered.add(item);
+            }
+        }
+        return ordered;
     }
 
     /**

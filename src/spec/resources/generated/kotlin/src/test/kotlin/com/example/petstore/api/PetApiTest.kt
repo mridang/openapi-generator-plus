@@ -2620,6 +2620,7 @@ class PetApiTest {
         @DisplayName("a raw query given per call is appended after the encoded parameters exactly as written")
         fun aRawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten() {
             var query: String? = null
+
             val api = capturingPetApi("[]") { request, _ -> query = request.url.encodedQuery }
 
             runBlocking {

@@ -294,6 +294,8 @@ type PetApiInterface interface {
 	RecordPetCatalogEntryWithHTTPInfo(ctx context.Context, petId int64, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, callOptions ...RequestOption) (*ApiResult[any], error)
 	RegisterPetWebhook(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) error
 	RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (*ApiResult[any], error)
+	SchedulePetReminder(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) error
+	SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (*ApiResult[any], error)
 	SetPetAvatar(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) error
 	SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (*ApiResult[any], error)
 	SetPetAvatarJpeg(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) error
@@ -5927,6 +5929,114 @@ func (a *PetApi) RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64
 		body:         requestBody,
 		accepts:      []string{},
 		contentType:  "application/x-www-form-urlencoded",
+		returnType:   "",
+		auth:         nil,
+		schemes:      []string{},
+		schemeGroups: [][]string{{"petStoreBasic"}, {"petStoreBearer"}},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &ApiResult[any]{
+		StatusCode: response.StatusCode,
+		Data:       nil,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// SchedulePetReminder Schedule a reminder for a pet
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: Options for query, header, form, and cookie parameters.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+//
+// Declared errors:
+//   - HTTP 404: *NotFoundError
+//
+// POST /pet/{petId}/reminder
+func (a *PetApi) SchedulePetReminder(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) error {
+	result, err := a.SchedulePetReminderWithHTTPInfo(ctx, petId, options, petLabel, callOptions...)
+	if err != nil {
+		return err
+	}
+	_ = result
+	return nil
+}
+
+// SchedulePetReminderWithHTTPInfo performs the SchedulePetReminder operation and returns the full API result.
+func (a *PetApi) SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (_ *ApiResult[any], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if err := requirePathParam("petId", petId); err != nil {
+		return nil, fmt.Errorf("%w when calling PetApi.SchedulePetReminder", err)
+	}
+	if options == nil {
+		return nil, fmt.Errorf("%w: options are required when calling PetApi.SchedulePetReminder", ErrMissingRequiredParameter)
+	}
+
+	if options.Channel == "" {
+		return nil, fmt.Errorf("%w '%s' when calling PetApi.SchedulePetReminder", ErrMissingRequiredParameter, "channel")
+	}
+
+	path := "/pet/{petId}/reminder"
+	/* Path params route through serializeStyled so OAS path styles
+	 * (simple/matrix/label) and arrays are applied, and each value is
+	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
+	 * preserves the OAS sub-delimiters). */
+	{
+		styledValue, styledErr := serializeStyledChecked("petId", petId, "path", "int64", "", "simple", false)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		path = replacePathParam(path, "petId", fmt.Sprintf("%v", styledValue))
+	}
+
+	queryParams := make(map[string]any)
+	if options != nil && options.SnoozeMinutes != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("snoozeMinutes", options.SnoozeMinutes, "query", "int64", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["snoozeMinutes"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+	/* Required query param: the Options field is a non-pointer value, so it is
+	 * always present (validated above) and serialized directly. */
+	{
+		styledValue, styledErr := serializeStyledChecked("channel", options.Channel, "query", "string", "", "form", true)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		queryParams["channel"] = maybeAllowReserved(styledValue, false)
+	}
+
+	headerParams := make(map[string]string)
+
+	var requestBody any = petLabel
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "schedulePetReminder",
+		urlTemplate:  "/pet/{petId}/reminder",
+		call:         call,
+		order:        []string{"snoozeMinutes", "channel"},
+		method:       "POST",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{},
+		contentType:  "application/json",
 		returnType:   "",
 		auth:         nil,
 		schemes:      []string{},

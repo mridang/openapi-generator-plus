@@ -1216,6 +1216,33 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback schedule_pet_reminder(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.SchedulePetReminderOptions.t(),
+              PetstoreClient.Models.PetLabel.t() | nil,
+              keyword()
+            ) ::
+              {:ok, nil} | {:error, Exception.t()}
+
+  @callback schedule_pet_reminder!(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.SchedulePetReminderOptions.t(),
+              PetstoreClient.Models.PetLabel.t() | nil,
+              keyword()
+            ) ::
+              nil
+
+  @callback schedule_pet_reminder_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              integer(),
+              PetstoreClient.Api.Options.SchedulePetReminderOptions.t(),
+              PetstoreClient.Models.PetLabel.t() | nil,
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
   @callback set_pet_avatar(
               PetstoreClient.Api.PetApi.t(),
               integer(),
@@ -8264,6 +8291,205 @@ defmodule PetstoreClient.Api.PetApi do
       nil,
       auth,
       Keyword.put(call, :operation, {"registerPetWebhook", "/pet/{petId}/webhooks"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Schedule a reminder for a pet
+
+  ## Parameters
+    * `pet_id` - integer()
+    * `pet_label` - PetLabel
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, nil}` on success.
+    * `{:error, exception}` on failure.
+
+  ## Errors
+
+  The failure is one of these errors, by the status of the response. A status that is not listed
+  gives the error of its status class, such as `PetstoreClient.Errors.ClientError`.
+
+    * HTTP 404: `PetstoreClient.Errors.NotFoundError`
+
+  """
+  @spec schedule_pet_reminder(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.SchedulePetReminderOptions.t(),
+          PetstoreClient.Models.PetLabel.t() | nil,
+          keyword()
+        ) ::
+          {:ok, nil} | {:error, Exception.t()}
+  @impl true
+  def schedule_pet_reminder(%__MODULE__{} = api, pet_id, options, pet_label \\ nil, opts \\ []) do
+    case schedule_pet_reminder_with_http_info(api, pet_id, options, pet_label, opts) do
+      {:ok, result} -> {:ok, result.data}
+      {:error, _} = error -> error
+    end
+  end
+
+  @doc """
+  Bang version of `schedule_pet_reminder`. Raises on error.
+  """
+  @spec schedule_pet_reminder!(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.SchedulePetReminderOptions.t(),
+          PetstoreClient.Models.PetLabel.t() | nil,
+          keyword()
+        ) ::
+          nil
+  @impl true
+  def schedule_pet_reminder!(%__MODULE__{} = api, pet_id, options, pet_label \\ nil, opts \\ []) do
+    case schedule_pet_reminder(api, pet_id, options, pet_label, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `schedule_pet_reminder` but returns the full `ApiResult`.
+  """
+  @spec schedule_pet_reminder_with_http_info(
+          t(),
+          integer(),
+          PetstoreClient.Api.Options.SchedulePetReminderOptions.t(),
+          PetstoreClient.Models.PetLabel.t() | nil,
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def schedule_pet_reminder_with_http_info(
+        %__MODULE__{} = api,
+        pet_id,
+        options,
+        pet_label \\ nil,
+        opts \\ []
+      ) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBasic", "petStoreBearer"])
+
+    if is_nil(pet_id) do
+      raise ArgumentError,
+            "Missing the required parameter 'pet_id' when calling PetApi.schedule_pet_reminder"
+    end
+
+    # required-nested-param-validation: this query param is REQUIRED. A nil
+    # Options struct, a nil value, or an empty string is treated as missing and
+    # raises before any HTTP call rather than silently omitting the parameter.
+    # A required nullable param is the exception: a nil value is sent as an
+    # empty value, so only a nil Options struct or an empty string is refused.
+    if is_nil(options) or is_nil(options.channel) or options.channel == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'channel' when calling PetApi.schedule_pet_reminder"
+    end
+
+    path = "/pet/{petId}/reminder"
+
+    path =
+      String.replace(
+        path,
+        "{petId}",
+        PetstoreClient.ValueSerializer.serialize_styled(
+          "petId",
+          pet_id,
+          :path,
+          "integer()",
+          nil,
+          "simple",
+          false
+        )
+        |> to_string()
+      )
+
+    query_params = []
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.snooze_minutes) and
+           options.snooze_minutes != [] do
+        query_params ++
+          [
+            {"snoozeMinutes",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "snoozeMinutes",
+                 options.snooze_minutes,
+                 :query,
+                 "integer()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.channel) and options.channel != [] do
+        query_params ++
+          [
+            {"channel",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "channel",
+                 options.channel,
+                 :query,
+                 "String.t()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    header_params = %{}
+
+    request_body =
+      PetstoreClient.ObjectSerializer.prepare_body(pet_label, PetstoreClient.Models.PetLabel)
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :POST,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      [],
+      "application/json",
+      nil,
+      auth,
+      Keyword.put(call, :operation, {"schedulePetReminder", "/pet/{petId}/reminder"}),
       %{}
     )
   end

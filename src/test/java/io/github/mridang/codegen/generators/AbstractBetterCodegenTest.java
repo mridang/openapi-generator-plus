@@ -2986,6 +2986,22 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a required signature argument moves ahead of the optional arguments before it")
+    void requiredSignatureArgumentsComeFirst() {
+        final List<Map<String, Object>> args =
+                List.of(
+                        Map.of("paramName", "body", "nullable", true),
+                        Map.of("paramName", "options", "nullable", false),
+                        Map.of("paramName", "server", "nullable", true));
+        final List<String> names = new ArrayList<>();
+        for (final Map<String, Object> arg :
+                AbstractBetterCodegen.requiredFirst(args, a -> Boolean.TRUE.equals(a.get("nullable")))) {
+            names.add((String) arg.get("paramName"));
+        }
+        assertEquals(List.of("options", "body", "server"), names);
+    }
+
+    @Test
     @DisplayName("the walker never names the model's own class")
     void walkerLeavesOutTheOwnClass() {
         final CodegenModel node = modelNamed("Node");

@@ -1007,6 +1007,43 @@ paths:
 
   # ─── Pet treatment ──────────────────────────────────────────────────────────
 
+  # Optional parameters declared ahead of a required one, and an optional body ahead of the
+  # required options object. Each language must still emit the required argument first.
+  /pet/{petId}/reminder:
+    post:
+      tags:
+        - pet
+      summary: Schedule a reminder for a pet
+      operationId: schedulePetReminder
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: snoozeMinutes
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: channel
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetLabel'
+      responses:
+        '204':
+          description: Reminder scheduled
+        '404':
+          description: Pet not found
+
   /pet/{petId}/treatment:
     post:
       tags:

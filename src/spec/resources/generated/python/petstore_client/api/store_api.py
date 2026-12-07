@@ -597,7 +597,7 @@ class StoreApi(BaseApi):
         :raises ApiException: if fails to make API call
         """
         result = await self.create_account_with_http_info(
-            account,
+            account=account,
             options=options,
         )
 
@@ -2260,7 +2260,7 @@ class StoreApi(BaseApi):
         """
         result = await self.patch_memo_with_http_info(
             memo_id,
-            memo,
+            memo=memo,
             options=options,
         )
 
@@ -2342,7 +2342,7 @@ class StoreApi(BaseApi):
         :raises BadRequestException: on HTTP 400
         """
         result = await self.place_order_with_http_info(
-            order,
+            order=order,
             options=options,
         )
 
@@ -2576,7 +2576,7 @@ class StoreApi(BaseApi):
         :raises ApiException: if fails to make API call
         """
         result = await self.submit_allowance_with_http_info(
-            allowance,
+            allowance=allowance,
             options=options,
         )
 

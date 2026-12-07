@@ -1902,6 +1902,35 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn schedule_pet_reminder(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "schedule_pet_reminder({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn schedule_pet_reminder_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "schedule_pet_reminder_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -3341,6 +3370,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"record_pet_catalog_entry_with_http_info".to_string()));
     assert!(pet_listed.contains(&"register_pet_webhook".to_string()));
     assert!(pet_listed.contains(&"register_pet_webhook_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"schedule_pet_reminder".to_string()));
+    assert!(pet_listed.contains(&"schedule_pet_reminder_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_jpeg".to_string()));

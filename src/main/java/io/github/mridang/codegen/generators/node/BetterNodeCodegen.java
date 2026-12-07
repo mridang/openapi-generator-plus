@@ -980,7 +980,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     static Set<String> brandsNamedBy(final CodegenParameter p) {
         final Set<String> named = new java.util.TreeSet<>();
         if (p.dataType != null) {
-            for (final String word : p.dataType.split("\\W+")) {
+            for (final String word : Splitter.on(Pattern.compile("\\W+")).split(p.dataType)) {
                 if (BRAND_TYPES.contains(word)) {
                     named.add(word);
                 }
@@ -1846,21 +1846,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final boolean hasHeader = op.headerParams != null && !op.headerParams.isEmpty();
         final boolean hasForm = op.formParams != null && !op.formParams.isEmpty();
         final boolean hasCookie = op.cookieParams != null && !op.cookieParams.isEmpty();
-        /* Order: required parameters, then the server, then the optional
-         * parameters object, then the per-call request options. Security adds
+        /* Order: the path and required parameters first, then the optional
+         * ones (requiredFirst, shared with every language), so a required
+         * argument never follows an optional one. Security adds
          * no argument: an operation uses the credential of the scheme its spec
          * names, so there is no per-call authenticator to pass (F857). */
         final boolean optionsParamRequired = Boolean.TRUE.equals(d.get("optionsParamRequired"));
         final boolean hasOptions = hasQuery || hasHeader || hasForm || hasCookie;
         if (op.servers != null && !op.servers.isEmpty()) {
-            /* TypeScript forbids a required parameter after an optional one, so
-             * when the options object that follows is required the server is
-             * spelled out as `Server | undefined` instead of `server?`. */
-            if (hasOptions && optionsParamRequired) {
-                fields.add(wrapperField("server", serverClassName + " | undefined", false));
-            } else {
-                fields.add(wrapperField("server", serverClassName, true));
-            }
+            fields.add(wrapperField("server", serverClassName, true));
         }
         if (hasOptions) {
             final Map<String, Object> optionsField =
@@ -1868,6 +1862,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             optionsField.put("isOptions", true);
             fields.add(optionsField);
         }
+        final List<Map<String, Object>> ordered =
+                requiredFirst(fields, field -> Boolean.TRUE.equals(field.get("optional")));
+        fields.clear();
+        fields.addAll(ordered);
 
         // Optional request content-type selector. An operation that declares
         // MULTIPLE request content-types (e.g. setPetAvatar: image/jpeg,
@@ -2866,15 +2864,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Types a decimal response body, bare or the leaf of an array or map, as {@code Decimal}
-     * and flags the leaf {@code isDecimalLeaf} (and {@code isStringDecimalLeaf} for the
-     * string-shaped form), so the response deserializer reads it through
-     * {@code ObjectSerializer.deserializeDecimal} from its exact text rather than casting the
-     * double {@code JSON.parse} produced.
-     *
-     * @param op the operation whose return type to mark
-     */
-    /**
      * Decides which of an operation's inline enums this API file declares, and records the decision in the
      * operation's {@code op} decorator as {@code declaresEnums}. The same operation can sit under several tags,
      * so the generator writes it into several API files, and each file would export the same enum name; the
@@ -2910,6 +2899,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return declares;
     }
 
+    /**
+     * Types a decimal response body, bare or the leaf of an array or map, as {@code Decimal}
+     * and flags the leaf {@code isDecimalLeaf} (and {@code isStringDecimalLeaf} for the
+     * string-shaped form), so the response deserializer reads it through
+     * {@code ObjectSerializer.deserializeDecimal} from its exact text rather than casting the
+     * double {@code JSON.parse} produced.
+     *
+     * @param op the operation whose return type to mark
+     */
     static void markDecimalReturn(final CodegenOperation op) {
         if (op.returnProperty == null || op.returnType == null) {
             return;
