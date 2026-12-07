@@ -217,6 +217,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - Only `http://` and `https://` proxies are accepted; SOCKS is rejected with `ArgumentException`.
 - A header repeated by the server keeps every line as its own value and is never joined: `GetValues(name)` returns every value and `TryGetValues(name, out values)` reports presence; take the first with `GetValues(name).FirstOrDefault()`.
 - The SDK writes no logs; wrap the transport with a `DelegatingHandler` to log.
+- An API group whose name is a Visual Basic keyword (a tag such as `me`, `error` or `module`) is reached through a property with the `Api` suffix, `client.MeApi`, because the .NET analyzer rule CA1716 rejects such a name on the `IClient` interface.
 - No `LICENSE` file is generated.
 - An optional and nullable property has no third state: an absent value and an explicit `null` are the same, by decision D112. A three-state type for PATCH-style APIs is declined for now.
 - Operations are asynchronous only, as `Task`-returning `...Async` methods, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.

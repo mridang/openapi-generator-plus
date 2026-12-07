@@ -9161,11 +9161,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final String classname = (String) operations.get("classname");
             if (classname != null) {
                 final String groupName = deriveClientPropertyName(classname);
-                // A group named by a reserved word (the "default" tag) cannot be a field name, so the
-                // field takes the language's escaped spelling; the accessor keeps the plain name.
-                final String clientPropertyName =
-                        isReservedWord(groupName) ? escapeReservedWord(groupName) : groupName;
-                operations.put("clientPropertyName", clientPropertyName);
+                operations.put("clientPropertyName", clientPropertyName(groupName));
                 // The accessor suffix of the client interface (getPet): the property name with
                 // its first letter upper-cased, computed here because a template cannot do it.
                 operations.put(
@@ -9829,6 +9825,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String toServerEnumLiteral(String value) {
         return quoteEnumValue(escapeEnumStringValue(value));
+    }
+
+    /**
+     * Names the client's field for one API group. A group named by a reserved word (the "default"
+     * tag) cannot be a field name, so the field takes the language's escaped spelling; the accessor
+     * keeps the plain name.
+     *
+     * @param groupName the group's name in the language's variable casing
+     * @return the field name
+     */
+    protected String clientPropertyName(final String groupName) {
+        return isReservedWord(groupName) ? escapeReservedWord(groupName) : groupName;
     }
 
     /**

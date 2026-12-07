@@ -625,4 +625,15 @@ class BetterCSharpCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+  @Test
+  @DisplayName("a client property named by a Visual Basic keyword takes the Api suffix")
+  void aClientPropertyNamedByAVisualBasicKeywordTakesTheApiSuffix() {
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+    assertEquals("MeApi", codegen.clientPropertyName("Me"));
+    assertEquals("ErrorApi", codegen.clientPropertyName("Error"));
+    assertEquals("Pet", codegen.clientPropertyName("Pet"));
+    assertEquals(
+        codegen.escapeReservedWord("Default"), codegen.clientPropertyName("Default"));
+  }
 }
