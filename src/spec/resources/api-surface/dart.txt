@@ -1074,6 +1074,36 @@ JsonLinesStream::ResponseHeaders get headers
 JsonLinesStream::StreamSubscription<T> listen(void Function(T)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError})
 JsonLinesStream::String toString()
 JsonLinesStream::int get statusCode
+LabelFilter::LabelFilter(Object? actualInstance)
+LabelFilter::LabelFilter.fromJson(Object? json)
+LabelFilter::LabelFilter.labelMatch(LabelMatch value)
+LabelFilter::LabelFilter.labelNot(LabelNot value)
+LabelFilter::LabelMatch? get asLabelMatch
+LabelFilter::LabelNot? get asLabelNot
+LabelFilter::Object? get actualInstance
+LabelFilter::Object? toJson()
+LabelFilter::String toString()
+LabelFilter::bool ==(Object other)
+LabelFilter::bool get isLabelMatch
+LabelFilter::bool get isLabelNot
+LabelFilter::int get hashCode
+LabelMatch::LabelMatch copyWith({String? label})
+LabelMatch::LabelMatch({required String label})
+LabelMatch::LabelMatch.fromJson(Map<String, dynamic> json)
+LabelMatch::Map<String, dynamic> toJson()
+LabelMatch::String toString()
+LabelMatch::bool ==(Object other)
+LabelMatch::final String label
+LabelMatch::int get hashCode
+LabelNot::LabelNot copyWith({LabelFilter? not, Map<String, dynamic>? additionalProperties})
+LabelNot::LabelNot({required LabelFilter not, Map<String, dynamic> additionalProperties = const {}})
+LabelNot::LabelNot.fromJson(Map<String, dynamic> json)
+LabelNot::Map<String, dynamic> get additionalProperties
+LabelNot::Map<String, dynamic> toJson()
+LabelNot::String toString()
+LabelNot::bool ==(Object other)
+LabelNot::final LabelFilter not
+LabelNot::int get hashCode
 Ledger::Ledger copyWith({int? entryId, Object? entryIds = copyUnset})
 Ledger::Ledger({required int entryId, List<int>? entryIds})
 Ledger::Ledger.fromJson(Map<String, dynamic> json)
@@ -1523,6 +1553,7 @@ PetApi::Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteReq
 PetApi::Future<ApiResult<void>> postNoteXmlWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
 PetApi::Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options)
 PetApi::Future<ApiResult<void>> registerPetWebhookWithHttpInfo(int petId, RegisterPetWebhookOptions options)
+PetApi::Future<ApiResult<void>> schedulePetReminderWithHttpInfo(int petId, PetLabel? petLabel, SchedulePetReminderOptions options)
 PetApi::Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(int petId, BodySource body, SetPetAvatarJpegOptions? options)
 PetApi::Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApi::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
@@ -1566,6 +1597,7 @@ PetApi::Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? 
 PetApi::Future<void> postNoteXml(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
 PetApi::Future<void> recordPetCatalogEntry(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options)
 PetApi::Future<void> registerPetWebhook(int petId, RegisterPetWebhookOptions options)
+PetApi::Future<void> schedulePetReminder(int petId, PetLabel? petLabel, SchedulePetReminderOptions options)
 PetApi::Future<void> setPetAvatar(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
 PetApi::Future<void> setPetAvatarJpeg(int petId, BodySource body, SetPetAvatarJpegOptions? options)
 PetApi::Future<void> setPetAvatarPng(int petId, BodySource body, SetPetAvatarPngOptions? options)
@@ -1630,6 +1662,7 @@ PetApiInterface::Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest po
 PetApiInterface::Future<ApiResult<void>> postNoteXmlWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
 PetApiInterface::Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options)
 PetApiInterface::Future<ApiResult<void>> registerPetWebhookWithHttpInfo(int petId, RegisterPetWebhookOptions options)
+PetApiInterface::Future<ApiResult<void>> schedulePetReminderWithHttpInfo(int petId, PetLabel? petLabel, SchedulePetReminderOptions options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(int petId, BodySource body, SetPetAvatarJpegOptions? options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySource body, SetPetAvatarPngOptions? options)
 PetApiInterface::Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options)
@@ -1673,6 +1706,7 @@ PetApiInterface::Future<void> postNote(PostNoteRequest postNoteRequest, PostNote
 PetApiInterface::Future<void> postNoteXml(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options)
 PetApiInterface::Future<void> recordPetCatalogEntry(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options)
 PetApiInterface::Future<void> registerPetWebhook(int petId, RegisterPetWebhookOptions options)
+PetApiInterface::Future<void> schedulePetReminder(int petId, PetLabel? petLabel, SchedulePetReminderOptions options)
 PetApiInterface::Future<void> setPetAvatar(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options)
 PetApiInterface::Future<void> setPetAvatarJpeg(int petId, BodySource body, SetPetAvatarJpegOptions? options)
 PetApiInterface::Future<void> setPetAvatarPng(int petId, BodySource body, SetPetAvatarPngOptions? options)
@@ -2193,6 +2227,14 @@ Roster::String toString()
 Roster::bool ==(Object other)
 Roster::final String? label
 Roster::int get hashCode
+SchedulePetReminderOptions::SchedulePetReminderOptions({required String channel, int? snoozeMinutes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SchedulePetReminderOptions::final CancellationToken? cancellationToken
+SchedulePetReminderOptions::final Map<String, String>? headers
+SchedulePetReminderOptions::final String channel
+SchedulePetReminderOptions::final String? rawQuery
+SchedulePetReminderOptions::final int? maxRetries
+SchedulePetReminderOptions::final int? snoozeMinutes
+SchedulePetReminderOptions::final int? timeout
 SearchStoreOptions::SearchStoreOptions({PhotoMetadata? q, List<String>? labels, String? at, Map<String, String>? xFilter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 SearchStoreOptions::final CancellationToken? cancellationToken
 SearchStoreOptions::final List<String>? labels
@@ -2970,6 +3012,9 @@ class HeadMemoResponseHeaders
 class HealthApi extends BaseApi implements HealthApiInterface
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerErrorException extends ServerException
+class LabelFilter
+class LabelMatch
+class LabelNot
 class Ledger
 class LegacyAuthPasswordAuthenticator extends OAuth2PasswordAuthenticator
 class Letter
@@ -3077,6 +3122,7 @@ class ReservedWordRequired
 class ResponseTooLargeException extends ApiException
 class Result
 class Roster
+class SchedulePetReminderOptions
 class SearchStoreOptions
 class Sensors
 class SerializationException extends OpenAPIException

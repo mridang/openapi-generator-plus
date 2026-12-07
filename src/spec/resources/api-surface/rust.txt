@@ -89,6 +89,8 @@ async fn petstore::api::PetApi::record_pet_catalog_entry(&self, i64, petstore::m
 async fn petstore::api::PetApi::record_pet_catalog_entry_with_http_info(&self, i64, petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, Option<&petstore::api::options::RecordPetCatalogEntryOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::register_pet_webhook(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::register_pet_webhook_with_http_info(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
+async fn petstore::api::PetApi::schedule_pet_reminder(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> Result<(), petstore::errors::Error>
+async fn petstore::api::PetApi::schedule_pet_reminder_with_http_info(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar(&self, i64, petstore::models::SetPetAvatarRequest, Option<&petstore::api::options::SetPetAvatarOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar_jpeg(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar_jpeg_with_http_info(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
@@ -224,6 +226,7 @@ enum petstore::models::DefaultsModeEnum
 enum petstore::models::DefaultsModesEnum
 enum petstore::models::EdgeCasesPhaseEnum
 enum petstore::models::FulfilmentState
+enum petstore::models::LabelFilter
 enum petstore::models::OrderStatusEnum
 enum petstore::models::Parcel
 enum petstore::models::PetFood
@@ -624,6 +627,12 @@ field petstore::api::options::ReserveStockOptions::headers: HashMap<String, Stri
 field petstore::api::options::ReserveStockOptions::max_retries: Option<u32>
 field petstore::api::options::ReserveStockOptions::raw_query: Option<String>
 field petstore::api::options::ReserveStockOptions::timeout: Option<Duration>
+field petstore::api::options::SchedulePetReminderOptions::channel: String
+field petstore::api::options::SchedulePetReminderOptions::headers: HashMap<String, String>
+field petstore::api::options::SchedulePetReminderOptions::max_retries: Option<u32>
+field petstore::api::options::SchedulePetReminderOptions::raw_query: Option<String>
+field petstore::api::options::SchedulePetReminderOptions::snooze_minutes: Option<i64>
+field petstore::api::options::SchedulePetReminderOptions::timeout: Option<Duration>
 field petstore::api::options::SearchStoreOptions::at: Option<chrono::NaiveTime>
 field petstore::api::options::SearchStoreOptions::headers: HashMap<String, String>
 field petstore::api::options::SearchStoreOptions::labels: Option<Vec<String>>
@@ -849,6 +858,9 @@ field petstore::models::Error::code: Option<i32>
 field petstore::models::Error::message: Option<String>
 field petstore::models::Freeform::additional_properties: HashMap<String, petstore::JsonValue>
 field petstore::models::Freeform::label: Option<String>
+field petstore::models::LabelMatch::label: String
+field petstore::models::LabelNot::additional_properties: HashMap<String, petstore::JsonValue>
+field petstore::models::LabelNot::not: Box<petstore::models::LabelFilter>
 field petstore::models::Ledger::entry_id: i64
 field petstore::models::Ledger::entry_ids: Option<Vec<i64>>
 field petstore::models::Letter::kind: String
@@ -1348,6 +1360,8 @@ fn petstore::api::PetApiTrait::record_pet_catalog_entry(&self, i64, petstore::mo
 fn petstore::api::PetApiTrait::record_pet_catalog_entry_with_http_info(&self, i64, petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, Option<&petstore::api::options::RecordPetCatalogEntryOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::register_pet_webhook(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::register_pet_webhook_with_http_info(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::schedule_pet_reminder(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
+fn petstore::api::PetApiTrait::schedule_pet_reminder_with_http_info(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar(&self, i64, petstore::models::SetPetAvatarRequest, Option<&petstore::api::options::SetPetAvatarOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar_jpeg(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar_jpeg_with_http_info(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
@@ -1877,6 +1891,12 @@ fn petstore::api::options::ReserveStockOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ReserveStockOptions::new() -> Self
 fn petstore::api::options::ReserveStockOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ReserveStockOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::new(String) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::snooze_minutes(self, i64) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::SearchStoreOptions::at(self, chrono::NaiveTime) -> Self
 fn petstore::api::options::SearchStoreOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::SearchStoreOptions::labels(self, Vec<String>) -> Self
@@ -2292,6 +2312,11 @@ fn petstore::models::Freeform::new() -> Self
 fn petstore::models::Freeform::with_additional_properties(self, HashMap<String, petstore::JsonValue>) -> Self
 fn petstore::models::Freeform::with_label(self, String) -> Self
 fn petstore::models::FulfilmentState::all_values() -> Vec<petstore::models::FulfilmentState>
+fn petstore::models::LabelMatch::new(String) -> Self
+fn petstore::models::LabelMatch::with_label(self, String) -> Self
+fn petstore::models::LabelNot::new(Box<petstore::models::LabelFilter>) -> Self
+fn petstore::models::LabelNot::with_additional_properties(self, HashMap<String, petstore::JsonValue>) -> Self
+fn petstore::models::LabelNot::with_not(self, Box<petstore::models::LabelFilter>) -> Self
 fn petstore::models::Ledger::new(i64) -> Self
 fn petstore::models::Ledger::with_entry_id(self, i64) -> Self
 fn petstore::models::Ledger::with_entry_ids(self, Vec<i64>) -> Self
@@ -2670,6 +2695,7 @@ impl Clone for petstore::api::options::ReadPetAsMachineOptions
 impl Clone for petstore::api::options::RecordPetCatalogEntryOptions
 impl Clone for petstore::api::options::RegisterPetWebhookOptions
 impl Clone for petstore::api::options::ReserveStockOptions
+impl Clone for petstore::api::options::SchedulePetReminderOptions
 impl Clone for petstore::api::options::SearchStoreOptions
 impl Clone for petstore::api::options::SetPetAvatarJpegOptions
 impl Clone for petstore::api::options::SetPetAvatarOptions
@@ -2770,6 +2796,9 @@ impl Clone for petstore::models::Employee
 impl Clone for petstore::models::Error
 impl Clone for petstore::models::Freeform
 impl Clone for petstore::models::FulfilmentState
+impl Clone for petstore::models::LabelFilter
+impl Clone for petstore::models::LabelMatch
+impl Clone for petstore::models::LabelNot
 impl Clone for petstore::models::Ledger
 impl Clone for petstore::models::Letter
 impl Clone for petstore::models::Medication
@@ -2969,6 +2998,7 @@ impl Debug for petstore::api::options::ReadPetAsMachineOptions
 impl Debug for petstore::api::options::RecordPetCatalogEntryOptions
 impl Debug for petstore::api::options::RegisterPetWebhookOptions
 impl Debug for petstore::api::options::ReserveStockOptions
+impl Debug for petstore::api::options::SchedulePetReminderOptions
 impl Debug for petstore::api::options::SearchStoreOptions
 impl Debug for petstore::api::options::SetPetAvatarJpegOptions
 impl Debug for petstore::api::options::SetPetAvatarOptions
@@ -3104,6 +3134,9 @@ impl Debug for petstore::models::Employee
 impl Debug for petstore::models::Error
 impl Debug for petstore::models::Freeform
 impl Debug for petstore::models::FulfilmentState
+impl Debug for petstore::models::LabelFilter
+impl Debug for petstore::models::LabelMatch
+impl Debug for petstore::models::LabelNot
 impl Debug for petstore::models::Ledger
 impl Debug for petstore::models::Letter
 impl Debug for petstore::models::Medication
@@ -3330,6 +3363,7 @@ impl Default for petstore::models::Employee
 impl Default for petstore::models::Error
 impl Default for petstore::models::Freeform
 impl Default for petstore::models::FulfilmentState
+impl Default for petstore::models::LabelMatch
 impl Default for petstore::models::Ledger
 impl Default for petstore::models::Letter
 impl Default for petstore::models::Medication
@@ -3695,6 +3729,9 @@ impl PartialEq for petstore::models::Employee
 impl PartialEq for petstore::models::Error
 impl PartialEq for petstore::models::Freeform
 impl PartialEq for petstore::models::FulfilmentState
+impl PartialEq for petstore::models::LabelFilter
+impl PartialEq for petstore::models::LabelMatch
+impl PartialEq for petstore::models::LabelNot
 impl PartialEq for petstore::models::Ledger
 impl PartialEq for petstore::models::Letter
 impl PartialEq for petstore::models::Medication
@@ -3835,6 +3872,9 @@ impl StructuralPartialEq for petstore::models::Employee
 impl StructuralPartialEq for petstore::models::Error
 impl StructuralPartialEq for petstore::models::Freeform
 impl StructuralPartialEq for petstore::models::FulfilmentState
+impl StructuralPartialEq for petstore::models::LabelFilter
+impl StructuralPartialEq for petstore::models::LabelMatch
+impl StructuralPartialEq for petstore::models::LabelNot
 impl StructuralPartialEq for petstore::models::Ledger
 impl StructuralPartialEq for petstore::models::Letter
 impl StructuralPartialEq for petstore::models::Medication
@@ -4131,6 +4171,9 @@ impl serde::Serialize for petstore::models::Employee
 impl serde::Serialize for petstore::models::Error
 impl serde::Serialize for petstore::models::Freeform
 impl serde::Serialize for petstore::models::FulfilmentState
+impl serde::Serialize for petstore::models::LabelFilter
+impl serde::Serialize for petstore::models::LabelMatch
+impl serde::Serialize for petstore::models::LabelNot
 impl serde::Serialize for petstore::models::Ledger
 impl serde::Serialize for petstore::models::Letter
 impl serde::Serialize for petstore::models::Medication
@@ -4258,6 +4301,9 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Employee
 impl<'de> serde::Deserialize<'de> for petstore::models::Error
 impl<'de> serde::Deserialize<'de> for petstore::models::Freeform
 impl<'de> serde::Deserialize<'de> for petstore::models::FulfilmentState
+impl<'de> serde::Deserialize<'de> for petstore::models::LabelFilter
+impl<'de> serde::Deserialize<'de> for petstore::models::LabelMatch
+impl<'de> serde::Deserialize<'de> for petstore::models::LabelNot
 impl<'de> serde::Deserialize<'de> for petstore::models::Ledger
 impl<'de> serde::Deserialize<'de> for petstore::models::Letter
 impl<'de> serde::Deserialize<'de> for petstore::models::Medication
@@ -4573,6 +4619,7 @@ struct petstore::api::options::ReadPetAsMachineOptions
 struct petstore::api::options::RecordPetCatalogEntryOptions
 struct petstore::api::options::RegisterPetWebhookOptions
 struct petstore::api::options::ReserveStockOptions
+struct petstore::api::options::SchedulePetReminderOptions
 struct petstore::api::options::SearchStoreOptions
 struct petstore::api::options::SetPetAvatarJpegOptions
 struct petstore::api::options::SetPetAvatarOptions
@@ -4686,6 +4733,8 @@ struct petstore::models::EdgeCases
 struct petstore::models::Employee
 struct petstore::models::Error
 struct petstore::models::Freeform
+struct petstore::models::LabelMatch
+struct petstore::models::LabelNot
 struct petstore::models::Ledger
 struct petstore::models::Letter
 struct petstore::models::Medication
@@ -4937,6 +4986,8 @@ variant petstore::models::EdgeCasesPhaseEnum::OUTOFSTOCK
 variant petstore::models::EdgeCasesPhaseEnum::OnHold
 variant petstore::models::FulfilmentState::Pending
 variant petstore::models::FulfilmentState::Shipped
+variant petstore::models::LabelFilter::LabelMatch(petstore::models::LabelMatch)
+variant petstore::models::LabelFilter::LabelNot(petstore::models::LabelNot)
 variant petstore::models::OrderStatusEnum::Approved
 variant petstore::models::OrderStatusEnum::Delivered
 variant petstore::models::OrderStatusEnum::Placed

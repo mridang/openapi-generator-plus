@@ -353,6 +353,9 @@ field petstore/pkg/models.Error.Code *int32 `json:"code,omitempty"`
 field petstore/pkg/models.Error.Message *string `json:"message,omitempty"`
 field petstore/pkg/models.Freeform.AdditionalProperties map[string]any `json:"-"`
 field petstore/pkg/models.Freeform.Label *string `json:"label,omitempty"`
+field petstore/pkg/models.LabelMatch.Label string `json:"label"`
+field petstore/pkg/models.LabelNot.AdditionalProperties map[string]any `json:"-"`
+field petstore/pkg/models.LabelNot.Not petstore/pkg/models.LabelFilter `json:"not"`
 field petstore/pkg/models.Ledger.EntryId int64 `json:"entryId"`
 field petstore/pkg/models.Ledger.EntryIds *[]int64 `json:"entryIds,omitempty"`
 field petstore/pkg/models.Letter.Kind string `json:"kind"`
@@ -588,6 +591,8 @@ field petstore/pkg/options.ListPetsAfterOptions.StartingAfter *string
 field petstore/pkg/options.RegisterPetWebhookOptions.CallbackUri string
 field petstore/pkg/options.RegisterPetWebhookOptions.Filter *any
 field petstore/pkg/options.RegisterPetWebhookOptions.Url string
+field petstore/pkg/options.SchedulePetReminderOptions.Channel string
+field petstore/pkg/options.SchedulePetReminderOptions.SnoozeMinutes *int64
 field petstore/pkg/options.SearchStoreOptions.At *string
 field petstore/pkg/options.SearchStoreOptions.Labels *[]string
 field petstore/pkg/options.SearchStoreOptions.Q *petstore/pkg/models.PhotoMetadata
@@ -806,6 +811,11 @@ func petstore/pkg/models.NewInt64DefaultsMeasure(int64) petstore/pkg/models.Defa
 func petstore/pkg/models.NewInt64ReadingInlineLevel(int64) petstore/pkg/models.ReadingInlineLevel
 func petstore/pkg/models.NewInt64ReadingLevel(int64) petstore/pkg/models.ReadingLevel
 func petstore/pkg/models.NewInt64Reference(int64) petstore/pkg/models.Reference
+func petstore/pkg/models.NewLabelFilter(any) petstore/pkg/models.LabelFilter
+func petstore/pkg/models.NewLabelMatch(string) *petstore/pkg/models.LabelMatch
+func petstore/pkg/models.NewLabelMatchLabelFilter(petstore/pkg/models.LabelMatch) petstore/pkg/models.LabelFilter
+func petstore/pkg/models.NewLabelNot(petstore/pkg/models.LabelFilter) *petstore/pkg/models.LabelNot
+func petstore/pkg/models.NewLabelNotLabelFilter(petstore/pkg/models.LabelNot) petstore/pkg/models.LabelFilter
 func petstore/pkg/models.NewLedger(int64) *petstore/pkg/models.Ledger
 func petstore/pkg/models.NewLetter() *petstore/pkg/models.Letter
 func petstore/pkg/models.NewLetterParcel(petstore/pkg/models.Letter) petstore/pkg/models.Parcel
@@ -1040,6 +1050,8 @@ method (*petstore/pkg.PetApi).RecordPetCatalogEntry(context.Context, int64, pets
 method (*petstore/pkg.PetApi).RecordPetCatalogEntryWithHTTPInfo(context.Context, int64, petstore/pkg/models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.PetApi).RegisterPetWebhook(context.Context, int64, *petstore/pkg/options.RegisterPetWebhookOptions, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.PetApi).RegisterPetWebhookWithHTTPInfo(context.Context, int64, *petstore/pkg/options.RegisterPetWebhookOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method (*petstore/pkg.PetApi).SchedulePetReminder(context.Context, int64, *petstore/pkg/options.SchedulePetReminderOptions, *petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) error
+method (*petstore/pkg.PetApi).SchedulePetReminderWithHTTPInfo(context.Context, int64, *petstore/pkg/options.SchedulePetReminderOptions, *petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.PetApi).SetPetAvatar(context.Context, int64, petstore/pkg/models.SetPetAvatarRequest, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.PetApi).SetPetAvatarJpeg(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.PetApi).SetPetAvatarJpegWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
@@ -1381,6 +1393,12 @@ method (*petstore/pkg/models.Error).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Freeform).Equal(*petstore/pkg/models.Freeform) bool
 method (*petstore/pkg/models.Freeform).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.FulfilmentState).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.LabelFilter).Equal(*petstore/pkg/models.LabelFilter) bool
+method (*petstore/pkg/models.LabelFilter).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.LabelMatch).Equal(*petstore/pkg/models.LabelMatch) bool
+method (*petstore/pkg/models.LabelMatch).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.LabelNot).Equal(*petstore/pkg/models.LabelNot) bool
+method (*petstore/pkg/models.LabelNot).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Ledger).Equal(*petstore/pkg/models.Ledger) bool
 method (*petstore/pkg/models.Ledger).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Letter).Equal(*petstore/pkg/models.Letter) bool
@@ -1948,6 +1966,20 @@ method (petstore/pkg/models.Freeform).WithoutLabel() petstore/pkg/models.Freefor
 method (petstore/pkg/models.FulfilmentState).IsValid() bool
 method (petstore/pkg/models.FulfilmentState).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.FulfilmentState).String() string
+method (petstore/pkg/models.LabelFilter).ActualInstance() any
+method (petstore/pkg/models.LabelFilter).AsLabelMatch() (petstore/pkg/models.LabelMatch, bool)
+method (petstore/pkg/models.LabelFilter).AsLabelNot() (petstore/pkg/models.LabelNot, bool)
+method (petstore/pkg/models.LabelFilter).IsLabelMatch() bool
+method (petstore/pkg/models.LabelFilter).IsLabelNot() bool
+method (petstore/pkg/models.LabelFilter).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.LabelMatch).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.LabelMatch).String() string
+method (petstore/pkg/models.LabelMatch).WithLabel(string) petstore/pkg/models.LabelMatch
+method (petstore/pkg/models.LabelNot).GetAdditionalProperties() map[string]any
+method (petstore/pkg/models.LabelNot).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.LabelNot).String() string
+method (petstore/pkg/models.LabelNot).WithAdditionalProperties(map[string]any) petstore/pkg/models.LabelNot
+method (petstore/pkg/models.LabelNot).WithNot(petstore/pkg/models.LabelFilter) petstore/pkg/models.LabelNot
 method (petstore/pkg/models.Ledger).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Ledger).String() string
 method (petstore/pkg/models.Ledger).WithEntryId(int64) petstore/pkg/models.Ledger
@@ -2622,6 +2654,8 @@ method petstore/pkg.PetApiInterface.RecordPetCatalogEntry(context.Context, int64
 method petstore/pkg.PetApiInterface.RecordPetCatalogEntryWithHTTPInfo(context.Context, int64, petstore/pkg/models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.PetApiInterface.RegisterPetWebhook(context.Context, int64, *petstore/pkg/options.RegisterPetWebhookOptions, ...petstore/pkg.RequestOption) error
 method petstore/pkg.PetApiInterface.RegisterPetWebhookWithHTTPInfo(context.Context, int64, *petstore/pkg/options.RegisterPetWebhookOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method petstore/pkg.PetApiInterface.SchedulePetReminder(context.Context, int64, *petstore/pkg/options.SchedulePetReminderOptions, *petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) error
+method petstore/pkg.PetApiInterface.SchedulePetReminderWithHTTPInfo(context.Context, int64, *petstore/pkg/options.SchedulePetReminderOptions, *petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.PetApiInterface.SetPetAvatar(context.Context, int64, petstore/pkg/models.SetPetAvatarRequest, ...petstore/pkg.RequestOption) error
 method petstore/pkg.PetApiInterface.SetPetAvatarJpeg(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
 method petstore/pkg.PetApiInterface.SetPetAvatarJpegWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
@@ -2954,6 +2988,9 @@ type petstore/pkg/models.Error struct
 type petstore/pkg/models.Freeform struct
 type petstore/pkg/models.FulfilmentState string
 type petstore/pkg/models.GeoPoint = petstore/pkg/tuple.Tuple3[float64, float64, string]
+type petstore/pkg/models.LabelFilter struct
+type petstore/pkg/models.LabelMatch struct
+type petstore/pkg/models.LabelNot struct
 type petstore/pkg/models.Ledger struct
 type petstore/pkg/models.Letter struct
 type petstore/pkg/models.LetterRoute = petstore/pkg/tuple.Tuple2[string, int32]
@@ -3076,6 +3113,7 @@ type petstore/pkg/options.OptionsMemoResponseHeaders struct
 type petstore/pkg/options.PatchMemoResponseHeaders struct
 type petstore/pkg/options.ReadPetAsMachineOptions struct
 type petstore/pkg/options.RegisterPetWebhookOptions struct
+type petstore/pkg/options.SchedulePetReminderOptions struct
 type petstore/pkg/options.SearchStoreOptions struct
 type petstore/pkg/options.SetPetPreferencesOptions struct
 type petstore/pkg/options.UploadPetCertificateOptions struct

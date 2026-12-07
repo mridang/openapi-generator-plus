@@ -82,6 +82,7 @@ class petstore_client.api.options.read_pet_as_machine_options.ReadPetAsMachineOp
 class petstore_client.api.options.record_pet_catalog_entry_options.RecordPetCatalogEntryOptions
 class petstore_client.api.options.register_pet_webhook_options.RegisterPetWebhookOptions
 class petstore_client.api.options.reserve_stock_options.ReserveStockOptions
+class petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions
 class petstore_client.api.options.search_store_options.SearchStoreOptions
 class petstore_client.api.options.set_pet_avatar_jpeg_options.SetPetAvatarJpegOptions
 class petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions
@@ -193,6 +194,9 @@ class petstore_client.models.employee.Employee(petstore_client._types.ApiModel(p
 class petstore_client.models.error.Error(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.freeform.Freeform(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.fulfilment_state.FulfilmentState(str, enum.Enum)
+class petstore_client.models.label_filter.LabelFilter(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.label_match.LabelMatch(petstore_client._types.ApiModel(pydantic.main.BaseModel))
+class petstore_client.models.label_not.LabelNot(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.ledger.Ledger(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.letter.Letter(petstore_client._types.ApiModel(pydantic.main.BaseModel))
 class petstore_client.models.medication.Medication(petstore_client._types.ApiModel(pydantic.main.BaseModel))
@@ -337,6 +341,9 @@ export petstore_client.HealthApi = petstore_client.api.health_api.HealthApi
 export petstore_client.HealthApiProtocol = petstore_client.api.health_api.HealthApiProtocol
 export petstore_client.InternalServerErrorException = petstore_client.errors.internal_server_error_exception.InternalServerErrorException
 export petstore_client.JsonLinesStream = petstore_client.json_lines_stream.JsonLinesStream
+export petstore_client.LabelFilter = petstore_client.models.label_filter.LabelFilter
+export petstore_client.LabelMatch = petstore_client.models.label_match.LabelMatch
+export petstore_client.LabelNot = petstore_client.models.label_not.LabelNot
 export petstore_client.Ledger = petstore_client.models.ledger.Ledger
 export petstore_client.Letter = petstore_client.models.letter.Letter
 export petstore_client.LetterRoute = petstore_client.LetterRoute
@@ -537,6 +544,7 @@ export petstore_client.api.options.ReadPetAsMachineOptions = petstore_client.api
 export petstore_client.api.options.RecordPetCatalogEntryOptions = petstore_client.api.options.record_pet_catalog_entry_options.RecordPetCatalogEntryOptions
 export petstore_client.api.options.RegisterPetWebhookOptions = petstore_client.api.options.register_pet_webhook_options.RegisterPetWebhookOptions
 export petstore_client.api.options.ReserveStockOptions = petstore_client.api.options.reserve_stock_options.ReserveStockOptions
+export petstore_client.api.options.SchedulePetReminderOptions = petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions
 export petstore_client.api.options.SearchStoreOptions = petstore_client.api.options.search_store_options.SearchStoreOptions
 export petstore_client.api.options.SetPetAvatarJpegOptions = petstore_client.api.options.set_pet_avatar_jpeg_options.SetPetAvatarJpegOptions
 export petstore_client.api.options.SetPetAvatarOptions = petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions
@@ -640,6 +648,9 @@ export petstore_client.models.Employee = petstore_client.models.employee.Employe
 export petstore_client.models.Error = petstore_client.models.error.Error
 export petstore_client.models.Freeform = petstore_client.models.freeform.Freeform
 export petstore_client.models.FulfilmentState = petstore_client.models.fulfilment_state.FulfilmentState
+export petstore_client.models.LabelFilter = petstore_client.models.label_filter.LabelFilter
+export petstore_client.models.LabelMatch = petstore_client.models.label_match.LabelMatch
+export petstore_client.models.LabelNot = petstore_client.models.label_not.LabelNot
 export petstore_client.models.Ledger = petstore_client.models.ledger.Ledger
 export petstore_client.models.Letter = petstore_client.models.letter.Letter
 export petstore_client.models.Medication = petstore_client.models.medication.Medication
@@ -1581,6 +1592,18 @@ petstore_client.api.options.reserve_stock_options.ReserveStockOptions.headers: c
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.max_retries: int | None
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.raw_query: str | None
 petstore_client.api.options.reserve_stock_options.ReserveStockOptions.timeout: int | None
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.__delattr__(self, name)
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.__eq__(self, other)
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.__init__(self, channel: str, snooze_minutes: int | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.__post_init__(self) -> None
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.__repr__(self)
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.__setattr__(self, name, value)
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.channel: str
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.headers: collections.abc.Mapping[str, str] | None
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.max_retries: int | None
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.raw_query: str | None
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.snooze_minutes: int | None
+petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions.timeout: int | None
 petstore_client.api.options.search_store_options.SearchStoreOptions.__delattr__(self, name)
 petstore_client.api.options.search_store_options.SearchStoreOptions.__eq__(self, other)
 petstore_client.api.options.search_store_options.SearchStoreOptions.__init__(self, q: petstore_client.models.photo_metadata.PhotoMetadata | None = None, labels: set[str] | None = None, at: datetime.time | None = None, x_filter: dict[str, str] | None = None, timeout: int | None = None, headers: collections.abc.Mapping[str, str] | None = None, max_retries: int | None = None, raw_query: str | None = None) -> None
@@ -1872,6 +1895,8 @@ petstore_client.api.pet_api.PetApi.record_pet_catalog_entry(self, pet_id: int, p
 petstore_client.api.pet_api.PetApi.record_pet_catalog_entry_with_http_info(self, pet_id: int, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, options: petstore_client.api.options.record_pet_catalog_entry_options.RecordPetCatalogEntryOptions | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.pet_api.PetApi.register_pet_webhook(self, pet_id: int, options: petstore_client.api.options.register_pet_webhook_options.RegisterPetWebhookOptions) -> None
 petstore_client.api.pet_api.PetApi.register_pet_webhook_with_http_info(self, pet_id: int, options: petstore_client.api.options.register_pet_webhook_options.RegisterPetWebhookOptions) -> petstore_client.api_result.ApiResult[None]
+petstore_client.api.pet_api.PetApi.schedule_pet_reminder(self, pet_id: int, options: petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions, pet_label: petstore_client.models.pet_label.PetLabel | None = None) -> None
+petstore_client.api.pet_api.PetApi.schedule_pet_reminder_with_http_info(self, pet_id: int, options: petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions, pet_label: petstore_client.models.pet_label.PetLabel | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.pet_api.PetApi.set_pet_avatar(self, pet_id: int, set_pet_avatar_request: petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest, options: petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions | None = None) -> None
 petstore_client.api.pet_api.PetApi.set_pet_avatar_jpeg(self, pet_id: int, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.set_pet_avatar_jpeg_options.SetPetAvatarJpegOptions | None = None) -> None
 petstore_client.api.pet_api.PetApi.set_pet_avatar_jpeg_with_http_info(self, pet_id: int, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.set_pet_avatar_jpeg_options.SetPetAvatarJpegOptions | None = None) -> petstore_client.api_result.ApiResult[None]
@@ -1979,6 +2004,8 @@ petstore_client.api.pet_api.PetApiProtocol.record_pet_catalog_entry(self, pet_id
 petstore_client.api.pet_api.PetApiProtocol.record_pet_catalog_entry_with_http_info(self, pet_id: int, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, options: petstore_client.api.options.record_pet_catalog_entry_options.RecordPetCatalogEntryOptions | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.pet_api.PetApiProtocol.register_pet_webhook(self, pet_id: int, options: petstore_client.api.options.register_pet_webhook_options.RegisterPetWebhookOptions) -> None
 petstore_client.api.pet_api.PetApiProtocol.register_pet_webhook_with_http_info(self, pet_id: int, options: petstore_client.api.options.register_pet_webhook_options.RegisterPetWebhookOptions) -> petstore_client.api_result.ApiResult[None]
+petstore_client.api.pet_api.PetApiProtocol.schedule_pet_reminder(self, pet_id: int, options: petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions, pet_label: petstore_client.models.pet_label.PetLabel | None = None) -> None
+petstore_client.api.pet_api.PetApiProtocol.schedule_pet_reminder_with_http_info(self, pet_id: int, options: petstore_client.api.options.schedule_pet_reminder_options.SchedulePetReminderOptions, pet_label: petstore_client.models.pet_label.PetLabel | None = None) -> petstore_client.api_result.ApiResult[None]
 petstore_client.api.pet_api.PetApiProtocol.set_pet_avatar(self, pet_id: int, set_pet_avatar_request: petstore_client.models.set_pet_avatar_request.SetPetAvatarRequest, options: petstore_client.api.options.set_pet_avatar_options.SetPetAvatarOptions | None = None) -> None
 petstore_client.api.pet_api.PetApiProtocol.set_pet_avatar_jpeg(self, pet_id: int, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.set_pet_avatar_jpeg_options.SetPetAvatarJpegOptions | None = None) -> None
 petstore_client.api.pet_api.PetApiProtocol.set_pet_avatar_jpeg_with_http_info(self, pet_id: int, body: petstore_client.body_source.BodySource, options: petstore_client.api.options.set_pet_avatar_jpeg_options.SetPetAvatarJpegOptions | None = None) -> petstore_client.api_result.ApiResult[None]
@@ -2696,6 +2723,25 @@ petstore_client.models.fulfilment_state.FulfilmentState.__format__(self, format_
 petstore_client.models.fulfilment_state.FulfilmentState.__new__(cls, value)
 petstore_client.models.fulfilment_state.FulfilmentState.__repr__(self)
 petstore_client.models.fulfilment_state.FulfilmentState.__str__(self) -> str
+petstore_client.models.label_filter.LabelFilter.__init__(self, *args: Any, **kwargs: Any) -> None
+petstore_client.models.label_filter.LabelFilter.__init__(self, /, **data: Any) -> None
+petstore_client.models.label_filter.LabelFilter.actual_instance: petstore_client.models.label_match.LabelMatch | petstore_client.models.label_not.LabelNot | None
+petstore_client.models.label_filter.LabelFilter.classmethod actual_instance_must_validate_oneof(cls, v: Any) -> Any
+petstore_client.models.label_filter.LabelFilter.classmethod decode_wire_value(cls, data: Any, handler: Any) -> Any
+petstore_client.models.label_filter.LabelFilter.classvar one_of_schemas: tuple[str, ...]
+petstore_client.models.label_filter.LabelFilter.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.label_filter.LabelFilter.model_config: dict
+petstore_client.models.label_filter.LabelFilter.one_of_0: petstore_client.models.label_match.LabelMatch | None
+petstore_client.models.label_filter.LabelFilter.one_of_1: petstore_client.models.label_not.LabelNot | None
+petstore_client.models.label_match.LabelMatch.__init__(self, /, **data: Any) -> None
+petstore_client.models.label_match.LabelMatch.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.label_match.LabelMatch.label: str
+petstore_client.models.label_match.LabelMatch.model_config: dict
+petstore_client.models.label_not.LabelNot.__init__(self, /, **data: Any) -> None
+petstore_client.models.label_not.LabelNot.additional_properties: dict[str, Any]
+petstore_client.models.label_not.LabelNot.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.label_not.LabelNot.model_config: dict
+petstore_client.models.label_not.LabelNot.not_: petstore_client.models.label_filter.LabelFilter (alias 'not')
 petstore_client.models.ledger.Ledger.__init__(self, /, **data: Any) -> None
 petstore_client.models.ledger.Ledger.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.ledger.Ledger.entry_id: int (alias 'entryId')

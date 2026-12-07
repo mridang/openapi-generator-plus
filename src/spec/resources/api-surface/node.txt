@@ -671,6 +671,41 @@ JsonLinesStream.next(): Promise<IteratorResult<T>>
 JsonLinesStream.return(): Promise<IteratorResult<T>>
 JsonLinesStream.toJSON(): Record<string, unknown>
 JsonLinesStream.toString(): string
+LabelFilter.asLabelMatch(): LabelMatch | null
+LabelFilter.asLabelNot(): LabelNot | null
+LabelFilter.constructor(instance: LabelFilterType)
+LabelFilter.equals(other: unknown): boolean
+LabelFilter.getActualInstance(): LabelFilterType
+LabelFilter.isLabelMatch(): boolean
+LabelFilter.isLabelNot(): boolean
+LabelFilter.static readonly ONE_OF_SCHEMAS: string[]
+LabelMatch.__validate(): void
+LabelMatch.constructor(data?: Partial<LabelMatch>)
+LabelMatch.equals(other: unknown): boolean
+LabelMatch.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+LabelMatch.readonly label: string
+LabelMatch.static readonly __decimalFields: ReadonlySet<string>
+LabelMatch.static readonly __propertyNames: ReadonlySet<string>
+LabelMatch.static readonly __requiredNullableFields: ReadonlySet<string>
+LabelMatch.static readonly __stringDecimalFields: ReadonlySet<string>
+LabelMatch.static readonly __uuidFields: ReadonlySet<string>
+LabelMatch.with(patch: Partial<LabelMatch>): LabelMatch
+LabelNot.[key: string]: unknown
+LabelNot.__validate(): void
+LabelNot.constructor(data?: Partial<LabelNot>)
+LabelNot.equals(other: unknown): boolean
+LabelNot.get additionalProperties: Record<string, unknown>
+LabelNot.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+LabelNot.readonly not: LabelFilter
+LabelNot.static __additionalPropertiesKeyOf(instance: object): { value: unknown; } | undefined
+LabelNot.static __holdAdditionalPropertiesKey(instance: object, value: unknown): void
+LabelNot.static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string>
+LabelNot.static readonly __decimalFields: ReadonlySet<string>
+LabelNot.static readonly __propertyNames: ReadonlySet<string>
+LabelNot.static readonly __requiredNullableFields: ReadonlySet<string>
+LabelNot.static readonly __stringDecimalFields: ReadonlySet<string>
+LabelNot.static readonly __uuidFields: ReadonlySet<string>
+LabelNot.with(patch: Partial<LabelNot>): LabelNot
 Ledger.__validate(): void
 Ledger.constructor(data?: Partial<Ledger>)
 Ledger.equals(other: unknown): boolean
@@ -1124,6 +1159,8 @@ PetApi.recordPetCatalogEntry(petId: bigint, petStoreCatalogEntryRevisionHistoryS
 PetApi.recordPetCatalogEntryWithHttpInfo(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.registerPetWebhook(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<void>
 PetApi.registerPetWebhookWithHttpInfo(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApi.schedulePetReminder(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<void>
+PetApi.schedulePetReminderWithHttpInfo(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.setPetAvatar(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<void>
 PetApi.setPetAvatarJpeg(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
 PetApi.setPetAvatarJpegWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
@@ -1230,6 +1267,8 @@ PetApiInterface.recordPetCatalogEntry(petId: bigint, petStoreCatalogEntryRevisio
 PetApiInterface.recordPetCatalogEntryWithHttpInfo(petId: bigint, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: DeepInput<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.registerPetWebhook(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.registerPetWebhookWithHttpInfo(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApiInterface.schedulePetReminder(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<void>
+PetApiInterface.schedulePetReminderWithHttpInfo(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.setPetAvatar(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.setPetAvatarJpeg(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.setPetAvatarJpegWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
@@ -1733,6 +1772,8 @@ Roster.static readonly __requiredNullableFields: ReadonlySet<string>
 Roster.static readonly __stringDecimalFields: ReadonlySet<string>
 Roster.static readonly __uuidFields: ReadonlySet<string>
 Roster.with(patch: Partial<Roster>): Roster
+SchedulePetReminderOptions.readonly channel: string
+SchedulePetReminderOptions.readonly snoozeMinutes?: number | undefined
 SearchStoreOptions.readonly at?: Temporal.PlainTime | undefined [uses temporal-spec:Temporal.PlainTime]
 SearchStoreOptions.readonly labels?: Set<string> | undefined
 SearchStoreOptions.readonly q?: PhotoMetadata | undefined
@@ -2332,6 +2373,9 @@ class HealthApi extends BaseApi implements HealthApiInterface
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerError<T = unknown> extends ServerError<T>
 class JsonLinesStream<T> implements AsyncIterableIterator<T>, AsyncDisposable
+class LabelFilter
+class LabelMatch
+class LabelNot
 class Ledger
 class LegacyAuthPasswordAuthenticator extends OAuth2PasswordAuthenticator
 class Letter
@@ -2550,6 +2594,7 @@ interface PetApiInterface
 interface ProblemsApiInterface
 interface RegisterPetWebhookOptions
 interface RequestOptions
+interface SchedulePetReminderOptions
 interface SearchStoreOptions
 interface SendRequestOptions
 interface SendStreamingOptions extends SendRequestOptions
@@ -2595,6 +2640,7 @@ type GetMultiServerPetInfoServerMirrorRegion = (typeof GetMultiServerPetInfoServ
 type GetMultiServerPetInfoServerRegionalRegion = (typeof GetMultiServerPetInfoServerRegionalRegion)[keyof typeof GetMultiServerPetInfoServerRegionalRegion]
 type GetStagingPetInfoServerEnvironment = (typeof GetStagingPetInfoServerEnvironment)[keyof typeof GetStagingPetInfoServerEnvironment]
 type GetStagingPetInfoServerVersion = (typeof GetStagingPetInfoServerVersion)[keyof typeof GetStagingPetInfoServerVersion]
+type LabelFilterType = LabelMatch | LabelNot
 type LetterRoute = [string, number]
 type OrderStatusEnum = (typeof OrderStatusEnum)[keyof typeof OrderStatusEnum]
 type ParcelType = Letter | Packet

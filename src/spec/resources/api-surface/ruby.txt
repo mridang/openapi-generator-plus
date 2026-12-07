@@ -503,6 +503,13 @@ Petstore::Client::Api::Options::ReserveStockOptions#max_retries()
 Petstore::Client::Api::Options::ReserveStockOptions#raw_query()
 Petstore::Client::Api::Options::ReserveStockOptions#timeout()
 Petstore::Client::Api::Options::ReserveStockOptions.new(timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: ReserveStockOptions]
+Petstore::Client::Api::Options::SchedulePetReminderOptions#channel()
+Petstore::Client::Api::Options::SchedulePetReminderOptions#headers()
+Petstore::Client::Api::Options::SchedulePetReminderOptions#max_retries()
+Petstore::Client::Api::Options::SchedulePetReminderOptions#raw_query()
+Petstore::Client::Api::Options::SchedulePetReminderOptions#snooze_minutes()
+Petstore::Client::Api::Options::SchedulePetReminderOptions#timeout()
+Petstore::Client::Api::Options::SchedulePetReminderOptions.new(channel:, snooze_minutes: ?, timeout: ?, headers: ?, max_retries: ?, raw_query: ?) [doc return: SchedulePetReminderOptions]
 Petstore::Client::Api::Options::SearchStoreOptions#at()
 Petstore::Client::Api::Options::SearchStoreOptions#headers()
 Petstore::Client::Api::Options::SearchStoreOptions#labels()
@@ -703,6 +710,8 @@ Petstore::Client::Api::PetApi#record_pet_catalog_entry(pet_id, pet_store_catalog
 Petstore::Client::Api::PetApi#record_pet_catalog_entry_with_http_info(pet_id, pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields, options = ?) [doc raise: ApiError; return: ApiResult]
 Petstore::Client::Api::PetApi#register_pet_webhook(pet_id, options) [doc param pet_id: Integer; param options: RegisterPetWebhookOptions; raise: ApiError; return: nil]
 Petstore::Client::Api::PetApi#register_pet_webhook_with_http_info(pet_id, options) [doc raise: ApiError; return: ApiResult]
+Petstore::Client::Api::PetApi#schedule_pet_reminder(pet_id, options, pet_label = ?) [doc param pet_id: Integer; param pet_label: PetLabel; param options: SchedulePetReminderOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
+Petstore::Client::Api::PetApi#schedule_pet_reminder_with_http_info(pet_id, options, pet_label = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
 Petstore::Client::Api::PetApi#set_pet_avatar(pet_id, set_pet_avatar_request, options = ?) [doc param pet_id: Integer; param set_pet_avatar_request: SetPetAvatarRequest; param options: SetPetAvatarOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
 Petstore::Client::Api::PetApi#set_pet_avatar_jpeg(pet_id, body, options = ?) [doc param pet_id: Integer; param body: BodySource; param options: SetPetAvatarJpegOptions; raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: nil]
 Petstore::Client::Api::PetApi#set_pet_avatar_jpeg_with_http_info(pet_id, body, options = ?) [doc raise: ApiError; raise: ::Petstore::Client::Errors::NotFoundError; return: ApiResult]
@@ -1162,7 +1171,7 @@ Petstore::Client::Models::Allowance#with(**changes) [doc param changes: Hash{Sym
 Petstore::Client::Models::Allowance::ATTRIBUTE_MAP = Hash
 Petstore::Client::Models::Allowance::ConfirmedEnum.all_vars()
 Petstore::Client::Models::Allowance::ConfirmedEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
-Petstore::Client::Models::Allowance::ConfirmedEnum::TRUE = true
+Petstore::Client::Models::Allowance::ConfirmedEnum::TRUE_ = true
 Petstore::Client::Models::Allowance::ConfirmedEnum::VALUES = [true]
 Petstore::Client::Models::Allowance::GradeEnum.all_vars()
 Petstore::Client::Models::Allowance::GradeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
@@ -1497,6 +1506,35 @@ Petstore::Client::Models::GeoPoint.members()
 Petstore::Client::Models::GeoPoint.new(*)
 Petstore::Client::Models::GeoPoint::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::GeoPoint::TUPLE_TYPES = ["Float", "Float", "String"]
+Petstore::Client::Models::LabelFilter.as_label_match(value) [doc param value: Object; return: LabelMatch, nil]
+Petstore::Client::Models::LabelFilter.as_label_not(value) [doc param value: Object; return: LabelNot, nil]
+Petstore::Client::Models::LabelFilter.build(data) [doc param data: Object; raise: ::Petstore::Client::Errors::SerializationError; return: Object]
+Petstore::Client::Models::LabelFilter.from_label_match(variant) [doc param variant: LabelMatch; raise: ArgumentError; return: LabelMatch]
+Petstore::Client::Models::LabelFilter.from_label_not(variant) [doc param variant: LabelNot; raise: ArgumentError; return: LabelNot]
+Petstore::Client::Models::LabelFilter.label_match_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::LabelFilter.label_not_variant?(value) [doc param value: Object; return: Boolean]
+Petstore::Client::Models::LabelFilter.openapi_one_of()
+Petstore::Client::Models::LabelFilter.serialize_oneof(value)
+Petstore::Client::Models::LabelMatch#attribute label: String
+Petstore::Client::Models::LabelMatch#inspect() [doc return: String]
+Petstore::Client::Models::LabelMatch#to_s()
+Petstore::Client::Models::LabelMatch#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: LabelMatch]
+Petstore::Client::Models::LabelMatch::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::LabelMatch::JSON_KEY_MAP = Hash
+Petstore::Client::Models::LabelMatch::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::LabelMatch::OPENAPI_TYPES = Hash
+Petstore::Client::Models::LabelMatch::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::LabelNot#attribute additional_properties?: untyped
+Petstore::Client::Models::LabelNot#attribute not: LabelFilter
+Petstore::Client::Models::LabelNot#inspect() [doc return: String]
+Petstore::Client::Models::LabelNot#to_s()
+Petstore::Client::Models::LabelNot#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: LabelNot]
+Petstore::Client::Models::LabelNot::ADDITIONAL_PROPERTIES = true
+Petstore::Client::Models::LabelNot::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::LabelNot::JSON_KEY_MAP = Hash
+Petstore::Client::Models::LabelNot::OPENAPI_FORMATS = Hash
+Petstore::Client::Models::LabelNot::OPENAPI_TYPES = Hash
+Petstore::Client::Models::LabelNot::REQUIRED_NULLABLE = Hash
 Petstore::Client::Models::Ledger#attribute entry_id: Integer
 Petstore::Client::Models::Ledger#attribute entry_ids?: Array<Integer>
 Petstore::Client::Models::Ledger#inspect() [doc return: String]
@@ -2578,6 +2616,7 @@ class Petstore::Client::Api::Options::ReadPetAsMachineOptions
 class Petstore::Client::Api::Options::RecordPetCatalogEntryOptions
 class Petstore::Client::Api::Options::RegisterPetWebhookOptions
 class Petstore::Client::Api::Options::ReserveStockOptions
+class Petstore::Client::Api::Options::SchedulePetReminderOptions
 class Petstore::Client::Api::Options::SearchStoreOptions
 class Petstore::Client::Api::Options::SetPetAvatarJpegOptions
 class Petstore::Client::Api::Options::SetPetAvatarOptions
@@ -2704,6 +2743,8 @@ class Petstore::Client::Models::Error < Dry::Struct
 class Petstore::Client::Models::Freeform < Dry::Struct
 class Petstore::Client::Models::FulfilmentState
 class Petstore::Client::Models::GeoPoint < Data
+class Petstore::Client::Models::LabelMatch < Dry::Struct
+class Petstore::Client::Models::LabelNot < Dry::Struct
 class Petstore::Client::Models::Ledger < Dry::Struct
 class Petstore::Client::Models::Letter < Dry::Struct
 class Petstore::Client::Models::LetterRoute < Data
@@ -2813,6 +2854,7 @@ module Petstore::Client::Errors
 module Petstore::Client::Models
 module Petstore::Client::Models::AdoptionResult
 module Petstore::Client::Models::DefaultsMeasure
+module Petstore::Client::Models::LabelFilter
 module Petstore::Client::Models::Parcel
 module Petstore::Client::Models::PetFood
 module Petstore::Client::Models::PetTreatment
