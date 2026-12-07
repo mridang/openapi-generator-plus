@@ -271,6 +271,19 @@ class BetterKotlinCodegenTest {
         assertEquals(false, variants.get(3).vendorExtensions.get("isPlainVariant"));
     }
 
+    /* ktlint cannot wrap a signature, so an accessor past 140 columns gets its return type on its own line. */
+    @Test
+    void aLongVariantAccessorIsWrappedAndAShortOneIsNot() {
+        String longType = "Audit" + "X".repeat(70);
+        CodegenModel model = unionOf("Reservation", longType);
+
+        BetterKotlinCodegen.nameUnionVariants(model);
+
+        List<CodegenProperty> variants = model.getComposedSchemas().getOneOf();
+        assertEquals(false, variants.get(0).vendorExtensions.get("accessorWraps"));
+        assertEquals(true, variants.get(1).vendorExtensions.get("accessorWraps"));
+    }
+
     @Test
     void variantsThatWouldShareANameAreNumbered() {
         CodegenModel model = unionOf("String", "kotlin.String", "Int");

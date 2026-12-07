@@ -205,7 +205,14 @@ class {{classname}}(
     get() = actualInstance is {{{dataType}}}
 
   /** The held variant as a [{{{dataType}}}], or null when this union holds another variant. */
+{{#vendorExtensions.accessorWraps}}
+  fun as{{vendorExtensions.variantName}}():
+    {{{dataType}}}? =
+    actualInstance as? {{{dataType}}}
+{{/vendorExtensions.accessorWraps}}
+{{^vendorExtensions.accessorWraps}}
   fun as{{vendorExtensions.variantName}}(): {{{dataType}}}? = actualInstance as? {{{dataType}}}
+{{/vendorExtensions.accessorWraps}}
 {{/vendorExtensions.isPlainVariant}}
 {{/composedSchemas.oneOf}}
 {{#composedSchemas.oneOf}}
@@ -328,7 +335,14 @@ class {{classname}}(
     get() = actualInstance is {{{dataType}}}
 
   /** The held variant as a [{{{dataType}}}], or null when this union holds another variant. */
+{{#vendorExtensions.accessorWraps}}
+  fun as{{vendorExtensions.variantName}}():
+    {{{dataType}}}? =
+    actualInstance as? {{{dataType}}}
+{{/vendorExtensions.accessorWraps}}
+{{^vendorExtensions.accessorWraps}}
   fun as{{vendorExtensions.variantName}}(): {{{dataType}}}? = actualInstance as? {{{dataType}}}
+{{/vendorExtensions.accessorWraps}}
 {{/vendorExtensions.isPlainVariant}}
 {{/composedSchemas.oneOf}}
 {{#composedSchemas.oneOf}}

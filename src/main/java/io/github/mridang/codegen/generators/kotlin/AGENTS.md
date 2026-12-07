@@ -336,6 +336,8 @@ Rule: every API group has an interface and the client has one where the language
 
 Rule: a generated line longer than 140 characters is marked after the formatter runs, by `AbstractBetterCodegen.enforceMaxLineLength()`, so the formatter cannot undo the mark. ktlint 1.x has no comment directive, so `BetterKotlinCodegen.markLongLine` puts `@Suppress("ktlint:standard:max-line-length")` on the declaration containing the line, and a comment line is marked on the declaration below it. The limit is ktlint_official's default and is declared by `maxLineLength()`. Nothing else in the file changes, and no global rule is switched off.
 
+A oneOf variant accessor whose one-line `fun as<Variant>(): <Type>? = ...` form would pass 140 columns is written with the return type on its own line. ktlint cannot wrap a function signature, so a long variant name left the line unwrappable: the formatter aborted before the mark could apply. `BetterKotlinCodegen.nameUnionVariants` sets the `accessorWraps` vendor extension, and `models/model.mustache` emits the wrapped form only then, so every golden keeps its one-line accessors. The wrap is not a suppression: no `@Suppress` is added for it. Test: `BetterKotlinCodegenTest.aLongVariantAccessorIsWrappedAndAShortOneIsNot`.
+
 ## Build-breaking rules
 
 - ktlint 1.5.0 in `ktlint_official` style runs as `gradle ktlintCheck` with `ignoreFailures=false`; `.editorconfig` is the formatter configuration and any template change must produce ktlint-clean output.

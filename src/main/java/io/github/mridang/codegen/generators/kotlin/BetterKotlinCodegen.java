@@ -408,8 +408,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     /** The limit ktlint_official enforces with its default max_line_length. */
     @Override
     protected int maxLineLength() {
-        return 140;
+        return KTLINT_MAX_LINE_LENGTH;
     }
+
+    /** The limit ktlint_official enforces with its default max_line_length (ktlint cannot wrap a longer code line). */
+    static final int KTLINT_MAX_LINE_LENGTH = 140;
 
     /**
      * Marks a line that ktlint cannot wrap with {@code @Suppress} on the declaration that contains it.
@@ -1792,7 +1795,19 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             variant.vendorExtensions.put(
                     "isPlainVariant",
                     simple.matches("[A-Za-z_][A-Za-z0-9_]*") && !"Any".equals(simple));
+            variant.vendorExtensions.put(
+                    "accessorWraps",
+                    oneLineAccessorLength(unique, type) > KTLINT_MAX_LINE_LENGTH);
         }
+    }
+
+    /**
+     * The length of the one-line {@code as<Variant>} accessor at class-member depth, which is
+     * {@code    fun as<Name>(): <Type>? = actualInstance as? <Type>} up to its {@code =}. ktlint cannot
+     * wrap a signature, so an accessor past the limit is written with its return type on its own line.
+     */
+    static int oneLineAccessorLength(final String name, final String type) {
+        return "    fun as".length() + name.length() + "(): ".length() + type.length() + "? =".length();
     }
 
     /**
