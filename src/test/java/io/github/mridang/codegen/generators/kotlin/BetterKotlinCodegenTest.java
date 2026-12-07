@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -24,6 +25,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
@@ -708,4 +710,18 @@ class BetterKotlinCodegenTest {
                                         "org.openapitools.Base64ByteArraySerializer",
                                         "kotlin.uuid.Uuid"))));
     }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+    assertEquals("Int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("Long", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("Double", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("Boolean", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
 }

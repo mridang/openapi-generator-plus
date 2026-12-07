@@ -23,11 +23,82 @@ public enum AllowanceGradeEnum: Int, Codable, Sendable, CaseIterable, CustomStri
   }
 }
 
+/// Typed enum for Allowance.offset.
+public enum AllowanceOffsetEnum: Int, Codable, Sendable, CaseIterable, CustomStringConvertible {
+  case numberMinus1 = -1
+  case number0 = 0
+  case number1 = 1
+
+  /// The wire value (`"active"`, `2`), not the case name, so interpolating
+  /// the enum prints what the server sees.
+  public var description: String {
+    return "\(rawValue)"
+  }
+}
+
+/// Typed enum for Allowance.weight.
+public enum AllowanceWeightEnum: Double, Codable, Sendable, CaseIterable, CustomStringConvertible {
+  case number0Dot5 = 0.5
+  case number1Dot0 = 1.0
+  case number2Dot5 = 2.5
+
+  /// The wire value (`"active"`, `2`), not the case name, so interpolating
+  /// the enum prints what the server sees.
+  public var description: String {
+    return "\(rawValue)"
+  }
+}
+
+/// Typed enum for Allowance.confirmed.
+public enum AllowanceConfirmedEnum: Codable, Sendable, CaseIterable, CustomStringConvertible {
+  case _true
+
+  /// The wire value of a boolean member: Swift has no Bool raw type, so the value is spelled out.
+  public var rawValue: Bool {
+    switch self {
+    case ._true: return true
+    }
+  }
+
+  /// Returns the member whose wire value is `value`, or nil when no member has it.
+  public init?(rawValue value: Bool) {
+    guard let member = Self.allCases.first(where: { $0.rawValue == value }) else {
+      return nil
+    }
+    self = member
+  }
+
+  public init(from decoder: Decoder) throws {
+    let value = try decoder.singleValueContainer().decode(Bool.self)
+    guard let member = Self.allCases.first(where: { $0.rawValue == value }) else {
+      throw DecodingError.dataCorrupted(
+        DecodingError.Context(
+          codingPath: decoder.codingPath,
+          debugDescription: "Unexpected value \(value) for enum AllowanceConfirmedEnum"))
+    }
+    self = member
+  }
+
+  public func encode(to encoder: Encoder) throws {
+    var container = encoder.singleValueContainer()
+    try container.encode(rawValue)
+  }
+
+  /// The wire value (`"active"`, `2`), not the case name, so interpolating
+  /// the enum prints what the server sees.
+  public var description: String {
+    return "\(rawValue)"
+  }
+}
+
 public struct Allowance: Codable, Sendable, Equatable, Hashable {
   public let label: String?
   public let count: Int?
   public let ratio: Double?
   public let grade: AllowanceGradeEnum?
+  public let offset: AllowanceOffsetEnum?
+  public let weight: AllowanceWeightEnum?
+  public let confirmed: AllowanceConfirmedEnum?
   public let step: Int?
   public let codes: [String]?
   public let limits: [String: Int]?
@@ -43,6 +114,9 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     case count = "count"
     case ratio = "ratio"
     case grade = "grade"
+    case offset = "offset"
+    case weight = "weight"
+    case confirmed = "confirmed"
     case step = "step"
     case codes = "codes"
     case limits = "limits"
@@ -57,8 +131,11 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
   /// Creates a new Allowance instance.
   public init(
     label: String? = nil, count: Int? = nil, ratio: Double? = nil, grade: AllowanceGradeEnum? = nil,
-    step: Int? = nil, codes: [String]? = nil, limits: [String: Int]? = nil,
-    tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil,
+    offset: AllowanceOffsetEnum? = nil,
+    weight: AllowanceWeightEnum? = AllowanceWeightEnum(rawValue: 1.0),
+    confirmed: AllowanceConfirmedEnum? = AllowanceConfirmedEnum._true, step: Int? = nil,
+    codes: [String]? = nil, limits: [String: Int]? = nil, tier: AllowanceTier? = nil,
+    parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil,
     byGroup: [String: [AllowanceTier]]? = nil, reference: Reference? = nil,
     referencesByName: [String: Reference]? = nil
   ) {
@@ -66,6 +143,9 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     self.count = count
     self.ratio = ratio
     self.grade = grade
+    self.offset = offset
+    self.weight = weight
+    self.confirmed = confirmed
     self.step = step
     self.codes = codes
     self.limits = limits
@@ -82,15 +162,17 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
     label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none,
-    grade: AllowanceGradeEnum?? = .none, step: Int?? = .none, codes: [String]?? = .none,
-    limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none,
-    parts: [AllowanceTier]?? = .none, rows: [[AllowanceTier]]?? = .none,
-    byGroup: [String: [AllowanceTier]]?? = .none, reference: Reference?? = .none,
-    referencesByName: [String: Reference]?? = .none
+    grade: AllowanceGradeEnum?? = .none, offset: AllowanceOffsetEnum?? = .none,
+    weight: AllowanceWeightEnum?? = .none, confirmed: AllowanceConfirmedEnum?? = .none,
+    step: Int?? = .none, codes: [String]?? = .none, limits: [String: Int]?? = .none,
+    tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none,
+    rows: [[AllowanceTier]]?? = .none, byGroup: [String: [AllowanceTier]]?? = .none,
+    reference: Reference?? = .none, referencesByName: [String: Reference]?? = .none
   ) -> Allowance {
     return Allowance(
       label: label ?? self.label, count: count ?? self.count, ratio: ratio ?? self.ratio,
-      grade: grade ?? self.grade, step: step ?? self.step, codes: codes ?? self.codes,
+      grade: grade ?? self.grade, offset: offset ?? self.offset, weight: weight ?? self.weight,
+      confirmed: confirmed ?? self.confirmed, step: step ?? self.step, codes: codes ?? self.codes,
       limits: limits ?? self.limits, tier: tier ?? self.tier, parts: parts ?? self.parts,
       rows: rows ?? self.rows, byGroup: byGroup ?? self.byGroup,
       reference: reference ?? self.reference,
@@ -114,6 +196,15 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     self.count = try container.decodeInt32IfPresent(forKey: .count)
     self.ratio = try container.decodeIfPresent(Double.self, forKey: .ratio)
     self.grade = try container.decodeIfPresent(AllowanceGradeEnum.self, forKey: .grade)
+    self.offset = try container.decodeIfPresent(AllowanceOffsetEnum.self, forKey: .offset)
+    self.weight =
+      container.contains(.weight)
+      ? try container.decodeIfPresent(AllowanceWeightEnum.self, forKey: .weight)
+      : AllowanceWeightEnum(rawValue: 1.0)
+    self.confirmed =
+      container.contains(.confirmed)
+      ? try container.decodeIfPresent(AllowanceConfirmedEnum.self, forKey: .confirmed)
+      : AllowanceConfirmedEnum._true
     /* An integer property is an Int, but it is read as 32 bits, so a value past the 32-bit range or a fraction is refused. */
     self.step = try container.decodeInt32IfPresent(forKey: .step)
     self.codes = try container.decodeIfPresent([String].self, forKey: .codes)
@@ -139,6 +230,9 @@ public struct Allowance: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(count), forKey: .count)
     try container.encodeIfPresent(ObjectSerializer.ordered(ratio), forKey: .ratio)
     try container.encodeIfPresent(ObjectSerializer.ordered(grade), forKey: .grade)
+    try container.encodeIfPresent(ObjectSerializer.ordered(offset), forKey: .offset)
+    try container.encodeIfPresent(ObjectSerializer.ordered(weight), forKey: .weight)
+    try container.encodeIfPresent(ObjectSerializer.ordered(confirmed), forKey: .confirmed)
     try container.encodeIfPresent(ObjectSerializer.ordered(step), forKey: .step)
     try container.encodeIfPresent(ObjectSerializer.ordered(codes), forKey: .codes)
     try container.encodeIfPresent(ObjectSerializer.ordered(limits), forKey: .limits)

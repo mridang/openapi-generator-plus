@@ -329,6 +329,27 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * {@inheritDoc}
+     *
+     * <p>Only an integer enum has a raw type in the generated code (its {@code serde_repr} discriminant);
+     * the other kinds name the Rust type their decoder reads.
+     */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "i64";
+            case NUMBER:
+                return "f64";
+            case BOOLEAN:
+                return "bool";
+            case STRING:
+            default:
+                return "String";
+        }
+    }
+
+    /**
      * Rust value types have a fixed, statically-known size, so a struct that
      * contains a field whose type can transitively reach the struct again — a
      * direct self-reference (a tree node whose {@code child} is a node) or
@@ -1178,6 +1199,12 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         // Option<String> (E0308). Idempotent: after the rewrite the value no
         // longer matches the String::from(...) form, so the four call sites
         // (vars/allVars/optionalVars/requiredVars) converge.
+        if (prop.isEnum && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            // A non-string enum's member is already matched by value; Rust names it by path.
+            prop.defaultValue = model.classname + prop.enumName + "::"
+                    + prop.vendorExtensions.get("enumDefaultMember");
+            return;
+        }
         final String prefix = "String::from(\"";
         final String suffix = "\")";
         if (prop.defaultValue != null

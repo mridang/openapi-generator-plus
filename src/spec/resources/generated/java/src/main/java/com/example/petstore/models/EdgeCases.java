@@ -67,7 +67,7 @@ public class EdgeCases {
     @JsonCreator
     public static PhaseEnum fromValue(String value) {
       for (PhaseEnum b : values()) {
-        if (b.value.equals(value)) {
+        if (java.util.Objects.equals(b.value, value)) {
           return b;
         }
       }

@@ -55,7 +55,7 @@ func (v DefaultsModeEnum) IsValid() bool {
 // String returns the declared wire value of the enum, so the shared stringify
 // helper renders the value rather than the fmt-default "%v" of a pointer.
 func (v DefaultsModeEnum) String() string {
-	return string(v)
+	return fmt.Sprintf("%v", string(v))
 }
 
 // UnmarshalJSON validates the value is one of the declared
@@ -117,7 +117,7 @@ func (v DefaultsModesEnum) IsValid() bool {
 // String returns the declared wire value of the enum, so the shared stringify
 // helper renders the value rather than the fmt-default "%v" of a pointer.
 func (v DefaultsModesEnum) String() string {
-	return string(v)
+	return fmt.Sprintf("%v", string(v))
 }
 
 // UnmarshalJSON validates the value is one of the declared

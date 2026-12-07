@@ -1534,14 +1534,24 @@ PetstoreClient.Models.AdoptionResult: public override string ToString()
 PetstoreClient.Models.AdoptionResult: public static bool op_Equality(PetstoreClient.Models.AdoptionResult? left, PetstoreClient.Models.AdoptionResult? right)
 PetstoreClient.Models.AdoptionResult: public static bool op_Inequality(PetstoreClient.Models.AdoptionResult? left, PetstoreClient.Models.AdoptionResult? right)
 PetstoreClient.Models.AdoptionResult: public virtual bool Equals(PetstoreClient.Models.AdoptionResult? other)
+PetstoreClient.Models.Allowance.ConfirmedEnum: _True = 0
 PetstoreClient.Models.Allowance.GradeEnum: Number1 = 1
 PetstoreClient.Models.Allowance.GradeEnum: Number2 = 2
 PetstoreClient.Models.Allowance.GradeEnum: Number3 = 3
+PetstoreClient.Models.Allowance.OffsetEnum: Number0 = 0
+PetstoreClient.Models.Allowance.OffsetEnum: Number1 = 1
+PetstoreClient.Models.Allowance.OffsetEnum: NumberMinus1 = -1
+PetstoreClient.Models.Allowance.WeightEnum: Number0Dot5 = 0
+PetstoreClient.Models.Allowance.WeightEnum: Number1Dot0 = 1
+PetstoreClient.Models.Allowance.WeightEnum: Number2Dot5 = 2
 PetstoreClient.Models.Allowance: protected .ctor(PetstoreClient.Models.Allowance original)
 PetstoreClient.Models.Allowance: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.Allowance: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.Allowance: public .ctor()
+PetstoreClient.Models.Allowance: public PetstoreClient.Models.Allowance.ConfirmedEnum? Confirmed { get; init; }
 PetstoreClient.Models.Allowance: public PetstoreClient.Models.Allowance.GradeEnum? Grade { get; init; }
+PetstoreClient.Models.Allowance: public PetstoreClient.Models.Allowance.OffsetEnum? Offset { get; init; }
+PetstoreClient.Models.Allowance: public PetstoreClient.Models.Allowance.WeightEnum? Weight { get; init; }
 PetstoreClient.Models.Allowance: public PetstoreClient.Models.AllowanceTier? Tier { get; init; }
 PetstoreClient.Models.Allowance: public PetstoreClient.Models.Reference? Reference { get; init; }
 PetstoreClient.Models.Allowance: public System.Collections.Generic.Dictionary<string, PetstoreClient.Models.Reference>? ReferencesByName { get; init; }
@@ -3054,7 +3064,10 @@ public enum PetstoreClient.Auth.ApiKeyLocation : int
 public enum PetstoreClient.Auth.OAuth.ClientAuthMethod : int
 public enum PetstoreClient.Models.Adoption.ClassEnum : int
 public enum PetstoreClient.Models.Adoption.StatusEnum : int
+public enum PetstoreClient.Models.Allowance.ConfirmedEnum : int
 public enum PetstoreClient.Models.Allowance.GradeEnum : int
+public enum PetstoreClient.Models.Allowance.OffsetEnum : int
+public enum PetstoreClient.Models.Allowance.WeightEnum : int
 public enum PetstoreClient.Models.Availability : int
 public enum PetstoreClient.Models.Bucket : int
 public enum PetstoreClient.Models.Color : int

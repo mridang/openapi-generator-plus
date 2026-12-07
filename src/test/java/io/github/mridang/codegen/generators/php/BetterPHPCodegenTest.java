@@ -1,6 +1,9 @@
 package io.github.mridang.codegen.generators.php;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -20,6 +23,7 @@ import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
@@ -780,4 +784,36 @@ class BetterPHPCodegenTest {
                 phpModels()
                         .rewriteImportBlock(MODEL_PATH, "<?php\nclass Pet {}\n", new TreeSet<>()));
     }
+
+  @Test
+  @DisplayName("a boolean or null member name is escaped, because PHP reserves those words")
+  void aMemberNamedAfterAPhpConstantIsEscaped() {
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    assertNotEquals("TRUE", codegen.toEnumVarName("true", "bool"));
+    assertNotEquals("NULL", codegen.toEnumVarName("null", "String"));
+    assertEquals("ACTIVE", codegen.toEnumVarName("active", "String"));
+  }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("float", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+  @Test
+  @DisplayName("a number enum is a pure enum with a value() method and tryFrom() helper")
+  void aNumberEnumIsAPureEnumWithAValueMethod() throws IOException {
+    final String model =
+        Files.readString(Path.of("src/spec/resources/generated/php/lib/Models/AllowanceWeightEnum.php"));
+    assertThat(model).contains("enum AllowanceWeightEnum\n{");
+    assertThat(model).contains("public static function tryFrom(float $value): ?self");
+  }
 }

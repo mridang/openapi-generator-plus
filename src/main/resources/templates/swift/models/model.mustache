@@ -10,15 +10,49 @@ import Foundation
 {{^description}}
 /// {{classname}} is an enumeration of allowed values.
 {{/description}}
-public enum {{classname}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}}Int{{/isLong}}{{^isInteger}}{{^isLong}}String{{/isLong}}{{/isInteger}}, Codable, Sendable, CaseIterable, CustomStringConvertible {
+public enum {{classname}}: {{^vendorExtensions.enumIsBoolean}}{{{vendorExtensions.enumRawType}}}, {{/vendorExtensions.enumIsBoolean}}Codable, Sendable, CaseIterable, CustomStringConvertible {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
     /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
-    case {{name}} = {{{value}}}
+    case {{name}}{{^vendorExtensions.enumIsBoolean}} = {{{value}}}{{/vendorExtensions.enumIsBoolean}}
 {{/enumVars}}
 {{/allowableValues}}
+
+{{#vendorExtensions.enumIsBoolean}}
+    /// The wire value of a boolean member: Swift has no Bool raw type, so the value is spelled out.
+    public var rawValue: Bool {
+        switch self {
+        {{#allowableValues}}
+        {{#enumVars}}
+        case .{{name}}: return {{{value}}}
+        {{/enumVars}}
+        {{/allowableValues}}
+        }
+    }
+
+    /// Returns the member whose wire value is `value`, or nil when no member has it.
+    public init?(rawValue value: Bool) {
+        guard let member = Self.allCases.first(where: { $0.rawValue == value }) else {
+            return nil
+        }
+        self = member
+    }
+
+    public init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer().decode(Bool.self)
+        guard let member = Self.allCases.first(where: { $0.rawValue == value }) else {
+            throw DecodingError.dataCorrupted(DecodingError.Context(codingPath: decoder.codingPath, debugDescription: "Unexpected value \(value) for enum {{classname}}{{enumName}}"))
+        }
+        self = member
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+{{/vendorExtensions.enumIsBoolean}}
 
     /// The wire value (`"active"`, `2`), not the case name, so interpolating
     /// the enum prints what the server sees.
@@ -45,15 +79,49 @@ public enum {{classname}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}}Int{{/isLon
 {{#vars}}
 {{#vendorExtensions.enumClass}}
 /// Typed enum for {{classname}}.{{name}}.
-public enum {{classname}}{{enumName}}: {{#isInteger}}Int{{/isInteger}}{{#isLong}}Int{{/isLong}}{{^isInteger}}{{^isLong}}String{{/isLong}}{{/isInteger}}, Codable, Sendable, CaseIterable, CustomStringConvertible {
+public enum {{classname}}{{enumName}}: {{^vendorExtensions.enumIsBoolean}}{{{vendorExtensions.enumRawType}}}, {{/vendorExtensions.enumIsBoolean}}Codable, Sendable, CaseIterable, CustomStringConvertible {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
     /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
 {{/enumDescription}}
-    case {{name}} = {{{value}}}
+    case {{name}}{{^vendorExtensions.enumIsBoolean}} = {{{value}}}{{/vendorExtensions.enumIsBoolean}}
 {{/enumVars}}
 {{/allowableValues}}
+
+{{#vendorExtensions.enumIsBoolean}}
+    /// The wire value of a boolean member: Swift has no Bool raw type, so the value is spelled out.
+    public var rawValue: Bool {
+        switch self {
+        {{#allowableValues}}
+        {{#enumVars}}
+        case .{{name}}: return {{{value}}}
+        {{/enumVars}}
+        {{/allowableValues}}
+        }
+    }
+
+    /// Returns the member whose wire value is `value`, or nil when no member has it.
+    public init?(rawValue value: Bool) {
+        guard let member = Self.allCases.first(where: { $0.rawValue == value }) else {
+            return nil
+        }
+        self = member
+    }
+
+    public init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer().decode(Bool.self)
+        guard let member = Self.allCases.first(where: { $0.rawValue == value }) else {
+            throw DecodingError.dataCorrupted(DecodingError.Context(codingPath: decoder.codingPath, debugDescription: "Unexpected value \(value) for enum {{classname}}{{enumName}}"))
+        }
+        self = member
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+{{/vendorExtensions.enumIsBoolean}}
 
     /// The wire value (`"active"`, `2`), not the case name, so interpolating
     /// the enum prints what the server sees.
@@ -137,7 +205,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 
 {{#hasVars}}
     /// Creates a new {{classname}} instance.
-    public init({{#requiredVars}}{{name}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}}?{{/isNullable}}{{^isEnum}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{/isEnum}}{{^-last}}, {{/-last}}{{/requiredVars}}{{#requiredVars}}{{#-last}}{{#optionalVars}}{{#-first}}, {{/-first}}{{/optionalVars}}{{/-last}}{{/requiredVars}}{{#optionalVars}}{{name}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}?{{#isEnum}}{{#defaultValue}} = {{classname}}{{enumName}}(rawValue: {{{.}}}){{/defaultValue}}{{^defaultValue}} = nil{{/defaultValue}}{{/isEnum}}{{^isEnum}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{^vendorExtensions.siblingDefaultIsEnum}} = nil{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isEnum}}{{^-last}}, {{/-last}}{{/optionalVars}}) {
+    public init({{#requiredVars}}{{name}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{#isNullable}}?{{/isNullable}}{{^isEnum}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{/isEnum}}{{^-last}}, {{/-last}}{{/requiredVars}}{{#requiredVars}}{{#-last}}{{#optionalVars}}{{#-first}}, {{/-first}}{{/optionalVars}}{{/-last}}{{/requiredVars}}{{#optionalVars}}{{name}}: {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}?{{#isEnum}}{{#defaultValue}} = {{#vendorExtensions.enumIsBoolean}}{{{.}}}{{/vendorExtensions.enumIsBoolean}}{{^vendorExtensions.enumIsBoolean}}{{classname}}{{enumName}}(rawValue: {{{.}}}){{/vendorExtensions.enumIsBoolean}}{{/defaultValue}}{{^defaultValue}} = nil{{/defaultValue}}{{/isEnum}}{{^isEnum}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{^vendorExtensions.siblingDefaultIsEnum}} = nil{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isEnum}}{{^-last}}, {{/-last}}{{/optionalVars}}) {
 {{#requiredVars}}
         self.{{name}} = {{name}}
 {{/requiredVars}}
@@ -270,7 +338,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#defaultValue}}
         self.{{name}} = container.contains(.{{name}})
             ? try container.decodeIfPresent({{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}.self, forKey: .{{name}})
-            : {{#isEnum}}{{classname}}{{enumName}}(rawValue: {{{.}}}){{/isEnum}}{{^isEnum}}{{{.}}}{{/isEnum}}
+            : {{#isEnum}}{{#vendorExtensions.enumIsBoolean}}{{{.}}}{{/vendorExtensions.enumIsBoolean}}{{^vendorExtensions.enumIsBoolean}}{{classname}}{{enumName}}(rawValue: {{{.}}}){{/vendorExtensions.enumIsBoolean}}{{/isEnum}}{{^isEnum}}{{{.}}}{{/isEnum}}
 {{/defaultValue}}
 {{^defaultValue}}
 {{#vendorExtensions.siblingDefaultIsEnum}}
@@ -547,7 +615,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#defaultValue}}
         self.{{name}} = container.contains(.{{name}})
             ? try container.decodeIfPresent({{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}.self, forKey: .{{name}})
-            : {{#isEnum}}{{classname}}{{enumName}}(rawValue: {{{.}}}){{/isEnum}}{{^isEnum}}{{{.}}}{{/isEnum}}
+            : {{#isEnum}}{{#vendorExtensions.enumIsBoolean}}{{{.}}}{{/vendorExtensions.enumIsBoolean}}{{^vendorExtensions.enumIsBoolean}}{{classname}}{{enumName}}(rawValue: {{{.}}}){{/vendorExtensions.enumIsBoolean}}{{/isEnum}}{{^isEnum}}{{{.}}}{{/isEnum}}
 {{/defaultValue}}
 {{^defaultValue}}
 {{#vendorExtensions.siblingDefaultIsEnum}}

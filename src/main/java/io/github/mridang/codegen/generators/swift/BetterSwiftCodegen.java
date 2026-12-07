@@ -903,6 +903,27 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         return Set.of("Int", "Int32", "Int64", "Float", "Double");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Swift has no Bool raw type, so a boolean enum has none: its members carry their values through a
+     * generated {@code rawValue} and {@code Codable} conformance instead.
+     */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "Int";
+            case NUMBER:
+                return "Double";
+            case BOOLEAN:
+                return "";
+            case STRING:
+            default:
+                return "String";
+        }
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String getUniqueItemsSetType() {
@@ -1325,6 +1346,30 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     public String apiFileFolder() {
         return Path.of(outputFolder, "Sources", packageName, "Api").toString();
+    }
+
+    /**
+     * A non-string enum's default is the member the shared layer matched by value, written as the
+     * case of the enum the model declares (a string enum keeps the default upstream gave it).
+     */
+    @Override
+    protected void fixEnumDefaultValue(
+            org.openapitools.codegen.CodegenProperty prop,
+            org.openapitools.codegen.CodegenModel model) {
+        if (prop.isEnum && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            if (Boolean.TRUE.equals(prop.vendorExtensions.get("enumIsBoolean"))) {
+                // A boolean enum has no raw value: its default is the case itself.
+                prop.defaultValue = model.classname + prop.enumName + "."
+                        + prop.vendorExtensions.get("enumDefaultMember");
+            } else {
+                // A number or integer enum takes the raw value of the member, which the template wraps.
+                prop.defaultValue = formatEnumLiteral(
+                        EnumValueKind.valueOf(String.valueOf(prop.vendorExtensions.get("enumValueKind"))),
+                        String.valueOf(prop.vendorExtensions.get("enumDefaultWire")));
+            }
+            return;
+        }
+        super.fixEnumDefaultValue(prop, model);
     }
 
     /**

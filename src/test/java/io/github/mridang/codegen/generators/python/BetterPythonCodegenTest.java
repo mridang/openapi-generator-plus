@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -23,6 +24,7 @@ import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.ResourceAccessMode;
@@ -622,4 +624,18 @@ class BetterPythonCodegenTest {
                 .tokenUrl("https://id.example.com/token")
                 .scopes(new io.swagger.v3.oas.models.security.Scopes().addString("read", "Read"));
     }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("float", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("str", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("True", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
 }

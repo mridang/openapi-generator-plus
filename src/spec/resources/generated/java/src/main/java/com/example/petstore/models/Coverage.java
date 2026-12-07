@@ -57,7 +57,7 @@ public enum Coverage {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Coverage fromValue(String value) {
     for (Coverage b : values()) {
-      if (b.value.equals(value)) {
+      if (java.util.Objects.equals(b.value, value)) {
         return b;
       }
     }

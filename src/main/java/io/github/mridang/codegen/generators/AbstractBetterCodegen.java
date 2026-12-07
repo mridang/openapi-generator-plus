@@ -24,6 +24,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.nio.charset.MalformedInputException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -3380,6 +3382,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             populateTypedAdditionalProperties(built, schema);
             markDiscriminatorDefault(name, built);
             markTuple(built, schema);
+            resolveEnumOfModel(built, schema);
         }
         // Record enum models so referenced-enum properties (which carry
         // isEnum == false but a complexType naming the enum) can be told apart
@@ -3510,6 +3513,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelsMap result = postProcessModelsEnum(super.postProcessModels(objs));
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
+            applyResolvedEnumLiterals(model);
+            recordReferencedEnumKinds(model);
             // Gap AX.1: propagate unevaluatedProperties:false flag onto the
             // modelMap so {{#isUnevaluatedPropertiesFalse}} in templates resolves
             // via Mustache context-chain lookup. Detection happens in fromModel
@@ -3535,6 +3540,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // into every string enum. It is not part of the spec and
             // pollutes generated client enums in every language.
             stripGhostEnumValues(model);
+            resolveNonStringEnumDefaults(model);
             for (final CodegenProperty prop : model.vars) {
                 sanitizeByteArrayExample(prop);
                 fixEnumDefaultValue(prop, model);
@@ -3962,7 +3968,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param model the enclosing model (provides {@code classname})
      */
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")) {
+        if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
+                && !isNonStringEnum(prop)) {
             final String varName = prop.defaultValue.substring(
                     prop.defaultValue.lastIndexOf('.') + 1);
             // The base class sets the default to an enum REFERENCE
@@ -4460,6 +4467,338 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return value;
         }
         return quoteEnumValue(escapeEnumStringValue(value));
+    }
+
+    /**
+     * The shape of an enum's or a const's wire values. {@link #resolveEnumKind} decides it once per
+     * schema from the schema's type and the values it holds; the result is recorded on the property or
+     * model as {@code vendorExtensions.enumValueKind} and {@code vendorExtensions.enumRawType}, and each
+     * member's {@code value} is rendered through {@link #formatEnumLiteral}. A template only prints those
+     * results. A language maps the kind to its own syntax in {@link #enumRawType} and
+     * {@link #formatEnumLiteral}; it never re-derives the kind from the datatype or the template flags.
+     */
+    public enum EnumValueKind {
+        /** Text values, written as quoted string literals. */
+        STRING,
+        /** Whole-number values. */
+        INTEGER,
+        /** Numeric values with a fraction, or an integer schema that holds one. */
+        NUMBER,
+        /** The values true and false. */
+        BOOLEAN
+    }
+
+    /**
+     * Decides the kind of an enum or a const from the schema's {@code type} and its values. A string
+     * schema is always a string enum. An integer, number or boolean schema keeps its kind unless a value
+     * contradicts it: a fraction under {@code integer} makes the enum a number enum. Without a type the
+     * values decide: all booleans, all whole numbers, all numbers, otherwise strings. A type with no
+     * values takes its kind from the type alone, and an enum with neither type nor values is a string.
+     *
+     * @param openApiType the schema type ({@code string}, {@code integer}, {@code number},
+     *     {@code boolean}), or {@code null} when the schema has none
+     * @param values the enum or const values in schema order; {@code null} entries are ignored
+     * @return the resolved kind
+     */
+    static EnumValueKind resolveEnumKind(@Nullable String openApiType, @Nullable List<?> values) {
+        final List<Object> present = new ArrayList<>();
+        if (values != null) {
+            for (final Object value : values) {
+                if (value != null) {
+                    present.add(value);
+                }
+            }
+        }
+        final String type = openApiType == null ? "" : openApiType;
+        if ("string".equals(type)) {
+            return EnumValueKind.STRING;
+        }
+        final boolean allBoolean = present.stream().allMatch(Boolean.class::isInstance);
+        if ("boolean".equals(type)) {
+            return allBoolean ? EnumValueKind.BOOLEAN : EnumValueKind.STRING;
+        }
+        final boolean allNumbers = present.stream().allMatch(Number.class::isInstance);
+        final boolean allWhole =
+                allNumbers && present.stream().allMatch(v -> isWholeNumber((Number) v));
+        if ("integer".equals(type)) {
+            if (!allNumbers) {
+                return EnumValueKind.STRING;
+            }
+            return allWhole ? EnumValueKind.INTEGER : EnumValueKind.NUMBER;
+        }
+        if ("number".equals(type)) {
+            return allNumbers ? EnumValueKind.NUMBER : EnumValueKind.STRING;
+        }
+        if (present.isEmpty()) {
+            return EnumValueKind.STRING;
+        }
+        if (allBoolean) {
+            return EnumValueKind.BOOLEAN;
+        }
+        if (allWhole) {
+            return EnumValueKind.INTEGER;
+        }
+        return allNumbers ? EnumValueKind.NUMBER : EnumValueKind.STRING;
+    }
+
+    /** Whether a parsed JSON number has no fraction: {@code 1}, {@code -1}, {@code 2.0}. */
+    private static boolean isWholeNumber(final Number number) {
+        if (number instanceof Integer || number instanceof Long || number instanceof Short
+                || number instanceof Byte || number instanceof BigInteger) {
+            return true;
+        }
+        try {
+            return new BigDecimal(number.toString()).stripTrailingZeros().scale() <= 0;
+        } catch (final NumberFormatException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Renders one enum or const value as this language's literal for the given kind. A string is the
+     * quoted, escaped text ({@link #toEnumValue}); an integer is its whole-number text; a number is a
+     * decimal with a fraction ({@code 1.0}, never {@code 1}), which every language accepts where it
+     * expects a floating-point type; a boolean is {@code true} or {@code false}. A language overrides
+     * this only for a literal its syntax spells otherwise.
+     *
+     * @param kind the kind the schema resolved to
+     * @param value the wire value as text
+     * @return the literal a template prints
+     */
+    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
+        switch (kind) {
+            case INTEGER:
+                return wholeNumberLiteral(value);
+            case NUMBER:
+                return decimalLiteral(value);
+            case BOOLEAN:
+                return value.trim().toLowerCase(Locale.ROOT);
+            case STRING:
+            default:
+                return toEnumValue(value, "String");
+        }
+    }
+
+    /**
+     * {@link #formatEnumLiteral(EnumValueKind, String)} with the integer width. A language whose literal
+     * for a 64-bit integer needs a suffix overrides this overload; the default ignores the width.
+     *
+     * @param kind the resolved kind
+     * @param value the wire value as text
+     * @param isLong whether the integer is 64-bit
+     * @return the literal a template prints
+     */
+    public String formatEnumLiteral(
+            final EnumValueKind kind, final String value, final boolean isLong) {
+        return formatEnumLiteral(kind, value);
+    }
+
+    /**
+     * Whether a declared default names the same enum member as a wire value. Both sides are rendered
+     * in the property's recorded kind, so the default {@code 1} names the member {@code 1.0} of a
+     * number enum. A string enum, or a property without a recorded kind, compares the text as it is.
+     *
+     * @param property the enum property the default belongs to
+     * @param member the member's wire value, unquoted
+     * @param declared the default's value, unquoted
+     * @return true when both name the same member
+     */
+    protected final boolean sameEnumMember(
+            final CodegenProperty property, final String member, final String declared) {
+        final Object recorded = property.vendorExtensions.get("enumValueKind");
+        if (!(recorded instanceof String)) {
+            return member.equals(declared);
+        }
+        final EnumValueKind kind = EnumValueKind.valueOf((String) recorded);
+        if (kind == EnumValueKind.STRING) {
+            return member.equals(declared);
+        }
+        return formatEnumLiteral(kind, member).equals(formatEnumLiteral(kind, declared));
+    }
+
+    private static String wholeNumberLiteral(final String value) {
+        try {
+            return new BigDecimal(value).toBigIntegerExact().toString();
+        } catch (final NumberFormatException | ArithmeticException e) {
+            return value;
+        }
+    }
+
+    private static String decimalLiteral(final String value) {
+        try {
+            final String plain = new BigDecimal(value).stripTrailingZeros().toPlainString();
+            return plain.contains(".") ? plain : plain + ".0";
+        } catch (final NumberFormatException e) {
+            return value;
+        }
+    }
+
+    /**
+     * The raw type a language gives an enum of the given kind, in its own spelling: {@code String},
+     * {@code int} or {@code long} for an integer (by {@code isLong}), {@code double}, {@code boolean}.
+     * Empty when the language's enum takes no raw type for that kind.
+     *
+     * @param kind the resolved kind
+     * @param isLong whether the integer is 64-bit (the schema is int64 or an unformatted integer)
+     * @return the raw type
+     */
+    protected abstract String enumRawType(EnumValueKind kind, boolean isLong);
+
+    /**
+     * Resolves the kind of an enum property once and records it for the templates: the kind and the raw
+     * type under {@code vendorExtensions}, and every member's literal. A property that is not an enum
+     * is left alone. The values come from the property's own allowed values, and the type from the
+     * referenced or inline schema.
+     */
+    @SuppressWarnings("rawtypes")
+    private void resolveEnumOfProperty(final CodegenProperty property, @Nullable final Schema schema) {
+        final Schema resolved = schema == null ? null
+                : schema.get$ref() == null ? schema
+                : this.openAPI == null ? null
+                : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(schema.get$ref()));
+        if (!property.isEnum || property.allowableValues == null) {
+            /* A property that names an enum component is not an enum itself, but its decoder
+             * reads the wire value with the enum's raw type, so that type is recorded here too. */
+            if (resolved != null && resolved.getEnum() != null && !resolved.getEnum().isEmpty()) {
+                recordEnumKind(property, resolveEnumKind(openApiTypeOf(resolved), resolved.getEnum()));
+            }
+            return;
+        }
+        final Object declared = property.allowableValues.get("values");
+        final List<?> values = declared instanceof List ? (List<?>) declared : null;
+        final String type = resolved == null ? property.openApiType : openApiTypeOf(resolved);
+        final EnumValueKind kind = resolveEnumKind(type, values);
+        recordEnumKind(property, kind);
+    }
+
+    /** Records a property's resolved kind and raw type under {@code vendorExtensions}. */
+    private void recordEnumKind(final CodegenProperty property, final EnumValueKind kind) {
+        property.vendorExtensions.put("enumValueKind", kind.name());
+        property.vendorExtensions.put("enumRawType", enumRawType(kind, property.isLong));
+        property.vendorExtensions.put("enumIsString", kind == EnumValueKind.STRING);
+        property.vendorExtensions.put("enumIsInteger", kind == EnumValueKind.INTEGER);
+        property.vendorExtensions.put("enumIsBoolean", kind == EnumValueKind.BOOLEAN);
+    }
+
+    /** Resolves the kind of an enum model once, from its schema, as {@link #resolveEnumOfProperty} does. */
+    @SuppressWarnings("rawtypes")
+    private void resolveEnumOfModel(final CodegenModel model, @Nullable final Schema schema) {
+        if (!model.isEnum || model.allowableValues == null || schema == null) {
+            return;
+        }
+        final List<?> values = schema.getEnum() != null ? schema.getEnum()
+                : model.allowableValues.get("values") instanceof List
+                        ? (List<?>) model.allowableValues.get("values") : null;
+        final EnumValueKind kind = resolveEnumKind(openApiTypeOf(schema), values);
+        model.vendorExtensions.put("enumValueKind", kind.name());
+        model.vendorExtensions.put("enumRawType", enumRawType(kind, model.isLong));
+        model.vendorExtensions.put("enumIsString", kind == EnumValueKind.STRING);
+        model.vendorExtensions.put("enumIsInteger", kind == EnumValueKind.INTEGER);
+        model.vendorExtensions.put("enumIsBoolean", kind == EnumValueKind.BOOLEAN);
+    }
+
+    /**
+     * Renders the members of a property's enum (or of its array's elements, when the property is an
+     * array of an inline enum) for the kind resolved in {@link #fromProperty}. Upstream builds the
+     * members in {@link #updateCodegenPropertyEnum}, after the property exists, so this runs there.
+     */
+    @Override
+    public void updateCodegenPropertyEnum(CodegenProperty var) {
+        super.updateCodegenPropertyEnum(var);
+        final CodegenProperty source = var.mostInnerItems != null ? var.mostInnerItems : var;
+        applyRecordedEnumKind(source);
+    }
+
+    /**
+     * Records the raw type of each property that names an enum component but did not get one at
+     * {@link #fromProperty}. Its decoder reads the wire value with that type, so the component's kind
+     * is looked up here by the component's name.
+     */
+    @SuppressWarnings("rawtypes")
+    private void recordReferencedEnumKinds(final CodegenModel model) {
+        if (this.openAPI == null || this.openAPI.getComponents() == null
+                || this.openAPI.getComponents().getSchemas() == null) {
+            return;
+        }
+        for (final CodegenProperty prop : model.vars) {
+            if (!prop.isEnumRef || prop.vendorExtensions.containsKey("enumRawType")) {
+                continue;
+            }
+            final String refName = prop.complexType != null ? prop.complexType : prop.dataType;
+            final Schema referenced = this.openAPI.getComponents().getSchemas().get(refName);
+            if (referenced != null && referenced.getEnum() != null && !referenced.getEnum().isEmpty()) {
+                recordEnumKind(prop, resolveEnumKind(openApiTypeOf(referenced), referenced.getEnum()));
+            }
+        }
+    }
+
+    /**
+     * Renders a model's enum members for the kind recorded on the model, once upstream has built them.
+     */
+    private void applyResolvedEnumLiterals(final CodegenModel model) {
+        if (model.isEnum && model.allowableValues != null) {
+            applyRecordedEnumKind(model.vendorExtensions, model.allowableValues, model.isLong);
+        }
+    }
+
+    /** Renders a property's members for the kind {@link #resolveEnumOfProperty} recorded on it. */
+    private void applyRecordedEnumKind(final CodegenProperty property) {
+        if (property.allowableValues != null) {
+            applyRecordedEnumKind(property.vendorExtensions, property.allowableValues, property.isLong);
+        }
+    }
+
+    private void applyRecordedEnumKind(
+            final Map<String, Object> vendorExtensions,
+            final Map<String, Object> allowableValues,
+            final boolean isLong) {
+        if (vendorExtensions.get("enumValueKind") instanceof String) {
+            final EnumValueKind kind =
+                    EnumValueKind.valueOf((String) vendorExtensions.get("enumValueKind"));
+            applyEnumLiterals(allowableValues, kind, isLong);
+        }
+    }
+
+    /** Re-renders each member's {@code value} for the resolved kind, from the wire text kept on it. */
+    @SuppressWarnings("unchecked")
+    private void applyEnumLiterals(
+            final Map<String, Object> allowableValues, final EnumValueKind kind, final boolean isLong) {
+        if (!(allowableValues.get("enumVars") instanceof List)) {
+            return;
+        }
+        for (final Object entry : (List<Object>) allowableValues.get("enumVars")) {
+            if (entry instanceof Map && ((Map<String, Object>) entry).get("wire") != null) {
+                final Map<String, Object> member = (Map<String, Object>) entry;
+                member.put(
+                        "value",
+                        formatEnumLiteral(kind, String.valueOf(member.get("wire")), isLong));
+            }
+        }
+    }
+
+    /**
+     * The schema type a schema names, read from its class or its {@code type}, so an integer, number,
+     * boolean or string schema is recognised however the parser stored it. Null when it names none.
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private static String openApiTypeOf(@Nullable final Schema schema) {
+        if (schema == null) {
+            return null;
+        }
+        if (ModelUtils.isBooleanSchema(schema)) {
+            return "boolean";
+        }
+        if (ModelUtils.isIntegerSchema(schema)) {
+            return "integer";
+        }
+        if (ModelUtils.isNumberSchema(schema)) {
+            return "number";
+        }
+        if (ModelUtils.isStringSchema(schema)) {
+            return "string";
+        }
+        return schema.getType();
     }
 
     /**
@@ -8506,7 +8845,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
         capturePropertyPluralExamples(property, p);
         applyConstAsSingleValueEnum(property, p);
+        resolveEnumOfProperty(property, p);
         captureRefSiblingDefault(property, p);
+        recordEnumDefaultWire(property, p);
         if (p != null && isNullableContainer(p)) {
             markNullableContainer(property, p);
         }
@@ -8660,6 +9001,104 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (property.defaultValue == null) {
             property.defaultValue = stringValue;
         }
+        property.vendorExtensions.put("enumDefaultWire", stringValue);
+    }
+
+    /**
+     * Keeps the wire text of an enum property's declared default in {@code enumDefaultWire}, so the
+     * default is matched to its member by value and not by the text a language happened to render.
+     * A default written next to a {@code $ref} is the one {@link #captureRefSiblingDefault} found;
+     * otherwise the property's own default is used.
+     */
+    @SuppressWarnings("rawtypes")
+    private static void recordEnumDefaultWire(final CodegenProperty property, @Nullable final Schema p) {
+        if (property == null) {
+            return;
+        }
+        Object wire = property.vendorExtensions.get("siblingDefault");
+        if (wire == null && p != null) {
+            wire = p.getDefault();
+        }
+        if (wire == null && p != null && p.getConst() != null) {
+            wire = p.getConst();
+        }
+        if (wire == null && p != null && p.getEnum() != null && p.getEnum().size() == 1) {
+            // The parser turns a const into a one-value enum, so that value is the const's default.
+            wire = p.getEnum().get(0);
+        }
+        if (wire != null) {
+            property.vendorExtensions.put("enumDefaultWire", String.valueOf(wire));
+        }
+    }
+
+    /**
+     * Gives each non-string enum property with a declared default the enum member that default names,
+     * written as {@code datatypeWithEnum.Member} the way the string enum default already is. The member
+     * is matched by value (a default {@code 1} names the member {@code 1.0} of a number enum). A default
+     * that names no member is dropped, since no member could represent it. A string enum keeps the
+     * default upstream gave it.
+     */
+    private void resolveNonStringEnumDefaults(final CodegenModel model) {
+        resolveNonStringEnumDefaults(model.vars);
+        resolveNonStringEnumDefaults(model.allVars);
+        resolveNonStringEnumDefaults(model.requiredVars);
+        resolveNonStringEnumDefaults(model.optionalVars);
+    }
+
+    private void resolveNonStringEnumDefaults(final List<CodegenProperty> props) {
+        for (final CodegenProperty prop : props) {
+            if (!prop.isEnum || !isNonStringEnum(prop)
+                    || !(prop.vendorExtensions.get("enumDefaultWire") instanceof String)) {
+                continue;
+            }
+            final String wire = (String) prop.vendorExtensions.get("enumDefaultWire");
+            final String member = enumMemberForWireValue(prop, wire);
+            prop.defaultValue = member == null ? null : prop.datatypeWithEnum + "." + member;
+            if (member != null) {
+                prop.vendorExtensions.put("enumDefaultMember", member);
+            }
+        }
+    }
+
+    /** Whether an enum property's values resolved to a kind other than string (number, integer, boolean). */
+    private static boolean isNonStringEnum(final CodegenProperty prop) {
+        return prop.vendorExtensions.get("enumValueKind") instanceof String
+                && EnumValueKind.valueOf((String) prop.vendorExtensions.get("enumValueKind"))
+                        != EnumValueKind.STRING;
+    }
+
+    /**
+     * The enumVars key a language's enum declaration prints as the member's identifier. Most languages
+     * declare {@code name}; a language that declares another spelling overrides this.
+     */
+    protected String enumMemberIdentifierKey() {
+        return "name";
+    }
+
+    /** The identifier of the member whose wire value equals {@code wire} under the property's kind, or null. */
+    @SuppressWarnings("unchecked")
+    @Nullable
+    private String enumMemberForWireValue(final CodegenProperty prop, final String wire) {
+        if (prop.allowableValues == null) {
+            return null;
+        }
+        final List<Map<String, Object>> members;
+        if (prop.allowableValues.get("enumVars") instanceof List) {
+            members = (List<Map<String, Object>>) prop.allowableValues.get("enumVars");
+        } else if (prop.allowableValues.get("values") instanceof List) {
+            /* A const is built with its values only: name its one member as enumMemberName would. */
+            members = buildEnumVars((List<Object>) prop.allowableValues.get("values"), prop.dataType);
+            postProcessEnumVars(members);
+        } else {
+            return null;
+        }
+        for (final Object entry : members) {
+            if (entry instanceof Map && ((Map<String, Object>) entry).get("wire") != null
+                    && sameEnumMember(prop, String.valueOf(((Map<String, Object>) entry).get("wire")), wire)) {
+                return String.valueOf(((Map<String, Object>) entry).get(enumMemberIdentifierKey()));
+            }
+        }
+        return null;
     }
 
     /**

@@ -1,5 +1,10 @@
 package io.github.mridang.codegen.generators.swift;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -13,6 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenComposedSchemas;
 import org.openapitools.codegen.CodegenModel;
@@ -405,4 +411,27 @@ class BetterSwiftCodegenTest {
                         Objects.requireNonNull(codegen.importDelimiters(path)));
         return codegen.rewriteImportBlock(path, text, deriver.derive(text));
     }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
+    assertEquals("Int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("Int", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("Double", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+  @Test
+  @DisplayName("a boolean enum has no raw type and a failable init from its Bool wire value")
+  void aBooleanEnumHasNoRawTypeAndAFailableRawValueInit() throws IOException {
+    final String model =
+        Files.readString(Path.of("src/spec/resources/generated/swift/Sources/PetstoreClient/Models/Allowance.swift"));
+    assertThat(model).contains("public enum AllowanceConfirmedEnum: Codable");
+    assertThat(model).contains("init?(rawValue value: Bool)");
+  }
 }

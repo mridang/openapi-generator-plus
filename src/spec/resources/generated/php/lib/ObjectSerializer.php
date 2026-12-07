@@ -26,6 +26,7 @@ use PetstoreClient\Serializer\DsAwareObjectNormalizer;
 use PetstoreClient\Serializer\DsVectorNormalizer;
 use PetstoreClient\Serializer\DecimalNormalizer;
 use PetstoreClient\Serializer\DurationNormalizer;
+use PetstoreClient\Serializer\ValueEnumNormalizer;
 use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
 use Symfony\Component\PropertyInfo\PropertyInfoExtractor;
@@ -131,6 +132,7 @@ class ObjectSerializer
 
             self::$serializer = new Serializer([
                 new BackedEnumNormalizer(),
+                new ValueEnumNormalizer(),
                 /* 4.8: register the protobuf-JSON DurationNormalizer BEFORE
                  * any \DateInterval handling (Symfony's built-in
                  * DateIntervalNormalizer would otherwise emit ISO-8601, which
@@ -782,8 +784,17 @@ class ObjectSerializer
         return is_scalar($value)
             || $value instanceof \DateTimeInterface
             || $value instanceof \DateInterval
-            || $value instanceof \BackedEnum
+            || $value instanceof \UnitEnum
             || $value instanceof \Symfony\Component\Uid\Uuid;
+    }
+
+    /**
+     * The wire value of a generated enum: a backed enum's value, or the value() of a pure enum, which is
+     * a JSON number or boolean.
+     */
+    public static function enumWireValue(\UnitEnum $case): int|string|float|bool
+    {
+        return $case instanceof \BackedEnum ? $case->value : $case->value();
     }
 
     /**
@@ -879,8 +890,9 @@ class ObjectSerializer
             return (string) $value;
         }
 
-        if ($value instanceof \BackedEnum) {
-            return (string) $value->value;
+        if ($value instanceof \UnitEnum) {
+            $wire = self::enumWireValue($value);
+            return is_bool($wire) ? ($wire ? 'true' : 'false') : (string) $wire;
         }
 
         $encoded = json_encode($value);
@@ -2507,8 +2519,8 @@ class ObjectSerializer
         if ($value instanceof \DateTimeInterface) {
             return "'" . $value->format(\DateTimeInterface::RFC3339_EXTENDED) . "'";
         }
-        if ($value instanceof \BackedEnum) {
-            return self::describeValue($value->value);
+        if ($value instanceof \UnitEnum) {
+            return self::describeValue(self::enumWireValue($value));
         }
         if ($value instanceof \Ds\Map) {
             return self::describePairs($value->toArray());

@@ -16,6 +16,7 @@ import com.example.petstore.Base64ByteArraySerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import kotlinx.serialization.serializer
 
 @Serializable
 data class Allowance(
@@ -41,6 +42,21 @@ data class Allowance(
      */
     @SerialName("grade")
     val grade: GradeEnum? = null,
+    /**
+     * The `offset` property.
+     */
+    @SerialName("offset")
+    val offset: OffsetEnum? = null,
+    /**
+     * The `weight` property.
+     */
+    @SerialName("weight")
+    val weight: WeightEnum? = WeightEnum.NUMBER_1_DOT_0,
+    /**
+     * The `confirmed` property.
+     */
+    @SerialName("confirmed")
+    val confirmed: ConfirmedEnum? = ConfirmedEnum.TRUE,
     /**
      * The `step` property.
      */
@@ -119,6 +135,104 @@ data class Allowance(
             ) = encoder.encodeInt(value.value)
 
             override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): GradeEnum = fromValue(decoder.decodeInt())
+        }
+    }
+
+    @Serializable(with = OffsetEnum.Serializer::class)
+    enum class OffsetEnum(
+        val value: Int,
+    ) {
+        NUMBER_MINUS_1(-1),
+        NUMBER_0(0),
+        NUMBER_1(1),
+        ;
+
+        /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
+        override fun toString(): String = value.toString()
+
+        companion object {
+            fun fromValue(value: Int): OffsetEnum =
+                entries.firstOrNull { it.value == value }
+                    ?: throw IllegalArgumentException("Unexpected value '$value' for enum OffsetEnum")
+        }
+
+        internal object Serializer : kotlinx.serialization.KSerializer<OffsetEnum> {
+            override val descriptor =
+                kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
+                    "OffsetEnum",
+                    kotlinx.serialization.descriptors.PrimitiveKind.INT,
+                )
+
+            override fun serialize(
+                encoder: kotlinx.serialization.encoding.Encoder,
+                value: OffsetEnum,
+            ) = encoder.encodeInt(value.value)
+
+            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): OffsetEnum = fromValue(decoder.decodeInt())
+        }
+    }
+
+    @Serializable(with = WeightEnum.Serializer::class)
+    enum class WeightEnum(
+        val value: Double,
+    ) {
+        NUMBER_0_DOT_5(0.5),
+        NUMBER_1_DOT_0(1.0),
+        NUMBER_2_DOT_5(2.5),
+        ;
+
+        /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
+        override fun toString(): String = value.toString()
+
+        companion object {
+            fun fromValue(value: Double): WeightEnum =
+                entries.firstOrNull { it.value == value }
+                    ?: throw IllegalArgumentException("Unexpected value '$value' for enum WeightEnum")
+        }
+
+        internal object Serializer : kotlinx.serialization.KSerializer<WeightEnum> {
+            private val wire = serializer<Double>()
+
+            override val descriptor = wire.descriptor
+
+            override fun serialize(
+                encoder: kotlinx.serialization.encoding.Encoder,
+                value: WeightEnum,
+            ) = encoder.encodeSerializableValue(wire, value.value)
+
+            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): WeightEnum =
+                fromValue(decoder.decodeSerializableValue(wire))
+        }
+    }
+
+    @Serializable(with = ConfirmedEnum.Serializer::class)
+    enum class ConfirmedEnum(
+        val value: Boolean,
+    ) {
+        TRUE(true),
+        ;
+
+        /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
+        override fun toString(): String = value.toString()
+
+        companion object {
+            fun fromValue(value: Boolean): ConfirmedEnum =
+                entries.firstOrNull { it.value == value }
+                    ?: throw IllegalArgumentException("Unexpected value '$value' for enum ConfirmedEnum")
+        }
+
+        internal object Serializer : kotlinx.serialization.KSerializer<ConfirmedEnum> {
+            private val wire = serializer<Boolean>()
+
+            override val descriptor = wire.descriptor
+
+            override fun serialize(
+                encoder: kotlinx.serialization.encoding.Encoder,
+                value: ConfirmedEnum,
+            ) = encoder.encodeSerializableValue(wire, value.value)
+
+            override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): ConfirmedEnum =
+                fromValue(decoder.decodeSerializableValue(wire))
         }
     }
 }

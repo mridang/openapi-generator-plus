@@ -35,7 +35,7 @@ On Linux the package uses `FoundationNetworking`.
 | `object` with `additionalProperties` | `[String: T]` | Key order is not kept.. `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form `object`, any type | `AnyCodable` | An SDK type, because `Codable` has no `Any`. |
 | nullable | `Optional<T>` | |
-| `enum` | `enum: String, Codable, Sendable, CaseIterable` | Integer enum members are named `number1`, `numberMinus1` and so on. |
+| `enum` | `enum: String, Codable, Sendable, CaseIterable` | Integer enum members are named `number1`, `numberMinus1` and so on. A boolean enum has no Swift raw type, so it conforms to `Codable` by hand. |
 | `oneOf`, `anyOf` | wrapper with `actualInstance` | Read the value with the generic `actualInstance(as:)`. |
 
 Recursive models use an `@Indirect` wrapper. Model names that would shadow Swift types become `ModelError` and `ModelResult`.

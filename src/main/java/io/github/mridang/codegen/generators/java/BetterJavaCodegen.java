@@ -1461,6 +1461,35 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return enumType + "." + member;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return isLong ? "long" : "int";
+            case NUMBER:
+                return "double";
+            case BOOLEAN:
+                return "boolean";
+            case STRING:
+            default:
+                return "String";
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>A 64-bit integer takes the {@code L} suffix: a value past the int range does not compile
+     * without it.
+     */
+    @Override
+    public String formatEnumLiteral(
+            final EnumValueKind kind, final String value, final boolean isLong) {
+        final String literal = formatEnumLiteral(kind, value);
+        return kind == EnumValueKind.INTEGER && isLong ? literal + "L" : literal;
+    }
+
     /**
      * {@inheritDoc}
      *

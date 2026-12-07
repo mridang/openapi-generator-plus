@@ -11,7 +11,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#description}}{{#lambda.singleLine}}{{{description}}}{{/lambda.singleLine}}{{/description}}{{^description}}Enumeration of allowed values for {{classname}}.{{/description}}
 
   Values are exposed as atoms (e.g. `:{{#allowableValues}}{{#enumVars}}{{#-first}}{{nameLowercase}}{{/-first}}{{/enumVars}}{{/allowableValues}}`) and as the canonical
-  {{#isInteger}}integer{{/isInteger}}{{#isLong}}integer{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}} form via `value/1` when wire interop is needed.
+  wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for {{classname}}."
@@ -37,7 +37,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   end
 
   @doc "Map an atom to its wire string value."
-  @spec value(t()) :: {{#isInteger}}{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}{{/isInteger}}{{#isLong}}{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}{{/isLong}}{{^isInteger}}{{^isLong}}String.t(){{/isLong}}{{/isInteger}}
+  @spec value(t()) :: {{{vendorExtensions.enumRawType}}}
 {{#allowableValues}}
 {{#enumVars}}
   def value(:"{{nameLowercase}}"), do: {{{value}}}
@@ -560,7 +560,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     end
 
     @doc "Map an atom to its wire value."
-    @spec value(t()) :: {{#isInteger}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/isInteger}}{{#isLong}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/isLong}}{{^isInteger}}{{^isLong}}String.t(){{/isLong}}{{/isInteger}}
+    @spec value(t()) :: {{{vendorExtensions.enumRawType}}}
 {{#enumVars}}
     def value(:"{{nameLowercase}}"), do: {{{value}}}
 {{/enumVars}}

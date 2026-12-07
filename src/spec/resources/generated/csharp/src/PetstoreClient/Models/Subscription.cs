@@ -66,14 +66,10 @@ public record Subscription
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
-            {
-                throw new System.Text.Json.JsonException(
-                    $"Expected a JSON string for enum IntervalEnum but got {reader.TokenType}."
-                );
-            }
-
-            string? value = reader.GetString();
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 "month" => IntervalEnum.MONTHLY,
@@ -90,7 +86,8 @@ public record Subscription
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            writer.WriteStringValue(
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
                 value switch
                 {
                     IntervalEnum.MONTHLY => "month",
@@ -98,7 +95,8 @@ public record Subscription
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum IntervalEnum."
                     ),
-                }
+                },
+                options
             );
         }
     }

@@ -66,7 +66,7 @@ public class Order {
     @JsonCreator
     public static StatusEnum fromValue(String value) {
       for (StatusEnum b : values()) {
-        if (b.value.equals(value)) {
+        if (java.util.Objects.equals(b.value, value)) {
           return b;
         }
       }

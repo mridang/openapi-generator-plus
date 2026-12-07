@@ -21,6 +21,7 @@ import io.github.mridang.codegen.generators.ruby.BetterRubyCodegen;
 import io.github.mridang.codegen.generators.rust.BetterRustCodegen;
 import io.github.mridang.codegen.generators.swift.BetterSwiftCodegen;
 import java.io.IOException;
+import java.math.BigDecimal;
 import javax.annotation.Nullable;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -45,6 +46,8 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.media.BooleanSchema;
+import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
 import org.openapitools.codegen.CodegenDiscriminator;
@@ -3151,5 +3154,201 @@ class AbstractBetterCodegenTest {
     assertEquals(
         List.of("Medication", "{ [key: string]: number }"),
         AbstractBetterCodegen.unionAliasVariants("Tally", modelsByName));
+  }
+
+  /* The kind of an enum or a const is resolved once, from the schema type and its values (issue #297). */
+
+  @Test
+  @DisplayName("an integer enum with negative members resolves to INTEGER, not a string enum")
+  void integerEnumWithNegativeMembersIsInteger() {
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.INTEGER,
+        AbstractBetterCodegen.resolveEnumKind("integer", List.of(-1, 0, 1)));
+  }
+
+  @Test
+  @DisplayName("an integer schema holding a fraction is a number enum")
+  void integerSchemaWithAFractionIsNumber() {
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.NUMBER,
+        AbstractBetterCodegen.resolveEnumKind("integer", List.of(1, 2.5)));
+  }
+
+  @Test
+  @DisplayName("a number schema is a number enum even when every value is whole")
+  void numberSchemaIsNumberWhenWhole() {
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.NUMBER,
+        AbstractBetterCodegen.resolveEnumKind("number", List.of(1, 2)));
+  }
+
+  @Test
+  @DisplayName("a boolean schema is a boolean enum, and a string value under it is a string")
+  void booleanSchemaResolvesToBoolean() {
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.BOOLEAN,
+        AbstractBetterCodegen.resolveEnumKind("boolean", List.of(true)));
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.STRING,
+        AbstractBetterCodegen.resolveEnumKind("boolean", List.of("true")));
+  }
+
+  @Test
+  @DisplayName("a string schema is a string enum whatever its values look like")
+  void stringSchemaStaysAString() {
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.STRING,
+        AbstractBetterCodegen.resolveEnumKind("string", List.of("1", "2")));
+  }
+
+  @Test
+  @DisplayName("without a type the values decide: booleans, whole numbers, numbers, else strings")
+  void untypedValuesDecideTheKind() {
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.BOOLEAN,
+        AbstractBetterCodegen.resolveEnumKind(null, List.of(true, false)));
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.INTEGER,
+        AbstractBetterCodegen.resolveEnumKind(null, List.of(-1, 0, 1)));
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.NUMBER,
+        AbstractBetterCodegen.resolveEnumKind(null, List.of(0.5, 2)));
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.STRING,
+        AbstractBetterCodegen.resolveEnumKind(null, List.of(1, "two")));
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.STRING,
+        AbstractBetterCodegen.resolveEnumKind(null, List.of()));
+  }
+
+  @Test
+  @DisplayName("a null member is ignored, and an empty typed enum takes its type's kind")
+  void nullMembersAndEmptyValuesFollowTheType() {
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.INTEGER,
+        AbstractBetterCodegen.resolveEnumKind("integer", java.util.Arrays.asList(null, 1)));
+    assertEquals(
+        AbstractBetterCodegen.EnumValueKind.INTEGER,
+        AbstractBetterCodegen.resolveEnumKind("integer", List.of()));
+  }
+
+  @Test
+  @DisplayName("an integer enum property records its kind and renders members as bare integers")
+  void integerEnumPropertyCarriesItsKind() {
+    final IntegerSchema offset = new IntegerSchema();
+    offset.setEnum(List.of(-1, 0, 1));
+    final CodegenProperty property =
+        builtEnumProperty("java", "offset", offset);
+
+    assertEquals("INTEGER", property.vendorExtensions.get("enumValueKind"));
+    assertEquals("int", property.vendorExtensions.get("enumRawType"));
+    assertEquals(
+        List.of("-1", "0", "1"), memberValues(property.allowableValues));
+  }
+
+  @Test
+  @DisplayName("a number enum property renders members as decimals, never as whole numbers")
+  void numberEnumPropertyRendersDecimals() {
+    final NumberSchema weight = new NumberSchema();
+    weight.setEnum(List.of(new BigDecimal("0.5"), new BigDecimal("1.0"), new BigDecimal("2")));
+    final CodegenProperty property =
+        builtEnumProperty("kotlin", "weight", weight);
+
+    assertEquals("NUMBER", property.vendorExtensions.get("enumValueKind"));
+    assertEquals("Double", property.vendorExtensions.get("enumRawType"));
+    assertEquals(List.of("0.5", "1.0", "2.0"), memberValues(property.allowableValues));
+  }
+
+  @Test
+  @DisplayName("a number default names the member written with a decimal point")
+  void aNumberDefaultNamesTheMemberWrittenWithADecimalPoint() {
+    final NumberSchema weight = new NumberSchema();
+    weight.setEnum(List.of(new BigDecimal("0.5"), new BigDecimal("1.0"), new BigDecimal("2.5")));
+    final CodegenProperty property = builtEnumProperty("dart", "weight", weight);
+
+    assertTrue(codegen("dart").sameEnumMember(property, "1.0", "1"));
+    assertFalse(codegen("dart").sameEnumMember(property, "2.5", "1"));
+  }
+
+  @Test
+  @DisplayName("a string default names the member only when the text is equal")
+  void aStringDefaultNamesTheMemberOnlyWhenTheTextIsEqual() {
+    final StringSchema status = new StringSchema();
+    status.setEnum(List.of("active", "closed"));
+    final CodegenProperty property = builtEnumProperty("dart", "status", status);
+
+    assertTrue(codegen("dart").sameEnumMember(property, "active", "active"));
+    assertFalse(codegen("dart").sameEnumMember(property, "active", "Active"));
+  }
+
+  @Test
+  @DisplayName("a boolean enum property renders members as true and false, not quoted text")
+  void booleanEnumPropertyRendersBareBooleans() {
+    final BooleanSchema confirmed = new BooleanSchema();
+    confirmed.setEnum(List.of(true));
+    final CodegenProperty property =
+        builtEnumProperty("java", "confirmed", confirmed);
+
+    assertEquals("BOOLEAN", property.vendorExtensions.get("enumValueKind"));
+    assertEquals("boolean", property.vendorExtensions.get("enumRawType"));
+    assertEquals(List.of("true"), memberValues(property.allowableValues));
+  }
+
+  @Test
+  @DisplayName("a string enum property keeps its quoted literals and records STRING")
+  void stringEnumPropertyKeepsQuotedLiterals() {
+    final StringSchema status = new StringSchema();
+    status.setEnum(List.of("pending", "a'b"));
+    final CodegenProperty property =
+        builtEnumProperty("java", "status", status);
+
+    assertEquals("STRING", property.vendorExtensions.get("enumValueKind"));
+    assertEquals("String", property.vendorExtensions.get("enumRawType"));
+    assertEquals(List.of("\"pending\"", "\"a'b\""), memberValues(property.allowableValues));
+    assertEquals(true, property.vendorExtensions.get("enumIsString"));
+  }
+
+  @Test
+  @DisplayName("a 64-bit integer enum property records the long raw type for the same values")
+  void longIntegerEnumPropertyRecordsLong() {
+    final IntegerSchema big = new IntegerSchema();
+    big.setFormat("int64");
+    big.setEnum(List.of(-1, 0, 1));
+    final CodegenProperty property = builtEnumProperty("java", "big", big);
+
+    assertEquals("long", property.vendorExtensions.get("enumRawType"));
+    assertEquals(List.of("-1L", "0L", "1L"), memberValues(property.allowableValues));
+  }
+
+  @Test
+  @DisplayName("an integer enum model records its kind on the model")
+  void integerEnumModelCarriesItsKind() {
+    final IntegerSchema rank = new IntegerSchema();
+    rank.setEnum(new ArrayList<>(List.of(-1, 0, 1)));
+    final AbstractBetterCodegen codegen = codegen("java");
+    final CodegenModel model = codegen.fromModel("Rank", rank);
+    codegen.postProcessModels(modelsMapOf(model));
+
+    assertEquals("INTEGER", model.vendorExtensions.get("enumValueKind"));
+    assertEquals("int", model.vendorExtensions.get("enumRawType"));
+    assertEquals(List.of("-1", "0", "1"), memberValues(model.allowableValues));
+  }
+
+  /** A property built the way the pipeline builds it: its declaration, then its members. */
+  private static CodegenProperty builtEnumProperty(String language, String name, Schema<?> schema) {
+    final AbstractBetterCodegen codegen = codegen(language);
+    final CodegenProperty property = codegen.fromProperty(name, schema, false, false);
+    codegen.updateCodegenPropertyEnum(property);
+    return property;
+  }
+
+  /** The rendered literal of each member of an enum, in declaration order. */
+  @SuppressWarnings("unchecked")
+  private static List<String> memberValues(final Map<String, Object> allowableValues) {
+    final List<Map<String, Object>> members =
+        Objects.requireNonNull((List<Map<String, Object>>) allowableValues.get("enumVars"));
+    return members.stream()
+        .map(member -> String.valueOf(member.get("value")))
+        .collect(Collectors.toList());
   }
 }

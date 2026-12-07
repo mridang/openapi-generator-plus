@@ -66,6 +66,27 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.Allowance$OffsetEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.Allowance$WeightEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
+    "name": "com.example.petstore.models.Allowance$ConfirmedEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.AllowanceTier",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,

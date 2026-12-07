@@ -28,6 +28,40 @@ class AllowanceGradeEnum(int, Enum):
         return str(self.value)
 
 
+class AllowanceOffsetEnum(int, Enum):
+    """Allowance - offset"""
+
+    NUMBER_MINUS_1 = -1
+    NUMBER_0 = 0
+    NUMBER_1 = 1
+
+    def __str__(self) -> str:
+        """The wire value, so interpolating a member gives the text the server sees."""
+        return str(self.value)
+
+
+class AllowanceWeightEnum(float, Enum):
+    """Allowance - weight"""
+
+    NUMBER_0_DOT_5 = 0.5
+    NUMBER_1_DOT_0 = 1.0
+    NUMBER_2_DOT_5 = 2.5
+
+    def __str__(self) -> str:
+        """The wire value, so interpolating a member gives the text the server sees."""
+        return str(self.value)
+
+
+class AllowanceConfirmedEnum(Enum):
+    """Allowance - confirmed"""
+
+    TRUE_ = True
+
+    def __str__(self) -> str:
+        """The wire value, so interpolating a member gives the text the server sees."""
+        return str(self.value)
+
+
 class Allowance(ApiModel):
     """
     Allowance
@@ -39,6 +73,13 @@ class Allowance(ApiModel):
     )
     ratio: Optional[LaxFloat] = Field(default=None, alias="ratio")
     grade: Optional[AllowanceGradeEnum] = Field(default=None, alias="grade")
+    offset: Optional[AllowanceOffsetEnum] = Field(default=None, alias="offset")
+    weight: Optional[AllowanceWeightEnum] = Field(
+        default=AllowanceWeightEnum.NUMBER_1_DOT_0, alias="weight"
+    )
+    confirmed: Optional[AllowanceConfirmedEnum] = Field(
+        default=AllowanceConfirmedEnum.TRUE_, alias="confirmed"
+    )
     step: Optional[StrictInt] = Field(
         default=None, alias="step", ge=-2147483648, le=2147483647
     )

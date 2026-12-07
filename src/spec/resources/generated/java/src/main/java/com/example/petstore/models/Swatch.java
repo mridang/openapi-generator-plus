@@ -55,7 +55,7 @@ public enum Swatch {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Swatch fromValue(String value) {
     for (Swatch b : values()) {
-      if (b.value.equals(value)) {
+      if (java.util.Objects.equals(b.value, value)) {
         return b;
       }
     }

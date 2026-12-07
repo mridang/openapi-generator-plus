@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.rust;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.ImportDeriver;
@@ -18,6 +20,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenProperty;
 
@@ -714,4 +717,27 @@ class BetterRustCodegenTest {
         ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, file.toString());
         return Files.readString(out.resolve("src/api/health_api.rs"), StandardCharsets.UTF_8);
     }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterRustCodegen codegen = new BetterRustCodegen();
+    assertEquals("i64", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("i64", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("f64", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+  @Test
+  @DisplayName("a number enum is written with a hand-written serde impl, not a rename attribute")
+  void aNumberEnumUsesAHandWrittenSerdeImpl() throws IOException {
+    final String model =
+        Files.readString(Path.of("src/spec/resources/generated/rust/src/models/allowance.rs"));
+    assertThat(model).contains("impl serde::Serialize for AllowanceWeightEnum");
+    assertThat(model).doesNotContain("serde(rename = 1.0)");
+  }
 }

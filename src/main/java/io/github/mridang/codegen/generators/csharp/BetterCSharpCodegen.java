@@ -992,6 +992,36 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 "byte", "sbyte", "float", "double", "decimal");
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return isLong ? "long" : "int";
+            case NUMBER:
+                return "double";
+            case BOOLEAN:
+                return "bool";
+            case STRING:
+            default:
+                return "string";
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The C# converters print each literal as it stands in a pattern, so a string member carries
+     * its own quotes here (the template no longer adds them).
+     */
+    @Override
+    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
+        if (kind == EnumValueKind.STRING) {
+            return "\"" + escapeEnumStringValue(value) + "\"";
+        }
+        return super.formatEnumLiteral(kind, value);
+    }
+
     /**
      * The template supplies the quotes (see {@link #toEnumValue}), so the
      * quote is escaped here, unconditionally and after the shared backslash

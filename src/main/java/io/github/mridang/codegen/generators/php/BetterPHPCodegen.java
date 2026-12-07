@@ -473,6 +473,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("system_sleeper.mustache", invokerFolder, "SystemSleeper.php"),
             new SupportingFileSpec("serializer/duration_normalizer.mustache", serializerFolder, "DurationNormalizer.php"),
             new SupportingFileSpec("serializer/decimal_normalizer.mustache", serializerFolder, "DecimalNormalizer.php"),
+            new SupportingFileSpec("serializer/value_enum_normalizer.mustache", serializerFolder, "ValueEnumNormalizer.php"),
             new SupportingFileSpec("serializer/ds_vector_normalizer.mustache", serializerFolder, "DsVectorNormalizer.php"),
             new SupportingFileSpec("serializer/ds_set_normalizer.mustache", serializerFolder, "DsSetNormalizer.php"),
             new SupportingFileSpec("serializer/ds_map_normalizer.mustache", serializerFolder, "DsMapNormalizer.php"),
@@ -1529,6 +1530,38 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected Set<String> getNumericDataTypes() {
         return Set.of("int", "float");
+    }
+
+    /**
+     * The backing type of an inline enum: {@code int} or {@code string} for a backed enum, and the
+     * empty string for a number or boolean enum, which is a pure enum with a {@code value()} method.
+     */
+    private static String phpBackingType(final CodegenProperty var) {
+        if (Boolean.TRUE.equals(var.vendorExtensions.get("enumIsInteger"))) {
+            return "int";
+        }
+        return Boolean.TRUE.equals(var.vendorExtensions.get("enumIsString")) ? "string" : "";
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>A PHP backed enum takes only {@code int} or {@code string}. A number or boolean enum therefore
+     * has no backing type of its own and falls back to {@code string}; that is a known limit, not a fix.
+     */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "int";
+            case NUMBER:
+                return "float";
+            case BOOLEAN:
+                return "bool";
+            case STRING:
+            default:
+                return "string";
+        }
     }
 
     /** {@inheritDoc} */
@@ -2921,7 +2954,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 ctx.put("modelClassname", model.classname);
                 ctx.put("baseName", var.baseName);
                 ctx.put("enumClassName", enumClassName);
-                ctx.put("backingType", var.isInteger || var.isLong ? "int" : "string");
+                ctx.put("backingType", phpBackingType(var));
+                ctx.put("isBacked", !phpBackingType(var).isEmpty());
+                ctx.put("rawType", String.valueOf(var.vendorExtensions.get("enumRawType")));
                 ctx.put("enumVars", var.allowableValues.get("enumVars"));
                 writePhpClassFile(modelFileFolder(), enumClassName,
                         "models/inline_enum.mustache", ctx);

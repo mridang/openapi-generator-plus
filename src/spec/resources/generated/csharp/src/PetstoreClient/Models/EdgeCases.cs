@@ -40,14 +40,10 @@ public record EdgeCases
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
-            {
-                throw new System.Text.Json.JsonException(
-                    $"Expected a JSON string for enum PhaseEnum but got {reader.TokenType}."
-                );
-            }
-
-            string? value = reader.GetString();
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 "In-Stock" => PhaseEnum.InStock,
@@ -65,7 +61,8 @@ public record EdgeCases
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            writer.WriteStringValue(
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
                 value switch
                 {
                     PhaseEnum.InStock => "In-Stock",
@@ -74,7 +71,8 @@ public record EdgeCases
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum PhaseEnum."
                     ),
-                }
+                },
+                options
             );
         }
     }

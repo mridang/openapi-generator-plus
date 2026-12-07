@@ -53,7 +53,7 @@ public enum FulfilmentState {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static FulfilmentState fromValue(String value) {
     for (FulfilmentState b : values()) {
-      if (b.value.equals(value)) {
+      if (java.util.Objects.equals(b.value, value)) {
         return b;
       }
     }

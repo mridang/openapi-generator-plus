@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -10,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
@@ -389,5 +392,19 @@ class BetterElixirCodegenTest {
     lines.addAll(List.of(body));
     lines.add("end");
     return String.join("\n", lines) + "\n";
+  }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    assertEquals("integer()", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("integer()", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("float()", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("boolean()", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("String.t()", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
 }

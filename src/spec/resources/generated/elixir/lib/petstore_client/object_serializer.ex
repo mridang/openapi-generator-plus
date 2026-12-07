@@ -730,13 +730,12 @@ defmodule PetstoreClient.ObjectSerializer do
     members = parse_inline_enum(rest)
     str = to_string(value)
 
+    # A boolean or number member is matched by its wire value, whether the value arrives typed or as
+    # its text; a string member by its wire text or its name.
     found =
-      if is_binary(value) do
-        Enum.find(members, fn {_name, wire} -> wire == value end) ||
-          Enum.find(members, fn {name, _wire} -> name == str end)
-      else
+      Enum.find(members, fn {_name, wire} -> wire == value end) ||
+        Enum.find(members, fn {_name, wire} -> to_string(wire) == str end) ||
         Enum.find(members, fn {name, _wire} -> name == str end)
-      end
 
     case found do
       {_name, wire} ->
@@ -1214,6 +1213,9 @@ defmodule PetstoreClient.ObjectSerializer do
       {name, decode_inline_enum_token(token)}
     end)
   end
+
+  defp decode_inline_enum_token("#true"), do: true
+  defp decode_inline_enum_token("#false"), do: false
 
   defp decode_inline_enum_token("#" <> number) do
     case Integer.parse(number) do

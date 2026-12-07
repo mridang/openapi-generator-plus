@@ -420,6 +420,22 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "int";
+            case NUMBER:
+                return "double";
+            case BOOLEAN:
+                return "bool";
+            case STRING:
+            default:
+                return "String";
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected char getQuoteChar() {
         return '\'';
     }
@@ -1478,7 +1494,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final String wanted = unquote(property.defaultValue);
         if (referenced != null && referenced.getEnum() != null) {
             for (final Object value : referenced.getEnum()) {
-                if (value != null && String.valueOf(value).equals(wanted)) {
+                if (value != null && sameEnumMember(property, String.valueOf(value), wanted)) {
                     final String datatype = property.isInteger || property.isLong ? "int" : "String";
                     property.defaultValue =
                             property.dataType
@@ -1508,7 +1524,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * the default pointing at the same identifier the declaration uses.
      */
     @SuppressWarnings("unchecked")
-    private static void setDefaultEnumVarName(CodegenProperty property) {
+    private void setDefaultEnumVarName(CodegenProperty property) {
+        if (property.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            // A non-string enum's member is matched by value in the shared layer (AbstractBetterCodegen).
+            property.vendorExtensions.put(
+                    "defaultEnumVarName", property.vendorExtensions.get("enumDefaultMember"));
+            return;
+        }
         if (!property.isEnum
                 || property.defaultValue == null
                 || property.allowableValues == null) {
@@ -1524,12 +1546,18 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             final Object nameLowercase = ev.get("nameLowercase");
             if (value != null
                     && nameLowercase != null
-                    && unquote(String.valueOf(value)).equals(wanted)) {
+                    && sameEnumMember(property, unquote(String.valueOf(value)), wanted)) {
                 property.vendorExtensions.put(
                         "defaultEnumVarName", String.valueOf(nameLowercase));
                 return;
             }
         }
+    }
+
+    /** Dart declares each enum member by its lowercase identifier, so a default names that spelling. */
+    @Override
+    protected String enumMemberIdentifierKey() {
+        return "nameLowercase";
     }
 
     /** Strips a single layer of surrounding single or double quotes. */

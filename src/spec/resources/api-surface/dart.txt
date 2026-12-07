@@ -143,14 +143,17 @@ AdoptionsApiInterface::Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Ad
 AdoptionsApiInterface::Future<ApiResult<AdoptionResult>> getAdoptionWithHttpInfo(UuidValue adoptionId, GetAdoptionOptions? options)
 AdoptionsApiInterface::Future<ApiResult<void>> uploadAdoptionContractWithHttpInfo(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
 AdoptionsApiInterface::Future<void> uploadAdoptionContract(UuidValue adoptionId, BodySource body, UploadAdoptionContractOptions? options)
-Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset})
-Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName})
+Allowance::Allowance copyWith({Object? label = copyUnset, Object? count = copyUnset, Object? ratio = copyUnset, Object? grade = copyUnset, Object? offset = copyUnset, Object? weight = copyUnset, Object? confirmed = copyUnset, Object? step = copyUnset, Object? codes = copyUnset, Object? limits = copyUnset, Object? tier = copyUnset, Object? parts = copyUnset, Object? rows = copyUnset, Object? byGroup = copyUnset, Object? reference = copyUnset, Object? referencesByName = copyUnset})
+Allowance::Allowance({String? label, int? count, double? ratio, AllowanceGradeEnum? grade, AllowanceOffsetEnum? offset, AllowanceWeightEnum? weight = AllowanceWeightEnum.number1_dot_0, AllowanceConfirmedEnum? confirmed = AllowanceConfirmedEnum.true_, int? step, List<String>? codes, Map<String, int>? limits, AllowanceTier? tier, List<AllowanceTier>? parts, List<List<AllowanceTier>>? rows, Map<String, List<AllowanceTier>>? byGroup, Reference? reference, Map<String, Reference>? referencesByName})
 Allowance::Allowance.fromJson(Map<String, dynamic> json)
 Allowance::Map<String, dynamic> toJson()
 Allowance::String toString()
 Allowance::bool ==(Object other)
+Allowance::final AllowanceConfirmedEnum? confirmed
 Allowance::final AllowanceGradeEnum? grade
+Allowance::final AllowanceOffsetEnum? offset
 Allowance::final AllowanceTier? tier
+Allowance::final AllowanceWeightEnum? weight
 Allowance::final List<AllowanceTier>? parts
 Allowance::final List<List<AllowanceTier>>? rows
 Allowance::final List<String>? codes
@@ -163,6 +166,12 @@ Allowance::final double? ratio
 Allowance::final int? count
 Allowance::final int? step
 Allowance::int get hashCode
+AllowanceConfirmedEnum::AllowanceConfirmedEnum(bool value)
+AllowanceConfirmedEnum::String toString()
+AllowanceConfirmedEnum::bool toJson()
+AllowanceConfirmedEnum::enum value true_
+AllowanceConfirmedEnum::final bool value
+AllowanceConfirmedEnum::static AllowanceConfirmedEnum fromJson(bool value)
 AllowanceGradeEnum::AllowanceGradeEnum(int value)
 AllowanceGradeEnum::String toString()
 AllowanceGradeEnum::enum value number1
@@ -171,6 +180,14 @@ AllowanceGradeEnum::enum value number3
 AllowanceGradeEnum::final int value
 AllowanceGradeEnum::int toJson()
 AllowanceGradeEnum::static AllowanceGradeEnum fromJson(int value)
+AllowanceOffsetEnum::AllowanceOffsetEnum(int value)
+AllowanceOffsetEnum::String toString()
+AllowanceOffsetEnum::enum value number0
+AllowanceOffsetEnum::enum value number1
+AllowanceOffsetEnum::enum value numberminus_1
+AllowanceOffsetEnum::final int value
+AllowanceOffsetEnum::int toJson()
+AllowanceOffsetEnum::static AllowanceOffsetEnum fromJson(int value)
 AllowanceTier::AllowanceTier copyWith({Object? level = copyUnset, Object? name = copyUnset, Object? meta = copyUnset, Object? serial = copyUnset, Object? note = copyUnset, Object? tags = copyUnset, Object? extras = copyUnset})
 AllowanceTier::AllowanceTier({int? level, String? name, Object? meta, int? serial, String? note, List<String>? tags, Map<String, String>? extras})
 AllowanceTier::AllowanceTier.fromJson(Map<String, dynamic> json)
@@ -185,6 +202,14 @@ AllowanceTier::final String? note
 AllowanceTier::final int? level
 AllowanceTier::final int? serial
 AllowanceTier::int get hashCode
+AllowanceWeightEnum::AllowanceWeightEnum(double value)
+AllowanceWeightEnum::String toString()
+AllowanceWeightEnum::double toJson()
+AllowanceWeightEnum::enum value number0_dot_5
+AllowanceWeightEnum::enum value number1_dot_0
+AllowanceWeightEnum::enum value number2_dot_5
+AllowanceWeightEnum::final double value
+AllowanceWeightEnum::static AllowanceWeightEnum fromJson(double value)
 ApiClient::ApiClient()
 ApiClient::Future<ApiHttpResponse> sendRequest(String method, String url, Map<String, String> headers, Object? body, {bool noRedirect = false, int? timeout, bool noDefaultHeaders = false, CancellationToken? cancellationToken})
 ApiException::ApiException withRequest(String method, String path)
@@ -3121,7 +3146,10 @@ const ServerConfiguration server1
 const ServerConfiguration server2
 enum AdoptionClassEnum
 enum AdoptionStatusEnum
+enum AllowanceConfirmedEnum
 enum AllowanceGradeEnum
+enum AllowanceOffsetEnum
+enum AllowanceWeightEnum
 enum ApiKeyLocation
 enum Availability
 enum Bucket

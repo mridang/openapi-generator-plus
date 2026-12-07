@@ -360,6 +360,22 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return isLong ? "int64" : "int";
+            case NUMBER:
+                return "float64";
+            case BOOLEAN:
+                return "bool";
+            case STRING:
+            default:
+                return "string";
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String getNullLiteral() {
         return "nil";
     }
@@ -1028,6 +1044,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      */
     @Override
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
+        if (prop.isEnum && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            // A non-string enum's member is already matched by value; Go names it by constant.
+            prop.defaultValue = model.classname + prop.enumName
+                    + prop.vendorExtensions.get("enumDefaultMember");
+            return;
+        }
         /* F866: a default written next to a $ref to a string enum is not carried by the base
          * class; the shared generator surfaces it as the sibling default, which becomes the
          * property's default here so the constructor and the decoder both apply it. */

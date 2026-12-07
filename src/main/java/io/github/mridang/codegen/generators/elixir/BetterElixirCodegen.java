@@ -655,6 +655,26 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return Set.of("integer()", "float()");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The Elixir typespec of the wire value that {@code value/1} returns.
+     */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "integer()";
+            case NUMBER:
+                return "float()";
+            case BOOLEAN:
+                return "boolean()";
+            case STRING:
+            default:
+                return "String.t()";
+        }
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String getArrayTypeTemplate() {
@@ -1017,6 +1037,25 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     public String apiFileFolder() {
         return Path.of(outputFolder, "lib", packageName, "api").toString();
+    }
+
+    /** Elixir declares each enum member as an atom named by its lowercase identifier. */
+    @Override
+    protected String enumMemberIdentifierKey() {
+        return "nameLowercase";
+    }
+
+    /**
+     * A non-string enum's default is the atom of the member the shared layer matched by value, as the
+     * struct default an absent property takes (a string enum keeps its own form).
+     */
+    @Override
+    protected void fixEnumDefaultValue(
+            org.openapitools.codegen.CodegenProperty prop,
+            org.openapitools.codegen.CodegenModel model) {
+        if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            prop.defaultValue = ":" + prop.vendorExtensions.get("enumDefaultMember");
+        }
     }
 
     /**

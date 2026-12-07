@@ -1058,7 +1058,14 @@ defmodule PetstoreClient.Api.StoreApiTest do
 
     assert config.validate_constraints == false
     assert StubApiClient.captured(name).method == :post
-    assert Jason.decode!(StubApiClient.captured(name).body) == %{"label" => "a", "count" => 0}
+
+    # The body also carries the schema defaults of weight (1) and confirmed (true), which an absent property takes.
+    assert Jason.decode!(StubApiClient.captured(name).body) == %{
+             "label" => "a",
+             "count" => 0,
+             "weight" => 1.0,
+             "confirmed" => true
+           }
 
     Agent.stop(name)
   end

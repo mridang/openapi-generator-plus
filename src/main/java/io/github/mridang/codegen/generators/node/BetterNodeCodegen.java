@@ -1077,6 +1077,21 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+            case NUMBER:
+                return "number";
+            case BOOLEAN:
+                return "boolean";
+            case STRING:
+            default:
+                return "string";
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected char getQuoteChar() {
         return '\'';
     }
@@ -1123,6 +1138,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     protected void fixEnumDefaultValue(
             org.openapitools.codegen.CodegenProperty prop,
             org.openapitools.codegen.CodegenModel model) {
+        if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            // A non-string enum's member is already matched by value (AbstractBetterCodegen).
+            prop.defaultValue = model.classname + prop.enumName + "."
+                    + prop.vendorExtensions.get("enumDefaultMember");
+            return;
+        }
         if (prop.defaultValue != null && prop.isEnum) {
             String raw = prop.defaultValue;
             // Base class may have already lowered the value to a quoted

@@ -13,7 +13,7 @@ defmodule PetstoreClient.Models.Stage do
   Enumeration of allowed values for Stage.
 
   Values are exposed as atoms (e.g. `:on_hold`) and as the canonical
-  string form via `value/1` when wire interop is needed.
+  wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for Stage."

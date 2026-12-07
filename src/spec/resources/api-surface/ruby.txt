@@ -1142,10 +1142,12 @@ Petstore::Client::Models::AdoptionResult.rejected_adoption_variant?(value) [doc 
 Petstore::Client::Models::AdoptionResult.serialize_oneof(value)
 Petstore::Client::Models::Allowance#attribute by_group?: Hash<String, Array<AllowanceTier>>
 Petstore::Client::Models::Allowance#attribute codes?: Array<String>
+Petstore::Client::Models::Allowance#attribute confirmed?: Allowance::ConfirmedEnum
 Petstore::Client::Models::Allowance#attribute count?: Integer
 Petstore::Client::Models::Allowance#attribute grade?: Allowance::GradeEnum
 Petstore::Client::Models::Allowance#attribute label?: String
 Petstore::Client::Models::Allowance#attribute limits?: Hash<String, Integer>
+Petstore::Client::Models::Allowance#attribute offset?: Allowance::OffsetEnum
 Petstore::Client::Models::Allowance#attribute parts?: Array<AllowanceTier>
 Petstore::Client::Models::Allowance#attribute ratio?: Float
 Petstore::Client::Models::Allowance#attribute reference?: Reference
@@ -1153,10 +1155,15 @@ Petstore::Client::Models::Allowance#attribute references_by_name?: Hash<String, 
 Petstore::Client::Models::Allowance#attribute rows?: Array<Array<AllowanceTier>>
 Petstore::Client::Models::Allowance#attribute step?: Integer
 Petstore::Client::Models::Allowance#attribute tier?: AllowanceTier
+Petstore::Client::Models::Allowance#attribute weight?: Allowance::WeightEnum
 Petstore::Client::Models::Allowance#inspect() [doc return: String]
 Petstore::Client::Models::Allowance#to_s()
 Petstore::Client::Models::Allowance#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: Allowance]
 Petstore::Client::Models::Allowance::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::Allowance::ConfirmedEnum.all_vars()
+Petstore::Client::Models::Allowance::ConfirmedEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::Allowance::ConfirmedEnum::TRUE = true
+Petstore::Client::Models::Allowance::ConfirmedEnum::VALUES = [true]
 Petstore::Client::Models::Allowance::GradeEnum.all_vars()
 Petstore::Client::Models::Allowance::GradeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
 Petstore::Client::Models::Allowance::GradeEnum::NUMBER_1 = 1
@@ -1166,7 +1173,19 @@ Petstore::Client::Models::Allowance::GradeEnum::VALUES = [1, 2, 3]
 Petstore::Client::Models::Allowance::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Allowance::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Allowance::OPENAPI_TYPES = Hash
+Petstore::Client::Models::Allowance::OffsetEnum.all_vars()
+Petstore::Client::Models::Allowance::OffsetEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::Allowance::OffsetEnum::NUMBER_0 = 0
+Petstore::Client::Models::Allowance::OffsetEnum::NUMBER_1 = 1
+Petstore::Client::Models::Allowance::OffsetEnum::NUMBER_MINUS_1 = -1
+Petstore::Client::Models::Allowance::OffsetEnum::VALUES = [-1, 0, 1]
 Petstore::Client::Models::Allowance::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::Allowance::WeightEnum.all_vars()
+Petstore::Client::Models::Allowance::WeightEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::Allowance::WeightEnum::NUMBER_0_DOT_5 = 0.5
+Petstore::Client::Models::Allowance::WeightEnum::NUMBER_1_DOT_0 = 1.0
+Petstore::Client::Models::Allowance::WeightEnum::NUMBER_2_DOT_5 = 2.5
+Petstore::Client::Models::Allowance::WeightEnum::VALUES = [0.5, 1.0, 2.5]
 Petstore::Client::Models::AllowanceTier#attribute extras?: Hash<String, String>
 Petstore::Client::Models::AllowanceTier#attribute level?: Integer
 Petstore::Client::Models::AllowanceTier#attribute meta?: Object
@@ -2653,7 +2672,10 @@ class Petstore::Client::Models::Adoption::ClassEnum
 class Petstore::Client::Models::Adoption::StatusEnum
 class Petstore::Client::Models::AdoptionOutcome < Dry::Struct
 class Petstore::Client::Models::Allowance < Dry::Struct
+class Petstore::Client::Models::Allowance::ConfirmedEnum
 class Petstore::Client::Models::Allowance::GradeEnum
+class Petstore::Client::Models::Allowance::OffsetEnum
+class Petstore::Client::Models::Allowance::WeightEnum
 class Petstore::Client::Models::AllowanceTier < Dry::Struct
 class Petstore::Client::Models::ApiResponse < Dry::Struct
 class Petstore::Client::Models::ApprovedAdoption < Dry::Struct

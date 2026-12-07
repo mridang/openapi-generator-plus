@@ -1326,9 +1326,10 @@ void main() {
 
         expect(config.validateConstraints, isFalse);
         expect(client.methods, equals(['POST']));
+        // The body also carries the schema defaults of weight (1) and confirmed (true), which an absent property takes.
         expect(
           jsonDecode(utf8.decode(client.bodies.single! as List<int>)),
-          equals({'label': 'a', 'count': 0}),
+          equals({'label': 'a', 'count': 0, 'weight': 1.0, 'confirmed': true}),
         );
       },
     );

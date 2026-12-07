@@ -1434,6 +1434,27 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return Set.of("Integer", "Float", "BigDecimal");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Ruby names the type in RBS signatures: {@code Integer}, {@code Float}, {@code bool} or
+     * {@code String}. An enum's members are constants, so the raw type is only that signature type.
+     */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "Integer";
+            case NUMBER:
+                return "Float";
+            case BOOLEAN:
+                return "bool";
+            case STRING:
+            default:
+                return "String";
+        }
+    }
+
     /** {@inheritDoc} */
     @Override
     protected char getQuoteChar() {
@@ -1710,6 +1731,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      */
     @Override
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
+        if (prop.isEnum && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            // A non-string enum's member is already matched by value; Ruby names it as a constant.
+            prop.defaultValue = formatEnumDefault(
+                    prop.datatypeWithEnum, String.valueOf(prop.vendorExtensions.get("enumDefaultMember")));
+            return;
+        }
         fixEnumRefDefault(prop, model);
     }
 
@@ -1747,6 +1774,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         // A constant cannot start with an underscore in Ruby or in RBS: a keyword value
         // (class) takes the shared escape, and that is dropped here (CLASS).
         final String constant = name.startsWith("_") && name.length() > 1 ? name.substring(1) : name;
+        if (constant.equals("TRUE") || constant.equals("FALSE")) {
+            // Rubocop's Lint/DeprecatedConstants rejects the constants TRUE and FALSE.
+            return constant + "_";
+        }
         return constant.isEmpty() ? getEmptyEnumVarName() : constant;
     }
 

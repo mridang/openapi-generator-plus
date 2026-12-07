@@ -13,7 +13,7 @@ defmodule PetstoreClient.Models.Separator do
   String enum whose values sanitise to an empty or colliding identifier
 
   Values are exposed as atoms (e.g. `:space_1`) and as the canonical
-  string form via `value/1` when wire interop is needed.
+  wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for Separator."

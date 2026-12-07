@@ -70,3 +70,6 @@ while
 xor
 yield
 __halt_compiler
+true
+false
+null

@@ -66,11 +66,166 @@ public class Allowance {
     @JsonCreator
     public static GradeEnum fromValue(int value) {
       for (GradeEnum b : values()) {
-        if (b.value == value) {
+        if (java.util.Objects.equals(b.value, value)) {
           return b;
         }
       }
       throw new IllegalArgumentException("Unexpected value '" + value + "' for enum GradeEnum");
+    }
+  }
+
+  /** Allowed values for the {@code offset} property. */
+  public enum OffsetEnum {
+    /** The {@code -1} value. */
+    NUMBER_MINUS_1(-1),
+    /** The {@code 0} value. */
+    NUMBER_0(0),
+    /** The {@code 1} value. */
+    NUMBER_1(1);
+
+    private final int value;
+
+    OffsetEnum(int value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public int getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static OffsetEnum fromValue(int value) {
+      for (OffsetEnum b : values()) {
+        if (java.util.Objects.equals(b.value, value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum OffsetEnum");
+    }
+  }
+
+  /** Allowed values for the {@code weight} property. */
+  public enum WeightEnum {
+    /** The {@code 0.5} value. */
+    NUMBER_0_DOT_5(0.5),
+    /** The {@code 1.0} value. */
+    NUMBER_1_DOT_0(1.0),
+    /** The {@code 2.5} value. */
+    NUMBER_2_DOT_5(2.5);
+
+    private final double value;
+
+    WeightEnum(double value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public double getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static WeightEnum fromValue(double value) {
+      for (WeightEnum b : values()) {
+        if (java.util.Objects.equals(b.value, value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum WeightEnum");
+    }
+  }
+
+  /** Allowed values for the {@code confirmed} property. */
+  public enum ConfirmedEnum {
+    /** The {@code true} value. */
+    TRUE_VALUE(true);
+
+    private final boolean value;
+
+    ConfirmedEnum(boolean value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public boolean getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static ConfirmedEnum fromValue(boolean value) {
+      for (ConfirmedEnum b : values()) {
+        if (java.util.Objects.equals(b.value, value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum ConfirmedEnum");
     }
   }
 
@@ -93,6 +248,21 @@ public class Allowance {
   @JsonProperty("grade")
   @Nullable
   public final GradeEnum grade;
+
+  /** The {@code offset} property. */
+  @JsonProperty("offset")
+  @Nullable
+  public final OffsetEnum offset;
+
+  /** The {@code weight} property. */
+  @JsonProperty("weight")
+  @Nullable
+  public final WeightEnum weight;
+
+  /** The {@code confirmed} property. */
+  @JsonProperty("confirmed")
+  @Nullable
+  public final ConfirmedEnum confirmed;
 
   /** The {@code step} property. */
   @JsonProperty("step")
@@ -153,6 +323,9 @@ public class Allowance {
     this.count = builder.count;
     this.ratio = builder.ratio;
     this.grade = builder.grade;
+    this.offset = builder.offset;
+    this.weight = builder.weight;
+    this.confirmed = builder.confirmed;
     this.step = builder.step;
     this.codes =
         builder.codes == null
@@ -204,6 +377,9 @@ public class Allowance {
     builder.count = this.count;
     builder.ratio = this.ratio;
     builder.grade = this.grade;
+    builder.offset = this.offset;
+    builder.weight = this.weight;
+    builder.confirmed = this.confirmed;
     builder.step = this.step;
     builder.codes = this.codes;
     builder.limits = this.limits;
@@ -229,6 +405,9 @@ public class Allowance {
     @Nullable private Integer count;
     @Nullable private Double ratio;
     @Nullable private GradeEnum grade;
+    @Nullable private OffsetEnum offset;
+    @Nullable private WeightEnum weight = WeightEnum.NUMBER_1_DOT_0;
+    @Nullable private ConfirmedEnum confirmed = ConfirmedEnum.TRUE_VALUE;
     @Nullable private Integer step;
     @Nullable private List<String> codes;
     @Nullable private Map<String, Integer> limits;
@@ -286,6 +465,42 @@ public class Allowance {
     @JsonProperty("grade")
     public Builder grade(@Nullable GradeEnum grade) {
       this.grade = grade;
+      return this;
+    }
+
+    /**
+     * Sets the "offset" property.
+     *
+     * @param offset the new value
+     * @return this builder
+     */
+    @JsonProperty("offset")
+    public Builder offset(@Nullable OffsetEnum offset) {
+      this.offset = offset;
+      return this;
+    }
+
+    /**
+     * Sets the "weight" property.
+     *
+     * @param weight the new value
+     * @return this builder
+     */
+    @JsonProperty("weight")
+    public Builder weight(@Nullable WeightEnum weight) {
+      this.weight = weight;
+      return this;
+    }
+
+    /**
+     * Sets the "confirmed" property.
+     *
+     * @param confirmed the new value
+     * @return this builder
+     */
+    @JsonProperty("confirmed")
+    public Builder confirmed(@Nullable ConfirmedEnum confirmed) {
+      this.confirmed = confirmed;
       return this;
     }
 
@@ -448,6 +663,9 @@ public class Allowance {
         && java.util.Objects.equals(this.count, other.count)
         && java.util.Objects.equals(this.ratio, other.ratio)
         && java.util.Objects.equals(this.grade, other.grade)
+        && java.util.Objects.equals(this.offset, other.offset)
+        && java.util.Objects.equals(this.weight, other.weight)
+        && java.util.Objects.equals(this.confirmed, other.confirmed)
         && java.util.Objects.equals(this.step, other.step)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.codes, other.codes)
         && com.example.petstore.ObjectSerializer.structuralEquals(this.limits, other.limits)
@@ -467,6 +685,9 @@ public class Allowance {
         count,
         ratio,
         grade,
+        offset,
+        weight,
+        confirmed,
         step,
         com.example.petstore.ObjectSerializer.structuralHashCode(codes),
         com.example.petstore.ObjectSerializer.structuralHashCode(limits),
@@ -486,6 +707,9 @@ public class Allowance {
     sb.append(", count=").append(count);
     sb.append(", ratio=").append(ratio);
     sb.append(", grade=").append(grade);
+    sb.append(", offset=").append(offset);
+    sb.append(", weight=").append(weight);
+    sb.append(", confirmed=").append(confirmed);
     sb.append(", step=").append(step);
     sb.append(", codes=").append(com.example.petstore.ObjectSerializer.structuralToString(codes));
     sb.append(", limits=").append(com.example.petstore.ObjectSerializer.structuralToString(limits));

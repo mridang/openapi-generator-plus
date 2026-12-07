@@ -55,7 +55,7 @@ public enum Priority {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Priority fromValue(int value) {
     for (Priority b : values()) {
-      if (b.value == value) {
+      if (java.util.Objects.equals(b.value, value)) {
         return b;
       }
     }

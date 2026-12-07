@@ -6,7 +6,6 @@
 namespace {{modelPackage}};
 
 {{#isEnum}}
-{{#isInteger}}
 {{#description}}
 /**
  * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
@@ -17,66 +16,48 @@ namespace {{modelPackage}};
  * {{classname}} is an enumeration of allowed values.
  */
 {{/description}}
-enum {{classname}}: int
+enum {{classname}}{{#vendorExtensions.enumIsString}}: {{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumIsString}}{{#vendorExtensions.enumIsInteger}}: {{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumIsInteger}}
 {
 {{#allowableValues}}
 {{#enumVars}}
 {{#enumDescription}}
     /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
 {{/enumDescription}}
-    case {{{name}}} = {{{value}}};
+    case {{{name}}}{{#vendorExtensions.enumIsString}} = {{{value}}}{{/vendorExtensions.enumIsString}}{{#vendorExtensions.enumIsInteger}} = {{{value}}}{{/vendorExtensions.enumIsInteger}};
 {{/enumVars}}
 {{/allowableValues}}
-}
-{{/isInteger}}
-{{^isInteger}}
-{{#isLong}}
-{{#description}}
-/**
- * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
- */
-{{/description}}
-{{^description}}
-/**
- * {{classname}} is an enumeration of allowed values.
- */
-{{/description}}
-enum {{classname}}: int
-{
+{{^vendorExtensions.enumIsString}}{{^vendorExtensions.enumIsInteger}}
+
+    /** Returns the wire value of this case, as the enum's JSON number or boolean. */
+    public function value(): {{{vendorExtensions.enumRawType}}}
+    {
+        return match ($this) {
 {{#allowableValues}}
 {{#enumVars}}
-{{#enumDescription}}
-    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
-{{/enumDescription}}
-    case {{{name}}} = {{{value}}};
+            self::{{{name}}} => {{{value}}},
 {{/enumVars}}
 {{/allowableValues}}
+        };
+    }
+
+    /** Returns the case whose wire value is $value, or throws a ValueError when no case has it. */
+    public static function from({{{vendorExtensions.enumRawType}}} $value): self
+    {
+        return self::tryFrom($value) ?? throw new \ValueError(json_encode($value) . ' is not a valid value for ' . self::class);
+    }
+
+    /** Returns the case whose wire value is $value, or null when no case has it. */
+    public static function tryFrom({{{vendorExtensions.enumRawType}}} $value): ?self
+    {
+        foreach (self::cases() as $case) {
+            if ($case->value() === $value) {
+                return $case;
+            }
+        }
+        return null;
+    }
+{{/vendorExtensions.enumIsInteger}}{{/vendorExtensions.enumIsString}}
 }
-{{/isLong}}
-{{^isLong}}
-{{#description}}
-/**
- * {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
- */
-{{/description}}
-{{^description}}
-/**
- * {{classname}} is an enumeration of allowed values.
- */
-{{/description}}
-enum {{classname}}: string
-{
-{{#allowableValues}}
-{{#enumVars}}
-{{#enumDescription}}
-    /** {{#lambda.phpdocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.phpdocDescription}} */
-{{/enumDescription}}
-    case {{{name}}} = {{{value}}};
-{{/enumVars}}
-{{/allowableValues}}
-}
-{{/isLong}}
-{{/isInteger}}
 {{/isEnum}}
 {{^isEnum}}
 {{#vendorExtensions.isTuple}}

@@ -51,7 +51,7 @@ func (v EdgeCasesPhaseEnum) IsValid() bool {
 // String returns the declared wire value of the enum, so the shared stringify
 // helper renders the value rather than the fmt-default "%v" of a pointer.
 func (v EdgeCasesPhaseEnum) String() string {
-	return string(v)
+	return fmt.Sprintf("%v", string(v))
 }
 
 // UnmarshalJSON validates the value is one of the declared

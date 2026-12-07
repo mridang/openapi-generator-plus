@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.dart;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.mridang.codegen.generators.ImportDeriver;
@@ -25,6 +27,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
@@ -929,5 +932,28 @@ class BetterDartCodegenTest {
     assertThat(plan.toDrop())
         .containsExactlyInAnyOrder("dart:convert", codegen.toModelImport("Unused"));
     assertThat(plan.toAdd()).contains("dart:typed_data", codegen.toModelImport("Owner"));
+  }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+  @Test
+  @DisplayName("a referenced enum with a default casts its wire value to the raw type")
+  void aReferencedEnumDefaultCastsItsWireValue() throws IOException {
+    final String model =
+        Files.readString(Path.of("src/spec/resources/generated/dart/lib/src/models/stock_item.dart"));
+    assertThat(model).contains("as String)");
+    assertThat(model).doesNotContain("as )");
   }
 }

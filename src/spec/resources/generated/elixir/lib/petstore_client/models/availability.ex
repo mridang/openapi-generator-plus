@@ -13,7 +13,7 @@ defmodule PetstoreClient.Models.Availability do
   Stock availability, non-lowercase string enum
 
   Values are exposed as atoms (e.g. `:available`) and as the canonical
-  string form via `value/1` when wire interop is needed.
+  wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for Availability."

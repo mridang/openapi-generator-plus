@@ -191,16 +191,18 @@ PetstoreClient.Allowance: conforms to Swift.Equatable
 PetstoreClient.Allowance: conforms to Swift.Hashable
 PetstoreClient.Allowance: conforms to Swift.Sendable
 PetstoreClient.Allowance: conforms to Swift.SendableMetatype
-PetstoreClient.Allowance: func copy(label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none, grade: AllowanceGradeEnum?? = .none, step: Int?? = .none, codes: [String]?? = .none, limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none, rows: [[AllowanceTier]]?? = .none, byGroup: [String: [AllowanceTier]]?? = .none, reference: Reference?? = .none, referencesByName: [String: Reference]?? = .none) -> Allowance
+PetstoreClient.Allowance: func copy(label: String?? = .none, count: Int?? = .none, ratio: Double?? = .none, grade: AllowanceGradeEnum?? = .none, offset: AllowanceOffsetEnum?? = .none, weight: AllowanceWeightEnum?? = .none, confirmed: AllowanceConfirmedEnum?? = .none, step: Int?? = .none, codes: [String]?? = .none, limits: [String: Int]?? = .none, tier: AllowanceTier?? = .none, parts: [AllowanceTier]?? = .none, rows: [[AllowanceTier]]?? = .none, byGroup: [String: [AllowanceTier]]?? = .none, reference: Reference?? = .none, referencesByName: [String: Reference]?? = .none) -> Allowance
 PetstoreClient.Allowance: func encode(to: any Encoder) throws
 PetstoreClient.Allowance: init(from: any Decoder) throws
-PetstoreClient.Allowance: init(label: String? = nil, count: Int? = nil, ratio: Double? = nil, grade: AllowanceGradeEnum? = nil, step: Int? = nil, codes: [String]? = nil, limits: [String: Int]? = nil, tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil, byGroup: [String: [AllowanceTier]]? = nil, reference: Reference? = nil, referencesByName: [String: Reference]? = nil)
+PetstoreClient.Allowance: init(label: String? = nil, count: Int? = nil, ratio: Double? = nil, grade: AllowanceGradeEnum? = nil, offset: AllowanceOffsetEnum? = nil, weight: AllowanceWeightEnum? = AllowanceWeightEnum(rawValue: 1.0), confirmed: AllowanceConfirmedEnum? = AllowanceConfirmedEnum._true, step: Int? = nil, codes: [String]? = nil, limits: [String: Int]? = nil, tier: AllowanceTier? = nil, parts: [AllowanceTier]? = nil, rows: [[AllowanceTier]]? = nil, byGroup: [String: [AllowanceTier]]? = nil, reference: Reference? = nil, referencesByName: [String: Reference]? = nil)
 PetstoreClient.Allowance: let byGroup: [String: [AllowanceTier]]?
 PetstoreClient.Allowance: let codes: [String]?
+PetstoreClient.Allowance: let confirmed: AllowanceConfirmedEnum?
 PetstoreClient.Allowance: let count: Int?
 PetstoreClient.Allowance: let grade: AllowanceGradeEnum?
 PetstoreClient.Allowance: let label: String?
 PetstoreClient.Allowance: let limits: [String: Int]?
+PetstoreClient.Allowance: let offset: AllowanceOffsetEnum?
 PetstoreClient.Allowance: let parts: [AllowanceTier]?
 PetstoreClient.Allowance: let ratio: Double?
 PetstoreClient.Allowance: let reference: Reference?
@@ -208,6 +210,20 @@ PetstoreClient.Allowance: let referencesByName: [String: Reference]?
 PetstoreClient.Allowance: let rows: [[AllowanceTier]]?
 PetstoreClient.Allowance: let step: Int?
 PetstoreClient.Allowance: let tier: AllowanceTier?
+PetstoreClient.Allowance: let weight: AllowanceWeightEnum?
+PetstoreClient.AllowanceConfirmedEnum: conforms to Swift.CaseIterable
+PetstoreClient.AllowanceConfirmedEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.AllowanceConfirmedEnum: conforms to Swift.Decodable
+PetstoreClient.AllowanceConfirmedEnum: conforms to Swift.Encodable
+PetstoreClient.AllowanceConfirmedEnum: conforms to Swift.Equatable
+PetstoreClient.AllowanceConfirmedEnum: conforms to Swift.Hashable
+PetstoreClient.AllowanceConfirmedEnum: conforms to Swift.Sendable
+PetstoreClient.AllowanceConfirmedEnum: conforms to Swift.SendableMetatype
+PetstoreClient.AllowanceConfirmedEnum: func encode(to: any Encoder) throws
+PetstoreClient.AllowanceConfirmedEnum: init(from: any Decoder) throws
+PetstoreClient.AllowanceConfirmedEnum: init?(rawValue: Bool)
+PetstoreClient.AllowanceConfirmedEnum: var description: String { get }
+PetstoreClient.AllowanceConfirmedEnum: var rawValue: Bool { get }
 PetstoreClient.AllowanceGradeEnum: case number1
 PetstoreClient.AllowanceGradeEnum: case number2
 PetstoreClient.AllowanceGradeEnum: case number3
@@ -222,6 +238,20 @@ PetstoreClient.AllowanceGradeEnum: conforms to Swift.Sendable
 PetstoreClient.AllowanceGradeEnum: conforms to Swift.SendableMetatype
 PetstoreClient.AllowanceGradeEnum: init?(rawValue: Int)
 PetstoreClient.AllowanceGradeEnum: var description: String { get }
+PetstoreClient.AllowanceOffsetEnum: case number0
+PetstoreClient.AllowanceOffsetEnum: case number1
+PetstoreClient.AllowanceOffsetEnum: case numberMinus1
+PetstoreClient.AllowanceOffsetEnum: conforms to Swift.CaseIterable
+PetstoreClient.AllowanceOffsetEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.AllowanceOffsetEnum: conforms to Swift.Decodable
+PetstoreClient.AllowanceOffsetEnum: conforms to Swift.Encodable
+PetstoreClient.AllowanceOffsetEnum: conforms to Swift.Equatable
+PetstoreClient.AllowanceOffsetEnum: conforms to Swift.Hashable
+PetstoreClient.AllowanceOffsetEnum: conforms to Swift.RawRepresentable
+PetstoreClient.AllowanceOffsetEnum: conforms to Swift.Sendable
+PetstoreClient.AllowanceOffsetEnum: conforms to Swift.SendableMetatype
+PetstoreClient.AllowanceOffsetEnum: init?(rawValue: Int)
+PetstoreClient.AllowanceOffsetEnum: var description: String { get }
 PetstoreClient.AllowanceTier: conforms to Swift.Decodable
 PetstoreClient.AllowanceTier: conforms to Swift.Encodable
 PetstoreClient.AllowanceTier: conforms to Swift.Equatable
@@ -239,6 +269,20 @@ PetstoreClient.AllowanceTier: let name: String?
 PetstoreClient.AllowanceTier: let note: String?
 PetstoreClient.AllowanceTier: let serial: Int64?
 PetstoreClient.AllowanceTier: let tags: [String]?
+PetstoreClient.AllowanceWeightEnum: case number0Dot5
+PetstoreClient.AllowanceWeightEnum: case number1Dot0
+PetstoreClient.AllowanceWeightEnum: case number2Dot5
+PetstoreClient.AllowanceWeightEnum: conforms to Swift.CaseIterable
+PetstoreClient.AllowanceWeightEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.AllowanceWeightEnum: conforms to Swift.Decodable
+PetstoreClient.AllowanceWeightEnum: conforms to Swift.Encodable
+PetstoreClient.AllowanceWeightEnum: conforms to Swift.Equatable
+PetstoreClient.AllowanceWeightEnum: conforms to Swift.Hashable
+PetstoreClient.AllowanceWeightEnum: conforms to Swift.RawRepresentable
+PetstoreClient.AllowanceWeightEnum: conforms to Swift.Sendable
+PetstoreClient.AllowanceWeightEnum: conforms to Swift.SendableMetatype
+PetstoreClient.AllowanceWeightEnum: init?(rawValue: Double)
+PetstoreClient.AllowanceWeightEnum: var description: String { get }
 PetstoreClient.AnyCodable: conforms to Swift.CustomStringConvertible
 PetstoreClient.AnyCodable: conforms to Swift.Decodable
 PetstoreClient.AnyCodable: conforms to Swift.Encodable
@@ -4298,7 +4342,10 @@ PetstoreClient: class UnsupportedMediaTypeError
 PetstoreClient: class UpstreamFailureError
 PetstoreClient: enum AdoptionClassEnum
 PetstoreClient: enum AdoptionStatusEnum
+PetstoreClient: enum AllowanceConfirmedEnum
 PetstoreClient: enum AllowanceGradeEnum
+PetstoreClient: enum AllowanceOffsetEnum
+PetstoreClient: enum AllowanceWeightEnum
 PetstoreClient: enum ApiKeyLocation
 PetstoreClient: enum Availability
 PetstoreClient: enum Bucket

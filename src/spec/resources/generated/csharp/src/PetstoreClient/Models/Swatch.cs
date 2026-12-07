@@ -38,14 +38,7 @@ internal sealed class SwatchConverter : JsonConverter<Swatch>
         JsonSerializerOptions options
     )
     {
-        if (reader.TokenType != JsonTokenType.String)
-        {
-            throw new JsonException(
-                $"Expected a JSON string for enum Swatch but got {reader.TokenType}."
-            );
-        }
-
-        string? value = reader.GetString();
+        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
         return value switch
         {
             "red" => Swatch.Red,
@@ -57,14 +50,16 @@ internal sealed class SwatchConverter : JsonConverter<Swatch>
 
     public override void Write(Utf8JsonWriter writer, Swatch value, JsonSerializerOptions options)
     {
-        writer.WriteStringValue(
+        System.Text.Json.JsonSerializer.Serialize(
+            writer,
             value switch
             {
                 Swatch.Red => "red",
                 Swatch.Green => "green",
                 Swatch.Blue => "blue",
                 _ => throw new JsonException($"Unknown value '{value}' for enum Swatch."),
-            }
+            },
+            options
         );
     }
 }

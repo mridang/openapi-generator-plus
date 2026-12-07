@@ -13,7 +13,7 @@ namespace {{packageName}}.Models;
 /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
 /// </summary>
 {{/description}}
-{{#isInteger}}{{>integer_enum}}{{/isInteger}}{{#isLong}}{{>integer_enum}}{{/isLong}}{{^isInteger}}{{^isLong}}
+{{#vendorExtensions.enumIsInteger}}{{>integer_enum}}{{/vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsInteger}}
 [JsonConverter(typeof({{classname}}Converter))]
 public enum {{classname}}
 {
@@ -43,17 +43,12 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
 {
     public override {{classname}} Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        if (reader.TokenType != JsonTokenType.String)
-        {
-            throw new JsonException($"Expected a JSON string for enum {{classname}} but got {reader.TokenType}.");
-        }
-
-        string? value = reader.GetString();
+        {{{vendorExtensions.enumRawType}}}? value = System.Text.Json.JsonSerializer.Deserialize<{{{vendorExtensions.enumRawType}}}>(ref reader, options);
         return value switch
         {
             {{#allowableValues}}
             {{#enumVars}}
-            "{{{value}}}" => {{classname}}.{{name}},
+            {{{value}}} => {{classname}}.{{name}},
             {{/enumVars}}
             {{/allowableValues}}
             _ => throw new JsonException($"Unknown value '{value}' for enum {{classname}}.")
@@ -62,18 +57,18 @@ internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
 
     public override void Write(Utf8JsonWriter writer, {{classname}} value, JsonSerializerOptions options)
     {
-        writer.WriteStringValue(value switch
+        System.Text.Json.JsonSerializer.Serialize(writer, value switch
         {
             {{#allowableValues}}
             {{#enumVars}}
-            {{classname}}.{{name}} => "{{{value}}}",
+            {{classname}}.{{name}} => {{{value}}},
             {{/enumVars}}
             {{/allowableValues}}
             _ => throw new JsonException($"Unknown value '{value}' for enum {{classname}}.")
-        });
+        }, options);
     }
 }
-{{/isLong}}{{/isInteger}}
+{{/vendorExtensions.enumIsInteger}}
 {{/isEnum}}
 {{^isEnum}}
 {{#oneOf}}
@@ -490,7 +485,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 
     {{#vars}}{{^vendorExtensions.x-inherited}}
     {{#isEnum}}
-    {{#isInteger}}{{>nested_integer_enum}}{{/isInteger}}{{#isLong}}{{>nested_integer_enum}}{{/isLong}}{{^isInteger}}{{^isLong}}
+    {{#vendorExtensions.enumIsInteger}}{{>nested_integer_enum}}{{/vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsInteger}}
     [JsonConverter(typeof({{enumName}}Converter))]
     public enum {{enumName}}
     {
@@ -518,17 +513,12 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     {
         public override {{enumName}} Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
-            {
-                throw new System.Text.Json.JsonException($"Expected a JSON string for enum {{enumName}} but got {reader.TokenType}.");
-            }
-
-            string? value = reader.GetString();
+            {{{vendorExtensions.enumRawType}}}? value = System.Text.Json.JsonSerializer.Deserialize<{{{vendorExtensions.enumRawType}}}>(ref reader, options);
             return value switch
             {
                 {{#allowableValues}}
                 {{#enumVars}}
-                "{{{value}}}" => {{enumName}}.{{name}},
+                {{{value}}} => {{enumName}}.{{name}},
                 {{/enumVars}}
                 {{/allowableValues}}
                 _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum {{enumName}}.")
@@ -537,19 +527,19 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 
         public override void Write(System.Text.Json.Utf8JsonWriter writer, {{enumName}} value, System.Text.Json.JsonSerializerOptions options)
         {
-            writer.WriteStringValue(value switch
+            System.Text.Json.JsonSerializer.Serialize(writer, value switch
             {
                 {{#allowableValues}}
                 {{#enumVars}}
-                {{enumName}}.{{name}} => "{{{value}}}",
+                {{enumName}}.{{name}} => {{{value}}},
                 {{/enumVars}}
                 {{/allowableValues}}
                 _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum {{enumName}}.")
-            });
+            }, options);
         }
     }
 
-    {{/isLong}}{{/isInteger}}
+    {{/vendorExtensions.enumIsInteger}}
     {{/isEnum}}
     {{/vendorExtensions.x-inherited}}{{/vars}}
     {{#vars}}{{^vendorExtensions.x-inherited}}
@@ -830,7 +820,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 
 {{/vendorExtensions.x-allof-child}}    {{#vars}}{{^vendorExtensions.x-inherited}}
     {{#isEnum}}
-    {{#isInteger}}{{>nested_integer_enum}}{{/isInteger}}{{#isLong}}{{>nested_integer_enum}}{{/isLong}}{{^isInteger}}{{^isLong}}
+    {{#vendorExtensions.enumIsInteger}}{{>nested_integer_enum}}{{/vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsInteger}}
     [JsonConverter(typeof({{enumName}}Converter))]
     public enum {{enumName}}
     {
@@ -858,17 +848,12 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     {
         public override {{enumName}} Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
-            {
-                throw new System.Text.Json.JsonException($"Expected a JSON string for enum {{enumName}} but got {reader.TokenType}.");
-            }
-
-            string? value = reader.GetString();
+            {{{vendorExtensions.enumRawType}}}? value = System.Text.Json.JsonSerializer.Deserialize<{{{vendorExtensions.enumRawType}}}>(ref reader, options);
             return value switch
             {
                 {{#allowableValues}}
                 {{#enumVars}}
-                "{{{value}}}" => {{enumName}}.{{name}},
+                {{{value}}} => {{enumName}}.{{name}},
                 {{/enumVars}}
                 {{/allowableValues}}
                 _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum {{enumName}}.")
@@ -877,19 +862,19 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 
         public override void Write(System.Text.Json.Utf8JsonWriter writer, {{enumName}} value, System.Text.Json.JsonSerializerOptions options)
         {
-            writer.WriteStringValue(value switch
+            System.Text.Json.JsonSerializer.Serialize(writer, value switch
             {
                 {{#allowableValues}}
                 {{#enumVars}}
-                {{enumName}}.{{name}} => "{{{value}}}",
+                {{enumName}}.{{name}} => {{{value}}},
                 {{/enumVars}}
                 {{/allowableValues}}
                 _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum {{enumName}}.")
-            });
+            }, options);
         }
     }
 
-    {{/isLong}}{{/isInteger}}
+    {{/vendorExtensions.enumIsInteger}}
     {{/isEnum}}
     {{/vendorExtensions.x-inherited}}{{/vars}}
     {{#vars}}{{^vendorExtensions.x-inherited}}

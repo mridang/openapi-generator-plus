@@ -69,7 +69,7 @@ public class Defaults {
     @JsonCreator
     public static ModeEnum fromValue(String value) {
       for (ModeEnum b : values()) {
-        if (b.value.equals(value)) {
+        if (java.util.Objects.equals(b.value, value)) {
           return b;
         }
       }
@@ -122,7 +122,7 @@ public class Defaults {
     @JsonCreator
     public static ModesEnum fromValue(String value) {
       for (ModesEnum b : values()) {
-        if (b.value.equals(value)) {
+        if (java.util.Objects.equals(b.value, value)) {
           return b;
         }
       }

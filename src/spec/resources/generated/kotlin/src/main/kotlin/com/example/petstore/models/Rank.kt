@@ -15,6 +15,7 @@ package com.example.petstore.models
 import com.example.petstore.Base64ByteArraySerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import kotlinx.serialization.serializer
 
 @Serializable(with = Rank.Serializer::class)
 enum class Rank(
@@ -38,17 +39,15 @@ enum class Rank(
     }
 
     internal object Serializer : kotlinx.serialization.KSerializer<Rank> {
-        override val descriptor =
-            kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
-                "Rank",
-                kotlinx.serialization.descriptors.PrimitiveKind.INT,
-            )
+        private val wire = serializer<Int>()
+
+        override val descriptor = wire.descriptor
 
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
             value: Rank,
-        ) = encoder.encodeInt(value.value)
+        ) = encoder.encodeSerializableValue(wire, value.value)
 
-        override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Rank = fromValue(decoder.decodeInt())
+        override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Rank = fromValue(decoder.decodeSerializableValue(wire))
     }
 }

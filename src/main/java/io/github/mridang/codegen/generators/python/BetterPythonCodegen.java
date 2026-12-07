@@ -1839,9 +1839,24 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * compare and serialize as JSON numbers, {@code str} otherwise. An array of an inline enum takes
      * its base from the items, since the array property itself is a container.
      */
+    @Nullable
     private static String enumBase(final CodegenProperty property) {
         final CodegenProperty source =
                 property.isContainer && property.items != null ? property.items : property;
+        final Object kind = source.vendorExtensions.get("enumValueKind");
+        if (kind instanceof String) {
+            switch (EnumValueKind.valueOf((String) kind)) {
+                case INTEGER:
+                    return "int";
+                case NUMBER:
+                    return "float";
+                case BOOLEAN:
+                    return null;
+                case STRING:
+                default:
+                    return "str";
+            }
+        }
         return source.isInteger || source.isLong ? "int" : "str";
     }
 
@@ -1907,6 +1922,36 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return Set.of(
                 "int", "float", "StrictInt", "StrictFloat", "LaxFloat", "Decimal",
                 "JsonNumber");
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>A boolean enum has no raw type: Python cannot subclass {@code bool}, so its class is a plain
+     * {@code Enum}.
+     */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "int";
+            case NUMBER:
+                return "float";
+            case BOOLEAN:
+                return "";
+            case STRING:
+            default:
+                return "str";
+        }
+    }
+
+    /** {@inheritDoc} Python spells the boolean members {@code True} and {@code False}. */
+    @Override
+    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
+        if (kind == EnumValueKind.BOOLEAN) {
+            return Boolean.parseBoolean(value.trim()) ? "True" : "False";
+        }
+        return super.formatEnumLiteral(kind, value);
     }
 
     /**

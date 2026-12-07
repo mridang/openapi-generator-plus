@@ -597,6 +597,22 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return isLong ? "Long" : "Int";
+            case NUMBER:
+                return "Double";
+            case BOOLEAN:
+                return "Boolean";
+            case STRING:
+            default:
+                return "String";
+        }
+    }
+
+    /** {@inheritDoc} */
+    @Override
     protected String getArrayTypeTemplate() {
         return "%1$s<%2$s>";
     }

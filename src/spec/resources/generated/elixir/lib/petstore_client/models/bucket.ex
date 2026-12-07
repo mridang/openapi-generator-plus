@@ -13,7 +13,7 @@ defmodule PetstoreClient.Models.Bucket do
   Enumeration of allowed values for Bucket.
 
   Values are exposed as atoms (e.g. `:number_0`) and as the canonical
-  integer form via `value/1` when wire interop is needed.
+  wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for Bucket."
@@ -43,7 +43,7 @@ defmodule PetstoreClient.Models.Bucket do
   end
 
   @doc "Map an atom to its wire string value."
-  @spec value(t()) :: 0 | 1 | 2 | 4 | 8 | 12
+  @spec value(t()) :: integer()
   def value(:number_0), do: 0
   def value(:number_1), do: 1
   def value(:number_2), do: 2

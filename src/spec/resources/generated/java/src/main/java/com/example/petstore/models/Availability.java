@@ -63,7 +63,7 @@ public enum Availability {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Availability fromValue(String value) {
     for (Availability b : values()) {
-      if (b.value.equals(value)) {
+      if (java.util.Objects.equals(b.value, value)) {
         return b;
       }
     }

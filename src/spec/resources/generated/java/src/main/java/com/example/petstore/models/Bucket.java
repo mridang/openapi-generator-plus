@@ -61,7 +61,7 @@ public enum Bucket {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Bucket fromValue(int value) {
     for (Bucket b : values()) {
-      if (b.value == value) {
+      if (java.util.Objects.equals(b.value, value)) {
         return b;
       }
     }

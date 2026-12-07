@@ -54,7 +54,7 @@ func (v Rank) IsValid() bool {
 // the pointer. Implementing fmt.Stringer lets the shared stringify helper render
 // the value for both the value and pointer forms.
 func (v Rank) String() string {
-	return fmt.Sprintf("%d", int(v))
+	return fmt.Sprintf("%v", int(v))
 }
 
 // UnmarshalJSON enforces that the deserialized value is one of the

@@ -22,9 +22,16 @@ const petstore/pkg/models.AdoptionClassEnumEconomy petstore/pkg/models.AdoptionC
 const petstore/pkg/models.AdoptionStatusEnumApproved petstore/pkg/models.AdoptionStatusEnum = "approved"
 const petstore/pkg/models.AdoptionStatusEnumPending petstore/pkg/models.AdoptionStatusEnum = "pending"
 const petstore/pkg/models.AdoptionStatusEnumRejected petstore/pkg/models.AdoptionStatusEnum = "rejected"
+const petstore/pkg/models.AllowanceConfirmedEnum_True petstore/pkg/models.AllowanceConfirmedEnum = true
 const petstore/pkg/models.AllowanceGradeEnumNumber1 petstore/pkg/models.AllowanceGradeEnum = 1
 const petstore/pkg/models.AllowanceGradeEnumNumber2 petstore/pkg/models.AllowanceGradeEnum = 2
 const petstore/pkg/models.AllowanceGradeEnumNumber3 petstore/pkg/models.AllowanceGradeEnum = 3
+const petstore/pkg/models.AllowanceOffsetEnumNumber0 petstore/pkg/models.AllowanceOffsetEnum = 0
+const petstore/pkg/models.AllowanceOffsetEnumNumber1 petstore/pkg/models.AllowanceOffsetEnum = 1
+const petstore/pkg/models.AllowanceOffsetEnumNumberMinus1 petstore/pkg/models.AllowanceOffsetEnum = -1
+const petstore/pkg/models.AllowanceWeightEnumNumber0Dot5 petstore/pkg/models.AllowanceWeightEnum = 1/2
+const petstore/pkg/models.AllowanceWeightEnumNumber1Dot0 petstore/pkg/models.AllowanceWeightEnum = 1
+const petstore/pkg/models.AllowanceWeightEnumNumber2Dot5 petstore/pkg/models.AllowanceWeightEnum = 5/2
 const petstore/pkg/models.AvailabilityAB petstore/pkg/models.Availability = "a\\b"
 const petstore/pkg/models.AvailabilityAvailable petstore/pkg/models.Availability = "Available"
 const petstore/pkg/models.AvailabilityEq petstore/pkg/models.Availability = "$eq"
@@ -245,10 +252,12 @@ field petstore/pkg/models.Adoption.Type *string `json:"type,omitempty"`
 field petstore/pkg/models.AdoptionOutcome.Result petstore/pkg/models.AdoptionResult `json:"result"`
 field petstore/pkg/models.Allowance.ByGroup *map[string][]petstore/pkg/models.AllowanceTier `json:"byGroup,omitempty"`
 field petstore/pkg/models.Allowance.Codes *[]string `json:"codes,omitempty"`
+field petstore/pkg/models.Allowance.Confirmed *petstore/pkg/models.AllowanceConfirmedEnum `json:"confirmed,omitempty"`
 field petstore/pkg/models.Allowance.Count *int32 `json:"count,omitempty"`
 field petstore/pkg/models.Allowance.Grade *petstore/pkg/models.AllowanceGradeEnum `json:"grade,omitempty"`
 field petstore/pkg/models.Allowance.Label *string `json:"label,omitempty"`
 field petstore/pkg/models.Allowance.Limits *map[string]int32 `json:"limits,omitempty"`
+field petstore/pkg/models.Allowance.Offset *petstore/pkg/models.AllowanceOffsetEnum `json:"offset,omitempty"`
 field petstore/pkg/models.Allowance.Parts *[]petstore/pkg/models.AllowanceTier `json:"parts,omitempty"`
 field petstore/pkg/models.Allowance.Ratio *float64 `json:"ratio,omitempty"`
 field petstore/pkg/models.Allowance.Reference *petstore/pkg/models.Reference `json:"reference,omitempty"`
@@ -256,6 +265,7 @@ field petstore/pkg/models.Allowance.ReferencesByName *map[string]petstore/pkg/mo
 field petstore/pkg/models.Allowance.Rows *[][]petstore/pkg/models.AllowanceTier `json:"rows,omitempty"`
 field petstore/pkg/models.Allowance.Step *int32 `json:"step,omitempty"`
 field petstore/pkg/models.Allowance.Tier *petstore/pkg/models.AllowanceTier `json:"tier,omitempty"`
+field petstore/pkg/models.Allowance.Weight *petstore/pkg/models.AllowanceWeightEnum `json:"weight,omitempty"`
 field petstore/pkg/models.AllowanceTier.Extras *map[string]string `json:"extras,omitempty"`
 field petstore/pkg/models.AllowanceTier.Level *int32 `json:"level,omitempty"`
 field petstore/pkg/models.AllowanceTier.Meta *any `json:"meta,omitempty"`
@@ -739,7 +749,10 @@ func petstore/pkg/errors.NewUnexpectedFailureErrorFromResponse(string, string, i
 func petstore/pkg/errors.NewUpstreamFailureErrorFromResponse(string, string, int, petstore/pkg/errors.ResponseHeaders, string) error
 func petstore/pkg/models.AllAdoptionClassEnumValues() []petstore/pkg/models.AdoptionClassEnum
 func petstore/pkg/models.AllAdoptionStatusEnumValues() []petstore/pkg/models.AdoptionStatusEnum
+func petstore/pkg/models.AllAllowanceConfirmedEnumValues() []petstore/pkg/models.AllowanceConfirmedEnum
 func petstore/pkg/models.AllAllowanceGradeEnumValues() []petstore/pkg/models.AllowanceGradeEnum
+func petstore/pkg/models.AllAllowanceOffsetEnumValues() []petstore/pkg/models.AllowanceOffsetEnum
+func petstore/pkg/models.AllAllowanceWeightEnumValues() []petstore/pkg/models.AllowanceWeightEnum
 func petstore/pkg/models.AllAvailabilityValues() []petstore/pkg/models.Availability
 func petstore/pkg/models.AllBucketValues() []petstore/pkg/models.Bucket
 func petstore/pkg/models.AllColorValues() []petstore/pkg/models.Color
@@ -1316,9 +1329,12 @@ method (*petstore/pkg/models.AdoptionResult).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AdoptionStatusEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.Allowance).Equal(*petstore/pkg/models.Allowance) bool
 method (*petstore/pkg/models.Allowance).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.AllowanceConfirmedEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AllowanceGradeEnum).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.AllowanceOffsetEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.AllowanceTier).Equal(*petstore/pkg/models.AllowanceTier) bool
 method (*petstore/pkg/models.AllowanceTier).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.AllowanceWeightEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.ApiResponse).Equal(*petstore/pkg/models.ApiResponse) bool
 method (*petstore/pkg/models.ApiResponse).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.ApprovedAdoption).Equal(*petstore/pkg/models.ApprovedAdoption) bool
@@ -1658,10 +1674,12 @@ method (petstore/pkg/models.Allowance).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.Allowance).String() string
 method (petstore/pkg/models.Allowance).WithByGroup(map[string][]petstore/pkg/models.AllowanceTier) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithCodes([]string) petstore/pkg/models.Allowance
+method (petstore/pkg/models.Allowance).WithConfirmed(petstore/pkg/models.AllowanceConfirmedEnum) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithCount(int32) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithGrade(petstore/pkg/models.AllowanceGradeEnum) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithLabel(string) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithLimits(map[string]int32) petstore/pkg/models.Allowance
+method (petstore/pkg/models.Allowance).WithOffset(petstore/pkg/models.AllowanceOffsetEnum) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithParts([]petstore/pkg/models.AllowanceTier) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithRatio(float64) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithReference(petstore/pkg/models.Reference) petstore/pkg/models.Allowance
@@ -1669,12 +1687,15 @@ method (petstore/pkg/models.Allowance).WithReferencesByName(map[string]petstore/
 method (petstore/pkg/models.Allowance).WithRows([][]petstore/pkg/models.AllowanceTier) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithStep(int32) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithTier(petstore/pkg/models.AllowanceTier) petstore/pkg/models.Allowance
+method (petstore/pkg/models.Allowance).WithWeight(petstore/pkg/models.AllowanceWeightEnum) petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutByGroup() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutCodes() petstore/pkg/models.Allowance
+method (petstore/pkg/models.Allowance).WithoutConfirmed() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutCount() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutGrade() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutLabel() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutLimits() petstore/pkg/models.Allowance
+method (petstore/pkg/models.Allowance).WithoutOffset() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutParts() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutRatio() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutReference() petstore/pkg/models.Allowance
@@ -1682,9 +1703,16 @@ method (petstore/pkg/models.Allowance).WithoutReferencesByName() petstore/pkg/mo
 method (petstore/pkg/models.Allowance).WithoutRows() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutStep() petstore/pkg/models.Allowance
 method (petstore/pkg/models.Allowance).WithoutTier() petstore/pkg/models.Allowance
+method (petstore/pkg/models.Allowance).WithoutWeight() petstore/pkg/models.Allowance
+method (petstore/pkg/models.AllowanceConfirmedEnum).IsValid() bool
+method (petstore/pkg/models.AllowanceConfirmedEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.AllowanceConfirmedEnum).String() string
 method (petstore/pkg/models.AllowanceGradeEnum).IsValid() bool
 method (petstore/pkg/models.AllowanceGradeEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.AllowanceGradeEnum).String() string
+method (petstore/pkg/models.AllowanceOffsetEnum).IsValid() bool
+method (petstore/pkg/models.AllowanceOffsetEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.AllowanceOffsetEnum).String() string
 method (petstore/pkg/models.AllowanceTier).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.AllowanceTier).String() string
 method (petstore/pkg/models.AllowanceTier).WithExtras(map[string]string) petstore/pkg/models.AllowanceTier
@@ -1701,6 +1729,9 @@ method (petstore/pkg/models.AllowanceTier).WithoutName() petstore/pkg/models.All
 method (petstore/pkg/models.AllowanceTier).WithoutNote() petstore/pkg/models.AllowanceTier
 method (petstore/pkg/models.AllowanceTier).WithoutSerial() petstore/pkg/models.AllowanceTier
 method (petstore/pkg/models.AllowanceTier).WithoutTags() petstore/pkg/models.AllowanceTier
+method (petstore/pkg/models.AllowanceWeightEnum).IsValid() bool
+method (petstore/pkg/models.AllowanceWeightEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.AllowanceWeightEnum).String() string
 method (petstore/pkg/models.ApiResponse).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.ApiResponse).String() string
 method (petstore/pkg/models.ApiResponse).WithCode(int32) petstore/pkg/models.ApiResponse
@@ -2890,8 +2921,11 @@ type petstore/pkg/models.AdoptionOutcome struct
 type petstore/pkg/models.AdoptionResult struct
 type petstore/pkg/models.AdoptionStatusEnum string
 type petstore/pkg/models.Allowance struct
+type petstore/pkg/models.AllowanceConfirmedEnum bool
 type petstore/pkg/models.AllowanceGradeEnum int
+type petstore/pkg/models.AllowanceOffsetEnum int
 type petstore/pkg/models.AllowanceTier struct
+type petstore/pkg/models.AllowanceWeightEnum float64
 type petstore/pkg/models.ApiResponse struct
 type petstore/pkg/models.ApprovedAdoption struct
 type petstore/pkg/models.AttachPetFilesRequest struct

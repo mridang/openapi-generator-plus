@@ -2487,12 +2487,14 @@ petstore_client.models.adoption_result.AdoptionResult.one_of_1: petstore_client.
 petstore_client.models.allowance.Allowance.__init__(self, /, **data: Any) -> None
 petstore_client.models.allowance.Allowance.by_group: dict[str, list[petstore_client.models.allowance_tier.AllowanceTier]] | None (alias 'byGroup')
 petstore_client.models.allowance.Allowance.codes: list[str] | None
+petstore_client.models.allowance.Allowance.confirmed: petstore_client.models.allowance.AllowanceConfirmedEnum | None
 petstore_client.models.allowance.Allowance.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance.Allowance.count: int | None
 petstore_client.models.allowance.Allowance.grade: petstore_client.models.allowance.AllowanceGradeEnum | None
 petstore_client.models.allowance.Allowance.label: str | None
 petstore_client.models.allowance.Allowance.limits: dict[str, int] | None
 petstore_client.models.allowance.Allowance.model_config: dict
+petstore_client.models.allowance.Allowance.offset: petstore_client.models.allowance.AllowanceOffsetEnum | None
 petstore_client.models.allowance.Allowance.parts: list[petstore_client.models.allowance_tier.AllowanceTier] | None
 petstore_client.models.allowance.Allowance.ratio: float | None
 petstore_client.models.allowance.Allowance.reference: petstore_client.models.reference.Reference | None
@@ -2500,6 +2502,7 @@ petstore_client.models.allowance.Allowance.references_by_name: dict[str, petstor
 petstore_client.models.allowance.Allowance.rows: list[list[petstore_client.models.allowance_tier.AllowanceTier]] | None
 petstore_client.models.allowance.Allowance.step: int | None
 petstore_client.models.allowance.Allowance.tier: petstore_client.models.allowance_tier.AllowanceTier | None
+petstore_client.models.allowance.Allowance.weight: petstore_client.models.allowance.AllowanceWeightEnum | None
 petstore_client.models.allowance_tier.AllowanceTier.__init__(self, /, **data: Any) -> None
 petstore_client.models.allowance_tier.AllowanceTier.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.allowance_tier.AllowanceTier.extras: dict[str, str] | None

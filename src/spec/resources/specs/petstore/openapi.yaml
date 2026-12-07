@@ -4764,6 +4764,20 @@ components:
           type: integer
           format: int32
           enum: [1, 2, 3]
+        # Enum and const kinds the templates must print as their own type (issue #297): an integer
+        # enum with a negative member, a number enum, and a boolean const.
+        offset:
+          type: integer
+          format: int32
+          enum: [-1, 0, 1]
+        weight:
+          type: number
+          format: double
+          enum: [0.5, 1.0, 2.5]
+          default: 1
+        confirmed:
+          type: boolean
+          const: true
         step:
           type: integer
           format: int32

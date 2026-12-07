@@ -25,7 +25,7 @@ pub type {{classname}} = ({{#vars}}{{#isNullable}}Option<{{/isNullable}}{{#isEnu
 
 {{#vars}}
 {{#isEnum}}
-{{#isInteger}}{{>integer_enum}}{{/isInteger}}{{#isLong}}{{>integer_enum}}{{/isLong}}{{^isInteger}}{{^isLong}}
+{{#vendorExtensions.enumIsInteger}}{{>integer_enum}}{{/vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsString}}{{>raw_enum}}{{/vendorExtensions.enumIsString}}{{#vendorExtensions.enumIsString}}
 /// Typed enum for {{classname}}.{{name}}.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum {{classname}}{{enumName}} {
@@ -74,13 +74,13 @@ impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
         }
     }
 }
-{{/isLong}}{{/isInteger}}
+{{/vendorExtensions.enumIsString}}{{/vendorExtensions.enumIsInteger}}
 {{/isEnum}}
 {{/vars}}
 {{/vendorExtensions.isTuple}}
 {{^vendorExtensions.isTuple}}
 {{#isEnum}}
-{{#isInteger}}{{>integer_enum}}{{/isInteger}}{{#isLong}}{{>integer_enum}}{{/isLong}}{{^isInteger}}{{^isLong}}
+{{#vendorExtensions.enumIsInteger}}{{>integer_enum}}{{/vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsString}}{{>raw_enum}}{{/vendorExtensions.enumIsString}}{{#vendorExtensions.enumIsString}}
 {{#description}}
 /// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
 {{/description}}
@@ -147,7 +147,7 @@ impl {{classname}} {
         ]
     }
 }
-{{/isLong}}{{/isInteger}}
+{{/vendorExtensions.enumIsString}}{{/vendorExtensions.enumIsInteger}}
 {{/isEnum}}
 {{^isEnum}}
 {{^oneOf}}
@@ -155,7 +155,7 @@ impl {{classname}} {
 {{#vars}}
 {{#vendorExtensions.enumClass}}
 {{#vendorExtensions.integerEnum}}{{>integer_enum}}{{/vendorExtensions.integerEnum}}
-{{^vendorExtensions.integerEnum}}
+{{^vendorExtensions.integerEnum}}{{^vendorExtensions.enumIsString}}{{>raw_enum}}{{/vendorExtensions.enumIsString}}{{#vendorExtensions.enumIsString}}
 /// Typed enum for {{classname}}.{{name}}.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
 pub enum {{classname}}{{enumName}} {
@@ -204,7 +204,7 @@ impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
         }
     }
 }
-{{/vendorExtensions.integerEnum}}
+{{/vendorExtensions.enumIsString}}{{/vendorExtensions.integerEnum}}
 
 {{^isDiscriminator}}
 {{#isEnum}}

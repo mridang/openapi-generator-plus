@@ -75,6 +75,176 @@ public record Allowance
         }
     }
 
+    [JsonConverter(typeof(OffsetEnumConverter))]
+    public enum OffsetEnum
+    {
+        NumberMinus1 = -1,
+
+        Number0 = 0,
+
+        Number1 = 1,
+    }
+
+    /// <summary>
+    /// Serializes <see cref="OffsetEnum"/> to and from its OpenAPI wire integer
+    /// values; unknown values throw a <see cref="System.Text.Json.JsonException"/>.
+    /// </summary>
+    private sealed class OffsetEnumConverter : JsonConverter<OffsetEnum>
+    {
+        public override OffsetEnum Read(
+            ref System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            if (reader.TokenType != System.Text.Json.JsonTokenType.Number)
+            {
+                throw new System.Text.Json.JsonException(
+                    $"Expected a JSON number for enum OffsetEnum but got {reader.TokenType}."
+                );
+            }
+
+            long value = reader.GetInt64();
+            return value switch
+            {
+                -1 => OffsetEnum.NumberMinus1,
+                0 => OffsetEnum.Number0,
+                1 => OffsetEnum.Number1,
+                _ => throw new System.Text.Json.JsonException(
+                    $"Unknown value '{value}' for enum OffsetEnum."
+                ),
+            };
+        }
+
+        public override void Write(
+            System.Text.Json.Utf8JsonWriter writer,
+            OffsetEnum value,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            writer.WriteNumberValue(
+                value switch
+                {
+                    OffsetEnum.NumberMinus1 => -1,
+                    OffsetEnum.Number0 => 0,
+                    OffsetEnum.Number1 => 1,
+                    _ => throw new System.Text.Json.JsonException(
+                        $"Unknown value '{value}' for enum OffsetEnum."
+                    ),
+                }
+            );
+        }
+    }
+
+    [JsonConverter(typeof(WeightEnumConverter))]
+    public enum WeightEnum
+    {
+        Number0Dot5,
+
+        Number1Dot0,
+
+        Number2Dot5,
+    }
+
+    /// <summary>
+    /// Serializes <see cref="WeightEnum"/> to and from its OpenAPI wire string
+    /// values -- an explicit replacement for the
+    /// <c>[JsonStringEnumMemberName]</c> attribute.
+    /// </summary>
+    private sealed class WeightEnumConverter : JsonConverter<WeightEnum>
+    {
+        public override WeightEnum Read(
+            ref System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            double? value = System.Text.Json.JsonSerializer.Deserialize<double>(
+                ref reader,
+                options
+            );
+            return value switch
+            {
+                0.5 => WeightEnum.Number0Dot5,
+                1.0 => WeightEnum.Number1Dot0,
+                2.5 => WeightEnum.Number2Dot5,
+                _ => throw new System.Text.Json.JsonException(
+                    $"Unknown value '{value}' for enum WeightEnum."
+                ),
+            };
+        }
+
+        public override void Write(
+            System.Text.Json.Utf8JsonWriter writer,
+            WeightEnum value,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
+                value switch
+                {
+                    WeightEnum.Number0Dot5 => 0.5,
+                    WeightEnum.Number1Dot0 => 1.0,
+                    WeightEnum.Number2Dot5 => 2.5,
+                    _ => throw new System.Text.Json.JsonException(
+                        $"Unknown value '{value}' for enum WeightEnum."
+                    ),
+                },
+                options
+            );
+        }
+    }
+
+    [JsonConverter(typeof(ConfirmedEnumConverter))]
+    public enum ConfirmedEnum
+    {
+        _True,
+    }
+
+    /// <summary>
+    /// Serializes <see cref="ConfirmedEnum"/> to and from its OpenAPI wire string
+    /// values -- an explicit replacement for the
+    /// <c>[JsonStringEnumMemberName]</c> attribute.
+    /// </summary>
+    private sealed class ConfirmedEnumConverter : JsonConverter<ConfirmedEnum>
+    {
+        public override ConfirmedEnum Read(
+            ref System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            bool? value = System.Text.Json.JsonSerializer.Deserialize<bool>(ref reader, options);
+            return value switch
+            {
+                true => ConfirmedEnum._True,
+                _ => throw new System.Text.Json.JsonException(
+                    $"Unknown value '{value}' for enum ConfirmedEnum."
+                ),
+            };
+        }
+
+        public override void Write(
+            System.Text.Json.Utf8JsonWriter writer,
+            ConfirmedEnum value,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
+                value switch
+                {
+                    ConfirmedEnum._True => true,
+                    _ => throw new System.Text.Json.JsonException(
+                        $"Unknown value '{value}' for enum ConfirmedEnum."
+                    ),
+                },
+                options
+            );
+        }
+    }
+
     [JsonPropertyName("label")]
     public string? Label { get; init; }
 
@@ -86,6 +256,15 @@ public record Allowance
 
     [JsonPropertyName("grade")]
     public GradeEnum? Grade { get; init; }
+
+    [JsonPropertyName("offset")]
+    public OffsetEnum? Offset { get; init; }
+
+    [JsonPropertyName("weight")]
+    public WeightEnum? Weight { get; init; } = WeightEnum.Number1Dot0;
+
+    [JsonPropertyName("confirmed")]
+    public ConfirmedEnum? Confirmed { get; init; } = ConfirmedEnum._True;
 
     [JsonPropertyName("step")]
     public int? Step { get; init; }
@@ -124,6 +303,12 @@ public record Allowance
                     && EqualityComparer<int?>.Default.Equals(this.Count, other.Count)
                     && EqualityComparer<double?>.Default.Equals(this.Ratio, other.Ratio)
                     && EqualityComparer<GradeEnum?>.Default.Equals(this.Grade, other.Grade)
+                    && EqualityComparer<OffsetEnum?>.Default.Equals(this.Offset, other.Offset)
+                    && EqualityComparer<WeightEnum?>.Default.Equals(this.Weight, other.Weight)
+                    && EqualityComparer<ConfirmedEnum?>.Default.Equals(
+                        this.Confirmed,
+                        other.Confirmed
+                    )
                     && EqualityComparer<int?>.Default.Equals(this.Step, other.Step)
                     && global::PetstoreClient.ObjectSerializer.StructuralEquals(
                         this.Codes,
@@ -161,6 +346,9 @@ public record Allowance
         hash.Add(this.Count);
         hash.Add(this.Ratio);
         hash.Add(this.Grade);
+        hash.Add(this.Offset);
+        hash.Add(this.Weight);
+        hash.Add(this.Confirmed);
         hash.Add(this.Step);
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Codes));
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Limits));
@@ -182,6 +370,12 @@ public record Allowance
         sb.Append(", Count=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Count));
         sb.Append(", Ratio=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ratio));
         sb.Append(", Grade=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Grade));
+        sb.Append(", Offset=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Offset));
+        sb.Append(", Weight=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Weight));
+        sb.Append(", Confirmed=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Confirmed));
         sb.Append(", Step=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Step));
         sb.Append(", Codes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Codes));
         sb.Append(", Limits=")

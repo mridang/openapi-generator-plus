@@ -43,14 +43,7 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
         JsonSerializerOptions options
     )
     {
-        if (reader.TokenType != JsonTokenType.String)
-        {
-            throw new JsonException(
-                $"Expected a JSON string for enum Coverage but got {reader.TokenType}."
-            );
-        }
-
-        string? value = reader.GetString();
+        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
         return value switch
         {
             "basic" => Coverage.Basic,
@@ -63,7 +56,8 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
 
     public override void Write(Utf8JsonWriter writer, Coverage value, JsonSerializerOptions options)
     {
-        writer.WriteStringValue(
+        System.Text.Json.JsonSerializer.Serialize(
+            writer,
             value switch
             {
                 Coverage.Basic => "basic",
@@ -71,7 +65,8 @@ internal sealed class CoverageConverter : JsonConverter<Coverage>
                 Coverage._Class => "class",
                 Coverage.Gold => "gold﻿",
                 _ => throw new JsonException($"Unknown value '{value}' for enum Coverage."),
-            }
+            },
+            options
         );
     }
 }
