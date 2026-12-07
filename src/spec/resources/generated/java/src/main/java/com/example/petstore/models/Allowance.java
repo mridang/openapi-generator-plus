@@ -66,7 +66,7 @@ public class Allowance {
     @JsonCreator
     public static GradeEnum fromValue(int value) {
       for (GradeEnum b : values()) {
-        if (java.util.Objects.equals(b.value, value)) {
+        if (b.value == value) {
           return b;
         }
       }
@@ -119,7 +119,7 @@ public class Allowance {
     @JsonCreator
     public static OffsetEnum fromValue(int value) {
       for (OffsetEnum b : values()) {
-        if (java.util.Objects.equals(b.value, value)) {
+        if (b.value == value) {
           return b;
         }
       }
@@ -221,7 +221,7 @@ public class Allowance {
     @JsonCreator
     public static ConfirmedEnum fromValue(boolean value) {
       for (ConfirmedEnum b : values()) {
-        if (java.util.Objects.equals(b.value, value)) {
+        if (b.value == value) {
           return b;
         }
       }

@@ -535,6 +535,7 @@ com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<java.lang
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<java.lang.Void> recordPetCatalogEntryWithHttpInfo(java.lang.Long, com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<java.lang.Void> recordPetCatalogEntryWithHttpInfo(java.lang.Long, com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, com.example.petstore.api.options.RecordPetCatalogEntryOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<java.lang.Void> registerPetWebhookWithHttpInfo(java.lang.Long, com.example.petstore.api.options.RegisterPetWebhookOptions)
+com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<java.lang.Void> schedulePetReminderWithHttpInfo(java.lang.Long, com.example.petstore.api.options.SchedulePetReminderOptions, com.example.petstore.models.PetLabel)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<java.lang.Void> setPetAvatarJpegWithHttpInfo(java.lang.Long, com.example.petstore.BodySource)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<java.lang.Void> setPetAvatarJpegWithHttpInfo(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.SetPetAvatarJpegOptions)
 com.example.petstore.api.PetApi: public com.example.petstore.ApiResult<java.lang.Void> setPetAvatarPngWithHttpInfo(java.lang.Long, com.example.petstore.BodySource)
@@ -653,6 +654,7 @@ com.example.petstore.api.PetApi: public void postNoteXml(com.example.petstore.mo
 com.example.petstore.api.PetApi: public void recordPetCatalogEntry(java.lang.Long, com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)
 com.example.petstore.api.PetApi: public void recordPetCatalogEntry(java.lang.Long, com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, com.example.petstore.api.options.RecordPetCatalogEntryOptions)
 com.example.petstore.api.PetApi: public void registerPetWebhook(java.lang.Long, com.example.petstore.api.options.RegisterPetWebhookOptions)
+com.example.petstore.api.PetApi: public void schedulePetReminder(java.lang.Long, com.example.petstore.api.options.SchedulePetReminderOptions, com.example.petstore.models.PetLabel)
 com.example.petstore.api.PetApi: public void setPetAvatar(java.lang.Long, com.example.petstore.models.SetPetAvatarRequest)
 com.example.petstore.api.PetApi: public void setPetAvatar(java.lang.Long, com.example.petstore.models.SetPetAvatarRequest, com.example.petstore.api.options.SetPetAvatarOptions)
 com.example.petstore.api.PetApi: public void setPetAvatarJpeg(java.lang.Long, com.example.petstore.BodySource)
@@ -704,6 +706,7 @@ com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.A
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> postNoteXmlWithHttpInfo(com.example.petstore.models.PostNoteRequest, com.example.petstore.api.options.PostNoteXmlOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> recordPetCatalogEntryWithHttpInfo(java.lang.Long, com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, com.example.petstore.api.options.RecordPetCatalogEntryOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> registerPetWebhookWithHttpInfo(java.lang.Long, com.example.petstore.api.options.RegisterPetWebhookOptions)
+com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> schedulePetReminderWithHttpInfo(java.lang.Long, com.example.petstore.api.options.SchedulePetReminderOptions, com.example.petstore.models.PetLabel)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> setPetAvatarJpegWithHttpInfo(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.SetPetAvatarJpegOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> setPetAvatarPngWithHttpInfo(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.SetPetAvatarPngOptions)
 com.example.petstore.api.PetApiInterface: public abstract com.example.petstore.ApiResult<java.lang.Void> setPetAvatarThumbnailWithHttpInfo(java.lang.Long, com.example.petstore.models.SetPetAvatarThumbnailRequest, com.example.petstore.api.options.SetPetAvatarThumbnailOptions)
@@ -765,6 +768,7 @@ com.example.petstore.api.PetApiInterface: public abstract void postNote(com.exam
 com.example.petstore.api.PetApiInterface: public abstract void postNoteXml(com.example.petstore.models.PostNoteRequest, com.example.petstore.api.options.PostNoteXmlOptions)
 com.example.petstore.api.PetApiInterface: public abstract void recordPetCatalogEntry(java.lang.Long, com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, com.example.petstore.api.options.RecordPetCatalogEntryOptions)
 com.example.petstore.api.PetApiInterface: public abstract void registerPetWebhook(java.lang.Long, com.example.petstore.api.options.RegisterPetWebhookOptions)
+com.example.petstore.api.PetApiInterface: public abstract void schedulePetReminder(java.lang.Long, com.example.petstore.api.options.SchedulePetReminderOptions, com.example.petstore.models.PetLabel)
 com.example.petstore.api.PetApiInterface: public abstract void setPetAvatar(java.lang.Long, com.example.petstore.models.SetPetAvatarRequest, com.example.petstore.api.options.SetPetAvatarOptions)
 com.example.petstore.api.PetApiInterface: public abstract void setPetAvatarJpeg(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.SetPetAvatarJpegOptions)
 com.example.petstore.api.PetApiInterface: public abstract void setPetAvatarPng(java.lang.Long, com.example.petstore.BodySource, com.example.petstore.api.options.SetPetAvatarPngOptions)
@@ -1968,6 +1972,18 @@ com.example.petstore.api.options.ReserveStockOptions: public java.lang.Integer m
 com.example.petstore.api.options.ReserveStockOptions: public java.lang.Integer timeout()
 com.example.petstore.api.options.ReserveStockOptions: public java.lang.String rawQuery()
 com.example.petstore.api.options.ReserveStockOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
+com.example.petstore.api.options.SchedulePetReminderOptions: public com.example.petstore.api.options.SchedulePetReminderOptions headers(java.util.Map<java.lang.String, java.lang.String>)
+com.example.petstore.api.options.SchedulePetReminderOptions: public com.example.petstore.api.options.SchedulePetReminderOptions maxRetries(java.lang.Integer)
+com.example.petstore.api.options.SchedulePetReminderOptions: public com.example.petstore.api.options.SchedulePetReminderOptions rawQuery(java.lang.String)
+com.example.petstore.api.options.SchedulePetReminderOptions: public com.example.petstore.api.options.SchedulePetReminderOptions snoozeMinutes(java.lang.Long)
+com.example.petstore.api.options.SchedulePetReminderOptions: public com.example.petstore.api.options.SchedulePetReminderOptions timeout(java.lang.Integer)
+com.example.petstore.api.options.SchedulePetReminderOptions: public com.example.petstore.api.options.SchedulePetReminderOptions(java.lang.String)
+com.example.petstore.api.options.SchedulePetReminderOptions: public java.lang.Integer maxRetries()
+com.example.petstore.api.options.SchedulePetReminderOptions: public java.lang.Integer timeout()
+com.example.petstore.api.options.SchedulePetReminderOptions: public java.lang.Long snoozeMinutes()
+com.example.petstore.api.options.SchedulePetReminderOptions: public java.lang.String channel()
+com.example.petstore.api.options.SchedulePetReminderOptions: public java.lang.String rawQuery()
+com.example.petstore.api.options.SchedulePetReminderOptions: public java.util.Map<java.lang.String, java.lang.String> headers()
 com.example.petstore.api.options.SearchStoreOptions: public com.example.petstore.api.options.SearchStoreOptions at(java.time.LocalTime)
 com.example.petstore.api.options.SearchStoreOptions: public com.example.petstore.api.options.SearchStoreOptions headers(java.util.Map<java.lang.String, java.lang.String>)
 com.example.petstore.api.options.SearchStoreOptions: public com.example.petstore.api.options.SearchStoreOptions labels(java.util.Set<java.lang.String>)
@@ -2628,10 +2644,12 @@ com.example.petstore.models.AdoptionResult: protected com.example.petstore.model
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance build()
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder byGroup(java.util.Map<java.lang.String, java.util.List<com.example.petstore.models.AllowanceTier>>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder codes(java.util.List<java.lang.String>)
+com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder confirmed(com.example.petstore.models.Allowance$ConfirmedEnum)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder count(java.lang.Integer)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder grade(com.example.petstore.models.Allowance$GradeEnum)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder label(java.lang.String)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder limits(java.util.Map<java.lang.String, java.lang.Integer>)
+com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder offset(com.example.petstore.models.Allowance$OffsetEnum)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder parts(java.util.List<com.example.petstore.models.AllowanceTier>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder ratio(java.lang.Double)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder reference(com.example.petstore.models.Reference)
@@ -2639,6 +2657,13 @@ com.example.petstore.models.Allowance$Builder: public com.example.petstore.model
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder rows(java.util.List<java.util.List<com.example.petstore.models.AllowanceTier>>)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder step(java.lang.Integer)
 com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder tier(com.example.petstore.models.AllowanceTier)
+com.example.petstore.models.Allowance$Builder: public com.example.petstore.models.Allowance$Builder weight(com.example.petstore.models.Allowance$WeightEnum)
+com.example.petstore.models.Allowance$ConfirmedEnum: public boolean getValue()
+com.example.petstore.models.Allowance$ConfirmedEnum: public java.lang.String toString()
+com.example.petstore.models.Allowance$ConfirmedEnum: public static com.example.petstore.models.Allowance$ConfirmedEnum fromValue(boolean)
+com.example.petstore.models.Allowance$ConfirmedEnum: public static com.example.petstore.models.Allowance$ConfirmedEnum valueOf(java.lang.String)
+com.example.petstore.models.Allowance$ConfirmedEnum: public static com.example.petstore.models.Allowance$ConfirmedEnum[] values()
+com.example.petstore.models.Allowance$ConfirmedEnum: public static final com.example.petstore.models.Allowance$ConfirmedEnum TRUE_VALUE
 com.example.petstore.models.Allowance$GradeEnum: public int getValue()
 com.example.petstore.models.Allowance$GradeEnum: public java.lang.String toString()
 com.example.petstore.models.Allowance$GradeEnum: public static com.example.petstore.models.Allowance$GradeEnum fromValue(int)
@@ -2647,10 +2672,29 @@ com.example.petstore.models.Allowance$GradeEnum: public static com.example.petst
 com.example.petstore.models.Allowance$GradeEnum: public static final com.example.petstore.models.Allowance$GradeEnum NUMBER_1
 com.example.petstore.models.Allowance$GradeEnum: public static final com.example.petstore.models.Allowance$GradeEnum NUMBER_2
 com.example.petstore.models.Allowance$GradeEnum: public static final com.example.petstore.models.Allowance$GradeEnum NUMBER_3
+com.example.petstore.models.Allowance$OffsetEnum: public int getValue()
+com.example.petstore.models.Allowance$OffsetEnum: public java.lang.String toString()
+com.example.petstore.models.Allowance$OffsetEnum: public static com.example.petstore.models.Allowance$OffsetEnum fromValue(int)
+com.example.petstore.models.Allowance$OffsetEnum: public static com.example.petstore.models.Allowance$OffsetEnum valueOf(java.lang.String)
+com.example.petstore.models.Allowance$OffsetEnum: public static com.example.petstore.models.Allowance$OffsetEnum[] values()
+com.example.petstore.models.Allowance$OffsetEnum: public static final com.example.petstore.models.Allowance$OffsetEnum NUMBER_0
+com.example.petstore.models.Allowance$OffsetEnum: public static final com.example.petstore.models.Allowance$OffsetEnum NUMBER_1
+com.example.petstore.models.Allowance$OffsetEnum: public static final com.example.petstore.models.Allowance$OffsetEnum NUMBER_MINUS_1
+com.example.petstore.models.Allowance$WeightEnum: public double getValue()
+com.example.petstore.models.Allowance$WeightEnum: public java.lang.String toString()
+com.example.petstore.models.Allowance$WeightEnum: public static com.example.petstore.models.Allowance$WeightEnum fromValue(double)
+com.example.petstore.models.Allowance$WeightEnum: public static com.example.petstore.models.Allowance$WeightEnum valueOf(java.lang.String)
+com.example.petstore.models.Allowance$WeightEnum: public static com.example.petstore.models.Allowance$WeightEnum[] values()
+com.example.petstore.models.Allowance$WeightEnum: public static final com.example.petstore.models.Allowance$WeightEnum NUMBER_0_DOT_5
+com.example.petstore.models.Allowance$WeightEnum: public static final com.example.petstore.models.Allowance$WeightEnum NUMBER_1_DOT_0
+com.example.petstore.models.Allowance$WeightEnum: public static final com.example.petstore.models.Allowance$WeightEnum NUMBER_2_DOT_5
 com.example.petstore.models.Allowance: public boolean equals(java.lang.Object)
 com.example.petstore.models.Allowance: public com.example.petstore.models.Allowance$Builder toBuilder()
 com.example.petstore.models.Allowance: public com.example.petstore.models.Allowance()
+com.example.petstore.models.Allowance: public final com.example.petstore.models.Allowance$ConfirmedEnum confirmed
 com.example.petstore.models.Allowance: public final com.example.petstore.models.Allowance$GradeEnum grade
+com.example.petstore.models.Allowance: public final com.example.petstore.models.Allowance$OffsetEnum offset
+com.example.petstore.models.Allowance: public final com.example.petstore.models.Allowance$WeightEnum weight
 com.example.petstore.models.Allowance: public final com.example.petstore.models.AllowanceTier tier
 com.example.petstore.models.Allowance: public final com.example.petstore.models.Reference reference
 com.example.petstore.models.Allowance: public final java.lang.Double ratio
@@ -3050,6 +3094,39 @@ com.example.petstore.models.GeoPoint: public final java.lang.String toString()
 com.example.petstore.models.GeoPoint: public java.lang.Double item0()
 com.example.petstore.models.GeoPoint: public java.lang.Double item1()
 com.example.petstore.models.GeoPoint: public java.lang.String item2()
+com.example.petstore.models.LabelFilter: public boolean equals(java.lang.Object)
+com.example.petstore.models.LabelFilter: public boolean isLabelMatch()
+com.example.petstore.models.LabelFilter: public boolean isLabelNot()
+com.example.petstore.models.LabelFilter: public com.example.petstore.models.LabelFilter(java.lang.Object)
+com.example.petstore.models.LabelFilter: public int hashCode()
+com.example.petstore.models.LabelFilter: public java.lang.Object getActualInstance()
+com.example.petstore.models.LabelFilter: public java.util.Optional<com.example.petstore.models.LabelMatch> asLabelMatch()
+com.example.petstore.models.LabelFilter: public java.util.Optional<com.example.petstore.models.LabelNot> asLabelNot()
+com.example.petstore.models.LabelFilter: public static com.example.petstore.models.LabelFilter ofLabelMatch(com.example.petstore.models.LabelMatch)
+com.example.petstore.models.LabelFilter: public static com.example.petstore.models.LabelFilter ofLabelNot(com.example.petstore.models.LabelNot)
+com.example.petstore.models.LabelMatch$Builder: public com.example.petstore.models.LabelMatch build()
+com.example.petstore.models.LabelMatch$Builder: public com.example.petstore.models.LabelMatch$Builder label(java.lang.String)
+com.example.petstore.models.LabelMatch: public boolean equals(java.lang.Object)
+com.example.petstore.models.LabelMatch: public com.example.petstore.models.LabelMatch$Builder toBuilder()
+com.example.petstore.models.LabelMatch: public com.example.petstore.models.LabelMatch(java.lang.String)
+com.example.petstore.models.LabelMatch: public final java.lang.String label
+com.example.petstore.models.LabelMatch: public int hashCode()
+com.example.petstore.models.LabelMatch: public java.lang.String toString()
+com.example.petstore.models.LabelMatch: public static com.example.petstore.models.LabelMatch$Builder builder()
+com.example.petstore.models.LabelNot$Builder: public com.example.petstore.models.LabelNot build()
+com.example.petstore.models.LabelNot$Builder: public com.example.petstore.models.LabelNot$Builder additionalProperties(java.util.Map<java.lang.String, java.lang.Object>)
+com.example.petstore.models.LabelNot$Builder: public com.example.petstore.models.LabelNot$Builder not(com.example.petstore.models.LabelFilter)
+com.example.petstore.models.LabelNot$Builder: public com.example.petstore.models.LabelNot$Builder putAdditionalProperty(java.lang.String, java.lang.Object)
+com.example.petstore.models.LabelNot$Builder: public com.example.petstore.models.LabelNot$Builder putAllAdditionalProperties(java.util.Map<java.lang.String, java.lang.Object>)
+com.example.petstore.models.LabelNot$Builder: public com.example.petstore.models.LabelNot$Builder removeAdditionalProperty(java.lang.String)
+com.example.petstore.models.LabelNot: public boolean equals(java.lang.Object)
+com.example.petstore.models.LabelNot: public com.example.petstore.models.LabelNot$Builder toBuilder()
+com.example.petstore.models.LabelNot: public com.example.petstore.models.LabelNot(com.example.petstore.models.LabelFilter)
+com.example.petstore.models.LabelNot: public final com.example.petstore.models.LabelFilter not
+com.example.petstore.models.LabelNot: public int hashCode()
+com.example.petstore.models.LabelNot: public java.lang.String toString()
+com.example.petstore.models.LabelNot: public java.util.Map<java.lang.String, java.lang.Object> getAdditionalProperties()
+com.example.petstore.models.LabelNot: public static com.example.petstore.models.LabelNot$Builder builder()
 com.example.petstore.models.Ledger$Builder: public com.example.petstore.models.Ledger build()
 com.example.petstore.models.Ledger$Builder: public com.example.petstore.models.Ledger$Builder entryId(java.lang.Long)
 com.example.petstore.models.Ledger$Builder: public com.example.petstore.models.Ledger$Builder entryIds(java.util.List<java.lang.Long>)
@@ -4107,6 +4184,9 @@ public class com.example.petstore.models.DryFood extends com.example.petstore.mo
 public class com.example.petstore.models.EdgeCases
 public class com.example.petstore.models.Employee
 public class com.example.petstore.models.Freeform
+public class com.example.petstore.models.LabelFilter
+public class com.example.petstore.models.LabelMatch
+public class com.example.petstore.models.LabelNot
 public class com.example.petstore.models.Ledger
 public class com.example.petstore.models.Letter extends com.example.petstore.models.Parcel
 public class com.example.petstore.models.Medication
@@ -4302,6 +4382,7 @@ public final class com.example.petstore.api.options.ReadPetAsMachineOptions
 public final class com.example.petstore.api.options.RecordPetCatalogEntryOptions
 public final class com.example.petstore.api.options.RegisterPetWebhookOptions
 public final class com.example.petstore.api.options.ReserveStockOptions
+public final class com.example.petstore.api.options.SchedulePetReminderOptions
 public final class com.example.petstore.api.options.SearchStoreOptions
 public final class com.example.petstore.api.options.SetPetAvatarJpegOptions
 public final class com.example.petstore.api.options.SetPetAvatarOptions
@@ -4353,7 +4434,10 @@ public final class com.example.petstore.models.Adoption$ClassEnum extends java.l
 public final class com.example.petstore.models.Adoption$StatusEnum extends java.lang.Enum<com.example.petstore.models.Adoption$StatusEnum>
 public final class com.example.petstore.models.AdoptionOutcome$Builder
 public final class com.example.petstore.models.Allowance$Builder
+public final class com.example.petstore.models.Allowance$ConfirmedEnum extends java.lang.Enum<com.example.petstore.models.Allowance$ConfirmedEnum>
 public final class com.example.petstore.models.Allowance$GradeEnum extends java.lang.Enum<com.example.petstore.models.Allowance$GradeEnum>
+public final class com.example.petstore.models.Allowance$OffsetEnum extends java.lang.Enum<com.example.petstore.models.Allowance$OffsetEnum>
+public final class com.example.petstore.models.Allowance$WeightEnum extends java.lang.Enum<com.example.petstore.models.Allowance$WeightEnum>
 public final class com.example.petstore.models.AllowanceTier$Builder
 public final class com.example.petstore.models.ApiResponse$Builder
 public final class com.example.petstore.models.ApprovedAdoption$Builder
@@ -4380,6 +4464,8 @@ public final class com.example.petstore.models.Employee$Builder
 public final class com.example.petstore.models.Freeform$Builder
 public final class com.example.petstore.models.FulfilmentState extends java.lang.Enum<com.example.petstore.models.FulfilmentState>
 public final class com.example.petstore.models.GeoPoint extends java.lang.Record
+public final class com.example.petstore.models.LabelMatch$Builder
+public final class com.example.petstore.models.LabelNot$Builder
 public final class com.example.petstore.models.Ledger$Builder
 public final class com.example.petstore.models.Letter$Builder
 public final class com.example.petstore.models.LetterRoute extends java.lang.Record

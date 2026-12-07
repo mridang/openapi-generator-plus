@@ -55,7 +55,7 @@ public enum Rank {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Rank fromValue(int value) {
     for (Rank b : values()) {
-      if (java.util.Objects.equals(b.value, value)) {
+      if (b.value == value) {
         return b;
       }
     }

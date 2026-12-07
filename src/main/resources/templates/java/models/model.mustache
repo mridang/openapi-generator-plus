@@ -65,7 +65,7 @@ public enum {{classname}} {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static {{classname}} fromValue({{{vendorExtensions.enumRawType}}} value) {
     for ({{classname}} b : values()) {
-      if (java.util.Objects.equals(b.value, value)) {
+      {{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsBoolean}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.enumIsBoolean}}{{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsInteger}}if (b.value == value) {{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsBoolean}}if (b.value == value) {{/vendorExtensions.enumIsBoolean}}{
         return b;
       }
     }
@@ -747,7 +747,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     @JsonCreator
     public static {{enumName}} fromValue({{{vendorExtensions.enumRawType}}} value) {
       for ({{enumName}} b : values()) {
-        if (java.util.Objects.equals(b.value, value)) {
+        {{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsBoolean}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.enumIsBoolean}}{{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsInteger}}if (b.value == value) {{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsBoolean}}if (b.value == value) {{/vendorExtensions.enumIsBoolean}}{
           return b;
         }
       }
