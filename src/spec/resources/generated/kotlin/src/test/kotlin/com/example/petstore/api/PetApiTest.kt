@@ -2621,6 +2621,7 @@ class PetApiTest {
         fun aRawQueryGivenPerCallIsAppendedAfterTheEncodedParametersExactlyAsWritten() {
             var query: String? = null
 
+            @Suppress("ktlint:standard:max-line-length")
             val api = capturingPetApi("[]") { request, _ -> query = request.url.encodedQuery }
 
             runBlocking {

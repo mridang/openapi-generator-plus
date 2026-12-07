@@ -10,6 +10,7 @@ class GetPetTagOptions(
     val sizes: List<String>? = null,
     val filter: String? = null,
     /** Query value whose RFC 3986 reserved characters must be sent literally (OAS allowReserved), for example a version expression such as v1.0/beta:rc1 keeping the slash and colon. */
+    @Suppress("ktlint:standard:max-line-length")
     val revision: String? = null,
     /** Object-valued query parameter, form style exploded (the OAS default for query) */
     val criteria: PetCriteria? = null,

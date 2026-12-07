@@ -19,8 +19,6 @@ import (
 // LabelNot is a model class generated from the OpenAPI schema.
 type LabelNot struct {
 	Not LabelFilter `json:"not"`
-	/* AdditionalProperties holds any extra fields not defined in the schema. */
-	AdditionalProperties map[string]any `json:"-"`
 }
 
 // Equal reports whether this LabelNot is value-equal to other.
@@ -57,70 +55,24 @@ func (o LabelNot) WithNot(value LabelFilter) LabelNot {
 	return o
 }
 
-// WithAdditionalProperties returns a copy of the model that carries a copy of the given extra properties; the receiver is unchanged.
-func (o LabelNot) WithAdditionalProperties(value map[string]any) LabelNot {
-	if value == nil {
-		o.AdditionalProperties = nil
-		return o
-	}
-	o.AdditionalProperties = make(map[string]any, len(value))
-	for key, extra := range value {
-		o.AdditionalProperties[key] = extra
-	}
-	return o
-}
-
-// GetAdditionalProperties returns a copy of the undeclared keys the model carries, so changing the returned map leaves the model unchanged. It is nil when there are none.
-func (o LabelNot) GetAdditionalProperties() map[string]any {
-	if o.AdditionalProperties == nil {
-		return nil
-	}
-	copied := make(map[string]any, len(o.AdditionalProperties))
-	for key, extra := range o.AdditionalProperties {
-		copied[key] = extra
-	}
-	return copied
-}
-
 // NewLabelNot creates a new LabelNot instance.
 func NewLabelNot(not LabelFilter) *LabelNot {
 	return &LabelNot{
-		AdditionalProperties: make(map[string]any),
-		Not:                  not,
+		Not: not,
 	}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
 func (o LabelNot) MarshalJSON() ([]byte, error) {
 	type Alias LabelNot
-	b, err := marshalJSON((Alias)(o))
-	if err != nil {
-		return nil, err
-	}
-	extras := withoutDeclaredKeys(o.AdditionalProperties, "not")
-	if len(extras) == 0 {
-		return b, nil
-	}
-	extra, err := marshalJSON(extras)
-	if err != nil {
-		return nil, err
-	}
-	/* Merge the two JSON objects. When every struct field is omitted the
-	   base marshals to "{}" (len 2); replacing its closing brace with a
-	   comma would yield invalid JSON ("{,...}"), so return the extras
-	   object verbatim in that case. */
-	if len(b) == 2 {
-		return extra, nil
-	}
-	b[len(b)-1] = ','
-	return append(b, extra[1:]...), nil
+	return marshalJSON((Alias)(o))
 }
 
 // UnmarshalJSON implements the json.Unmarshaler interface. encoding/json reads
 // the object and decodes each declared property; keys match the declared wire
 // names exactly, so a key that differs only in letter case is an undeclared
 // key.
-// An undeclared key is kept in AdditionalProperties.
+// An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
 func (o *LabelNot) UnmarshalJSON(data []byte) error {
@@ -136,17 +88,6 @@ func (o *LabelNot) UnmarshalJSON(data []byte) error {
 		if err := unmarshalValue(value, &out.Not); err != nil {
 			return err
 		}
-	}
-	for _, key := range undeclaredKeys(members, "not") {
-		value := members[key]
-		var extra any
-		if err := unmarshalValue(value, &extra); err != nil {
-			return err
-		}
-		if out.AdditionalProperties == nil {
-			out.AdditionalProperties = make(map[string]any)
-		}
-		out.AdditionalProperties[key] = extra
 	}
 	if _, ok := members["not"]; !ok {
 		return fmt.Errorf("required field 'not' is missing in LabelNot")

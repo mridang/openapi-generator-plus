@@ -1647,6 +1647,7 @@ class StoreApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.BadRequestException on HTTP 400
      */
+    @Suppress("ktlint:standard:max-line-length")
     override suspend fun reserveStock(options: ReserveStockOptions?): ReserveStockResponse =
         reserveStockWithHttpInfo(
             options,

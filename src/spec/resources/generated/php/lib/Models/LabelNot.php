@@ -23,18 +23,12 @@ class LabelNot implements \Ds\Hashable, \Stringable
     #[SerializedName('not')]
     public readonly \PetstoreClient\Models\LabelFilter $not;
 
-    /** @var \Ds\Map<string, mixed> */
-    public readonly \Ds\Map $additionalProperties;
-
     /**
-     * @param \Ds\Map<string, mixed>|null $additionalProperties
      */
     public function __construct(
         \PetstoreClient\Models\LabelFilter $not,
-        ?\Ds\Map $additionalProperties = null,
     ) {
         $this->not = $not;
-        $this->additionalProperties = $additionalProperties ?? new \Ds\Map();
     }
 
     /**
@@ -44,20 +38,6 @@ class LabelNot implements \Ds\Hashable, \Stringable
     {
         return new self(
             not: $not,
-            additionalProperties: $this->additionalProperties,
-        );
-    }
-
-    /**
-     * Returns a copy of this model with the additional properties replaced. This model is not changed.
-     *
-     * @param \Ds\Map<string, mixed> $additionalProperties
-     */
-    public function withAdditionalProperties(\Ds\Map $additionalProperties): self
-    {
-        return new self(
-            not: $this->not,
-            additionalProperties: $additionalProperties,
         );
     }
 

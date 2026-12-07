@@ -49,9 +49,6 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
 
     private readonly LabelFilter _not = null!;
 
-    [JsonExtensionData]
-    public Dictionary<string, object> AdditionalProperties { get; init; } = new();
-
     /// <summary>
     /// Runs after a payload is decoded into this model. A required property
     /// that arrived as an explicit null is refused here, with a
@@ -68,8 +65,7 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
         }
     }
 
-    /// <summary>Value-equality based on all declared fields
-    /// (including the AdditionalProperties dictionary). Generated so
+    /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in
     /// test assertions.</summary>
     public virtual bool Equals(LabelNot? other)
@@ -78,10 +74,6 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
             && (
                 ReferenceEquals(this, other)
                 || EqualityComparer<LabelFilter>.Default.Equals(this.Not, other.Not)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.AdditionalProperties,
-                        other.AdditionalProperties
-                    )
             );
     }
 
@@ -89,9 +81,6 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
     {
         HashCode hash = default;
         hash.Add(this.Not);
-        hash.Add(
-            global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.AdditionalProperties)
-        );
         return hash.ToHashCode();
     }
 
@@ -101,8 +90,6 @@ public record LabelNot : global::System.Text.Json.Serialization.IJsonOnDeseriali
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
         sb.Append("Not=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Not));
-        sb.Append(", AdditionalProperties=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.AdditionalProperties));
         sb.Append('}');
         return sb.ToString();
     }

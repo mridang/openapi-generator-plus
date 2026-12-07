@@ -21,30 +21,6 @@ public class LabelNot {
   @JsonProperty("not")
   public final LabelFilter not;
 
-  /* Wire names of the declared properties; an additional property with one of
-   * these keys is never serialised (the declared property wins). */
-  private static final java.util.Set<String> DECLARED_PROPERTY_NAMES = java.util.Set.of("not");
-
-  /* Not a property itself: the entries are written flat by the any-getter. */
-  @com.fasterxml.jackson.annotation.JsonIgnore
-  private final java.util.Map<String, Object> additionalProperties;
-
-  /**
-   * Returns the additional, undeclared properties.
-   *
-   * @return the additional properties, keyed by property name
-   */
-  @com.fasterxml.jackson.annotation.JsonAnyGetter
-  public java.util.Map<String, Object> getAdditionalProperties() {
-    /* A key that equals a declared property's wire name is dropped here, so the
-     * declared value wins and the serialised object never carries a duplicate
-     * key. The copy is unmodifiable so callers cannot mutate internal state
-     * through the accessor (SpotBugs EI_EXPOSE_REP-clean without a suppression). */
-    java.util.Map<String, Object> extras = new java.util.LinkedHashMap<>(this.additionalProperties);
-    extras.keySet().removeAll(DECLARED_PROPERTY_NAMES);
-    return java.util.Collections.unmodifiableMap(extras);
-  }
-
   /**
    * Creates an instance with all required properties.
    *
@@ -60,7 +36,6 @@ public class LabelNot {
   private LabelNot(Builder builder) {
     builder.requireNullableProperties();
     this.not = java.util.Objects.requireNonNull(builder.not, "not is required");
-    this.additionalProperties = new java.util.LinkedHashMap<>(builder.additionalProperties);
   }
 
   /**
@@ -81,7 +56,6 @@ public class LabelNot {
   public Builder toBuilder() {
     Builder builder = new Builder();
     builder.not = this.not;
-    builder.additionalProperties.putAll(this.additionalProperties);
     return builder;
   }
 
@@ -95,8 +69,6 @@ public class LabelNot {
       creatorVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE)
   public static final class Builder {
     @Nullable private LabelFilter not;
-    private final java.util.Map<String, Object> additionalProperties =
-        new java.util.LinkedHashMap<>();
 
     private Builder() {}
 
@@ -109,54 +81,6 @@ public class LabelNot {
     @JsonProperty("not")
     public Builder not(LabelFilter not) {
       this.not = not;
-      return this;
-    }
-
-    /**
-     * Replaces all additional, undeclared properties.
-     *
-     * @param additionalProperties the additional properties, keyed by property name
-     * @return this builder
-     */
-    public Builder additionalProperties(java.util.Map<String, Object> additionalProperties) {
-      this.additionalProperties.clear();
-      this.additionalProperties.putAll(additionalProperties);
-      return this;
-    }
-
-    /**
-     * Adds one additional, undeclared property; deserialization uses it for every key the schema
-     * does not declare.
-     *
-     * @param key the property name
-     * @param value the property value
-     * @return this builder
-     */
-    @com.fasterxml.jackson.annotation.JsonAnySetter
-    public Builder putAdditionalProperty(String key, Object value) {
-      this.additionalProperties.put(key, value);
-      return this;
-    }
-
-    /**
-     * Adds every entry of the given map as an additional, undeclared property.
-     *
-     * @param additionalProperties the properties to add, keyed by property name
-     * @return this builder
-     */
-    public Builder putAllAdditionalProperties(java.util.Map<String, Object> additionalProperties) {
-      this.additionalProperties.putAll(additionalProperties);
-      return this;
-    }
-
-    /**
-     * Removes one additional, undeclared property.
-     *
-     * @param key the property name
-     * @return this builder
-     */
-    public Builder removeAdditionalProperty(String key) {
-      this.additionalProperties.remove(key);
       return this;
     }
 
@@ -175,8 +99,7 @@ public class LabelNot {
     }
   }
 
-  /* Value-equality based on all declared fields (including
-   * the additionalProperties map). Generated so model
+  /* Value-equality based on all declared fields. Generated so model
    * instances work correctly as Set/Map keys and in test assertions.
    * Uses pattern-matching `instanceof other` (Java 16+) — required by
    * Error Prone's PatternMatchingInstanceof rule and avoids the
@@ -189,15 +112,12 @@ public class LabelNot {
     if (!(o instanceof LabelNot other)) {
       return false;
     }
-    return java.util.Objects.equals(this.not, other.not)
-        && com.example.petstore.ObjectSerializer.structuralEquals(
-            this.additionalProperties, other.additionalProperties);
+    return java.util.Objects.equals(this.not, other.not);
   }
 
   @Override
   public int hashCode() {
-    return java.util.Objects.hash(
-        not, com.example.petstore.ObjectSerializer.structuralHashCode(additionalProperties));
+    return java.util.Objects.hash(not);
   }
 
   @Override
@@ -205,8 +125,6 @@ public class LabelNot {
     StringBuilder sb = new StringBuilder();
     sb.append(getClass().getSimpleName()).append("{");
     sb.append("not=").append(not);
-    sb.append(", additionalProperties=")
-        .append(com.example.petstore.ObjectSerializer.structuralToString(additionalProperties));
     sb.append("}");
     return sb.toString();
   }

@@ -13,7 +13,6 @@
 package com.example.petstore.models
 
 import com.example.petstore.Base64ByteArraySerializer
-import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -25,53 +24,4 @@ data class LabelNot(
      */
     @SerialName("not")
     val not: LabelFilter,
-    @kotlinx.serialization.Transient
-    val additionalProperties: MutableMap<String, @Contextual Any?> = mutableMapOf(),
-) {
-    /* Kotlin's synthesized data-class equals/hashCode compare Array and
-     * ByteArray by reference identity (and List<ByteArray> bottoms out in
-     * reference-equal elements), so two instances decoded from identical JSON
-     * would not be equal and would hash differently. The overrides below route
-     * those fields through contentEquals/contentHashCode (element-wise for
-     * List<ByteArray>) and compare BigDecimal fields by numeric value (the data
-     * class would treat 1.5 and 1.50 as different) while every other field keeps
-     * ordinary == semantics. */
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (other == null || this::class != other::class) return false
-        other as LabelNot
-        if (not != other.not) return false
-        // The additionalProperties overflow bucket is a @Transient property in the
-        // class body, so Kotlin's synthesized data-class equals excludes it. Fold
-        // it in here so two instances carrying different extra keys are unequal.
-        if (additionalProperties != other.additionalProperties) return false
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = 0
-        result = 31 * result + not.hashCode()
-        result = 31 * result + additionalProperties.hashCode()
-        return result
-    }
-
-  /* The synthesized data-class toString prints ByteArray fields as an
-   * identity hash (`[B@1b6d3586`), omits the @Transient additionalProperties
-   * bucket and does not look inside containers. This override keeps the
-   * data-class shape but renders byte data by content, containers
-   * element-wise and appends additionalProperties. A `format: password`
-   * property prints as `***`. */
-    override fun toString(): String =
-        listOf(
-            "not=" + renderForToString(not),
-            "additionalProperties=" + renderForToString(additionalProperties),
-        ).joinToString(", ", "LabelNot(", ")")
-
-    private fun renderForToString(value: Any?): String =
-        when (value) {
-            is ByteArray -> value.contentToString()
-            is Map<*, *> -> value.entries.joinToString(", ", "{", "}") { "${it.key}=${renderForToString(it.value)}" }
-            is Iterable<*> -> value.joinToString(", ", "[", "]") { renderForToString(it) }
-            else -> value.toString()
-        }
-}
+)

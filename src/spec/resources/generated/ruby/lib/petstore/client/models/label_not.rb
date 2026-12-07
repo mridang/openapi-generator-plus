@@ -93,7 +93,7 @@ module Petstore::Client
       # @return [LabelNot] the copy
       # @raise [ArgumentError] if a key is not an attribute of this model
       def with(**changes)
-        known = self.class::ATTRIBUTE_MAP.keys + [:additional_properties]
+        known = self.class::ATTRIBUTE_MAP.keys
         unknown = changes.keys - known
         raise ArgumentError, "Unknown attribute for LabelNot: #{unknown.join(', ')}" unless unknown.empty?
 
@@ -105,18 +105,6 @@ module Petstore::Client
         JSON_KEY_MAP[key.to_s] || key.to_sym
       end
 
-      # Whether this model accepts additional properties not defined in the schema.
-      ADDITIONAL_PROPERTIES = true
-
-      # Undeclared JSON keys captured on deserialization and re-emitted
-      # verbatim on serialization, so a round-trip preserves additional
-      # properties (matching the 10 SDKs that round-trip them). Keyed by the
-      # original JSON key; values are typed via ADDITIONAL_PROPERTIES_TYPE
-      # when one is declared.
-      additional_properties_default = {} # : Hash[String, untyped]
-      attribute :additional_properties,
-                Types::Hash.optional.constructor { |value| value&.dup&.freeze }.meta(omittable: true)
-                .default(additional_properties_default.freeze)
       attribute :not, Types::Required
     end
   end

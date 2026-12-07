@@ -15,16 +15,14 @@ defmodule PetstoreClient.Models.LabelNot do
   """
 
   @type t :: %__MODULE__{
-          _not: PetstoreClient.Models.LabelFilter.t(),
-          additional_properties: %{String.t() => any()}
+          _not: PetstoreClient.Models.LabelFilter.t()
         }
 
   @enforce_keys [
     :_not
   ]
   defstruct [
-    :_not,
-    additional_properties: %{}
+    :_not
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -98,7 +96,4 @@ defmodule PetstoreClient.Models.LabelNot do
       _not: "LabelFilter"
     }
   end
-
-  @doc "Whether this model accepts additional properties."
-  def additional_properties, do: true
 end

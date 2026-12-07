@@ -1047,6 +1047,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         new io.github.mridang.codegen.rules.CollapseUntypedAnyOfRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeTypeArrayRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
+        // The parser reads `additionalProperties: false` as a boolean schema; the rules below and
+        // every generator test for a closed model need it as Boolean.FALSE.
+        new io.github.mridang.codegen.rules.NormalizeBooleanAdditionalPropertiesRule()
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new io.github.mridang.codegen.rules.NormalizePatternPropertiesRule()
                 .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizeConstRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
@@ -11298,6 +11302,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         try {
             original = List.of(Files.readString(file, StandardCharsets.UTF_8).split("\n", -1));
         } catch (MalformedInputException e) {
+            LOGGER.debug("Not marking long lines in {}: it is not UTF-8 text.", file);
             return;
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot read " + file, e);

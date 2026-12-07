@@ -64,81 +64,11 @@ export class LabelNot {
   )
   readonly not!: LabelFilter;
 
-  /**
-   * The schema-declared wire-key names. Its PRESENCE marks this model as
-   * declaring `additionalProperties`: undeclared wire keys are free-form data
-   * that must SURVIVE a round-trip. ObjectSerializer reads this set and
-   * re-attaches any json key NOT listed here after plainToInstance (which, with
-   * excludeExtraneousValues, would otherwise silently drop them — data loss).
-   * Models without this static intentionally discard extras.
-   */
-  static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string> =
-    new Set(["not"]);
-
-  [key: string]: unknown;
-
-  /**
-   * A wire key literally named `additionalProperties`. It cannot live on the
-   * instance under that name because the accessor below owns the name, so it is
-   * held here, merged into the accessor's record and emitted by the serializer
-   * under its wire name.
-   */
-  #additionalPropertiesKey?: { value: unknown };
-
-  /**
-   * The undeclared keys this instance carries, as a fresh record. Empty when
-   * there are none, never undefined. Read-only: assign extra keys on the
-   * instance itself.
-   */
-  get additionalProperties(): Record<string, unknown> {
-    const extras: Record<string, unknown> = {};
-    for (const key of Object.keys(this)) {
-      if (!LabelNot.__additionalPropertiesDeclaredKeys.has(key)) {
-        extras[key] = (this as unknown as Record<string, unknown>)[key];
-      }
-    }
-    if (this.#additionalPropertiesKey) {
-      extras["additionalProperties"] = this.#additionalPropertiesKey
-        .value as unknown;
-    }
-    return extras;
-  }
-
-  /**
-   * Internal: the value held for a wire key named `additionalProperties`, or
-   * undefined when the instance has none. Read by the serializer.
-   */
-  static __additionalPropertiesKeyOf(
-    instance: object,
-  ): { value: unknown } | undefined {
-    return #additionalPropertiesKey in instance
-      ? (instance as LabelNot).#additionalPropertiesKey
-      : undefined;
-  }
-
-  /**
-   * Internal: hold the value of a wire key named `additionalProperties` on an
-   * instance. Used by the serializer when it re-attaches free-form keys.
-   */
-  static __holdAdditionalPropertiesKey(instance: object, value: unknown): void {
-    (instance as LabelNot).#additionalPropertiesKey = { value };
-  }
-
   constructor(data?: Partial<LabelNot>) {
-    if (data) {
-      this.#additionalPropertiesKey = Object.prototype.hasOwnProperty.call(
-        data,
-        "additionalProperties",
-      )
-        ? { value: data["additionalProperties"] as unknown }
-        : LabelNot.__additionalPropertiesKeyOf(data);
-    }
     Object.assign(
       this,
       Object.fromEntries(
-        Object.entries(data ?? {}).filter(
-          ([key]) => key !== "additionalProperties" && key !== "__proto__",
-        ),
+        Object.entries(data ?? {}).filter(([key]) => key !== "__proto__"),
       ),
     );
   }
@@ -174,19 +104,11 @@ export class LabelNot {
    */
   with(patch: Partial<LabelNot>): LabelNot {
     const copy = new LabelNot({ ...this, ...patch });
-    const held = LabelNot.__additionalPropertiesKeyOf(this);
-    if (
-      held !== undefined &&
-      !Object.prototype.hasOwnProperty.call(patch, "additionalProperties")
-    ) {
-      LabelNot.__holdAdditionalPropertiesKey(copy, held.value);
-    }
     return copy;
   }
 
   /**
-   * Value-equality across all declared fields (including the
-   * additionalProperties index keys). Two instances are equal when
+   * Value-equality across all declared fields. Two instances are equal when
    * every field deep-equals the other's. Arrays, plain objects, Sets, Maps,
    * Uint8Arrays and Date values are compared structurally; nested model fields
    * fall through to their own {@link equals} when present, otherwise to a
@@ -202,32 +124,6 @@ export class LabelNot {
     }
     if (!LabelNot.__deepEquals(this.not, (other as LabelNot).not)) {
       return false;
-    }
-    {
-      const declared = new Set<string>(["not"]);
-      const selfRec = this as unknown as Record<string, unknown>;
-      const otherRec = other as unknown as Record<string, unknown>;
-      const selfKeys = Object.keys(selfRec).filter((k) => !declared.has(k));
-      const otherKeys = Object.keys(otherRec).filter((k) => !declared.has(k));
-      if (selfKeys.length !== otherKeys.length) {
-        return false;
-      }
-      for (const k of selfKeys) {
-        if (!Object.prototype.hasOwnProperty.call(otherRec, k)) {
-          return false;
-        }
-        if (!LabelNot.__deepEquals(selfRec[k], otherRec[k])) {
-          return false;
-        }
-      }
-      if (
-        !LabelNot.__deepEquals(
-          LabelNot.__additionalPropertiesKeyOf(this)?.value,
-          LabelNot.__additionalPropertiesKeyOf(other as object)?.value,
-        )
-      ) {
-        return false;
-      }
     }
     return true;
   }

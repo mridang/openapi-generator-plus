@@ -16,30 +16,12 @@ use super::LabelFilter;
 pub struct LabelNot {
     #[serde(rename = "not")]
     pub not: Box<LabelFilter>,
-    /// Additional properties not defined in the schema. An entry whose key is
-    /// the wire name of a declared property is not written: the declared
-    /// property wins and the key appears once.
-    #[serde(flatten, serialize_with = "serialize_additional_properties")]
-    pub additional_properties: std::collections::HashMap<String, crate::json_value::JsonValue>,
-}
-
-/// Writes the additional properties of [`LabelNot`] without the keys its
-/// declared properties already carry.
-fn serialize_additional_properties<S: serde::Serializer>(
-    value: &std::collections::HashMap<String, crate::json_value::JsonValue>,
-    serializer: S,
-) -> Result<S::Ok, S::Error> {
-    const DECLARED: &[&str] = &["not"];
-    crate::object_serializer::serialize_extras(value, DECLARED, serializer)
 }
 
 impl LabelNot {
     /// Creates a new LabelNot instance with required parameters.
     pub fn new(not: Box<LabelFilter>) -> Self {
-        Self {
-            not,
-            additional_properties: std::collections::HashMap::new(),
-        }
+        Self { not }
     }
 
     /// Returns this value with `not` replaced, every other field kept.
@@ -47,15 +29,6 @@ impl LabelNot {
     /// clone to keep the original.
     pub fn with_not(mut self, not: Box<LabelFilter>) -> Self {
         self.not = not;
-        self
-    }
-
-    /// Returns this value with its additional properties replaced.
-    pub fn with_additional_properties(
-        mut self,
-        additional_properties: std::collections::HashMap<String, crate::json_value::JsonValue>,
-    ) -> Self {
-        self.additional_properties = additional_properties;
         self
     }
 }
