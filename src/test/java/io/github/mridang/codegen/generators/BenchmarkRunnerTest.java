@@ -3,9 +3,14 @@ package io.github.mridang.codegen.generators;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class BenchmarkRunnerTest {
 
@@ -45,5 +50,27 @@ class BenchmarkRunnerTest {
   void anUnknownLanguageIsRefused() {
     org.junit.jupiter.api.Assertions.assertThrows(
         IllegalArgumentException.class, () -> BenchmarkRunner.properties("cobol", "Train Travel API"));
+  }
+  @Test
+  void aTitleIsReadFromAYamlDocumentOverThreeMegabytes(@TempDir Path dir) throws IOException {
+    final StringBuilder yaml =
+        new StringBuilder("openapi: 3.0.0\ninfo:\n  title: Large API\n  version: '1'\npaths: {}\n");
+    yaml.append("components:\n  schemas:\n");
+    for (int i = 0; yaml.length() < 3_500_000; i++) {
+      yaml.append("    Model").append(i).append(":\n      type: object\n      description: ")
+          .append("x".repeat(200)).append('\n');
+    }
+    final Path spec = Files.writeString(dir.resolve("large.yaml"), yaml, StandardCharsets.UTF_8);
+    final String before = System.getProperty("maxYamlCodePoints");
+    System.clearProperty("maxYamlCodePoints");
+    try {
+      assertEquals("Large API", BenchmarkRunner.title(spec.toString()));
+    } finally {
+      if (before == null) {
+        System.clearProperty("maxYamlCodePoints");
+      } else {
+        System.setProperty("maxYamlCodePoints", before);
+      }
+    }
   }
 }
