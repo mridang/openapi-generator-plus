@@ -16,9 +16,13 @@ public class NormalizeBooleanAdditionalPropertiesRule extends SchemaWalkingRule 
     protected void visit(Schema<?> schema, Logger logger) {
         final Object declared = schema.getAdditionalProperties();
         if (declared instanceof Schema
-                && Boolean.FALSE.equals(((Schema<?>) declared).getBooleanSchemaValue())) {
-            schema.setAdditionalProperties(Boolean.FALSE);
+                && isBooleanFalse(((Schema<?>) declared).getBooleanSchemaValue())) {
+            schema.setAdditionalProperties(false);
             logger.debug("Read additionalProperties: false as the closed-model boolean.");
         }
+    }
+
+    private static boolean isBooleanFalse(final Boolean value) {
+        return value != null && !value;
     }
 }
