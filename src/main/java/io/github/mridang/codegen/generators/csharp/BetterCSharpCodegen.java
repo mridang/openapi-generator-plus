@@ -233,6 +233,26 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return false;
     }
 
+    /** Visual Basic keywords, lowercased, that CA1716 rejects as an interface member name. */
+    private static final Set<String> CA1716_KEYWORDS =
+            loadReservedWords("/reserved-words/csharp-ca1716.txt");
+
+    /**
+     * Names the client property of an API group. {@code IClient} declares one property per group,
+     * and CA1716 rejects an interface member named by a Visual Basic keyword ({@code Me},
+     * {@code Error}, {@code Module}), which fails the build because analyzer warnings are errors.
+     * Such a group takes the {@code Api} suffix of its type ({@code IMeApi MeApi}); a C# keyword
+     * keeps the shared escape.
+     */
+    @Override
+    protected String clientPropertyName(final String groupName) {
+        if (!isReservedWord(groupName)
+                && CA1716_KEYWORDS.contains(groupName.toLowerCase(Locale.ROOT))) {
+            return groupName + "Api";
+        }
+        return super.clientPropertyName(groupName);
+    }
+
     /** Returns the generated model type names of every component schema. */
     private Set<String> componentModelNames() {
         final Set<String> names = new HashSet<>();

@@ -30,6 +30,7 @@ This generator (`csharp-plus`, class `BetterCSharpCodegen`) emits a NuGet packag
 | `test/*.mustache`, `test/Api/` | The generated xunit suite (extend these, never add a new file); `test/tests_csproj.mustache` is the test project | Tests |
 | `src/main/java/.../generators/csharp/BetterCSharpCodegen.java` | Type mapping, naming, enum and default literals, supporting files, formatter commands | Type mapping, escaping, file layout |
 | `src/main/resources/reserved-words/csharp.txt` | Keyword list (checked against the compiler by `CSharpReservedWordsSpec`) | Reserved words |
+| `src/main/resources/reserved-words/csharp-ca1716.txt` | Visual Basic keywords: an API group named by one gets the `Api` suffix on its `IClient` property (`IMeApi MeApi`), because CA1716 rejects it as an interface member | Client property names |
 
 ## Idioms (deliberate differences from the other eleven)
 
