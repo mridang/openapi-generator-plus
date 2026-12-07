@@ -6,8 +6,7 @@
     "lefthook@latest",
     "gnupg@latest",
     "elixir@latest",
-    "erlang@latest",
-    "github:mridang/nixpkgs?dir=pkgs/swift#swift"
+    "erlang@latest"
   ],
   "shell": {
     "init_hook": [
