@@ -199,6 +199,30 @@ class BetterPHPCodegenTest {
         assertFalse(content.contains("?mixed"));
     }
 
+    /* An array of a fully qualified enum imports the short class name, never the qualified one again. */
+    @Test
+    void anArrayOfAQualifiedModelImportsTheShortName() {
+        final BetterPHPCodegen codegen = new BetterPHPCodegen();
+        codegen.invokerPackage = "Acme";
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.operationId = "listDimensions";
+        final CodegenParameter dimensions = new CodegenParameter();
+        dimensions.paramName = "dimensions";
+        dimensions.baseName = "dimensions";
+        dimensions.dataType = "array";
+        dimensions.isArray = true;
+        dimensions.required = false;
+        dimensions.items = new CodegenProperty();
+        dimensions.items.baseType = "\\Acme\\Models\\DimensionsEnum";
+        dimensions.items.dataType = "\\Acme\\Models\\DimensionsEnum";
+
+        final String content =
+                codegen.generateOptionsFileContent(op, List.of(dimensions), "ListDimensionsOptions");
+
+        assertTrue(content.contains("use Acme\\Models\\DimensionsEnum;"), content);
+        assertFalse(content.contains("Models\\\\Acme"), content);
+    }
+
     @Test
     void mintsAnOptionsObjectForEveryOperation() {
         assertTrue(new BetterPHPCodegen().mintsOptionsForEveryOperation());

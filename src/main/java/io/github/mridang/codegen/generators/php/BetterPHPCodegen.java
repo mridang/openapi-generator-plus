@@ -2024,7 +2024,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             if ((p.isArray || p.isMap) && p.items != null && p.items.baseType != null
                     && !p.items.isPrimitiveType
                     && !languageSpecificPrimitives.contains(p.items.baseType)) {
-                modelTypes.add(p.items.baseType);
+                /* An item type may already be fully qualified (an enum in an array), and the
+                 * use statement takes the short class name, as for the scalar cases above. */
+                modelTypes.add(p.items.baseType.substring(p.items.baseType.lastIndexOf('\\') + 1));
             }
         }
 
