@@ -37,7 +37,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   end
 
   @doc "Map an atom to its wire string value."
-  @spec value(t()) :: {{{vendorExtensions.enumRawType}}}
+  @spec value(t()) :: {{#vendorExtensions.enumIsInteger}}{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}{{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsBoolean}}{{#allowableValues}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}{{/vendorExtensions.enumIsBoolean}}{{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsBoolean}}{{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumIsBoolean}}{{/vendorExtensions.enumIsInteger}}
 {{#allowableValues}}
 {{#enumVars}}
   def value(:"{{nameLowercase}}"), do: {{{value}}}
@@ -560,7 +560,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     end
 
     @doc "Map an atom to its wire value."
-    @spec value(t()) :: {{{vendorExtensions.enumRawType}}}
+    @spec value(t()) :: {{#vendorExtensions.enumIsInteger}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsBoolean}}{{#enumVars}}{{{value}}}{{^-last}} | {{/-last}}{{/enumVars}}{{/vendorExtensions.enumIsBoolean}}{{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsBoolean}}{{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumIsBoolean}}{{/vendorExtensions.enumIsInteger}}
 {{#enumVars}}
     def value(:"{{nameLowercase}}"), do: {{{value}}}
 {{/enumVars}}

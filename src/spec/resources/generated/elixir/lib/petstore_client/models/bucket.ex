@@ -43,7 +43,7 @@ defmodule PetstoreClient.Models.Bucket do
   end
 
   @doc "Map an atom to its wire string value."
-  @spec value(t()) :: integer()
+  @spec value(t()) :: 0 | 1 | 2 | 4 | 8 | 12
   def value(:number_0), do: 0
   def value(:number_1), do: 1
   def value(:number_2), do: 2

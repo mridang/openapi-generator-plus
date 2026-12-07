@@ -38,7 +38,7 @@ defmodule PetstoreClient.Models.Rank do
   end
 
   @doc "Map an atom to its wire string value."
-  @spec value(t()) :: integer()
+  @spec value(t()) :: 1 | 2 | 3
   def value(:low), do: 1
   def value(:medium), do: 2
   def value(:high), do: 3

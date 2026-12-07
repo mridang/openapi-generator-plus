@@ -36,7 +36,7 @@ defmodule PetstoreClient.Models.Allowance do
     end
 
     @doc "Map an atom to its wire value."
-    @spec value(t()) :: integer()
+    @spec value(t()) :: 1 | 2 | 3
     def value(:number_1), do: 1
     def value(:number_2), do: 2
     def value(:number_3), do: 3
@@ -75,7 +75,7 @@ defmodule PetstoreClient.Models.Allowance do
     end
 
     @doc "Map an atom to its wire value."
-    @spec value(t()) :: integer()
+    @spec value(t()) :: -1 | 0 | 1
     def value(:number_minus_1), do: -1
     def value(:number_0), do: 0
     def value(:number_1), do: 1
@@ -147,7 +147,7 @@ defmodule PetstoreClient.Models.Allowance do
     end
 
     @doc "Map an atom to its wire value."
-    @spec value(t()) :: boolean()
+    @spec value(t()) :: true
     def value(:_true), do: true
 
     @doc """

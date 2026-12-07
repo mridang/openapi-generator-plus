@@ -34,7 +34,7 @@ defmodule PetstoreClient.Models.Priority do
   end
 
   @doc "Map an atom to its wire string value."
-  @spec value(t()) :: integer()
+  @spec value(t()) :: 1 | 2 | 3
   def value(:number_1), do: 1
   def value(:number_2), do: 2
   def value(:number_3), do: 3
