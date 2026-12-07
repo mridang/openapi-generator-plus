@@ -449,6 +449,38 @@ class BetterPHPCodegenTest {
      * skip a large file, so the generated code must already be in the final form.
      */
     @Test
+    void pureEnumsAreReadAndWrittenThroughTheValueSerializerNotASeparateNormalizer() throws IOException {
+        final Path work = Path.of("target", "probe-php-pure-enum").toAbsolutePath();
+        Files.createDirectories(work);
+        final Path spec = work.resolve("openapi.yaml");
+        Files.writeString(
+            spec,
+            "openapi: 3.0.3\n"
+                + "info:\n  title: Probe\n  version: '1'\n"
+                + "paths: {}\n"
+                + "components:\n  schemas:\n    Level:\n      type: number\n      enum: [1.5, 2]\n"
+                + "    Thing:\n      type: object\n      properties:\n        level:\n"
+                + "          $ref: '#/components/schemas/Level'\n");
+        final Path out = work.resolve("php-plus");
+        ProbeGenerator.generate(
+            "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
+        final Path lib = out.resolve("lib");
+        assertFalse(Files.exists(lib.resolve("Serializer").resolve("ValueEnumNormalizer.php")),
+            "no separate pure-enum normalizer file");
+        final String objectSerializer = Files.readString(lib.resolve("ObjectSerializer.php"));
+        final String valueSerializer = Files.readString(lib.resolve("ValueSerializer.php"));
+        assertFalse(objectSerializer.contains("ValueEnumNormalizer"), "no registration of the old normalizer");
+        assertTrue(objectSerializer.contains("ValueSerializer::pureEnumFromWire($type, $data)"),
+            "the adapter reads a pure enum through ValueSerializer");
+        assertTrue(objectSerializer.contains("ValueSerializer::pureEnumToWire($object)"),
+            "the adapter writes a pure enum through ValueSerializer");
+        assertTrue(valueSerializer.contains("public static function pureEnumFromWire("),
+            "ValueSerializer holds the pure-enum read");
+        assertTrue(valueSerializer.contains("public static function pureEnumToWire("),
+            "ValueSerializer holds the pure-enum write");
+    }
+
+    @Test
     void aModelReturnTypeIsPassedAsAClassConstant() throws IOException {
         final Path work = Path.of("target", "probe-php-return-class").toAbsolutePath();
         Files.createDirectories(work);

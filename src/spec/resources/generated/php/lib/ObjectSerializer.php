@@ -26,7 +26,6 @@ use PetstoreClient\Serializer\DsAwareObjectNormalizer;
 use PetstoreClient\Serializer\DsVectorNormalizer;
 use PetstoreClient\Serializer\DecimalNormalizer;
 use PetstoreClient\Serializer\DurationNormalizer;
-use PetstoreClient\Serializer\ValueEnumNormalizer;
 use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
 use Symfony\Component\PropertyInfo\PropertyInfoExtractor;
@@ -132,7 +131,47 @@ class ObjectSerializer
 
             self::$serializer = new Serializer([
                 new BackedEnumNormalizer(),
-                new ValueEnumNormalizer(),
+                /* A pure enum (no backing type) is a JSON number or boolean, read and written
+                 * through ValueSerializer. Symfony's BackedEnumNormalizer covers the rest. */
+                new class () implements NormalizerInterface, DenormalizerInterface {
+                    /** @param array<string, mixed> $context */
+                    public function normalize(mixed $object, ?string $format = null, array $context = []): float|bool
+                    {
+                        return ValueSerializer::pureEnumToWire($object);
+                    }
+
+                    /** @param array<string, mixed> $context */
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                    public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
+                    {
+                        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                        return $data instanceof \UnitEnum && !$data instanceof \BackedEnum && method_exists($data, 'value');
+                    }
+
+                    /** @param array<string, mixed> $context */
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                    public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): \UnitEnum
+                    {
+                        return ValueSerializer::pureEnumFromWire($type, $data);
+                    }
+
+                    /** @param array<string, mixed> $context */
+                    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+                    public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
+                    {
+                        $class = ltrim($type, '\\');
+
+                        return is_a($class, \UnitEnum::class, true)
+                            && !is_a($class, \BackedEnum::class, true)
+                            && method_exists($class, 'tryFrom');
+                    }
+
+                    /** @return array<string, bool> */
+                    public function getSupportedTypes(?string $format): array
+                    {
+                        return [\UnitEnum::class => false];
+                    }
+                },
                 /* 4.8: register the protobuf-JSON DurationNormalizer BEFORE
                  * any \DateInterval handling (Symfony's built-in
                  * DateIntervalNormalizer would otherwise emit ISO-8601, which

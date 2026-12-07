@@ -473,7 +473,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             new SupportingFileSpec("system_sleeper.mustache", invokerFolder, "SystemSleeper.php"),
             new SupportingFileSpec("serializer/duration_normalizer.mustache", serializerFolder, "DurationNormalizer.php"),
             new SupportingFileSpec("serializer/decimal_normalizer.mustache", serializerFolder, "DecimalNormalizer.php"),
-            new SupportingFileSpec("serializer/value_enum_normalizer.mustache", serializerFolder, "ValueEnumNormalizer.php"),
             new SupportingFileSpec("serializer/ds_vector_normalizer.mustache", serializerFolder, "DsVectorNormalizer.php"),
             new SupportingFileSpec("serializer/ds_set_normalizer.mustache", serializerFolder, "DsSetNormalizer.php"),
             new SupportingFileSpec("serializer/ds_map_normalizer.mustache", serializerFolder, "DsMapNormalizer.php"),
