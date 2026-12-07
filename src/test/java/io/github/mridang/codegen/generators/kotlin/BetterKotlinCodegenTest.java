@@ -119,6 +119,24 @@ class BetterKotlinCodegenTest {
         assertEquals(true, map.vendorExtensions.get("eqDecimalNullable"));
     }
 
+    /* A numeric enum is declared with its enum class, so it is compared and hashed as an enum and never
+     * with stripTrailingZeros, which only a BigDecimal has. */
+    @Test
+    void aNumericEnumIsNotComparedAsADecimal() {
+        CodegenProperty mode = property("BigDecimal", false, false);
+        mode.isEnum = true;
+        mode.datatypeWithEnum = "ModeEnum";
+
+        assertFalse(BetterKotlinCodegen.markEquality(mode));
+        assertEquals(false, mode.vendorExtensions.get("eqDecimal"));
+
+        CodegenProperty modes = property("List<BigDecimal>", true, false);
+        modes.items = property("BigDecimal", true, false);
+        modes.items.isEnum = true;
+        assertFalse(BetterKotlinCodegen.markEquality(modes));
+        assertEquals(false, modes.vendorExtensions.get("eqDecimalList"));
+    }
+
     @Test
     void otherContainersKeepTheDefaultEquality() {
         assertFalse(BetterKotlinCodegen.markEquality(property("List<String>", true, false)));

@@ -2106,16 +2106,21 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         prop.vendorExtensions.put("eqListByteArray", listByteArray);
         prop.vendorExtensions.put("eqMapByteArray", mapByteArray);
         // BigDecimal.equals/hashCode depend on the scale (1.5 != 1.50), unlike
-        // the decimal types of the other SDKs: compare by numeric value.
-        final boolean decimal = "BigDecimal".equals(dataType);
+        // the decimal types of the other SDKs: compare by numeric value. A numeric
+        // enum keeps BigDecimal as its dataType but is declared with its enum class,
+        // so it is compared as an enum (the enum class has no stripTrailingZeros).
+        final boolean decimal = "BigDecimal".equals(dataType) && !prop.isEnum;
         prop.vendorExtensions.put("eqDecimal", decimal);
         // The same holds for the elements of a list, set or map of decimals: they are
         // compared by numeric value, so [1.5] equals [1.50] (F455).
         final String bare = dataType.endsWith("?") ? dataType.substring(0, dataType.length() - 1) : dataType;
-        final boolean decimalList = "List<BigDecimal>".equals(bare);
+        // The same exclusion applies to the items of a container: a list of numeric enums is a List of an enum.
+        final boolean enumItems = (prop.items != null && prop.items.isEnum)
+                || (prop.additionalProperties != null && prop.additionalProperties.isEnum);
+        final boolean decimalList = "List<BigDecimal>".equals(bare) && !enumItems;
         final boolean decimalSet =
-                "Set<BigDecimal>".equals(bare) || "LinkedHashSet<BigDecimal>".equals(bare);
-        final boolean decimalMap = "Map<String, BigDecimal>".equals(bare);
+                ("Set<BigDecimal>".equals(bare) || "LinkedHashSet<BigDecimal>".equals(bare)) && !enumItems;
+        final boolean decimalMap = "Map<String, BigDecimal>".equals(bare) && !enumItems;
         prop.vendorExtensions.put("eqDecimalList", decimalList);
         prop.vendorExtensions.put("eqDecimalSet", decimalSet);
         prop.vendorExtensions.put("eqDecimalMap", decimalMap);
