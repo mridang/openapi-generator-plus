@@ -874,6 +874,40 @@ class BetterPHPCodegenTest {
   }
 
   @Test
+  @DisplayName("a required property with a constant is written after the required ones")
+  void aRequiredConstantIsNotWrittenBeforeARequiredParameter(@TempDir Path tmp) throws IOException {
+    final String spec =
+        String.join(
+            "\n",
+            "openapi: 3.1.0",
+            "info: {title: Ordered, version: '1'}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Event:",
+            "      type: object",
+            "      required: [event_version, event_id, occurred_at]",
+            "      properties:",
+            "        event_version: {const: 1, type: number}",
+            "        event_id: {type: string}",
+            "        occurred_at: {type: string, format: date-time}",
+            "");
+    final Path specFile = tmp.resolve("openapi.yaml");
+    Files.writeString(specFile, spec);
+    final Path out = tmp.resolve("out");
+    ProbeGenerator.generate(
+            "php-plus",
+            Map.of("invokerPackage", "OrderedClient", "skipFormatter", "true"),
+            out,
+            specFile.toString());
+
+    final String model = Files.readString(out.resolve("lib/Models/Event.php"));
+    assertTrue(
+            model.indexOf("$occurredAt,") < model.indexOf("$eventVersion = "),
+            "the required occurredAt is not written after the defaulted eventVersion");
+  }
+
+  @Test
   @DisplayName("a discriminator that maps no variant does not look up an empty mapping")
   void anUnmappedDiscriminatorDoesNotLookUpAnEmptyMapping(@TempDir Path tmp) throws IOException {
     final String spec =

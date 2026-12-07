@@ -14,6 +14,7 @@ import io.swagger.v3.oas.models.servers.Server;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -2921,6 +2922,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 continue;
             }
             addSiblingDefaultLiterals(model);
+            orderRequiredDefaultsLast(model);
             modelMap.put("hasByteVars", model.vars.stream().anyMatch(
                     BetterPHPCodegen::holdsBytes));
             /* A scalar int32 property is range-checked on decode (D210): PHP's int is
@@ -2992,6 +2994,19 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     property.vendorExtensions.put("siblingDefaultLiteral", literal);
                 }
             }
+        }
+    }
+
+    /**
+     * Moves the required properties that carry a default behind the required ones without a
+     * default. The constructor writes {@code requiredVars} in order, and PHP reads a required
+     * parameter after a defaulted one as optional, which PHP 8 deprecates and PHPStan reports.
+     * A required constant such as {@code event_version: const 1} is the case that does this. The
+     * sort is stable, so each group keeps its spec order and no other parameter moves.
+     */
+    private static void orderRequiredDefaultsLast(CodegenModel model) {
+        if (model.requiredVars != null) {
+            model.requiredVars.sort(Comparator.comparing(prop -> prop.defaultValue != null));
         }
     }
 
