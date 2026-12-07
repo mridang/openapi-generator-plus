@@ -38,6 +38,33 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 class BetterPythonCodegenTest {
 
     @Test
+    void aDiscriminatorDefaultOnAnEnumIsTheMemberWithThatWireValueOrNoDefault() {
+        final BetterPythonCodegen codegen = new BetterPythonCodegen();
+        final org.openapitools.codegen.CodegenProperty prop =
+                enumProperty("EpisodeObjectTypeEnum", "EPISODE", "\"episode\"");
+        assertEquals(
+                "EpisodeObjectTypeEnum.EPISODE",
+                codegen.discriminatorDefaultFor(prop, "\"episode\""));
+        assertNull(codegen.discriminatorDefaultFor(prop, "\"EpisodeObject\""));
+    }
+
+    private static org.openapitools.codegen.CodegenProperty enumProperty(
+            final String enumClass,
+            final String memberName,
+            final String memberValue) {
+        final org.openapitools.codegen.CodegenProperty prop =
+                new org.openapitools.codegen.CodegenProperty();
+        prop.isEnum = true;
+        prop.dataType = enumClass;
+        prop.datatypeWithEnum = enumClass;
+        prop.allowableValues = new java.util.HashMap<>();
+        prop.allowableValues.put(
+                "enumVars",
+                List.of(Map.of("name", memberName, "value", memberValue)));
+        return prop;
+    }
+
+    @Test
     void aPropertyNamedAsABaseModelMemberIsEscapedWithItsWireNameKept() {
         final BetterPythonCodegen codegen = new BetterPythonCodegen();
         assertEquals("schema_", codegen.toVarName("schema"));

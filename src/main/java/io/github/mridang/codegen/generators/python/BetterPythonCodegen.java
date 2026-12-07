@@ -2208,6 +2208,68 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     /**
+     * A discriminator default is rendered as a quoted string (the mapping name). On an enum-typed
+     * discriminator that string is a str and mypy rejects it, so the default is the enum member
+     * whose wire value matches. A value no member carries gives no default: the enum cannot hold
+     * it, and the field stays required.
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(CodegenProperty prop, String literal) {
+        if (!prop.isEnum || !isQuotedLiteral(literal)) {
+            return literal;
+        }
+        final String member = enumMemberNameForWire(
+                prop, literal.substring(1, literal.length() - 1));
+        if (member == null) {
+            return null;
+        }
+        final String enumClass = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
+        return enumClass + "." + member;
+    }
+
+    /**
+     * Whether a rendered default is a double-quoted string literal.
+     *
+     * @param value the rendered default
+     * @return true when it starts and ends with a double quote and is at least two characters
+     */
+    private static boolean isQuotedLiteral(String value) {
+        return value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"");
+    }
+
+    /**
+     * The name of the enum member whose wire value is {@code wire}.
+     *
+     * @param prop the enum-typed property
+     * @param wire the wire value, without quotes
+     * @return the member name, or null when no member carries the value
+     */
+    @Nullable
+    private static String enumMemberNameForWire(CodegenProperty prop, String wire) {
+        final Object vars = prop.allowableValues == null
+                ? null
+                : prop.allowableValues.get("enumVars");
+        if (!(vars instanceof List)) {
+            return null;
+        }
+        for (final Object entry : (List<?>) vars) {
+            if (!(entry instanceof Map)) {
+                continue;
+            }
+            final Map<?, ?> member = (Map<?, ?>) entry;
+            final String value = String.valueOf(member.get("value"));
+            final String unquoted = isQuotedLiteral(value)
+                    ? value.substring(1, value.length() - 1)
+                    : value;
+            if (wire.equals(unquoted)) {
+                return String.valueOf(member.get("name"));
+            }
+        }
+        return null;
+    }
+
+    /**
      * Whether a default value is a plain number literal.
      *
      * @param value the rendered default

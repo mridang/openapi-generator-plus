@@ -11600,6 +11600,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Returns the default a discriminator property takes on one child model, given the literal
+     * {@link #formatDiscriminatorDefaultValue} rendered for the child's mapping name. A language
+     * whose discriminator property can be an enum overrides this to return the enum member with
+     * that wire value, or null when no member carries it. The literal is kept by default.
+     *
+     * @param prop the discriminator property on the child model
+     * @param literal the rendered default for the mapping name
+     * @return the default to set, or null for none
+     */
+    @Nullable
+    protected String discriminatorDefaultFor(CodegenProperty prop, String literal) {
+        return literal;
+    }
+
+    /**
      * Opt-in flag that also demotes the discriminator property
      * from {@code requiredVars} into {@code optionalVars} after
      * the default value is set. Useful for languages whose
@@ -12362,7 +12377,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@code vars} and {@code allVars} are re-sorted by presence of
      * {@code defaultValue} (Elixir defstruct ordering).
      */
-    private static void setDiscriminatorDefaultOnChild(
+    private void setDiscriminatorDefaultOnChild(
             Map<String, ModelsMap> allModels,
             String childName,
             String discPropName,
@@ -12408,7 +12423,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     @Nullable
-    private static CodegenProperty applyDiscriminatorDefault(
+    private CodegenProperty applyDiscriminatorDefault(
             @Nullable List<CodegenProperty> props,
             String discPropName,
             String defaultLiteral) {
@@ -12418,7 +12433,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         CodegenProperty found = null;
         for (final CodegenProperty prop : props) {
             if (discPropName.equals(prop.baseName)) {
-                prop.defaultValue = defaultLiteral;
+                prop.defaultValue = discriminatorDefaultFor(prop, defaultLiteral);
                 prop.isDiscriminator = true;
                 if (found == null) {
                     found = prop;
