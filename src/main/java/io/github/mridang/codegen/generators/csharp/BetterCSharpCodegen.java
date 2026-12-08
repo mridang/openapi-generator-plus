@@ -989,7 +989,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     @Nullable
     @Override
     protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
-        if (!prop.isEnum && !prop.isEnumRef || !isQuotedDefault(literal)) {
+        if ((!prop.isEnum && !prop.isEnumRef) || !isQuotedDefault(literal)) {
             return literal;
         }
         final String member = enumMemberNameForWire(prop, literal.substring(1, literal.length() - 1));
