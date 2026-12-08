@@ -190,6 +190,11 @@ run "$work/missing" "$work/b" java
 expect_status 2 "a missing baseline directory is refused"
 expect_text "no baseline directory" "the missing baseline is named"
 
+fresh; tree "$work/a" java
+run "$work/a" "$work/missing" java
+expect_status 2 "a missing new directory is refused"
+expect_text "no new directory" "the missing new directory is named"
+
 fresh; tree "$work/a" java; tree "$work/b" java
 output="$(LANGUAGES=java "$script" "$work/a" "$work/b" 2>&1)"
 status=$?
