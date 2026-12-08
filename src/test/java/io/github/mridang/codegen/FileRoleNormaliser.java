@@ -70,17 +70,24 @@ final class FileRoleNormaliser {
     static SpecNames read(File yaml) throws IOException {
       JsonNode root = new YAMLMapper().readTree(yaml);
       SpecNames names = new SpecNames();
+      Set<String> written = new HashSet<>();
+      root.path("components").path("schemas").fieldNames()
+          .forEachRemaining(schema -> written.add(roleName(schema)));
       Iterator<String> schemaNames = root.path("components").path("schemas").fieldNames();
       while (schemaNames.hasNext()) {
         String schema = schemaNames.next();
         names.schemas.add(roleName(schema));
-        // an inline oneOf, anyOf or prefixItems (tuple) property becomes a model named after the
-        // schema and property (D188 hoists an inline tuple into <Owner><Property>)
+        // a schema named like an SDK type takes the Model suffix (D253)
+        names.schemas.add(roleName(schema) + "model");
+        // an inline oneOf, anyOf, allOf or prefixItems (tuple) property becomes a model named after
+        // the schema and property (D188 hoists an inline tuple into <Owner><Property>); when a
+        // written component already has that name, the inline one takes the suffix 2 (D255)
         for (Map.Entry<String, JsonNode> property :
             root.path("components").path("schemas").path(schema).path("properties").properties()) {
           if (property.getValue().has("anyOf") || property.getValue().has("oneOf")
-              || property.getValue().has("prefixItems")) {
-            names.schemas.add(roleName(schema + property.getKey()));
+              || property.getValue().has("allOf") || property.getValue().has("prefixItems")) {
+            String inline = roleName(schema + property.getKey());
+            names.schemas.add(written.contains(inline) ? inline + "2" : inline);
           }
         }
       }
@@ -107,8 +114,13 @@ final class FileRoleNormaliser {
               names.operations.add(roleName(variant));
             }
           }
+          // an operation tag the document does not declare still gets its own API group, unless
+          // the operation is internal and generates no API
           for (JsonNode tag : operation.path("tags")) {
             names.tags.add(roleName(tag.asText()));
+            if (!operation.path("x-internal").asBoolean(false)) {
+              names.groups.add(roleName(tag.asText()));
+            }
           }
         }
       }

@@ -638,7 +638,8 @@ class BetterRubyCodegenTest {
     outer.items = inner;
     codegen.postProcessModelProperty(model, outer);
     assertEquals("String", outer.vendorExtensions.get("enumMemberType"));
-    assertEquals("Document::Signers", leaf.vendorExtensions.get("docEnumClass"));
+    assertEquals(
+        "Document::Signers", outer.items.items.vendorExtensions.get("docEnumClass"));
     assertEquals("Array<Array<Document::Signers>>", outer.dataType);
   }
 }
