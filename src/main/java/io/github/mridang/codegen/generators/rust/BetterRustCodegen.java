@@ -487,26 +487,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         additionalProperties.put("packageName", packageName);
         additionalProperties.put("userAgentDefault", packageName + "/" + packageVersion + " (rust)");
 
-        additionalProperties.put(
-                "rustVariantName",
-                (Mustache.Lambda)
-                        (fragment, writer) -> {
-                            String type = fragment.execute().trim();
-                            StringBuilder name = new StringBuilder();
-                            boolean capitalize = true;
-                            for (int i = 0; i < type.length(); i++) {
-                                char c = type.charAt(i);
-                                if (Character.isLetterOrDigit(c)) {
-                                    name.append(capitalize
-                                            ? Character.toUpperCase(c) : c);
-                                    capitalize = false;
-                                } else {
-                                    capitalize = true;
-                                }
-                            }
-                            writer.write(name.toString());
-                        });
-
         final String clientClassName =
                 Objects.requireNonNull((String) additionalProperties.get("clientClassName"));
         final String clientClassFile = NamingConvention.SNAKE_CASE.apply(clientClassName);

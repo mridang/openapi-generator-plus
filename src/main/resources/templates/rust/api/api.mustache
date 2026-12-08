@@ -1316,7 +1316,7 @@ impl {{classname}} {
 {{#vendorExtensions.op}}
 {{#successResponses}}
                 {{#isRange}}200..=299{{/isRange}}{{^isRange}}{{statusCode}}{{/isRange}} => Ok(object_serializer::deserialize::<{{{returnType}}}>(body)?
-                    .map({{{successUnionType}}}::{{#rustVariantName}}{{{returnType}}}{{/rustVariantName}})),
+                    .map({{{successUnionType}}}::{{variantName}})),
 {{/successResponses}}
 {{/vendorExtensions.op}}
                 _ => object_serializer::deserialize::<{{{.}}}>(body),

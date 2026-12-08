@@ -52,6 +52,23 @@ func (o RetentionLength) IsString() bool {
 	return ok
 }
 
+// NewString2RetentionLength builds the union from a string variant.
+func NewString2RetentionLength(value string) RetentionLength {
+	return RetentionLength{value: value}
+}
+
+// AsString2 returns the string variant, and false when the union holds another one.
+func (o RetentionLength) AsString2() (string, bool) {
+	value, ok := o.value.(string)
+	return value, ok
+}
+
+// IsString2 reports whether the union holds a string variant.
+func (o RetentionLength) IsString2() bool {
+	_, ok := o.value.(string)
+	return ok
+}
+
 // MarshalJSON implements the json.Marshaler interface. A value that is not one
 // of the declared variants is rejected rather than sent.
 func (o RetentionLength) MarshalJSON() ([]byte, error) {
@@ -71,9 +88,9 @@ func (o *RetentionLength) UnmarshalJSON(data []byte) error {
 		o.value = stringValue
 		return nil
 	}
-	var stringValue string
-	if err := unmarshalValue(data, &stringValue); err == nil {
-		o.value = stringValue
+	var string2 string
+	if err := unmarshalValue(data, &string2); err == nil {
+		o.value = string2
 		return nil
 	}
 	return fmt.Errorf("data does not match any oneOf schemas for RetentionLength")

@@ -1789,9 +1789,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             }
             modelMap.put("hasPasswordVars", model.vars.stream().anyMatch(v -> v.isPassword));
         }
-        for (final ModelMap modelMap : result.getModels()) {
-            nameUnionVariants(modelMap.getModel());
-        }
         return result;
     }
 
@@ -1874,7 +1871,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
     }
 
-    private static void realiseClassicBaseAsUnion(final CodegenModel base) {
+    private void realiseClassicBaseAsUnion(final CodegenModel base) {
         final Set<String> variants = new LinkedHashSet<>();
         final List<CodegenProperty> typed = new ArrayList<>();
         for (final CodegenDiscriminator.MappedModel mapped : base.discriminator.getMappedModels()) {
@@ -1886,57 +1883,36 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
         base.oneOf = variants;
         base.setComposedSchemas(new CodegenComposedSchemas(List.of(), typed, List.of(), null));
+        // The shared walker ran before this rebuild, so name the new variants here (#299).
         nameUnionVariants(base);
     }
 
     /**
-     * Gives every oneOf and anyOf variant a camelCase-ready name for the typed
-     * {@code from<Variant>}, {@code is<Variant>} and {@code as<Variant>}
-     * members of the union wrapper: the variant type with every non-letter and
-     * non-digit dropped and each word capitalised, so {@code Reservation}
-     * stays {@code Reservation} and {@code [String]} becomes {@code String}
-     * and {@code [Data]} {@code Data}.
+     * The Swift spelling of a union variant's base name (#299): the variant type with every
+     * non-letter and non-digit dropped and each word capitalised, so {@code Reservation} stays
+     * {@code Reservation}, {@code [Data]} becomes {@code DataList} and {@code [String: Int]}
+     * ends in {@code Map}. The shared walker numbers a name that a second variant would share.
      */
-    static void nameUnionVariants(@Nullable CodegenModel model) {
-        if (model == null || model.getComposedSchemas() == null) {
-            return;
+    @Override
+    protected String unionVariantBaseName(final CodegenProperty variant) {
+        final StringBuilder name = new StringBuilder();
+        boolean startOfWord = true;
+        final String type = String.valueOf(variant.dataType);
+        for (int i = 0; i < type.length(); i++) {
+            final char c = type.charAt(i);
+            if (Character.isLetterOrDigit(c)) {
+                name.append(startOfWord ? Character.toUpperCase(c) : c);
+                startOfWord = false;
+            } else {
+                startOfWord = true;
+            }
         }
-        nameVariants(model.getComposedSchemas().getOneOf());
-        nameVariants(model.getComposedSchemas().getAnyOf());
-    }
-
-    private static void nameVariants(@Nullable List<org.openapitools.codegen.CodegenProperty> variants) {
-        if (variants == null) {
-            return;
+        if (type.startsWith("[") && type.contains(":")) {
+            name.append("Map");
+        } else if (type.startsWith("[")) {
+            name.append("List");
         }
-        final Set<String> seen = new HashSet<>();
-        for (final org.openapitools.codegen.CodegenProperty variant : variants) {
-            final StringBuilder name = new StringBuilder();
-            boolean startOfWord = true;
-            final String type = String.valueOf(variant.dataType);
-            for (int i = 0; i < type.length(); i++) {
-                final char c = type.charAt(i);
-                if (Character.isLetterOrDigit(c)) {
-                    name.append(startOfWord ? Character.toUpperCase(c) : c);
-                    startOfWord = false;
-                } else {
-                    startOfWord = true;
-                }
-            }
-            if (type.startsWith("[") && type.contains(":")) {
-                name.append("Map");
-            } else if (type.startsWith("[")) {
-                name.append("List");
-            }
-            String unique = name.toString();
-            for (int n = 2; !seen.add(unique); n++) {
-                unique = name.toString() + n;
-            }
-            if (variant.vendorExtensions == null) {
-                variant.vendorExtensions = new HashMap<>();
-            }
-            variant.vendorExtensions.put("variantName", unique);
-        }
+        return name.toString();
     }
 
     private static String formatSwiftScopes(@Nullable Map<String, String> scopes) {

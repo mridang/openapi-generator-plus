@@ -176,7 +176,7 @@ module {{moduleName}}
         #
         # @param value [Object] the result of build
         # @return [{{{dataType}}}, nil] +value+ when it is a {{{dataType}}}, else nil
-        def as_{{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}(value)
+        def as_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}(value)
           value if value.is_a?(::{{moduleName}}::Models::{{{dataType}}})
         end
 
@@ -184,7 +184,7 @@ module {{moduleName}}
         #
         # @param value [Object] the result of build
         # @return [Boolean]
-        def {{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}_variant?(value)
+        def {{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}_variant?(value)
           value.is_a?(::{{moduleName}}::Models::{{{dataType}}})
         end
 
@@ -194,7 +194,7 @@ module {{moduleName}}
         # @param variant [{{{dataType}}}] the variant
         # @return [{{{dataType}}}] +variant+
         # @raise [ArgumentError] if +variant+ is not a {{{dataType}}}
-        def from_{{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}(variant)
+        def from_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}(variant)
           return variant if variant.is_a?(::{{moduleName}}::Models::{{{dataType}}})
 
           raise ArgumentError, "Expected a {{{dataType}}} for {{classname}}, got #{variant.class}"
@@ -386,7 +386,7 @@ module {{moduleName}}
         #
         # @param value [Object] the result of build
         # @return [{{{dataType}}}, nil] the retained {{{dataType}}}, or nil
-        def as_{{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}(value)
+        def as_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}(value)
           matched_instances(value).find { |instance| instance.is_a?(::{{moduleName}}::Models::{{{dataType}}}) }
         end
 
@@ -394,7 +394,7 @@ module {{moduleName}}
         #
         # @param value [Object] the result of build
         # @return [Boolean]
-        def {{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}_variant?(value)
+        def {{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}_variant?(value)
           matched_instances(value).any?(::{{moduleName}}::Models::{{{dataType}}})
         end
 
@@ -404,7 +404,7 @@ module {{moduleName}}
         # @param variant [{{{dataType}}}] the variant
         # @return [{{{dataType}}}] +variant+
         # @raise [ArgumentError] if +variant+ is not a {{{dataType}}}
-        def from_{{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}(variant)
+        def from_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}(variant)
           return variant if variant.is_a?(::{{moduleName}}::Models::{{{dataType}}})
 
           raise ArgumentError, "Expected a {{{dataType}}} for {{classname}}, got #{variant.class}"

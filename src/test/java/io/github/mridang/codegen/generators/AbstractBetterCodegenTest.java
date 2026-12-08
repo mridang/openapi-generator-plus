@@ -51,6 +51,7 @@ import io.swagger.v3.oas.models.media.BooleanSchema;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import org.openapitools.codegen.CodegenComposedSchemas;
 import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
@@ -709,6 +710,61 @@ class AbstractBetterCodegenTest {
     final ModelsMap models = new ModelsMap();
     models.setModels(new ArrayList<>(List.of(modelMap)));
     return models;
+  }
+
+  @Test
+  @DisplayName("A union variant takes its type as its base name, with each word capitalised")
+  void aUnionVariantBaseNameIsItsTypeWithEachWordCapitalised() {
+    final AbstractBetterCodegen codegen = codegen("php");
+    assertEquals("Reservation", codegen.unionVariantBaseName(variantOf("Reservation")));
+    assertEquals("ListString", codegen.unionVariantBaseName(variantOf("List<string>")));
+    assertEquals("Byte", codegen.unionVariantBaseName(variantOf("byte[]")));
+    assertEquals("MapStringInt32", codegen.unionVariantBaseName(variantOf("map[string]int32")));
+  }
+
+  @Test
+  @DisplayName("Variants that would share a name are numbered from 2 across oneOf and anyOf together")
+  void variantsThatWouldShareANameAreNumberedAcrossOneOfAndAnyOf() {
+    final AbstractBetterCodegen codegen = codegen("php");
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+    final CodegenModel model = new CodegenModel();
+    model.name = "RetentionLength";
+    model.classname = "RetentionLength";
+    final CodegenProperty first = variantOf("string");
+    final CodegenProperty second = variantOf("string");
+    final CodegenProperty third = variantOf("string");
+    final CodegenProperty list = variantOf("List<string>");
+    model.setComposedSchemas(
+        new CodegenComposedSchemas(null, List.of(first, second), List.of(third, list), null));
+
+    codegen.postProcessAllModels(Map.of("RetentionLength", modelsMapOf(model)));
+
+    assertEquals("String", first.vendorExtensions.get("variantName"));
+    assertEquals("String2", second.vendorExtensions.get("variantName"));
+    assertEquals("String3", third.vendorExtensions.get("variantName"));
+    assertEquals("ListString", list.vendorExtensions.get("variantName"));
+  }
+
+  @Test
+  @DisplayName("A variant with no word in its type is named Value")
+  void aVariantWithNoWordInItsTypeIsNamedValue() {
+    final AbstractBetterCodegen codegen = codegen("php");
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+    final CodegenModel model = new CodegenModel();
+    model.name = "Blank";
+    model.classname = "Blank";
+    final CodegenProperty blank = variantOf("[]");
+    model.setComposedSchemas(new CodegenComposedSchemas(null, List.of(blank), null, null));
+
+    codegen.postProcessAllModels(Map.of("Blank", modelsMapOf(model)));
+
+    assertEquals("Value", blank.vendorExtensions.get("variantName"));
+  }
+
+  private static CodegenProperty variantOf(String dataType) {
+    final CodegenProperty variant = new CodegenProperty();
+    variant.dataType = dataType;
+    return variant;
   }
 
   private static CodegenModel unionOf(String name, String... variants) {

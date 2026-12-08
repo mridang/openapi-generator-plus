@@ -1718,7 +1718,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final ModelsMap result = super.postProcessModels(objs);
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
-            nameUnionVariants(model);
             /* A declared type longer than a line allows (a List of a long model name) is written on its own
              * line after the colon, so the declaration never runs past the 140-column limit. */
             for (final List<CodegenProperty> props : List.of(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
@@ -1753,51 +1752,80 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Names the variants of a oneOf or anyOf union for the typed factories and accessors (F878):
-     * {@code variantName} is the Kotlin type as an identifier part ({@code Reservation},
-     * {@code ListOfByteArray}) and {@code isPlainVariant} is true when the variant is a bare
-     * class name, so an {@code is} test is legal for it (a generic type is erased). Two
-     * variants that would share a name get a numeric suffix, in declaration order.
-     *
-     * @param model the model whose composed variants to name
+     * The Kotlin spelling of a union variant's base name (F878, #299): the simple class name of
+     * the type, with {@code <} written as {@code Of} ({@code ListOfByteArray}). The shared walker
+     * numbers two variants that would share a name ({@code String}, {@code String2}).
      */
-    static void nameUnionVariants(final CodegenModel model) {
+    @Override
+    protected String unionVariantBaseName(final CodegenProperty variant) {
+        final String simple = simpleVariantType(variant);
+        final StringBuilder name = new StringBuilder();
+        for (final String word : simple.replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
+            if (!word.isEmpty()) {
+                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            }
+        }
+        return name.toString();
+    }
+
+    private static String simpleVariantType(final CodegenProperty variant) {
+        final String type = variant.dataType == null ? "Any" : variant.dataType;
+        return type.indexOf('<') < 0 && type.indexOf('.') > 0
+                ? type.substring(type.lastIndexOf('.') + 1)
+                : type;
+    }
+
+    /**
+     * Marks each variant of a oneOf or anyOf union with {@code isPlainVariant}, true when the
+     * variant is a bare class name, so an {@code is} test is legal for it (a generic type is
+     * erased). The names come from the shared walker.
+     *
+     * @param model the model whose composed variants to mark
+     */
+    static void markUnionVariantFlags(final CodegenModel model) {
         if (model.getComposedSchemas() == null) {
             return;
         }
-        final Set<String> taken = new HashSet<>();
-        nameVariants(model.getComposedSchemas().getOneOf(), taken);
-        nameVariants(model.getComposedSchemas().getAnyOf(), taken);
+        markPlainVariants(model.getComposedSchemas().getOneOf());
+        markPlainVariants(model.getComposedSchemas().getAnyOf());
     }
 
-    private static void nameVariants(
-            @Nullable final List<CodegenProperty> variants, final Set<String> taken) {
+    private static void markPlainVariants(@Nullable final List<CodegenProperty> variants) {
         if (variants == null) {
             return;
         }
         for (final CodegenProperty variant : variants) {
-            final String type = variant.dataType == null ? "Any" : variant.dataType;
-            final String simple = type.indexOf('<') < 0 && type.indexOf('.') > 0
-                    ? type.substring(type.lastIndexOf('.') + 1)
-                    : type;
-            final StringBuilder name = new StringBuilder();
-            for (final String word :
-                    simple.replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
-                if (!word.isEmpty()) {
-                    name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
-                }
-            }
-            String unique = name.length() == 0 ? "Value" : name.toString();
-            for (int n = 2; !taken.add(unique); n++) {
-                unique = name + String.valueOf(n);
-            }
-            variant.vendorExtensions.put("variantName", unique);
+            final String simple = simpleVariantType(variant);
             variant.vendorExtensions.put(
                     "isPlainVariant",
                     simple.matches("[A-Za-z_][A-Za-z0-9_]*") && !"Any".equals(simple));
-            variant.vendorExtensions.put(
-                    "accessorWraps",
-                    oneLineAccessorLength(unique, type) > KTLINT_MAX_LINE_LENGTH);
+        }
+    }
+
+    /**
+     * Marks each variant whose one-line {@code as<Variant>} accessor would pass the line limit
+     * ({@code accessorWraps}), from the name the shared walker gave it. ktlint cannot wrap a
+     * signature, so such an accessor is written with its return type on its own line.
+     */
+    private static void markAccessorWraps(final CodegenModel model) {
+        if (model.getComposedSchemas() == null) {
+            return;
+        }
+        for (final List<CodegenProperty> variants :
+                List.of(
+                        model.getComposedSchemas().getOneOf() == null
+                                ? List.<CodegenProperty>of()
+                                : model.getComposedSchemas().getOneOf(),
+                        model.getComposedSchemas().getAnyOf() == null
+                                ? List.<CodegenProperty>of()
+                                : model.getComposedSchemas().getAnyOf())) {
+            for (final CodegenProperty variant : variants) {
+                final String unique = String.valueOf(variant.vendorExtensions.get("variantName"));
+                final String type = variant.dataType == null ? "Any" : variant.dataType;
+                variant.vendorExtensions.put(
+                        "accessorWraps",
+                        oneLineAccessorLength(unique, type) > KTLINT_MAX_LINE_LENGTH);
+            }
         }
     }
 
@@ -2177,6 +2205,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                markUnionVariantFlags(modelMap.getModel());
+                markAccessorWraps(modelMap.getModel());
+            }
+        }
         final Map<String, CodegenModel> bases = new HashMap<>();
         for (final ModelsMap models : result.values()) {
             for (final ModelMap modelMap : models.getModels()) {

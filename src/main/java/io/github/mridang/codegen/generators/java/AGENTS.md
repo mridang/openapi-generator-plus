@@ -438,7 +438,7 @@ Where: `models/model.mustache`, `BetterJavaCodegen.postProcessModelProperty`. Te
 
 ### Typed union factories and accessors
 Rule: a `oneOf` or `anyOf` wrapper gains `ofVariant(v)` per variant and, for a variant that is a bare class name, `isVariant()` and `asVariant()` (an `Optional`); a generic or array variant has only the factory because `instanceof` is not legal for it. The variant name is the Java type read as words (`ListOfString`, `ByteArray`). The `(Object)` constructor stays, so nothing breaks; java does not reject a non-variant in the constructor.
-Where: `models/model.mustache`, `BetterJavaCodegen.nameUnionVariants`. Test: `ComposedSchemaTest` (`TypedVariantTests`), `BetterJavaCodegenTest` (`namesTheVariantsOfAUnionForTheTypedFactories`).
+Where: `models/model.mustache`, `vendorExtensions.variantName` from the shared walker (`BetterJavaCodegen.unionVariantBaseName`: `ListOfString`), with `isPlainVariant` and `isObjectVariant` set by `BetterJavaCodegen.markUnionVariantFlags`. Test: `ComposedSchemaTest` (`TypedVariantTests`), `BetterJavaCodegenTest` (`namesTheVariantsOfAUnionForTheTypedFactories`).
 
 ### Several 2xx responses decode by the status that arrived
 Rule: for an operation with `hasMultiple2xx` the generated method passes `BaseApi` a decoder that decodes the body as the schema of the actual status (a `2XX` range last) and wraps it with the union's `(Object)` constructor; the other statuses and the empty body are unchanged. A body that does not match the schema of its status is a `SerializationException`, never a fall-through to another variant.

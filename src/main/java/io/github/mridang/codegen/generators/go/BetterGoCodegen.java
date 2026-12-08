@@ -512,11 +512,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 (Mustache.Lambda)
                         (fragment, writer) -> writer.write(goVarName(fragment.execute())));
 
-        additionalProperties.put(
-                "goVariantName",
-                (Mustache.Lambda)
-                        (fragment, writer) -> writer.write(variantName(fragment.execute())));
-
         setModelPackage("");
         setApiPackage("");
 
@@ -1138,6 +1133,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             name = name + "Value";
         }
         return name;
+    }
+
+    /**
+     * The Go spelling of a union variant's base name (F878, #299): the shared walker numbers the
+     * names that clash, so {@code string} and {@code string} become {@code String} and
+     * {@code String2}.
+     */
+    @Override
+    protected String unionVariantBaseName(final CodegenProperty variant) {
+        return variantName(variant.dataType == null ? "" : variant.dataType);
     }
 
     /**

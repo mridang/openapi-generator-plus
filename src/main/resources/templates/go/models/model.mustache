@@ -622,25 +622,25 @@ func New{{classname}}(actualInstance any) {{classname}} {
 	return {{classname}}{value: actualInstance}
 }
 
-{{#oneOf}}
-// New{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}}{{classname}} builds the union from a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
-func New{{#goVariantName}}{{{.}}}{{/goVariantName}}{{classname}}(value {{{.}}}) {{classname}} {
+{{#composedSchemas.oneOf}}
+// New{{vendorExtensions.variantName}}{{classname}} builds the union from a {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant.
+func New{{vendorExtensions.variantName}}{{classname}}(value {{{dataType}}}) {{classname}} {
 	return {{classname}}{value: value}
 }
 
-// As{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} returns the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant, and false when the union holds another one.
-func (o {{classname}}) As{{#goVariantName}}{{{.}}}{{/goVariantName}}() ({{{.}}}, bool) {
-	value, ok := o.value.({{{.}}})
+// As{{vendorExtensions.variantName}} returns the {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant, and false when the union holds another one.
+func (o {{classname}}) As{{vendorExtensions.variantName}}() ({{{dataType}}}, bool) {
+	value, ok := o.value.({{{dataType}}})
 	return value, ok
 }
 
-// Is{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} reports whether the union holds a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
-func (o {{classname}}) Is{{#goVariantName}}{{{.}}}{{/goVariantName}}() bool {
-	_, ok := o.value.({{{.}}})
+// Is{{vendorExtensions.variantName}} reports whether the union holds a {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant.
+func (o {{classname}}) Is{{vendorExtensions.variantName}}() bool {
+	_, ok := o.value.({{{dataType}}})
 	return ok
 }
 
-{{/oneOf}}
+{{/composedSchemas.oneOf}}
 // MarshalJSON implements the json.Marshaler interface. A value that is not one
 // of the declared variants is rejected rather than sent.
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
@@ -695,9 +695,9 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
 {{#composedSchemas.oneOf}}
-	var {{#goVarName}}{{{dataType}}}{{/goVarName}} {{{dataType}}}
-	if err := unmarshalValue(data, &{{#goVarName}}{{{dataType}}}{{/goVarName}}); err == nil {
-		o.value = {{#goVarName}}{{{dataType}}}{{/goVarName}}
+	var {{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}} {{{dataType}}}
+	if err := unmarshalValue(data, &{{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}}); err == nil {
+		o.value = {{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}}
 		return nil
 	}
 {{/composedSchemas.oneOf}}
@@ -755,30 +755,30 @@ func New{{classname}}(matchedInstances ...any) {{classname}} {
 	return {{classname}}{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-{{#anyOf}}
-// New{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}}{{classname}} builds the union from a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
-func New{{#goVariantName}}{{{.}}}{{/goVariantName}}{{classname}}(value {{{.}}}) {{classname}} {
+{{#composedSchemas.anyOf}}
+// New{{vendorExtensions.variantName}}{{classname}} builds the union from a {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant.
+func New{{vendorExtensions.variantName}}{{classname}}(value {{{dataType}}}) {{classname}} {
 	return {{classname}}{matchedInstances: []any{value}}
 }
 
-// As{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} returns the first retained {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant, and false when the union holds none.
-func (o {{classname}}) As{{#goVariantName}}{{{.}}}{{/goVariantName}}() ({{{.}}}, bool) {
+// As{{vendorExtensions.variantName}} returns the first retained {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant, and false when the union holds none.
+func (o {{classname}}) As{{vendorExtensions.variantName}}() ({{{dataType}}}, bool) {
 	for _, instance := range o.matchedInstances {
-		if value, ok := instance.({{{.}}}); ok {
+		if value, ok := instance.({{{dataType}}}); ok {
 			return value, true
 		}
 	}
-	var none {{{.}}}
+	var none {{{dataType}}}
 	return none, false
 }
 
-// Is{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} reports whether the union holds a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
-func (o {{classname}}) Is{{#goVariantName}}{{{.}}}{{/goVariantName}}() bool {
-	_, ok := o.As{{#goVariantName}}{{{.}}}{{/goVariantName}}()
+// Is{{vendorExtensions.variantName}} reports whether the union holds a {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant.
+func (o {{classname}}) Is{{vendorExtensions.variantName}}() bool {
+	_, ok := o.As{{vendorExtensions.variantName}}()
 	return ok
 }
 
-{{/anyOf}}
+{{/composedSchemas.anyOf}}
 // MarshalJSON implements the json.Marshaler interface. A single retained
 // variant is marshalled directly; several are merged into one JSON object so
 // that co-satisfied data round-trips losslessly. Earlier variants are merged
@@ -819,9 +819,9 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	var matched []any
 {{#composedSchemas.anyOf}}
-	var {{#goVarName}}{{{dataType}}}{{/goVarName}} {{{dataType}}}
-	if err := unmarshalValue(data, &{{#goVarName}}{{{dataType}}}{{/goVarName}}); err == nil {
-		matched = append(matched, {{#goVarName}}{{{dataType}}}{{/goVarName}})
+	var {{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}} {{{dataType}}}
+	if err := unmarshalValue(data, &{{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}}); err == nil {
+		matched = append(matched, {{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}})
 	}
 {{/composedSchemas.anyOf}}
 	if len(matched) == 0 {

@@ -282,12 +282,12 @@ export class {{classname}} {
 {{#isModel}}
 
   /** Whether one of the matched variants is a {@link {{{dataType}}}}. */
-  is{{{dataType}}}(): boolean {
+  is{{vendorExtensions.variantName}}(): boolean {
     return this.matchedInstances.some((instance) => instance instanceof {{{dataType}}});
   }
 
   /** The first matched {@link {{{dataType}}}}, or null when no matched variant is one. */
-  as{{{dataType}}}(): {{{dataType}}} | null {
+  as{{vendorExtensions.variantName}}(): {{{dataType}}} | null {
     return this.matchedInstances.find((instance): instance is {{{dataType}}} => instance instanceof {{{dataType}}}) ?? null;
   }
 {{/isModel}}

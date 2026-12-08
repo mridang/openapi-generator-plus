@@ -14,7 +14,7 @@
 #[serde(untagged)]
 pub enum RetentionLength {
     String(String),
-    String(String),
+    String2(String),
 }
 
 impl<'de> serde::Deserialize<'de> for RetentionLength {
@@ -28,7 +28,7 @@ impl<'de> serde::Deserialize<'de> for RetentionLength {
             return Ok(RetentionLength::String(value));
         }
         if let Ok(value) = crate::object_serializer::from_json_text::<String>(&text) {
-            return Ok(RetentionLength::String(value));
+            return Ok(RetentionLength::String2(value));
         }
         Err(D::Error::custom(
             "data did not match any variant of untagged enum RetentionLength",

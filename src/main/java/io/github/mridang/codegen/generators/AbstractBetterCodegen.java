@@ -6642,6 +6642,80 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The name a oneOf or anyOf variant carries in the typed members of its union (#299): the
+     * variant's type with every non-letter and non-digit dropped and each word capitalised, so
+     * {@code Reservation} stays {@code Reservation}, {@code List<string>} becomes
+     * {@code ListString} and {@code [Data]} becomes {@code Data}. A language overrides this for
+     * its own spelling of a composite type; the walker numbers the names that would clash.
+     *
+     * @param variant the variant, with its {@code dataType} set
+     * @return the base name, before any numeric suffix
+     */
+    protected String unionVariantBaseName(final CodegenProperty variant) {
+        final String type = variant.dataType == null ? "" : variant.dataType;
+        final StringBuilder name = new StringBuilder();
+        boolean startOfWord = true;
+        for (int i = 0; i < type.length(); i++) {
+            final char c = type.charAt(i);
+            if (Character.isLetterOrDigit(c)) {
+                name.append(startOfWord ? Character.toUpperCase(c) : c);
+                startOfWord = false;
+            } else {
+                startOfWord = true;
+            }
+        }
+        return name.toString();
+    }
+
+    /**
+     * Names the variants of one composed model (#299). Every oneOf variant and then every anyOf
+     * variant gets {@code variantName} in its {@code vendorExtensions}; two variants that would
+     * share a name get a numeric suffix from 2, in declaration order ({@code String}, {@code
+     * String2}).
+     *
+     * @param model the model whose composed variants to name; a model without a union is left alone
+     */
+    protected void nameUnionVariants(@Nullable final CodegenModel model) {
+        if (model == null || model.getComposedSchemas() == null) {
+            return;
+        }
+        final List<CodegenProperty> variants = new ArrayList<>();
+        if (model.getComposedSchemas().getOneOf() != null) {
+            variants.addAll(model.getComposedSchemas().getOneOf());
+        }
+        if (model.getComposedSchemas().getAnyOf() != null) {
+            variants.addAll(model.getComposedSchemas().getAnyOf());
+        }
+        final List<String> names = variantNames(variants);
+        for (int i = 0; i < variants.size(); i++) {
+            variants.get(i).vendorExtensions.put("variantName", names.get(i));
+        }
+    }
+
+    /**
+     * The variant names of a union in declaration order: each base name from
+     * {@link #unionVariantBaseName}, with {@code Value} for an empty one, and a numeric suffix
+     * from 2 on every name that an earlier variant already holds.
+     *
+     * @param variants the variants, in declaration order
+     * @return one name per variant
+     */
+    protected final List<String> variantNames(final List<CodegenProperty> variants) {
+        final Set<String> taken = new HashSet<>();
+        final List<String> names = new ArrayList<>();
+        for (final CodegenProperty variant : variants) {
+            final String base = unionVariantBaseName(variant);
+            final String stem = base.isEmpty() ? "Value" : base;
+            String unique = stem;
+            for (int n = 2; !taken.add(unique); n++) {
+                unique = stem + n;
+            }
+            names.add(unique);
+        }
+        return names;
+    }
+
+    /**
      * Exposes the status-to-variant mapping recorded by
      * {@link MultipleSuccessResponsesRule}: {@code hasMultiple2xx},
      * {@code successUnionType}, {@code successResponses} (one row per 2xx
@@ -6684,7 +6758,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 rows.add(row);
             }
             variants.addAll(byType.values());
+            // The success union has one variant per distinct type, named as a union's variants
+            // are (#299), so each row carries the name of its type's variant.
+            final List<CodegenProperty> typed = new ArrayList<>();
+            for (final Map<String, Object> variant : variants) {
+                final CodegenProperty property = new CodegenProperty();
+                property.dataType = (String) variant.get("returnType");
+                typed.add(property);
+            }
+            final List<String> names = variantNames(typed);
+            final Map<String, String> nameByType = new HashMap<>();
+            for (int i = 0; i < variants.size(); i++) {
+                variants.get(i).put("variantName", names.get(i));
+                nameByType.put((String) variants.get(i).get("returnType"), names.get(i));
+            }
             for (int i = 0; i < rows.size(); i++) {
+                rows.get(i).put("variantName", nameByType.get((String) rows.get(i).get("returnType")));
                 rows.get(i).put("isFirst", i == 0);
                 rows.get(i).put("isLast", i == rows.size() - 1);
             }
@@ -11691,6 +11780,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        // Names every union variant before any template renders (#299), so the templates read
+        // vendorExtensions.variantName and no language names a variant on its own.
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                nameUnionVariants(modelMap.getModel());
+            }
+        }
         markWritesNull(result);
         recordByteArrayExample(result);
         final Map<String, String> typeImportMap = getPropertyTypeImportMap();

@@ -34,28 +34,6 @@ func NewReadingLevel(matchedInstances ...any) ReadingLevel {
 	return ReadingLevel{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewInt64ReadingLevel builds the union from a int64 variant.
-func NewInt64ReadingLevel(value int64) ReadingLevel {
-	return ReadingLevel{matchedInstances: []any{value}}
-}
-
-// AsInt64 returns the first retained int64 variant, and false when the union holds none.
-func (o ReadingLevel) AsInt64() (int64, bool) {
-	for _, instance := range o.matchedInstances {
-		if value, ok := instance.(int64); ok {
-			return value, true
-		}
-	}
-	var none int64
-	return none, false
-}
-
-// IsInt64 reports whether the union holds a int64 variant.
-func (o ReadingLevel) IsInt64() bool {
-	_, ok := o.AsInt64()
-	return ok
-}
-
 // NewStringReadingLevel builds the union from a string variant.
 func NewStringReadingLevel(value string) ReadingLevel {
 	return ReadingLevel{matchedInstances: []any{value}}
@@ -75,6 +53,28 @@ func (o ReadingLevel) AsString() (string, bool) {
 // IsString reports whether the union holds a string variant.
 func (o ReadingLevel) IsString() bool {
 	_, ok := o.AsString()
+	return ok
+}
+
+// NewInt64ReadingLevel builds the union from a int64 variant.
+func NewInt64ReadingLevel(value int64) ReadingLevel {
+	return ReadingLevel{matchedInstances: []any{value}}
+}
+
+// AsInt64 returns the first retained int64 variant, and false when the union holds none.
+func (o ReadingLevel) AsInt64() (int64, bool) {
+	for _, instance := range o.matchedInstances {
+		if value, ok := instance.(int64); ok {
+			return value, true
+		}
+	}
+	var none int64
+	return none, false
+}
+
+// IsInt64 reports whether the union holds a int64 variant.
+func (o ReadingLevel) IsInt64() bool {
+	_, ok := o.AsInt64()
 	return ok
 }
 

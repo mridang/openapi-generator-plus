@@ -46,21 +46,21 @@ public class RetentionLength(object value)
     /// <summary>Wraps a <c>string</c> value as this union.</summary>
     /// <param name="value">The variant value.</param>
     /// <returns>A union holding <paramref name="value"/>.</returns>
-    public static RetentionLength FromString(string value)
+    public static RetentionLength FromString2(string value)
     {
         return new RetentionLength(value);
     }
 
     /// <summary>Whether the wrapped variant is a <c>string</c>.</summary>
     /// <returns>True when it is.</returns>
-    public bool IsString()
+    public bool IsString2()
     {
         return ActualInstance is string;
     }
 
     /// <summary>The wrapped variant as a <c>string</c>.</summary>
     /// <returns>The variant, or null when another variant is wrapped.</returns>
-    public string? AsString()
+    public string? AsString2()
     {
         return ActualInstance is string variant ? variant : null;
     }

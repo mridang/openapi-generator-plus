@@ -383,7 +383,7 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 			if err := deserialize(body, &variant); err != nil {
 				return err
 			}
-			*target = New{{#goVariantName}}{{{returnType}}}{{/goVariantName}}{{{vendorExtensions.op.successUnionType}}}(variant)
+			*target = New{{variantName}}{{{vendorExtensions.op.successUnionType}}}(variant)
 			return nil
 {{/isRange}}
 {{/vendorExtensions.op.successResponses}}
@@ -395,7 +395,7 @@ func (a *{{classname}}) {{operationId}}WithHTTPInfo(ctx context.Context, {{#vend
 			if err := deserialize(body, &variant); err != nil {
 				return err
 			}
-			*target = New{{#goVariantName}}{{{returnType}}}{{/goVariantName}}{{{vendorExtensions.op.successUnionType}}}(variant)
+			*target = New{{variantName}}{{{vendorExtensions.op.successUnionType}}}(variant)
 			return nil
 		}
 {{/isRange}}

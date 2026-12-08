@@ -39,40 +39,6 @@ func NewVehicle(actualInstance any) Vehicle {
 	return Vehicle{value: actualInstance}
 }
 
-// NewCarVehicle builds the union from a Car variant.
-func NewCarVehicle(value Car) Vehicle {
-	return Vehicle{value: value}
-}
-
-// AsCar returns the Car variant, and false when the union holds another one.
-func (o Vehicle) AsCar() (Car, bool) {
-	value, ok := o.value.(Car)
-	return value, ok
-}
-
-// IsCar reports whether the union holds a Car variant.
-func (o Vehicle) IsCar() bool {
-	_, ok := o.value.(Car)
-	return ok
-}
-
-// NewTruckVehicle builds the union from a Truck variant.
-func NewTruckVehicle(value Truck) Vehicle {
-	return Vehicle{value: value}
-}
-
-// AsTruck returns the Truck variant, and false when the union holds another one.
-func (o Vehicle) AsTruck() (Truck, bool) {
-	value, ok := o.value.(Truck)
-	return value, ok
-}
-
-// IsTruck reports whether the union holds a Truck variant.
-func (o Vehicle) IsTruck() bool {
-	_, ok := o.value.(Truck)
-	return ok
-}
-
 // MarshalJSON implements the json.Marshaler interface. A value that is not one
 // of the declared variants is rejected rather than sent.
 func (o Vehicle) MarshalJSON() ([]byte, error) {

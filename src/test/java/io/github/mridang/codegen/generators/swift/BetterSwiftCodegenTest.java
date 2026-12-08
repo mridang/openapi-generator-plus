@@ -176,7 +176,7 @@ class BetterSwiftCodegenTest {
             variants.add(variant(dataType));
         }
         model.setComposedSchemas(new CodegenComposedSchemas(null, null, variants, null));
-        BetterSwiftCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
         return variants.stream()
                 .map(v -> (String) v.vendorExtensions.get("variantName"))
                 .collect(Collectors.toList());
@@ -189,7 +189,7 @@ class BetterSwiftCodegenTest {
             variants.add(variant(dataType));
         }
         model.setComposedSchemas(new CodegenComposedSchemas(null, variants, null, null));
-        BetterSwiftCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
         return variants.stream()
                 .map(v -> (String) v.vendorExtensions.get("variantName"))
                 .collect(Collectors.toList());
@@ -434,4 +434,32 @@ class BetterSwiftCodegenTest {
     assertThat(model).contains("public enum AllowanceConfirmedEnum: Codable");
     assertThat(model).contains("init?(rawValue value: Bool)");
   }
+
+    @Test
+    @DisplayName("a classic discriminated base realised as a union names its variants (#299)")
+    void aClassicBaseRealisedAsAUnionNamesItsVariants() {
+        final CodegenModel model = new CodegenModel();
+        model.vendorExtensions.put("x-allof-base", true);
+        model.discriminator = new org.openapitools.codegen.CodegenDiscriminator();
+        model.discriminator.setMappedModels(new java.util.TreeSet<>(List.of(
+                new org.openapitools.codegen.CodegenDiscriminator.MappedModel("car", "Car"),
+                new org.openapitools.codegen.CodegenDiscriminator.MappedModel("truck", "Truck"))));
+        nameUnionVariants(model);
+        assertEquals(
+                List.of("Car", "Truck"),
+                model.getComposedSchemas().getOneOf().stream()
+                        .map(v -> (String) v.vendorExtensions.get("variantName"))
+                        .collect(Collectors.toList()));
+    }
+
+    /** Runs the model through the shared post-processing, which names its union variants (#299). */
+    private static void nameUnionVariants(final CodegenModel model) {
+        model.name = "Union";
+        model.classname = "Union";
+        final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
+        modelMap.setModel(model);
+        final org.openapitools.codegen.model.ModelsMap modelsMap = new org.openapitools.codegen.model.ModelsMap();
+        modelsMap.setModels(List.of(modelMap));
+        new BetterSwiftCodegen().postProcessAllModels(Map.of("Union", modelsMap));
+    }
 }

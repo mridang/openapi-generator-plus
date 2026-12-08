@@ -39,23 +39,6 @@ func NewTally(actualInstance any) Tally {
 	return Tally{value: actualInstance}
 }
 
-// NewMedicationTally builds the union from a Medication variant.
-func NewMedicationTally(value Medication) Tally {
-	return Tally{value: value}
-}
-
-// AsMedication returns the Medication variant, and false when the union holds another one.
-func (o Tally) AsMedication() (Medication, bool) {
-	value, ok := o.value.(Medication)
-	return value, ok
-}
-
-// IsMedication reports whether the union holds a Medication variant.
-func (o Tally) IsMedication() bool {
-	_, ok := o.value.(Medication)
-	return ok
-}
-
 // NewInt32MapTally builds the union from a map[string]int32 variant.
 func NewInt32MapTally(value map[string]int32) Tally {
 	return Tally{value: value}
@@ -70,6 +53,23 @@ func (o Tally) AsInt32Map() (map[string]int32, bool) {
 // IsInt32Map reports whether the union holds a map[string]int32 variant.
 func (o Tally) IsInt32Map() bool {
 	_, ok := o.value.(map[string]int32)
+	return ok
+}
+
+// NewMedicationTally builds the union from a Medication variant.
+func NewMedicationTally(value Medication) Tally {
+	return Tally{value: value}
+}
+
+// AsMedication returns the Medication variant, and false when the union holds another one.
+func (o Tally) AsMedication() (Medication, bool) {
+	value, ok := o.value.(Medication)
+	return value, ok
+}
+
+// IsMedication reports whether the union holds a Medication variant.
+func (o Tally) IsMedication() bool {
+	_, ok := o.value.(Medication)
 	return ok
 }
 

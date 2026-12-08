@@ -84,7 +84,7 @@ public class RetentionLength {
    * @param value the {@code String} variant
    * @return the union holding {@code value}
    */
-  public static RetentionLength ofString(String value) {
+  public static RetentionLength ofString2(String value) {
     return new RetentionLength(value);
   }
 
@@ -93,7 +93,7 @@ public class RetentionLength {
    *
    * @return {@code true} when the wrapped variant is a {@code String}
    */
-  public boolean isString() {
+  public boolean isString2() {
     return actualInstance instanceof String;
   }
 
@@ -102,7 +102,7 @@ public class RetentionLength {
    *
    * @return the variant, or empty when this union holds another variant
    */
-  public java.util.Optional<String> asString() {
+  public java.util.Optional<String> asString2() {
     return actualInstance instanceof String variant
         ? java.util.Optional.of(variant)
         : java.util.Optional.empty();

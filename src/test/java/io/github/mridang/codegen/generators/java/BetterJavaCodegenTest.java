@@ -330,7 +330,7 @@ class BetterJavaCodegenTest {
         model.setComposedSchemas(
                 new CodegenComposedSchemas(List.of(), variants, List.of(), null));
 
-        BetterJavaCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
 
         assertEquals("Reservation", variants.get(0).vendorExtensions.get("variantName"));
         assertEquals("ListOfString", variants.get(1).vendorExtensions.get("variantName"));
@@ -351,7 +351,7 @@ class BetterJavaCodegenTest {
         model.setComposedSchemas(
                 new CodegenComposedSchemas(List.of(), List.of(object, reservation), List.of(), null));
 
-        BetterJavaCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
 
         assertEquals(true, object.vendorExtensions.get("isObjectVariant"));
         assertEquals(false, reservation.vendorExtensions.get("isObjectVariant"));
@@ -787,4 +787,16 @@ class BetterJavaCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+    /** Marks the variants as the model is built, then runs the shared pass that names them (#299). */
+    private static void nameUnionVariants(final CodegenModel model) {
+        BetterJavaCodegen.markUnionVariantFlags(model);
+        model.name = "Union";
+        model.classname = "Union";
+        final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
+        modelMap.setModel(model);
+        final org.openapitools.codegen.model.ModelsMap modelsMap = new org.openapitools.codegen.model.ModelsMap();
+        modelsMap.setModels(List.of(modelMap));
+        new BetterJavaCodegen().postProcessAllModels(java.util.Map.of("Union", modelsMap));
+    }
 }

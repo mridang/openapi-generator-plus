@@ -2120,7 +2120,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 if (referencesDeprecatedMember(model, deprecatedModels)) {
                     modelMap.put("referencesDeprecated", true);
                 }
-                nameUnionVariants(model);
                 markValueTypeReferences(model, tupleTypes);
                 markGuardedRequiredProperties(model);
                 markObsoleteAttribute(model);
@@ -2216,46 +2215,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
         if (any) {
             model.vendorExtensions.put("hasGuardedRequired", true);
-        }
-    }
-
-    /**
-     * Gives every oneOf and anyOf variant a PascalCase name for the typed
-     * {@code From<Variant>}, {@code Is<Variant>} and {@code As<Variant>}
-     * members of the union wrapper: the variant type with every non-letter
-     * and non-digit dropped and each word capitalised, so {@code Reservation}
-     * stays {@code Reservation} and {@code List<string>} becomes
-     * {@code ListString}.
-     */
-    private static void nameUnionVariants(CodegenModel model) {
-        if (model.getComposedSchemas() == null) {
-            return;
-        }
-        nameVariants(model.getComposedSchemas().getOneOf());
-        nameVariants(model.getComposedSchemas().getAnyOf());
-    }
-
-    private static void nameVariants(List<CodegenProperty> variants) {
-        if (variants == null) {
-            return;
-        }
-        for (final CodegenProperty variant : variants) {
-            final StringBuilder name = new StringBuilder();
-            boolean startOfWord = true;
-            final String type = String.valueOf(variant.dataType);
-            for (int i = 0; i < type.length(); i++) {
-                final char c = type.charAt(i);
-                if (Character.isLetterOrDigit(c)) {
-                    name.append(startOfWord ? Character.toUpperCase(c) : c);
-                    startOfWord = false;
-                } else {
-                    startOfWord = true;
-                }
-            }
-            if (variant.vendorExtensions == null) {
-                variant.vendorExtensions = new HashMap<>();
-            }
-            variant.vendorExtensions.put("variantName", name.toString());
         }
     }
 

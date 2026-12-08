@@ -137,22 +137,22 @@ defmodule {{moduleName}}.Models.{{classname}} do
   Wraps a `{{{dataType}}}` as a `{{classname}}`: the union value is the variant itself, so
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
-  @spec from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}({{moduleName}}.Models.{{{dataType}}}.t()) :: {{moduleName}}.Models.{{{dataType}}}.t()
-  def from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(%{__struct__: {{moduleName}}.Models.{{{dataType}}}} = value), do: value
+  @spec from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}({{moduleName}}.Models.{{{dataType}}}.t()) :: {{moduleName}}.Models.{{{dataType}}}.t()
+  def from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(%{__struct__: {{moduleName}}.Models.{{{dataType}}}} = value), do: value
 
-  def from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(value) do
+  def from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(value) do
     raise ArgumentError,
           "Expected a {{{dataType}}} for {{classname}}, got: #{inspect(value)}"
   end
 
   @doc "Whether a built `{{classname}}` value is a `{{{dataType}}}`."
-  @spec {{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}?(t()) :: boolean()
-  def {{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}?({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
+  @spec {{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}?(t()) :: boolean()
+  def {{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}?({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
     do: match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}})
 
   @doc "The `{{{dataType}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
-  @spec as_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(t()) :: {{moduleName}}.Models.{{{dataType}}}.t() | nil
-  def as_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}) do
+  @spec as_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(t()) :: {{moduleName}}.Models.{{{dataType}}}.t() | nil
+  def as_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}) do
     if match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
       do: {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}},
       else: nil
@@ -342,22 +342,22 @@ defmodule {{moduleName}}.Models.{{classname}} do
   Wraps a `{{{dataType}}}` as a `{{classname}}`: the union value is the variant itself, so
   this checks the type and returns it. Raises `ArgumentError` for any other value.
   """
-  @spec from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}({{moduleName}}.Models.{{{dataType}}}.t()) :: {{moduleName}}.Models.{{{dataType}}}.t()
-  def from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(%{__struct__: {{moduleName}}.Models.{{{dataType}}}} = value), do: value
+  @spec from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}({{moduleName}}.Models.{{{dataType}}}.t()) :: {{moduleName}}.Models.{{{dataType}}}.t()
+  def from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(%{__struct__: {{moduleName}}.Models.{{{dataType}}}} = value), do: value
 
-  def from_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(value) do
+  def from_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(value) do
     raise ArgumentError,
           "Expected a {{{dataType}}} for {{classname}}, got: #{inspect(value)}"
   end
 
   @doc "Whether a built `{{classname}}` value is a `{{{dataType}}}`."
-  @spec {{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}?(t()) :: boolean()
-  def {{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}?({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
+  @spec {{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}?(t()) :: boolean()
+  def {{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}?({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
     do: match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}})
 
   @doc "The `{{{dataType}}}` variant of a built `{{classname}}` value, or `nil` when it is another variant."
-  @spec as_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}(t()) :: {{moduleName}}.Models.{{{dataType}}}.t() | nil
-  def as_{{#lambda.elixirSnake}}{{{dataType}}}{{/lambda.elixirSnake}}({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}) do
+  @spec as_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}(t()) :: {{moduleName}}.Models.{{{dataType}}}.t() | nil
+  def as_{{#lambda.elixirSnake}}{{vendorExtensions.variantName}}{{/lambda.elixirSnake}}({{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}) do
     if match?(%{__struct__: {{moduleName}}.Models.{{{dataType}}}}, {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}}),
       do: {{#lambda.elixirSnake}}{{classname}}{{/lambda.elixirSnake}},
       else: nil

@@ -1694,7 +1694,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 }
             }
         }
-        nameUnionVariants(model);
+        markUnionVariantFlags(model);
         /* requiredVars are copies of the properties the hook above decorated, so they are
          * decorated here for the required-argument constructor. */
         for (final CodegenProperty required : model.requiredVars) {
@@ -1733,12 +1733,29 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Names the variants of a oneOf or anyOf union for the typed factories and accessors
-     * (F878): {@code variantName} is the Java type name as an identifier part
-     * ({@code Reservation}, {@code ListOfString}), and {@code isPlainVariant} is true when
-     * the variant is a bare class name, so an {@code instanceof} test is legal for it.
+     * The Java spelling of a union variant's base name (F878, #299): {@code List<String>} is
+     * {@code ListOfString} and {@code byte[]} is {@code ByteArray}, so the shared walker numbers
+     * {@code String} and {@code String2}. An absent type is {@code Object}.
      */
-    static void nameUnionVariants(CodegenModel model) {
+    @Override
+    protected String unionVariantBaseName(final CodegenProperty variant) {
+        final String type = variant.dataType == null ? "Object" : variant.dataType;
+        final StringBuilder name = new StringBuilder();
+        for (final String word :
+                type.replace("[]", " Array ").replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
+            if (!word.isEmpty()) {
+                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            }
+        }
+        return name.toString();
+    }
+
+    /**
+     * Marks the variants of a oneOf or anyOf union for the typed factories and accessors (F878):
+     * {@code isPlainVariant} is true when the variant is a bare class name, so an
+     * {@code instanceof} test is legal for it. The names come from the shared walker.
+     */
+    static void markUnionVariantFlags(CodegenModel model) {
         if (model.getComposedSchemas() == null) {
             return;
         }
@@ -1752,14 +1769,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         for (final List<CodegenProperty> variants : unions) {
             for (final CodegenProperty variant : variants) {
                 final String type = variant.dataType == null ? "Object" : variant.dataType;
-                final StringBuilder name = new StringBuilder();
-                for (final String word :
-                        type.replace("[]", " Array ").replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
-                    if (!word.isEmpty()) {
-                        name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
-                    }
-                }
-                variant.vendorExtensions.put("variantName", name.length() == 0 ? "Value" : name.toString());
                 variant.vendorExtensions.put("isPlainVariant", type.matches("[A-Za-z_][A-Za-z0-9_.]*"));
                 /* Object accepts every non-null value, so its test is a null check: Error Prone
                  * (BadInstanceof) rejects instanceof Object as equivalent to a null check. */

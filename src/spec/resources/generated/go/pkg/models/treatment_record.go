@@ -34,28 +34,6 @@ func NewTreatmentRecord(matchedInstances ...any) TreatmentRecord {
 	return TreatmentRecord{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewMedicationTreatmentRecord builds the union from a Medication variant.
-func NewMedicationTreatmentRecord(value Medication) TreatmentRecord {
-	return TreatmentRecord{matchedInstances: []any{value}}
-}
-
-// AsMedication returns the first retained Medication variant, and false when the union holds none.
-func (o TreatmentRecord) AsMedication() (Medication, bool) {
-	for _, instance := range o.matchedInstances {
-		if value, ok := instance.(Medication); ok {
-			return value, true
-		}
-	}
-	var none Medication
-	return none, false
-}
-
-// IsMedication reports whether the union holds a Medication variant.
-func (o TreatmentRecord) IsMedication() bool {
-	_, ok := o.AsMedication()
-	return ok
-}
-
 // NewSurgeryTreatmentRecord builds the union from a Surgery variant.
 func NewSurgeryTreatmentRecord(value Surgery) TreatmentRecord {
 	return TreatmentRecord{matchedInstances: []any{value}}
@@ -75,6 +53,28 @@ func (o TreatmentRecord) AsSurgery() (Surgery, bool) {
 // IsSurgery reports whether the union holds a Surgery variant.
 func (o TreatmentRecord) IsSurgery() bool {
 	_, ok := o.AsSurgery()
+	return ok
+}
+
+// NewMedicationTreatmentRecord builds the union from a Medication variant.
+func NewMedicationTreatmentRecord(value Medication) TreatmentRecord {
+	return TreatmentRecord{matchedInstances: []any{value}}
+}
+
+// AsMedication returns the first retained Medication variant, and false when the union holds none.
+func (o TreatmentRecord) AsMedication() (Medication, bool) {
+	for _, instance := range o.matchedInstances {
+		if value, ok := instance.(Medication); ok {
+			return value, true
+		}
+	}
+	var none Medication
+	return none, false
+}
+
+// IsMedication reports whether the union holds a Medication variant.
+func (o TreatmentRecord) IsMedication() bool {
+	_, ok := o.AsMedication()
 	return ok
 }
 
