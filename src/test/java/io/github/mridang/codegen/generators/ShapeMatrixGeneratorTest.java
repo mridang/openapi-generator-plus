@@ -33,15 +33,15 @@ class ShapeMatrixGeneratorTest {
 
   /**
    * The required pairs of a 3.1 document: the sum over every two parameters of the product of their
-   * domains (64 features, 26 slots, 14 name styles and four flags), less the 15 refused pairs.
+   * domains (71 features, 26 slots, 14 name styles and four flags), less the 15 refused pairs.
    */
-  private static final long REQUIRED_PAIRS_3_1 = 3765;
+  private static final long REQUIRED_PAIRS_3_1 = 4101;
 
   /**
-   * The required pairs of a 3.2 document: the same sum with 30 slots (116 values in all), less the
+   * The required pairs of a 3.2 document: the same sum with 30 slots (123 values in all), less the
    * 15 refused pairs.
    */
-  private static final long REQUIRED_PAIRS_3_2 = 4109;
+  private static final long REQUIRED_PAIRS_3_2 = 4473;
 
   /** The JSON pointer of the example object of the 3.2 example operation. */
   private static final String EXAMPLE =
@@ -319,6 +319,40 @@ class ShapeMatrixGeneratorTest {
       assertTrue(
           written.at("/components/schemas/FixedRc14Alias/properties/set/uniqueItems").asBoolean(),
           version + " FixedRc14Alias set");
+      assertEquals(
+          "#/components/schemas/AnchorPrimitive",
+          written
+              .at(
+                  "/components/schemas/FixedRc14Alias/properties/arrayOfMaps/items"
+                      + "/additionalProperties/$ref")
+              .asText(),
+          version + " FixedRc14Alias array of maps");
+      assertEquals(
+          "#/components/schemas/AnchorPrimitive",
+          written
+              .at(
+                  "/components/schemas/FixedRc14Alias/properties/mapOfArrays/additionalProperties"
+                      + "/items/$ref")
+              .asText(),
+          version + " FixedRc14Alias map of arrays");
+      assertEquals(
+          "#/components/schemas/AnchorInteger",
+          written.at("/components/schemas/FixedRc14Alias/properties/integer/$ref").asText(),
+          version + " FixedRc14Alias integer alias");
+      assertEquals(
+          "#/components/schemas/AnchorFormatted",
+          written.at("/components/schemas/FixedRc14Alias/properties/formatted/$ref").asText(),
+          version + " FixedRc14Alias formatted alias");
+      assertTrue(
+          written.at("/components/schemas/FixedRc15Set/uniqueItems").asBoolean(),
+          version + " FixedRc15Set");
+      assertEquals(
+          "#/components/schemas/FixedRc15Enum",
+          written.at("/components/schemas/FixedRc15Set/items/$ref").asText(),
+          version + " FixedRc15Set items");
+      assertTrue(
+          written.at("/components/schemas/FixedRc15Enum/properties/flag/enum/0").asBoolean(),
+          version + " FixedRc15Enum flag");
       assertEquals(
           "#/components/schemas/AnchorPrimitive",
           written

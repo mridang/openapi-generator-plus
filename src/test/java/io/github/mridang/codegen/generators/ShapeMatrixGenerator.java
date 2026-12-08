@@ -422,6 +422,12 @@ public final class ShapeMatrixGenerator {
         "AnchorModel-2",
         obj("type", "object", "properties", obj("label", obj("type", "string"))));
     component(em, "AnchorPrimitive", obj("type", "string", "maxLength", 10));
+    component(em, "AnchorInteger", obj("type", "integer"));
+    component(
+        em,
+        "AnchorFormatted",
+        obj("type", "string", "format", "uuid", "pattern", "^[0-9a-f-]+$"));
+    component(em, "AnchorBoolean", obj("type", "boolean", "enum", list(true)));
     component(em, "AnchorEnum", obj("type", "string", "enum", list("alpha", "beta")));
     component(em, "AnchorEnum-2", obj("type", "string", "enum", list("Open", "open", "OPEN")));
     component(em, "AnchorFreeObject", obj("type", "object", "additionalProperties", true));
@@ -603,7 +609,38 @@ public final class ShapeMatrixGenerator {
                 "direct", ref("AnchorPrimitive"),
                 "items", obj("type", "array", "items", ref("AnchorPrimitive")),
                 "set", obj("type", "array", "uniqueItems", true, "items", ref("AnchorPrimitive")),
-                "map", obj("type", "object", "additionalProperties", ref("AnchorPrimitive")))));
+                "map", obj("type", "object", "additionalProperties", ref("AnchorPrimitive")),
+                "arrayOfMaps",
+                    obj(
+                        "type",
+                        "array",
+                        "items",
+                        obj("type", "object", "additionalProperties", ref("AnchorPrimitive"))),
+                "mapOfArrays",
+                    obj(
+                        "type",
+                        "object",
+                        "additionalProperties",
+                        obj("type", "array", "items", ref("AnchorPrimitive"))),
+                "integer", ref("AnchorInteger"),
+                "formatted", ref("AnchorFormatted"))));
+    component(
+        em,
+        "FixedRc15Enum",
+        obj(
+            "type",
+            "object",
+            "required",
+            list("flag"),
+            "properties",
+            obj(
+                "flag", obj("type", "boolean", "enum", list(true)),
+                "ratio", obj("type", "number", "enum", list(1.5, 2.5)),
+                "anchor", ref("AnchorBoolean"))));
+    component(
+        em,
+        "FixedRc15Set",
+        obj("type", "array", "uniqueItems", true, "items", ref("FixedRc15Enum")));
     component(
         em,
         DOTTED_NAME,
@@ -644,6 +681,8 @@ public final class ShapeMatrixGenerator {
                 "rc11Loop", ref("AnchorUnionLoopA"),
                 "rc14", ref("FixedRc14Alias"),
                 "rc18", ref(DOTTED_NAME),
+                "rc15", ref("FixedRc15Enum"),
+                "rc15Set", ref("FixedRc15Set"),
                 "form", ref("FixedForm"))));
     em.paths.put(
         "/fixed/shapes",
@@ -1280,7 +1319,8 @@ public final class ShapeMatrixGenerator {
             "maxItems",
             "minProperties",
             "maxProperties",
-            "exclusiveMinimum")) {
+            "exclusiveMinimum",
+            "exclusiveMaximum")) {
       if (node.has(keyword)) {
         out.add(keyword);
       }

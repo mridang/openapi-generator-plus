@@ -16,12 +16,13 @@ import java.util.function.Supplier;
  * parameters, in covering-array order, are:
  *
  * <ol>
- *   <li>{@link Feature}: 64 schema features, every type and format the generator maps (see
- *       docs/types.md), enums, constants, unions with and without a discriminator, references
- *       (including references to suffixed component keys and to named scalar aliases), recursion
- *       (self, through a union variant and between two objects), containers with bounds,
- *       free-form objects, schema-level examples, exclusive bounds, nullable type arrays and allOf
- *       over one reference to a union of each kind;
+ *   <li>{@link Feature}: 71 schema features, every type and format the generator maps (see
+ *       docs/types.md), enums of strings, integers, booleans (one value and two) and numbers,
+ *       constants, unions with and without a discriminator, references (including references to
+ *       suffixed component keys, to boolean enums and to named scalar aliases of string, integer
+ *       and formatted string), recursion (self, through a union variant and between two objects),
+ *       containers with bounds, free-form objects, schema-level examples, exclusive bounds in both
+ *       directions, nullable type arrays and allOf over one reference to a union of each kind;
  *   <li>{@link Slot}: 26 places in a 3.1 document (30 in a 3.2 document): component root, object
  *       property (required, optional, read-only, write-only), array item, nested array item, map
  *       value, nested map value, oneOf, anyOf and allOf members (inline and referenced),
@@ -44,9 +45,10 @@ import java.util.function.Supplier;
  * segment, a header or a cookie name, so it is refused at those slots. Those {@value
  * #REJECTED_SLOTS_3_1} pairs of unicode with a rejecting slot are excluded from the required pairs
  * and counted by the test, never dropped silently. Every other pair is required. With that count,
- * a 3.1 document has 3765 required pairs and a 3.2 document 4109. These totals come from the sizes
+ * a 3.1 document has 4101 required pairs and a 3.2 document 4473. These totals come from the sizes
  * of the catalogues: the sum over every two parameters of the product of their domains, less the
- * refused pairs.
+ * refused pairs. Each feature value adds 48 pairs to a 3.1 document and 52 to a 3.2 document, the
+ * sizes of the other parameters.
  *
  * <p>A covering array guarantees that each required pair appears in some row. It does not
  * guarantee three-way shapes, so the exact trigger shapes of the benchmark root causes and the
@@ -58,9 +60,10 @@ import java.util.function.Supplier;
  * writes the exact shape. An entry the grammar matrix does not produce is marked "not covered".
  *
  * <ul>
- *   <li>RC-1 array items and $ref free-form maps lose the map type: {@code ARRAY_OF_FREE_OBJECT_REF},
- *       {@code REF_FREE_OBJECT} and {@code FREE_FORM_OBJECT} at {@code ARRAY_ITEM}, {@code
- *       ONE_OF_INLINE} and {@code ONE_OF_REFERENCED}; fixed block {@code FixedRc1Union}.
+ *   <li>RC-1 array items and $ref free-form maps lose the map type: {@code
+ *       ARRAY_OF_FREE_OBJECT_REF}, {@code REF_FREE_OBJECT} and {@code FREE_FORM_OBJECT} at {@code
+ *       ARRAY_ITEM}, {@code ONE_OF_INLINE} and {@code ONE_OF_REFERENCED}; fixed block {@code
+ *       FixedRc1Union}.
  *   <li>RC-2 union member names come from the untyped list: {@code ANY_OF_REF_PAIR}, {@code
  *       ONE_OF_PRIMITIVES} and {@code ARRAY_OF_UNION} at {@code ONE_OF_REFERENCED} and {@code
  *       ANY_OF_REFERENCED} with {@code HYPHEN_SUFFIX}, {@code DOT_SEGMENT}, {@code DIGIT_LEADING}
@@ -100,12 +103,17 @@ import java.util.function.Supplier;
  *   <li>RC-14 named scalar alias used in a container gets no class: {@code REF_SCALAR_ALIAS} at
  *       {@code ARRAY_ITEM}, {@code NESTED_ARRAY_ITEM}, {@code MAP_VALUE} and {@code
  *       NESTED_MAP_VALUE}; fixed block {@code FixedRc14Alias}, which holds the direct property,
- *       the array items, the uniqueItems set and the map value of one alias in one model.
+ *       the array items, the uniqueItems set, the map value, the array of maps, the map of arrays
+ *       and the integer and formatted aliases of one model.
+ *   <li>RC-15 single-valued inline boolean enum in a struct that derives Eq and Hash: {@code
+ *       ENUM_BOOLEAN_SINGLE} (enum [true]) at {@code PROPERTY_REQUIRED}; the struct in a Set is
+ *       written only in the fixed blocks {@code FixedRc15Enum} and {@code FixedRc15Set}.
  * </ul>
  *
- * <p>The gap list of the benchmark analysis (its section "Gaps in the shape matrix", 23 numbered
- * gaps; its header says sixteen, which the list does not match). Each gap maps to its dimensions
- * and its fixed block.
+ * <p>The gap list of the benchmark analysis (its section "Gaps in the shape matrix", 24 numbered
+ * gaps; its header says sixteen, which the list does not match). Gap 12 is a gate that no matrix
+ * dimension can express, so it has no row. Each other gap maps to its dimensions and its fixed
+ * block.
  *
  * <ul>
  *   <li>Gap 1 (union member kinds: arrays of primitives, objects, free-form objects and inline
@@ -161,22 +169,28 @@ import java.util.function.Supplier;
  *   <li>Gap 20 (array of an inline enum with no component name): {@code ENUM_STRING} at {@code
  *       ARRAY_ITEM}.
  *   <li>Gap 21 (named scalar alias with a $ref in every container path, and as a map value): {@code
- *       REF_SCALAR_ALIAS} at {@code ARRAY_ITEM}, {@code NESTED_ARRAY_ITEM}, {@code MAP_VALUE} and
- *       {@code NESTED_MAP_VALUE}; fixed block {@code FixedRc14Alias}.
+ *       REF_SCALAR_ALIAS}, {@code REF_INTEGER_ALIAS} (no enum) and {@code REF_FORMATTED_ALIAS} (a
+ *       format and a pattern) at {@code ARRAY_ITEM}, {@code NESTED_ARRAY_ITEM}, {@code MAP_VALUE}
+ *       and {@code NESTED_MAP_VALUE}; fixed block {@code FixedRc14Alias}, which also holds an
+ *       array of maps (AM) and a map of arrays (MA) of the string alias.
  *   <li>Gap 22 (a uniqueItems set): {@code ARRAY_UNIQUE_ITEMS} at every slot, and the set of a
  *       named alias in {@code FixedRc14Alias}.
  *   <li>Gap 23 (a $ref to a named scalar alias as a direct property and as container items in the
  *       same model): fixed block {@code FixedRc14Alias}.
+ *   <li>Gap 24 (boolean enums, including the single value enum [true], and number enums, inline and
+ *       behind a $ref, inside an object in a Set): {@code ENUM_BOOLEAN_SINGLE}, {@code
+ *       ENUM_BOOLEAN}, {@code ENUM_NUMBER} and {@code ENUM_REF_BOOLEAN} (the component {@code
+ *       AnchorBoolean}); fixed blocks {@code FixedRc15Enum} and {@code FixedRc15Set}.
  * </ul>
  *
  * <p>Design-list keywords with no gap number: {@code SCHEMA_EXAMPLES}, {@code ARRAY_BOUNDS} (minItems
  * and maxItems), {@code OBJECT_BOUNDS} (minProperties and maxProperties), {@code NUMBER_EXCLUSIVE}
- * (exclusiveMinimum), {@code MAP_EMPTY_SCHEMA} (additionalProperties {}), {@code
- * MUTUAL_RECURSION_REF} (two objects that name each other), the formats {@code STRING_BYTE}, {@code
- * STRING_TIME}, {@code STRING_EMAIL}, {@code STRING_HOSTNAME}, {@code STRING_IPV6}, {@code
- * NUMBER_PLAIN} and {@code NUMBER_DECIMAL}, and the 3.2 references in the fixed block {@code refs}
- * (a $ref to components.pathItems, a $ref to components.parameters, a querystring parameter in
- * components, and a $ref to the document's own absolute $self URL).
+ * (exclusiveMinimum), {@code NUMBER_EXCLUSIVE_MAXIMUM} (exclusiveMaximum), {@code MAP_EMPTY_SCHEMA}
+ * (additionalProperties {}), {@code MUTUAL_RECURSION_REF} (two objects that name each other), the
+ * formats {@code STRING_BYTE}, {@code STRING_TIME}, {@code STRING_EMAIL}, {@code STRING_HOSTNAME},
+ * {@code STRING_IPV6}, {@code NUMBER_PLAIN} and {@code NUMBER_DECIMAL}, and the 3.2 references in
+ * the fixed block {@code refs} (a $ref to components.pathItems, a $ref to components.parameters, a
+ * querystring parameter in components, and a $ref to the document's own absolute $self URL).
  */
 final class ShapeMatrixDimensions {
 
@@ -250,7 +264,7 @@ final class ShapeMatrixDimensions {
   }
 
   /**
-   * The schema features: 64 values. Each one builds a fresh schema, carries a default value of its
+   * The schema features: 71 values. Each one builds a fresh schema, carries a default value of its
    * own type, and lists the facts the parsed model must still carry (see {@link Row}).
    */
   enum Feature {
@@ -299,15 +313,31 @@ final class ShapeMatrixDimensions {
     NUMBER_DECIMAL(() -> obj("type", "number", "format", "decimal"), 1.5, "format:decimal"),
     NUMBER_EXCLUSIVE(
         () -> obj("type", "number", "exclusiveMinimum", 0), 1.5, "type:number", "exclusiveMinimum"),
+    NUMBER_EXCLUSIVE_MAXIMUM(
+        () -> obj("type", "number", "exclusiveMaximum", 9),
+        1.5,
+        "type:number",
+        "exclusiveMaximum"),
     BOOLEAN(() -> obj("type", "boolean"), true, "type:boolean"),
     ENUM_STRING(() -> obj("type", "string", "enum", ENUM_VALUES), "Open", "enum", "type:string"),
     ENUM_INTEGER(() -> obj("type", "integer", "enum", list(1, 2, 3)), 1, "enum", "type:integer"),
+    ENUM_BOOLEAN_SINGLE(
+        () -> obj("type", "boolean", "enum", list(true)), true, "enum", "type:boolean"),
+    ENUM_BOOLEAN(
+        () -> obj("type", "boolean", "enum", list(true, false)), true, "enum", "type:boolean"),
+    ENUM_NUMBER(() -> obj("type", "number", "enum", list(1.5, 2.5)), 1.5, "enum", "type:number"),
     CONST(() -> obj("type", "string", "const", "fixed"), "fixed", "type:string"),
     ENUM_REF(() -> ref("AnchorEnum"), "alpha", "ref:AnchorEnum"),
     ENUM_REF_SUFFIXED(() -> ref("AnchorEnum-2"), "Open", "ref:AnchorEnum-2"),
+    ENUM_REF_BOOLEAN(() -> ref("AnchorBoolean"), true, "ref:AnchorBoolean"),
     REF_MODEL(() -> ref("AnchorModel"), obj("id", "x"), "ref:AnchorModel"),
     REF_MODEL_SUFFIXED(() -> ref("AnchorModel-2"), obj("label", "x"), "ref:AnchorModel-2"),
     REF_SCALAR_ALIAS(() -> ref("AnchorPrimitive"), "text", "ref:AnchorPrimitive"),
+    REF_INTEGER_ALIAS(() -> ref("AnchorInteger"), 3, "ref:AnchorInteger"),
+    REF_FORMATTED_ALIAS(
+        () -> ref("AnchorFormatted"),
+        "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+        "ref:AnchorFormatted"),
     REF_FREE_OBJECT(() -> ref("AnchorFreeObject"), obj("k", "v"), "ref:AnchorFreeObject"),
     REF_WITH_SIBLINGS(
         () -> obj("$ref", SCHEMA_REF + "AnchorModel", "title", "Titled"),
