@@ -480,4 +480,14 @@ class BetterElixirCodegenTest {
     codegen.postProcessModelProperty(model, outer);
     assertEquals("[", outer.vendorExtensions.get("enumArrayOpen"));
   }
+
+  @Test
+  @DisplayName("an enum of a property with a leading underscore is named as an Elixir alias")
+  void anEnumOfAnUnderscorePropertyIsAnAlias() {
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.name = "__refvalue";
+    property.nameInPascalCase = "Refvalue";
+    assertEquals("RefvalueEnum", new BetterElixirCodegen().toEnumName(property));
+  }
 }

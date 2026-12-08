@@ -2101,4 +2101,15 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
         return -1;
     }
+
+    /**
+     * An enum of a property with a leading underscore ({@code __refvalue}) would be the module
+     * {@code __refvalueEnum}. An Elixir alias starts with an upper-case letter, so the name is the
+     * property's PascalCase form instead ({@code RefvalueEnum}).
+     */
+    @Override
+    public String toEnumName(CodegenProperty property) {
+        final String name = super.toEnumName(property);
+        return name.startsWith("_") ? property.nameInPascalCase + "Enum" : name;
+    }
 }
