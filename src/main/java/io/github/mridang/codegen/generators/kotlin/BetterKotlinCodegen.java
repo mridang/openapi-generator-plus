@@ -1201,6 +1201,24 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return pascalAuthFilename(stem, ".kt");
     }
 
+    /**
+     * An enum-typed discriminator default is the enum entry with the mapping's wire value, because a
+     * string does not satisfy the enum type (initializer type mismatch in Kotlin).
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
+        if (!prop.isEnum && !prop.isEnumRef) {
+            return literal;
+        }
+        final String member = enumMemberForQuotedLiteral(prop, literal);
+        if (member == null) {
+            return null;
+        }
+        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
+        return enumType + "." + member;
+    }
+
     /** Kotlin hard keywords, which a client argument named after a scheme must back-quote. */
     private static final Set<String> KOTLIN_HARD_KEYWORDS = Set.of(
             "as", "break", "class", "continue", "do", "else", "false", "for", "fun", "if", "in",
