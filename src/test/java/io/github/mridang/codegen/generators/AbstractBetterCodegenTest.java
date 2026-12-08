@@ -21,6 +21,7 @@ import io.github.mridang.codegen.generators.python.BetterPythonCodegen;
 import io.github.mridang.codegen.generators.ruby.BetterRubyCodegen;
 import io.github.mridang.codegen.generators.rust.BetterRustCodegen;
 import io.github.mridang.codegen.generators.swift.BetterSwiftCodegen;
+import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import javax.annotation.Nullable;
@@ -4183,5 +4184,20 @@ class AbstractBetterCodegenTest {
             classes.stream().map(c -> c.toLowerCase(Locale.ROOT)).distinct().count(),
             classes.toString());
         assertEquals("Status", classes.get(0));
+    }
+
+    @Test
+    @DisplayName("a model file is named after the class its schema maps to, numbered the same way")
+    void modelFileNamesFollowTheUniqueClassNames() {
+        final AbstractBetterCodegen java = codegen("java");
+        java.assignUniqueModelNames(List.of("Status", "status", "STATUS"));
+        final String template = "models/model.mustache";
+        final String suffix = java.modelTemplateFiles().get(template);
+        assertTrue(
+            java.modelFilename(template, "status", "out").endsWith(File.separator + "Status2" + suffix),
+            java.modelFilename(template, "status", "out"));
+        assertTrue(
+            java.modelFilename(template, "STATUS", "out").endsWith(File.separator + "STATUS3" + suffix),
+            java.modelFilename(template, "STATUS", "out"));
     }
 }

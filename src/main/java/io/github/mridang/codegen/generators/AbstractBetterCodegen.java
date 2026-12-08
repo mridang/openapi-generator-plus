@@ -4865,6 +4865,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The model file of a schema: the file is named after the class the schema's name maps to. The
+     * openapi-generator default numbers the file name by its own case-insensitive count of the
+     * schema key, which need not agree with the class, so a file and the class it holds drifted
+     * apart (Status0.java holding class Status2). The class names are already unique without regard
+     * to case, so the file name needs no counter.
+     */
+    @Override
+    public String modelFilename(String templateName, String modelName) {
+        final String suffix = modelTemplateFiles().get(templateName);
+        return modelFileFolder() + File.separator + toModelFilename(modelName) + suffix;
+    }
+
+    @Override
+    public String modelFilename(String templateName, String modelName, String outputDir) {
+        final String suffix = modelTemplateFiles().get(templateName);
+        return outputDir + File.separator + toModelFilename(modelName) + suffix;
+    }
+
+    /**
      * Converts an API tag name to its filename. If
      * {@link #getFilenameCasing()} returns a convention, applies
      * it to the API class name; otherwise returns the API class
