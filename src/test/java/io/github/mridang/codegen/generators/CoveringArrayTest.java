@@ -48,7 +48,9 @@ class CoveringArrayTest {
   @Test
   void theSameDomainsAndConstraintGiveTheSameRows() {
     int[] domains = {5, 4, 3, 2};
-    CoveringArray.Constraint skew = (a, va, b, vb) -> !(a == 0 && va == 3 && b == 2);
+    // Forbids one pair only: parameter 0 at 3 with parameter 2 at 2. Forbidding parameter 0 at 3
+    // with every value of parameter 2 would leave no row for it, which the builder reports instead.
+    CoveringArray.Constraint skew = (a, va, b, vb) -> !(a == 0 && va == 3 && b == 2 && vb == 2);
     List<int[]> first = CoveringArray.build(domains, skew).rows();
     List<int[]> second = CoveringArray.build(domains, skew).rows();
     assertEquals(first.size(), second.size());
