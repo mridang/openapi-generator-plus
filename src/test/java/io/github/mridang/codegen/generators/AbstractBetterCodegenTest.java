@@ -4147,4 +4147,22 @@ class AbstractBetterCodegenTest {
         }
         assertAll(checks);
     }
+    @Test
+    @DisplayName("properties that collide after casing get distinct identifiers and keep their wire names")
+    void propertiesThatCollideAfterCasingGetDistinctNames() {
+        final io.swagger.v3.oas.models.media.ObjectSchema schema =
+                new io.swagger.v3.oas.models.media.ObjectSchema();
+        schema.addProperty("name", new StringSchema());
+        schema.addProperty("Name", new StringSchema());
+        schema.addProperty("NAME", new StringSchema());
+        final CodegenModel model = new BetterCSharpCodegen().fromModel("CaseFields", schema);
+        final java.util.Set<String> identifiers = new java.util.HashSet<>();
+        final List<String> wireNames = new ArrayList<>();
+        for (final CodegenProperty property : model.vars) {
+            identifiers.add(property.name.toLowerCase(Locale.ROOT));
+            wireNames.add(property.baseName);
+        }
+        assertEquals(3, identifiers.size(), "identifiers: " + identifiers);
+        assertEquals(List.of("name", "Name", "NAME"), wireNames);
+    }
 }

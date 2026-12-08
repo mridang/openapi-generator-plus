@@ -3513,7 +3513,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 unevaluatedPropertiesFalseSchemas.add(name);
             }
         }
-        final CodegenModel built = super.fromModel(name, schema);
+        final PropertyVarNames enclosingVarNames = propertyVarNames;
+        propertyVarNames = new PropertyVarNames();
+        final CodegenModel built;
+        try {
+            built = super.fromModel(name, schema);
+        } finally {
+            propertyVarNames = enclosingVarNames;
+        }
         if (built != null) {
             populateTypedAdditionalProperties(built, schema);
             markDiscriminatorDefault(name, built);
@@ -4657,12 +4664,59 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toVarName(String name) {
-        name = digitLeadingFallback(sanitizeName(name));
-        name = applyVarNameCasing(name);
-        if (shouldEscapeReservedVarName(name)) {
-            name = escapeReservedWord(name);
+        final String cased = casedVarName(name);
+        if (propertyVarNames == null || !namingProperty) {
+            return cased;
         }
-        return name;
+        // One-shot: the first name a property asks for is the property's own name; any later
+        // name in the same build (an inline enum, a default) is not a property and is not registered.
+        namingProperty = false;
+        return propertyVarNames.assign(name, cased);
+    }
+
+    /** The variable name of {@code name} before any collision within its model is resolved. */
+    private String casedVarName(String name) {
+        String result = digitLeadingFallback(sanitizeName(name));
+        result = applyVarNameCasing(result);
+        if (shouldEscapeReservedVarName(result)) {
+            result = escapeReservedWord(result);
+        }
+        return result;
+    }
+
+    /**
+     * The variable names of the model whose properties are being built. Two wire names that
+     * become the same identifier (C# {@code Name} and {@code name}, PHP {@code End} and
+     * {@code end}, Rust {@code name} and {@code Name}) would declare one member twice, so the
+     * later one takes the next free suffix. The wire name is kept by the property's baseName, and
+     * a name that does not collide is unchanged.
+     */
+    @Nullable private PropertyVarNames propertyVarNames;
+
+    /** True only while a property's own name is being built (the first name it asks for). */
+    private boolean namingProperty;
+
+    /** How many {@code fromProperty} calls are open, so the outermost one is the model property. */
+    private int propertyDepth;
+
+    /** Resolves the identifiers of one model's properties, unique without regard to case. */
+    static final class PropertyVarNames {
+        private final Map<String, String> byWireName = new HashMap<>();
+        private final Set<String> taken = new HashSet<>();
+
+        String assign(String wireName, String cased) {
+            final String known = byWireName.get(wireName);
+            if (known != null) {
+                return known;
+            }
+            String unique = cased;
+            for (int n = 2; taken.contains(unique.toLowerCase(Locale.ROOT)); n++) {
+                unique = cased + n;
+            }
+            taken.add(unique.toLowerCase(Locale.ROOT));
+            byWireName.put(wireName, unique);
+            return unique;
+        }
     }
 
     /**
@@ -9610,8 +9664,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     public CodegenProperty fromProperty(
             String name, Schema p, boolean required, boolean schemaIsFromAdditionalProperties) {
-        final CodegenProperty property =
-                super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
+        // Only the outermost call names the model's property; an array's item or a nested
+        // inline schema is built inside it and names something else.
+        final boolean outermost = propertyDepth == 0;
+        propertyDepth++;
+        namingProperty = outermost;
+        final CodegenProperty property;
+        try {
+            property = super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
+        } finally {
+            propertyDepth--;
+            namingProperty = false;
+        }
         renameMemberNamedLikeItsType(property);
         capturePropertyPluralExamples(property, p);
         applyConstAsSingleValueEnum(property, p);
