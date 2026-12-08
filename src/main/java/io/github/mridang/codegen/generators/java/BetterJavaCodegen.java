@@ -2484,4 +2484,13 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     private static boolean isSetCookie(final String name) {
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
+
+    /**
+     * Each model declares a nested static class Builder, and Java rejects a nested class with the
+     * name of its enclosing class, so a model named Builder takes the Model suffix.
+     */
+    @Override
+    protected Set<String> sdkOwnTypeNames() {
+        return Set.of("Builder");
+    }
 }

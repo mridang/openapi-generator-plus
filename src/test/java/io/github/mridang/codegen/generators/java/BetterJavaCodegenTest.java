@@ -808,4 +808,12 @@ class BetterJavaCodegenTest {
         assertEquals("InputStream", codegen.getSchemaType(new io.swagger.v3.oas.models.media.StringSchema().format("binary")));
     }
 
+
+  @Test
+  @DisplayName("a model named Builder takes the Model suffix, because each model nests a Builder class")
+  void aModelNamedBuilderGetsTheSuffix() {
+    final BetterJavaCodegen codegen = new BetterJavaCodegen();
+    assertEquals("BuilderModel", codegen.toModelName("Builder"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
 }
