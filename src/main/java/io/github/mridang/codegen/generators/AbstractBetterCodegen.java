@@ -8731,6 +8731,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // block can reference the OUTER property name ({{name}}) together with the
         // value type without descending into the {{#items}} scope (where {{name}}
         // would resolve to the synthetic item name, not the field name).
+        // A map of date-times is not a map of models: a model decode would build
+        // each Date value with `new Date(object)`, which does not type-check.
         final boolean isMapOfModel =
                 property.isMap
                         && property.items != null
@@ -8738,6 +8740,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         && property.items.complexType != null
                         && !property.items.isEnum
                         && !property.items.isContainer
+                        && !property.items.isDate
+                        && !property.items.isDateTime
                         && !isEnumModel(property.items.complexType)
                         && !isInlineTypeExpression(property.items.complexType);
         d.put("isMapOfModel", isMapOfModel);

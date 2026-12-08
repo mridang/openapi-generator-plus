@@ -4044,6 +4044,26 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("a map of date-times is not a map of models, so it is never decoded with new Date(object)")
+  @SuppressWarnings("unchecked")
+  void mapOfDateTimesIsNotAMapOfModels() {
+    final CodegenProperty stamps = new CodegenProperty();
+    stamps.baseName = "stamps";
+    stamps.isMap = true;
+    stamps.isContainer = true;
+    stamps.items = new CodegenProperty();
+    stamps.items.isDateTime = true;
+    stamps.items.complexType = "Date";
+
+    codegen("node").populatePropertyDecorators(stamps, Map.of());
+
+    final Map<String, Object> d =
+        Objects.requireNonNull(
+            (Map<String, Object>) Objects.requireNonNull(stamps.vendorExtensions).get("prop"));
+    assertEquals(false, d.get("isMapOfModel"));
+  }
+
+  @Test
   @DisplayName("a map of maps has an inline complexType, which no class decorator may name")
   @SuppressWarnings("unchecked")
   void mapOfMapsHasAnInlineComplexType() {

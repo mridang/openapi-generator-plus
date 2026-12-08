@@ -193,8 +193,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 new HashSet<>(
                         Arrays.asList(
                                 "number", "boolean", "string", "object", "any", "unknown",
-                                "void", "undefined", "null", "Array", "Set", "Uint8Array", "UUID",
-                                "URI", "Email", "Decimal", "bigint",
+                                "void", "undefined", "null", "Array", "Set",
+                                "Uint8Array", "UUID", "URI", "Email", "Decimal", "bigint",
                                 // 4.8 — Temporal.* types come from `temporal-polyfill`,
                                 // not from generated models, so the model-import filter
                                 // must not treat them as model classes.
@@ -1044,17 +1044,28 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     private static final Set<String> SHADOWING_MODEL_NAMES = Set.of("Error", "Result", "Object");
 
     /**
+     * Schema names that shadow a global the generated code uses inside a model file: {@code Date}
+     * (the date-time type and {@code new Date}, {@code instanceof Date}) and {@code Map}. A
+     * property typed with the global {@code Date} is not a reference, so only a {@code $ref} to a
+     * model of that name is renamed (see {@link #getSchemaType}).
+     */
+    private static final Set<String> GLOBAL_MODEL_NAMES = Set.of("Date", "Map");
+
+    /**
      * Prefixes a schema named like the global {@code Error} (which it would shadow
      * in every model file that imports it), like {@code Result}, or like {@code Object}
      * (whose model shadowed {@code Object.assign} in the generated constructor) with {@code Model},
-     * matching the other SDKs (D45, F173). This is done here and not through the
-     * language primitives, because a primitive is never rewritten where a property
-     * refers to it.
+     * matching the other SDKs (D45, F173). A schema named {@code Date} or {@code Map} takes the
+     * same prefix, so a model file never shadows the global the generated code calls. This is done
+     * here and not through the language primitives, because a primitive is never rewritten where a
+     * property refers to it.
      */
     @Override
     public String toModelName(String name) {
         final String modelName = super.toModelName(name);
-        return SHADOWING_MODEL_NAMES.contains(modelName) ? "Model" + modelName : modelName;
+        return SHADOWING_MODEL_NAMES.contains(modelName) || GLOBAL_MODEL_NAMES.contains(modelName)
+                ? "Model" + modelName
+                : modelName;
     }
 
     /**
@@ -1078,7 +1089,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if ("bigint".equals(type) && NormalizeIntegerWidthRule.isUnformattedInteger(schema)) {
             return "number";
         }
-        if (schema != null && schema.get$ref() != null && languageSpecificPrimitives.contains(type)) {
+        if (schema != null
+                && schema.get$ref() != null
+                && (languageSpecificPrimitives.contains(type) || GLOBAL_MODEL_NAMES.contains(type))) {
             return toModelName(type);
         }
         return SHADOWING_MODEL_NAMES.contains(type) ? toModelName(type) : type;
@@ -3510,8 +3523,25 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return text.substring(0, at) + block + "\n" + text.substring(at);
     }
 
+    /**
+     * A class cannot declare a member named constructor (a SyntaxError), so such a property takes
+     * a suffix. The Object.prototype methods take one too: a legacy property decorator checks its
+     * target against Object, and a class with a non-function member named toString or valueOf is
+     * not assignable to it, so every decorator on the class fails with TS1240. The methods every
+     * model class declares (with, equals, __validate) clash with a field of the same name (TS2300).
+     */
     @Override
     protected Set<String> reservedMemberNames() {
-        return Set.of("constructor");
+        return Set.of(
+                "constructor",
+                "with",
+                "equals",
+                "__validate",
+                "toString",
+                "toLocaleString",
+                "valueOf",
+                "hasOwnProperty",
+                "isPrototypeOf",
+                "propertyIsEnumerable");
     }
 }

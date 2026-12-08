@@ -1116,6 +1116,59 @@ class BetterNodeCodegenTest {
   }
 
   @Test
+  @DisplayName("a property named like an Object.prototype method takes a suffix, so the class stays an Object")
+  void aPropertyNamedLikeAnObjectPrototypeMethodGetsASuffix() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("toString", new io.swagger.v3.oas.models.media.BooleanSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterNodeCodegen().fromModel("CaseFields", schema);
+    assertEquals("toString2", model.vars.get(0).name);
+    assertEquals("toString", model.vars.get(0).baseName);
+  }
+
+  @Test
+  @DisplayName("a property named like a method every model declares takes a suffix")
+  void aPropertyNamedLikeAGeneratedModelMethodGetsASuffix() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("with", new io.swagger.v3.oas.models.media.IntegerSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterNodeCodegen().fromModel("CaseFields", schema);
+    assertEquals("with2", model.vars.get(0).name);
+    assertEquals("with", model.vars.get(0).baseName);
+  }
+
+  @Test
+  @DisplayName("a model named Date or Map takes the model prefix, so the global Date and Map keep their meaning")
+  void aModelNamedLikeAGlobalDateOrMapGetsThePrefix() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    assertEquals("ModelDate", codegen.toModelName("Date"));
+    assertEquals("ModelMap", codegen.toModelName("Map"));
+  }
+
+  @Test
+  @DisplayName("a reference to a model named Date names the prefixed class")
+  void aReferenceToAModelNamedDateNamesThePrefixedClass() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    assertEquals(
+        "ModelDate",
+        codegen.getSchemaType(
+            new io.swagger.v3.oas.models.media.Schema<Object>().$ref("#/components/schemas/Date")));
+  }
+
+  @Test
+  @DisplayName("a date-time property stays the global Date when a model is named Date")
+  void aDateTimePropertyStaysTheGlobalDate() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("stamp", new io.swagger.v3.oas.models.media.DateTimeSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterNodeCodegen().fromModel("Booking", schema);
+    assertEquals("Date", model.vars.get(0).dataType);
+  }
+
+  @Test
   @DisplayName("a model named Object takes the model prefix, so the global Object stays usable")
   void aModelNamedLikeTheGlobalObjectGetsThePrefix() {
     final BetterNodeCodegen codegen = new BetterNodeCodegen();
