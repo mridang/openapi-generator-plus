@@ -2175,45 +2175,73 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     "ZonedDateTime");
 
     /**
-     * The number of {@code List} wrappers around the {@code ByteArray} of a property type, such as 2
-     * for {@code List<List<ByteArray>>}. A type of any other shape counts as one wrapper.
+     * The Kotlin expression that compares two values of a nested byte-array type, such as
+     * {@code Map<String, List<ByteArray>>}, level by level: lists by size and element, maps by keys
+     * and value, byte arrays by content. {@code d} numbers the lambda variables of each level.
      */
-    static int listByteArrayDepth(final String dataType) {
-        final java.util.regex.Matcher m =
-                java.util.regex.Pattern.compile("^((?:List<)+)ByteArray(?:>)+$").matcher(dataType);
-        if (!m.matches()) {
-            return 1;
-        }
-        return m.group(1).length() / "List<".length();
-    }
-
-    /**
-     * The Kotlin expression that compares two elements of a byte-array list nested {@code depth}
-     * levels below the list, element by element. Depth 0 is a {@code ByteArray} itself.
-     */
-    static String listElementEquals(final int depth, final String a, final String b) {
-        if (depth <= 0) {
+    static String deepByteArrayEquals(final String type, final String a, final String b, final int d) {
+        final String t = type.trim();
+        if (t.equals("ByteArray")) {
             return a + ".contentEquals(" + b + ")";
         }
-        final String x = "x" + depth;
-        final String y = "y" + depth;
-        return a + ".size == " + b + ".size && " + a + ".zip(" + b + ").all { (" + x + ", " + y
-                + ") -> " + listElementEquals(depth - 1, x, y) + " }";
+        if (t.startsWith("List<") && t.endsWith(">")) {
+            final String x = "x" + d;
+            final String y = "y" + d;
+            return a + ".size == " + b + ".size && " + a + ".zip(" + b + ").all { (" + x + ", " + y
+                    + ") -> " + deepByteArrayEquals(t.substring(5, t.length() - 1), x, y, d + 1) + " }";
+        }
+        if (t.startsWith("Map<") && t.endsWith(">")) {
+            final String inner = t.substring(4, t.length() - 1);
+            final String value = inner.substring(topLevelComma(inner) + 1).trim();
+            final String k = "k" + d;
+            final String v = "v" + d;
+            return a + ".keys == " + b + ".keys && " + a + ".all { (" + k + ", " + v + ") -> "
+                    + deepByteArrayEquals(value, v, b + "[" + k + "]!!", d + 1) + " }";
+        }
+        return a + " == " + b;
     }
 
     /**
-     * The Kotlin expression that hashes one element of a byte-array list nested {@code depth} levels
-     * below the list, in the order {@link #listElementEquals} compares them. Depth 0 is a
-     * {@code ByteArray} itself.
+     * The Kotlin expression that hashes one value of a nested byte-array type in the order
+     * {@link #deepByteArrayEquals} compares it. A map contributes an order-independent sum of its
+     * entries, which matches its key-based equality.
      */
-    static String listElementHash(final int depth, final String v) {
-        if (depth <= 0) {
+    static String deepByteArrayHash(final String type, final String v, final int d) {
+        final String t = type.trim();
+        if (t.equals("ByteArray")) {
             return v + ".contentHashCode()";
         }
-        final String acc = "acc" + depth;
-        final String e = "e" + depth;
-        return v + ".fold(0) { " + acc + ", " + e + " -> 31 * " + acc + " + "
-                + listElementHash(depth - 1, e) + " }";
+        if (t.startsWith("List<") && t.endsWith(">")) {
+            final String acc = "acc" + d;
+            final String e = "e" + d;
+            return v + ".fold(0) { " + acc + ", " + e + " -> 31 * " + acc + " + "
+                    + deepByteArrayHash(t.substring(5, t.length() - 1), e, d + 1) + " }";
+        }
+        if (t.startsWith("Map<") && t.endsWith(">")) {
+            final String inner = t.substring(4, t.length() - 1);
+            final String value = inner.substring(topLevelComma(inner) + 1).trim();
+            final String k = "k" + d;
+            final String vv = "v" + d;
+            return v + ".entries.fold(0) { acc" + d + ", (" + k + ", " + vv + ") -> acc" + d
+                    + " + (31 * " + k + ".hashCode() + " + deepByteArrayHash(value, vv, d + 1) + ") }";
+        }
+        return v + ".hashCode()";
+    }
+
+    /** The index of the comma that separates a map's key type from its value type, outside brackets. */
+    private static int topLevelComma(final String inner) {
+        int depth = 0;
+        for (int i = 0; i < inner.length(); i++) {
+            final char c = inner.charAt(i);
+            if (c == '<') {
+                depth++;
+            } else if (c == '>') {
+                depth--;
+            } else if (c == ',' && depth == 0) {
+                return i;
+            }
+        }
+        return inner.length();
     }
 
     /**
@@ -2227,19 +2255,25 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String dataType = prop.dataType == null ? "" : prop.dataType;
         final boolean byteArray = "ByteArray".equals(dataType);
         final boolean array = dataType.startsWith("Array<");
-        final boolean listByteArray =
-                dataType.startsWith("List<") && dataType.contains("ByteArray");
+        final boolean listByteArray = dataType.matches("List<ByteArray>");
         // A MAP whose values are byte arrays needs the same treatment as a
         // list of them. Kotlin's Map.equals compares values with ==, which
         // for ByteArray is identity, so two maps holding equal bytes under
         // equal keys would compare unequal. Compare per key instead.
-        final boolean mapByteArray = dataType.startsWith("Map<") && dataType.contains("ByteArray");
+        final boolean mapByteArray = dataType.matches("Map<[^,<>]+, ByteArray>");
+        // Any other shape that holds byte arrays (a list of maps, a map of lists, a list of
+        // lists) is compared and hashed by a recursive expression built from its type.
+        final boolean deepByteArray =
+                !byteArray && !array && !listByteArray && !mapByteArray && dataType.contains("ByteArray");
         prop.vendorExtensions.put("eqByteArray", byteArray || array);
         prop.vendorExtensions.put("eqListByteArray", listByteArray);
-        final int listDepth = listByteArrayDepth(dataType);
-        prop.vendorExtensions.put(
-                "eqListElemEquals", listElementEquals(listDepth - 1, "a", "b"));
-        prop.vendorExtensions.put("eqListElemHash", listElementHash(listDepth - 1, "e"));
+        prop.vendorExtensions.put("eqDeepByteArray", deepByteArray);
+        if (deepByteArray) {
+            prop.vendorExtensions.put(
+                    "eqDeepEquals", deepByteArrayEquals(dataType, prop.name, "other." + prop.name, 1));
+            prop.vendorExtensions.put("eqDeepHash", deepByteArrayHash(dataType, prop.name, 1));
+            prop.vendorExtensions.put("eqDeepHashIt", deepByteArrayHash(dataType, "it", 1));
+        }
         prop.vendorExtensions.put("eqMapByteArray", mapByteArray);
         // BigDecimal.equals/hashCode depend on the scale (1.5 != 1.50), unlike
         // the decimal types of the other SDKs: compare by numeric value. A numeric
@@ -2273,6 +2307,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 || array
                 || listByteArray
                 || mapByteArray
+                || deepByteArray
                 || decimal
                 || decimalList
                 || decimalSet

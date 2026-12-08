@@ -1197,14 +1197,14 @@ data class {{classname}}(
 {{#required}}
 {{^isNullable}}
     if ({{name}}.size != other.{{name}}.size) return false
-    if (!{{name}}.zip(other.{{name}}).all { (a, b) -> {{{vendorExtensions.eqListElemEquals}}} }) return false
+    if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
 {{/isNullable}}
 {{/required}}
 {{^required}}
     if ({{name}} != null) {
       if (other.{{name}} == null) return false
       if ({{name}}.size != other.{{name}}.size) return false
-      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> {{{vendorExtensions.eqListElemEquals}}} }) return false
+      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
     } else if (other.{{name}} != null) {
       return false
     }
@@ -1214,7 +1214,7 @@ data class {{classname}}(
     if ({{name}} != null) {
       if (other.{{name}} == null) return false
       if ({{name}}.size != other.{{name}}.size) return false
-      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> {{{vendorExtensions.eqListElemEquals}}} }) return false
+      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
     } else if (other.{{name}} != null) {
       return false
     }
@@ -1283,9 +1283,31 @@ data class {{classname}}(
 {{#vendorExtensions.eqDecimalMap}}
     if ({{name}}{{#vendorExtensions.eqDecimalNullable}}?{{/vendorExtensions.eqDecimalNullable}}.mapValues { it.value.stripTrailingZeros() } != other.{{name}}{{#vendorExtensions.eqDecimalNullable}}?{{/vendorExtensions.eqDecimalNullable}}.mapValues { it.value.stripTrailingZeros() }) return false
 {{/vendorExtensions.eqDecimalMap}}
+{{#vendorExtensions.eqDeepByteArray}}
+{{#required}}
+{{^isNullable}}
+    if (!({{{vendorExtensions.eqDeepEquals}}})) return false
+{{/isNullable}}
+{{#isNullable}}
+    if ({{name}} == null) {
+      if (other.{{name}} != null) return false
+    } else if (other.{{name}} == null || !({{{vendorExtensions.eqDeepEquals}}})) {
+      return false
+    }
+{{/isNullable}}
+{{/required}}
+{{^required}}
+    if ({{name}} == null) {
+      if (other.{{name}} != null) return false
+    } else if (other.{{name}} == null || !({{{vendorExtensions.eqDeepEquals}}})) {
+      return false
+    }
+{{/required}}
+{{/vendorExtensions.eqDeepByteArray}}
 {{^vendorExtensions.eqByteArray}}
 {{^vendorExtensions.eqListByteArray}}
 {{^vendorExtensions.eqMapByteArray}}
+{{^vendorExtensions.eqDeepByteArray}}
 {{^vendorExtensions.eqDecimal}}
 {{^vendorExtensions.eqDecimalContainer}}
 {{#vendorExtensions.eqValueBased}}
@@ -1300,6 +1322,7 @@ data class {{classname}}(
 {{/vendorExtensions.eqValueBased}}
 {{/vendorExtensions.eqDecimalContainer}}
 {{/vendorExtensions.eqDecimal}}
+{{/vendorExtensions.eqDeepByteArray}}
 {{/vendorExtensions.eqMapByteArray}}
 {{/vendorExtensions.eqListByteArray}}
 {{/vendorExtensions.eqByteArray}}
@@ -1341,15 +1364,15 @@ data class {{classname}}(
 {{#vendorExtensions.eqListByteArray}}
 {{#required}}
 {{^isNullable}}
-    result = 31 * result + {{name}}.fold(0) { acc, e -> 31 * acc + {{{vendorExtensions.eqListElemHash}}} }
+    result = 31 * result + {{name}}.fold(0) { acc, e -> 31 * acc + e.contentHashCode() }
 {{/isNullable}}
 {{/required}}
 {{^required}}
-    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + {{{vendorExtensions.eqListElemHash}}} } ?: 0)
+    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
 {{/required}}
 {{#required}}
 {{#isNullable}}
-    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + {{{vendorExtensions.eqListElemHash}}} } ?: 0)
+    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
 {{/isNullable}}
 {{/required}}
 {{/vendorExtensions.eqListByteArray}}
@@ -1395,9 +1418,23 @@ data class {{classname}}(
 {{#vendorExtensions.eqDecimalMap}}
     result = 31 * result + ({{name}}{{#vendorExtensions.eqDecimalNullable}}?{{/vendorExtensions.eqDecimalNullable}}.mapValues { it.value.stripTrailingZeros() }{{#vendorExtensions.eqDecimalNullable}}?{{/vendorExtensions.eqDecimalNullable}}.hashCode(){{#vendorExtensions.eqDecimalNullable}} ?: 0{{/vendorExtensions.eqDecimalNullable}})
 {{/vendorExtensions.eqDecimalMap}}
+{{#vendorExtensions.eqDeepByteArray}}
+{{#required}}
+{{^isNullable}}
+    result = 31 * result + ({{{vendorExtensions.eqDeepHash}}})
+{{/isNullable}}
+{{#isNullable}}
+    result = 31 * result + ({{name}}?.let { {{{vendorExtensions.eqDeepHashIt}}} } ?: 0)
+{{/isNullable}}
+{{/required}}
+{{^required}}
+    result = 31 * result + ({{name}}?.let { {{{vendorExtensions.eqDeepHashIt}}} } ?: 0)
+{{/required}}
+{{/vendorExtensions.eqDeepByteArray}}
 {{^vendorExtensions.eqByteArray}}
 {{^vendorExtensions.eqListByteArray}}
 {{^vendorExtensions.eqMapByteArray}}
+{{^vendorExtensions.eqDeepByteArray}}
 {{^vendorExtensions.eqDecimal}}
 {{^vendorExtensions.eqDecimalContainer}}
 {{#required}}
@@ -1415,6 +1452,7 @@ data class {{classname}}(
 {{/required}}
 {{/vendorExtensions.eqDecimalContainer}}
 {{/vendorExtensions.eqDecimal}}
+{{/vendorExtensions.eqDeepByteArray}}
 {{/vendorExtensions.eqMapByteArray}}
 {{/vendorExtensions.eqListByteArray}}
 {{/vendorExtensions.eqByteArray}}

@@ -836,19 +836,28 @@ class BetterKotlinCodegenTest {
 
   @Test
   void aListOfListsOfByteArraysComparesEachLevelByContent() {
-    assertEquals(1, BetterKotlinCodegen.listByteArrayDepth("List<ByteArray>"));
-    assertEquals(2, BetterKotlinCodegen.listByteArrayDepth("List<List<ByteArray>>"));
     assertEquals(
-        "a.size == b.size && a.zip(b).all { (x1, y1) -> x1.contentEquals(y1) }",
-        BetterKotlinCodegen.listElementEquals(1, "a", "b"));
+        "a.size == b.size && a.zip(b).all { (x1, y1) -> x1.size == y1.size"
+            + " && x1.zip(y1).all { (x2, y2) -> x2.contentEquals(y2) } }",
+        BetterKotlinCodegen.deepByteArrayEquals("List<List<ByteArray>>", "a", "b", 1));
     assertEquals(
         "e.fold(0) { acc1, e1 -> 31 * acc1 + e1.contentHashCode() }",
-        BetterKotlinCodegen.listElementHash(1, "e"));
+        BetterKotlinCodegen.deepByteArrayHash("List<ByteArray>", "e", 1));
+  }
+
+  @Test
+  void aMapOfListsOfByteArraysComparesByKeyThenLevel() {
+    assertEquals(
+        "m.keys == n.keys && m.all { (k1, v1) -> v1.size == n[k1]!!.size"
+            + " && v1.zip(n[k1]!!).all { (x2, y2) -> x2.contentEquals(y2) } }",
+        BetterKotlinCodegen.deepByteArrayEquals("Map<String, List<ByteArray>>", "m", "n", 1));
   }
 
   @Test
   void aListOfByteArraysKeepsTheOneLevelComparison() {
-    assertEquals("a.contentEquals(b)", BetterKotlinCodegen.listElementEquals(0, "a", "b"));
-    assertEquals("e.contentHashCode()", BetterKotlinCodegen.listElementHash(0, "e"));
+    assertEquals(
+        "a.size == b.size && a.zip(b).all { (x1, y1) -> x1.contentEquals(y1) }",
+        BetterKotlinCodegen.deepByteArrayEquals("List<ByteArray>", "a", "b", 1));
+    assertEquals("e.contentHashCode()", BetterKotlinCodegen.deepByteArrayHash("ByteArray", "e", 1));
   }
 }
