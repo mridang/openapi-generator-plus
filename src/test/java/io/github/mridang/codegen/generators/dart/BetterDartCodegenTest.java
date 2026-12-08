@@ -1052,4 +1052,13 @@ class BetterDartCodegenTest {
     assertEquals(Map.of("File", "io.File"), codegen.shadowableBuiltinTypes());
     assertTrue(codegen.alwaysQualifyBuiltinTypes());
   }
+
+    @Test
+    @DisplayName("square brackets in dartdoc prose are escaped, a Markdown link is kept")
+    void dartdocBracketsAreEscapedButLinksAreKept() {
+        final BetterDartCodegen codegen = new BetterDartCodegen();
+        assertEquals("holds ^\\[a-z\\]+$", codegen.escapeDocCommentLine("holds ^[a-z]+$"));
+        assertEquals("see [the docs](https://example.com)",
+                codegen.escapeDocCommentLine("see [the docs](https://example.com)"));
+    }
 }

@@ -9,7 +9,7 @@
 
 import '../object_serializer.dart';
 
-/// WireNameShapes Ends a comment early with *_/ or opens one with /_*, holds a regex ^[a-z]+$, a generic List<String>, #{interpolation}, $variable, \(swift) and an @example tag.
+/// WireNameShapes Ends a comment early with *_/ or opens one with /_*, holds a regex ^\[a-z\]+$, a generic List<String>, #{interpolation}, $variable, \(swift) and an @example tag.
 class WireNameShapes {
   /// A wire name that starts with a dollar sign.
   final String? parent;
@@ -21,7 +21,7 @@ class WireNameShapes {
   final String? ab;
 
   /// A pattern and an example that are regexes.
-  /// Example: `^[a-zA-Z-._%+-]+`
+  /// Example: `^\[a-zA-Z-._%+-\]+`
   final String? code;
 
   const WireNameShapes({this.parent, this.type, this.ab, this.code});

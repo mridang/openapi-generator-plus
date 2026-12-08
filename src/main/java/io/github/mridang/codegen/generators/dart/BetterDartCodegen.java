@@ -2814,6 +2814,36 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * Escapes square brackets in dartdoc prose: dartdoc reads {@code [name]} as a reference to a
+     * Dart symbol, so a description holding a regex such as {@code ^[a-z]+$} fails the docs build
+     * with "unresolved doc reference". A Markdown link {@code [text](url)} keeps its brackets.
+     */
+    @Override
+    protected String escapeDocCommentLine(final String line) {
+        final StringBuilder out = new StringBuilder(line.length());
+        for (int i = 0; i < line.length(); i++) {
+            final char c = line.charAt(i);
+            if (c == '[') {
+                final int close = line.indexOf(']', i + 1);
+                final boolean link = close > 0 && close + 1 < line.length() && line.charAt(close + 1) == '(';
+                if (!link) {
+                    out.append('\\');
+                }
+                out.append(c);
+            } else if (c == ']') {
+                final boolean link = i + 1 < line.length() && line.charAt(i + 1) == '(';
+                if (!link) {
+                    out.append('\\');
+                }
+                out.append(c);
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    /**
      * Continues a multi-line description inside a {@code ///} doc comment: every
      * line break is followed by the {@code ///} prefix, so the second line of a
      * block-scalar description cannot fall out of the comment into code.
