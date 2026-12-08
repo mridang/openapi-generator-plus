@@ -231,7 +231,8 @@ class BetterJavaCodegenTest {
         Pattern legal = Pattern.compile("^[a-z]([a-z0-9][a-zA-Z0-9]*)?$");
         assertEquals("defaultValue", codegen.toVarName("default"));
         assertEquals("defaultValue", codegen.toParamName("default"));
-        for (String word : List.of("default", "class", "return", "null", "true", "false", "_")) {
+        assertEquals("yieldValue", codegen.toVarName("yield"));
+        for (String word : List.of("default", "class", "return", "null", "true", "false", "yield", "_")) {
             String escaped = codegen.toVarName(word);
             assertTrue(legal.matcher(escaped).matches(), escaped);
             assertEquals(escaped, codegen.toParamName(word));
@@ -831,19 +832,30 @@ class BetterJavaCodegenTest {
   }
 
   @Test
-  void anOperationReturningAListOfMapsImportsList() {
+  void anOperationReturningAListOfMapsNeedsTheListImport() {
     final CodegenOperation op = new CodegenOperation();
     op.returnType = "List<Map<String, MatrixAnyOf>>";
-    BetterJavaCodegen.addListImportWhenReferenced(op);
-    assertTrue(op.imports.contains("List"));
+    assertTrue(BetterJavaCodegen.referencesList(op));
   }
 
   @Test
-  void anOperationWithoutAListTypeGetsNoListImport() {
+  void anOperationWithoutAListTypeDoesNotNeedTheListImport() {
     final CodegenOperation op = new CodegenOperation();
     op.returnType = "Map<String, String>";
-    BetterJavaCodegen.addListImportWhenReferenced(op);
-    assertFalse(op.imports.contains("List"));
+    assertFalse(BetterJavaCodegen.referencesList(op));
+  }
+
+  @Test
+  void theOperationsFileImportsListWhenAnOperationNamesIt() {
+    final CodegenOperation op = new CodegenOperation();
+    op.returnType = "List<Map<String, MatrixAnyOf>>";
+    final org.openapitools.codegen.model.OperationsMap objs =
+        new org.openapitools.codegen.model.OperationsMap();
+    BetterJavaCodegen.putListImportWhenReferenced(objs, List.of(op));
+    final List<?> imports = Objects.requireNonNull((List<?>) objs.get("imports"));
+    assertTrue(
+        imports.stream()
+            .anyMatch(entry -> "java.util.List".equals(((Map<?, ?>) entry).get("import"))));
   }
 
   @Test

@@ -221,7 +221,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     op.vendorExtensions.put("hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryUpload(op);
                     markMultipartFiles(op);
-                    addListImportWhenReferenced(op);
                 }
                 objs.put("hasBodyReturn", anyBodyReturn(ops));
             }
@@ -237,6 +236,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     markBinaryStream(op);
                     writeResponseHeadersFile(op);
                 }
+                putListImportWhenReferenced(processed, ops);
             }
         }
         return processed;
@@ -2280,15 +2280,32 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Adds the {@code List} import to an operation whose return or parameter type names it, such
-     * as {@code List<Map<String, X>>}. The shared pass does not add it for a list nested inside a
-     * map, so the interface would not compile without it.
+     * Adds the {@code java.util.List} import to an operations file when an operation's return or
+     * parameter type names it, such as {@code List<Map<String, X>>}. The shared pass does not
+     * import a list nested inside a map, so the API interface would not compile without it.
      */
-    static void addListImportWhenReferenced(CodegenOperation op) {
-        if (typeReferencesName(op.returnType, "List")
-                || op.allParams.stream().anyMatch(p -> typeReferencesName(p.dataType, "List"))) {
-            op.imports.add("List");
+    @SuppressWarnings("unchecked")
+    static void putListImportWhenReferenced(OperationsMap objs, List<CodegenOperation> ops) {
+        if (ops.stream().noneMatch(BetterJavaCodegen::referencesList)) {
+            return;
         }
+        final List<Map<String, String>> imports =
+                (List<Map<String, String>>) objs.getOrDefault("imports", new ArrayList<>());
+        final boolean present =
+                imports.stream().anyMatch(entry -> "List".equals(entry.get("classname")));
+        if (!present) {
+            final Map<String, String> entry = new HashMap<>();
+            entry.put("import", "java.util.List");
+            entry.put("classname", "List");
+            imports.add(entry);
+        }
+        objs.put("imports", imports);
+    }
+
+    /** Whether an operation's return or parameter type names {@code List}. */
+    static boolean referencesList(CodegenOperation op) {
+        return typeReferencesName(op.returnType, "List")
+                || op.allParams.stream().anyMatch(p -> typeReferencesName(p.dataType, "List"));
     }
 
     /** {@inheritDoc} */

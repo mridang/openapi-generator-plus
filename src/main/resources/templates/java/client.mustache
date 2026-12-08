@@ -214,6 +214,8 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
             return new {{clientClassName}}(host, null, new LinkedHashMap<>(schemes), transport, callHook);
         }
 
+{{#hasClientSchemes}}
+
         private Builder scheme(String schemeId, @Nullable Authenticator authenticator) {
             if (authenticator == null) {
                 schemes.remove(schemeId);
@@ -222,6 +224,7 @@ public final class {{clientClassName}} implements {{clientClassName}}Interface {
             }
             return this;
         }
+{{/hasClientSchemes}}
     }
 
 {{#apiInfo}}

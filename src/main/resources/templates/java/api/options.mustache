@@ -128,7 +128,17 @@ public final class {{className}} {
 {{/deprecated}}
     public {{{dataType}}} {{getterName}}() {
 {{#isByteArrayParam}}
+{{#required}}
+{{#requiredNullable}}
         return {{paramName}} == null ? null : {{paramName}}.clone();
+{{/requiredNullable}}
+{{^requiredNullable}}
+        return {{paramName}}.clone();
+{{/requiredNullable}}
+{{/required}}
+{{^required}}
+        return {{paramName}} == null ? null : {{paramName}}.clone();
+{{/required}}
 {{/isByteArrayParam}}
 {{^isByteArrayParam}}
         return {{paramName}};
