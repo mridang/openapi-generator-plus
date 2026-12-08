@@ -1110,6 +1110,27 @@ class AbstractBetterCodegenTest {
     assertEquals("Value", blank.vendorExtensions.get("variantName"));
   }
 
+  @Test
+  @DisplayName("A free-form object variant of a union is flagged in every language, a typed one is not")
+  void aFreeFormObjectVariantIsFlaggedForEveryLanguage() {
+    for (final String language : List.of("java", "kotlin", "dart")) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.setOpenAPI(new OpenAPI().components(new Components()));
+      final CodegenModel model = new CodegenModel();
+      model.name = "Slot";
+      model.classname = "Slot";
+      final CodegenProperty typed = variantOf("SlotChoice");
+      final CodegenProperty free = variantOf("Object");
+      free.isFreeFormObject = true;
+      model.setComposedSchemas(new CodegenComposedSchemas(null, null, List.of(typed, free), null));
+
+      codegen.postProcessAllModels(Map.of("Slot", modelsMapOf(model)));
+
+      assertEquals(false, typed.vendorExtensions.get("isFreeFormVariant"), language);
+      assertEquals(true, free.vendorExtensions.get("isFreeFormVariant"), language);
+    }
+  }
+
   private static CodegenProperty variantOf(String dataType) {
     final CodegenProperty variant = new CodegenProperty();
     variant.dataType = dataType;
