@@ -27,7 +27,9 @@ class CoveringArrayTest {
     CoveringArray.Constraint noBoth = (a, va, b, vb) -> !(va == 1 && vb == 1);
     CoveringArray array = CoveringArray.build(domains, noBoth);
     for (int[] row : array.rows()) {
-      assertFalse(row[0] == 1 && row[1] == 1, "a forbidden pair was placed in " + Arrays.toString(row));
+      assertFalse(
+          row[0] == 1 && row[1] == 1,
+          "a forbidden pair was placed in " + Arrays.toString(row));
     }
     assertEquals(3, array.requiredPairs());
     assertEquals(1, array.forbiddenPairs());
@@ -38,7 +40,9 @@ class CoveringArrayTest {
   void aSingleRowCoversTwoParametersWithOneValueEach() {
     CoveringArray array = CoveringArray.build(new int[] {1, 1}, (a, va, b, vb) -> true);
     assertEquals(1, array.rows().size());
-    assertEquals(Arrays.asList(0, 0), Arrays.asList(array.rows().get(0)[0], array.rows().get(0)[1]));
+    assertEquals(
+        Arrays.asList(0, 0),
+        Arrays.asList(array.rows().get(0)[0], array.rows().get(0)[1]));
   }
 
   @Test
@@ -55,15 +59,26 @@ class CoveringArrayTest {
 
   @Test
   void aRowCountOfTwoLargeParametersIsNoSmallerThanTheirProduct() {
-    CoveringArray array = CoveringArray.build(new int[] {4, 5}, (a, va, b, vb) -> true);
+    int[] domains = {4, 5};
+    CoveringArray.Constraint all = (a, va, b, vb) -> true;
+    CoveringArray array = CoveringArray.build(domains, all);
     assertTrue(array.rows().size() >= 20);
-    assertEquals(0, CoveringArray.uncoveredPairs(new int[] {4, 5}, (a, va, b, vb) -> true, array.rows()));
+    assertEquals(0, CoveringArray.uncoveredPairs(domains, all, array.rows()));
+  }
+
+  @Test
+  void aDroppedRowLeavesItsPairsUncovered() {
+    int[] domains = {2, 2};
+    CoveringArray.Constraint all = (a, va, b, vb) -> true;
+    List<int[]> rows = List.of(new int[] {0, 0}, new int[] {1, 1});
+    assertEquals(2, CoveringArray.uncoveredPairs(domains, all, rows));
   }
 
   @Test
   void aPairThatNoRowCanHoldFailsLoudlyInsteadOfBeingDropped() {
-    // Parameter 0 may pair with 1 and with 2, but parameters 1 and 2 may never share a row, so a
-    // row holding the pair (0, 0) with 1 has no value left for parameter 2.
+    // The constraint refuses every pair of parameter 1 with parameter 2, so no row can hold both.
+    // Building the row for the pair (parameter 0, parameter 1) leaves no value for parameter 2,
+    // because parameter 2 may not share a row with parameter 1 whatever its value is.
     CoveringArray.Constraint noOneTwo = (a, va, b, vb) -> !(a == 1 && b == 2);
     assertThrows(
         IllegalStateException.class,

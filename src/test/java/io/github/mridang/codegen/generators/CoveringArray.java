@@ -111,16 +111,33 @@ final class CoveringArray {
 
   /**
    * The number of allowed pairs that no row holds. Zero for a covering array; a test calls it on
-   * the rows it emitted, so a row that was lost or changed shows up.
+   * the rows it emitted, so a row that was lost or changed shows up. The rows are read once into a
+   * table, so the cost is the rows times the square of the parameter count, not the pairs times
+   * the rows.
    */
-  static long uncoveredPairs(
-      int[] domains, Constraint constraint, List<int[]> rows) {
+  static long uncoveredPairs(int[] domains, Constraint constraint, List<int[]> rows) {
+    int n = domains.length;
+    int[] offset = new int[n];
+    int total = 0;
+    for (int p = 0; p < n; p++) {
+      offset[p] = total;
+      total += domains[p];
+    }
+    boolean[][] held = new boolean[total][total];
+    for (int[] row : rows) {
+      for (int p = 0; p < n; p++) {
+        for (int q = p + 1; q < n; q++) {
+          held[offset[p] + row[p]][offset[q] + row[q]] = true;
+          held[offset[q] + row[q]][offset[p] + row[p]] = true;
+        }
+      }
+    }
     long uncovered = 0;
-    for (int p = 0; p < domains.length; p++) {
-      for (int q = p + 1; q < domains.length; q++) {
+    for (int p = 0; p < n; p++) {
+      for (int q = p + 1; q < n; q++) {
         for (int a = 0; a < domains[p]; a++) {
           for (int b = 0; b < domains[q]; b++) {
-            if (constraint.allows(p, a, q, b) && !holds(rows, p, a, q, b)) {
+            if (constraint.allows(p, a, q, b) && !held[offset[p] + a][offset[q] + b]) {
               uncovered++;
             }
           }
@@ -128,15 +145,6 @@ final class CoveringArray {
       }
     }
     return uncovered;
-  }
-
-  private static boolean holds(List<int[]> rows, int p, int a, int q, int b) {
-    for (int[] row : rows) {
-      if (row[p] == a && row[q] == b) {
-        return true;
-      }
-    }
-    return false;
   }
 
   /** Starts a row with the pair placed, then fills the other parameters greedily. */
