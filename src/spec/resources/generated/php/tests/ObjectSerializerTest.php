@@ -15,6 +15,7 @@ use PetstoreClient\Models\GeoPoint;
 use PetstoreClient\Models\Letter;
 use PetstoreClient\Models\Metadata;
 use PetstoreClient\Models\NativeValues;
+use PetstoreClient\Models\NestedMapHolder;
 use PetstoreClient\Models\Order;
 use PetstoreClient\Models\OrderStatusEnum;
 use PetstoreClient\Models\Pet;
@@ -2213,6 +2214,55 @@ test('nested array of array deep round trips to typed int leaves', function (): 
     $data = json_decode(ObjectSerializer::serialize($item), true);
     \assert(is_array($data));
     expect($data['matrix'])->toBe([[1, 2, 3], [4, 5]]);
+})->group('serializationobject108');
+
+// -- a map's key type is not its element type, at any depth --
+//
+// A Ds\Map names `KeyType, ValueType`. Each level of a nested container must take
+// its own value type, or the key type leaks into the element type and fails.
+
+test('a map of maps of models decodes its innermost values to the model', function (): void {
+    /** @var \Ds\Map<string, \Ds\Map<string, Tag>> $scopes */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $scopes = ObjectSerializer::deserialize('{"outer":{"inner":{"id":7,"name":"deep"}}}', 'Ds\Map<string, Ds\Map<string, ' . Tag::class . '>>');
+    expect($scopes->get('outer'))->toBeInstanceOf(\Ds\Map::class);
+    expect($scopes->get('outer')->get('inner'))->toEqual(new Tag(id: 7, name: 'deep'));
+})->group('serializationobject108');
+
+test('a vector of maps of models decodes its innermost values to the model', function (): void {
+    /** @var \Ds\Vector<\Ds\Map<string, Tag>> $rows */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $rows = ObjectSerializer::deserialize('[{"a":{"id":1}},{"b":{"id":2}}]', 'Ds\Vector<Ds\Map<string, ' . Tag::class . '>>');
+    expect($rows->get(1)->get('b'))->toEqual(new Tag(id: 2));
+})->group('serializationobject108');
+
+test('a map of vectors of models decodes its innermost values to the model', function (): void {
+    /** @var \Ds\Map<string, \Ds\Vector<Tag>> $groups */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $groups = ObjectSerializer::deserialize('{"x":[{"id":3,"name":"c"}]}', 'Ds\Map<string, Ds\Vector<' . Tag::class . '>>');
+    expect($groups->get('x')->get(0))->toEqual(new Tag(id: 3, name: 'c'));
+})->group('serializationobject108');
+
+test('a map of sets decodes each set as a set', function (): void {
+    /** @var \Ds\Map<string, \Ds\Set<string>> $sets */
+    $sets = ObjectSerializer::deserialize('{"x":["a","b"]}', 'Ds\Map<string, Ds\Set<string>>');
+    expect($sets->get('x'))->toBeInstanceOf(\Ds\Set::class);
+    expect($sets->get('x')->toArray())->toBe(['a', 'b']);
+})->group('serializationobject108');
+
+test('three levels of vector, vector and map decode to the innermost model', function (): void {
+    /** @var \Ds\Vector<\Ds\Vector<\Ds\Map<string, Tag>>> $deep */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $deep = ObjectSerializer::deserialize('[[{"a":{"id":5}}]]', 'Ds\Vector<Ds\Vector<Ds\Map<string, ' . Tag::class . '>>>');
+    expect($deep->get(0)->get(0)->get('a'))->toEqual(new Tag(id: 5));
+})->group('serializationobject108');
+
+test('a model with a nested map property decodes its innermost values to the model', function (): void {
+    /** @var NestedMapHolder $holder */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    $holder = ObjectSerializer::deserialize('{"scopes":{"outer":{"inner":{"id":7,"name":"deep"}}}}', NestedMapHolder::class);
+    \assert($holder->scopes instanceof \Ds\Map);
+    expect($holder->scopes->get('outer')->get('inner'))->toEqual(new Tag(id: 7, name: 'deep'));
 })->group('serializationobject108');
 
 // -- canonical serde behaviours (cross-SDK) --
