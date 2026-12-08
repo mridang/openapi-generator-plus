@@ -827,4 +827,31 @@ class BetterRustCodegenTest {
     assertEquals("ModelString", codegen.toModelName("String"));
     assertEquals("Widget", codegen.toModelName("Widget"));
   }
+
+  /** A uri property with a default names the default once in its serde attribute, so the struct compiles. */
+  @Test
+  void aUriPropertyWithADefaultNamesTheDefaultOnce() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Settings:",
+        "      type: object",
+        "      properties:",
+        "        logo:",
+        "          type: string",
+        "          format: uri",
+        "          default: https://example.com/logo.png",
+        "");
+    final Path out = Path.of("target", "rust-uri-default").toAbsolutePath();
+    final Path file = Files.createTempFile("rust-uri-default", ".yaml");
+    Files.writeString(file, spec, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model = Files.readString(out.resolve("src/models/settings.rs"), StandardCharsets.UTF_8);
+    final String attribute = model.substring(model.lastIndexOf("#[serde(", model.indexOf("pub logo:")), model.indexOf("pub logo:"));
+    assertThat(Pattern.compile("\\bdefault\\b(?!\\s*=)").matcher(attribute).results().count()).isZero();
+  }
 }
