@@ -97,7 +97,7 @@ export class {{classname}} {
 {{/vendorExtensions.discriminatorDefault}}
   static readonly DISCRIMINATOR_MAPPING: Record<string, string> = {
 {{#mappedModels}}
-    {{mappingName}}: '{{modelName}}'{{^-last}},{{/-last}}
+    '{{mappingName}}': '{{modelName}}'{{^-last}},{{/-last}}
 {{/mappedModels}}
   };
 {{/discriminator}}

@@ -807,6 +807,45 @@ class BetterNodeCodegenTest {
         return generatedFile(out, "src/api/health-api.ts");
     }
 
+    private static final String HYPHENATED_MAPPING_SPEC = String.join("\n",
+            "openapi: 3.0.3",
+            "info: {title: t, version: '1'}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Sink:",
+            "      oneOf:",
+            "        - $ref: '#/components/schemas/AppPortalSink'",
+            "        - $ref: '#/components/schemas/EventCatalogSink'",
+            "      discriminator:",
+            "        propertyName: type",
+            "        mapping:",
+            "          app-portal: AppPortalSink",
+            "          event-catalog: EventCatalogSink",
+            "    AppPortalSink:",
+            "      type: object",
+            "      required: [type]",
+            "      properties:",
+            "        type:",
+            "          type: string",
+            "    EventCatalogSink:",
+            "      type: object",
+            "      required: [type]",
+            "      properties:",
+            "        type:",
+            "          type: string",
+            "");
+
+    /** A mapping key with a hyphen is quoted, so the emitted object literal stays valid TypeScript. */
+    @Test
+    void aDiscriminatorMappingKeyWithAHyphenIsQuoted() throws IOException {
+        final Path out = Path.of("target", "node-mapping-key-quoted").toAbsolutePath();
+        final Path file = Files.createTempFile("node-mapping", ".yaml");
+        Files.writeString(file, HYPHENATED_MAPPING_SPEC, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        assertTrue(generatedFile(out, "src/models/sink.ts").contains("'app-portal': 'AppPortalSink'"));
+    }
+
     /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
     private static final class MultiFlowRenderer extends BetterNodeCodegen {
         java.util.List<String> renderEachFlow(String schemeId, io.swagger.v3.oas.models.security.SecurityScheme scheme) {
