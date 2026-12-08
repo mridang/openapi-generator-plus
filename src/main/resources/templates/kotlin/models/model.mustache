@@ -669,6 +669,15 @@ class {{classname}}(
       val merged = linkedMapOf<String, kotlinx.serialization.json.JsonElement>()
       var bare: kotlinx.serialization.json.JsonElement? = null
       var sawObject = false
+      // A retained free-form value carries every key the payload sent, so a typed variant must add
+      // none of its own. Its unset nullable fields are left out when a free-form value is retained,
+      // so the merged object equals the payload on the next decode.
+      val typedJson =
+        if (value.matchedInstances.any { it is kotlinx.serialization.json.JsonElement }) {
+          kotlinx.serialization.json.Json(jsonEncoder.json) { explicitNulls = false }
+        } else {
+          jsonEncoder.json
+        }
       for (instance in value.matchedInstances) {
         var element: kotlinx.serialization.json.JsonElement? = null
         {{#composedSchemas.anyOf}}
@@ -693,7 +702,7 @@ class {{classname}}(
         {{^vendorExtensions.isFreeFormVariant}}
         if (element == null) {
           try {
-            element = jsonEncoder.json.encodeToJsonElement(
+            element = typedJson.encodeToJsonElement(
               kotlinx.serialization.serializer<{{{dataType}}}>(), instance as {{{dataType}}})
           } catch (_: Exception) {
             // wrapped value is not this variant; try the next

@@ -155,12 +155,21 @@ class PetTreatment(
             val merged = linkedMapOf<String, kotlinx.serialization.json.JsonElement>()
             var bare: kotlinx.serialization.json.JsonElement? = null
             var sawObject = false
+            // A retained free-form value carries every key the payload sent, so a typed variant must add
+            // none of its own. Its unset nullable fields are left out when a free-form value is retained,
+            // so the merged object equals the payload on the next decode.
+            val typedJson =
+                if (value.matchedInstances.any { it is kotlinx.serialization.json.JsonElement }) {
+                    kotlinx.serialization.json.Json(jsonEncoder.json) { explicitNulls = false }
+                } else {
+                    jsonEncoder.json
+                }
             for (instance in value.matchedInstances) {
                 var element: kotlinx.serialization.json.JsonElement? = null
                 if (element == null) {
                     try {
                         element =
-                            jsonEncoder.json.encodeToJsonElement(
+                            typedJson.encodeToJsonElement(
                                 kotlinx.serialization.serializer<Medication>(),
                                 instance as Medication,
                             )
@@ -171,7 +180,7 @@ class PetTreatment(
                 if (element == null) {
                     try {
                         element =
-                            jsonEncoder.json.encodeToJsonElement(
+                            typedJson.encodeToJsonElement(
                                 kotlinx.serialization.serializer<Surgery>(),
                                 instance as Surgery,
                             )
