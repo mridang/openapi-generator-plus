@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.dart;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -741,7 +742,7 @@ class BetterDartCodegenTest {
             + "components:\n  schemas:\n"
             + "    Cell:\n      type: object\n      required: [v]\n"
             + "      properties:\n        v: {type: string}\n"
-            + "    Page:\n      type: object\n      required: [data]\n"
+            + "    Listing:\n      type: object\n      required: [data]\n"
             + "      properties:\n"
             + "        data:\n          type: array\n          items:\n"
             + "            type: object\n            additionalProperties:\n"
@@ -752,11 +753,11 @@ class BetterDartCodegenTest {
     final Path out = dir.resolve("out");
     ProbeGenerator.generate(
         "dart-plus", Map.of("packageName", "rows", "skipFormatter", "true"), out, spec.toString());
-    final String page = Files.readString(out.resolve("lib/src/models/page.dart"));
-    assertThat(page).doesNotContain("data.map((e) => e.toJson())");
-    assertThat(page).doesNotContain("extra?.map((e) => e.toJson())");
-    assertThat(page).contains("wireJson(data)");
-    assertThat(page).contains("wireJson(extra)");
+    final String listing = Files.readString(out.resolve("lib/src/models/listing.dart"));
+    assertThat(listing).doesNotContain("data.map((e) => e.toJson())");
+    assertThat(listing).doesNotContain("extra?.map((e) => e.toJson())");
+    assertThat(listing).contains("wireJson(data)");
+    assertThat(listing).contains("wireJson(extra)");
   }
 
   @Test
@@ -1137,4 +1138,38 @@ class BetterDartCodegenTest {
         assertEquals("see [the docs](https://example.com)",
                 codegen.escapeDocCommentLine("see [the docs](https://example.com)"));
     }
+
+  @Test
+  @DisplayName("a model named Page takes the model suffix, because the SDK's pagination Page is a type")
+  void aModelNamedPageGetsTheSuffix() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals("PageModel", codegen.toModelName("Page"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
+
+  @Test
+  @DisplayName("a property named like a Dart built-in type takes the escape, so the type still resolves")
+  void aPropertyNamedLikeABuiltInTypeIsEscaped() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals("double_", codegen.toVarName("double"));
+    assertEquals("bool_", codegen.toVarName("bool"));
+    assertEquals("num_", codegen.toVarName("num"));
+    assertEquals("widget", codegen.toVarName("widget"));
+  }
+
+  @Test
+  @DisplayName("an untyped map variant of a union is free-form, so it takes the raw payload")
+  void anUntypedMapVariantIsFreeForm() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    final org.openapitools.codegen.CodegenProperty untyped =
+        new org.openapitools.codegen.CodegenProperty();
+    untyped.isMap = true;
+    untyped.dataType = "Map<String, Object>";
+    assertTrue(codegen.isFreeFormUnionVariant(untyped));
+    final org.openapitools.codegen.CodegenProperty typed =
+        new org.openapitools.codegen.CodegenProperty();
+    typed.isMap = true;
+    typed.dataType = "Map<String, String>";
+    assertFalse(codegen.isFreeFormUnionVariant(typed));
+  }
 }

@@ -6023,6 +6023,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // name would share the file name and the library's exported name.
         names.add("ApiClient");
         names.add("Configuration");
+        // The pagination helpers: dart writes a Page and a Paginator file of its own.
+        names.add("Page");
+        names.add("Paginator");
         names.add(Objects.toString(additionalProperties.get("clientClassName"), "Client"));
         return names;
     }
@@ -7480,8 +7483,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<String> names = variantNames(variants);
         for (int i = 0; i < variants.size(); i++) {
             variants.get(i).vendorExtensions.put("variantName", names.get(i));
-            variants.get(i).vendorExtensions.put("isFreeFormVariant", isFreeFormVariant(variants.get(i)));
+            variants.get(i).vendorExtensions.put("isFreeFormVariant", isFreeFormUnionVariant(variants.get(i)));
         }
+    }
+
+    /**
+     * Whether a union variant is free-form for this language. The shared rule is
+     * {@link #isFreeFormVariant}; a language adds the map spelling its own type takes for an untyped map.
+     *
+     * @param variant the union variant
+     * @return true for a free-form variant
+     */
+    protected boolean isFreeFormUnionVariant(final CodegenProperty variant) {
+        return isFreeFormVariant(variant);
     }
 
     /**

@@ -315,6 +315,16 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * An untyped map variant ({@code Map<String, Object>}) has no type to decode into, so it takes the
+     * raw payload like any other free-form variant.
+     */
+    @Override
+    protected boolean isFreeFormUnionVariant(final org.openapitools.codegen.CodegenProperty variant) {
+        return super.isFreeFormUnionVariant(variant)
+                || (variant.isMap && "Map<String, Object>".equals(variant.dataType));
+    }
+
+    /**
      * Escapes a reserved word by appending an underscore suffix
      * instead of prepending one. In Dart, names starting with
      * underscore are library-private, so we avoid the prefix.
