@@ -1306,7 +1306,9 @@ describe("generated documentation", () => {
     );
     expect(readme).not.toContain("someOperation");
     expect(skills).not.toContain("someOperation");
-    expect(readme).toContain("{ signal: controller.signal }");
+    // The README example is formatted by Prettier, which wraps the options object once the call
+    // no longer fits on one line, so the claim is matched on its tokens rather than its layout.
+    expect(readme).toMatch(/\{\s*signal: controller\.signal,?\s*\}/);
   });
 
   // bhv: langnode048
