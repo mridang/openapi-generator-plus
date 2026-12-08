@@ -308,6 +308,18 @@ Why: harmonising would unify unrelated code paths.
 Where: `object_serializer.mustache`.
 Test: `composed_schema_test.mustache`.
 
+### A oneOf scalar variant is decoded from its JSON value (#309)
+Rule: a oneOf variant that is a string, number, boolean, enum, date, byte, array or other scalar is decoded by `variantDecode` through the shared `deserialize_arg` partial, as `((Object? e) => ...)(json)`, and is tried before the union's `json is! Map` guard. Only a model variant is decoded through `fromJson(json)`, after the guard, and a map variant through `deserializeMap`. Never write `<dataType>.fromJson` for a variant that is not a model.
+Why: a `String` or an enum has no `fromJson(json)`, and the guard rejected every non-map value before a scalar variant could match.
+Where: `models/model.mustache` (the union `fromJson`), `BetterDartCodegen.variantDecode` and `isScalarVariant`.
+Test: `BetterDartCodegenTest.aOneOfWithAStringVariantDecodesItBeforeTheMapGuard`, `aScalarVariantIsDecodedFromItsJsonValueNotThroughFromJson`, `aReferencedEnumVariantIsDecodedThroughItsOwnFromJsonWithAStringValue`.
+
+### Inline enum items are named per model (#309)
+Rule: the enum of an array of an inline enum is named by the model that declares the property, `<Model><Property>Enum`, and the items are a reference to that enum. The shared layer gives each property its own items before this language post-processes it (`AbstractBetterCodegen.postProcessModelProperty`, D269), so a model that an allOf `$ref` flattens keeps its own name for the copy.
+Why: the copy shares the original's items object; without the shared clone the last model visited named the items for both.
+Where: `BetterDartCodegen.typeInlineEnumArray`, `models/model.mustache` (`dartEnumClass`).
+Test: `BetterDartCodegenTest.anInlineEnumArrayCopiedIntoAnAllOfModelKeepsTheNameOfItsOwnModel`, `AbstractBetterCodegenTest.copyOfAContainerPropertyKeepsItsOwnItems`.
+
 ### Multi-consumes selector rejects unknown values (Resolved cross-language fixes)
 Rule: an unrecognised request content type throws `ArgumentError`; null defaults to the first declared type.
 Why: a typo must not become an undeclared Content-Type on the wire.

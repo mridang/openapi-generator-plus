@@ -4343,9 +4343,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /**
+     * Gives a property its own items chain before any language post-processes it. A model that
+     * an allOf {@code $ref} flattens holds a copy of each property of the model it extends, and
+     * the copy shares the {@code items} object with the original. A language that writes the
+     * items' type (an inline enum's name, a decimal) would then write it for every model holding
+     * the copy, and the last model visited would name the items for all of them (#309).
+     */
+    private static void ownItems(final CodegenProperty property) {
+        if (property.items != null) {
+            property.items = property.items.clone();
+            ownItems(property.items);
+        }
+    }
+
     @Override
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
+        ownItems(property);
 
         // Unique-item array → set type replacement
         applyUniqueItemsSetType(property);

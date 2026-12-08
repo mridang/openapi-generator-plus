@@ -335,6 +335,27 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a copy of a container property keeps its own items when a language post-processes the original")
+    void copyOfAContainerPropertyKeepsItsOwnItems() {
+        final io.swagger.v3.oas.models.media.ArraySchema tags =
+                new io.swagger.v3.oas.models.media.ArraySchema();
+        tags.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+        final io.swagger.v3.oas.models.media.ObjectSchema holder =
+                new io.swagger.v3.oas.models.media.ObjectSchema();
+        holder.addProperty("tags", tags);
+        final AbstractBetterCodegen codegen = codegen("dart");
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(new io.swagger.v3.oas.models.Components()));
+        final CodegenModel model = codegen.fromModel("Holder", holder);
+        final CodegenProperty property = model.vars.get(0);
+        final CodegenProperty copy = property.clone();
+
+        codegen.postProcessModelProperty(model, property);
+        property.items.dataType = "Changed";
+
+        assertEquals("String", copy.items.dataType);
+    }
+
+    @Test
     @DisplayName("an OAS 3.1 nullable array is a nullable array of its item type")
     void nullableOas31ArrayIsANullableArray() {
         final io.swagger.v3.oas.models.media.Schema<Object> array = new io.swagger.v3.oas.models.media.Schema<>();

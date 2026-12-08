@@ -5049,6 +5049,37 @@ components:
         default:
           type: string
 
+    # Hardening (#309): an inline enum array that an allOf $ref copies into a second model, which
+    # Dart named for that model alone, and a oneOf of a string and a model, whose string variant
+    # Dart decoded as a model. Not referenced by an operation.
+    Tagged:
+      type: object
+      properties:
+        modes:
+          type: array
+          items:
+            type: string
+            enum: [low, high]
+    Wrapper:
+      type: object
+      properties:
+        inner:
+          allOf:
+            - $ref: '#/components/schemas/Tagged'
+            - type: object
+              properties:
+                extra:
+                  type: string
+    LabelOrNote:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/Note'
+    Note:
+      type: object
+      properties:
+        text:
+          type: string
+
     AllowanceTier:
       type: object
       properties:
