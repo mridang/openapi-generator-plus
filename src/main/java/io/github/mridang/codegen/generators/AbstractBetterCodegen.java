@@ -5903,6 +5903,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             names.add("OAuth2Token" + suffix);
         }
         names.add("NotImplementedStatusException");
+        // The client core classes: dart and swift write a file for each, so a model of the same
+        // name would share the file name and the library's exported name.
+        names.add("ApiClient");
+        names.add("Configuration");
         names.add(Objects.toString(additionalProperties.get("clientClassName"), "Client"));
         return names;
     }

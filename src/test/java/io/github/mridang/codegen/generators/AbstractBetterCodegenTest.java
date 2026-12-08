@@ -656,6 +656,8 @@ class AbstractBetterCodegenTest {
       assertEquals("ConflictErrorModel", codegen.toModelName("ConflictError"), language);
       assertEquals("ClientExceptionModel", codegen.toModelName("ClientException"), language);
       assertEquals("OAuth2ServerErrorModel", codegen.toModelName("OAuth2ServerError"), language);
+      assertEquals("ApiClientModel", codegen.toModelName("ApiClient"), language);
+      assertEquals("ConfigurationModel", codegen.toModelName("Configuration"), language);
     }
   }
 
@@ -758,7 +760,7 @@ class AbstractBetterCodegenTest {
           }
         };
     assertEquals("ConfigurationModel", java.toModelName("Configuration"));
-    assertEquals("Configuration", new BetterJavaCodegen().toModelName("Configuration"));
+    assertEquals("Widget", new BetterJavaCodegen().toModelName("Widget"));
   }
 
   @Test

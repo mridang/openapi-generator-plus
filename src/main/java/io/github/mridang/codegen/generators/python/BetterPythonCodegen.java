@@ -69,6 +69,16 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** Generic names an options annotation may use, imported from typing. */
     private static final Set<String> TYPING_NAMES = Set.of("List", "Dict", "Set", "Optional", "Any", "Union");
 
+    /**
+     * The typing names the generated modules import. A model of the same name would be defined
+     * beside that import (set.py: class Set next to from typing import Set), so it takes the
+     * Model suffix like the other SDK-owned names.
+     */
+    @Override
+    protected Set<String> sdkOwnTypeNames() {
+        return TYPING_NAMES;
+    }
+
     /** Maps Python built-in datatype names to their required import statement. */
     private static final Map<String, String> TYPE_IMPORTS;
 
