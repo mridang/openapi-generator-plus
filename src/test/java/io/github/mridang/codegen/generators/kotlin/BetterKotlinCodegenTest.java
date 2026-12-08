@@ -931,5 +931,37 @@ class BetterKotlinCodegenTest {
     assertTrue(model.contains("TypeEnum.HTTP"));
     assertFalse(model.contains("= \"http\""));
   }
+
+  /** A null default on a nullable uri property is the null literal, not the string "null". */
+  @Test
+  void aNullDefaultOnANullableUriIsTheNullLiteralInKotlin() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.1.0",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Settings:",
+        "      type: object",
+        "      properties:",
+        "        logo:",
+        "          type: [string, \"null\"]",
+        "          format: uri",
+        "          default: null",
+        "");
+    final Path out = Files.createTempDirectory("kotlin-null-uri-default").toAbsolutePath();
+    final Path file = Files.createTempFile("kotlin-null-uri-default", ".yaml");
+    Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
+    ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model;
+    try (Stream<Path> files = Files.walk(out)) {
+      model = Files.readString(
+          files.filter(p -> p.getFileName().toString().equals("Settings.kt")).findFirst().orElseThrow(),
+          java.nio.charset.StandardCharsets.UTF_8);
+    }
+    assertTrue(model.contains("= null"));
+    assertFalse(model.contains("= \"null\""));
+  }
 }
 
