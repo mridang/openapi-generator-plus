@@ -76,7 +76,22 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      */
     @Override
     protected Set<String> sdkOwnTypeNames() {
-        return TYPING_NAMES;
+        // Decimal is the stdlib class the models import (decimal.py would define a class beside it).
+        final Set<String> names = new HashSet<>(TYPING_NAMES);
+        names.add("Decimal");
+        return names;
+    }
+
+    /**
+     * The names a model's class body would shadow: a field named like one of these, such as
+     * {@code int} or {@code date}, binds the name in the class scope, so the annotation that comes
+     * after it ({@code Optional[int]}) fails to type-check. Such a field takes a numeric suffix.
+     */
+    @Override
+    protected Set<String> reservedMemberNames() {
+        return Set.of(
+                "int", "float", "str", "bool", "bytes", "list", "dict", "date", "datetime",
+                "Decimal", "UUID", "Any", "Optional", "List", "Dict", "Union", "Set");
     }
 
     /** Maps Python built-in datatype names to their required import statement. */

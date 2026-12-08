@@ -693,4 +693,17 @@ class BetterPythonCodegenTest {
     assertEquals("OptionalModel", codegen.toModelName("Optional"));
     assertEquals("Widget", codegen.toModelName("Widget"));
   }
+
+  @Test
+  @DisplayName("a field named like a type the class body annotates takes a suffix, and a model named Decimal takes the model suffix")
+  void aFieldOrModelShadowingAnAnnotationTypeIsRenamed() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("int", new io.swagger.v3.oas.models.media.IntegerSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterPythonCodegen().fromModel("Counter", schema);
+    assertEquals("int2", model.vars.get(0).name);
+    assertEquals("int", model.vars.get(0).baseName);
+    assertEquals("DecimalModel", new BetterPythonCodegen().toModelName("Decimal"));
+  }
 }
