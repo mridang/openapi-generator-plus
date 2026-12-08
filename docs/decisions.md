@@ -397,6 +397,12 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 **Consequences.** The official Swagger Petstore 3 document, whose header key scheme is called `api_key`, generates in every language; before, Rust declared one module twice, PHP refused a duplicate class and Java overwrote the built-in class. The petstore fixture declares an `api_key` scheme so every golden builds this case.
 
+## D253: A model named like an SDK type takes the `Model` suffix
+
+**Decision.** A schema whose name is the name of a type the SDK itself generates takes the suffix `Model`, so a schema `ClientError` is the model `ClientErrorModel`. The SDK's own types are its status error classes (`ClientError`, `ConflictError`, `NotFoundError` and the rest, in the `Error` or `Exception` spelling of each language), its root error type (`OpenAPIError`, or the `errorPrefix` you set), the client class and the two OAuth error types. The rule is the same in all twelve SDKs, even in a language where the name would not clash, so a model has one name everywhere. The wire form is unchanged: the schema name is still what the JSON carries and what a discriminator maps to.
+
+**Consequences.** A clash used to break the build in Node, Swift, Go and Rust (#301). Now every reference, file name and import of such a model uses the suffixed name. A schema named like a type a language adds for its own support (such as a configuration class) is not yet renamed; only the shared set is reserved in all twelve SDKs.
+
 ## D169: Parameter, body, response and header examples are documented
 
 **Decision.** Every SDK documents, on the operation, the examples of its request body and of each 2xx response (the first media type of each: its `examples`, or else its single `example`) as `<Request body | Response NNN> example: <summary>`, the example's description and its value; a parameter's single `example` is documented like a named one; an example kept elsewhere (`externalValue`) is shown by its URL; a declared response header's example is documented on its field of the D168 headers type. node, dart and rust now document a parameter's examples on the Options field as the other nine do. The lines sit with the operation's other trailing documentation (before the tags in javadoc, KDoc, JSDoc and PHPDoc, where prose after a tag joins it); the `WithHttpInfo` variants that carry no parameter documentation carry none of it either. Values are written as compact JSON through each language's existing doc-comment escaping (#64).

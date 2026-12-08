@@ -29,9 +29,9 @@
         <type fullname="PetstoreClient.Models.Car" preserve="all" />
         <type fullname="PetstoreClient.Models.Category" preserve="all" />
         <type fullname="PetstoreClient.Models.Circle" preserve="all" />
-        <type fullname="PetstoreClient.Models.ClientError" preserve="all" />
+        <type fullname="PetstoreClient.Models.ClientErrorModel" preserve="all" />
         <type fullname="PetstoreClient.Models.Color" preserve="all" />
-        <type fullname="PetstoreClient.Models.ConflictError" preserve="all" />
+        <type fullname="PetstoreClient.Models.ConflictErrorModel" preserve="all" />
         <type fullname="PetstoreClient.Models.Counters" preserve="all" />
         <type fullname="PetstoreClient.Models.Coverage" preserve="all" />
         <type fullname="PetstoreClient.Models.Defaults" preserve="all" />

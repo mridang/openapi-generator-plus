@@ -730,6 +730,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void processOpts() {
+        sdkOwnNameCache = null;
         final List<String> mappings = unsupportedMappings();
         if (!mappings.isEmpty()) {
             LOGGER.warn(UNSUPPORTED_MAPPINGS_WARNING, String.join(", ", mappings));
@@ -4282,6 +4283,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (!collisionPrefix.isEmpty() && languageSpecificPrimitives.contains(cased)) {
             return collisionPrefix + cased;
         }
+        if (allSdkOwnTypeNames().contains(cased)) {
+            return cased + SDK_TYPE_CLASH_SUFFIX;
+        }
         return cased;
     }
 
@@ -5355,6 +5359,76 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String getModelNameCollisionPrefix() {
         return "";
+    }
+
+    /**
+     * The suffix a model takes when its name equals a type the SDK generates itself (issue #301).
+     * The rule is the same in all twelve languages, so the wire name and the type name stay apart
+     * in every SDK: a schema {@code ClientError} is the model {@code ClientErrorModel}.
+     */
+    static final String SDK_TYPE_CLASH_SUFFIX = "Model";
+
+    /**
+     * The type names a language's SDK generates beyond the shared set, such as a configuration or a
+     * base API class that the language fixes. A language overrides this and adds to the result of
+     * {@code super}; a model whose PascalCase name is in the set gets {@link #SDK_TYPE_CLASH_SUFFIX}.
+     *
+     * @return the extra type names the language's SDK declares, empty by default
+     */
+    protected Set<String> sdkOwnTypeNames() {
+        return Set.of();
+    }
+
+    /** The shared type names, built on first use after {@link #processOpts()} and then reused. */
+    @Nullable private Set<String> sdkOwnNameCache;
+
+    /**
+     * Every type name the SDK generates, the shared set plus {@link #sdkOwnTypeNames()}. Built once
+     * per generation run, so a schema name is compared against the same set everywhere it is named.
+     *
+     * @return the reserved type names, in PascalCase
+     */
+    private Set<String> allSdkOwnTypeNames() {
+        if (sdkOwnNameCache == null) {
+            final Set<String> names = new HashSet<>(coreSdkOwnTypeNames());
+            names.addAll(sdkOwnTypeNames());
+            sdkOwnNameCache = Set.copyOf(names);
+        }
+        return sdkOwnNameCache;
+    }
+
+    /**
+     * The error suffixes the SDKs use, {@code Error} (most languages) and {@code Exception}. The shared
+     * set takes both, so a model's name never depends on the language: the same schema is
+     * {@code ClientErrorModel} in every SDK, even where only one spelling is a type name there.
+     */
+    private static final List<String> ERROR_SUFFIXES = List.of("Error", "Exception");
+
+    /**
+     * The shared SDK type names, built the same way in every language so the model names agree. The
+     * status class of every stem in {@link ErrorResponses#allStems()} in both spellings, the root error
+     * type from {@code errorPrefix}, the client class and the two OAuth error types every SDK carries.
+     * The C# status class for 501 is named differently ({@code NotImplementedStatusException}, see
+     * {@code BetterCSharpCodegen#statusClassName}); it is listed here so the name is reserved everywhere.
+     * Built from the option values in force, so it is only read once {@link #processOpts()} has run.
+     *
+     * @return the shared type names, in PascalCase
+     */
+    private Set<String> coreSdkOwnTypeNames() {
+        final Set<String> names = new HashSet<>();
+        final String prefix =
+                (String) additionalProperties.getOrDefault("errorPrefix", errorPrefix(DEFAULT_ERROR_PREFIX));
+        for (final String suffix : ERROR_SUFFIXES) {
+            for (final String stem : ErrorResponses.allStems()) {
+                names.add(ErrorResponses.statusClassName(stem, suffix));
+            }
+            names.add(prefix + suffix);
+            names.add("OAuth2Server" + suffix);
+            names.add("OAuth2Token" + suffix);
+        }
+        names.add("NotImplementedStatusException");
+        names.add(Objects.toString(additionalProperties.get("clientClassName"), "Client"));
+        return names;
     }
 
     // =========================================================================

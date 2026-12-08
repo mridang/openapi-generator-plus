@@ -624,8 +624,8 @@ import Testing
     let models: [String] = [
       "Account", "Adoption", "AdoptionOutcome", "AdoptionResult", "Allowance", "AllowanceTier",
       "ApiResponse", "ApprovedAdoption", "AttachPetFilesRequest", "Audit", "Availability",
-      "BinaryVault", "Blobs", "Bucket", "Car", "Category", "Circle", "ClientError", "Color",
-      "ConflictError", "Counters", "Coverage", "Defaults", "DefaultsMeasure", "Department",
+      "BinaryVault", "Blobs", "Bucket", "Car", "Category", "Circle", "ClientErrorModel", "Color",
+      "ConflictErrorModel", "Counters", "Coverage", "Defaults", "DefaultsMeasure", "Department",
       "DryFood", "EdgeCases", "Employee", "File", "Freeform", "FulfilmentState", "GeoPoint",
       "LabelFilter", "LabelMatch", "LabelNot", "Ledger", "Letter", "LetterRoute", "Medication",
       "MemberNotFound", "Memo", "Metadata", "ModelError", "ModelResult", "Moments", "NativeValues",

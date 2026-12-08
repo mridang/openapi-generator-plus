@@ -15,9 +15,9 @@ from pydantic import ConfigDict, Field, StrictStr
 from petstore_client._types import ApiModel, hash_model
 
 
-class ConflictError(ApiModel):
+class ConflictErrorModel(ApiModel):
     """
-    ConflictError
+    ConflictErrorModel
     """
 
     reason: Optional[StrictStr] = Field(default=None, alias="reason")
@@ -36,4 +36,4 @@ class ConflictError(ApiModel):
         return hash_model(self)
 
 
-ConflictError.model_rebuild(raise_errors=False)
+ConflictErrorModel.model_rebuild(raise_errors=False)

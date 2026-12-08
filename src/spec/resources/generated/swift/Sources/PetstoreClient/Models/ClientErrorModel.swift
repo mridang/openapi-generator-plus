@@ -9,15 +9,15 @@
 
 import Foundation
 
-/// ClientError is a model class generated from the OpenAPI schema.
-public struct ClientError: Codable, Sendable, Equatable, Hashable {
+/// ClientErrorModel is a model class generated from the OpenAPI schema.
+public struct ClientErrorModel: Codable, Sendable, Equatable, Hashable {
   public let reason: String?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case reason = "reason"
   }
 
-  /// Creates a new ClientError instance.
+  /// Creates a new ClientErrorModel instance.
   public init(reason: String? = nil) {
     self.reason = reason
   }
@@ -25,8 +25,8 @@ public struct ClientError: Codable, Sendable, Equatable, Hashable {
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(reason: String?? = .none) -> ClientError {
-    return ClientError(reason: reason ?? self.reason)
+  public func copy(reason: String?? = .none) -> ClientErrorModel {
+    return ClientErrorModel(reason: reason ?? self.reason)
   }
 
   /// Decodes this instance from the given decoder.

@@ -13,9 +13,9 @@ package com.example.petstore.models;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import javax.annotation.Nullable;
 
-/** ClientError. */
-@com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ClientError.Builder.class)
-public class ClientError {
+/** ClientErrorModel. */
+@com.fasterxml.jackson.databind.annotation.JsonDeserialize(builder = ClientErrorModel.Builder.class)
+public class ClientErrorModel {
 
   /** The {@code reason} property. */
   @JsonProperty("reason")
@@ -23,14 +23,14 @@ public class ClientError {
   public final String reason;
 
   /** Creates an instance with every property at its default. */
-  public ClientError() {
+  public ClientErrorModel() {
     this(new Builder());
   }
 
   /* The one place an instance is made, so the required properties are checked for the
    * constructor, the builder and deserialization alike. A collection is copied into an
    * unmodifiable one, so the instance never shares a list with its caller. */
-  private ClientError(Builder builder) {
+  private ClientErrorModel(Builder builder) {
     builder.requireNullableProperties();
     this.reason = builder.reason;
   }
@@ -56,7 +56,7 @@ public class ClientError {
     return builder;
   }
 
-  /** Builds ClientError instances; it is also what deserialization populates. */
+  /** Builds ClientErrorModel instances; it is also what deserialization populates. */
   @com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder(withPrefix = "")
   @com.fasterxml.jackson.annotation.JsonAutoDetect(
       fieldVisibility = com.fasterxml.jackson.annotation.JsonAutoDetect.Visibility.NONE,
@@ -91,8 +91,8 @@ public class ClientError {
      * @throws NullPointerException if a required property is not set
      * @throws IllegalArgumentException if a required nullable property was never set
      */
-    public ClientError build() {
-      return new ClientError(this);
+    public ClientErrorModel build() {
+      return new ClientErrorModel(this);
     }
   }
 
@@ -106,7 +106,7 @@ public class ClientError {
     if (this == o) {
       return true;
     }
-    if (!(o instanceof ClientError other)) {
+    if (!(o instanceof ClientErrorModel other)) {
       return false;
     }
     return java.util.Objects.equals(this.reason, other.reason);

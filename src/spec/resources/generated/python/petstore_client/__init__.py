@@ -90,9 +90,9 @@ __all__ = [
     "Car",
     "Category",
     "Circle",
-    "ClientError",
+    "ClientErrorModel",
     "Color",
-    "ConflictError",
+    "ConflictErrorModel",
     "Counters",
     "Coverage",
     "Defaults",
@@ -329,14 +329,14 @@ from petstore_client.models.category import (
 from petstore_client.models.circle import (
     Circle as Circle,
 )
-from petstore_client.models.client_error import (
-    ClientError as ClientError,
+from petstore_client.models.client_error_model import (
+    ClientErrorModel as ClientErrorModel,
 )
 from petstore_client.models.color import (
     Color as Color,
 )
-from petstore_client.models.conflict_error import (
-    ConflictError as ConflictError,
+from petstore_client.models.conflict_error_model import (
+    ConflictErrorModel as ConflictErrorModel,
 )
 from petstore_client.models.counters import (
     Counters as Counters,

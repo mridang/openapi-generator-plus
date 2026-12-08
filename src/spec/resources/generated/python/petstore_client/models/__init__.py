@@ -29,9 +29,13 @@ from petstore_client.models.bucket import Bucket as Bucket
 from petstore_client.models.car import Car as Car
 from petstore_client.models.category import Category as Category
 from petstore_client.models.circle import Circle as Circle
-from petstore_client.models.client_error import ClientError as ClientError
+from petstore_client.models.client_error_model import (
+    ClientErrorModel as ClientErrorModel,
+)
 from petstore_client.models.color import Color as Color
-from petstore_client.models.conflict_error import ConflictError as ConflictError
+from petstore_client.models.conflict_error_model import (
+    ConflictErrorModel as ConflictErrorModel,
+)
 from petstore_client.models.counters import Counters as Counters
 from petstore_client.models.coverage import Coverage as Coverage
 from petstore_client.models.defaults import Defaults as Defaults

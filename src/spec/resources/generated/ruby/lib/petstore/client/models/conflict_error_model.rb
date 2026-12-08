@@ -19,8 +19,8 @@ require_relative '../types'
 module Petstore::Client
   # Model classes generated from OpenAPI schemas.
   module Models
-    # Model class for ClientError.
-    class ClientError < Dry::Struct
+    # Model class for ConflictErrorModel.
+    class ConflictErrorModel < Dry::Struct
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         reason: 'reason'
@@ -90,12 +90,12 @@ module Petstore::Client
       # this is how a value is modified: the receiver stays as it was.
       #
       # @param changes [Hash{Symbol => Object}] the attributes to replace, by name
-      # @return [ClientError] the copy
+      # @return [ConflictErrorModel] the copy
       # @raise [ArgumentError] if a key is not an attribute of this model
       def with(**changes)
         known = self.class::ATTRIBUTE_MAP.keys
         unknown = changes.keys - known
-        raise ArgumentError, "Unknown attribute for ClientError: #{unknown.join(', ')}" unless unknown.empty?
+        raise ArgumentError, "Unknown attribute for ConflictErrorModel: #{unknown.join(', ')}" unless unknown.empty?
 
         self.class.new(**attributes, **changes)
       end

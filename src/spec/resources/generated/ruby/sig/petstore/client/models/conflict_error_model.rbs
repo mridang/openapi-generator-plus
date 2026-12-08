@@ -1,5 +1,5 @@
 module Petstore::Client::Models
-  class ClientError < Dry::Struct
+  class ConflictErrorModel < Dry::Struct
     ATTRIBUTE_MAP: Hash[Symbol, String]
     JSON_KEY_MAP: Hash[String, Symbol]
     OPENAPI_TYPES: Hash[Symbol, String]
@@ -8,7 +8,7 @@ module Petstore::Client::Models
     PASSWORD_ATTRIBUTES: Hash[Symbol, bool]
     def inspect: () -> String
     def to_s: () -> String
-    def with: (**untyped) -> ClientError
+    def with: (**untyped) -> ConflictErrorModel
     attr_reader reason: String?
   end
 end

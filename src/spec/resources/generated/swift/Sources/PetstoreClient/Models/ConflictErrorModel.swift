@@ -9,15 +9,15 @@
 
 import Foundation
 
-/// ConflictError is a model class generated from the OpenAPI schema.
-public struct ConflictError: Codable, Sendable, Equatable, Hashable {
+/// ConflictErrorModel is a model class generated from the OpenAPI schema.
+public struct ConflictErrorModel: Codable, Sendable, Equatable, Hashable {
   public let reason: String?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case reason = "reason"
   }
 
-  /// Creates a new ConflictError instance.
+  /// Creates a new ConflictErrorModel instance.
   public init(reason: String? = nil) {
     self.reason = reason
   }
@@ -25,8 +25,8 @@ public struct ConflictError: Codable, Sendable, Equatable, Hashable {
   /// Returns a copy of this instance with the given properties replaced. A
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
-  public func copy(reason: String?? = .none) -> ConflictError {
-    return ConflictError(reason: reason ?? self.reason)
+  public func copy(reason: String?? = .none) -> ConflictErrorModel {
+    return ConflictErrorModel(reason: reason ?? self.reason)
   }
 
   /// Decodes this instance from the given decoder.

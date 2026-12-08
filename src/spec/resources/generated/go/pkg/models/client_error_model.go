@@ -15,18 +15,18 @@ import (
 	"encoding/json"
 )
 
-// ConflictError is a model class generated from the OpenAPI schema.
-type ConflictError struct {
+// ClientErrorModel is a model class generated from the OpenAPI schema.
+type ClientErrorModel struct {
 	Reason *string `json:"reason,omitempty"`
 }
 
-// Equal reports whether this ConflictError is value-equal to other.
+// Equal reports whether this ClientErrorModel is value-equal to other.
 //
 // Models may carry map / slice fields (e.g. additionalProperties), so the
 // built-in `==` operator panics at runtime on such values. Comparing the
 // canonical JSON encodings gives a value-equality contract that works for every
 // field shape, matching the equality semantics of the other SDKs.
-func (o *ConflictError) Equal(other *ConflictError) bool {
+func (o *ClientErrorModel) Equal(other *ClientErrorModel) bool {
 	if o == nil || other == nil {
 		return o == other
 	}
@@ -40,34 +40,34 @@ func (o *ConflictError) Equal(other *ConflictError) bool {
 
 // String returns the model as JSON, so a list, map or byte field shows its contents
 // rather than the address fmt prints for a pointer.
-func (o ConflictError) String() string {
+func (o ClientErrorModel) String() string {
 	data, err := json.Marshal(o)
 	if err != nil {
-		return "ConflictError{<unprintable>}"
+		return "ClientErrorModel{<unprintable>}"
 	}
 	return string(data)
 }
 
 // WithReason returns a copy of the model with Reason replaced; the receiver is unchanged.
-func (o ConflictError) WithReason(value string) ConflictError {
+func (o ClientErrorModel) WithReason(value string) ClientErrorModel {
 	o.Reason = &value
 	return o
 }
 
 // WithoutReason returns a copy of the model with Reason left unset; the receiver is unchanged.
-func (o ConflictError) WithoutReason() ConflictError {
+func (o ClientErrorModel) WithoutReason() ClientErrorModel {
 	o.Reason = nil
 	return o
 }
 
-// NewConflictError creates a new ConflictError instance.
-func NewConflictError() *ConflictError {
-	return &ConflictError{}
+// NewClientErrorModel creates a new ClientErrorModel instance.
+func NewClientErrorModel() *ClientErrorModel {
+	return &ClientErrorModel{}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
-func (o ConflictError) MarshalJSON() ([]byte, error) {
-	type Alias ConflictError
+func (o ClientErrorModel) MarshalJSON() ([]byte, error) {
+	type Alias ClientErrorModel
 	return marshalJSON((Alias)(o))
 }
 
@@ -78,12 +78,12 @@ func (o ConflictError) MarshalJSON() ([]byte, error) {
 // An undeclared key is skipped.
 // A required key that is missing, or null where null is not allowed, is an
 // error; an absent key that declares a default takes that default.
-func (o *ConflictError) UnmarshalJSON(data []byte) error {
-	members, err := readObject(data, "ConflictError")
+func (o *ClientErrorModel) UnmarshalJSON(data []byte) error {
+	members, err := readObject(data, "ClientErrorModel")
 	if err != nil {
 		return err
 	}
-	var out ConflictError
+	var out ClientErrorModel
 	if value, ok := members["reason"]; ok {
 		if err := unmarshalValue(value, &out.Reason); err != nil {
 			return err

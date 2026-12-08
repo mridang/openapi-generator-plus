@@ -195,7 +195,7 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.ClientError",
+    "name": "com.example.petstore.models.ClientErrorModel",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,
@@ -213,7 +213,7 @@
     "allPublicMethods": true
   },
   {
-    "name": "com.example.petstore.models.ConflictError",
+    "name": "com.example.petstore.models.ConflictErrorModel",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true,

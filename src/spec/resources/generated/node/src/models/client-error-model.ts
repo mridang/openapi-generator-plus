@@ -9,7 +9,7 @@
 
 import { Expose } from "class-transformer";
 
-export class ClientError {
+export class ClientErrorModel {
   /**
    * 2.5 — Wire-serialization registry for the number-shaped Decimal fields
    * (`type: number` with no format or `format: decimal`). A Decimal's toJSON
@@ -51,7 +51,7 @@ export class ClientError {
   @Expose({ name: "reason" })
   readonly reason?: string;
 
-  constructor(data?: Partial<ClientError>) {
+  constructor(data?: Partial<ClientErrorModel>) {
     Object.assign(
       this,
       Object.fromEntries(
@@ -79,16 +79,16 @@ export class ClientError {
   }
 
   /**
-   * A copy of this ClientError with the given fields replaced. The fields are
+   * A copy of this ClientErrorModel with the given fields replaced. The fields are
    * read-only, so a changed model is a new one: this instance is never changed.
    * The copy is built through the constructor, which validates nothing, like
    * any other instance built by hand.
    *
    * @param patch the fields to replace; the others keep their value
-   * @returns the new ClientError
+   * @returns the new ClientErrorModel
    */
-  with(patch: Partial<ClientError>): ClientError {
-    const copy = new ClientError({ ...this, ...patch });
+  with(patch: Partial<ClientErrorModel>): ClientErrorModel {
+    const copy = new ClientErrorModel({ ...this, ...patch });
     return copy;
   }
 
@@ -104,10 +104,15 @@ export class ClientError {
     if (this === other) {
       return true;
     }
-    if (!(other instanceof ClientError)) {
+    if (!(other instanceof ClientErrorModel)) {
       return false;
     }
-    if (!ClientError.__deepEquals(this.reason, (other as ClientError).reason)) {
+    if (
+      !ClientErrorModel.__deepEquals(
+        this.reason,
+        (other as ClientErrorModel).reason,
+      )
+    ) {
       return false;
     }
     return true;
@@ -156,7 +161,7 @@ export class ClientError {
       if (a.length !== b.length) {
         return false;
       }
-      return a.every((v, i) => ClientError.__deepEquals(v, b[i], decimal));
+      return a.every((v, i) => ClientErrorModel.__deepEquals(v, b[i], decimal));
     }
     if (a instanceof Set && b instanceof Set) {
       if (a.size !== b.size) {
@@ -164,7 +169,7 @@ export class ClientError {
       }
       const bvals = [...b];
       return [...a].every((v) =>
-        bvals.some((w) => ClientError.__deepEquals(v, w)),
+        bvals.some((w) => ClientErrorModel.__deepEquals(v, w)),
       );
     }
     if (a instanceof Map && b instanceof Map) {
@@ -172,7 +177,7 @@ export class ClientError {
         return false;
       }
       for (const [k, v] of a) {
-        if (!b.has(k) || !ClientError.__deepEquals(v, b.get(k))) {
+        if (!b.has(k) || !ClientErrorModel.__deepEquals(v, b.get(k))) {
           return false;
         }
       }
@@ -189,7 +194,7 @@ export class ClientError {
       return ak.every(
         (k) =>
           Object.prototype.hasOwnProperty.call(br, k) &&
-          ClientError.__deepEquals(ar[k], br[k]),
+          ClientErrorModel.__deepEquals(ar[k], br[k]),
       );
     }
     return false;

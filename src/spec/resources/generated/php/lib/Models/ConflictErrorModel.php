@@ -18,7 +18,7 @@ namespace PetstoreClient\Models;
 
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-class ClientError implements \Ds\Hashable, \Stringable
+class ConflictErrorModel implements \Ds\Hashable, \Stringable
 {
     #[SerializedName('reason')]
     public readonly ?string $reason;

@@ -9,7 +9,7 @@
 
 import { Expose } from "class-transformer";
 
-export class ConflictError {
+export class ConflictErrorModel {
   /**
    * 2.5 — Wire-serialization registry for the number-shaped Decimal fields
    * (`type: number` with no format or `format: decimal`). A Decimal's toJSON
@@ -51,7 +51,7 @@ export class ConflictError {
   @Expose({ name: "reason" })
   readonly reason?: string;
 
-  constructor(data?: Partial<ConflictError>) {
+  constructor(data?: Partial<ConflictErrorModel>) {
     Object.assign(
       this,
       Object.fromEntries(
@@ -79,16 +79,16 @@ export class ConflictError {
   }
 
   /**
-   * A copy of this ConflictError with the given fields replaced. The fields are
+   * A copy of this ConflictErrorModel with the given fields replaced. The fields are
    * read-only, so a changed model is a new one: this instance is never changed.
    * The copy is built through the constructor, which validates nothing, like
    * any other instance built by hand.
    *
    * @param patch the fields to replace; the others keep their value
-   * @returns the new ConflictError
+   * @returns the new ConflictErrorModel
    */
-  with(patch: Partial<ConflictError>): ConflictError {
-    const copy = new ConflictError({ ...this, ...patch });
+  with(patch: Partial<ConflictErrorModel>): ConflictErrorModel {
+    const copy = new ConflictErrorModel({ ...this, ...patch });
     return copy;
   }
 
@@ -104,11 +104,14 @@ export class ConflictError {
     if (this === other) {
       return true;
     }
-    if (!(other instanceof ConflictError)) {
+    if (!(other instanceof ConflictErrorModel)) {
       return false;
     }
     if (
-      !ConflictError.__deepEquals(this.reason, (other as ConflictError).reason)
+      !ConflictErrorModel.__deepEquals(
+        this.reason,
+        (other as ConflictErrorModel).reason,
+      )
     ) {
       return false;
     }
@@ -158,7 +161,9 @@ export class ConflictError {
       if (a.length !== b.length) {
         return false;
       }
-      return a.every((v, i) => ConflictError.__deepEquals(v, b[i], decimal));
+      return a.every((v, i) =>
+        ConflictErrorModel.__deepEquals(v, b[i], decimal),
+      );
     }
     if (a instanceof Set && b instanceof Set) {
       if (a.size !== b.size) {
@@ -166,7 +171,7 @@ export class ConflictError {
       }
       const bvals = [...b];
       return [...a].every((v) =>
-        bvals.some((w) => ConflictError.__deepEquals(v, w)),
+        bvals.some((w) => ConflictErrorModel.__deepEquals(v, w)),
       );
     }
     if (a instanceof Map && b instanceof Map) {
@@ -174,7 +179,7 @@ export class ConflictError {
         return false;
       }
       for (const [k, v] of a) {
-        if (!b.has(k) || !ConflictError.__deepEquals(v, b.get(k))) {
+        if (!b.has(k) || !ConflictErrorModel.__deepEquals(v, b.get(k))) {
           return false;
         }
       }
@@ -191,7 +196,7 @@ export class ConflictError {
       return ak.every(
         (k) =>
           Object.prototype.hasOwnProperty.call(br, k) &&
-          ConflictError.__deepEquals(ar[k], br[k]),
+          ConflictErrorModel.__deepEquals(ar[k], br[k]),
       );
     }
     return false;

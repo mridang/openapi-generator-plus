@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
 @Serializable
-data class ClientError(
+data class ClientErrorModel(
     /**
      * The `reason` property.
      */

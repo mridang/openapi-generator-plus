@@ -9,22 +9,25 @@
 
 import '../object_serializer.dart';
 
-/// ClientError is a model class generated from the OpenAPI schema.
-class ClientError {
+/// ConflictErrorModel is a model class generated from the OpenAPI schema.
+class ConflictErrorModel {
   final String? reason;
 
-  const ClientError({this.reason});
+  const ConflictErrorModel({this.reason});
 
-  /// Creates a [ClientError] from a JSON map.
-  factory ClientError.fromJson(Map<String, dynamic> json) {
+  /// Creates a [ConflictErrorModel] from a JSON map.
+  factory ConflictErrorModel.fromJson(Map<String, dynamic> json) {
     try {
-      return ClientError(reason: json['reason'] as String?);
+      return ConflictErrorModel(reason: json['reason'] as String?);
     } on TypeError catch (e) {
-      throw SerializationException('Invalid value for ClientError: $e', e);
+      throw SerializationException(
+        'Invalid value for ConflictErrorModel: $e',
+        e,
+      );
     }
   }
 
-  /// Converts this [ClientError] to a JSON map.
+  /// Converts this [ConflictErrorModel] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (reason != null) {
@@ -33,13 +36,13 @@ class ClientError {
     return json;
   }
 
-  /// Returns a copy of this [ClientError] with the given fields replaced.
+  /// Returns a copy of this [ConflictErrorModel] with the given fields replaced.
   ///
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  ClientError copyWith({Object? reason = copyUnset}) {
-    return ClientError(reason: copyField<String>(reason, this.reason));
+  ConflictErrorModel copyWith({Object? reason = copyUnset}) {
+    return ConflictErrorModel(reason: copyField<String>(reason, this.reason));
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -49,7 +52,7 @@ class ClientError {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is ClientError && reason == other.reason;
+    return other is ConflictErrorModel && reason == other.reason;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -65,5 +68,5 @@ class ClientError {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() => 'ClientError(reason: $reason)';
+  String toString() => 'ConflictErrorModel(reason: $reason)';
 }

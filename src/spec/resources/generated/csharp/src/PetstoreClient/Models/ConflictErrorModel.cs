@@ -12,13 +12,13 @@ using System.Text.Json.Serialization;
 
 namespace PetstoreClient.Models;
 
-public record ClientError
+public record ConflictErrorModel
 {
     [JsonPropertyName("reason")]
     public string? Reason { get; init; }
 
     /// <summary>Value-equality based on all declared fields.</summary>
-    public virtual bool Equals(ClientError? other)
+    public virtual bool Equals(ConflictErrorModel? other)
     {
         return other is not null
             && (

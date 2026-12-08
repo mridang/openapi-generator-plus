@@ -15,9 +15,9 @@ from pydantic import ConfigDict, Field, StrictStr
 from petstore_client._types import ApiModel, hash_model
 
 
-class ClientError(ApiModel):
+class ClientErrorModel(ApiModel):
     """
-    ClientError
+    ClientErrorModel
     """
 
     reason: Optional[StrictStr] = Field(default=None, alias="reason")
@@ -36,4 +36,4 @@ class ClientError(ApiModel):
         return hash_model(self)
 
 
-ClientError.model_rebuild(raise_errors=False)
+ClientErrorModel.model_rebuild(raise_errors=False)

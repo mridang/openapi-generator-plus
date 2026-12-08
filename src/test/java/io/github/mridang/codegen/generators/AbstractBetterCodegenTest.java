@@ -400,6 +400,134 @@ class AbstractBetterCodegenTest {
     }
 
   /**
+   * A model named like a type the SDK generates itself takes the {@code Model} suffix, the same way in
+   * every language, so the two never share a name (issue #301).
+   */
+  @Test
+  @DisplayName("a model named like an SDK error type takes the Model suffix in every language")
+  void sdkOwnModelNamesGetTheSuffixInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      assertEquals("ClientErrorModel", codegen.toModelName("ClientError"), language);
+      assertEquals("ConflictErrorModel", codegen.toModelName("ConflictError"), language);
+      assertEquals("ClientExceptionModel", codegen.toModelName("ClientException"), language);
+      assertEquals("OAuth2ServerErrorModel", codegen.toModelName("OAuth2ServerError"), language);
+    }
+  }
+
+  @Test
+  @DisplayName("every status class name the SDK generates takes the Model suffix when a model has it")
+  void everyStatusClassNameGetsTheSuffixInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      for (final String stem : ErrorResponses.allStems()) {
+        for (final String suffix : List.of("Error", "Exception")) {
+          final String className = ErrorResponses.statusClassName(stem, suffix);
+          assertEquals(className + "Model", codegen.toModelName(className), language + " " + className);
+        }
+      }
+      assertEquals(
+          "NotImplementedStatusExceptionModel",
+          codegen.toModelName("NotImplementedStatusException"),
+          language);
+    }
+  }
+
+  @Test
+  @DisplayName("the root error name of the default errorPrefix takes the Model suffix")
+  void rootErrorNameGetsTheSuffixInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      for (final String suffix : List.of("Error", "Exception")) {
+        final String root = "OpenAPI" + suffix;
+        assertEquals(root + "Model", codegen.toModelName(root), language);
+      }
+    }
+  }
+
+  @Test
+  @DisplayName("a model whose name is not an SDK type name keeps its name in every language")
+  void unrelatedModelNamesAreUnchangedInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      assertEquals("Pet", codegen.toModelName("Pet"), language);
+      assertEquals("Widget", codegen.toModelName("Widget"), language);
+    }
+  }
+
+  @Test
+  @DisplayName("the clash is checked on the PascalCase name, so a schema spelled in snake case also takes the suffix")
+  void casingIsAppliedBeforeTheClashCheckInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      assertEquals("ClientErrorModel", codegen(language).toModelName("client_error"), language);
+    }
+  }
+
+  @Test
+  @DisplayName("a name that already carries the suffix is not suffixed twice")
+  void theSuffixIsNotAppliedTwiceInEveryLanguage() {
+    for (final String language : CODEGENS.keySet()) {
+      assertEquals(
+          "ClientErrorModel", codegen(language).toModelName("ClientErrorModel"), language);
+    }
+  }
+
+  @Test
+  @DisplayName("a type a language adds through sdkOwnTypeNames takes the Model suffix too")
+  void languageSupportTypeNamesGetTheSuffix() {
+    final AbstractBetterCodegen java =
+        new BetterJavaCodegen() {
+          @Override
+          protected Set<String> sdkOwnTypeNames() {
+            return Set.of("Configuration");
+          }
+        };
+    assertEquals("ConfigurationModel", java.toModelName("Configuration"));
+    assertEquals("Configuration", new BetterJavaCodegen().toModelName("Configuration"));
+  }
+
+  @Test
+  @DisplayName("every SDK emits a model file for each schema named like an SDK error type")
+  void everySdkEmitsTheRenamedModelFile() throws IOException {
+    final Path work = Path.of("target", "probe-sdk-own-names").toAbsolutePath();
+    Files.createDirectories(work);
+    final Path spec = work.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Clash\n  version: '1'\n"
+            + "paths:\n  /items:\n    get:\n      operationId: listItems\n"
+            + "      responses:\n        '200':\n          description: ok\n"
+            + "          content:\n            application/json:\n              schema:\n"
+            + "                $ref: '#/components/schemas/Item'\n"
+            + "        '409':\n          description: conflict\n"
+            + "          content:\n            application/json:\n              schema:\n"
+            + "                $ref: '#/components/schemas/ConflictError'\n"
+            + "components:\n  schemas:\n"
+            + "    Item:\n      type: object\n      properties:\n        id:\n          type: string\n"
+            + "    ClientError:\n      type: object\n      properties:\n        reason:\n          type: string\n"
+            + "    ConflictError:\n      type: object\n      properties:\n        reason:\n          type: string\n");
+    for (final String generator : ProbeGenerator.ALL_GENERATORS) {
+      final Path out = work.resolve(generator);
+      ProbeGenerator.generate(
+          generator,
+          Map.of("packageName", "clash", "skipFormatter", "true"),
+          out,
+          spec.toString());
+      try (Stream<Path> files = Files.walk(out)) {
+        final List<String> bases =
+            files.filter(Files::isRegularFile)
+                .map(f -> f.getFileName().toString())
+                .map(n -> n.contains(".") ? n.substring(0, n.lastIndexOf('.')) : n)
+                .map(n -> n.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", ""))
+                .collect(Collectors.toList());
+        assertTrue(bases.contains("clienterrormodel"), generator + " must emit ClientErrorModel");
+        assertTrue(bases.contains("conflicterrormodel"), generator + " must emit ConflictErrorModel");
+      }
+    }
+  }
+
+  /**
    * The client facade's withToken factory builds a bearer authenticator whatever
    * schemes the spec declares, so every SDK must generate one even for a spec
    * with no security schemes at all.
