@@ -1,8 +1,11 @@
 package io.github.mridang.codegen.generators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
@@ -43,5 +46,29 @@ class DockerFormatterTest {
       assertTrue(peak.get() > 1, "formatters should overlap, peak was " + peak.get());
     }
     assertEquals(0, active.get());
+  }
+
+  @Test
+  @DisplayName("a failure names the error the formatter printed before its last output")
+  void failureMessageKeepsErrorsAboveTheTail() {
+    final List<String> output = new ArrayList<>();
+    output.add("[error] src/models/file-full.ts: SyntaxError: ',' expected. (488:21)");
+    for (int i = 0; i < 100; i++) {
+      output.add("src/models/model-" + i + ".ts 3ms");
+    }
+    final String message =
+        DockerFormatter.failureMessage("node:24", "/out/node", 2, output);
+    assertTrue(message.contains("exited with code 2"), message);
+    assertTrue(message.contains("SyntaxError"), message);
+    assertTrue(message.contains("Last output:"), message);
+  }
+
+  @Test
+  @DisplayName("a failure whose formatter printed nothing says so rather than leaving an empty tail")
+  void failureMessageSaysWhenNothingWasPrinted() {
+    final String message =
+        DockerFormatter.failureMessage("node:24", "/out/node", 2, List.of());
+    assertTrue(message.contains("printed nothing"), message);
+    assertFalse(message.contains("Last output:"), message);
   }
 }

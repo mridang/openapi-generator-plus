@@ -53,6 +53,7 @@ export * from "./model-error.js";
 export * from "./model-result.js";
 export * from "./moments.js";
 export * from "./native-values.js";
+export * from "./nested-map-holder.js";
 export * from "./nullable-containers.js";
 export * from "./order.js";
 export * from "./packet.js";

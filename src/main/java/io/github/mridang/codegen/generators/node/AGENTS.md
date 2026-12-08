@@ -234,6 +234,12 @@ Why: it is how fetch accepts a URL.
 Where: `value_serializer.mustache`.
 Test: `test/value-serializer.test.mustache`.
 
+### A type expression is never a decorator target (D266)
+Rule: a property whose complexType is an inline type (a map of maps such as `{ [key: string]: unknown }`, or a generic) gets no `@Type(() => X)` and no map-of-model decode, because a type expression names no class. The shared flags are `complexTypeIsInline` (on the property, and mirrored on its items) and `isMapOfModel`, which is false for a map whose value is a container.
+Why: the decorator was printed as `@Type(() => { [key: string]: unknown })`, which prettier rejects, so the Node build failed with exit code 2 on the Box API (#306).
+Where: `models/model.mustache`, computed in `AbstractBetterCodegen.populatePropertyDecorators`.
+Test: `AbstractBetterCodegenTest` (`inlineTypeExpressionIsNotAClassName`, `mapOfArraysIsNotAMapOfModels`, `mapOfMapsHasAnInlineComplexType`) and the `NestedMapHolder` petstore model.
+
 ### Required fields are checked at decode, not at construction (D68)
 Rule: `new Pet()` and `new Pet({})` succeed: the constructor assigns the data and applies the declared defaults and checks nothing (superseding the earlier required-check gated on `data !== undefined`). Required fields are enforced by `__validate()`, which `ObjectSerializer.deserialize` runs on the model it built.
 Why: class-transformer builds every model with a no-argument constructor, and F316 says validation belongs at the wire boundary.
