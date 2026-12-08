@@ -7283,6 +7283,7 @@ async fn an_operation_with_ambiguous_cursors_several_arrays_or_a_non_get_method_
         "list_pet_page_numbers_pages",
         "list_pets_after_pages",
         "list_pet_next_url_pages",
+        "search_pets_by_owner_pages",
     ] {
         assert!(source.contains(&format!("pub fn {paged}(")), "{paged}");
     }

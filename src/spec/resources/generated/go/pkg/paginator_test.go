@@ -845,7 +845,7 @@ func TestPaginator_AnOperationWithAmbiguousCursorsSeveralArraysOrANonGETMethodGe
 
 	got := pagesMethods(api)
 
-	if want := []string{"ListPetCatalogPages", "ListPetEventsPages", "ListPetFeedPages", "ListPetNextUrlPages", "ListPetNotesPages", "ListPetOffsetsPages", "ListPetPageNumbersPages", "ListPetsAfterPages"}; !reflect.DeepEqual(got, want) {
+	if want := []string{"ListPetCatalogPages", "ListPetEventsPages", "ListPetFeedPages", "ListPetNextUrlPages", "ListPetNotesPages", "ListPetOffsetsPages", "ListPetPageNumbersPages", "ListPetsAfterPages", "SearchPetsByOwnerPages"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("expected the paged methods %v, got %v", want, got)
 	}
 	if _, found := api.MethodByName("ListPetMatches"); !found {

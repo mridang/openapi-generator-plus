@@ -4141,6 +4141,7 @@ public class BaseApiTest
                 "ListPetPageNumbersPagesAsync",
                 "ListPetsAfterPagesAsync",
                 "ListPetNextUrlPagesAsync",
+                "SearchPetsByOwnerPagesAsync",
             },
             paged);
         Assert.Contains(typeof(PetApi).GetMethods(), m => m.Name == "ListPetMatchesAsync");

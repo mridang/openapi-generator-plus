@@ -5574,6 +5574,7 @@ public class BaseApiTest
                 "ListPetPageNumbersPagesAsync",
                 "ListPetsAfterPagesAsync",
                 "ListPetNextUrlPagesAsync",
+                "SearchPetsByOwnerPagesAsync",
             },
             paged
         );

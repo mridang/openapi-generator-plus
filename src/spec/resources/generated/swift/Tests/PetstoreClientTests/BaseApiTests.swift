@@ -4573,7 +4573,7 @@ extension TraceContextUtilTests {
       Set(found) == [
         "listPetCatalogPages", "listPetEventsPages", "listPetFeedPages", "listPetNotesPages",
         "listPetOffsetsPages", "listPetPageNumbersPages", "listPetsAfterPages",
-        "listPetNextUrlPages",
+        "listPetNextUrlPages", "searchPetsByOwnerPages",
       ])
     #expect(
       source.contains("public func listPetMatches("),

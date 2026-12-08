@@ -9333,6 +9333,7 @@ void main() {
             'listPetOffsetsPages',
             'listPetPageNumbersPages',
             'listPetsAfterPages',
+            'searchPetsByOwnerPages',
           }),
         );
         expect(

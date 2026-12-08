@@ -2717,7 +2717,7 @@ describe Petstore::Client::Api::PetApi do
       paged = Petstore::Client::Api::PetApi.public_instance_methods(false).grep(/_pages\z/).sort
       _(paged).must_equal %i[
         list_pet_catalog_pages list_pet_events_pages list_pet_feed_pages list_pet_next_url_pages list_pet_notes_pages
-        list_pet_offsets_pages list_pet_page_numbers_pages list_pets_after_pages
+        list_pet_offsets_pages list_pet_page_numbers_pages list_pets_after_pages search_pets_by_owner_pages
       ]
       _(Petstore::Client::Api::PetApi.public_method_defined?(:list_pet_matches)).must_equal true
     end

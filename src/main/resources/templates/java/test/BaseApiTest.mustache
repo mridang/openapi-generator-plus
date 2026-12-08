@@ -5091,7 +5091,8 @@ public class BaseApiTest {
             }
             assertEquals(
                     java.util.Set.of("listPetCatalogPages", "listPetEventsPages", "listPetFeedPages", "listPetNotesPages",
-                        "listPetOffsetsPages", "listPetPageNumbersPages", "listPetsAfterPages", "listPetNextUrlPages"),
+                        "listPetOffsetsPages", "listPetPageNumbersPages", "listPetsAfterPages", "listPetNextUrlPages",
+                        "searchPetsByOwnerPages"),
                     paged);
             assertTrue(java.util.Arrays.stream(PetApi.class.getMethods())
                     .anyMatch(m -> m.getName().equals("listPetMatches")), "the ambiguous operation keeps its base method");

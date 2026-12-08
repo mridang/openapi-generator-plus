@@ -4344,7 +4344,7 @@ extension TraceContextUtilTests {
                 return name.hasSuffix("Pages") ? name : nil
             }
         #expect(
-            Set(found) == ["listPetCatalogPages", "listPetEventsPages", "listPetFeedPages", "listPetNotesPages", "listPetOffsetsPages", "listPetPageNumbersPages", "listPetsAfterPages", "listPetNextUrlPages"])
+            Set(found) == ["listPetCatalogPages", "listPetEventsPages", "listPetFeedPages", "listPetNotesPages", "listPetOffsetsPages", "listPetPageNumbersPages", "listPetsAfterPages", "listPetNextUrlPages", "searchPetsByOwnerPages"])
         #expect(source.contains("public func listPetMatches("), "the ambiguous operation keeps its base method")
     }
 
