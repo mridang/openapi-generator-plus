@@ -102,6 +102,8 @@ case "$cmd" in
     fi
     run_step spotless "$m" -B spotless:check
     run_step spotbugs "$m" -B compile spotbugs:check
+    # The oracle the refactor loop trusts (etc/benchmarks/README.md) is tested on every check.
+    run_step snapshot-diff bash "$root/etc/benchmarks/snapshot-diff.test.sh"
     if [ "$quick" -eq 1 ]; then
       run_step test "$m" -B test
     elif [ "$#" -eq 0 ]; then

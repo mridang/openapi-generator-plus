@@ -3,11 +3,13 @@
 #
 #   etc/benchmarks/snapshot-diff.sh <baseline-dir> <new-dir> [lang...]
 #
-# The languages default to etc/benchmarks/languages, the list run.sh generates by default. For
-# each spec and language the two trees are compared as follows:
+# The languages are the arguments; without them, LANGUAGES, then etc/benchmarks/languages, the list
+# run.sh generates. Pass them explicitly after a LANGUAGES snapshot. For each spec and language the
+# two trees are compared as follows:
 #
 #   identical               both trees hold the language directory, byte for byte, with the same
 #                           executable files and symbolic links
+#   empty tree              one side holds no regular file: reported as a difference, not compared
 #   N entries differ        the directory trees differ (content, added, removed or unreadable
 #                           entries); the first SNAPSHOT_DIFF_HUNKS unified diff hunks are printed
 #   crashed in both         both trees hold the same <lang>.crashed marker: a generator crash that
@@ -33,9 +35,26 @@ shift 2
 [ -d "$baseline" ] || { echo "no baseline directory: $baseline" >&2; exit 2; }
 [ -d "$new" ] || { echo "no new directory: $new" >&2; exit 2; }
 
+# A tree compared with itself, through a symbolic link, or nested in the other, reports identical
+# without comparing anything new. The physical paths decide, so an alias is caught as well.
+baseline_abs="$(cd "$baseline" && pwd -P)"
+new_abs="$(cd "$new" && pwd -P)"
+nested=no
+case "$new_abs/" in "$baseline_abs/"*) nested=yes ;; esac
+case "$baseline_abs/" in "$new_abs/"*) nested=yes ;; esac
+if [ "$baseline_abs" = "$new_abs" ] || [ "$nested" = yes ]; then
+  echo "baseline and new are the same directory or nested in one another ($baseline_abs, $new_abs); use two separate snapshot trees" >&2
+  exit 2
+fi
+
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+# The language list is the one run.sh uses: LANGUAGES when set, the file otherwise, and the
+# arguments after the two directories when given. Pass the languages explicitly after a LANGUAGES
+# snapshot, because the file lists all twelve.
 if [ "$#" -gt 0 ]; then
   langs="$*"
+elif [ -n "${LANGUAGES:-}" ]; then
+  langs="$LANGUAGES"
 else
   langs="$(tr '\n' ' ' < "$root/etc/benchmarks/languages")"
 fi
@@ -122,6 +141,16 @@ for spec in $specs; do
       continue
     fi
 
+    # A tree with no regular file is not evidence of anything: a generator that writes nothing on
+    # both sides would otherwise pass as identical.
+    empty_side=""
+    [ -n "$(find "$a" -type f | head -n 1)" ] || empty_side="baseline"
+    [ -n "$(find "$b" -type f | head -n 1)" ] || empty_side="${empty_side:+$empty_side and }new"
+    if [ -n "$empty_side" ]; then
+      echo "$spec $lang: empty tree, no regular file in the $empty_side"
+      differences=$((differences + 1))
+      continue
+    fi
     compared=$((compared + 1))
     rc=0
     changed="$(diff -rq "$a" "$b" 2>&1)" || rc=$?

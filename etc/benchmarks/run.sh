@@ -106,16 +106,6 @@ else
 fi
 echo "version:  $(grep -m1 -oE '"?openapi"?[[:space:]]*:[[:space:]]*"?[0-9.]+' "$spec" || echo unknown)"
 
-# The names the generator derives from the document title (see BenchmarkRunner): the package and
-# module names of each language are these words in its own convention, so the build and smoke
-# commands below never name the fixture.
-title="$(grep -m1 -E '^[[:space:]]*"?title"?[[:space:]]*:' "$spec" | sed -E 's/^[^:]*:[[:space:]]*//; s/^"//; s/",?[[:space:]]*$//; s/,?[[:space:]]*$//')"
-words="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9' ' ')"
-snake="$(printf '%s\n' $words | paste -sd_ -)"
-kebab="$(printf '%s\n' $words | paste -sd- -)"
-flat="$(printf '%s\n' $words | paste -sd '' -)"
-pascal="$(for w in $words; do printf '%s%s' "$(printf '%s' "${w%"${w#?}"}" | tr 'a-z' 'A-Z')" "${w#?}"; done)"
-
 # The mock serves the spec from a directory, so the files it references by relative path (listed
 # one per line in spec.files, relative to the spec's own URL) are fetched next to it.
 if [ "$mode" = smoke ]; then
@@ -149,12 +139,20 @@ fi
 if [ "$mode" = snapshot ]; then
   snapshot_root="${SNAPSHOT_DIR:?SNAPSHOT_DIR must name the directory the snapshots are written to}"
   snapshot_out="$snapshot_root/$name"
-  mkdir -p "$snapshot_out"
   spec_sha="$(sha256 "$spec" | cut -d' ' -f1)"
   if [ -f "$snapshot_out/SPEC.sha256" ] && [ "$(cat "$snapshot_out/SPEC.sha256")" != "$spec_sha" ]; then
     echo "$snapshot_out holds snapshots of another spec ($(cat "$snapshot_out/SPEC.sha256")); use a new SNAPSHOT_DIR" >&2
     exit 2
   fi
+  # A snapshot is never written over an earlier one: a baseline compared with itself would report
+  # identical. Every language is checked before anything is generated, so a refused run writes nothing.
+  for lang in $LANGUAGES; do
+    if [ -e "$snapshot_out/$lang" ] || [ -e "$snapshot_out/$lang.crashed" ]; then
+      echo "$snapshot_out/$lang already holds a snapshot; use a new SNAPSHOT_DIR (snapshots are never overwritten)" >&2
+      exit 2
+    fi
+  done
+  mkdir -p "$snapshot_out"
   printf '%s\n' "$spec_sha" > "$snapshot_out/SPEC.sha256"
   snapshot_results="$work/snapshot-results.tsv"
   : > "$snapshot_results"
@@ -162,9 +160,6 @@ if [ "$mode" = snapshot ]; then
   for lang in $LANGUAGES; do
     out="$snapshot_out/$lang"
     marker="$snapshot_out/$lang.crashed"
-    # Output of an earlier run is removed first, so a file the generator no longer writes cannot
-    # stay behind and hide its removal from the diff.
-    rm -rf "$out" "$marker"
     log="$work/logs/$lang.snapshot.log"
     start=$(date +%s)
     rc=0
@@ -196,6 +191,25 @@ if [ "$mode" = snapshot ]; then
   [ "$snapshot_crashed" -eq 0 ]
   exit $?
 fi
+
+# The names the generator derives from the document title (see BenchmarkRunner): the package and
+# module names of each language are these words in its own convention, so the build and smoke
+# commands below never name the fixture. Only the build and smoke modes use them, so the snapshot
+# mode above never reads the title. The first line that starts with the title key is read; a
+# minified JSON document has no such line, so the first "title" pair in the file is read instead.
+# A document with neither leaves the names empty, and the message says so.
+title="$( (grep -m1 -E '^[[:space:]]*"?title"?[[:space:]]*:' "$spec" || true) | sed -E 's/^[^:]*:[[:space:]]*//; s/^"//; s/",?[[:space:]]*$//; s/,?[[:space:]]*$//')"
+if [ -z "$title" ]; then
+  title="$( (grep -oE '"title"[[:space:]]*:[[:space:]]*"[^"]*"' "$spec" || true) | head -n 1 | sed -E 's/^[^:]*:[[:space:]]*"//; s/"$//')"
+fi
+if [ -z "$title" ]; then
+  echo "warning: no info.title on its own line in $spec; the package names are empty" >&2
+fi
+words="$(printf '%s' "$title" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9' ' ')"
+snake="$(printf '%s\n' $words | paste -sd_ -)"
+kebab="$(printf '%s\n' $words | paste -sd- -)"
+flat="$(printf '%s\n' $words | paste -sd '' -)"
+pascal="$(for w in $words; do printf '%s%s' "$(printf '%s' "${w%"${w#?}"}" | tr 'a-z' 'A-Z')" "${w#?}"; done)"
 
 # The image, setup and compile command of each language, copied from the Spec classes: the
 # runtime image is getRuntimeImage(), SETUP is the part of getSetupCommands() that installs the
