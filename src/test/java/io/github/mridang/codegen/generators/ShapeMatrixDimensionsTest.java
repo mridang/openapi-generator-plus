@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -17,7 +18,7 @@ class ShapeMatrixDimensionsTest {
 
   @Test
   void theCataloguesHaveTheSizesTheDocumentationStates() {
-    assertEquals(61, Feature.values().length);
+    assertEquals(64, Feature.values().length);
     assertEquals(26, ShapeMatrixDimensions.slots(false).size());
     assertEquals(30, ShapeMatrixDimensions.slots(true).size());
     assertEquals(14, NameStyle.values().length);
@@ -71,8 +72,8 @@ class ShapeMatrixDimensionsTest {
   @Test
   void theRuleIsSymmetricInItsParameterOrder() {
     List<Slot> slots = ShapeMatrixDimensions.slots(false);
-    int unicode = NameStyle.UNICODE.ordinal();
-    int component = Slot.COMPONENT_ROOT.ordinal();
+    int unicode = List.of(NameStyle.values()).indexOf(NameStyle.UNICODE);
+    int component = slots.indexOf(Slot.COMPONENT_ROOT);
     assertEquals(
         ShapeMatrixDimensions.allowed(
             slots, ShapeMatrixDimensions.NAME, unicode, ShapeMatrixDimensions.SLOT, component),
@@ -84,9 +85,9 @@ class ShapeMatrixDimensionsTest {
   void aRowReadsEachParameterIntoItsCatalogue() {
     List<Slot> slots = ShapeMatrixDimensions.slots(false);
     int[] values = {
-      Feature.ENUM_REF.ordinal(),
-      Slot.PATH_PARAMETER.ordinal(),
-      NameStyle.HYPHEN_SUFFIX.ordinal(),
+      List.of(Feature.values()).indexOf(Feature.ENUM_REF),
+      slots.indexOf(Slot.PATH_PARAMETER),
+      List.of(NameStyle.values()).indexOf(NameStyle.HYPHEN_SUFFIX),
       1,
       0,
       1,
@@ -143,5 +144,13 @@ class ShapeMatrixDimensionsTest {
     assertTrue(Feature.TYPE_ARRAY_NULL.facts(false).contains("type:null"));
     assertTrue(Feature.NULLABLE_OBJECT_MAP.facts(false).contains("type:null"));
     assertTrue(Feature.NULLABLE_OBJECT_MAP.facts(false).contains("map"));
+  }
+
+  @Test
+  void aRowReadsBackToTheValuesItWasBuiltFrom() {
+    List<Slot> slots = ShapeMatrixDimensions.slots(true);
+    int[] values = {3, 5, 2, 1, 0, 1, 0};
+    Row row = ShapeMatrixDimensions.rowOf(0, values, slots);
+    assertArrayEquals(values, row.values(slots));
   }
 }

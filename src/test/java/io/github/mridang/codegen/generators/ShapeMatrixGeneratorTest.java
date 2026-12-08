@@ -30,15 +30,24 @@ import org.junit.jupiter.api.io.TempDir;
 
 class ShapeMatrixGeneratorTest {
 
-  /** The required pairs of a 3.1 document: every pair of values, less the 15 refused ones. */
-  private static final long REQUIRED_PAIRS_3_1 = 3621;
+  /**
+   * The required pairs of a 3.1 document: the sum over every two parameters of the product of their
+   * domains (64 features, 26 slots, 14 name styles and four flags), less the 15 refused pairs.
+   */
+  private static final long REQUIRED_PAIRS_3_1 = 3765;
 
-  /** The required pairs of a 3.2 document: the 3.1 count plus the 4 new slots, less refusals. */
-  private static final long REQUIRED_PAIRS_3_2 = 3953;
+  /**
+   * The required pairs of a 3.2 document: the same sum with 30 slots (116 values in all), less the
+   * 15 refused pairs.
+   */
+  private static final long REQUIRED_PAIRS_3_2 = 4109;
 
   /** The JSON pointer of the example object of the 3.2 example operation. */
   private static final String EXAMPLE =
       "/paths/~1examples~1values/get/responses/200/content/application~1json/examples";
+
+  /** The JSON pointer of the 3.2 example operation's 200 response. */
+  private static final String EXAMPLE_RESPONSE = "/paths/~1examples~1values/get/responses/200";
 
   @TempDir static Path dir;
 
@@ -46,8 +55,36 @@ class ShapeMatrixGeneratorTest {
   private static final Map<Version, Fixture> FIXTURES = new EnumMap<>(Version.class);
 
   /** One build, its JSON as written, and the parsed model of the file it was written to. */
-  private record Fixture(
-      Built built, JsonNode written, JsonNode parsed, SwaggerParseResult result) {}
+  private static final class Fixture {
+
+    private final Built built;
+    private final JsonNode written;
+    private final JsonNode parsed;
+    private final SwaggerParseResult result;
+
+    Fixture(Built built, JsonNode written, JsonNode parsed, SwaggerParseResult result) {
+      this.built = built;
+      this.written = written;
+      this.parsed = parsed;
+      this.result = result;
+    }
+
+    Built built() {
+      return built;
+    }
+
+    JsonNode written() {
+      return written;
+    }
+
+    JsonNode parsed() {
+      return parsed;
+    }
+
+    SwaggerParseResult result() {
+      return result;
+    }
+  }
 
   @Test
   void theThreeOnePointOneDocumentParsesWithoutMessages() {
@@ -75,15 +112,27 @@ class ShapeMatrixGeneratorTest {
   }
 
   @Test
-  void everyRequiredPairOfTheCoveringArrayIsInSomeRowOfBothVersions() {
+  void everyRowIsPlacedOnceAtItsIndexAndEveryRequiredPairIsInTheParsedDocument() {
     for (Version version : Version.values()) {
-      Built built = fixture(version).built();
+      Fixture fixture = fixture(version);
+      Built built = fixture.built();
+      assertEquals(
+          built.rows().size(),
+          built.placements().size(),
+          version + " has a row that was not placed");
+      List<int[]> observed = new ArrayList<>();
+      for (int i = 0; i < built.placements().size(); i++) {
+        Placement placement = built.placements().get(i);
+        assertEquals(i, placement.row().index(), version + " placed a row out of order");
+        assertPlacement(version, placement, fixture);
+        observed.add(placement.row().values(built.slots()));
+      }
       long uncovered =
           CoveringArray.uncoveredPairs(
               ShapeMatrixDimensions.domains(built.slots()),
               ShapeMatrixGenerator.constraintFor(built.slots()),
-              built.rows());
-      assertEquals(0, uncovered, version + " has required pairs no row holds");
+              observed);
+      assertEquals(0, uncovered, version + " has required pairs no parsed row holds");
     }
   }
 
@@ -95,16 +144,6 @@ class ShapeMatrixGeneratorTest {
     assertEquals(REQUIRED_PAIRS_3_2, v32.requiredPairs());
     assertEquals(ShapeMatrixDimensions.REJECTED_SLOTS_3_1, v31.forbiddenPairs());
     assertEquals(ShapeMatrixDimensions.REJECTED_SLOTS_3_1, v32.forbiddenPairs());
-  }
-
-  @Test
-  void everyRowIsWrittenAndIsInTheParsedModelWithItsFeatureFacts() {
-    for (Version version : Version.values()) {
-      Fixture fixture = fixture(version);
-      for (Placement placement : fixture.built().placements()) {
-        assertPlacement(version, placement, fixture);
-      }
-    }
   }
 
   @Test
@@ -138,7 +177,7 @@ class ShapeMatrixGeneratorTest {
   }
 
   @Test
-  void theThreeTwoDocumentCarriesEveryConstructTheParserExtensionSupports() {
+  void theThreeTwoDocumentKeepsItsSelfTagKindAndParent() {
     Fixture fixture = fixture(Version.V32);
     JsonNode written = fixture.written();
     JsonNode parsed = fixture.parsed();
@@ -147,22 +186,86 @@ class ShapeMatrixGeneratorTest {
     assertEquals("nav", parsed.at("/tags/0/x-oas32-kind").asText());
     assertEquals("shapes", written.at("/tags/1/parent").asText());
     assertEquals("shapes", parsed.at("/tags/1/x-oas32-parent").asText());
+  }
+
+  @Test
+  void theThreeTwoDocumentReadsItsExamplesAndItsMediaTypeReference() {
+    Fixture fixture = fixture(Version.V32);
+    JsonNode written = fixture.written();
+    JsonNode parsed = fixture.parsed();
     assertFalse(written.at("/components/mediaTypes/MatrixStream/itemSchema").isMissingNode());
     assertEquals(
         ShapeMatrixGenerator.MEDIA_TYPE_REF,
-        written
-            .at("/paths/~1mediatypes~1stream/get/responses/200/content/application~1jsonl/$ref")
+        written.at("/paths/~1mediatypes~1stream/get/responses/200/content/application~1jsonl/$ref")
             .asText());
     assertEquals("x", parsed.at(EXAMPLE + "/data/value/id").asText());
     assertEquals("x", parsed.at(EXAMPLE + "/serialized/value/id").asText());
+  }
+
+  @Test
+  void theThreeTwoDocumentWritesAResponseSummaryThatTheParserDrops() {
+    Fixture fixture = fixture(Version.V32);
     assertEquals(
-        "#/components/pathItems/MatrixPathItems",
-        written.at("/paths/~1fixed~1path-items/$ref").asText());
+        ShapeMatrixGenerator.EXAMPLE_SUMMARY,
+        fixture.written().at(EXAMPLE_RESPONSE + "/summary").asText());
+    assertTrue(fixture.parsed().at(EXAMPLE_RESPONSE + "/summary").isMissingNode());
+  }
+
+  @Test
+  void theThreeTwoDocumentReferencesItsOwnAbsoluteUrlAndMakesItLocal() {
+    Fixture fixture = fixture(Version.V32);
+    String pointer = "/paths/~1fixed~1self-reference/get/responses/200/content/application~1json/schema";
     assertEquals(
-        "#/components/parameters/MatrixLimit",
-        written.at("/paths/~1fixed~1parameters/get/parameters/0/$ref").asText());
+        ShapeMatrixGenerator.SELF + "#/components/schemas/AnchorModel",
+        fixture.written().at(pointer + "/$ref").asText());
+    assertEquals(
+        "#/components/schemas/AnchorModel", fixture.parsed().at(pointer + "/$ref").asText());
+  }
+
+  @Test
+  void theThreeTwoReferencedPathItemGivesItsQueryAndItsAdditionalOperationToTheDocument() {
+    Fixture fixture = fixture(Version.V32);
+    assertEquals(
+        "fixedPathItemQuery",
+        fixture.written().at("/components/pathItems/MatrixPathItems/query/operationId").asText());
+    assertEquals(
+        "fixedPathItemReport",
+        fixture
+            .written()
+            .at("/components/pathItems/MatrixPathItems/additionalOperations/REPORT/operationId")
+            .asText());
+    assertEquals(
+        "fixedPathItemQuery",
+        fixture.parsed().at("/paths/~1fixed~1path-items QUERY/post/operationId").asText());
+    assertEquals(
+        "fixedPathItemReport",
+        fixture.parsed().at("/paths/~1fixed~1path-items REPORT/post/operationId").asText());
+  }
+
+  @Test
+  void theThreeTwoComponentParameterIsAQuerystringAndIsReferenced() {
+    Fixture fixture = fixture(Version.V32);
+    assertEquals(
+        "querystring", fixture.written().at("/components/parameters/MatrixQueryString/in").asText());
+    assertEquals(
+        "#/components/parameters/MatrixQueryString",
+        fixture
+            .written()
+            .at("/paths/~1fixed~1querystring-components/get/parameters/0/$ref")
+            .asText());
+    assertEquals(
+        "querystring",
+        fixture
+            .parsed()
+            .at("/components/parameters/MatrixQueryString/x-oas32-in")
+            .asText());
+  }
+
+  @Test
+  void theThreeTwoPlacementsAreWrittenAsTheirConstructs() {
+    Fixture fixture = fixture(Version.V32);
     for (Placement placement : fixture.built().placements()) {
-      assertConstructOf(placement, written);
+      assertConstructOf(placement, fixture.written());
     }
   }
 
@@ -179,13 +282,78 @@ class ShapeMatrixGeneratorTest {
             "pathItems")) {
       assertTrue(written.findValues(keyword).isEmpty(), "the 3.1 document has " + keyword);
     }
+    assertFalse(
+        written.findValuesAsText("in").contains("querystring"),
+        "the 3.1 document has a querystring location");
   }
 
   @Test
-  void theDocTextCarriesTheCharactersThatBreakEscaping() {
-    assertTrue(ShapeMatrixDimensions.DOC.contains("*/"));
-    assertTrue(ShapeMatrixDimensions.DOC.contains("`"));
-    assertFalse(ShapeMatrixDimensions.DOC.isEmpty());
+  void theDocTextIsWrittenVerbatimWhereItIsUsed() {
+    JsonNode written = fixture(Version.V31).written();
+    assertEquals(
+        ShapeMatrixDimensions.DOC,
+        written.at("/components/schemas/CaseFields/description").asText());
+    assertEquals(
+        ShapeMatrixDimensions.DOC, written.at("/info/description").asText());
+    assertTrue(written.at("/components/schemas/CaseFields/description").asText().contains("*/"));
+  }
+
+  @Test
+  void theFixedBlockWritesEveryMultiFeatureShapeInBothDocuments() {
+    for (Version version : Version.values()) {
+      JsonNode written = fixture(version).written();
+      assertEquals(
+          "kind",
+          written.at("/components/schemas/FixedRc3Discriminated/discriminator/propertyName")
+              .asText(),
+          version + " FixedRc3Discriminated");
+      assertEquals(
+          "#/components/schemas/AnchorCatA",
+          written.at("/components/schemas/FixedRc3Discriminated/oneOf/0/$ref").asText(),
+          version + " FixedRc3Discriminated sibling");
+      assertEquals(
+          "#/components/schemas/FixedRc4Single",
+          written.at("/components/schemas/FixedRc4Chain/allOf/0/$ref").asText(),
+          version + " FixedRc4Chain");
+      assertTrue(
+          written.at("/components/schemas/FixedRc14Alias/properties/set/uniqueItems").asBoolean(),
+          version + " FixedRc14Alias set");
+      assertEquals(
+          "#/components/schemas/AnchorPrimitive",
+          written
+              .at("/components/schemas/FixedRc14Alias/properties/map/additionalProperties/$ref")
+              .asText(),
+          version + " FixedRc14Alias map value");
+      assertTrue(
+          written.at("/components/schemas/AnchorAnyOf/anyOf").isArray(),
+          version + " AnchorAnyOf");
+      assertTrue(
+          written.at("/components/schemas/AnchorPlainOneOf/oneOf").isArray(),
+          version + " AnchorPlainOneOf");
+    }
+  }
+
+  @Test
+  void theTwoDiscriminatorVariantsHaveDifferentEnumValuesInBothDocuments() {
+    for (Version version : Version.values()) {
+      Fixture fixture = fixture(version);
+      assertEquals(
+          "a",
+          fixture.written().at("/components/schemas/AnchorCatA/properties/kind/enum/0").asText(),
+          version + " AnchorCatA written");
+      assertEquals(
+          "b",
+          fixture.written().at("/components/schemas/AnchorCatB/properties/kind/enum/0").asText(),
+          version + " AnchorCatB written");
+      assertEquals(
+          "a",
+          fixture.parsed().at("/components/schemas/AnchorCatA/properties/kind/enum/0").asText(),
+          version + " AnchorCatA parsed");
+      assertEquals(
+          "b",
+          fixture.parsed().at("/components/schemas/AnchorCatB/properties/kind/enum/0").asText(),
+          version + " AnchorCatB parsed");
+    }
   }
 
   private static void assertParsesCleanly(Version version) {
@@ -210,6 +378,7 @@ class ShapeMatrixGeneratorTest {
     assertFalse(parsedRoot.isMissingNode(), label + " is missing from the parsed model");
     assertFalse(
         parsedFeature.isMissingNode(), label + " feature is missing from the parsed model");
+    assertNameInModel(placement, fixture, parsedRoot, label);
     Set<String> rootFacts = ShapeMatrixGenerator.facts(parsedRoot);
     assertTrue(
         rootFacts.containsAll(row.slot().rootFacts()),
@@ -226,6 +395,50 @@ class ShapeMatrixGeneratorTest {
   }
 
   /**
+   * Checks the name the row's style gave against the parsed model. A component key, a property key,
+   * a parameter name and an operationId are each read from the place the parser puts them. A name
+   * must start with its style, so a generator that writes one name for every row fails here.
+   */
+  private static void assertNameInModel(
+      Placement placement, Fixture fixture, JsonNode parsedRoot, String label) {
+    String name = placement.name();
+    assertTrue(
+        name.startsWith(placement.styled()),
+        () -> label + " is named " + name + ", which is not its style " + placement.styled());
+    switch (placement.row().slot()) {
+      case PROPERTY_REQUIRED:
+      case PROPERTY_OPTIONAL:
+      case PROPERTY_READ_ONLY:
+      case PROPERTY_WRITE_ONLY:
+        assertTrue(parsedRoot.at("/properties").has(name), label + " has no property " + name);
+        break;
+      case QUERY_REQUIRED:
+      case QUERY_OPTIONAL:
+      case PATH_PARAMETER:
+      case HEADER_PARAMETER:
+      case COOKIE_PARAMETER:
+      case QUERYSTRING_PARAMETER:
+        assertEquals(name, parsedRoot.at("/parameters/0/name").asText(), label + " parameter");
+        break;
+      case REQUEST_BODY_JSON:
+      case REQUEST_BODY_FORM:
+      case REQUEST_BODY_MULTIPART:
+      case RESPONSE_BODY:
+      case WEBHOOK_PAYLOAD:
+      case STREAMED_ITEM:
+      case QUERY_METHOD:
+      case ADDITIONAL_OPERATION:
+        assertEquals(name, parsedRoot.at("/operationId").asText(), label + " operationId");
+        break;
+      default:
+        assertTrue(
+            fixture.parsed().at("/components/schemas").has(name),
+            label + " has no component " + name);
+        break;
+    }
+  }
+
+  /**
    * The JSON pointers where the parser writes a placement's root and feature. A query method or an
    * additional operation becomes a path key with its method after a space, its operation under
    * post. A querystring parameter becomes a query parameter with its schema. A streamed item is
@@ -234,14 +447,18 @@ class ShapeMatrixGeneratorTest {
   private static String[] parsedPointers(Placement placement) {
     String root = placement.rootPointer();
     String feature = placement.featurePointer();
-    return switch (placement.row().slot()) {
-      case QUERY_METHOD -> relocated(root, "/query", " QUERY", feature);
-      case ADDITIONAL_OPERATION ->
-          relocated(root, "/additionalOperations/REPORT", " REPORT", feature);
-      case QUERYSTRING_PARAMETER -> new String[] {root, root + "/parameters/0/schema"};
-      case STREAMED_ITEM -> new String[] {root, feature.replace("/itemSchema", "/schema")};
-      default -> new String[] {root, feature};
-    };
+    switch (placement.row().slot()) {
+      case QUERY_METHOD:
+        return relocated(root, "/query", " QUERY", feature);
+      case ADDITIONAL_OPERATION:
+        return relocated(root, "/additionalOperations/REPORT", " REPORT", feature);
+      case QUERYSTRING_PARAMETER:
+        return new String[] {root, root + "/parameters/0/schema"};
+      case STREAMED_ITEM:
+        return new String[] {root, feature.replace("/itemSchema", "/schema")};
+      default:
+        return new String[] {root, feature};
+    }
   }
 
   /** The parsed root and feature of an operation that the extension moves under a method key. */
@@ -264,18 +481,24 @@ class ShapeMatrixGeneratorTest {
   private static void assertConstructOf(Placement placement, JsonNode written) {
     String root = placement.rootPointer();
     switch (placement.row().slot()) {
-      case QUERY_METHOD -> assertTrue(root.endsWith("/query"), root);
-      case ADDITIONAL_OPERATION ->
-          assertTrue(root.contains("/additionalOperations/REPORT"), root);
-      case QUERYSTRING_PARAMETER ->
-          assertEquals("querystring", written.at(root + "/parameters/0/in").asText(), root);
-      case COOKIE_PARAMETER ->
-          assertEquals("cookie", written.at(root + "/parameters/0/style").asText(), root);
-      case STREAMED_ITEM ->
-          assertTrue(placement.featurePointer().endsWith("/itemSchema"), root);
-      default -> {
+      case QUERY_METHOD:
+        assertTrue(root.endsWith("/query"), root);
+        break;
+      case ADDITIONAL_OPERATION:
+        assertTrue(root.contains("/additionalOperations/REPORT"), root);
+        break;
+      case QUERYSTRING_PARAMETER:
+        assertEquals("querystring", written.at(root + "/parameters/0/in").asText(), root);
+        break;
+      case COOKIE_PARAMETER:
+        assertEquals("cookie", written.at(root + "/parameters/0/style").asText(), root);
+        break;
+      case STREAMED_ITEM:
+        assertTrue(placement.featurePointer().endsWith("/itemSchema"), root);
+        break;
+      default:
         // Every other slot is a 3.1 construct; the placement checks cover it.
-      }
+        break;
     }
   }
 

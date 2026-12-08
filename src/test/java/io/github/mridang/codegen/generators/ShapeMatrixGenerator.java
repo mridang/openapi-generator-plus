@@ -35,17 +35,20 @@ import java.util.TreeSet;
  * build always gives the same document. Each row is one feature in one slot. A 3.1 document
  * carries the rows of the 26 slots that exist in 3.1; a 3.2 document carries the 30 slots, so it
  * also exercises the 3.2 constructs the parser extension supports: {@code $self}, {@code in:
- * querystring}, {@code style: cookie}, {@code itemSchema}, the query method, an additional
- * operation, {@code components.mediaTypes}, {@code components.pathItems}, {@code
- * components.parameters} references, tag kind and parent, server name, and example {@code
- * dataValue} and {@code serializedValue}.
+ * querystring} (in a parameter, and in a parameter that components holds), {@code style: cookie},
+ * {@code itemSchema}, the query method and an additional operation (also on a referenced path
+ * item), {@code components.mediaTypes}, {@code components.pathItems}, {@code components.parameters}
+ * references, a $ref to the document's own absolute $self URL, tag kind and parent, server name,
+ * a response summary, and example {@code dataValue} and {@code serializedValue}.
  *
- * <p>Besides the rows, both documents carry anchor components that the features reference, the
- * exact trigger shapes of the benchmark root causes (the fixed block: a union of a free-form
- * reference and an array of it, a binary branch beside a suffixed reference, a title sibling in a
- * union, a single-branch union, a union default, a union titled like its inline branch, a long
- * component name, a dotted key, and a form body with a required and optional fields), every
- * reserved word of the twelve languages as a property name, and the doc text that breaks escaping.
+ * <p>Besides the rows, both documents carry anchor components that the features reference, and a
+ * fixed block: the exact trigger shapes of the benchmark root causes and the multi-feature shapes
+ * of the gap list (a union of a free-form reference and an array of it, a binary branch beside a
+ * suffixed reference, a title sibling in a union with and without a discriminator, a single-branch
+ * union, a union default, a union titled like its inline branch, a chain of allOf, a long component
+ * name, a dotted key, a named scalar alias used directly, in items, in a set and as a map value,
+ * and a form body with a required and optional fields). It also carries every reserved word of the
+ * twelve languages as a property name, and the doc text that breaks escaping.
  */
 public final class ShapeMatrixGenerator {
 
@@ -57,6 +60,9 @@ public final class ShapeMatrixGenerator {
 
   /** The description of a plain row. */
   static final String PLAIN_DOC = "Plain description.";
+
+  /** The summary of the 200 response of the 3.2 example operation, which the parser drops. */
+  static final String EXAMPLE_SUMMARY = "Example response summary";
 
   /** The title that a TITLE_CLASH row gives its schema, the same as its inline branch's title. */
   static final String TRACING_TITLE = "Tracing Configuration";
@@ -142,32 +148,126 @@ public final class ShapeMatrixGenerator {
 
     /** The version named by the command line: {@code 3.1} or {@code 3.2}. */
     static Version parse(String label) {
-      return switch (label) {
-        case "3.1" -> V31;
-        case "3.2" -> V32;
-        default -> throw new IllegalArgumentException("the version must be 3.1 or 3.2: " + label);
-      };
+      if ("3.1".equals(label)) {
+        return V31;
+      }
+      if ("3.2".equals(label)) {
+        return V32;
+      }
+      throw new IllegalArgumentException("the version must be 3.1 or 3.2: " + label);
     }
   }
 
   /**
-   * Where a row landed: JSON pointers into the written document. The root is the component, path
-   * item operation or webhook operation the row lives in; the feature is the schema the row's
-   * feature occupies (the root itself for a component root).
+   * Where a row landed: JSON pointers into the written document, and the names the row carries.
+   * The root is the component, path item operation or webhook operation the row lives in; the
+   * feature is the schema the row's feature occupies (the root itself for a component root).
+   *
+   * <p>The styled name is the base the row's name style gives, before the name is made unique. The
+   * name is what the document carries for the row: the component key of a component, the property
+   * key of a property, the parameter name of a parameter, and the operationId of an operation or a
+   * webhook. A test reads the name from the parsed model, so a document that drops the style fails.
    */
-  record Placement(Row row, String rootPointer, String featurePointer) {}
+  static final class Placement {
+
+    private final Row row;
+    private final String rootPointer;
+    private final String featurePointer;
+    private final String styled;
+    private final String name;
+
+    Placement(Row row, String rootPointer, String featurePointer, String styled, String name) {
+      this.row = row;
+      this.rootPointer = rootPointer;
+      this.featurePointer = featurePointer;
+      this.styled = styled;
+      this.name = name;
+    }
+
+    /** The row that was placed. */
+    Row row() {
+      return row;
+    }
+
+    /** The pointer of the root the row lives in, in the written document. */
+    String rootPointer() {
+      return rootPointer;
+    }
+
+    /** The pointer of the feature schema, in the written document. */
+    String featurePointer() {
+      return featurePointer;
+    }
+
+    /** The base name the row's name style gives. */
+    String styled() {
+      return styled;
+    }
+
+    /** The name the document carries for the row, made unique where it had to be. */
+    String name() {
+      return name;
+    }
+  }
 
   /**
    * A built document with its rows, the slots they use, where each row landed and the pair counts
    * of the covering array: the required pairs and the refused ones.
    */
-  record Built(
-      Map<String, Object> document,
-      List<int[]> rows,
-      List<Slot> slots,
-      List<Placement> placements,
-      long requiredPairs,
-      long forbiddenPairs) {}
+  static final class Built {
+
+    private final Map<String, Object> document;
+    private final List<int[]> rows;
+    private final List<Slot> slots;
+    private final List<Placement> placements;
+    private final long requiredPairs;
+    private final long forbiddenPairs;
+
+    Built(
+        Map<String, Object> document,
+        List<int[]> rows,
+        List<Slot> slots,
+        List<Placement> placements,
+        long requiredPairs,
+        long forbiddenPairs) {
+      this.document = document;
+      this.rows = rows;
+      this.slots = slots;
+      this.placements = placements;
+      this.requiredPairs = requiredPairs;
+      this.forbiddenPairs = forbiddenPairs;
+    }
+
+    /** The OpenAPI document as a map, in a fixed key order. */
+    Map<String, Object> document() {
+      return document;
+    }
+
+    /** The covering-array rows, each as its catalogue values. */
+    List<int[]> rows() {
+      return rows;
+    }
+
+    /** The slots of the document, in the order the covering array indexes them. */
+    List<Slot> slots() {
+      return slots;
+    }
+
+    /** Where each row landed, in row order. */
+    List<Placement> placements() {
+      return placements;
+    }
+
+    /** The number of required pairs of the covering array. */
+    long requiredPairs() {
+      return requiredPairs;
+    }
+
+    /** The number of pairs refused by the constraint. */
+    long forbiddenPairs() {
+      return forbiddenPairs;
+    }
+  }
 
   /** The mutable state a build writes into. */
   private static final class Emitter {
@@ -287,6 +387,8 @@ public final class ShapeMatrixGenerator {
             obj("serializedValue", "{\"id\":\"x\"}"));
     Map<String, Object> ok =
         obj(
+            "summary",
+            EXAMPLE_SUMMARY,
             "description",
             "ok",
             "content",
@@ -332,7 +434,9 @@ public final class ShapeMatrixGenerator {
             "required",
             list("kind"),
             "properties",
-            obj("kind", obj("type", "string"), "a", obj("type", "string"))));
+            obj(
+                "kind", obj("type", "string", "enum", list("a")),
+                "a", obj("type", "string"))));
     component(
         em,
         "AnchorCatB",
@@ -342,7 +446,9 @@ public final class ShapeMatrixGenerator {
             "required",
             list("kind"),
             "properties",
-            obj("kind", obj("type", "string"), "b", obj("type", "integer", "format", "int64"))));
+            obj(
+                "kind", obj("type", "string", "enum", list("b")),
+                "b", obj("type", "integer", "format", "int64"))));
     component(
         em,
         "AnchorDiscriminated",
@@ -355,6 +461,14 @@ public final class ShapeMatrixGenerator {
                 "kind",
                 "mapping",
                 obj("a", SCHEMA_REF + "AnchorCatA", "b", SCHEMA_REF + "AnchorCatB"))));
+    component(
+        em,
+        "AnchorPlainOneOf",
+        obj("oneOf", list(ref("AnchorModel"), obj("type", "string"))));
+    component(
+        em,
+        "AnchorAnyOf",
+        obj("anyOf", list(ref("AnchorModel"), ref("AnchorPrimitive"))));
     component(
         em,
         "AnchorRecursive",
@@ -424,7 +538,18 @@ public final class ShapeMatrixGenerator {
             list(
                 obj("$ref", SCHEMA_REF + "AnchorModel", "title", "Content"),
                 ref("AnchorPrimitive"))));
+    component(
+        em,
+        "FixedRc3Discriminated",
+        obj(
+            "oneOf",
+            list(
+                obj("$ref", SCHEMA_REF + "AnchorCatA", "title", "Content"),
+                ref("AnchorCatB")),
+            "discriminator",
+            obj("propertyName", "kind")));
     component(em, "FixedRc4Single", obj("allOf", list(ref("AnchorDiscriminated"))));
+    component(em, "FixedRc4Chain", obj("allOf", list(ref("FixedRc4Single"))));
     component(
         em,
         "FixedRc5Holder",
@@ -469,6 +594,18 @@ public final class ShapeMatrixGenerator {
         obj("type", "object", "properties", obj("longProperty", ref(LONG_NAME))));
     component(
         em,
+        "FixedRc14Alias",
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj(
+                "direct", ref("AnchorPrimitive"),
+                "items", obj("type", "array", "items", ref("AnchorPrimitive")),
+                "set", obj("type", "array", "uniqueItems", true, "items", ref("AnchorPrimitive")),
+                "map", obj("type", "object", "additionalProperties", ref("AnchorPrimitive")))));
+    component(
+        em,
         DOTTED_NAME,
         obj("type", "object", "properties", obj("value", obj("type", "string"))));
     component(
@@ -496,13 +633,16 @@ public final class ShapeMatrixGenerator {
                 "rc2", ref("FixedRc2Binary"),
                 "rc2Array", ref("FixedRc2Array"),
                 "rc3", ref("FixedRc3Sibling"),
+                "rc3Discriminated", ref("FixedRc3Discriminated"),
                 "rc4", ref("FixedRc4Single"),
+                "rc4Chain", ref("FixedRc4Chain"),
                 "rc5", ref("FixedRc5Holder"),
                 "rc6", ref("FixedRc6Holder"),
                 "rc9", ref("FixedRc9Alias"),
                 "rc10", ref("FixedRc10Default"),
                 "rc11", ref("TracingConfiguration"),
                 "rc11Loop", ref("AnchorUnionLoopA"),
+                "rc14", ref("FixedRc14Alias"),
                 "rc18", ref(DOTTED_NAME),
                 "form", ref("FixedForm"))));
     em.paths.put(
@@ -549,14 +689,30 @@ public final class ShapeMatrixGenerator {
   }
 
   /**
-   * The 3.2 references: a path item and a parameter that the parser extension reads from
-   * components.pathItems and components.parameters, each referenced from a path.
+   * The 3.2 references and constructs of the fixed block: a path item with a query method and an
+   * additional operation that the parser extension moves out of the referenced path item, a
+   * parameter and a querystring parameter that components holds, a response summary, and a $ref to
+   * the document's own absolute $self URL.
    */
   private static void referencedComponents(Emitter em) {
     em.pathItems.put(
-        "MatrixPathItems", obj("get", obj("operationId", "fixedPathItemGet", "responses", ok())));
+        "MatrixPathItems",
+        obj(
+            "get", obj("operationId", "fixedPathItemGet", "responses", ok()),
+            "query", obj("operationId", "fixedPathItemQuery", "responses", ok()),
+            "additionalOperations",
+                obj("REPORT", obj("operationId", "fixedPathItemReport", "responses", ok()))));
     em.parameters.put(
         "MatrixLimit", obj("name", "limit", "in", "query", "schema", obj("type", "integer")));
+    em.parameters.put(
+        "MatrixQueryString",
+        obj(
+            "name",
+            "filter",
+            "in",
+            "querystring",
+            "content",
+            obj("application/x-www-form-urlencoded", obj("schema", obj("type", "string")))));
     em.paths.put("/fixed/path-items", obj("$ref", "#/components/pathItems/MatrixPathItems"));
     em.paths.put(
         "/fixed/parameters",
@@ -569,6 +725,32 @@ public final class ShapeMatrixGenerator {
                 list(obj("$ref", "#/components/parameters/MatrixLimit")),
                 "responses",
                 ok())));
+    em.paths.put(
+        "/fixed/querystring-components",
+        obj(
+            "get",
+            obj(
+                "operationId",
+                "fixedQueryStringComponent",
+                "parameters",
+                list(obj("$ref", "#/components/parameters/MatrixQueryString")),
+                "responses",
+                ok())));
+    em.paths.put(
+        "/fixed/self-reference",
+        obj(
+            "get",
+            obj(
+                "operationId",
+                "fixedSelfReference",
+                "responses",
+                obj(
+                    "200",
+                    obj(
+                        "description",
+                        "ok",
+                        "content",
+                        json(obj("$ref", SELF + "#/components/schemas/AnchorModel")))))));
   }
 
   /** The media type object of a JSON response. */
@@ -592,221 +774,262 @@ public final class ShapeMatrixGenerator {
     }
   }
 
-  /** Places one row in its slot and returns where it landed. */
+  /** Places one row in its slot and returns where it landed and the names it carries. */
   private static Placement place(Emitter em, Row row) {
     int r = row.index();
     Map<String, Object> s = featureSchema(row);
     String base = styledName(em, row);
     String opId = operationId(em, row, base);
     String path = ROW_PATH + r;
-    return switch (row.slot()) {
-      case COMPONENT_ROOT -> {
-        String root = component(em, unique(em, base, r), s);
-        yield new Placement(row, root, root);
-      }
-      case PROPERTY_REQUIRED, PROPERTY_OPTIONAL, PROPERTY_READ_ONLY, PROPERTY_WRITE_ONLY -> {
-        Map<String, Object> holder = obj("type", "object", "properties", obj(base, s));
-        if (row.slot() == Slot.PROPERTY_REQUIRED) {
-          holder.put("required", list(base));
+    switch (row.slot()) {
+      case COMPONENT_ROOT:
+        {
+          String name = unique(em, base, r);
+          String root = component(em, name, s);
+          return new Placement(row, root, root, base, name);
         }
-        String root = component(em, unique(em, "Holder_r" + r, r), holder);
-        yield new Placement(row, root, root + pointer("properties", base));
-      }
-      case ARRAY_ITEM -> {
-        String root = component(em, unique(em, base, r), obj("type", "array", "items", s));
-        yield new Placement(row, root, root + "/items");
-      }
-      case NESTED_ARRAY_ITEM -> {
-        Map<String, Object> inner = obj("type", "array", "items", s);
-        String root = component(em, unique(em, base, r), obj("type", "array", "items", inner));
-        yield new Placement(row, root, root + "/items/items");
-      }
-      case MAP_VALUE -> {
-        String root =
-            component(em, unique(em, base, r), obj("type", "object", "additionalProperties", s));
-        yield new Placement(row, root, root + "/additionalProperties");
-      }
-      case NESTED_MAP_VALUE -> {
-        Map<String, Object> inner = obj("type", "object", "additionalProperties", s);
-        String root =
-            component(
-                em, unique(em, base, r), obj("type", "object", "additionalProperties", inner));
-        yield new Placement(row, root, root + "/additionalProperties/additionalProperties");
-      }
-      case ONE_OF_INLINE -> {
-        String root =
-            component(em, unique(em, base, r), obj("oneOf", list(s, ref("AnchorModel"))));
-        yield new Placement(row, root, root + "/oneOf/0");
-      }
-      case ONE_OF_REFERENCED -> {
-        String member = component(em, unique(em, "Member_r" + r, r), s);
-        String root =
-            component(
-                em,
-                unique(em, base, r),
-                obj("oneOf", list(ref(lastSegment(member)), ref("AnchorPrimitive"))));
-        yield new Placement(row, root, member);
-      }
-      case ANY_OF_INLINE -> {
-        String root =
-            component(em, unique(em, base, r), obj("anyOf", list(s, ref("AnchorModel"))));
-        yield new Placement(row, root, root + "/anyOf/0");
-      }
-      case ANY_OF_REFERENCED -> {
-        String member = component(em, unique(em, "Member_r" + r, r), s);
-        String root =
-            component(
-                em,
-                unique(em, base, r),
-                obj("anyOf", list(ref(lastSegment(member)), ref("AnchorPrimitive"))));
-        yield new Placement(row, root, member);
-      }
-      case ALL_OF_INLINE -> {
-        String root =
-            component(em, unique(em, base, r), obj("allOf", list(s, ref("AnchorModel"))));
-        yield new Placement(row, root, root + "/allOf/0");
-      }
-      case ALL_OF_REFERENCED -> {
-        String member = component(em, unique(em, "Member_r" + r, r), s);
-        String root =
-            component(em, unique(em, base, r), obj("allOf", list(ref(lastSegment(member)))));
-        yield new Placement(row, root, member);
-      }
-      case DISCRIMINATOR_CHILD -> {
-        String root =
-            component(em, unique(em, base, r), obj("allOf", list(ref("AnchorCatA"), s)));
-        yield new Placement(row, root, root + "/allOf/1");
-      }
-      case QUERY_REQUIRED, QUERY_OPTIONAL -> {
-        Map<String, Object> param =
-            obj(
-                "name",
-                base,
-                "in",
-                "query",
-                "required",
-                row.slot() == Slot.QUERY_REQUIRED,
-                "schema",
-                s);
-        yield operation(em, row, path, "get", opId, base, list(param), null);
-      }
-      case PATH_PARAMETER -> {
-        String templated = path + "/{" + base + "}";
-        Map<String, Object> param = obj("name", base, "in", "path", "required", true, "schema", s);
-        yield operation(em, row, templated, "get", opId, base, list(param), null);
-      }
-      case HEADER_PARAMETER -> {
-        Map<String, Object> param = obj("name", base, "in", "header", "schema", s);
-        yield operation(em, row, path, "get", opId, base, list(param), null);
-      }
-      case COOKIE_PARAMETER -> {
-        Map<String, Object> param = obj("name", base, "in", "cookie", "schema", s);
-        if (em.document32) {
-          param.put("style", "cookie");
+      case PROPERTY_REQUIRED:
+      case PROPERTY_OPTIONAL:
+      case PROPERTY_READ_ONLY:
+      case PROPERTY_WRITE_ONLY:
+        {
+          Map<String, Object> holder = obj("type", "object", "properties", obj(base, s));
+          if (row.slot() == Slot.PROPERTY_REQUIRED) {
+            holder.put("required", list(base));
+          }
+          String root = component(em, unique(em, "Holder_r" + r, r), holder);
+          return new Placement(row, root, root + pointer("properties", base), base, base);
         }
-        yield operation(em, row, path, "get", opId, base, list(param), null);
-      }
-      case REQUEST_BODY_JSON ->
-          operation(em, row, path, "post", opId, base, null, requestBody("application/json", s));
-      case REQUEST_BODY_FORM ->
-          operation(
-              em,
-              row,
-              path,
-              "post",
-              opId,
-              base,
-              null,
-              requestBody("application/x-www-form-urlencoded", s));
-      case REQUEST_BODY_MULTIPART ->
-          operation(
-              em, row, path, "post", opId, base, null, requestBody("multipart/form-data", s));
-      case RESPONSE_BODY ->
-          operation(
-              em,
-              row,
-              path,
-              "get",
-              opId,
-              base,
-              null,
-              null,
-              obj("200", obj("description", "ok", "content", json(s))));
-      case WEBHOOK_PAYLOAD -> {
-        Map<String, Object> op =
-            obj(
-                "operationId",
-                opId,
-                "summary",
-                base,
-                "requestBody",
-                requestBody("application/json", s),
-                "responses",
-                ok());
-        em.webhooks.put(opId, obj("post", op));
-        yield new Placement(
-            row,
-            pointer("webhooks", opId, "post"),
-            pointer(
-                "webhooks", opId, "post", "requestBody", "content", "application/json", "schema"));
-      }
-      case QUERYSTRING_PARAMETER -> {
-        Map<String, Object> param =
-            obj(
-                "name",
-                base,
-                "in",
-                "querystring",
-                "content",
-                obj("application/x-www-form-urlencoded", obj("schema", s)));
-        yield operation(em, row, path, "get", opId, base, list(param), null);
-      }
-      case STREAMED_ITEM ->
-          operation(
-              em,
-              row,
-              path,
-              "get",
-              opId,
-              base,
-              null,
-              null,
+      case ARRAY_ITEM:
+        {
+          String name = unique(em, base, r);
+          String root = component(em, name, obj("type", "array", "items", s));
+          return new Placement(row, root, root + "/items", base, name);
+        }
+      case NESTED_ARRAY_ITEM:
+        {
+          String name = unique(em, base, r);
+          Map<String, Object> inner = obj("type", "array", "items", s);
+          String root = component(em, name, obj("type", "array", "items", inner));
+          return new Placement(row, root, root + "/items/items", base, name);
+        }
+      case MAP_VALUE:
+        {
+          String name = unique(em, base, r);
+          String root =
+              component(em, name, obj("type", "object", "additionalProperties", s));
+          return new Placement(row, root, root + "/additionalProperties", base, name);
+        }
+      case NESTED_MAP_VALUE:
+        {
+          String name = unique(em, base, r);
+          Map<String, Object> inner = obj("type", "object", "additionalProperties", s);
+          String root =
+              component(em, name, obj("type", "object", "additionalProperties", inner));
+          return new Placement(
+              row, root, root + "/additionalProperties/additionalProperties", base, name);
+        }
+      case ONE_OF_INLINE:
+        {
+          String name = unique(em, base, r);
+          String root = component(em, name, obj("oneOf", list(s, ref("AnchorModel"))));
+          return new Placement(row, root, root + "/oneOf/0", base, name);
+        }
+      case ONE_OF_REFERENCED:
+        {
+          String member = unique(em, base, r);
+          String memberPointer = component(em, member, s);
+          String root =
+              component(
+                  em,
+                  unique(em, "Union_r" + r, r),
+                  obj("oneOf", list(ref(member), ref("AnchorPrimitive"))));
+          return new Placement(row, root, memberPointer, base, member);
+        }
+      case ANY_OF_INLINE:
+        {
+          String name = unique(em, base, r);
+          String root = component(em, name, obj("anyOf", list(s, ref("AnchorModel"))));
+          return new Placement(row, root, root + "/anyOf/0", base, name);
+        }
+      case ANY_OF_REFERENCED:
+        {
+          String member = unique(em, base, r);
+          String memberPointer = component(em, member, s);
+          String root =
+              component(
+                  em,
+                  unique(em, "Union_r" + r, r),
+                  obj("anyOf", list(ref(member), ref("AnchorPrimitive"))));
+          return new Placement(row, root, memberPointer, base, member);
+        }
+      case ALL_OF_INLINE:
+        {
+          String name = unique(em, base, r);
+          String root = component(em, name, obj("allOf", list(s, ref("AnchorModel"))));
+          return new Placement(row, root, root + "/allOf/0", base, name);
+        }
+      case ALL_OF_REFERENCED:
+        {
+          String member = unique(em, base, r);
+          String memberPointer = component(em, member, s);
+          String root =
+              component(em, unique(em, "Union_r" + r, r), obj("allOf", list(ref(member))));
+          return new Placement(row, root, memberPointer, base, member);
+        }
+      case DISCRIMINATOR_CHILD:
+        {
+          String name = unique(em, base, r);
+          String root = component(em, name, obj("allOf", list(ref("AnchorCatA"), s)));
+          return new Placement(row, root, root + "/allOf/1", base, name);
+        }
+      case QUERY_REQUIRED:
+      case QUERY_OPTIONAL:
+        {
+          Map<String, Object> param =
               obj(
-                  "200",
-                  obj(
-                      "description",
-                      "ok",
-                      "content",
-                      obj("text/event-stream", obj("itemSchema", s)))));
-      case QUERY_METHOD ->
-          operation(
-              em, row, path, "query", opId, base, null, requestBody("application/json", s));
-      case ADDITIONAL_OPERATION -> {
-        Map<String, Object> op =
-            obj(
-                "operationId",
-                opId,
-                "summary",
-                base,
-                "responses",
-                obj("200", obj("description", "ok", "content", json(s))));
-        Map<String, Object> item = pathItem(em, path);
-        item.put("additionalOperations", obj("REPORT", op));
-        yield new Placement(
+                  "name",
+                  base,
+                  "in",
+                  "query",
+                  "required",
+                  row.slot() == Slot.QUERY_REQUIRED,
+                  "schema",
+                  s);
+          return operation(em, row, path, "get", opId, base, list(param), null);
+        }
+      case PATH_PARAMETER:
+        {
+          String templated = path + "/{" + base + "}";
+          Map<String, Object> param =
+              obj("name", base, "in", "path", "required", true, "schema", s);
+          return operation(em, row, templated, "get", opId, base, list(param), null);
+        }
+      case HEADER_PARAMETER:
+        {
+          Map<String, Object> param = obj("name", base, "in", "header", "schema", s);
+          return operation(em, row, path, "get", opId, base, list(param), null);
+        }
+      case COOKIE_PARAMETER:
+        {
+          Map<String, Object> param = obj("name", base, "in", "cookie", "schema", s);
+          if (em.document32) {
+            param.put("style", "cookie");
+          }
+          return operation(em, row, path, "get", opId, base, list(param), null);
+        }
+      case REQUEST_BODY_JSON:
+        return operation(
+            em, row, path, "post", opId, base, null, requestBody("application/json", s));
+      case REQUEST_BODY_FORM:
+        return operation(
+            em,
             row,
-            pointer("paths", path, "additionalOperations", "REPORT"),
-            pointer(
-                "paths",
-                path,
-                "additionalOperations",
-                "REPORT",
-                "responses",
+            path,
+            "post",
+            opId,
+            base,
+            null,
+            requestBody("application/x-www-form-urlencoded", s));
+      case REQUEST_BODY_MULTIPART:
+        return operation(
+            em, row, path, "post", opId, base, null, requestBody("multipart/form-data", s));
+      case RESPONSE_BODY:
+        return operation(
+            em,
+            row,
+            path,
+            "get",
+            opId,
+            base,
+            null,
+            null,
+            obj("200", obj("description", "ok", "content", json(s))));
+      case WEBHOOK_PAYLOAD:
+        {
+          Map<String, Object> op =
+              obj(
+                  "operationId",
+                  opId,
+                  "summary",
+                  base,
+                  "requestBody",
+                  requestBody("application/json", s),
+                  "responses",
+                  ok());
+          em.webhooks.put(opId, obj("post", op));
+          String root = pointer("webhooks", opId, "post");
+          return new Placement(
+              row,
+              root,
+              pointer(
+                  "webhooks", opId, "post", "requestBody", "content", "application/json", "schema"),
+              base,
+              opId);
+        }
+      case QUERYSTRING_PARAMETER:
+        {
+          Map<String, Object> param =
+              obj(
+                  "name",
+                  base,
+                  "in",
+                  "querystring",
+                  "content",
+                  obj("application/x-www-form-urlencoded", obj("schema", s)));
+          return operation(em, row, path, "get", opId, base, list(param), null);
+        }
+      case STREAMED_ITEM:
+        return operation(
+            em,
+            row,
+            path,
+            "get",
+            opId,
+            base,
+            null,
+            null,
+            obj(
                 "200",
-                "content",
-                "application/json",
-                "schema"));
-      }
-    };
+                obj(
+                    "description",
+                    "ok",
+                    "content",
+                    obj("text/event-stream", obj("itemSchema", s)))));
+      case QUERY_METHOD:
+        return operation(
+            em, row, path, "query", opId, base, null, requestBody("application/json", s));
+      case ADDITIONAL_OPERATION:
+        {
+          Map<String, Object> op =
+              obj(
+                  "operationId",
+                  opId,
+                  "summary",
+                  base,
+                  "responses",
+                  obj("200", obj("description", "ok", "content", json(s))));
+          Map<String, Object> item = pathItem(em, path);
+          item.put("additionalOperations", obj("REPORT", op));
+          return new Placement(
+              row,
+              pointer("paths", path, "additionalOperations", "REPORT"),
+              pointer(
+                  "paths",
+                  path,
+                  "additionalOperations",
+                  "REPORT",
+                  "responses",
+                  "200",
+                  "content",
+                  "application/json",
+                  "schema"),
+              base,
+              opId);
+        }
+      default:
+        throw new IllegalStateException("no placement for the slot " + row.slot());
+    }
   }
 
   /** The schema of a row's feature with the modifiers applied; a nullable row wraps it in anyOf. */
@@ -837,23 +1060,38 @@ public final class ShapeMatrixGenerator {
   /** The base name of a row's artifact for its name style; the artifact name is made unique. */
   private static String styledName(Emitter em, Row row) {
     int r = row.index();
-    return switch (row.name()) {
-      case PLAIN -> "Item";
-      case RESERVED_WORD -> em.reserved.get(r % em.reserved.size());
-      case BUILT_IN_TYPE -> BUILT_IN_TYPE_NAMES[r % BUILT_IN_TYPE_NAMES.length];
-      case SDK_OWN_TYPE -> SDK_OWN_TYPE_NAMES[r % SDK_OWN_TYPE_NAMES.length];
-      case CASE_VARIANT -> CASE_VARIANT_NAMES[r % CASE_VARIANT_NAMES.length];
-      case INLINE_LIKE -> INLINE_LIKE_NAMES[r % INLINE_LIKE_NAMES.length];
-      case HYPHEN_SUFFIX ->
-          SDK_OWN_TYPE_NAMES[r % SDK_OWN_TYPE_NAMES.length] + (r % 2 == 0 ? "-2" : "-Input");
-      case DOT_SEGMENT -> BUILT_IN_TYPE_NAMES[r % BUILT_IN_TYPE_NAMES.length] + ".Input";
-      case DIGIT_LEADING -> "2" + CASE_VARIANT_NAMES[r % CASE_VARIANT_NAMES.length];
-      case NUMERIC_SUFFIX -> "Item" + (r % 7 + 2);
-      case UNICODE -> "naïve" + (r % 5);
-      case LONG_OVER_118 -> "LongSegment".repeat(11);
-      case LONG_OVER_140 -> "LongSegment".repeat(14);
-      case TITLE_CLASH -> "TracingConfiguration";
-    };
+    switch (row.name()) {
+      case PLAIN:
+        return "Item";
+      case RESERVED_WORD:
+        return em.reserved.get(r % em.reserved.size());
+      case BUILT_IN_TYPE:
+        return BUILT_IN_TYPE_NAMES[r % BUILT_IN_TYPE_NAMES.length];
+      case SDK_OWN_TYPE:
+        return SDK_OWN_TYPE_NAMES[r % SDK_OWN_TYPE_NAMES.length];
+      case CASE_VARIANT:
+        return CASE_VARIANT_NAMES[r % CASE_VARIANT_NAMES.length];
+      case INLINE_LIKE:
+        return INLINE_LIKE_NAMES[r % INLINE_LIKE_NAMES.length];
+      case HYPHEN_SUFFIX:
+        return SDK_OWN_TYPE_NAMES[r % SDK_OWN_TYPE_NAMES.length] + (r % 2 == 0 ? "-2" : "-Input");
+      case DOT_SEGMENT:
+        return BUILT_IN_TYPE_NAMES[r % BUILT_IN_TYPE_NAMES.length] + ".Input";
+      case DIGIT_LEADING:
+        return "2" + CASE_VARIANT_NAMES[r % CASE_VARIANT_NAMES.length];
+      case NUMERIC_SUFFIX:
+        return "Item" + (r % 7 + 2);
+      case UNICODE:
+        return "naïve" + (r % 5);
+      case LONG_OVER_118:
+        return "LongSegment".repeat(11);
+      case LONG_OVER_140:
+        return "LongSegment".repeat(14);
+      case TITLE_CLASH:
+        return "TracingConfiguration";
+      default:
+        throw new IllegalStateException("no name for the style " + row.name());
+    }
   }
 
   /**
@@ -862,18 +1100,19 @@ public final class ShapeMatrixGenerator {
    * operationId from the name, made unique, so the name reaches a generated identifier.
    */
   private static String operationId(Emitter em, Row row, String base) {
-    return switch (row.slot()) {
-      case REQUEST_BODY_JSON,
-          REQUEST_BODY_FORM,
-          REQUEST_BODY_MULTIPART,
-          RESPONSE_BODY,
-          WEBHOOK_PAYLOAD,
-          STREAMED_ITEM,
-          QUERY_METHOD,
-          ADDITIONAL_OPERATION ->
-          unique(em, base, row.index());
-      default -> "row" + row.index() + "_" + row.slot().name();
-    };
+    switch (row.slot()) {
+      case REQUEST_BODY_JSON:
+      case REQUEST_BODY_FORM:
+      case REQUEST_BODY_MULTIPART:
+      case RESPONSE_BODY:
+      case WEBHOOK_PAYLOAD:
+      case STREAMED_ITEM:
+      case QUERY_METHOD:
+      case ADDITIONAL_OPERATION:
+        return unique(em, base, row.index());
+      default:
+        return "row" + row.index() + "_" + row.slot().name();
+    }
   }
 
   /**
@@ -898,11 +1137,6 @@ public final class ShapeMatrixGenerator {
     return name;
   }
 
-  /** The last segment of a pointer, which is the component name. */
-  private static String lastSegment(String pointer) {
-    return pointer.substring(pointer.lastIndexOf('/') + 1).replace("~1", "/").replace("~0", "~");
-  }
-
   /** A JSON pointer built from segments, each escaped as RFC 6901 requires. */
   static String pointer(String... segments) {
     StringBuilder out = new StringBuilder();
@@ -912,7 +1146,11 @@ public final class ShapeMatrixGenerator {
     return out.toString();
   }
 
-  /** Writes an operation under a path and method, and returns where its schema lives. */
+  /**
+   * Writes an operation under a path and method, and returns where its schema lives. The name is
+   * the parameter name of a parameter slot, which is the only slot with a parameter list, and the
+   * operationId of every other slot.
+   */
   private static Placement operation(
       Emitter em,
       Row row,
@@ -947,30 +1185,44 @@ public final class ShapeMatrixGenerator {
     op.put("responses", responses);
     pathItem(em, path).put(method, op);
     String root = pointer("paths", path, method);
-    return new Placement(row, root, featurePointer(row, root));
+    String name = parameters == null ? opId : summary;
+    return new Placement(row, root, featurePointer(row, root), summary, name);
   }
 
   /** The pointer of the feature schema inside an operation, by where the row put it. */
   private static String featurePointer(Row row, String root) {
-    return switch (row.slot()) {
-      case QUERY_REQUIRED, QUERY_OPTIONAL, PATH_PARAMETER, HEADER_PARAMETER, COOKIE_PARAMETER ->
-          root + "/parameters/0/schema";
-      case QUERYSTRING_PARAMETER ->
-          root + "/parameters/0/content/application~1x-www-form-urlencoded/schema";
-      case REQUEST_BODY_JSON, REQUEST_BODY_FORM, REQUEST_BODY_MULTIPART, QUERY_METHOD ->
-          root + "/requestBody/content/" + requestMediaType(row.slot()) + "/schema";
-      case RESPONSE_BODY -> root + "/responses/200/content/application~1json/schema";
-      case STREAMED_ITEM -> root + "/responses/200/content/text~1event-stream/itemSchema";
-      default -> root;
-    };
+    switch (row.slot()) {
+      case QUERY_REQUIRED:
+      case QUERY_OPTIONAL:
+      case PATH_PARAMETER:
+      case HEADER_PARAMETER:
+      case COOKIE_PARAMETER:
+        return root + "/parameters/0/schema";
+      case QUERYSTRING_PARAMETER:
+        return root + "/parameters/0/content/application~1x-www-form-urlencoded/schema";
+      case REQUEST_BODY_JSON:
+      case REQUEST_BODY_FORM:
+      case REQUEST_BODY_MULTIPART:
+      case QUERY_METHOD:
+        return root + "/requestBody/content/" + requestMediaType(row.slot()) + "/schema";
+      case RESPONSE_BODY:
+        return root + "/responses/200/content/application~1json/schema";
+      case STREAMED_ITEM:
+        return root + "/responses/200/content/text~1event-stream/itemSchema";
+      default:
+        return root;
+    }
   }
 
   private static String requestMediaType(Slot slot) {
-    return switch (slot) {
-      case REQUEST_BODY_FORM -> "application~1x-www-form-urlencoded";
-      case REQUEST_BODY_MULTIPART -> "multipart~1form-data";
-      default -> "application~1json";
-    };
+    switch (slot) {
+      case REQUEST_BODY_FORM:
+        return "application~1x-www-form-urlencoded";
+      case REQUEST_BODY_MULTIPART:
+        return "multipart~1form-data";
+      default:
+        return "application~1json";
+    }
   }
 
   private static Map<String, Object> requestBody(String mediaType, Map<String, Object> schema) {
