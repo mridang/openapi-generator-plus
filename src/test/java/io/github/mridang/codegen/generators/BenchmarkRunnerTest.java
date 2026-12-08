@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -33,8 +34,9 @@ class BenchmarkRunnerTest {
         .get("packageName"));
     assertEquals("TrainTravelApi::Client", BenchmarkRunner.properties("ruby", "Train Travel API")
         .get("moduleName"));
-    assertEquals("com.example.traintravelapi.api", BenchmarkRunner.properties("java", "Train Travel API")
-        .get("apiPackage"));
+    assertEquals(
+        "com.example.traintravelapi.api",
+        BenchmarkRunner.properties("java", "Train Travel API").get("apiPackage"));
   }
 
   @Test
@@ -59,14 +61,42 @@ class BenchmarkRunnerTest {
   @Test
   void theFormatterRunsByDefault() {
     assertFalse(
-        BenchmarkRunner.properties("python", "Train Travel API", false).containsKey("skipFormatter"));
+        BenchmarkRunner.properties("python", "Train Travel API", false)
+            .containsKey("skipFormatter"));
   }
 
   @Test
   void anUnknownLanguageIsRefused() {
     org.junit.jupiter.api.Assertions.assertThrows(
-        IllegalArgumentException.class, () -> BenchmarkRunner.properties("cobol", "Train Travel API"));
+        IllegalArgumentException.class,
+        () -> BenchmarkRunner.properties("cobol", "Train Travel API"));
   }
+
+  @Test
+  void aMissingMessageListGivesNoReason() {
+    assertEquals("the parser returned no document", BenchmarkRunner.unparsableReason(null));
+  }
+
+  @Test
+  void anEmptyMessageListGivesNoReason() {
+    assertEquals("the parser returned no document", BenchmarkRunner.unparsableReason(List.of()));
+  }
+
+  @Test
+  void nullMessageEntriesAloneGiveNoReason() {
+    assertEquals(
+        "the parser returned no document",
+        BenchmarkRunner.unparsableReason(Arrays.asList((String) null, null)));
+  }
+
+  @Test
+  void theReasonsAreJoinedAndNullEntriesDropped() {
+    assertEquals(
+        "attribute openapi is missing; bad indent",
+        BenchmarkRunner.unparsableReason(
+            Arrays.asList("attribute openapi is missing", null, "bad indent")));
+  }
+
   @Test
   @ResourceLock(Resources.SYSTEM_PROPERTIES)
   void anUnparsableSpecReportsTheParserMessage(@TempDir Path dir) throws IOException {

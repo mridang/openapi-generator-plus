@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 
 /**
  * Generates one SDK from an arbitrary OpenAPI document, for etc/benchmarks/run.sh. Run once per
@@ -61,24 +62,26 @@ public final class BenchmarkRunner {
         new OpenAPIParser().readLocation(specPath, List.of(), new ParseOptions());
     OpenAPI openAPI = result.getOpenAPI();
     if (openAPI == null) {
-      // The parser returns no document for an invalid spec and says why in its messages, so the
-      // reason is reported instead of a null document reaching the generator.
-      // The parser can return no message list, or one with null entries, and String.join would
-      // reject both; a document it gives no reason for is named as such.
-      List<String> messages =
-          result.getMessages() == null
-              ? List.of()
-              : result.getMessages().stream().filter(Objects::nonNull).collect(Collectors.toList());
       throw new IllegalArgumentException(
-          "cannot parse "
-              + specPath
-              + ": "
-              + (messages.isEmpty() ? "the parser returned no document" : String.join("; ", messages)));
+          "cannot parse " + specPath + ": " + unparsableReason(result.getMessages()));
     }
     if (openAPI.getInfo() == null || openAPI.getInfo().getTitle() == null) {
       throw new IllegalArgumentException("cannot read info.title from " + specPath);
     }
     return openAPI.getInfo().getTitle();
+  }
+
+  /**
+   * Why the parser returned no document, from its messages. The parser can return no message list,
+   * or one with null entries, and String.join would reject both; a document it gives no reason for
+   * is named as such.
+   */
+  static String unparsableReason(@Nullable List<String> messages) {
+    List<String> reasons =
+        messages == null
+            ? List.of()
+            : messages.stream().filter(Objects::nonNull).collect(Collectors.toList());
+    return reasons.isEmpty() ? "the parser returned no document" : String.join("; ", reasons);
   }
 
   /**
