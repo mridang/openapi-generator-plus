@@ -161,15 +161,21 @@ class SlotChoice2(
                     }
                 }
                 if (element == null) {
-                    try {
-                        element =
-                            jsonEncoder.json.encodeToJsonElement(
-                                kotlinx.serialization.serializer<Any>(),
-                                instance as Any,
-                            )
-                    } catch (_: Exception) {
-                        // wrapped value is not this variant; try the next
-                    }
+                    // A free-form variant decoded from JSON holds its JsonElement, which encodes as it is. Any
+                    // other value goes through the contextual Any serializer (the one a @Contextual Any field uses).
+                    element =
+                        if (instance is kotlinx.serialization.json.JsonElement) {
+                            instance
+                        } else {
+                            jsonEncoder.json.serializersModule.getContextual(Any::class)?.let { anySerializer ->
+                                try {
+                                    jsonEncoder.json.encodeToJsonElement(anySerializer, instance as Any)
+                                } catch (_: Exception) {
+                                    // wrapped value is not a JSON value; try the next
+                                    null
+                                }
+                            }
+                        }
                 }
                 val obj = element as? kotlinx.serialization.json.JsonObject
                 if (obj != null) {
@@ -225,16 +231,9 @@ class SlotChoice2(
             } catch (_: Exception) {
                 // variant did not match; try the next
             }
-            try {
-                retained.add(
-                    lenientJson.decodeFromJsonElement(
-                        kotlinx.serialization.serializer<Any>(),
-                        element,
-                    ),
-                )
-            } catch (_: Exception) {
-                // variant did not match; try the next
-            }
+            // A free-form variant takes any JSON value as its JsonElement: equal JSON compares equal, whatever
+            // the decoder would have made of it, and no serializer is looked up by the variant's type name.
+            retained.add(element)
             if (retained.isNotEmpty()) {
                 return SlotChoice2(matchedInstances = retained)
             }

@@ -1535,9 +1535,15 @@ class {{classname}} {
     final decoded = <Object?>[];
 {{#composedSchemas}}
 {{#anyOf}}
+{{#vendorExtensions.isFreeFormVariant}}
+    /* A free-form variant has no type to decode into: the payload itself is the value. */
+    decoded.add(json);
+{{/vendorExtensions.isFreeFormVariant}}
+{{^vendorExtensions.isFreeFormVariant}}
     try {
       decoded.add({{{dataType}}}.fromJson(json));
     } catch (_) {}
+{{/vendorExtensions.isFreeFormVariant}}
 {{/anyOf}}
 {{/composedSchemas}}
     if (decoded.isEmpty) {

@@ -1110,6 +1110,49 @@ class AbstractBetterCodegenTest {
     assertEquals("Value", blank.vendorExtensions.get("variantName"));
   }
 
+  @Test
+  @DisplayName("A free-form object variant of a union is flagged in every language, a typed one is not")
+  void aFreeFormObjectVariantIsFlaggedForEveryLanguage() {
+    for (final String language : List.of("java", "kotlin", "dart")) {
+      final AbstractBetterCodegen codegen = codegen(language);
+      codegen.setOpenAPI(new OpenAPI().components(new Components()));
+      final CodegenModel model = new CodegenModel();
+      model.name = "Slot";
+      model.classname = "Slot";
+      final CodegenProperty typed = variantOf("SlotChoice");
+      final CodegenProperty free = variantOf("Object");
+      free.isFreeFormObject = true;
+      model.setComposedSchemas(new CodegenComposedSchemas(null, null, List.of(typed, free), null));
+
+      codegen.postProcessAllModels(Map.of("Slot", modelsMapOf(model)));
+
+      assertEquals(false, typed.vendorExtensions.get("isFreeFormVariant"), language);
+      assertEquals(true, free.vendorExtensions.get("isFreeFormVariant"), language);
+    }
+  }
+
+  @Test
+  @DisplayName("A typed map or array variant is not free-form, even when the schema flags it as one")
+  void aTypedMapOrArrayVariantIsNotFreeForm() {
+    final AbstractBetterCodegen codegen = codegen("kotlin");
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+    final CodegenModel model = new CodegenModel();
+    model.name = "Reading";
+    model.classname = "Reading";
+    final CodegenProperty map = variantOf("Map<String, String>");
+    map.isFreeFormObject = true;
+    map.isMap = true;
+    final CodegenProperty array = variantOf("List<String>");
+    array.isAnyType = true;
+    array.isArray = true;
+    model.setComposedSchemas(new CodegenComposedSchemas(null, null, List.of(map, array), null));
+
+    codegen.postProcessAllModels(Map.of("Reading", modelsMapOf(model)));
+
+    assertEquals(false, map.vendorExtensions.get("isFreeFormVariant"));
+    assertEquals(false, array.vendorExtensions.get("isFreeFormVariant"));
+  }
+
   private static CodegenProperty variantOf(String dataType) {
     final CodegenProperty variant = new CodegenProperty();
     variant.dataType = dataType;

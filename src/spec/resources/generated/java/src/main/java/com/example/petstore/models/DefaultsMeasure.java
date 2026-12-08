@@ -216,8 +216,14 @@ public class DefaultsMeasure {
    * carries each key exactly once. A single non-object variant (e.g. a
    * scalar or byte[]) is emitted as-is. */
   private Object mergedValue() {
+    /* Bean properties that are null are left out, as the SDK's own mapper leaves them out, so a
+     * variant's unset optional field is not written as "field": null. Map entries keep their nulls. */
     com.fasterxml.jackson.databind.ObjectMapper mapper =
-        new com.fasterxml.jackson.databind.ObjectMapper();
+        new com.fasterxml.jackson.databind.ObjectMapper()
+            .setDefaultPropertyInclusion(
+                com.fasterxml.jackson.annotation.JsonInclude.Value.construct(
+                    com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL,
+                    com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS));
     com.fasterxml.jackson.databind.node.ObjectNode merged = mapper.getNodeFactory().objectNode();
     for (Object instance : matchedInstances) {
       com.fasterxml.jackson.databind.JsonNode node = mapper.valueToTree(instance);

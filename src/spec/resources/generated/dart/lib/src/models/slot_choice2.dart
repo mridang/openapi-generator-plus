@@ -113,9 +113,8 @@ class SlotChoice2 {
     try {
       decoded.add(SlotChoice.fromJson(json));
     } catch (_) {}
-    try {
-      decoded.add(Object.fromJson(json));
-    } catch (_) {}
+    /* A free-form variant has no type to decode into: the payload itself is the value. */
+    decoded.add(json);
     if (decoded.isEmpty) {
       /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
          matched the wire shape — surface a SerializationException rather than

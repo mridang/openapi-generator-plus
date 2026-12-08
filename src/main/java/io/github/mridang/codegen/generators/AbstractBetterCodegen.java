@@ -7259,7 +7259,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Names the variants of one composed model (#299). Every oneOf variant and then every anyOf
      * variant gets {@code variantName} in its {@code vendorExtensions}; two variants that would
      * share a name get a numeric suffix from 2, in declaration order ({@code String}, {@code
-     * String2}).
+     * String2}). Each variant also gets {@code isFreeFormVariant} (see {@link #isFreeFormVariant}).
      *
      * @param model the model whose composed variants to name; a model without a union is left alone
      */
@@ -7277,7 +7277,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<String> names = variantNames(variants);
         for (int i = 0; i < variants.size(); i++) {
             variants.get(i).vendorExtensions.put("variantName", names.get(i));
+            variants.get(i).vendorExtensions.put("isFreeFormVariant", isFreeFormVariant(variants.get(i)));
         }
+    }
+
+    /**
+     * Tells whether a oneOf or anyOf variant is free-form: an any-type schema, or an object with no
+     * declared properties and no typed {@code additionalProperties} (so it holds whatever JSON object
+     * arrives). A typed map or array is not free-form, even where the schema flags it as a free-form
+     * object, because its element type is known and it decodes through that type. A free-form variant
+     * has no generated type to decode into, so a template reads the raw JSON value for it, and never
+     * calls a {@code fromJson}-style constructor on its type name, which the variant's type
+     * ({@code Object}, {@code Any}) does not have.
+     *
+     * @param variant the variant, with its schema flags set
+     * @return true for a free-form variant
+     */
+    protected static boolean isFreeFormVariant(final CodegenProperty variant) {
+        return (variant.isFreeFormObject || variant.isAnyType) && !variant.isMap && !variant.isArray;
     }
 
     /**
