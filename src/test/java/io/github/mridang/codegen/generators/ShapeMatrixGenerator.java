@@ -25,10 +25,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Writes the shape-matrix OpenAPI documents that etc/benchmarks/run.sh matrix and matrix32 generate
  * from. Run once: {@code ShapeMatrixGenerator <3.1|3.2> <output-file>}.
+ *
+ * <p>Each row's feature ends with a row marker in its description (see {@link #marker}): the row
+ * index and the ordinals of its feature, slot and name style. The test reads the marker back from
+ * the parsed document, so the rows it checks are the rows the document carries.
  *
  * <p>The rows come from {@link ShapeMatrixDimensions}, combined by the pairwise builder {@link
  * CoveringArray}, so every required pair of two dimension values appears in one row, and the same
@@ -77,6 +83,19 @@ public final class ShapeMatrixGenerator {
 
   /** The media type of the 3.2 stream operation, a reference into components.mediaTypes. */
   static final String MEDIA_TYPE_REF = "#/components/mediaTypes/MatrixStream";
+
+  /**
+   * A relative reference that resolves against {@link #SELF} to the same document, so the 3.2
+   * parser must make it local.
+   */
+  static final String SELF_RELATIVE_REF =
+      SELF.substring(SELF.lastIndexOf('/') + 1) + "#/components/schemas/AnchorModel";
+
+  /** The text that starts the row marker at the end of a feature's description. */
+  static final String MARKER_START = " [matrix row ";
+
+  private static final Pattern MARKER_BODY =
+      Pattern.compile("^(\\d+) feature (\\d+) slot (\\d+) name (\\d+)\\]$");
 
   private static final String[] RESERVED_WORD_FILES = {
     "csharp-ca1716.txt",
@@ -301,6 +320,51 @@ public final class ShapeMatrixGenerator {
     Json.mapper()
         .writerWithDefaultPrettyPrinter()
         .writeValue(out.toFile(), build(version).document());
+  }
+
+  /**
+   * The row marker that ends a feature's description: the row index, then the ordinals of its
+   * feature, its slot and its name style. The parser keeps a description on every schema, a $ref
+   * included, so the test reads the row back from the parsed document.
+   */
+  static String marker(Row row) {
+    return MARKER_START
+        + row.index()
+        + " feature "
+        + row.feature().ordinal()
+        + " slot "
+        + row.slot().ordinal()
+        + " name "
+        + row.name().ordinal()
+        + "]";
+  }
+
+  /**
+   * Reads the row marker at the end of a description: the row index, the feature ordinal, the slot
+   * ordinal and the name ordinal, in that order. Returns null when the description has no marker.
+   */
+  static int[] readMarker(String description) {
+    int start = description.lastIndexOf(MARKER_START);
+    if (start < 0) {
+      return null;
+    }
+    Matcher matcher =
+        MARKER_BODY.matcher(description.substring(start + MARKER_START.length()));
+    if (!matcher.matches()) {
+      return null;
+    }
+    return new int[] {
+      Integer.parseInt(matcher.group(1)),
+      Integer.parseInt(matcher.group(2)),
+      Integer.parseInt(matcher.group(3)),
+      Integer.parseInt(matcher.group(4))
+    };
+  }
+
+  /** The description without its row marker: the plain text the row was written with. */
+  static String withoutMarker(String description) {
+    int start = description.lastIndexOf(MARKER_START);
+    return start < 0 ? description : description.substring(0, start);
   }
 
   /**
@@ -593,11 +657,22 @@ public final class ShapeMatrixGenerator {
                     obj(
                         "workflowName", obj("type", "string"),
                         "groupId", obj("type", "string"))))));
+    component(em, "FixedRc7VariantA", discriminatedVariant("a"));
+    component(em, "FixedRc7VariantB", discriminatedVariant("b"));
+    component(
+        em,
+        "FixedRc7Union",
+        obj("oneOf", list(ref("FixedRc7VariantA"), ref("FixedRc7VariantB"))));
+    component(em, "FixedRc7Parent", obj("allOf", list(ref("FixedRc7Union"))));
     component(em, LONG_NAME, obj("type", "string"));
     component(
         em,
         "FixedRc6Holder",
-        obj("type", "object", "properties", obj("longProperty", ref(LONG_NAME))));
+        obj(
+            "type",
+            "object",
+            "properties",
+            obj("longProperty", ref(LONG_NAME), "shortProperty", ref("AnchorPrimitive"))));
     component(
         em,
         "FixedRc14Alias",
@@ -731,7 +806,7 @@ public final class ShapeMatrixGenerator {
    * The 3.2 references and constructs of the fixed block: a path item with a query method and an
    * additional operation that the parser extension moves out of the referenced path item, a
    * parameter and a querystring parameter that components holds, a response summary, and a $ref to
-   * the document's own absolute $self URL.
+   * the document's own absolute $self URL, and a relative $ref that resolves against $self.
    */
   private static void referencedComponents(Emitter em) {
     em.pathItems.put(
@@ -776,6 +851,21 @@ public final class ShapeMatrixGenerator {
                 "responses",
                 ok())));
     em.paths.put(
+        "/fixed/self-relative",
+        obj(
+            "get",
+            obj(
+                "operationId",
+                "fixedSelfRelative",
+                "responses",
+                obj(
+                    "200",
+                    obj(
+                        "description",
+                        "ok",
+                        "content",
+                        json(obj("$ref", SELF_RELATIVE_REF)))))));
+    em.paths.put(
         "/fixed/self-reference",
         obj(
             "get",
@@ -790,6 +880,19 @@ public final class ShapeMatrixGenerator {
                         "ok",
                         "content",
                         json(obj("$ref", SELF + "#/components/schemas/AnchorModel")))))));
+  }
+
+  /** An object variant with a required kind property and its own discriminator. */
+  private static Map<String, Object> discriminatedVariant(String kind) {
+    return obj(
+        "type",
+        "object",
+        "required",
+        list("kind"),
+        "properties",
+        obj("kind", obj("type", "string", "enum", list(kind))),
+        "discriminator",
+        obj("propertyName", "kind"));
   }
 
   /** The media type object of a JSON response. */
@@ -1083,7 +1186,7 @@ public final class ShapeMatrixGenerator {
     if (row.deprecated()) {
       s.put("deprecated", true);
     }
-    s.put("description", row.escaped() ? DOC : PLAIN_DOC);
+    s.put("description", (row.escaped() ? DOC : PLAIN_DOC) + marker(row));
     if (row.slot() == Slot.PROPERTY_READ_ONLY) {
       s.put("readOnly", true);
     }
@@ -1098,12 +1201,19 @@ public final class ShapeMatrixGenerator {
 
   /** The base name of a row's artifact for its name style; the artifact name is made unique. */
   private static String styledName(Emitter em, Row row) {
-    int r = row.index();
-    switch (row.name()) {
+    return styledName(em.reserved, row.name(), row.index());
+  }
+
+  /**
+   * The base name a style gives to the artifact of row {@code r}. The test calls it with the same
+   * arguments to check the name a document carries.
+   */
+  static String styledName(List<String> reserved, NameStyle style, int r) {
+    switch (style) {
       case PLAIN:
         return "Item";
       case RESERVED_WORD:
-        return em.reserved.get(r % em.reserved.size());
+        return reserved.get(r % reserved.size());
       case BUILT_IN_TYPE:
         return BUILT_IN_TYPE_NAMES[r % BUILT_IN_TYPE_NAMES.length];
       case SDK_OWN_TYPE:
@@ -1129,7 +1239,7 @@ public final class ShapeMatrixGenerator {
       case TITLE_CLASH:
         return "TracingConfiguration";
       default:
-        throw new IllegalStateException("no name for the style " + row.name());
+        throw new IllegalStateException("no name for the style " + style);
     }
   }
 
@@ -1320,7 +1430,17 @@ public final class ShapeMatrixGenerator {
             "minProperties",
             "maxProperties",
             "exclusiveMinimum",
-            "exclusiveMaximum")) {
+            "exclusiveMaximum",
+            "const",
+            "prefixItems",
+            "patternProperties",
+            "propertyNames",
+            "pattern",
+            "minLength",
+            "maxLength",
+            "minimum",
+            "maximum",
+            "multipleOf")) {
       if (node.has(keyword)) {
         out.add(keyword);
       }
@@ -1348,6 +1468,8 @@ public final class ShapeMatrixGenerator {
     if (extra != null && extra.isObject()) {
       out.add("map");
       collect(extra, depth - 1, out);
+    } else if (extra != null && extra.isBoolean()) {
+      out.add("additionalProperties:" + extra.asBoolean());
     }
   }
 

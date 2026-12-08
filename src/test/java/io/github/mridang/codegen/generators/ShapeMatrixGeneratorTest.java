@@ -3,9 +3,14 @@ package io.github.mridang.codegen.generators;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import io.github.mridang.codegen.OpenApi32ParserExtension;
+import io.github.mridang.codegen.generators.ShapeMatrixDimensions.Feature;
 import io.github.mridang.codegen.generators.ShapeMatrixDimensions.Row;
 import io.github.mridang.codegen.generators.ShapeMatrixDimensions.Slot;
 import io.github.mridang.codegen.generators.ShapeMatrixGenerator.Built;
@@ -27,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -34,15 +40,15 @@ class ShapeMatrixGeneratorTest {
 
   /**
    * The required pairs of a 3.1 document: the sum over every two parameters of the product of their
-   * domains (71 features, 26 slots, 14 name styles and four flags), less the 15 refused pairs.
+   * domains (72 features, 26 slots, 14 name styles and four flags), less the 15 refused pairs.
    */
-  private static final long REQUIRED_PAIRS_3_1 = 4101;
+  private static final long REQUIRED_PAIRS_3_1 = 4149;
 
   /**
-   * The required pairs of a 3.2 document: the same sum with 30 slots (123 values in all), less the
+   * The required pairs of a 3.2 document: the same sum with 30 slots (124 values in all), less the
    * 15 refused pairs.
    */
-  private static final long REQUIRED_PAIRS_3_2 = 4473;
+  private static final long REQUIRED_PAIRS_3_2 = 4525;
 
   /** The JSON pointer of the example object of the 3.2 example operation. */
   private static final String EXAMPLE =
@@ -50,6 +56,9 @@ class ShapeMatrixGeneratorTest {
 
   /** The JSON pointer of the 3.2 example operation's 200 response. */
   private static final String EXAMPLE_RESPONSE = "/paths/~1examples~1values/get/responses/200";
+
+  /** The reserved identifiers of the twelve languages, which the name styles index. */
+  private static final List<String> RESERVED = reservedIdentifiers();
 
   @TempDir static Path dir;
 
@@ -126,8 +135,7 @@ class ShapeMatrixGeneratorTest {
       for (int i = 0; i < built.placements().size(); i++) {
         Placement placement = built.placements().get(i);
         assertEquals(i, placement.row().index(), version + " placed a row out of order");
-        assertPlacement(version, placement, fixture);
-        int[] decoded = decodeValues(placement, fixture, built.slots());
+        int[] decoded = assertPlacement(version, placement, fixture, built.slots());
         assertArrayEquals(
             placement.row().values(built.slots()),
             decoded,
@@ -225,6 +233,18 @@ class ShapeMatrixGeneratorTest {
         "/paths/~1fixed~1self-reference/get/responses/200/content/application~1json/schema";
     assertEquals(
         ShapeMatrixGenerator.SELF + "#/components/schemas/AnchorModel",
+        fixture.written().at(pointer + "/$ref").asText());
+    assertEquals(
+        "#/components/schemas/AnchorModel", fixture.parsed().at(pointer + "/$ref").asText());
+  }
+
+  @Test
+  void theThreeTwoDocumentResolvesARelativeReferenceAgainstItsSelfAndMakesItLocal() {
+    Fixture fixture = fixture(Version.V32);
+    String pointer =
+        "/paths/~1fixed~1self-relative/get/responses/200/content/application~1json/schema";
+    assertEquals(
+        ShapeMatrixGenerator.SELF_RELATIVE_REF,
         fixture.written().at(pointer + "/$ref").asText());
     assertEquals(
         "#/components/schemas/AnchorModel", fixture.parsed().at(pointer + "/$ref").asText());
@@ -376,6 +396,25 @@ class ShapeMatrixGeneratorTest {
   }
 
   @Test
+  void theFixedBlockWritesTheGapSevenAndNineteenShapesInBothDocuments() {
+    for (Version version : Version.values()) {
+      JsonNode written = fixture(version).written();
+      assertEquals(
+          "#/components/schemas/FixedRc7Union",
+          written.at("/components/schemas/FixedRc7Parent/allOf/0/$ref").asText(),
+          version + " FixedRc7Parent");
+      assertEquals(
+          "kind",
+          written.at("/components/schemas/FixedRc7VariantA/discriminator/propertyName").asText(),
+          version + " FixedRc7VariantA discriminator");
+      assertEquals(
+          "#/components/schemas/AnchorPrimitive",
+          written.at("/components/schemas/FixedRc6Holder/properties/shortProperty/$ref").asText(),
+          version + " FixedRc6Holder short property");
+    }
+  }
+
+  @Test
   void theTwoDiscriminatorVariantsHaveDifferentEnumValuesInBothDocuments() {
     for (Version version : Version.values()) {
       Fixture fixture = fixture(version);
@@ -398,57 +437,111 @@ class ShapeMatrixGeneratorTest {
     }
   }
 
+  @Test
+  void aConstRowWithoutItsConstFailsThePlacementCheck() {
+    assertRejectsMutation(Feature.CONST, node -> node.remove("const"));
+  }
+
+  @Test
+  void aStringRowWithAFormatFailsThePlacementCheck() {
+    assertRejectsMutation(Feature.STRING, node -> node.put("format", "date"));
+  }
+
   private static void assertParsesCleanly(Version version) {
-    SwaggerParseResult result = fixture(version).result();
+    Fixture fixture = fixture(version);
+    SwaggerParseResult result = fixture.result();
     assertTrue(result.getMessages().isEmpty(), "parser messages: " + result.getMessages());
+    JsonNode warnings = fixture.parsed().path(OpenApi32ParserExtension.LOADER_WARNINGS);
+    assertTrue(warnings.isMissingNode(), version + " dropped constructs: " + warnings);
     OpenAPI openAPI = result.getOpenAPI();
     assertEquals("Shape Matrix API", openAPI.getInfo().getTitle());
     assertTrue(openAPI.getComponents().getSchemas().containsKey("AnchorModel"));
   }
 
-  private static void assertPlacement(Version version, Placement placement, Fixture fixture) {
-    Row row = placement.row();
+  /**
+   * Checks one placement against the parsed document and returns the covering-array values the
+   * document shows for it. The values are read back from the row marker, the modifiers from the
+   * parsed feature, and each read value is checked against the document where it is written.
+   */
+  private static int[] assertPlacement(
+      Version version, Placement placement, Fixture fixture, List<Slot> slots) {
+    int[] values = decodeValues(placement, fixture, slots);
+    Row row = ShapeMatrixDimensions.rowOf(placement.row().index(), values, slots);
     String label = "row " + row.index() + " (" + row + ") in " + version;
+    String[] parsedAt = parsedPointers(placement);
     assertFalse(
         fixture.written().at(placement.rootPointer()).isMissingNode(), label + " has no root");
     assertFalse(
         fixture.written().at(placement.featurePointer()).isMissingNode(),
         label + " has no feature");
-    String[] parsedAt = parsedPointers(placement);
     JsonNode parsedRoot = fixture.parsed().at(parsedAt[0]);
     JsonNode parsedFeature = fixture.parsed().at(parsedAt[1]);
     assertFalse(parsedRoot.isMissingNode(), label + " is missing from the parsed model");
     assertFalse(
         parsedFeature.isMissingNode(), label + " feature is missing from the parsed model");
-    assertNameInModel(placement, fixture, parsedRoot, label);
-    assertSlotLocation(placement, parsedRoot, label);
+    assertNameInModel(row, placement, fixture, parsedRoot, label);
+    assertSlotShape(row, placement, parsedRoot, label);
     Set<String> rootFacts = ShapeMatrixGenerator.facts(parsedRoot);
     assertTrue(
         rootFacts.containsAll(row.slot().rootFacts()),
         () -> label + " root facts " + rootFacts);
-    Set<String> facts = ShapeMatrixGenerator.facts(parsedFeature);
-    List<String> expected = row.expectedFacts(version == Version.V32);
-    assertTrue(
-        facts.containsAll(expected),
-        () -> label + " expected " + expected + " but has " + facts);
-    JsonNode described = row.nullable() ? parsedFeature.at("/anyOf/0") : parsedFeature;
-    String doc = row.escaped() ? ShapeMatrixDimensions.DOC : ShapeMatrixGenerator.PLAIN_DOC;
-    assertEquals(doc, described.path("description").asText(), label + " description");
+    assertFeatureFacts(version, row, parsedFeature, label);
     assertWireForm(version, row, parsedRoot, label);
+    return values;
   }
 
   /**
-   * Checks the name the row's style gave against the parsed model. A component key, a property key,
-   * a parameter name and an operationId are each read from the place the parser puts them. A name
-   * must start with its style, so a generator that writes one name for every row fails here.
+   * The covering-array values of a placement, as the parsed document shows them. The feature, the
+   * slot and the name style come from the row marker at the end of the feature's description; the
+   * four modifiers come from the parsed feature. The marker is found where the feature is, so a
+   * document that loses it, or moves it, fails here.
+   */
+  private static int[] decodeValues(Placement placement, Fixture fixture, List<Slot> slots) {
+    String label = "row " + placement.row().index();
+    JsonNode parsedFeature = fixture.parsed().at(parsedPointers(placement)[1]);
+    boolean nullable = parsedFeature.has("anyOf") && !parsedFeature.has("description");
+    JsonNode described = nullable ? parsedFeature.at("/anyOf/0") : parsedFeature;
+    String description = described.path("description").asText();
+    int[] marker = ShapeMatrixGenerator.readMarker(description);
+    assertNotNull(marker, label + " has no row marker in its description: " + description);
+    assertEquals(placement.row().index(), marker[0], label + " marker names another row");
+    assertTrue(marker[1] < Feature.values().length, label + " marker names no feature");
+    assertTrue(
+        marker[3] < ShapeMatrixDimensions.NameStyle.values().length,
+        label + " marker names no name style");
+    int slot = slots.indexOf(Slot.values()[marker[2]]);
+    assertTrue(slot >= 0, label + " marker names a slot this version does not have");
+    String plain = ShapeMatrixGenerator.withoutMarker(description);
+    boolean escaped = ShapeMatrixDimensions.DOC.equals(plain);
+    assertTrue(
+        escaped || ShapeMatrixGenerator.PLAIN_DOC.equals(plain),
+        label + " has a description that is neither text: " + plain);
+    int[] values = new int[7];
+    values[ShapeMatrixDimensions.FEATURE] = marker[1];
+    values[ShapeMatrixDimensions.SLOT] = slot;
+    values[ShapeMatrixDimensions.NAME] = marker[3];
+    values[ShapeMatrixDimensions.NULLABLE] = nullable ? 1 : 0;
+    values[ShapeMatrixDimensions.DEFAULTED] = described.has("default") ? 1 : 0;
+    values[ShapeMatrixDimensions.DEPRECATED] =
+        described.path("deprecated").asBoolean(false) ? 1 : 0;
+    values[ShapeMatrixDimensions.ESCAPED] = escaped ? 1 : 0;
+    return values;
+  }
+
+  /**
+   * Checks the name of a placement against the style the marker names. The document must carry the
+   * styled name, or that name made unique the way the generator makes names unique. A component
+   * key, a property key, a parameter name and an operationId are each read from the place the
+   * parser puts them.
    */
   private static void assertNameInModel(
-      Placement placement, Fixture fixture, JsonNode parsedRoot, String label) {
+      Row row, Placement placement, Fixture fixture, JsonNode parsedRoot, String label) {
     String name = placement.name();
+    String styled = ShapeMatrixGenerator.styledName(RESERVED, row.name(), row.index());
     assertTrue(
-        name.startsWith(placement.styled()),
-        () -> label + " is named " + name + ", which is not its style " + placement.styled());
-    switch (placement.row().slot()) {
+        name.equals(styled) || name.startsWith(styled + "_r"),
+        () -> label + " is named " + name + ", which is not its style " + styled);
+    switch (row.slot()) {
       case PROPERTY_REQUIRED:
       case PROPERTY_OPTIONAL:
       case PROPERTY_READ_ONLY:
@@ -482,38 +575,198 @@ class ShapeMatrixGeneratorTest {
   }
 
   /**
-   * The place a parameter or property slot holds, as the parser wrote it. A parameter must say its
-   * location and its required flag, so a path row written as a header fails, and a property must
-   * be in the required list of its holder only when its slot says so.
+   * Checks that the parsed feature sits where the marker's slot puts it. Each slot has its own
+   * shape: an item of an array, a value of a map, a member of a union or an allOf, a parameter, a
+   * media type under a body or a response, a webhook, a streamed item, a query method or an
+   * additional operation. A row whose marker names one slot but whose feature sits in another
+   * fails.
    */
-  private static void assertSlotLocation(Placement placement, JsonNode parsedRoot, String label) {
-    switch (placement.row().slot()) {
+  private static void assertSlotShape(
+      Row row, Placement placement, JsonNode parsedRoot, String label) {
+    String root = parsedPointers(placement)[0];
+    String feature = parsedPointers(placement)[1];
+    String name = placement.name();
+    switch (row.slot()) {
+      case COMPONENT_ROOT:
+        assertEquals(root, feature, label + " is not its own component");
+        break;
+      case PROPERTY_REQUIRED:
+        assertTrue(requiredNames(parsedRoot).contains(name), label + " is not required");
+        assertEquals(root + ShapeMatrixGenerator.pointer("properties", name), feature, label);
+        break;
+      case PROPERTY_OPTIONAL:
+        assertFalse(requiredNames(parsedRoot).contains(name), label + " is required");
+        assertEquals(root + ShapeMatrixGenerator.pointer("properties", name), feature, label);
+        break;
+      case PROPERTY_READ_ONLY:
+      case PROPERTY_WRITE_ONLY:
+        assertEquals(root + ShapeMatrixGenerator.pointer("properties", name), feature, label);
+        break;
+      case ARRAY_ITEM:
+        assertEquals("array", parsedRoot.path("type").asText(), label);
+        assertEquals(root + "/items", feature, label);
+        break;
+      case NESTED_ARRAY_ITEM:
+        assertEquals("array", parsedRoot.at("/items/type").asText(), label);
+        assertEquals(root + "/items/items", feature, label);
+        break;
+      case MAP_VALUE:
+        assertEquals("object", parsedRoot.path("type").asText(), label);
+        assertEquals(root + "/additionalProperties", feature, label);
+        break;
+      case NESTED_MAP_VALUE:
+        assertEquals("object", parsedRoot.at("/additionalProperties/type").asText(), label);
+        assertEquals(root + "/additionalProperties/additionalProperties", feature, label);
+        break;
+      case ONE_OF_INLINE:
+        assertTrue(parsedRoot.path("oneOf").isArray(), label);
+        assertEquals(root + "/oneOf/0", feature, label);
+        break;
+      case ONE_OF_REFERENCED:
+        assertEquals(
+            ShapeMatrixDimensions.SCHEMA_REF + name,
+            parsedRoot.at("/oneOf/0/$ref").asText(),
+            label);
+        assertEquals(ShapeMatrixGenerator.pointer("components", "schemas", name), feature, label);
+        break;
+      case ANY_OF_INLINE:
+        assertTrue(parsedRoot.path("anyOf").isArray(), label);
+        assertEquals(root + "/anyOf/0", feature, label);
+        break;
+      case ANY_OF_REFERENCED:
+        assertEquals(
+            ShapeMatrixDimensions.SCHEMA_REF + name,
+            parsedRoot.at("/anyOf/0/$ref").asText(),
+            label);
+        assertEquals(ShapeMatrixGenerator.pointer("components", "schemas", name), feature, label);
+        break;
+      case ALL_OF_INLINE:
+        assertTrue(parsedRoot.path("allOf").isArray(), label);
+        assertEquals(root + "/allOf/0", feature, label);
+        break;
+      case ALL_OF_REFERENCED:
+        assertEquals(
+            ShapeMatrixDimensions.SCHEMA_REF + name,
+            parsedRoot.at("/allOf/0/$ref").asText(),
+            label);
+        assertEquals(ShapeMatrixGenerator.pointer("components", "schemas", name), feature, label);
+        break;
+      case DISCRIMINATOR_CHILD:
+        assertEquals(
+            ShapeMatrixDimensions.SCHEMA_REF + "AnchorCatA",
+            parsedRoot.at("/allOf/0/$ref").asText(),
+            label);
+        assertEquals(root + "/allOf/1", feature, label);
+        break;
       case QUERY_REQUIRED:
         assertParameter(parsedRoot, "query", true, label);
+        assertEquals(root + "/parameters/0/schema", feature, label);
         break;
       case QUERY_OPTIONAL:
         assertParameter(parsedRoot, "query", false, label);
+        assertEquals(root + "/parameters/0/schema", feature, label);
         break;
       case PATH_PARAMETER:
         assertParameter(parsedRoot, "path", true, label);
+        assertEquals(root + "/parameters/0/schema", feature, label);
         break;
       case HEADER_PARAMETER:
         assertParameter(parsedRoot, "header", false, label);
+        assertEquals(root + "/parameters/0/schema", feature, label);
         break;
       case COOKIE_PARAMETER:
         assertParameter(parsedRoot, "cookie", false, label);
+        assertEquals(root + "/parameters/0/schema", feature, label);
         break;
-      case PROPERTY_REQUIRED:
-        assertTrue(
-            requiredNames(parsedRoot).contains(placement.name()), label + " is not required");
+      case QUERYSTRING_PARAMETER:
+        assertEquals(root + "/parameters/0/schema", feature, label);
         break;
-      case PROPERTY_OPTIONAL:
-        assertFalse(requiredNames(parsedRoot).contains(placement.name()), label + " is required");
+      case REQUEST_BODY_JSON:
+        assertBodySchema(parsedRoot, "application/json", root, feature, label);
+        break;
+      case REQUEST_BODY_FORM:
+        assertBodySchema(parsedRoot, "application/x-www-form-urlencoded", root, feature, label);
+        break;
+      case REQUEST_BODY_MULTIPART:
+        assertBodySchema(parsedRoot, "multipart/form-data", root, feature, label);
+        break;
+      case RESPONSE_BODY:
+        assertTrue(parsedRoot.at("/responses/200/content").has("application/json"), label);
+        assertEquals(
+            root + ShapeMatrixGenerator.pointer(
+                "responses", "200", "content", "application/json", "schema"),
+            feature,
+            label);
+        break;
+      case WEBHOOK_PAYLOAD:
+        assertTrue(root.startsWith("/webhooks/"), label);
+        assertBodySchema(parsedRoot, "application/json", root, feature, label);
+        break;
+      case STREAMED_ITEM:
+        assertEquals(
+            root + ShapeMatrixGenerator.pointer(
+                "responses", "200", "content", "text/event-stream", "schema"),
+            feature,
+            label);
+        break;
+      case QUERY_METHOD:
+        assertTrue(root.endsWith(" QUERY/post"), label);
+        assertBodySchema(parsedRoot, "application/json", root, feature, label);
+        break;
+      case ADDITIONAL_OPERATION:
+        assertTrue(root.endsWith(" REPORT/post"), label);
+        assertEquals(
+            root + ShapeMatrixGenerator.pointer(
+                "responses", "200", "content", "application/json", "schema"),
+            feature,
+            label);
         break;
       default:
-        // The other slots have no location or required flag to read back.
-        break;
+        throw new AssertionError(label + " has no shape check for " + row.slot());
     }
+  }
+
+  private static void assertBodySchema(
+      JsonNode parsedRoot, String mediaType, String root, String feature, String label) {
+    assertTrue(
+        parsedRoot.at("/requestBody/content").has(mediaType), label + " has no " + mediaType);
+    assertEquals(
+        root + ShapeMatrixGenerator.pointer("requestBody", "content", mediaType, "schema"),
+        feature,
+        label);
+  }
+
+  /**
+   * Checks the facts of the parsed feature. Each fact the row's feature and modifiers expect must
+   * be in the feature. A fact that starts with {@code !} must be absent from the described schema,
+   * the feature itself or the schema inside its nullable wrapper.
+   */
+  private static void assertFeatureFacts(
+      Version version, Row row, JsonNode parsedFeature, String label) {
+    JsonNode described = row.nullable() ? parsedFeature.at("/anyOf/0") : parsedFeature;
+    Set<String> facts = ShapeMatrixGenerator.facts(parsedFeature);
+    Set<String> describedFacts = ShapeMatrixGenerator.facts(described);
+    for (String expected : row.expectedFacts(version == Version.V32)) {
+      if (expected.startsWith("!")) {
+        String key = expected.substring(1);
+        assertFalse(
+            hasFact(describedFacts, key),
+            () -> label + " has " + key + " but must not: " + describedFacts);
+      } else {
+        assertTrue(
+            facts.contains(expected), () -> label + " expected " + expected + " but has " + facts);
+      }
+    }
+  }
+
+  /** True when a fact is the key itself or the key with a value after a colon. */
+  private static boolean hasFact(Set<String> facts, String key) {
+    for (String fact : facts) {
+      if (fact.equals(key) || fact.startsWith(key + ":")) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static void assertParameter(
@@ -528,28 +781,6 @@ class ShapeMatrixGeneratorTest {
     Set<String> names = new TreeSet<>();
     schema.path("required").forEach(name -> names.add(name.asText()));
     return names;
-  }
-
-  /**
-   * The covering-array values of a placement as the parsed model shows them. The slot is read back
-   * by {@link #assertSlotLocation} and the feature by its facts, and the name by {@link
-   * #assertNameInModel}, so those three values are carried over from the row. The four modifiers
-   * are read back from the parsed feature: nullable is an anyOf wrapper with no description of its
-   * own, and the other three are keys of the described schema, which is the wrapped one when the
-   * feature is nullable.
-   */
-  private static int[] decodeValues(Placement placement, Fixture fixture, List<Slot> slots) {
-    int[] values = placement.row().values(slots);
-    JsonNode parsedFeature = fixture.parsed().at(parsedPointers(placement)[1]);
-    boolean nullable = parsedFeature.has("anyOf") && !parsedFeature.has("description");
-    JsonNode described = nullable ? parsedFeature.at("/anyOf/0") : parsedFeature;
-    values[ShapeMatrixDimensions.NULLABLE] = nullable ? 1 : 0;
-    values[ShapeMatrixDimensions.DEFAULTED] = described.has("default") ? 1 : 0;
-    values[ShapeMatrixDimensions.DEPRECATED] =
-        described.path("deprecated").asBoolean(false) ? 1 : 0;
-    values[ShapeMatrixDimensions.ESCAPED] =
-        ShapeMatrixDimensions.DOC.equals(described.path("description").asText()) ? 1 : 0;
-    return values;
   }
 
   /**
@@ -616,6 +847,26 @@ class ShapeMatrixGeneratorTest {
     }
   }
 
+  /**
+   * Writes a mutated copy of the parsed model, with the mutation applied to the feature of the
+   * first non-nullable row that holds the feature, and expects the placement check to fail. The
+   * check must bite, or the facts it reads prove nothing.
+   */
+  private static void assertRejectsMutation(Feature feature, Consumer<ObjectNode> mutation) {
+    Fixture fixture = fixture(Version.V31);
+    Placement placement =
+        fixture.built().placements().stream()
+            .filter(p -> p.row().feature() == feature && !p.row().nullable())
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("no row holds " + feature));
+    JsonNode copy = fixture.parsed().deepCopy();
+    mutation.accept((ObjectNode) copy.at(parsedPointers(placement)[1]));
+    Fixture mutated = new Fixture(fixture.built(), fixture.written(), copy, fixture.result());
+    assertThrows(
+        AssertionError.class,
+        () -> assertPlacement(Version.V31, placement, mutated, fixture.built().slots()));
+  }
+
   /** Every internal $ref, and every discriminator mapping value, of a written document. */
   private static void collectReferences(JsonNode node, List<String> references) {
     JsonNode reference = node.get("$ref");
@@ -645,6 +896,14 @@ class ShapeMatrixGeneratorTest {
       // parsed side is read through the 3.1 mapper, as SpecWarnings does.
       JsonNode parsed = Json31.mapper().valueToTree(result.getOpenAPI());
       return new Fixture(built, written, parsed, result);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  private static List<String> reservedIdentifiers() {
+    try {
+      return ShapeMatrixGenerator.reservedIdentifiers();
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }

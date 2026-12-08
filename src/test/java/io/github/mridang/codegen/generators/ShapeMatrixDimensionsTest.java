@@ -18,7 +18,7 @@ class ShapeMatrixDimensionsTest {
 
   @Test
   void theCataloguesHaveTheSizesTheDocumentationStates() {
-    assertEquals(71, Feature.values().length);
+    assertEquals(72, Feature.values().length);
     assertEquals(26, ShapeMatrixDimensions.slots(false).size());
     assertEquals(30, ShapeMatrixDimensions.slots(true).size());
     assertEquals(14, NameStyle.values().length);

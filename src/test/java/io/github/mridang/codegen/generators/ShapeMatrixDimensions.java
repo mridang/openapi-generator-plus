@@ -16,13 +16,14 @@ import java.util.function.Supplier;
  * parameters, in covering-array order, are:
  *
  * <ol>
- *   <li>{@link Feature}: 71 schema features, every type and format the generator maps (see
+ *   <li>{@link Feature}: 72 schema features, every type and format the generator maps (see
  *       docs/types.md), enums of strings, integers, booleans (one value and two) and numbers,
  *       constants, unions with and without a discriminator, references (including references to
  *       suffixed component keys, to boolean enums and to named scalar aliases of string, integer
  *       and formatted string), recursion (self, through a union variant and between two objects),
- *       containers with bounds, free-form objects, schema-level examples, exclusive bounds in both
- *       directions, nullable type arrays and allOf over one reference to a union of each kind;
+ *       containers with bounds, maps with additionalProperties true, free-form objects,
+ *       schema-level examples, exclusive bounds in both directions, nullable type arrays and allOf
+ *       over one reference to a union of each kind;
  *   <li>{@link Slot}: 26 places in a 3.1 document (30 in a 3.2 document): component root, object
  *       property (required, optional, read-only, write-only), array item, nested array item, map
  *       value, nested map value, oneOf, anyOf and allOf members (inline and referenced),
@@ -45,7 +46,7 @@ import java.util.function.Supplier;
  * segment, a header or a cookie name, so it is refused at those slots. Those {@value
  * #REJECTED_SLOTS_3_1} pairs of unicode with a rejecting slot are excluded from the required pairs
  * and counted by the test, never dropped silently. Every other pair is required. With that count,
- * a 3.1 document has 4101 required pairs and a 3.2 document 4473. These totals come from the sizes
+ * a 3.1 document has 4149 required pairs and a 3.2 document 4525. These totals come from the sizes
  * of the catalogues: the sum over every two parameters of the product of their domains, less the
  * refused pairs. Each feature value adds 48 pairs to a 3.1 document and 52 to a 3.2 document, the
  * sizes of the other parameters.
@@ -55,7 +56,7 @@ import java.util.function.Supplier;
  * multi-feature shapes of the gap list are written out once in {@code ShapeMatrixGenerator}, in a
  * fixed block both documents carry ("fixed block" below names the component).
  *
- * <p>Coverage of the benchmark root causes (RC-1 to RC-14 of the analysis in the benchmark
+ * <p>Coverage of the benchmark root causes (RC-1 to RC-15 of the analysis in the benchmark
  * scratchpad). Each entry names the dimensions that cover it, then the fixed-block component that
  * writes the exact shape. An entry the grammar matrix does not produce is marked "not covered".
  *
@@ -137,7 +138,8 @@ import java.util.function.Supplier;
  *       ALL_OF_REFERENCED} and {@code COMPONENT_ROOT}; fixed blocks {@code FixedRc4Single} and
  *       {@code FixedRc4Chain} (an allOf of an allOf).
  *   <li>Gap 7 (discriminator in each oneOf variant, required, under an allOf parent): {@code
- *       ONE_OF_DISCRIMINATOR_NO_MAPPING} at {@code DISCRIMINATOR_CHILD}.
+ *       ONE_OF_DISCRIMINATOR_NO_MAPPING} at {@code DISCRIMINATOR_CHILD}; fixed block {@code
+ *       FixedRc7Union}, a union whose variants each carry their own discriminator.
  *   <li>Gap 8 (typed nullable map as an optional inline property, with propertyNames and min or
  *       max properties): {@code NULLABLE_OBJECT_MAP} at {@code PROPERTY_OPTIONAL}.
  *   <li>Gap 9 (anyOf of an enum $ref and null): {@code ANY_OF_ENUM_REF_NULL}.
@@ -165,7 +167,7 @@ import java.util.function.Supplier;
  *   <li>Gap 18 (dotted key that repeats a segment, over 113 columns): fixed block {@code
  *       FixedShapes.rc18}.
  *   <li>Gap 19 (property type over 100 characters, declaration over 140 columns): fixed block
- *       {@code FixedRc6Holder}.
+ *       {@code FixedRc6Holder}, which holds the long property beside a short one.
  *   <li>Gap 20 (array of an inline enum with no component name): {@code ENUM_STRING} at {@code
  *       ARRAY_ITEM}.
  *   <li>Gap 21 (named scalar alias with a $ref in every container path, and as a map value): {@code
@@ -189,9 +191,15 @@ import java.util.function.Supplier;
  * MAP_EMPTY_SCHEMA} (additionalProperties {}), {@code MUTUAL_RECURSION_REF} (two objects that name
  * each other), the formats {@code STRING_BYTE}, {@code STRING_TIME}, {@code STRING_EMAIL}, {@code
  * STRING_HOSTNAME}, {@code STRING_IPV6}, {@code NUMBER_PLAIN} and {@code NUMBER_DECIMAL}, and the
- * 3.2 references in the fixed block {@code refs} (a $ref to components.pathItems, a $ref to
- * components.parameters, a querystring parameter in components, and a $ref to the document's own
- * absolute $self URL).
+ * 3.2 references in the fixed block of {@code referencedComponents}: a $ref to
+ * components.pathItems, a $ref to components.parameters, a querystring parameter in components, a
+ * $ref to the document's own absolute $self URL, and a relative $ref that resolves against $self
+ * to the same document.
+ *
+ * <p>Each feature carries a fact list. A fact such as {@code format:date} must be in the parsed
+ * feature, and a fact that starts with {@code !} names a key the parsed feature must not carry,
+ * such as {@code !format}. Negative facts are what stop one feature standing in for another whose
+ * facts it happens to contain.
  */
 final class ShapeMatrixDimensions {
 
@@ -265,11 +273,21 @@ final class ShapeMatrixDimensions {
   }
 
   /**
-   * The schema features: 71 values. Each one builds a fresh schema, carries a default value of its
-   * own type, and lists the facts the parsed model must still carry (see {@link Row}).
+   * The schema features: 72 values. Each one builds a fresh schema, carries a default value of its
+   * own type, and lists the facts the parsed model must still carry (see {@link Row}). A fact that
+   * starts with {@code !} is a key the parsed model must not carry.
    */
   enum Feature {
-    STRING(() -> obj("type", "string"), "text", "type:string"),
+    STRING(
+        () -> obj("type", "string"),
+        "text",
+        "type:string",
+        "!format",
+        "!pattern",
+        "!minLength",
+        "!maxLength",
+        "!enum",
+        "!const"),
     STRING_DATE(() -> obj("type", "string", "format", "date"), "2026-01-02", "format:date"),
     STRING_DATE_TIME(
         () -> obj("type", "string", "format", "date-time"),
@@ -296,21 +314,27 @@ final class ShapeMatrixDimensions {
     STRING_CONSTRAINED(
         () -> obj("type", "string", "minLength", 2, "maxLength", 9, "pattern", "^[a-z]+$"),
         "abc",
-        "type:string"),
+        "type:string",
+        "pattern",
+        "minLength",
+        "maxLength"),
     INTEGER_INT32(
         () -> obj("type", "integer", "format", "int32", "minimum", 1, "maximum", 99),
         3,
         "type:integer",
-        "format:int32"),
+        "format:int32",
+        "minimum",
+        "maximum"),
     INTEGER_INT64(
         () -> obj("type", "integer", "format", "int64"), 3, "type:integer", "format:int64"),
-    INTEGER_PLAIN(() -> obj("type", "integer"), 0, "type:integer"),
+    INTEGER_PLAIN(() -> obj("type", "integer"), 0, "type:integer", "!format", "!enum"),
     NUMBER_FLOAT(() -> obj("type", "number", "format", "float"), 1.5, "format:float"),
     NUMBER_DOUBLE(
         () -> obj("type", "number", "format", "double", "multipleOf", 0.5),
         2.5,
-        "format:double"),
-    NUMBER_PLAIN(() -> obj("type", "number"), 1.25, "type:number"),
+        "format:double",
+        "multipleOf"),
+    NUMBER_PLAIN(() -> obj("type", "number"), 1.25, "type:number", "!format", "!enum"),
     NUMBER_DECIMAL(() -> obj("type", "number", "format", "decimal"), 1.5, "format:decimal"),
     NUMBER_EXCLUSIVE(
         () -> obj("type", "number", "exclusiveMinimum", 0), 1.5, "type:number", "exclusiveMinimum"),
@@ -319,7 +343,7 @@ final class ShapeMatrixDimensions {
         1.5,
         "type:number",
         "exclusiveMaximum"),
-    BOOLEAN(() -> obj("type", "boolean"), true, "type:boolean"),
+    BOOLEAN(() -> obj("type", "boolean"), true, "type:boolean", "!enum"),
     ENUM_STRING(() -> obj("type", "string", "enum", ENUM_VALUES), "Open", "enum", "type:string"),
     ENUM_INTEGER(() -> obj("type", "integer", "enum", list(1, 2, 3)), 1, "enum", "type:integer"),
     ENUM_BOOLEAN_SINGLE(
@@ -327,7 +351,7 @@ final class ShapeMatrixDimensions {
     ENUM_BOOLEAN(
         () -> obj("type", "boolean", "enum", list(true, false)), true, "enum", "type:boolean"),
     ENUM_NUMBER(() -> obj("type", "number", "enum", list(1.5, 2.5)), 1.5, "enum", "type:number"),
-    CONST(() -> obj("type", "string", "const", "fixed"), "fixed", "type:string"),
+    CONST(() -> obj("type", "string", "const", "fixed"), "fixed", "type:string", "const"),
     ENUM_REF(() -> ref("AnchorEnum"), "alpha", "ref:AnchorEnum"),
     ENUM_REF_SUFFIXED(() -> ref("AnchorEnum-2"), "Open", "ref:AnchorEnum-2"),
     ENUM_REF_BOOLEAN(() -> ref("AnchorBoolean"), true, "ref:AnchorBoolean"),
@@ -452,7 +476,8 @@ final class ShapeMatrixDimensions {
                 "prefixItems",
                 list(obj("type", "string"), obj("type", "integer"))),
         list("a", 1),
-        "type:array"),
+        "type:array",
+        "prefixItems"),
     MAP_STRING(
         () -> obj("type", "object", "additionalProperties", obj("type", "string")),
         obj(),
@@ -460,6 +485,11 @@ final class ShapeMatrixDimensions {
         "type:string"),
     MAP_EMPTY_SCHEMA(
         () -> obj("type", "object", "additionalProperties", obj()), obj(), "map", "type:object"),
+    MAP_TRUE(
+        () -> obj("type", "object", "additionalProperties", true),
+        obj(),
+        "type:object",
+        "additionalProperties:true"),
     OBJECT_BOUNDS(
         () ->
             obj(
@@ -485,13 +515,31 @@ final class ShapeMatrixDimensions {
                 "additionalProperties",
                 false),
         obj("id", "x"),
-        "type:object"),
+        "type:object",
+        "additionalProperties:false"),
     PATTERN_PROPERTIES(
         () -> obj("type", "object", "patternProperties", obj("^x-", obj("type", "string"))),
         obj(),
-        "type:object"),
-    FREE_FORM_OBJECT(() -> obj("type", "object"), obj(), "type:object"),
-    EMPTY_SCHEMA(() -> obj(), "any"),
+        "type:object",
+        "patternProperties"),
+    FREE_FORM_OBJECT(
+        () -> obj("type", "object"), obj(), "type:object", "!map", "!additionalProperties"),
+    EMPTY_SCHEMA(
+        () -> obj(),
+        "any",
+        "!type",
+        "!ref",
+        "!format",
+        "!enum",
+        "!const",
+        "!oneOf",
+        "!anyOf",
+        "!allOf",
+        "!not",
+        "!array",
+        "!map",
+        "!additionalProperties",
+        "!pattern"),
     NULLABLE_OBJECT_MAP(
         () ->
             obj(
@@ -510,6 +558,7 @@ final class ShapeMatrixDimensions {
         "type:null",
         "map",
         "type:string",
+        "propertyNames",
         "minProperties",
         "maxProperties"),
     TYPE_ARRAY_NULL(() -> obj("type", list("string", "null")), "x", "type:string", "type:null"),
