@@ -4114,6 +4114,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The documentation type of a map value that no schema types, a free-form map's value. The
+     * default is {@code mixed}; a language whose documentation type language has another spelling
+     * for "any value" (Ruby's RBS writes {@code untyped}) overrides it.
+     *
+     * @return the documentation type of an untyped value
+     */
+    protected String docUntypedValueType() {
+        return "mixed";
+    }
+
+    /**
      * The spelling of a scalar, model or enum leaf in a documentation type.
      *
      * @param dataType the leaf's data type, as the shared pass resolved it
@@ -4143,7 +4154,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             doc = docArrayType(computeDocType(property.items, parameter), property.dataType, parameter);
         } else if (property.isMap && property.items != null) {
             final CodegenProperty value = mapValueOf(property);
-            doc = docMapType(value == null ? "mixed" : computeDocType(value, parameter), parameter);
+            doc = docMapType(value == null ? docUntypedValueType() : computeDocType(value, parameter), parameter);
         } else {
             doc = docLeafType(property.dataType, property.vendorExtensions);
         }
@@ -4168,7 +4179,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         } else if (parameter.isMap) {
             final CodegenProperty value = mapValueOf(parameter);
             doc = docMapType(
-                    value == null ? "mixed" : computeDocType(value, parameterFieldType), parameterFieldType);
+                    value == null ? docUntypedValueType() : computeDocType(value, parameterFieldType), parameterFieldType);
         } else {
             doc = docLeafType(parameter.dataType, parameter.vendorExtensions);
         }

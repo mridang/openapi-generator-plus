@@ -1185,7 +1185,7 @@
 {{/apis}}
 {{/apiInfo}}
     @api_client: DefaultApiClient
-    def initialize: (?Auth::Authenticator?, ?TransportOptions?{{#clientSchemes}}, ?{{argName}}: Auth::Authenticator?{{/clientSchemes}}, ?call_hook: _CallHook?, ?clock: untyped) -> void
+    def initialize: ({{#hasClientSchemes}}?Auth::Authenticator?{{/hasClientSchemes}}{{^hasClientSchemes}}Auth::Authenticator{{/hasClientSchemes}}, ?TransportOptions?{{#clientSchemes}}, ?{{argName}}: Auth::Authenticator?{{/clientSchemes}}, ?call_hook: _CallHook?, ?clock: untyped) -> void
     def close: () -> void
     def self.with_token: (String, ?String?, ?TransportOptions?, ?token_provider: (^() -> String)?, ?call_hook: _CallHook?, ?clock: untyped) -> {{clientClassName}}
     def self.with_authenticator: (Auth::Authenticator, ?TransportOptions?, ?call_hook: _CallHook?, ?clock: untyped) -> {{clientClassName}}

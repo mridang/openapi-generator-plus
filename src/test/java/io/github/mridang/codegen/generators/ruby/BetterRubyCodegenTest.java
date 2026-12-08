@@ -699,4 +699,21 @@ class BetterRubyCodegenTest {
     assertEquals("File", codegen.toModelName("File"));
     assertEquals("Widget", codegen.toModelName("Widget"));
   }
+
+  @Test
+  @DisplayName("a free-form map value is untyped in the RBS signature")
+  void aFreeFormMapValueIsUntyped() {
+    assertEquals("untyped", new BetterRubyCodegen().docUntypedValueType());
+  }
+
+  @Test
+  @DisplayName("a property named raise is escaped so it does not shadow Kernel#raise")
+  void aPropertyNamedRaiseIsEscaped() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("raise", new io.swagger.v3.oas.models.media.StringSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterRubyCodegen().fromModel("Guard", schema);
+    assertEquals("_raise", model.vars.get(0).name);
+  }
 }

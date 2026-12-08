@@ -1314,6 +1314,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return "Hash[String, " + value + "]";
     }
 
+    /** RBS spells "any value" as {@code untyped}; {@code mixed} is not an RBS type. */
+    @Override
+    protected String docUntypedValueType() {
+        return "untyped";
+    }
+
     /** A leaf is its RBS type, or the enum class the model declares for an inline enum array. */
     @Override
     protected String docLeafType(@Nullable String dataType, Map<String, Object> vendorExtensions) {
