@@ -689,4 +689,14 @@ class BetterRubyCodegenTest {
         "Document::Signers", outer.items.items.vendorExtensions.get("docEnumClass"));
     assertEquals("Array<Array<Document::Signers>>", outer.dataType);
   }
+
+  @Test
+  @DisplayName("a model named like a Ruby class the signatures use takes the Model suffix")
+  void aModelNamedLikeARubyClassGetsThePrefix() {
+    final BetterRubyCodegen codegen = new BetterRubyCodegen();
+    assertEquals("ArrayModel", codegen.toModelName("Array"));
+    assertEquals("HashModel", codegen.toModelName("Hash"));
+    assertEquals("File", codegen.toModelName("File"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
 }

@@ -2769,4 +2769,16 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     private static boolean isSetCookie(final String name) {
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
+
+    /**
+     * A model named like a Ruby class the Steep signatures use takes the Model suffix: in the models
+     * module the constant shadowed the built-in, so Array[String] resolved to the non-generic model
+     * and the type check failed. File is not listed; it is a plain model name in the petstore.
+     */
+    @Override
+    protected Set<String> sdkOwnTypeNames() {
+        return Set.of(
+                "Array", "Hash", "Set", "Object", "String", "Integer", "Float", "Boolean",
+                "BigDecimal", "Date", "Time", "IPAddr");
+    }
 }
