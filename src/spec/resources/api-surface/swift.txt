@@ -713,6 +713,7 @@ PetstoreClient.Client: convenience init(host: String, accessToken: String, trans
 PetstoreClient.Client: convenience init(host: String, petStoreBasic: (any Authenticator)? = nil, adminBasic: (any Authenticator)? = nil, archiveDigest: (any Authenticator)? = nil, petStoreBearer: (any Authenticator)? = nil, serviceToken: (any Authenticator)? = nil, apiKeyHeader: (any Authenticator)? = nil, internalApiKey: (any Authenticator)? = nil, apiKeyQuery: (any Authenticator)? = nil, sessionCookie: (any Authenticator)? = nil, apiKey: (any Authenticator)? = nil, machineAuth: (any Authenticator)? = nil, legacyAuth: (any Authenticator)? = nil, userAuth: (any Authenticator)? = nil, browserAuth: (any Authenticator)? = nil, deviceAuth: (any Authenticator)? = nil, adoptionAuth: (any Authenticator)? = nil, pkceAuth: (any Authenticator)? = nil, adoptionClientAuth: (any Authenticator)? = nil, ssoAuth: (any Authenticator)? = nil, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws
 PetstoreClient.Client: func close()
 PetstoreClient.Client: let adoptions: AdoptionsApi
+PetstoreClient.Client: let documents: DocumentsApi
 PetstoreClient.Client: let health: HealthApi
 PetstoreClient.Client: let pet: PetApi
 PetstoreClient.Client: let problems: ProblemsApi
@@ -732,7 +733,19 @@ PetstoreClient.ClientError: conforms to Swift.Error
 PetstoreClient.ClientError: conforms to Swift.Sendable
 PetstoreClient.ClientError: conforms to Swift.SendableMetatype
 PetstoreClient.ClientError: inherits from PetstoreClient.ApiError
+PetstoreClient.ClientErrorModel: conforms to Swift.Decodable
+PetstoreClient.ClientErrorModel: conforms to Swift.Encodable
+PetstoreClient.ClientErrorModel: conforms to Swift.Equatable
+PetstoreClient.ClientErrorModel: conforms to Swift.Hashable
+PetstoreClient.ClientErrorModel: conforms to Swift.Sendable
+PetstoreClient.ClientErrorModel: conforms to Swift.SendableMetatype
+PetstoreClient.ClientErrorModel: func copy(reason: String?? = .none) -> ClientErrorModel
+PetstoreClient.ClientErrorModel: func encode(to: any Encoder) throws
+PetstoreClient.ClientErrorModel: init(from: any Decoder) throws
+PetstoreClient.ClientErrorModel: init(reason: String? = nil)
+PetstoreClient.ClientErrorModel: let reason: String?
 PetstoreClient.ClientProtocol: associatedtype AdoptionsApiType: AdoptionsApiProtocol
+PetstoreClient.ClientProtocol: associatedtype DocumentsApiType: DocumentsApiProtocol
 PetstoreClient.ClientProtocol: associatedtype HealthApiType: HealthApiProtocol
 PetstoreClient.ClientProtocol: associatedtype PetApiType: PetApiProtocol
 PetstoreClient.ClientProtocol: associatedtype ProblemsApiType: ProblemsApiProtocol
@@ -741,6 +754,7 @@ PetstoreClient.ClientProtocol: conforms to Swift.Sendable
 PetstoreClient.ClientProtocol: conforms to Swift.SendableMetatype
 PetstoreClient.ClientProtocol: func close()
 PetstoreClient.ClientProtocol: var adoptions: Self.AdoptionsApiType { get }
+PetstoreClient.ClientProtocol: var documents: Self.DocumentsApiType { get }
 PetstoreClient.ClientProtocol: var health: Self.HealthApiType { get }
 PetstoreClient.ClientProtocol: var pet: Self.PetApiType { get }
 PetstoreClient.ClientProtocol: var problems: Self.ProblemsApiType { get }
@@ -804,6 +818,17 @@ PetstoreClient.ConflictError: conforms to Swift.Sendable
 PetstoreClient.ConflictError: conforms to Swift.SendableMetatype
 PetstoreClient.ConflictError: inherits from PetstoreClient.ClientError
 PetstoreClient.ConflictError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.ConflictErrorModel: conforms to Swift.Decodable
+PetstoreClient.ConflictErrorModel: conforms to Swift.Encodable
+PetstoreClient.ConflictErrorModel: conforms to Swift.Equatable
+PetstoreClient.ConflictErrorModel: conforms to Swift.Hashable
+PetstoreClient.ConflictErrorModel: conforms to Swift.Sendable
+PetstoreClient.ConflictErrorModel: conforms to Swift.SendableMetatype
+PetstoreClient.ConflictErrorModel: func copy(reason: String?? = .none) -> ConflictErrorModel
+PetstoreClient.ConflictErrorModel: func encode(to: any Encoder) throws
+PetstoreClient.ConflictErrorModel: init(from: any Decoder) throws
+PetstoreClient.ConflictErrorModel: init(reason: String? = nil)
+PetstoreClient.ConflictErrorModel: let reason: String?
 PetstoreClient.Counters: conforms to Swift.Decodable
 PetstoreClient.Counters: conforms to Swift.Encodable
 PetstoreClient.Counters: conforms to Swift.Equatable
@@ -995,6 +1020,57 @@ PetstoreClient.DigestAuthenticator: override func authHeaders() async -> [String
 PetstoreClient.DigestAuthenticator: override func host() -> String
 PetstoreClient.DigestAuthenticator: var debugDescription: String { get }
 PetstoreClient.DigestAuthenticator: var description: String { get }
+PetstoreClient.DocumentShapes: conforms to Swift.Decodable
+PetstoreClient.DocumentShapes: conforms to Swift.Encodable
+PetstoreClient.DocumentShapes: conforms to Swift.Equatable
+PetstoreClient.DocumentShapes: conforms to Swift.Hashable
+PetstoreClient.DocumentShapes: conforms to Swift.Sendable
+PetstoreClient.DocumentShapes: conforms to Swift.SendableMetatype
+PetstoreClient.DocumentShapes: func copy(signers: [DocumentShapesSignersEnum]?? = .none, mode: DocumentShapesModeEnum?? = .none, validation: String?? = .none) -> DocumentShapes
+PetstoreClient.DocumentShapes: func encode(to: any Encoder) throws
+PetstoreClient.DocumentShapes: init(from: any Decoder) throws
+PetstoreClient.DocumentShapes: init(signers: [DocumentShapesSignersEnum]? = nil, mode: DocumentShapesModeEnum? = nil, validation: String? = nil)
+PetstoreClient.DocumentShapes: let mode: DocumentShapesModeEnum?
+PetstoreClient.DocumentShapes: let signers: [DocumentShapesSignersEnum]?
+PetstoreClient.DocumentShapes: let validation: String?
+PetstoreClient.DocumentShapesModeEnum: case off
+PetstoreClient.DocumentShapesModeEnum: case on
+PetstoreClient.DocumentShapesModeEnum: conforms to Swift.CaseIterable
+PetstoreClient.DocumentShapesModeEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.DocumentShapesModeEnum: conforms to Swift.Decodable
+PetstoreClient.DocumentShapesModeEnum: conforms to Swift.Encodable
+PetstoreClient.DocumentShapesModeEnum: conforms to Swift.Equatable
+PetstoreClient.DocumentShapesModeEnum: conforms to Swift.Hashable
+PetstoreClient.DocumentShapesModeEnum: conforms to Swift.RawRepresentable
+PetstoreClient.DocumentShapesModeEnum: conforms to Swift.Sendable
+PetstoreClient.DocumentShapesModeEnum: conforms to Swift.SendableMetatype
+PetstoreClient.DocumentShapesModeEnum: init?(rawValue: String)
+PetstoreClient.DocumentShapesModeEnum: var description: String { get }
+PetstoreClient.DocumentShapesSignersEnum: case email
+PetstoreClient.DocumentShapesSignersEnum: conforms to Swift.CaseIterable
+PetstoreClient.DocumentShapesSignersEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.DocumentShapesSignersEnum: conforms to Swift.Decodable
+PetstoreClient.DocumentShapesSignersEnum: conforms to Swift.Encodable
+PetstoreClient.DocumentShapesSignersEnum: conforms to Swift.Equatable
+PetstoreClient.DocumentShapesSignersEnum: conforms to Swift.Hashable
+PetstoreClient.DocumentShapesSignersEnum: conforms to Swift.RawRepresentable
+PetstoreClient.DocumentShapesSignersEnum: conforms to Swift.Sendable
+PetstoreClient.DocumentShapesSignersEnum: conforms to Swift.SendableMetatype
+PetstoreClient.DocumentShapesSignersEnum: init?(rawValue: String)
+PetstoreClient.DocumentShapesSignersEnum: var description: String { get }
+PetstoreClient.DocumentsApi: conforms to PetstoreClient.DocumentsApiProtocol
+PetstoreClient.DocumentsApi: conforms to Swift.Sendable
+PetstoreClient.DocumentsApi: conforms to Swift.SendableMetatype
+PetstoreClient.DocumentsApi: func searchDocuments(options: SearchDocumentsOptions? = nil) async throws -> DocumentShapes
+PetstoreClient.DocumentsApi: func searchDocumentsWithHTTPInfo(options: SearchDocumentsOptions? = nil) async throws -> ApiResult<DocumentShapes>
+PetstoreClient.DocumentsApi: inherits from PetstoreClient.BaseApi
+PetstoreClient.DocumentsApi: override init(apiClient: (any ApiClient)? = nil, config: Configuration? = nil, authenticator: (any Authenticator)? = nil, schemeAuthenticators: [String: any Authenticator] = [:])
+PetstoreClient.DocumentsApiProtocol: conforms to Swift.Sendable
+PetstoreClient.DocumentsApiProtocol: conforms to Swift.SendableMetatype
+PetstoreClient.DocumentsApiProtocol: func searchDocuments() async throws -> DocumentShapes
+PetstoreClient.DocumentsApiProtocol: func searchDocuments(options: SearchDocumentsOptions?) async throws -> DocumentShapes
+PetstoreClient.DocumentsApiProtocol: func searchDocumentsWithHTTPInfo() async throws -> ApiResult<DocumentShapes>
+PetstoreClient.DocumentsApiProtocol: func searchDocumentsWithHTTPInfo(options: SearchDocumentsOptions?) async throws -> ApiResult<DocumentShapes>
 PetstoreClient.DownloadPetDocumentOptions: conforms to Swift.Sendable
 PetstoreClient.DownloadPetDocumentOptions: conforms to Swift.SendableMetatype
 PetstoreClient.DownloadPetDocumentOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -1110,6 +1186,17 @@ PetstoreClient.ExportOrdersSequenceOptions: let headers: [String: String]?
 PetstoreClient.ExportOrdersSequenceOptions: let maxRetries: Int?
 PetstoreClient.ExportOrdersSequenceOptions: let rawQuery: String?
 PetstoreClient.ExportOrdersSequenceOptions: let timeout: Int?
+PetstoreClient.File: conforms to Swift.Decodable
+PetstoreClient.File: conforms to Swift.Encodable
+PetstoreClient.File: conforms to Swift.Equatable
+PetstoreClient.File: conforms to Swift.Hashable
+PetstoreClient.File: conforms to Swift.Sendable
+PetstoreClient.File: conforms to Swift.SendableMetatype
+PetstoreClient.File: func copy(size: Int64?? = .none) -> File
+PetstoreClient.File: func encode(to: any Encoder) throws
+PetstoreClient.File: init(from: any Decoder) throws
+PetstoreClient.File: init(size: Int64? = nil)
+PetstoreClient.File: let size: Int64?
 PetstoreClient.FindPetsBornOnOptions: conforms to Swift.Sendable
 PetstoreClient.FindPetsBornOnOptions: conforms to Swift.SendableMetatype
 PetstoreClient.FindPetsBornOnOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -1590,6 +1677,17 @@ PetstoreClient.JsonLinesStream: var debugDescription: String { get }
 PetstoreClient.JsonLinesStream: var description: String { get }
 PetstoreClient.JsonLinesStream: var headers: ResponseHeaders { get }
 PetstoreClient.JsonLinesStream: var statusCode: Int { get }
+PetstoreClient.Label: conforms to Swift.Decodable
+PetstoreClient.Label: conforms to Swift.Encodable
+PetstoreClient.Label: conforms to Swift.Equatable
+PetstoreClient.Label: conforms to Swift.Hashable
+PetstoreClient.Label: conforms to Swift.Sendable
+PetstoreClient.Label: conforms to Swift.SendableMetatype
+PetstoreClient.Label: func copy(text: String?? = .none) -> Label
+PetstoreClient.Label: func encode(to: any Encoder) throws
+PetstoreClient.Label: init(from: any Decoder) throws
+PetstoreClient.Label: init(text: String? = nil)
+PetstoreClient.Label: let text: String?
 PetstoreClient.LabelFilter: conforms to Swift.Copyable
 PetstoreClient.LabelFilter: conforms to Swift.Decodable
 PetstoreClient.LabelFilter: conforms to Swift.Encodable
@@ -1633,6 +1731,27 @@ PetstoreClient.LabelNot: func copy(not: LabelFilter? = nil) -> LabelNot
 PetstoreClient.LabelNot: func encode(to: any Encoder) throws
 PetstoreClient.LabelNot: init(from: any Decoder) throws
 PetstoreClient.LabelNot: init(not: LabelFilter)
+PetstoreClient.LabelOrNote: conforms to Swift.Copyable
+PetstoreClient.LabelOrNote: conforms to Swift.Decodable
+PetstoreClient.LabelOrNote: conforms to Swift.Encodable
+PetstoreClient.LabelOrNote: conforms to Swift.Equatable
+PetstoreClient.LabelOrNote: conforms to Swift.Hashable
+PetstoreClient.LabelOrNote: conforms to Swift.Sendable
+PetstoreClient.LabelOrNote: conforms to Swift.SendableMetatype
+PetstoreClient.LabelOrNote: func actualInstance() -> Any
+PetstoreClient.LabelOrNote: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.LabelOrNote: func encode(to: any Encoder) throws
+PetstoreClient.LabelOrNote: func hash(into: inout Hasher)
+PetstoreClient.LabelOrNote: init(_: Note)
+PetstoreClient.LabelOrNote: init(_: String)
+PetstoreClient.LabelOrNote: init(from: any Decoder) throws
+PetstoreClient.LabelOrNote: static func == (: LabelOrNote,: LabelOrNote) -> Bool
+PetstoreClient.LabelOrNote: static func fromNote(_: Note) -> LabelOrNote
+PetstoreClient.LabelOrNote: static func fromString(_: String) -> LabelOrNote
+PetstoreClient.LabelOrNote: var asNote: Note? { get }
+PetstoreClient.LabelOrNote: var asString: String? { get }
+PetstoreClient.LabelOrNote: var isNote: Bool { get }
+PetstoreClient.LabelOrNote: var isString: Bool { get }
 PetstoreClient.Ledger: conforms to Swift.Decodable
 PetstoreClient.Ledger: conforms to Swift.Encodable
 PetstoreClient.Ledger: conforms to Swift.Equatable
@@ -1790,6 +1909,17 @@ PetstoreClient.MachineAuthClientCredentialsAuthenticator: conforms to Swift.Send
 PetstoreClient.MachineAuthClientCredentialsAuthenticator: convenience init(host: String, clientId: String? = nil, clientSecret: String? = nil) throws
 PetstoreClient.MachineAuthClientCredentialsAuthenticator: inherits from PetstoreClient.OAuth2ClientCredentialsAuthenticator
 PetstoreClient.MachineAuthClientCredentialsAuthenticator: static let metadataUrl: String
+PetstoreClient.Measurement: conforms to Swift.Decodable
+PetstoreClient.Measurement: conforms to Swift.Encodable
+PetstoreClient.Measurement: conforms to Swift.Equatable
+PetstoreClient.Measurement: conforms to Swift.Hashable
+PetstoreClient.Measurement: conforms to Swift.Sendable
+PetstoreClient.Measurement: conforms to Swift.SendableMetatype
+PetstoreClient.Measurement: func copy(value: Double?? = .none) -> Measurement
+PetstoreClient.Measurement: func encode(to: any Encoder) throws
+PetstoreClient.Measurement: init(from: any Decoder) throws
+PetstoreClient.Measurement: init(value: Double? = nil)
+PetstoreClient.Measurement: let value: Double?
 PetstoreClient.Medication: conforms to Swift.Decodable
 PetstoreClient.Medication: conforms to Swift.Encodable
 PetstoreClient.Medication: conforms to Swift.Equatable
@@ -1911,6 +2041,17 @@ PetstoreClient.NativeValues: let host: String?
 PetstoreClient.NativeValues: let ledger: ExactDecimal?
 PetstoreClient.NativeValues: let since: DateComponents?
 PetstoreClient.NativeValues: let wait: Duration?
+PetstoreClient.NestedMapHolder: conforms to Swift.Decodable
+PetstoreClient.NestedMapHolder: conforms to Swift.Encodable
+PetstoreClient.NestedMapHolder: conforms to Swift.Equatable
+PetstoreClient.NestedMapHolder: conforms to Swift.Hashable
+PetstoreClient.NestedMapHolder: conforms to Swift.Sendable
+PetstoreClient.NestedMapHolder: conforms to Swift.SendableMetatype
+PetstoreClient.NestedMapHolder: func copy(scopes: [String: [String: Tag]]?? = .none) -> NestedMapHolder
+PetstoreClient.NestedMapHolder: func encode(to: any Encoder) throws
+PetstoreClient.NestedMapHolder: init(from: any Decoder) throws
+PetstoreClient.NestedMapHolder: init(scopes: [String: [String: Tag]]? = nil)
+PetstoreClient.NestedMapHolder: let scopes: [String: [String: Tag]]?
 PetstoreClient.NetworkError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.NetworkError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.NetworkError: conforms to Swift.Error
@@ -1937,6 +2078,17 @@ PetstoreClient.NotImplementedError: conforms to Swift.Sendable
 PetstoreClient.NotImplementedError: conforms to Swift.SendableMetatype
 PetstoreClient.NotImplementedError: inherits from PetstoreClient.ServerError
 PetstoreClient.NotImplementedError: init(message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: Any? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
+PetstoreClient.Note: conforms to Swift.Decodable
+PetstoreClient.Note: conforms to Swift.Encodable
+PetstoreClient.Note: conforms to Swift.Equatable
+PetstoreClient.Note: conforms to Swift.Hashable
+PetstoreClient.Note: conforms to Swift.Sendable
+PetstoreClient.Note: conforms to Swift.SendableMetatype
+PetstoreClient.Note: func copy(text: String?? = .none) -> Note
+PetstoreClient.Note: func encode(to: any Encoder) throws
+PetstoreClient.Note: init(from: any Decoder) throws
+PetstoreClient.Note: init(text: String? = nil)
+PetstoreClient.Note: let text: String?
 PetstoreClient.NullableContainers: conforms to Swift.Decodable
 PetstoreClient.NullableContainers: conforms to Swift.Encodable
 PetstoreClient.NullableContainers: conforms to Swift.Equatable
@@ -1951,6 +2103,17 @@ PetstoreClient.NullableContainers: let aliases: [String: String]?
 PetstoreClient.NullableContainers: let counters: [String: Int64]
 PetstoreClient.NullableContainers: let labels: [String: String]?
 PetstoreClient.NullableContainers: let tags: [String]?
+PetstoreClient.NumberChoice: conforms to Swift.Decodable
+PetstoreClient.NumberChoice: conforms to Swift.Encodable
+PetstoreClient.NumberChoice: conforms to Swift.Equatable
+PetstoreClient.NumberChoice: conforms to Swift.Hashable
+PetstoreClient.NumberChoice: conforms to Swift.Sendable
+PetstoreClient.NumberChoice: conforms to Swift.SendableMetatype
+PetstoreClient.NumberChoice: func copy(number: Int64?? = .none) -> NumberChoice
+PetstoreClient.NumberChoice: func encode(to: any Encoder) throws
+PetstoreClient.NumberChoice: init(from: any Decoder) throws
+PetstoreClient.NumberChoice: init(number: Int64? = nil)
+PetstoreClient.NumberChoice: let number: Int64?
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: conforms to PetstoreClient.AccessTokenInvalidating
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: conforms to PetstoreClient.Authenticator
 PetstoreClient.OAuth2AuthorizationCodeAuthenticator: conforms to PetstoreClient.HttpAwareAuthenticator
@@ -3345,6 +3508,26 @@ PetstoreClient.ResponseTooLargeError: inherits from PetstoreClient.ApiError
 PetstoreClient.ResponseTooLargeError: init(statusCode: Int, limit: Int, responseHeaders: ResponseHeaders? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.ResponseTooLargeError: let limit: Int
 PetstoreClient.ResponseTooLargeError: override var isRetryable: Bool { get }
+PetstoreClient.RetentionLength: conforms to Swift.Copyable
+PetstoreClient.RetentionLength: conforms to Swift.Decodable
+PetstoreClient.RetentionLength: conforms to Swift.Encodable
+PetstoreClient.RetentionLength: conforms to Swift.Equatable
+PetstoreClient.RetentionLength: conforms to Swift.Hashable
+PetstoreClient.RetentionLength: conforms to Swift.Sendable
+PetstoreClient.RetentionLength: conforms to Swift.SendableMetatype
+PetstoreClient.RetentionLength: func actualInstance() -> Any
+PetstoreClient.RetentionLength: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.RetentionLength: func encode(to: any Encoder) throws
+PetstoreClient.RetentionLength: func hash(into: inout Hasher)
+PetstoreClient.RetentionLength: init(_: String)
+PetstoreClient.RetentionLength: init(from: any Decoder) throws
+PetstoreClient.RetentionLength: static func == (: RetentionLength,: RetentionLength) -> Bool
+PetstoreClient.RetentionLength: static func fromString(_: String) -> RetentionLength
+PetstoreClient.RetentionLength: static func fromString2(_: String) -> RetentionLength
+PetstoreClient.RetentionLength: var asString2: String? { get }
+PetstoreClient.RetentionLength: var asString: String? { get }
+PetstoreClient.RetentionLength: var isString2: Bool { get }
+PetstoreClient.RetentionLength: var isString: Bool { get }
 PetstoreClient.Roster: conforms to Swift.Decodable
 PetstoreClient.Roster: conforms to Swift.Encodable
 PetstoreClient.Roster: conforms to Swift.Equatable
@@ -3372,6 +3555,14 @@ PetstoreClient.SchedulePetReminderOptions: let maxRetries: Int?
 PetstoreClient.SchedulePetReminderOptions: let rawQuery: String?
 PetstoreClient.SchedulePetReminderOptions: let snoozeMinutes: Int64?
 PetstoreClient.SchedulePetReminderOptions: let timeout: Int?
+PetstoreClient.SearchDocumentsOptions: conforms to Swift.Sendable
+PetstoreClient.SearchDocumentsOptions: conforms to Swift.SendableMetatype
+PetstoreClient.SearchDocumentsOptions: init(contentTypes: [String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.SearchDocumentsOptions: let contentTypes: [String]?
+PetstoreClient.SearchDocumentsOptions: let headers: [String: String]?
+PetstoreClient.SearchDocumentsOptions: let maxRetries: Int?
+PetstoreClient.SearchDocumentsOptions: let rawQuery: String?
+PetstoreClient.SearchDocumentsOptions: let timeout: Int?
 PetstoreClient.SearchStoreOptions: conforms to Swift.Sendable
 PetstoreClient.SearchStoreOptions: conforms to Swift.SendableMetatype
 PetstoreClient.SearchStoreOptions: init(q: PhotoMetadata? = nil, labels: [String]? = nil, at: DateComponents? = nil, xFilter: [String: String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -3601,6 +3792,58 @@ PetstoreClient.Shipment: init(kind: String, customsCode: String? = nil, postcode
 PetstoreClient.Shipment: let customsCode: String?
 PetstoreClient.Shipment: let kind: String
 PetstoreClient.Shipment: let postcode: String?
+PetstoreClient.Slot: conforms to Swift.Decodable
+PetstoreClient.Slot: conforms to Swift.Encodable
+PetstoreClient.Slot: conforms to Swift.Equatable
+PetstoreClient.Slot: conforms to Swift.Hashable
+PetstoreClient.Slot: conforms to Swift.Sendable
+PetstoreClient.Slot: conforms to Swift.SendableMetatype
+PetstoreClient.Slot: func copy(choice: SlotChoice2?? = .none) -> Slot
+PetstoreClient.Slot: func encode(to: any Encoder) throws
+PetstoreClient.Slot: init(choice: SlotChoice2? = nil)
+PetstoreClient.Slot: init(from: any Decoder) throws
+PetstoreClient.Slot: let choice: SlotChoice2?
+PetstoreClient.SlotChoice2: conforms to Swift.Copyable
+PetstoreClient.SlotChoice2: conforms to Swift.Decodable
+PetstoreClient.SlotChoice2: conforms to Swift.Encodable
+PetstoreClient.SlotChoice2: conforms to Swift.Equatable
+PetstoreClient.SlotChoice2: conforms to Swift.Hashable
+PetstoreClient.SlotChoice2: conforms to Swift.Sendable
+PetstoreClient.SlotChoice2: conforms to Swift.SendableMetatype
+PetstoreClient.SlotChoice2: func actualInstance() -> Any
+PetstoreClient.SlotChoice2: func encode(to: any Encoder) throws
+PetstoreClient.SlotChoice2: func hash(into: inout Hasher)
+PetstoreClient.SlotChoice2: func matchedInstances() -> [Any]
+PetstoreClient.SlotChoice2: init(from: any Decoder) throws
+PetstoreClient.SlotChoice2: init?(_: [Any])
+PetstoreClient.SlotChoice2: static func == (: SlotChoice2,: SlotChoice2) -> Bool
+PetstoreClient.SlotChoice2: static func fromAnyCodable(_: AnyCodable) -> SlotChoice2
+PetstoreClient.SlotChoice2: static func fromSlotChoice(_: SlotChoice) -> SlotChoice2
+PetstoreClient.SlotChoice2: var asAnyCodable: AnyCodable? { get }
+PetstoreClient.SlotChoice2: var asSlotChoice: SlotChoice? { get }
+PetstoreClient.SlotChoice2: var isAnyCodable: Bool { get }
+PetstoreClient.SlotChoice2: var isSlotChoice: Bool { get }
+PetstoreClient.SlotChoice: conforms to Swift.Copyable
+PetstoreClient.SlotChoice: conforms to Swift.Decodable
+PetstoreClient.SlotChoice: conforms to Swift.Encodable
+PetstoreClient.SlotChoice: conforms to Swift.Equatable
+PetstoreClient.SlotChoice: conforms to Swift.Hashable
+PetstoreClient.SlotChoice: conforms to Swift.Sendable
+PetstoreClient.SlotChoice: conforms to Swift.SendableMetatype
+PetstoreClient.SlotChoice: func actualInstance() -> Any
+PetstoreClient.SlotChoice: func actualInstance<T>(as: T.Type) -> T?
+PetstoreClient.SlotChoice: func encode(to: any Encoder) throws
+PetstoreClient.SlotChoice: func hash(into: inout Hasher)
+PetstoreClient.SlotChoice: init(_: NumberChoice)
+PetstoreClient.SlotChoice: init(_: TextChoice)
+PetstoreClient.SlotChoice: init(from: any Decoder) throws
+PetstoreClient.SlotChoice: static func == (: SlotChoice,: SlotChoice) -> Bool
+PetstoreClient.SlotChoice: static func fromNumberChoice(_: NumberChoice) -> SlotChoice
+PetstoreClient.SlotChoice: static func fromTextChoice(_: TextChoice) -> SlotChoice
+PetstoreClient.SlotChoice: var asNumberChoice: NumberChoice? { get }
+PetstoreClient.SlotChoice: var asTextChoice: TextChoice? { get }
+PetstoreClient.SlotChoice: var isNumberChoice: Bool { get }
+PetstoreClient.SlotChoice: var isTextChoice: Bool { get }
 PetstoreClient.Sparse: conforms to Swift.Decodable
 PetstoreClient.Sparse: conforms to Swift.Encodable
 PetstoreClient.Sparse: conforms to Swift.Equatable
@@ -4005,6 +4248,30 @@ PetstoreClient.Tag: init(from: any Decoder) throws
 PetstoreClient.Tag: init(id: Int64? = nil, name: String? = nil)
 PetstoreClient.Tag: let id: Int64?
 PetstoreClient.Tag: let name: String?
+PetstoreClient.Tagged: conforms to Swift.Decodable
+PetstoreClient.Tagged: conforms to Swift.Encodable
+PetstoreClient.Tagged: conforms to Swift.Equatable
+PetstoreClient.Tagged: conforms to Swift.Hashable
+PetstoreClient.Tagged: conforms to Swift.Sendable
+PetstoreClient.Tagged: conforms to Swift.SendableMetatype
+PetstoreClient.Tagged: func copy(modes: [TaggedModesEnum]?? = .none) -> Tagged
+PetstoreClient.Tagged: func encode(to: any Encoder) throws
+PetstoreClient.Tagged: init(from: any Decoder) throws
+PetstoreClient.Tagged: init(modes: [TaggedModesEnum]? = nil)
+PetstoreClient.Tagged: let modes: [TaggedModesEnum]?
+PetstoreClient.TaggedModesEnum: case high
+PetstoreClient.TaggedModesEnum: case low
+PetstoreClient.TaggedModesEnum: conforms to Swift.CaseIterable
+PetstoreClient.TaggedModesEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.TaggedModesEnum: conforms to Swift.Decodable
+PetstoreClient.TaggedModesEnum: conforms to Swift.Encodable
+PetstoreClient.TaggedModesEnum: conforms to Swift.Equatable
+PetstoreClient.TaggedModesEnum: conforms to Swift.Hashable
+PetstoreClient.TaggedModesEnum: conforms to Swift.RawRepresentable
+PetstoreClient.TaggedModesEnum: conforms to Swift.Sendable
+PetstoreClient.TaggedModesEnum: conforms to Swift.SendableMetatype
+PetstoreClient.TaggedModesEnum: init?(rawValue: String)
+PetstoreClient.TaggedModesEnum: var description: String { get }
 PetstoreClient.TakeLockOptions: conforms to Swift.Sendable
 PetstoreClient.TakeLockOptions: conforms to Swift.SendableMetatype
 PetstoreClient.TakeLockOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -4033,6 +4300,28 @@ PetstoreClient.Tally: var asMedication: Medication? { get }
 PetstoreClient.Tally: var asStringIntMap: [String: Int]? { get }
 PetstoreClient.Tally: var isMedication: Bool { get }
 PetstoreClient.Tally: var isStringIntMap: Bool { get }
+PetstoreClient.Task: conforms to Swift.Decodable
+PetstoreClient.Task: conforms to Swift.Encodable
+PetstoreClient.Task: conforms to Swift.Equatable
+PetstoreClient.Task: conforms to Swift.Hashable
+PetstoreClient.Task: conforms to Swift.Sendable
+PetstoreClient.Task: conforms to Swift.SendableMetatype
+PetstoreClient.Task: func copy(title: String?? = .none) -> Task
+PetstoreClient.Task: func encode(to: any Encoder) throws
+PetstoreClient.Task: init(from: any Decoder) throws
+PetstoreClient.Task: init(title: String? = nil)
+PetstoreClient.Task: let title: String?
+PetstoreClient.TextChoice: conforms to Swift.Decodable
+PetstoreClient.TextChoice: conforms to Swift.Encodable
+PetstoreClient.TextChoice: conforms to Swift.Equatable
+PetstoreClient.TextChoice: conforms to Swift.Hashable
+PetstoreClient.TextChoice: conforms to Swift.Sendable
+PetstoreClient.TextChoice: conforms to Swift.SendableMetatype
+PetstoreClient.TextChoice: func copy(text: String?? = .none) -> TextChoice
+PetstoreClient.TextChoice: func encode(to: any Encoder) throws
+PetstoreClient.TextChoice: init(from: any Decoder) throws
+PetstoreClient.TextChoice: init(text: String? = nil)
+PetstoreClient.TextChoice: let text: String?
 PetstoreClient.Tier: case large
 PetstoreClient.Tier: case medium
 PetstoreClient.Tier: case small
@@ -4047,6 +4336,17 @@ PetstoreClient.Tier: conforms to Swift.Sendable
 PetstoreClient.Tier: conforms to Swift.SendableMetatype
 PetstoreClient.Tier: init?(rawValue: String)
 PetstoreClient.Tier: var description: String { get }
+PetstoreClient.Token: conforms to Swift.Decodable
+PetstoreClient.Token: conforms to Swift.Encodable
+PetstoreClient.Token: conforms to Swift.Equatable
+PetstoreClient.Token: conforms to Swift.Hashable
+PetstoreClient.Token: conforms to Swift.Sendable
+PetstoreClient.Token: conforms to Swift.SendableMetatype
+PetstoreClient.Token: func copy(token: String?? = .none) -> Token
+PetstoreClient.Token: func encode(to: any Encoder) throws
+PetstoreClient.Token: init(from: any Decoder) throws
+PetstoreClient.Token: init(token: String? = nil)
+PetstoreClient.Token: let token: String?
 PetstoreClient.TooManyRequestsError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.TooManyRequestsError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.TooManyRequestsError: conforms to Swift.Error
@@ -4203,6 +4503,18 @@ PetstoreClient.UnexpectedFailureError: inherits from PetstoreClient.ApiError
 PetstoreClient.UnexpectedFailureError: init(statusCode: Int, message: String = "", responseBody: String? = nil, responseHeaders: ResponseHeaders? = nil, errorBody: UnexpectedFailure? = nil, underlyingError: (any Error)? = nil, requestMethod: String? = nil, requestPath: String? = nil)
 PetstoreClient.UnexpectedFailureError: static func fromErrorResponse(statusCode: Int, headers: ResponseHeaders?, body: String, requestMethod: String?, requestPath: String?) -> ApiError
 PetstoreClient.UnexpectedFailureError: var typedErrorBody: UnexpectedFailure? { get }
+PetstoreClient.UniqueRanking: conforms to Swift.Decodable
+PetstoreClient.UniqueRanking: conforms to Swift.Encodable
+PetstoreClient.UniqueRanking: conforms to Swift.Equatable
+PetstoreClient.UniqueRanking: conforms to Swift.Hashable
+PetstoreClient.UniqueRanking: conforms to Swift.Sendable
+PetstoreClient.UniqueRanking: conforms to Swift.SendableMetatype
+PetstoreClient.UniqueRanking: func copy(measurements: Set<Measurement>?? = .none, labels: Set<Label>?? = .none) -> UniqueRanking
+PetstoreClient.UniqueRanking: func encode(to: any Encoder) throws
+PetstoreClient.UniqueRanking: init(from: any Decoder) throws
+PetstoreClient.UniqueRanking: init(measurements: Set<Measurement>? = nil, labels: Set<Label>? = nil)
+PetstoreClient.UniqueRanking: let labels: Set<Label>?
+PetstoreClient.UniqueRanking: let measurements: Set<Measurement>?
 PetstoreClient.UnprocessableEntityError: conforms to FoundationEssentials.LocalizedError
 PetstoreClient.UnprocessableEntityError: conforms to PetstoreClient.OpenAPIError
 PetstoreClient.UnprocessableEntityError: conforms to Swift.Error
@@ -4353,6 +4665,56 @@ PetstoreClient.WetFood: init(foodType: String = "wet", volumeMl: Int)
 PetstoreClient.WetFood: init(from: any Decoder) throws
 PetstoreClient.WetFood: let foodType: String
 PetstoreClient.WetFood: let volumeMl: Int
+PetstoreClient.WireNameShapes: conforms to Swift.Decodable
+PetstoreClient.WireNameShapes: conforms to Swift.Encodable
+PetstoreClient.WireNameShapes: conforms to Swift.Equatable
+PetstoreClient.WireNameShapes: conforms to Swift.Hashable
+PetstoreClient.WireNameShapes: conforms to Swift.Sendable
+PetstoreClient.WireNameShapes: conforms to Swift.SendableMetatype
+PetstoreClient.WireNameShapes: func copy(parent: String?? = .none, type: String?? = .none, ab: String?? = .none, code: String?? = .none) -> WireNameShapes
+PetstoreClient.WireNameShapes: func encode(to: any Encoder) throws
+PetstoreClient.WireNameShapes: init(from: any Decoder) throws
+PetstoreClient.WireNameShapes: init(parent: String? = nil, type: String? = nil, ab: String? = nil, code: String? = nil)
+PetstoreClient.WireNameShapes: let ab: String?
+PetstoreClient.WireNameShapes: let code: String?
+PetstoreClient.WireNameShapes: let parent: String?
+PetstoreClient.WireNameShapes: let type: String?
+PetstoreClient.Wrapper: conforms to Swift.Decodable
+PetstoreClient.Wrapper: conforms to Swift.Encodable
+PetstoreClient.Wrapper: conforms to Swift.Equatable
+PetstoreClient.Wrapper: conforms to Swift.Hashable
+PetstoreClient.Wrapper: conforms to Swift.Sendable
+PetstoreClient.Wrapper: conforms to Swift.SendableMetatype
+PetstoreClient.Wrapper: func copy(inner: WrapperInner?? = .none) -> Wrapper
+PetstoreClient.Wrapper: func encode(to: any Encoder) throws
+PetstoreClient.Wrapper: init(from: any Decoder) throws
+PetstoreClient.Wrapper: init(inner: WrapperInner? = nil)
+PetstoreClient.Wrapper: let inner: WrapperInner?
+PetstoreClient.WrapperInner: conforms to Swift.Decodable
+PetstoreClient.WrapperInner: conforms to Swift.Encodable
+PetstoreClient.WrapperInner: conforms to Swift.Equatable
+PetstoreClient.WrapperInner: conforms to Swift.Hashable
+PetstoreClient.WrapperInner: conforms to Swift.Sendable
+PetstoreClient.WrapperInner: conforms to Swift.SendableMetatype
+PetstoreClient.WrapperInner: func copy(modes: [WrapperInnerModesEnum]?? = .none, extra: String?? = .none) -> WrapperInner
+PetstoreClient.WrapperInner: func encode(to: any Encoder) throws
+PetstoreClient.WrapperInner: init(from: any Decoder) throws
+PetstoreClient.WrapperInner: init(modes: [WrapperInnerModesEnum]? = nil, extra: String? = nil)
+PetstoreClient.WrapperInner: let extra: String?
+PetstoreClient.WrapperInner: let modes: [WrapperInnerModesEnum]?
+PetstoreClient.WrapperInnerModesEnum: case high
+PetstoreClient.WrapperInnerModesEnum: case low
+PetstoreClient.WrapperInnerModesEnum: conforms to Swift.CaseIterable
+PetstoreClient.WrapperInnerModesEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.WrapperInnerModesEnum: conforms to Swift.Decodable
+PetstoreClient.WrapperInnerModesEnum: conforms to Swift.Encodable
+PetstoreClient.WrapperInnerModesEnum: conforms to Swift.Equatable
+PetstoreClient.WrapperInnerModesEnum: conforms to Swift.Hashable
+PetstoreClient.WrapperInnerModesEnum: conforms to Swift.RawRepresentable
+PetstoreClient.WrapperInnerModesEnum: conforms to Swift.Sendable
+PetstoreClient.WrapperInnerModesEnum: conforms to Swift.SendableMetatype
+PetstoreClient.WrapperInnerModesEnum: init?(rawValue: String)
+PetstoreClient.WrapperInnerModesEnum: var description: String { get }
 PetstoreClient: @propertyWrapper struct Indirect<Wrapped>
 PetstoreClient: class ApiError
 PetstoreClient: class ApiKeyAuthenticator
@@ -4414,6 +4776,8 @@ PetstoreClient: enum ConfigurationError
 PetstoreClient: enum Coverage
 PetstoreClient: enum DefaultsModeEnum
 PetstoreClient: enum DefaultsModesEnum
+PetstoreClient: enum DocumentShapesModeEnum
+PetstoreClient: enum DocumentShapesSignersEnum
 PetstoreClient: enum EdgeCasesPhaseEnum
 PetstoreClient: enum FulfilmentState
 PetstoreClient: enum GetMultiServerPetInfoServerChannel
@@ -4433,8 +4797,10 @@ PetstoreClient: enum Servers
 PetstoreClient: enum Stage
 PetstoreClient: enum SubscriptionIntervalEnum
 PetstoreClient: enum Swatch
+PetstoreClient: enum TaggedModesEnum
 PetstoreClient: enum Tier
 PetstoreClient: enum TraceContextUtil
+PetstoreClient: enum WrapperInnerModesEnum
 PetstoreClient: final class AdminBasicAuthenticator
 PetstoreClient: final class AdoptionAuthAuthorizationCodeAuthenticator
 PetstoreClient: final class AdoptionClientAuthClientCredentialsAuthenticator
@@ -4453,6 +4819,7 @@ PetstoreClient: final class Configuration
 PetstoreClient: final class ConfigurationBuilder
 PetstoreClient: final class DefaultApiClient
 PetstoreClient: final class DeviceAuthDeviceAuthorizationAuthenticator
+PetstoreClient: final class DocumentsApi
 PetstoreClient: final class HealthApi
 PetstoreClient: final class InternalApiKeyAuthenticator
 PetstoreClient: final class JsonLinesStream<T> where T: Sendable
@@ -4482,6 +4849,7 @@ PetstoreClient: protocol Authenticator: Sendable
 PetstoreClient: protocol CallHook: Sendable
 PetstoreClient: protocol CallObserver: Sendable
 PetstoreClient: protocol ClientProtocol: Sendable
+PetstoreClient: protocol DocumentsApiProtocol: Sendable
 PetstoreClient: protocol GetExternalPetInfoServer
 PetstoreClient: protocol GetMemoServer
 PetstoreClient: protocol GetMultiServerPetInfoServer
@@ -4521,6 +4889,8 @@ PetstoreClient: struct CallOutcome
 PetstoreClient: struct Car
 PetstoreClient: struct Category
 PetstoreClient: struct Circle
+PetstoreClient: struct ClientErrorModel
+PetstoreClient: struct ConflictErrorModel
 PetstoreClient: struct Counters
 PetstoreClient: struct CreateAccountOptions
 PetstoreClient: struct CreateAdoptionOptions
@@ -4530,6 +4900,7 @@ PetstoreClient: struct DeleteOrderOptions
 PetstoreClient: struct DeletePetOptions
 PetstoreClient: struct Department
 PetstoreClient: struct DeviceAuthorization
+PetstoreClient: struct DocumentShapes
 PetstoreClient: struct DownloadPetDocumentOptions
 PetstoreClient: struct DryFood
 PetstoreClient: struct EdgeCases
@@ -4538,6 +4909,7 @@ PetstoreClient: struct ExactDecimal
 PetstoreClient: struct ExportOrderLinesOptions
 PetstoreClient: struct ExportOrdersOptions
 PetstoreClient: struct ExportOrdersSequenceOptions
+PetstoreClient: struct File
 PetstoreClient: struct FindPetsBornOnOptions
 PetstoreClient: struct FindPetsByStatusOptions
 PetstoreClient: struct Freeform
@@ -4586,9 +4958,11 @@ PetstoreClient: struct GetTreeOptions
 PetstoreClient: struct GetUpstreamOptions
 PetstoreClient: struct HeadMemoOptions
 PetstoreClient: struct HeadMemoResponseHeaders
+PetstoreClient: struct Label
 PetstoreClient: struct LabelFilter
 PetstoreClient: struct LabelMatch
 PetstoreClient: struct LabelNot
+PetstoreClient: struct LabelOrNote
 PetstoreClient: struct Ledger
 PetstoreClient: struct Letter
 PetstoreClient: struct ListNativeAmountsOptions
@@ -4603,6 +4977,7 @@ PetstoreClient: struct ListPetNotesOptions
 PetstoreClient: struct ListPetOffsetsOptions
 PetstoreClient: struct ListPetPageNumbersOptions
 PetstoreClient: struct ListPetsAfterOptions
+PetstoreClient: struct Measurement
 PetstoreClient: struct Medication
 PetstoreClient: struct MemberNotFound
 PetstoreClient: struct Memo
@@ -4611,7 +4986,10 @@ PetstoreClient: struct ModelError
 PetstoreClient: struct ModelResult
 PetstoreClient: struct Moments
 PetstoreClient: struct NativeValues
+PetstoreClient: struct NestedMapHolder
+PetstoreClient: struct Note
 PetstoreClient: struct NullableContainers
+PetstoreClient: struct NumberChoice
 PetstoreClient: struct OAuth2ServerError
 PetstoreClient: struct OptionsMemoOptions
 PetstoreClient: struct OptionsMemoResponseHeaders
@@ -4669,8 +5047,10 @@ PetstoreClient: struct ReserveStockResponse
 PetstoreClient: struct ReservedWordFields
 PetstoreClient: struct ReservedWordRequired
 PetstoreClient: struct ResponseHeaders
+PetstoreClient: struct RetentionLength
 PetstoreClient: struct Roster
 PetstoreClient: struct SchedulePetReminderOptions
+PetstoreClient: struct SearchDocumentsOptions
 PetstoreClient: struct SearchStoreOptions
 PetstoreClient: struct Sensors
 PetstoreClient: struct SerializationError
@@ -4686,6 +5066,9 @@ PetstoreClient: struct SetPetAvatarThumbnailRequest
 PetstoreClient: struct SetPetPreferencesOptions
 PetstoreClient: struct Shape
 PetstoreClient: struct Shipment
+PetstoreClient: struct Slot
+PetstoreClient: struct SlotChoice
+PetstoreClient: struct SlotChoice2
 PetstoreClient: struct Sparse
 PetstoreClient: struct Square
 PetstoreClient: struct StateConflict
@@ -4697,14 +5080,19 @@ PetstoreClient: struct Subscription
 PetstoreClient: struct Surgery
 PetstoreClient: struct SystemClock
 PetstoreClient: struct Tag
+PetstoreClient: struct Tagged
 PetstoreClient: struct TakeLockOptions
 PetstoreClient: struct Tally
+PetstoreClient: struct Task
+PetstoreClient: struct TextChoice
+PetstoreClient: struct Token
 PetstoreClient: struct TraceMemoOptions
 PetstoreClient: struct TreatmentChoice
 PetstoreClient: struct TreatmentRecord
 PetstoreClient: struct TreeNode
 PetstoreClient: struct Truck
 PetstoreClient: struct UnexpectedFailure
+PetstoreClient: struct UniqueRanking
 PetstoreClient: struct UpdatePetOptions
 PetstoreClient: struct UploadAdoptionContractOptions
 PetstoreClient: struct UploadPetCertificateOptions
@@ -4717,6 +5105,9 @@ PetstoreClient: struct WatchNoticesOptions
 PetstoreClient: struct WatchOrderEnvelopesOptions
 PetstoreClient: struct WatchOrdersOptions
 PetstoreClient: struct WetFood
+PetstoreClient: struct WireNameShapes
+PetstoreClient: struct Wrapper
+PetstoreClient: struct WrapperInner
 PetstoreClient: typealias ErrorFactory = (Int, ResponseHeaders?, String, String?, String?) -> ApiError
 PetstoreClient: typealias GeoPoint = (Double, Double, String)
 PetstoreClient: typealias LetterRoute = (String, Int)
