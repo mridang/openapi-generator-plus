@@ -68,6 +68,15 @@ class BenchmarkRunnerTest {
 
   @Test
   @ResourceLock(Resources.SYSTEM_PROPERTIES)
+  void anOpenApi32DocumentYieldsItsTitle(@TempDir Path dir) throws IOException {
+    final Path spec = Files.writeString(dir.resolve("spec.yaml"),
+        "openapi: 3.2.0\ninfo:\n  title: Train Travel API\n  version: '1'\npaths: {}\n",
+        StandardCharsets.UTF_8);
+    assertEquals("Train Travel API", BenchmarkRunner.title(spec.toString()));
+  }
+
+  @Test
+  @ResourceLock(Resources.SYSTEM_PROPERTIES)
   void readingATitleRaisesTheYamlLimitFirst(@TempDir Path dir) throws IOException {
     // swagger-parser reads the limit once, on first use, so title() must raise it before it parses.
     final Path spec = Files.writeString(dir.resolve("spec.yaml"),
