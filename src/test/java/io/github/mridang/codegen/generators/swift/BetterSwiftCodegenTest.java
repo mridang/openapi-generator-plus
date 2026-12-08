@@ -473,4 +473,49 @@ class BetterSwiftCodegenTest {
     void taskIsQualifiedByItsConcurrencyModule() {
         assertEquals(Map.of("Task", "_Concurrency.Task"), new BetterSwiftCodegen().shadowableBuiltinTypes());
     }
+
+    @Test
+    @DisplayName("a model named like a Swift built-in type gets the model suffix")
+    void aModelNamedLikeABuiltInTypeGetsTheSuffix() {
+        assertEquals("StringModel", new BetterSwiftCodegen().toModelName("String"));
+        assertEquals("Widget", new BetterSwiftCodegen().toModelName("Widget"));
+    }
+
+    @Test
+    @DisplayName("an array of arrays of dates converts each level, not only the first")
+    void aNestedArrayOfDatesConvertsEveryLevel() {
+        final CodegenProperty leaf = new CodegenProperty();
+        leaf.dataFormat = "date";
+        final CodegenProperty inner = new CodegenProperty();
+        inner.isArray = true;
+        inner.items = leaf;
+        final CodegenProperty property = new CodegenProperty();
+        property.isArray = true;
+        property.isContainer = true;
+        property.items = inner;
+        new BetterSwiftCodegen().postProcessModelProperty(new CodegenModel(), property);
+        assertEquals("[[String]]", property.vendorExtensions.get("textWireType"));
+        assertEquals(
+                "try $0.map { try $0.map { try ObjectSerializer.decodeDate($0) } }",
+                property.vendorExtensions.get("textDecodeOuter"));
+        assertEquals(
+                "try $0.map { try ObjectSerializer.decodeDate($0) }",
+                property.vendorExtensions.get("textDecodeElem"));
+    }
+
+    @Test
+    @DisplayName("a map of dates converts each value")
+    void aMapOfDatesConvertsEachValue() {
+        final CodegenProperty leaf = new CodegenProperty();
+        leaf.dataFormat = "date";
+        final CodegenProperty property = new CodegenProperty();
+        property.isMap = true;
+        property.isContainer = true;
+        property.items = leaf;
+        new BetterSwiftCodegen().postProcessModelProperty(new CodegenModel(), property);
+        assertEquals("[String: String]", property.vendorExtensions.get("textWireType"));
+        assertEquals(
+                "try $0.mapValues { try ObjectSerializer.decodeDate($0) }",
+                property.vendorExtensions.get("textDecodeOuter"));
+    }
 }

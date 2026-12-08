@@ -248,6 +248,41 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * The Swift standard library and Foundation type names the generated files use by their bare
+     * name. A model of one of these names would shadow the built-in in every file of the module
+     * (a model named {@code String} made {@code enum CodingKeys: String} fail to compile), so it
+     * takes the model suffix instead. {@code Error} and {@code Result} keep the {@code Model} prefix
+     * that {@link #toModelName} already gives them.
+     */
+    @Override
+    protected Set<String> sdkOwnTypeNames() {
+        return Set.of(
+                "String",
+                "Int",
+                "Bool",
+                "Double",
+                "Float",
+                "Data",
+                "Date",
+                "URL",
+                "UUID",
+                "Decimal",
+                "Array",
+                "Dictionary",
+                "Set",
+                "Optional",
+                "Any",
+                "Void",
+                "Never",
+                "Codable",
+                "Encodable",
+                "Decodable",
+                "Hashable",
+                "Equatable",
+                "Sendable");
+    }
+
+    /**
      * Every operation gets an options struct, even one with no query, header, form or cookie
      * parameter and no security, so each call has a slot for the per-call timeout, headers and
      * retry limit (F827).
@@ -750,6 +785,51 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * The containers from the property down to its leaf, outermost first: {@code true} for an
+     * array, {@code false} for a map. A scalar property has none.
+     */
+    private static List<Boolean> textContainerLevels(final CodegenProperty property) {
+        final List<Boolean> levels = new ArrayList<>();
+        CodegenProperty current = property;
+        while ((current.isArray || current.isMap) && current.items != null) {
+            levels.add(current.isArray);
+            current = current.items;
+        }
+        return levels;
+    }
+
+    /** The scalar at the bottom of the property's containers, or the property when it is a scalar. */
+    private static CodegenProperty textLeaf(final CodegenProperty property) {
+        CodegenProperty current = property;
+        while ((current.isArray || current.isMap) && current.items != null) {
+            current = current.items;
+        }
+        return current;
+    }
+
+    /** The wire type of a container of text: each leaf is a {@code String}, the shape is kept. */
+    static String textWireType(final List<Boolean> levels) {
+        String wire = "String";
+        for (int i = levels.size() - 1; i >= 0; i--) {
+            wire = levels.get(i) ? "[" + wire + "]" : "[String: " + wire + "]";
+        }
+        return wire;
+    }
+
+    /**
+     * The Swift expression that applies {@code fn} to the value {@code $0}, walking the containers
+     * from {@code from} inwards. Starting at 0 it converts a whole wire value, and starting at 1
+     * it converts one element of the outermost container.
+     */
+    static String textTransform(final List<Boolean> levels, final int from, final String fn) {
+        if (from >= levels.size()) {
+            return "try ObjectSerializer." + fn + "($0)";
+        }
+        final String step = levels.get(from) ? "map" : "mapValues";
+        return "try $0." + step + " { " + textTransform(levels, from + 1, fn) + " }";
+    }
+
+    /**
      * Keeps a property named {@code type} unescaped. The reserved-word list is
      * lowercased on load, so its {@code Type} entry (the metatype member, which
      * only exists with a capital T) would otherwise rename the legal property
@@ -858,9 +938,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
          * so the model reads and writes them through ObjectSerializer. */
         final String textCodec = textCodecFor(property.dataFormat);
         final boolean scalarText = !textCodec.isEmpty() && !property.isContainer;
-        final String itemFormat =
-                property.isArray && property.items != null ? property.items.dataFormat : null;
-        final String itemCodec = textCodecFor(itemFormat);
+        final List<Boolean> textLevels = textContainerLevels(property);
+        final String itemCodec =
+                textLevels.isEmpty() ? "" : textCodecFor(textLeaf(property).dataFormat);
         final boolean listText = !itemCodec.isEmpty() && !property.getUniqueItems();
         property.vendorExtensions.put("hasTextCodec", scalarText);
         property.vendorExtensions.put("hasTextCodecItems", listText);
@@ -871,6 +951,17 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             final String codec = scalarText ? textCodec : itemCodec;
             property.vendorExtensions.put("textDecoder", "decode" + codec);
             property.vendorExtensions.put("textEncoder", "encode" + codec);
+        }
+        if (listText) {
+            /* A container of dates is converted level by level, so each array or map of the
+             * property maps its own elements (a two-level array is an array of arrays). */
+            final String decodeFn = "decode" + itemCodec;
+            final String encodeFn = "encode" + itemCodec;
+            property.vendorExtensions.put("textWireType", textWireType(textLevels));
+            property.vendorExtensions.put("textDecodeOuter", textTransform(textLevels, 0, decodeFn));
+            property.vendorExtensions.put("textDecodeElem", textTransform(textLevels, 1, decodeFn));
+            property.vendorExtensions.put("textEncodeOuter", textTransform(textLevels, 0, encodeFn));
+            property.vendorExtensions.put("textEncodeElem", textTransform(textLevels, 1, encodeFn));
         }
         property.vendorExtensions.put(
                 "isDecimalString",

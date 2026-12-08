@@ -277,19 +277,19 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#defaultValue}}
         /* An absent key takes the schema default (D225); an explicit null stays nil. */
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+            ? try container.decodeIfPresent({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
             : {{{.}}}
 {{/defaultValue}}
 {{^defaultValue}}
-        self.{{name}} = try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+        self.{{name}} = try container.decodeIfPresent({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
 {{/defaultValue}}
 {{/required}}
 {{#required}}
-        self.{{name}} = try container.decode([String]?.self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+        self.{{name}} = try container.decode({{{vendorExtensions.textWireType}}}?.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
 {{/required}}
 {{/vendorExtensions.textCodecOptional}}
 {{^vendorExtensions.textCodecOptional}}
-        self.{{name}} = try container.decode([String].self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
+        self.{{name}} = try container.decode({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeElem}}} }
 {{/vendorExtensions.textCodecOptional}}
 {{/vendorExtensions.hasTextCodecItems}}
 {{^vendorExtensions.hasTextCodecItems}}
@@ -422,10 +422,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{^vendorExtensions.isDecimalString}}
 {{#vendorExtensions.hasTextCodecItems}}
 {{#vendorExtensions.textCodecOptional}}
-        try container.encode{{^required}}IfPresent{{/required}}(try {{name}}.map { try $0.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) } }, forKey: .{{name}})
+        try container.encode{{^required}}IfPresent{{/required}}(try {{name}}.map { {{{vendorExtensions.textEncodeOuter}}} }, forKey: .{{name}})
 {{/vendorExtensions.textCodecOptional}}
 {{^vendorExtensions.textCodecOptional}}
-        try container.encode(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
+        try container.encode(try {{name}}.map { {{{vendorExtensions.textEncodeElem}}} }, forKey: .{{name}})
 {{/vendorExtensions.textCodecOptional}}
 {{/vendorExtensions.hasTextCodecItems}}
 {{^vendorExtensions.hasTextCodecItems}}
@@ -554,19 +554,19 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#defaultValue}}
         /* An absent key takes the schema default (D225); an explicit null stays nil. */
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+            ? try container.decodeIfPresent({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
             : {{{.}}}
 {{/defaultValue}}
 {{^defaultValue}}
-        self.{{name}} = try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+        self.{{name}} = try container.decodeIfPresent({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
 {{/defaultValue}}
 {{/required}}
 {{#required}}
-        self.{{name}} = try container.decode([String]?.self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+        self.{{name}} = try container.decode({{{vendorExtensions.textWireType}}}?.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
 {{/required}}
 {{/vendorExtensions.textCodecOptional}}
 {{^vendorExtensions.textCodecOptional}}
-        self.{{name}} = try container.decode([String].self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
+        self.{{name}} = try container.decode({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeElem}}} }
 {{/vendorExtensions.textCodecOptional}}
 {{/vendorExtensions.hasTextCodecItems}}
 {{^vendorExtensions.hasTextCodecItems}}
@@ -681,10 +681,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{^vendorExtensions.isDecimalString}}
 {{#vendorExtensions.hasTextCodecItems}}
 {{#vendorExtensions.textCodecOptional}}
-        try container.encode{{^required}}IfPresent{{/required}}(try {{name}}.map { try $0.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) } }, forKey: .{{name}})
+        try container.encode{{^required}}IfPresent{{/required}}(try {{name}}.map { {{{vendorExtensions.textEncodeOuter}}} }, forKey: .{{name}})
 {{/vendorExtensions.textCodecOptional}}
 {{^vendorExtensions.textCodecOptional}}
-        try container.encode(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
+        try container.encode(try {{name}}.map { {{{vendorExtensions.textEncodeElem}}} }, forKey: .{{name}})
 {{/vendorExtensions.textCodecOptional}}
 {{/vendorExtensions.hasTextCodecItems}}
 {{^vendorExtensions.hasTextCodecItems}}
