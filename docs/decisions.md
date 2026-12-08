@@ -848,6 +848,12 @@ A success response is typed from the same primary type: its schema comes from th
 
 **Consequences.** The generator carries each requirement's scopes on `securityAlternatives` (`requirementScopes`), so the same listing is produced in all twelve SDKs. The petstore fixture gains `readPetAsMachine`, which requires `pets:read` of `machineAuth`, so the listing is tested in every SDK. Issue [#271](https://github.com/mridang/openapi-generator-plus/issues/271).
 
+## D263: Documentation types are computed once, in the shared layer
+
+**Decision.** Every property and parameter carries its documentation type as `vendorExtensions.docType`, computed once by the shared pass from its item tree. A language spells the containers in its own syntax through a hook: PHP writes `list<T>` for an Options field and `\Ds\Vector<T>` or `\Ds\Set<T>` for a property, `array<string, T>` and `\Ds\Map<string, T>` for maps; RBS writes `Array[T]`, `Set[T]` and `Hash[String, T]`. A doc tag value such as `@example` goes through the shared tag renderer, and PHP quotes a value that begins with a parenthesis, which PHPStan reads as a type and rejects, and writes every other value as it is.
+
+**Consequences.** A template prints the value and builds no generic of its own, so a spelling the language does not use (`Enum<string>` in PHPDoc, `Array<String>` in an RBS member) cannot come from a template. The petstore fixture gains `searchDocuments`, an array query parameter of an inline enum, and `DocumentShapes`, an array of arrays of an inline enum, an enum-typed property and a regular expression as an example. Issues [#303](https://github.com/mridang/openapi-generator-plus/issues/303) and [#304](https://github.com/mridang/openapi-generator-plus/issues/304).
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with an enum value that the SDK does not know, a missing required property or a `format: uri` that is not absolute fails when it is decoded. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.

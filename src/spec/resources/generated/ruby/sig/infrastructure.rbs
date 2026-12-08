@@ -1178,6 +1178,7 @@ module Petstore::Client
 
   interface _PetstoreInterface
     def adoptions: () -> Api::_AdoptionsApiInterface
+    def documents: () -> Api::_DocumentsApiInterface
     def health: () -> Api::_HealthApiInterface
     def pet: () -> Api::_PetApiInterface
     def problems: () -> Api::_ProblemsApiInterface
@@ -1187,6 +1188,7 @@ module Petstore::Client
 
   class Petstore
     attr_reader adoptions: Api::AdoptionsApi
+    attr_reader documents: Api::DocumentsApi
     attr_reader health: Api::HealthApi
     attr_reader pet: Api::PetApi
     attr_reader problems: Api::ProblemsApi

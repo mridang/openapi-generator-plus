@@ -346,6 +346,12 @@ Where/Test default applies; owners are `auth/oauth/*` templates. Rows are the ru
 | D45 | A model whose name collides with a language's own type gets the `Model` prefix from that language's list (for example `JAVA_LANG_CLASHES` in Java, `RUST_PRELUDE_TYPES` in Rust). A model named like an SDK type takes the `Model` suffix in all twelve, from the shared set (D253). | `ModelError`/`ModelResult` survive as the surface name where forced (AS-D01..D04). The former `getReservedModelNames()` never existed; the mechanism is the list each language owns, plus D253 (#310, #301). |
 | D46 | String enum literals escape the quote char (never strip), backslash and interpolation sigils; CR/LF/TAB become escapes except ruby and php single-quoted literals. | Stripped quotes changed wire values. |
 
+### Documentation types and doc tags (D263, #303, #304)
+
+Rule: the documentation type of every property and parameter is computed once, in `AbstractBetterCodegen` (`computeDocType`, from the item tree), and stored as `vendorExtensions.docType`. A language spells containers through `docArrayType`, `docMapType` and `docLeafType`; a template prints `vendorExtensions.docType` and never builds a generic. A doc tag value (`@example`) goes through `lambda.docTagValue`, which a language may quote when its tag parser reads a bare value as a path or a type.
+Where: `AbstractBetterCodegen` (the hooks, `computeDocType`, `docTagValue`), `php/BetterPHPCodegen` and `ruby/BetterRubyCodegen` (the spellings), `php/phpdoc_type.mustache`, `ruby/models/model_rbs.mustache`.
+Test: `AbstractBetterCodegenTest`, `BetterPHPCodegenTest`, `BetterRubyCodegenTest`; the petstore fixture `searchDocuments` and `DocumentShapes` reproduce the three shapes of #303 and #304.
+
 ### Query, form, path and parameters (D47-D53, D78-D82)
 
 | Id | Rule | Why / forced exceptions |

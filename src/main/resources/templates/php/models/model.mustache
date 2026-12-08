@@ -762,7 +762,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{^isByteArray}}
 {{^items.isByteArray}}
 {{#example}}
-     * @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}
+     * @example {{#lambda.docTagValue}}{{{.}}}{{/lambda.docTagValue}}
 {{/example}}
 {{/items.isByteArray}}
 {{/isByteArray}}
@@ -875,7 +875,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{/deprecated}}
 {{^deprecated}}
 {{#example}}
-    /** @example {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
+    /** @example {{#lambda.docTagValue}}{{{.}}}{{/lambda.docTagValue}} */
 {{/example}}
 {{#vendorExtensions.pluralExamples}}
     /** @example {{#lambda.phpdocDescription}}{{{value}}} {{{summary}}}{{/lambda.phpdocDescription}} */

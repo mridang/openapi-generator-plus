@@ -372,6 +372,79 @@ class AbstractBetterCodegenTest {
         assertEquals("Server11", AbstractBetterCodegen.serverVariantName(null, 1, Set.of("Server1"), Set.of()));
     }
 
+    /* The documentation type of an array is computed once from its item tree and spelled by the
+       language: an array of an array of a leaf is nested in the language's own generic (#303, #304). */
+    @Test
+    @DisplayName("a documentation type nests the item tree in the language's own spelling")
+    void aDocumentationTypeNestsTheItemTreeInTheLanguageSpelling() {
+        final CodegenProperty leaf = new CodegenProperty();
+        leaf.dataType = "String";
+        final CodegenProperty inner = new CodegenProperty();
+        inner.isArray = true;
+        inner.items = leaf;
+        final CodegenProperty outer = new CodegenProperty();
+        outer.isArray = true;
+        outer.items = inner;
+        assertEquals("Array[Array[String]]", codegen("ruby").computeDocType(outer, false));
+        assertEquals("\\Ds\\Vector<\\Ds\\Vector<String>>", codegen("php").computeDocType(outer, false));
+    }
+
+    @Test
+    @DisplayName("a set keeps the set collection in each language's own spelling")
+    void aSetKeepsItsCollectionInTheLanguageSpelling() {
+        final CodegenProperty leaf = new CodegenProperty();
+        leaf.dataType = "String";
+        final CodegenProperty set = new CodegenProperty();
+        set.isArray = true;
+        set.items = leaf;
+        set.dataType = "Set<String>";
+        assertEquals("Set[String]", codegen("ruby").computeDocType(set, false));
+        set.dataType = "\\Ds\\Set";
+        assertEquals("\\Ds\\Set<String>", codegen("php").computeDocType(set, false));
+    }
+
+    @Test
+    @DisplayName("an Options field documents its list and map as the plain array its native type is")
+    void anOptionsFieldDocumentsAPlainArray() {
+        final CodegenProperty item = new CodegenProperty();
+        item.dataType = "String";
+        final CodegenParameter list = new CodegenParameter();
+        list.isArray = true;
+        list.dataType = "Array<String>";
+        list.items = item;
+        codegen("php").computeDocType(list, true);
+        assertEquals("list<String>", list.vendorExtensions.get("docType"));
+    }
+
+    @Test
+    @DisplayName("a map parameter takes its value type from the deepObject value schema, not the map")
+    void aDeepObjectMapTakesItsValueTypeFromTheValueSchema() {
+        final CodegenProperty value = new CodegenProperty();
+        value.dataType = "Integer";
+        final CodegenProperty wrapper = new CodegenProperty();
+        wrapper.isMap = true;
+        wrapper.dataType = "Map";
+        wrapper.additionalProperties = value;
+        final CodegenParameter map = new CodegenParameter();
+        map.isMap = true;
+        map.dataType = "Map";
+        map.items = wrapper;
+        codegen("ruby").computeDocType(map, true);
+        assertEquals("Hash[String, Integer]", map.vendorExtensions.get("docType"));
+    }
+
+    @Test
+    @DisplayName("a model property keeps its own container spelling and an enum leaf names its class")
+    void aModelPropertyUsesTheEnumClassAtItsLeaf() {
+        final CodegenProperty leaf = new CodegenProperty();
+        leaf.dataType = "String";
+        leaf.vendorExtensions.put("docEnumClass", "Document::Signers");
+        final CodegenProperty outer = new CodegenProperty();
+        outer.isArray = true;
+        outer.items = leaf;
+        assertEquals("Array[Document::Signers]", codegen("ruby").computeDocType(outer, false));
+    }
+
     private static CodegenServerVariable variable(String name, String... values) {
         final CodegenServerVariable v = new CodegenServerVariable();
         v.name = name;

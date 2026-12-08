@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace PetstoreClient;
 
 use PetstoreClient\Api\AdoptionsApiInterface;
+use PetstoreClient\Api\DocumentsApiInterface;
 use PetstoreClient\Api\HealthApiInterface;
 use PetstoreClient\Api\PetApiInterface;
 use PetstoreClient\Api\ProblemsApiInterface;
@@ -32,6 +33,9 @@ interface ClientInterface
 {
     /** API operations for the AdoptionsApi group. */
     public function getAdoptions(): AdoptionsApiInterface;
+
+    /** API operations for the DocumentsApi group. */
+    public function getDocuments(): DocumentsApiInterface;
 
     /** API operations for the HealthApi group. */
     public function getHealth(): HealthApiInterface;

@@ -1285,11 +1285,42 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
         if (markInlineEnumArray(model, property) != null) {
-            /* The enum's members keep the scalar type; the property is the array. */
-            property.vendorExtensions.put("enumMemberType", property.items.dataType);
+            /* The enum is the innermost item, so an array of arrays of the enum names it at that
+             * depth. Its members keep the scalar type; the property is the nested array. */
+            final List<CodegenProperty> containers = new ArrayList<>();
+            CodegenProperty leaf = property.items;
+            while (leaf.items != null && (leaf.isArray || leaf.isMap)) {
+                containers.add(leaf);
+                leaf = leaf.items;
+            }
+            final String enumClass = model.classname + "::" + property.enumName;
+            property.vendorExtensions.put("enumMemberType", leaf.dataType);
+            leaf.vendorExtensions.put("docEnumClass", enumClass);
+            String type = enumClass;
+            for (int i = containers.size(); i > 0; i--) {
+                type = "Array<" + type + ">";
+            }
             property.dataType = (property.dataType != null && property.dataType.startsWith("Set<")
-                    ? "Set<" : "Array<") + model.classname + "::" + property.enumName + ">";
+                    ? "Set<" : "Array<") + type + ">";
         }
+    }
+
+    /** An RBS generic is written with square brackets: an array is {@code Array[T]}, a set {@code Set[T]}. */
+    @Override
+    protected String docArrayType(String item, @Nullable String container, boolean parameter) {
+        return (container != null && container.startsWith("Set") ? "Set[" : "Array[") + item + "]";
+    }
+
+    @Override
+    protected String docMapType(String value, boolean parameter) {
+        return "Hash[String, " + value + "]";
+    }
+
+    /** A leaf is its RBS type, or the enum class the model declares for an inline enum array. */
+    @Override
+    protected String docLeafType(@Nullable String dataType, Map<String, Object> vendorExtensions) {
+        final Object enumClass = vendorExtensions.get("docEnumClass");
+        return enumClass != null ? String.valueOf(enumClass) : toRbsType(dataType);
     }
 
     /** {@inheritDoc} */
@@ -2364,7 +2395,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             /* A multipart file part (D234) is the SDK's BodySource, not a model. */
             return toRbsType(p.dataType).replaceAll("\\bBodySource\\b", qualifySingleType("BodySource"));
         }
-        final String rbsType = qualifyRbsModelType(toRbsType(p.dataType), p);
+        final String rbsType = qualifyRbsModelType(String.valueOf(p.vendorExtensions.get("docType")), p);
         final boolean upload = p.isFile || p.isBinary
                 || (p.items != null && (p.items.isFile || p.items.isBinary));
         final String type =

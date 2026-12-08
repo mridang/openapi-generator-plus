@@ -3877,6 +3877,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         (fragment, writer) ->
                                 writer.write(escapeDocCommentLine(singleLineText(fragment.execute()))))
                 .put(
+                        "docTagValue",
+                        (fragment, writer) -> writer.write(docTagValue(fragment.execute())))
+                .put(
                         "doubleQuotedBody",
                         (fragment, writer) -> {
                             final String literal = toDoubleQuotedLiteral(fragment.execute());
@@ -3974,6 +3977,162 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         return out.toString();
+    }
+
+    /**
+     * Renders the text of a doc tag value such as {@code @example}. The text is folded onto one
+     * line and passed through {@link #docComment}, so a comment terminator cannot end the comment.
+     * A language whose tag parser reads a token of its own (a path, a type) overrides this to
+     * quote a value that is not one plain token.
+     *
+     * @param text the raw value, or {@code null}
+     * @return the value as it is written after the tag
+     */
+    protected String docTagValue(@Nullable String text) {
+        return docComment(text == null ? null : singleLineText(text));
+    }
+
+    /**
+     * The spelling of an array in a documentation type. The language writes its own generic or
+     * suffix here; a template never builds one.
+     *
+     * @param item the documentation type of the items
+     * @param container the native data type of the array, which names a set where the language
+     *     keeps one apart from a list
+     * @param parameter whether the type documents an Options-class field, whose native type is a plain
+     *     array; a property, or a path or body parameter, is documented with its collection class
+     * @return the documentation type of an array of {@code item}
+     */
+    protected String docArrayType(String item, @Nullable String container, boolean parameter) {
+        return "Array<" + item + ">";
+    }
+
+    /**
+     * The spelling of a map in a documentation type.
+     *
+     * @param value the documentation type of the values
+     * @param parameter whether the type documents an Options-class field (see
+     *     {@link #docArrayType(String, String, boolean)})
+     * @return the documentation type of a map of {@code value}
+     */
+    protected String docMapType(String value, boolean parameter) {
+        return "Map<string, " + value + ">";
+    }
+
+    /**
+     * The spelling of a scalar, model or enum leaf in a documentation type.
+     *
+     * @param dataType the leaf's data type, as the shared pass resolved it
+     * @param vendorExtensions the leaf's extensions; a language may read a spelling it recorded
+     * @return the documentation type of the leaf
+     */
+    protected String docLeafType(@Nullable String dataType, Map<String, Object> vendorExtensions) {
+        return dataType == null ? "mixed" : dataType;
+    }
+
+    /**
+     * Computes and records the documentation type of a property, recursing through its items. The
+     * result is stored once as {@code vendorExtensions.docType}; templates print that value and
+     * never build a container spelling of their own.
+     *
+     * @param property a property, or an item of one
+     * @param parameter whether the property documents an Options-class field (see
+     *     {@link #docArrayType(String, String, boolean)}); a model property passes {@code false}
+     * @return the documentation type
+     */
+    protected final String computeDocType(final CodegenProperty property, final boolean parameter) {
+        if (property.vendorExtensions == null) {
+            property.vendorExtensions = new HashMap<>();
+        }
+        final String doc;
+        if (property.isArray && property.items != null) {
+            doc = docArrayType(computeDocType(property.items, parameter), property.dataType, parameter);
+        } else if (property.isMap && property.items != null) {
+            final CodegenProperty value = mapValueOf(property);
+            doc = docMapType(value == null ? "mixed" : computeDocType(value, parameter), parameter);
+        } else {
+            doc = docLeafType(property.dataType, property.vendorExtensions);
+        }
+        property.vendorExtensions.put("docType", doc);
+        return doc;
+    }
+
+    /**
+     * Computes and records the documentation type of a parameter, recursing through its items.
+     *
+     * @param parameter the parameter
+     * @param parameterFieldType whether the parameter is an Options field (see {@link #computeDocType(CodegenProperty, boolean)})
+     */
+    protected final void computeDocType(final CodegenParameter parameter, final boolean parameterFieldType) {
+        if (parameter.vendorExtensions == null) {
+            parameter.vendorExtensions = new HashMap<>();
+        }
+        final String doc;
+        if (parameter.isArray && parameter.items != null) {
+            doc = docArrayType(
+                    computeDocType(parameter.items, parameterFieldType), parameter.dataType, parameterFieldType);
+        } else if (parameter.isMap) {
+            final CodegenProperty value = mapValueOf(parameter);
+            doc = docMapType(
+                    value == null ? "mixed" : computeDocType(value, parameterFieldType), parameterFieldType);
+        } else {
+            doc = docLeafType(parameter.dataType, parameter.vendorExtensions);
+        }
+        parameter.vendorExtensions.put("docType", doc);
+    }
+
+    /**
+     * The value schema of a map property. openapi-generator puts it on {@code items}, or, for a
+     * deepObject parameter, one level deeper on {@code items.additionalProperties}.
+     */
+    @Nullable
+    private static CodegenProperty mapValueOf(final CodegenProperty map) {
+        if (map.additionalProperties != null) {
+            return map.additionalProperties;
+        }
+        if (map.items != null && map.items.additionalProperties != null) {
+            return map.items.additionalProperties;
+        }
+        return map.items;
+    }
+
+    /**
+     * Computes the documentation type of every parameter of an operation. A path, body or all-
+     * parameters entry is documented as a property is; a parameter of the Options class (query,
+     * header, form and cookie) is documented with the plain array its native type is. The lists
+     * hold distinct copies, so the two spellings never meet on one object.
+     */
+    private void computeDocTypesOfParameters(final CodegenOperation op) {
+        for (final List<CodegenParameter> params : Arrays.asList(op.allParams, op.pathParams)) {
+            if (params != null) {
+                for (final CodegenParameter p : params) {
+                    computeDocType(p, false);
+                }
+            }
+        }
+        if (op.bodyParam != null) {
+            computeDocType(op.bodyParam, false);
+        }
+        for (final List<CodegenParameter> params :
+                Arrays.asList(op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            if (params != null) {
+                for (final CodegenParameter p : params) {
+                    computeDocType(p, true);
+                }
+            }
+        }
+    }
+
+    /** The value schema of a map parameter, located as {@link #mapValueOf(CodegenProperty)} does. */
+    @Nullable
+    private static CodegenProperty mapValueOf(final CodegenParameter map) {
+        if (map.additionalProperties != null) {
+            return map.additionalProperties;
+        }
+        if (map.items != null && map.items.additionalProperties != null) {
+            return map.items.additionalProperties;
+        }
+        return map.items;
     }
 
     /**
@@ -9945,6 +10104,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<String, Object> early = decoratorMap(op.vendorExtensions, OP_DECORATOR_NS);
             populateStreamDecorators(op, early);
             populatePaginationDecorators(op, early);
+            // The documentation type of every parameter is computed before the Options file is
+            // rendered, so the Options template prints vendorExtensions.docType (#303, #304).
+            computeDocTypesOfParameters(op);
             // The Options template of a language reads the parameter decorators
             // (a required nullable parameter is typed as nullable), so they are
             // attached to the location lists before the file is rendered.
@@ -12106,6 +12268,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         markWritesNull(result);
         recordByteArrayExample(result);
+        // Every property's documentation type is computed here, after each language has finished its
+        // own property post-processing, so a template only prints vendorExtensions.docType (#303, #304).
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                for (final List<CodegenProperty> props :
+                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                    if (props != null) {
+                        for (final CodegenProperty prop : props) {
+                            computeDocType(prop, false);
+                        }
+                    }
+                }
+            }
+        }
         final Map<String, String> typeImportMap = getPropertyTypeImportMap();
         // Decorator pass over model properties — runs BEFORE the
         // operation-level decorator pass (postProcessAllModels precedes
