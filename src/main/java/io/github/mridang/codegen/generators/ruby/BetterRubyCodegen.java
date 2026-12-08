@@ -1779,6 +1779,17 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return false;
     }
 
+
+    /**
+     * A double-quoted Ruby literal interpolates {@code #{}}, {@code #@} and {@code #$}; the
+     * shared quote-escape helper only handles the quote itself, so the hash is escaped here
+     * when a wire name is written in double quotes.
+     */
+    @Override
+    protected List<String[]> getAlternateQuoteEscapes() {
+        return List.<String[]>of(new String[] {"#(?=[{@$])", "\\\\#"});
+    }
+
     private void fixEnumRefDefault(CodegenProperty prop, CodegenModel model) {
         if (prop.defaultValue != null
                 && !prop.isEnum

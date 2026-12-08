@@ -905,7 +905,7 @@ data class {{classname}}(
   {{#deprecated}}
   @Deprecated("This property is deprecated.")
   {{/deprecated}}
-  @SerialName("{{baseName}}")
+  @SerialName("{{{vendorExtensions.wireLiteral}}}")
 {{^isEnum}}{{!
     Strict per-field serializers, keyed off the property's Kotlin type. The
     OpenAPI integer flags overlap (an int32 sets both isInteger and isShort),

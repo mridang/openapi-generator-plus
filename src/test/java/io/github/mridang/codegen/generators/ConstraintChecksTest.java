@@ -3,6 +3,8 @@ package io.github.mridang.codegen.generators;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
@@ -11,10 +13,14 @@ import io.swagger.v3.oas.models.media.StringSchema;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
+import org.openapitools.codegen.model.ModelMap;
+import org.openapitools.codegen.model.ModelsMap;
 
 class ConstraintChecksTest {
 
@@ -185,5 +191,38 @@ class ConstraintChecksTest {
     assertEquals("100", ConstraintChecks.plain(new BigDecimal("1E+2")));
     assertEquals("0", ConstraintChecks.plain(new BigDecimal("0.000")));
     assertEquals("2.5", ConstraintChecks.plain(new BigDecimal("2.50")));
+  }
+
+  @Test
+  @DisplayName("a constraint property entry exposes its escaped wire name to the template")
+  @SuppressWarnings("unchecked")
+  void constraintEntryExposesWireLiteral() {
+    final CodegenProperty prop = new CodegenProperty();
+    prop.isString = true;
+    prop.name = "parent";
+    prop.baseName = "$parent";
+    prop.vendorExtensions.put("wireLiteral", "\\$parent");
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Shape";
+    model.schemaName = "Shape";
+    model.allVars = List.of(prop);
+    final StringSchema parent = new StringSchema();
+    parent.setMinLength(2);
+    final ObjectSchema shape = new ObjectSchema();
+    shape.addProperty("$parent", parent);
+    final Components components = new Components();
+    components.addSchemas("Shape", shape);
+    final OpenAPI openAPI = new OpenAPI();
+    openAPI.setComponents(components);
+    final ModelMap modelMap = new ModelMap();
+    modelMap.setModel(model);
+    final ModelsMap modelsMap = new ModelsMap();
+    modelsMap.setModels(List.of(modelMap));
+    ConstraintChecks.mark(Map.of("Shape", modelsMap), openAPI);
+    final List<Map<String, Object>> props =
+        (List<Map<String, Object>>) Objects.requireNonNull(model.vendorExtensions.get("constraintProps"));
+    final Map<String, Object> view = Objects.requireNonNull(props.get(0));
+    final Map<String, Object> ext = (Map<String, Object>) Objects.requireNonNull(view.get("vendorExtensions"));
+    assertEquals("\\$parent", ext.get("wireLiteral"));
   }
 }

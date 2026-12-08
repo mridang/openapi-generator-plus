@@ -252,6 +252,8 @@ Why: a literal must keep the spec value and compile.
 Where: `BetterDartCodegen.java` (`toDefaultValue`, `toEnumVarName`, `escapeReservedWord`, `dartString`), `api/api.mustache`, `servers.mustache`, `pubspec.mustache`, `reserved-words/dart.txt`.
 Test: `BetterDartCodegenTest`, `DartReservedWordsSpec`, `DartFormattingSpec`.
 
+Rule: a property or parameter wire name (`baseName`) is printed only as `{{{vendorExtensions.wireLiteral}}}` (or `wireLiteralDouble` for a double-quoted literal), never raw, so `$parent` is `\$parent` inside `'...'`, not an interpolation (D263, issue #302). The value is computed once in `AbstractBetterCodegen`; this file adds no escape of its own.
+
 ### Per-operation servers (D42)
 Rule: one type per variable per operation, emitted once; unique variant names.
 Why: two operations sharing a variable name must not collide.

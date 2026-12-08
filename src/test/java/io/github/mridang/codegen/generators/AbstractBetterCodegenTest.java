@@ -36,6 +36,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
@@ -167,6 +168,56 @@ class AbstractBetterCodegenTest {
         for (final List<String> row : enumLiterals()) {
             checks.add(() -> assertEquals(
                     row.get(2), codegen(row.get(0)).toEnumValue(row.get(1), "string"), row.toString()));
+        }
+        assertAll(checks);
+    }
+
+    /**
+     * Each row: language, the wire name, and the body the language's default quote gives, the body
+     * for a double-quoted literal and the body for a single-quoted one. A wire name is the text a
+     * literal must evaluate to, so each body is checked against what the language's literal reads.
+     */
+    private static List<List<String>> wireNameBodies() {
+        final List<List<String>> rows = new ArrayList<>();
+        rows.add(List.of("kotlin", "$parent", "\\$parent", "\\$parent", "\\$parent"));
+        rows.add(List.of("kotlin", "#{x}", "#{x}", "#{x}", "#{x}"));
+        rows.add(List.of("kotlin", "\\(x)", "\\\\(x)", "\\\\(x)", "\\\\(x)"));
+        rows.add(List.of("kotlin", "o'clock", "o'clock", "o'clock", "o\\'clock"));
+        rows.add(List.of("kotlin", "say \"hi\"", "say \\\"hi\\\"", "say \\\"hi\\\"", "say \"hi\""));
+        rows.add(List.of("kotlin", "a\\b", "a\\\\b", "a\\\\b", "a\\\\b"));
+        rows.add(List.of("kotlin", "a\nb", "a\\nb", "a\\nb", "a\\nb"));
+        rows.add(List.of("java", "$parent", "$parent", "$parent", "$parent"));
+        rows.add(List.of("java", "say \"hi\"", "say \\\"hi\\\"", "say \\\"hi\\\"", "say \"hi\""));
+        rows.add(List.of("dart", "$parent", "\\$parent", "\\$parent", "\\$parent"));
+        rows.add(List.of("dart", "o'clock", "o\\'clock", "o'clock", "o\\'clock"));
+        rows.add(List.of("dart", "a\\b", "a\\\\b", "a\\\\b", "a\\\\b"));
+        rows.add(List.of("swift", "\\(x)", "\\\\(x)", "\\\\(x)", "\\\\(x)"));
+        rows.add(List.of("swift", "say \"hi\"", "say \\\"hi\\\"", "say \\\"hi\\\"", "say \"hi\""));
+        rows.add(List.of("elixir", "#{x}", "\\#{x}", "\\#{x}", "\\#{x}"));
+        rows.add(List.of("elixir", "$parent", "$parent", "$parent", "$parent"));
+        rows.add(List.of("elixir", "\\(x)", "\\\\(x)", "\\\\(x)", "\\\\(x)"));
+        rows.add(List.of("ruby", "#{x}", "#{x}", "\\#{x}", "#{x}"));
+        rows.add(List.of("ruby", "o'clock", "o\\'clock", "o'clock", "o\\'clock"));
+        rows.add(List.of("ruby", "a\\b", "a\\\\b", "a\\\\b", "a\\\\b"));
+        rows.add(List.of("php", "$parent", "$parent", "\\$parent", "$parent"));
+        rows.add(List.of("php", "o'clock", "o\\'clock", "o'clock", "o\\'clock"));
+        rows.add(List.of("node", "$parent", "$parent", "$parent", "$parent"));
+        rows.add(List.of("node", "o'clock", "o\\'clock", "o'clock", "o\\'clock"));
+        rows.add(List.of("python", "o'clock", "o\\'clock", "o'clock", "o\\'clock"));
+        rows.add(List.of("python", "a\nb", "a\\nb", "a\\nb", "a\\nb"));
+        return rows;
+    }
+
+    @Test
+    @DisplayName("a wire name is escaped for the inside of each quote kind of every language's literal")
+    void wireNameIsEscapedForItsLiteral() {
+        final List<Executable> checks = new ArrayList<>();
+        for (final List<String> row : wireNameBodies()) {
+            final AbstractBetterCodegen generator = codegen(row.get(0));
+            checks.add(() -> assertAll(
+                    () -> assertEquals(row.get(2), generator.stringLiteralBody(row.get(1)), row + " default"),
+                    () -> assertEquals(row.get(3), generator.stringLiteralBody(row.get(1), '"'), row + " double"),
+                    () -> assertEquals(row.get(4), generator.stringLiteralBody(row.get(1), '\''), row + " single")));
         }
         assertAll(checks);
     }
@@ -2838,6 +2889,50 @@ class AbstractBetterCodegenTest {
   void docCommentReversesTheLiteralEscapes() {
     assertEquals("say \"hi\"", codegen("java").docComment("say \\\"hi\\\""));
     assertEquals("a 'b' <tt>{petId}</tt>", codegen("ruby").docComment("a \\'b\\' {petId}"));
+  }
+
+  /**
+   * A wire name is a property's or a parameter's baseName, and its text comes from the spec. A
+   * template prints it only as {@code vendorExtensions.wireLiteral} (or its double- and
+   * single-quote variants), so the raw baseName never reaches a string literal. A raw tag on a line
+   * that is not a comment is inside a literal when an odd number of double quotes or single quotes
+   * precede it on that line.
+   */
+  @Test
+  @DisplayName("no template prints a raw baseName inside a string literal")
+  void noRawWireNameInsideAStringLiteral() throws IOException {
+    final Pattern rawTag = Pattern.compile("\\{\\{\\{?baseName\\}?\\}\\}|<%baseName%>");
+    final Pattern mustacheTag = Pattern.compile("\\{\\{[^{}]*\\}\\}|<%[^%]*%>");
+    final List<String> raw = new ArrayList<>();
+    try (Stream<Path> files = Files.walk(Path.of("src/main/resources/templates"))) {
+      for (final Path file : files.filter(f -> f.toString().endsWith(".mustache")).sorted().collect(Collectors.toList())) {
+        final List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
+        for (int i = 0; i < lines.size(); i++) {
+          final String stripped = lines.get(i).strip();
+          if (isCommentLine(stripped)) {
+            continue;
+          }
+          final Matcher m = rawTag.matcher(lines.get(i));
+          while (m.find()) {
+            final String before = mustacheTag.matcher(lines.get(i).substring(0, m.start())).replaceAll("");
+            final long doubles = before.chars().filter(c -> c == '"').count();
+            final long singles = before.chars().filter(c -> c == '\'').count();
+            if (doubles % 2 == 1 || singles % 2 == 1) {
+              raw.add(file + ":" + (i + 1) + " " + stripped);
+            }
+          }
+        }
+      }
+    }
+    assertTrue(raw.isEmpty(), "raw baseName inside a string literal, use vendorExtensions.wireLiteral: " + raw);
+  }
+
+  /** Whether a template line is a comment or a docstring, where a raw wire name is prose. */
+  private static boolean isCommentLine(String stripped) {
+    return stripped.startsWith("*") || stripped.startsWith("/*") || stripped.startsWith("//")
+            || stripped.startsWith("#") || stripped.startsWith("{{!") || stripped.startsWith("\"\"\"")
+            || stripped.startsWith("r\"\"\"") || stripped.startsWith("<!--") || stripped.startsWith("--")
+            || stripped.startsWith("%");
   }
 
   /**

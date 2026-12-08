@@ -536,9 +536,9 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{^isArray}}
 {{#allowableValues}}
   defmodule {{enumName}} do
-    @moduledoc "Allowed values of {{classname}}.{{baseName}}"
+    @moduledoc "Allowed values of {{classname}}.{{{vendorExtensions.wireLiteral}}}"
 
-    @typedoc "One of the allowed enum atoms for {{classname}}.{{baseName}}."
+    @typedoc "One of the allowed enum atoms for {{classname}}.{{{vendorExtensions.wireLiteral}}}."
     @type t :: {{#enumVars}}:"{{nameLowercase}}"{{^-last}} | {{/-last}}{{/enumVars}}
 {{#enumVars}}
 
@@ -633,7 +633,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def attribute_map do
     %{
   {{#vars}}
-      {{name}}: "{{{baseName}}}"{{^-last}},{{/-last}}
+      {{name}}: "{{{vendorExtensions.wireLiteral}}}"{{^-last}},{{/-last}}
   {{/vars}}
     }
   end
@@ -649,7 +649,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def json_key_order do
     [
   {{#allVars}}
-      "{{{baseName}}}"{{^-last}},{{/-last}}
+      "{{{vendorExtensions.wireLiteral}}}"{{^-last}},{{/-last}}
   {{/allVars}}
     ]
   end
@@ -660,7 +660,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{#allVars}}
 {{#isInteger}}
 {{#dataFormat}}
-  def int32_key?("{{{baseName}}}"), do: true
+  def int32_key?("{{{vendorExtensions.wireLiteral}}}"), do: true
 {{/dataFormat}}
 {{/isInteger}}
 {{/allVars}}
@@ -682,7 +682,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#requiredVars}}
   {{^defaultValue}}
   {{^isNullable}}
-    |> List.insert_at(-1, "{{{baseName}}}")
+    |> List.insert_at(-1, "{{{vendorExtensions.wireLiteral}}}")
   {{/isNullable}}
   {{/defaultValue}}
   {{/requiredVars}}
@@ -702,7 +702,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   {{#requiredVars}}
   {{^defaultValue}}
   {{#isNullable}}
-    |> List.insert_at(-1, "{{{baseName}}}")
+    |> List.insert_at(-1, "{{{vendorExtensions.wireLiteral}}}")
   {{/isNullable}}
   {{/defaultValue}}
   {{/requiredVars}}
@@ -716,7 +716,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
     []
   {{#vars}}
   {{#vendorExtensions.writesNull}}
-    |> List.insert_at(-1, "{{{baseName}}}")
+    |> List.insert_at(-1, "{{{vendorExtensions.wireLiteral}}}")
   {{/vendorExtensions.writesNull}}
   {{/vars}}
   end

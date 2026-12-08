@@ -76,47 +76,47 @@ internal static class ConstraintValidator
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
 {{#isMinLength}}
-        MinLength(model.{{name}}, {{limit}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        MinLength(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMinLength}}
 {{#isMaxLength}}
-        MaxLength(model.{{name}}, {{limit}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        MaxLength(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMaxLength}}
 {{#isPattern}}
-        Pattern(model.{{name}}, "{{#lambda.stringLiteral}}{{{pattern}}}{{/lambda.stringLiteral}}", prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        Pattern(model.{{name}}, "{{#lambda.stringLiteral}}{{{pattern}}}{{/lambda.stringLiteral}}", prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isPattern}}
 {{#isMinimum}}
-        Minimum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        Minimum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMinimum}}
 {{#isMaximum}}
-        Maximum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        Maximum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-        ExclusiveMinimum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        ExclusiveMinimum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-        ExclusiveMaximum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        ExclusiveMaximum((double?) model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isExclusiveMaximum}}
 {{#isMultipleOf}}
-        MultipleOf(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        MultipleOf(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMultipleOf}}
 {{#isMinItems}}
-        MinSize(model.{{name}}, {{limit}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        MinSize(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMinItems}}
 {{#isMaxItems}}
-        MaxSize(model.{{name}}, {{limit}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        MaxSize(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMaxItems}}
 {{#isMinProperties}}
-        MinEntries(model.{{name}}, {{limit}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        MinEntries(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMinProperties}}
 {{#isMaxProperties}}
-        MaxEntries(model.{{name}}, {{limit}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
+        MaxEntries(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.stringLiteral}}{{{message}}}{{/lambda.stringLiteral}}");
 {{/isMaxProperties}}
 {{/checks}}
 {{#hasNestedModel}}
-        ValidateModel(model.{{name}}, prefix + "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}.");
+        ValidateModel(model.{{name}}, prefix + "{{{vendorExtensions.wireLiteral}}}.");
 {{/hasNestedModel}}
 {{#hasNestedItemsModel}}
-        ValidateItems(model.{{name}}, prefix, "{{#lambda.stringLiteral}}{{{baseName}}}{{/lambda.stringLiteral}}");
+        ValidateItems(model.{{name}}, prefix, "{{{vendorExtensions.wireLiteral}}}");
 {{/hasNestedItemsModel}}
 {{/vendorExtensions.constraintProps}}
     }

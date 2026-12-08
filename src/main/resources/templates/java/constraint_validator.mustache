@@ -75,47 +75,47 @@ final class ConstraintValidator {
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
 {{#isMinLength}}
-        minLength(model.{{name}}, {{limit}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        minLength(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isMinLength}}
 {{#isMaxLength}}
-        maxLength(model.{{name}}, {{limit}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        maxLength(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isMaxLength}}
 {{#isPattern}}
-        pattern(model.{{name}}, "{{#lambda.javaString}}{{{pattern}}}{{/lambda.javaString}}", prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        pattern(model.{{name}}, "{{#lambda.javaString}}{{{pattern}}}{{/lambda.javaString}}", prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isPattern}}
 {{#isMinimum}}
-        minimum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        minimum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isMinimum}}
 {{#isMaximum}}
-        maximum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        maximum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-        exclusiveMinimum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        exclusiveMinimum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-        exclusiveMaximum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        exclusiveMaximum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isExclusiveMaximum}}
 {{#isMultipleOf}}
-        multipleOf(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        multipleOf(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isMultipleOf}}
 {{#isMinItems}}
-        minSize(model.{{name}}, {{limit}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        minSize(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isMinItems}}
 {{#isMaxItems}}
-        maxSize(model.{{name}}, {{limit}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        maxSize(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isMaxItems}}
 {{#isMinProperties}}
-        minEntries(model.{{name}}, {{limit}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        minEntries(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isMinProperties}}
 {{#isMaxProperties}}
-        maxEntries(model.{{name}}, {{limit}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
+        maxEntries(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.javaString}}{{{message}}}{{/lambda.javaString}}");
 {{/isMaxProperties}}
 {{/checks}}
 {{#hasNestedModel}}
-        validateModel(model.{{name}}, prefix + "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}.");
+        validateModel(model.{{name}}, prefix + "{{{vendorExtensions.wireLiteral}}}.");
 {{/hasNestedModel}}
 {{#hasNestedItemsModel}}
-        validateItems(model.{{name}}, prefix, "{{#lambda.javaString}}{{{baseName}}}{{/lambda.javaString}}");
+        validateItems(model.{{name}}, prefix, "{{{vendorExtensions.wireLiteral}}}");
 {{/hasNestedItemsModel}}
 {{/vendorExtensions.constraintProps}}
     }

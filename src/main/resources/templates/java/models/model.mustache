@@ -813,7 +813,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   {{#deprecated}}
   @Deprecated
   {{/deprecated}}
-  @JsonProperty("{{baseName}}")
+  @JsonProperty("{{{vendorExtensions.wireLiteral}}}")
   {{#vendorExtensions.isDecimalString}}@com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{invokerPackage}}.ObjectSerializer.StringDecimalSerializer.class)
   {{/vendorExtensions.isDecimalString}}{{^required}}@Nullable{{#vendorExtensions.writesNull}}
   @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS){{/vendorExtensions.writesNull}}{{/required}}{{#required}}{{#isNullable}}@Nullable
@@ -866,7 +866,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   /* Wire names of the declared properties; an additional property with one of
    * these keys is never serialised (the declared property wins). */
   private static final java.util.Set<String> DECLARED_PROPERTY_NAMES =
-      java.util.Set.of({{#allVars}}"{{baseName}}"{{^-last}}, {{/-last}}{{/allVars}});
+      java.util.Set.of({{#allVars}}"{{{vendorExtensions.wireLiteral}}}"{{^-last}}, {{/-last}}{{/allVars}});
 
   /* Not a property itself: the entries are written flat by the any-getter. */
   @com.fasterxml.jackson.annotation.JsonIgnore
@@ -1004,7 +1004,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#vars}}
 
     /**
-     * Sets the "{{baseName}}" property.
+     * Sets the "{{{vendorExtensions.wireLiteral}}}" property.
      *
      * @param {{vendorExtensions.builderName}} the new value
      * @return this builder
@@ -1015,7 +1015,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#deprecated}}
     @Deprecated
 {{/deprecated}}
-    @JsonProperty("{{baseName}}")
+    @JsonProperty("{{{vendorExtensions.wireLiteral}}}")
 {{#vendorExtensions.isDecimalString}}
     @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{invokerPackage}}.ObjectSerializer.StringDecimalDeserializer.class)
 {{/vendorExtensions.isDecimalString}}

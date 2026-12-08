@@ -531,7 +531,7 @@ module {{moduleName}}
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         {{#vars}}
-        {{name}}: '{{{baseName}}}'{{^-last}},{{/-last}}
+        {{name}}: '{{{vendorExtensions.wireLiteral}}}'{{^-last}},{{/-last}}
         {{/vars}}
       }.freeze
 

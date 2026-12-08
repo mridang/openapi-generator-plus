@@ -59,7 +59,7 @@ void _check{{classname}}({{classname}} value, String prefix) {
 {{^dartNonNull}}
   if (value.{{name}} case final field?) {
 {{/dartNonNull}}
-    final path = _at(prefix, '{{#lambda.dartString}}{{{baseName}}}{{/lambda.dartString}}');
+    final path = _at(prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
 {{#isMinLength}}
     if (_shorter(field.runes.length, {{limit}})) {

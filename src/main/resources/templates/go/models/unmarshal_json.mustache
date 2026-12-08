@@ -22,14 +22,14 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 	var out {{classname}}
 {{#vars}}
-	if value, ok := members["{{baseName}}"]; ok {
+	if value, ok := members["{{{vendorExtensions.wireLiteral}}}"]; ok {
 {{#vendorExtensions.decodeRejectsNull}}
 		if isJSONNull(value) {
-			return fmt.Errorf("required field '{{baseName}}' must not be null in {{classname}}")
+			return fmt.Errorf("required field '{{{vendorExtensions.wireLiteral}}}' must not be null in {{classname}}")
 		}
 {{/vendorExtensions.decodeRejectsNull}}
 {{#vendorExtensions.hasDecodeCheck}}
-		if err := decodeChecked(value, &out.{{name}}, "{{baseName}}", {{vendorExtensions.decodeCheck}}); err != nil {
+		if err := decodeChecked(value, &out.{{name}}, "{{{vendorExtensions.wireLiteral}}}", {{vendorExtensions.decodeCheck}}); err != nil {
 			return err
 		}
 {{/vendorExtensions.hasDecodeCheck}}
@@ -41,7 +41,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
-	for _, key := range undeclaredKeys(members{{#vars}}, "{{baseName}}"{{/vars}}) {
+	for _, key := range undeclaredKeys(members{{#vars}}, "{{{vendorExtensions.wireLiteral}}}"{{/vars}}) {
 		value := members[key]
 {{#vendorExtensions.hasTypedAdditionalProperties}}
 {{^vendorExtensions.additionalPropertiesValue.isNullable}}
@@ -68,7 +68,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 {{/isAdditionalPropertiesTrue}}
 {{#isUnevaluatedPropertiesFalse}}
-	if keys := undeclaredKeys(members{{#vars}}, "{{baseName}}"{{/vars}}); len(keys) > 0 {
+	if keys := undeclaredKeys(members{{#vars}}, "{{{vendorExtensions.wireLiteral}}}"{{/vars}}); len(keys) > 0 {
 		return fmt.Errorf("unknown property '%s' on {{classname}} (unevaluatedProperties:false)", keys[0])
 	}
 {{/isUnevaluatedPropertiesFalse}}
@@ -80,12 +80,12 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 {{/vendorExtensions.decodeAppliesOptionalDefaults}}
 {{#vars}}
 {{#vendorExtensions.decodeRequiresKey}}
-	if _, ok := members["{{baseName}}"]; !ok {
-		return fmt.Errorf("required field '{{baseName}}' is missing in {{classname}}")
+	if _, ok := members["{{{vendorExtensions.wireLiteral}}}"]; !ok {
+		return fmt.Errorf("required field '{{{vendorExtensions.wireLiteral}}}' is missing in {{classname}}")
 	}
 {{/vendorExtensions.decodeRequiresKey}}
 {{#vendorExtensions.decodeRequiredDefault}}
-	if _, ok := members["{{baseName}}"]; !ok {
+	if _, ok := members["{{{vendorExtensions.wireLiteral}}}"]; !ok {
 		/* A required property that carries a default (the synthetic discriminator
 		 * default, or a schema default) is satisfied by that default when absent. */
 		var default{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} = {{{defaultValue}}}
@@ -93,7 +93,7 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	}
 {{/vendorExtensions.decodeRequiredDefault}}
 {{#vendorExtensions.decodeOptionalDefault}}
-	if _, ok := members["{{baseName}}"]; !ok {
+	if _, ok := members["{{{vendorExtensions.wireLiteral}}}"]; !ok {
 		var default{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} = {{{defaultValue}}}
 		out.{{name}} = &default{{name}}
 	}
