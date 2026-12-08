@@ -125,6 +125,7 @@ class AbstractBetterCodegenTest {
 
     @Test
     @DisplayName("the YAML code-point limit is raised when the user has not set one")
+    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
     void yamlCodePointLimitIsRaisedWhenUnset() {
         final String before = System.getProperty("maxYamlCodePoints");
         try {
@@ -138,6 +139,7 @@ class AbstractBetterCodegenTest {
 
     @Test
     @DisplayName("a YAML code-point limit the user set is left as it is")
+    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
     void yamlCodePointLimitKeepsUserValue() {
         final String before = System.getProperty("maxYamlCodePoints");
         try {

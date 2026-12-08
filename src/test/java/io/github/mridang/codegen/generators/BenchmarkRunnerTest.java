@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 class BenchmarkRunnerTest {
 
@@ -52,19 +54,17 @@ class BenchmarkRunnerTest {
         IllegalArgumentException.class, () -> BenchmarkRunner.properties("cobol", "Train Travel API"));
   }
   @Test
-  void aTitleIsReadFromAYamlDocumentOverThreeMegabytes(@TempDir Path dir) throws IOException {
-    final StringBuilder yaml =
-        new StringBuilder("openapi: 3.0.0\ninfo:\n  title: Large API\n  version: '1'\npaths: {}\n");
-    yaml.append("components:\n  schemas:\n");
-    for (int i = 0; yaml.length() < 3_500_000; i++) {
-      yaml.append("    Model").append(i).append(":\n      type: object\n      description: ")
-          .append("x".repeat(200)).append('\n');
-    }
-    final Path spec = Files.writeString(dir.resolve("large.yaml"), yaml, StandardCharsets.UTF_8);
+  @ResourceLock(Resources.SYSTEM_PROPERTIES)
+  void readingATitleRaisesTheYamlLimitFirst(@TempDir Path dir) throws IOException {
+    // swagger-parser reads the limit once, on first use, so title() must raise it before it parses.
+    final Path spec = Files.writeString(dir.resolve("spec.yaml"),
+        "openapi: 3.0.0\ninfo:\n  title: Large API\n  version: '1'\npaths: {}\n",
+        StandardCharsets.UTF_8);
     final String before = System.getProperty("maxYamlCodePoints");
     System.clearProperty("maxYamlCodePoints");
     try {
       assertEquals("Large API", BenchmarkRunner.title(spec.toString()));
+      assertEquals("50000000", System.getProperty("maxYamlCodePoints"));
     } finally {
       if (before == null) {
         System.clearProperty("maxYamlCodePoints");
