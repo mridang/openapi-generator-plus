@@ -402,6 +402,17 @@ class {{classname}}(
       // it; a value matching no variant fails loud. encodeSerializableValue is
       // an Encoder member, so no extra import is needed.
       {{#composedSchemas.oneOf}}
+      {{#vendorExtensions.isFreeFormVariant}}
+      jsonEncoder.json.serializersModule.getContextual(Any::class)?.let { anySerializer ->
+        try {
+          jsonEncoder.encodeSerializableValue(anySerializer, instance as Any)
+          return
+        } catch (_: Exception) {
+          // wrapped value is not a JSON value; try the next
+        }
+      }
+      {{/vendorExtensions.isFreeFormVariant}}
+      {{^vendorExtensions.isFreeFormVariant}}
       try {
         jsonEncoder.encodeSerializableValue(
           kotlinx.serialization.serializer<{{{dataType}}}>(), instance as {{{dataType}}})
@@ -409,6 +420,7 @@ class {{classname}}(
       } catch (_: Exception) {
         // wrapped value is not this variant; try the next
       }
+      {{/vendorExtensions.isFreeFormVariant}}
       {{/composedSchemas.oneOf}}
       throw kotlinx.serialization.SerializationException(
         "Unsupported {{classname}} variant: ${instance::class.simpleName}")
@@ -436,6 +448,16 @@ class {{classname}}(
       // drift and fails loud rather than yielding an empty wrapper.
       {{#composedSchemas.oneOf}}
       {{^isByteArray}}
+      {{#vendorExtensions.isFreeFormVariant}}
+      strictJson.serializersModule.getContextual(Any::class)?.let { anySerializer ->
+        try {
+          return {{classname}}(strictJson.decodeFromJsonElement(anySerializer, element))
+        } catch (_: Exception) {
+          // variant did not match; fall through to the next
+        }
+      }
+      {{/vendorExtensions.isFreeFormVariant}}
+      {{^vendorExtensions.isFreeFormVariant}}
       try {
         return {{classname}}(
           strictJson.decodeFromJsonElement(
@@ -443,6 +465,7 @@ class {{classname}}(
       } catch (_: Exception) {
         // variant did not match; fall through to the next
       }
+      {{/vendorExtensions.isFreeFormVariant}}
       {{/isByteArray}}
       {{/composedSchemas.oneOf}}
       // Base64 fallback for format:byte variants. A base64 scalar arrives as a
