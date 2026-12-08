@@ -899,5 +899,53 @@ class BetterJavaCodegenTest {
       assertTrue(files.anyMatch(p -> p.getFileName().toString().equals("HTTPBearerAuthenticator.java")));
     }
   }
+
+  /** A discriminator default on an enum-typed property is the enum member, not the string literal. */
+  @Test
+  void aDiscriminatorDefaultOnAnEnumIsTheMemberInJava() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Sink:",
+        "      oneOf:",
+        "        - $ref: '#/components/schemas/HttpSink'",
+        "        - $ref: '#/components/schemas/QueueSink'",
+        "      discriminator:",
+        "        propertyName: type",
+        "        mapping:",
+        "          http: HttpSink",
+        "          queue: QueueSink",
+        "    HttpSink:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [http]",
+        "    QueueSink:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [queue]",
+        "");
+    final Path out = Files.createTempDirectory("java-enum-discriminator").toAbsolutePath();
+    final Path file = Files.createTempFile("java-enum-discriminator", ".yaml");
+    Files.writeString(file, spec, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("java-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model;
+    try (Stream<Path> files = Files.walk(out)) {
+      model = Files.readString(
+          files.filter(p -> p.getFileName().toString().equals("HttpSink.java")).findFirst().orElseThrow(),
+          StandardCharsets.UTF_8);
+    }
+    assertTrue(model.contains("type = TypeEnum.HTTP;"));
+    assertFalse(model.contains("type = \"http\";"));
+  }
 }
 

@@ -12586,6 +12586,62 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The discriminator default for a property of one child model. Defaults to
+     * {@link #discriminatorDefaultFor(CodegenProperty, String)}; a language that names an enum
+     * type through its owning model overrides this form.
+     *
+     * @param child the child model that owns the property
+     * @param prop the discriminator property on the child model
+     * @param literal the rendered default for the mapping name
+     * @return the default to set, or null for none
+     */
+    @Nullable
+    protected String discriminatorDefaultFor(CodegenModel child, CodegenProperty prop, String literal) {
+        return discriminatorDefaultFor(prop, literal);
+    }
+
+    /** Whether a rendered literal is a string in double or single quotes. */
+    private static boolean isQuotedLiteral(final String value) {
+        return value.length() >= 2
+                && ((value.startsWith("\"") && value.endsWith("\""))
+                        || (value.startsWith("'") && value.endsWith("'")));
+    }
+
+    /**
+     * The name of the enum member of {@code prop} whose wire value is the quoted {@code literal},
+     * or null when the literal is not a quoted string or no member carries that value. A language
+     * whose enum-typed discriminator default must name a member calls this from
+     * {@link #discriminatorDefaultFor}.
+     *
+     * @param prop the enum-typed discriminator property
+     * @param literal the rendered default, a double-quoted string
+     * @return the member name, or null
+     */
+    @Nullable
+    protected final String enumMemberForQuotedLiteral(CodegenProperty prop, String literal) {
+        if (!isQuotedLiteral(literal)) {
+            return null;
+        }
+        final String wire = literal.substring(1, literal.length() - 1);
+        final Object vars = prop.allowableValues == null ? null : prop.allowableValues.get("enumVars");
+        if (!(vars instanceof List)) {
+            return null;
+        }
+        for (final Object entry : (List<?>) vars) {
+            if (!(entry instanceof Map)) {
+                continue;
+            }
+            final Map<?, ?> member = (Map<?, ?>) entry;
+            final String value = String.valueOf(member.get("value"));
+            final String unquoted = isQuotedLiteral(value) ? value.substring(1, value.length() - 1) : value;
+            if (wire.equals(unquoted)) {
+                return String.valueOf(member.get("name"));
+            }
+        }
+        return null;
+    }
+
+    /**
      * Opt-in flag that also demotes the discriminator property
      * from {@code requiredVars} into {@code optionalVars} after
      * the default value is set. Useful for languages whose
@@ -13505,15 +13561,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final ModelMap modelMap : childModels.getModels()) {
             final CodegenModel child = modelMap.getModel();
             CodegenProperty target = applyDiscriminatorDefault(
-                    child.vars, discPropName, defaultLiteral);
+                    child, child.vars, discPropName, defaultLiteral);
             final CodegenProperty fromAllVars = applyDiscriminatorDefault(
-                    child.allVars, discPropName, defaultLiteral);
+                    child, child.allVars, discPropName, defaultLiteral);
             if (target == null) {
                 target = fromAllVars;
             }
-            applyDiscriminatorDefault(child.readWriteVars, discPropName, defaultLiteral);
-            applyDiscriminatorDefault(child.requiredVars, discPropName, defaultLiteral);
-            applyDiscriminatorDefault(child.optionalVars, discPropName, defaultLiteral);
+            applyDiscriminatorDefault(child, child.readWriteVars, discPropName, defaultLiteral);
+            applyDiscriminatorDefault(child, child.requiredVars, discPropName, defaultLiteral);
+            applyDiscriminatorDefault(child, child.optionalVars, discPropName, defaultLiteral);
 
             if (demote) {
                 child.requiredVars.removeIf(p -> discPropName.equals(p.baseName));
@@ -13538,6 +13594,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     @Nullable
     private CodegenProperty applyDiscriminatorDefault(
+            CodegenModel child,
             @Nullable List<CodegenProperty> props,
             String discPropName,
             String defaultLiteral) {
@@ -13547,7 +13604,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         CodegenProperty found = null;
         for (final CodegenProperty prop : props) {
             if (discPropName.equals(prop.baseName)) {
-                prop.defaultValue = discriminatorDefaultFor(prop, defaultLiteral);
+                prop.defaultValue = discriminatorDefaultFor(child, prop, defaultLiteral);
                 prop.isDiscriminator = true;
                 if (found == null) {
                     found = prop;

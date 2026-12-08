@@ -1915,6 +1915,24 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * An enum-typed discriminator default is the enum member with the mapping's wire value, because
+     * a string literal does not convert to the enum type (incompatible types in Java).
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
+        if (!prop.isEnum && !prop.isEnumRef) {
+            return literal;
+        }
+        final String member = enumMemberForQuotedLiteral(prop, literal);
+        if (member == null) {
+            return null;
+        }
+        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
+        return enumType + "." + member;
+    }
+
+    /**
      * Renders a per-scheme authenticator Java source file using
      * the scheme_authenticator.mustache template.
      */

@@ -1706,6 +1706,26 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * An enum-typed discriminator default is the backed enum case with the mapping's wire value,
+     * because a string does not satisfy the enum parameter type.
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(
+            final CodegenModel child, final CodegenProperty prop, final String literal) {
+        if (!prop.isEnum && !prop.isEnumRef) {
+            return literal;
+        }
+        final String member = enumMemberForQuotedLiteral(prop, literal);
+        if (member == null) {
+            return null;
+        }
+        /* An inline enum is named after its owning model, as the property type is. */
+        final String enumType = prop.isEnumRef ? prop.dataType : child.classname + prop.enumName;
+        return enumType + "::" + member;
+    }
+
+    /**
      * Renders a per-scheme authenticator PHP source file using
      * the scheme_authenticator.mustache template.
      */

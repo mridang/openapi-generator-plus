@@ -1067,4 +1067,53 @@ class BetterPHPCodegenTest {
         Objects.requireNonNull((java.util.Collection<?>) objs.get("enumParamImports"));
     assertTrue(imports.contains("MatrixModel"));
   }
+
+  /** A discriminator default on an enum-typed property is the enum case, not the string literal. */
+  @Test
+  void aDiscriminatorDefaultOnAnEnumIsTheCaseInPhp() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Sink:",
+        "      oneOf:",
+        "        - $ref: '#/components/schemas/HttpSink'",
+        "        - $ref: '#/components/schemas/QueueSink'",
+        "      discriminator:",
+        "        propertyName: type",
+        "        mapping:",
+        "          http: HttpSink",
+        "          queue: QueueSink",
+        "    HttpSink:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [http]",
+        "    QueueSink:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [queue]",
+        "");
+    final Path out = Files.createTempDirectory("php-enum-discriminator").toAbsolutePath();
+    final Path file = Files.createTempFile("php-enum-discriminator", ".yaml");
+    Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
+    ProbeGenerator.generate("php-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model;
+    try (Stream<Path> files = Files.walk(out)) {
+      model = Files.readString(
+          files.filter(p -> p.getFileName().toString().equals("HttpSink.php")).findFirst().orElseThrow(),
+          java.nio.charset.StandardCharsets.UTF_8);
+    }
+    assertTrue(model.contains("HttpSinkTypeEnum::HTTP"));
+    assertFalse(model.contains("= 'http'"));
+  }
 }
+
