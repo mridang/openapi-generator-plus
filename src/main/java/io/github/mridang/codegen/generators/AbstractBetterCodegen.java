@@ -2764,6 +2764,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The number of array levels of a property: 1 for an array, 2 for an array of arrays, and so on
+     * down to the first item that is not an array.
+     *
+     * @param property an array property
+     * @return the number of array levels, at least 1
+     */
+    protected static int arrayLevels(final CodegenProperty property) {
+        int levels = 1;
+        CodegenProperty item = property.items;
+        while (item != null && item.isArray && item.items != null) {
+            levels++;
+            item = item.items;
+        }
+        return levels;
+    }
+
+    /**
      * The type of an array of an inline enum, with one container for each array level. The
      * enum class {@code enumType} is wrapped by {@code inner} once for every level below the
      * outermost, and by {@code outer} for the outermost, so an array of arrays of the enum keeps

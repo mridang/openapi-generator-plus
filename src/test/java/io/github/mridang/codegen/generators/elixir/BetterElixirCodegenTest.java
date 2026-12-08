@@ -428,4 +428,56 @@ class BetterElixirCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("0", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "0", false));
   }
+
+  @Test
+  @DisplayName("an array of arrays of an inline enum is written with one bracket pair per array level")
+  void anArrayOfArraysOfAnInlineEnumGetsOneBracketPairPerLevel() {
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Document";
+    final Map<String, Object> values = Map.of("values", List.of("email"));
+    final CodegenProperty leaf = new CodegenProperty();
+    leaf.dataType = "String";
+    leaf.allowableValues = values;
+    final CodegenProperty inner = new CodegenProperty();
+    inner.isArray = true;
+    inner.isContainer = true;
+    inner.dataType = "Array<String>";
+    inner.items = leaf;
+    final CodegenProperty outer = new CodegenProperty();
+    outer.isArray = true;
+    outer.isContainer = true;
+    outer.isEnum = true;
+    outer.enumName = "Signers";
+    outer.dataType = "Array<String>";
+    outer.allowableValues = values;
+    outer.items = inner;
+    model.vars = List.of(outer);
+    codegen.postProcessModelProperty(model, outer);
+    assertEquals("[[", outer.vendorExtensions.get("enumArrayOpen"));
+    assertEquals("]]", outer.vendorExtensions.get("enumArrayClose"));
+  }
+
+  @Test
+  @DisplayName("an array of an inline enum is written with one bracket pair")
+  void anArrayOfAnInlineEnumGetsOneBracketPair() {
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Document";
+    final Map<String, Object> values = Map.of("values", List.of("email"));
+    final CodegenProperty leaf = new CodegenProperty();
+    leaf.dataType = "String";
+    leaf.allowableValues = values;
+    final CodegenProperty outer = new CodegenProperty();
+    outer.isArray = true;
+    outer.isContainer = true;
+    outer.isEnum = true;
+    outer.enumName = "Signers";
+    outer.dataType = "Array<String>";
+    outer.allowableValues = values;
+    outer.items = leaf;
+    model.vars = List.of(outer);
+    codegen.postProcessModelProperty(model, outer);
+    assertEquals("[", outer.vendorExtensions.get("enumArrayOpen"));
+  }
 }

@@ -537,6 +537,15 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         if (property.isPassword) {
             model.vendorExtensions.put("x-has-password-field", true);
         }
+        forEachPropertyCopy(model, property, copy -> {
+            if (copy.isEnum && copy.isArray) {
+                /* The template cannot repeat a bracket, so the codegen writes one for each array level
+                 * of an array of arrays of an inline enum, in the typespec and in the sentinel. */
+                final int levels = arrayLevels(copy);
+                copy.vendorExtensions.put("enumArrayOpen", "[".repeat(levels));
+                copy.vendorExtensions.put("enumArrayClose", "]".repeat(levels));
+            }
+        });
     }
 
     /**

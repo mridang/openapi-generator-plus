@@ -583,7 +583,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
 {{/vars}}
   @type t :: %__MODULE__{
   {{#vars}}
-          {{name}}: {{#isEnum}}{{^isArray}}{{enumName}}.t(){{/isArray}}{{#isArray}}[{{#allowableValues}}{{#enumVars}}:"{{nameLowercase}}"{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}]{{/isArray}}{{/isEnum}}{{^isEnum}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isEnum}}{{^required}} | nil{{/required}}{{#required}}{{#isNullable}} | nil{{/isNullable}}{{/required}}{{^-last}},{{/-last}}{{#-last}}{{#isAdditionalPropertiesTrue}},{{/isAdditionalPropertiesTrue}}{{/-last}}
+          {{name}}: {{#isEnum}}{{^isArray}}{{enumName}}.t(){{/isArray}}{{#isArray}}{{{vendorExtensions.enumArrayOpen}}}{{#allowableValues}}{{#enumVars}}:"{{nameLowercase}}"{{^-last}} | {{/-last}}{{/enumVars}}{{/allowableValues}}{{{vendorExtensions.enumArrayClose}}}{{/isArray}}{{/isEnum}}{{^isEnum}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{/isEnum}}{{^required}} | nil{{/required}}{{#required}}{{#isNullable}} | nil{{/isNullable}}{{/required}}{{^-last}},{{/-last}}{{#-last}}{{#isAdditionalPropertiesTrue}},{{/isAdditionalPropertiesTrue}}{{/-last}}
   {{/vars}}
   {{#isAdditionalPropertiesTrue}}
           additional_properties: %{String.t() => {{#vendorExtensions.additionalPropertiesValue}}{{#lambda.elixirTypespec}}{{{dataType}}}{{/lambda.elixirTypespec}}{{#isNullable}} | nil{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}any(){{/vendorExtensions.additionalPropertiesValue}}}
@@ -726,7 +726,7 @@ defmodule {{moduleName}}.Models.{{classname}} do
   def openapi_types do
     %{
   {{#vars}}
-      {{name}}: "{{#isEnum}}{{#isArray}}[{{/isArray}}Enum<{{#allowableValues}}{{#enumVars}}{{nameLowercase}}={{#lambda.elixirEnumWire}}{{{value}}}{{/lambda.elixirEnumWire}}{{^-last}},{{/-last}}{{/enumVars}}{{/allowableValues}}>{{#isArray}}]{{/isArray}}{{/isEnum}}{{^isEnum}}{{#isByteArray}}ByteArray{{/isByteArray}}{{^isByteArray}}{{#isUuid}}UUID{{/isUuid}}{{^isUuid}}{{#isUri}}URI{{/isUri}}{{^isUri}}{{#vendorExtensions.isDecimalString}}DecimalString{{/vendorExtensions.isDecimalString}}{{^vendorExtensions.isDecimalString}}{{{dataType}}}{{/vendorExtensions.isDecimalString}}{{/isUri}}{{/isUuid}}{{/isByteArray}}{{/isEnum}}"{{^-last}},{{/-last}}
+      {{name}}: "{{#isEnum}}{{{vendorExtensions.enumArrayOpen}}}Enum<{{#allowableValues}}{{#enumVars}}{{nameLowercase}}={{#lambda.elixirEnumWire}}{{{value}}}{{/lambda.elixirEnumWire}}{{^-last}},{{/-last}}{{/enumVars}}{{/allowableValues}}>{{{vendorExtensions.enumArrayClose}}}{{/isEnum}}{{^isEnum}}{{#isByteArray}}ByteArray{{/isByteArray}}{{^isByteArray}}{{#isUuid}}UUID{{/isUuid}}{{^isUuid}}{{#isUri}}URI{{/isUri}}{{^isUri}}{{#vendorExtensions.isDecimalString}}DecimalString{{/vendorExtensions.isDecimalString}}{{^vendorExtensions.isDecimalString}}{{{dataType}}}{{/vendorExtensions.isDecimalString}}{{/isUri}}{{/isUuid}}{{/isByteArray}}{{/isEnum}}"{{^-last}},{{/-last}}
   {{/vars}}
     }
   end
