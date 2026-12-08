@@ -3458,6 +3458,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Whether a complexType is a type expression rather than the name of one class: an inline literal such
+     * as a map of maps ({@code { [key: string]: unknown }}), or a generic. A template that needs a class to
+     * decorate a property with or construct a value from (class-transformer's {@code @Type(() => X)}, or
+     * {@code new X(...)}) must skip such a type, because the expression names no value at run time.
+     *
+     * @param complexType the codegen property's complexType, or null when it has none
+     * @return true when the complexType is set and is not a single identifier
+     */
+    protected static boolean isInlineTypeExpression(@Nullable final String complexType) {
+        return complexType != null && !complexType.matches("[A-Za-z_$][\\w$]*");
+    }
+
+    /**
      * Hands a discriminated model the variant its {@code defaultMapping} names (#87, D187):
      * {@code vendorExtensions.discriminatorDefault} is the variant's model name and
      * {@code discriminatorDefaultMappingName} the mapping key that names the same schema, or the
@@ -8122,6 +8135,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // class-transformer's @Type(() => X), which needs a class constructor).
         // Surface enum-ness of the referenced type so templates can suppress it.
         d.put("complexTypeIsEnum", isEnumModel(property.complexType));
+        // An inline type expression (a map of maps, say) names no class, so a class-only decorator is skipped.
+        d.put("complexTypeIsInline", isInlineTypeExpression(property.complexType));
         // A property whose type is a oneOf or anyOf wrapper (a union component, or
         // the union an OAS 3.1 type array becomes) holds a wire value that need not
         // be an object, so a template decodes it through the union rules (#98).
@@ -8146,6 +8161,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     decoratorMap(property.items.vendorExtensions, PROP_DECORATOR_NS);
             itemDeco.put("itemsComplexTypeIsEnum", itemsComplexTypeIsEnum);
             itemDeco.put("complexTypeIsEnum", isEnumModel(property.items.complexType));
+            itemDeco.put("complexTypeIsInline", isInlineTypeExpression(property.items.complexType));
         }
 
         // For a map-of-model property (Record<string, Model>), surface the
@@ -8159,7 +8175,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         && !property.items.isPrimitiveType
                         && property.items.complexType != null
                         && !property.items.isEnum
-                        && !isEnumModel(property.items.complexType);
+                        && !property.items.isContainer
+                        && !isEnumModel(property.items.complexType)
+                        && !isInlineTypeExpression(property.items.complexType);
         d.put("isMapOfModel", isMapOfModel);
         if (isMapOfModel) {
             d.put("mapValueComplexType", property.items.complexType);

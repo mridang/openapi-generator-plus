@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -52,6 +53,9 @@ final class DockerFormatter {
 
     /** Number of trailing log lines included in a failure message. */
     private static final int TAIL_LINES = 40;
+
+    /** A line the formatter printed about a failure, such as prettier's {@code [error] file: SyntaxError}. */
+    private static final Pattern ERROR_LINE = Pattern.compile("(?i)error");
 
     /**
      * How many times a formatter container is attempted before giving up. The
@@ -156,15 +160,7 @@ final class DockerFormatter {
             }
             final int exitCode = process.waitFor();
             if (exitCode != 0) {
-                throw new IllegalStateException(
-                        "Docker formatter "
-                                + dockerImage
-                                + " exited with code "
-                                + exitCode
-                                + " in "
-                                + workDir
-                                + ". Last output:\n"
-                                + tail(output));
+                throw new IllegalStateException(failureMessage(dockerImage, workDir, exitCode, output));
             }
         } catch (IOException e) {
             throw new UncheckedIOException(
@@ -205,6 +201,46 @@ final class DockerFormatter {
             }
         }
         return false;
+    }
+
+    /**
+     * The message for a formatter that exited non-zero. A formatter prints each file as it goes and reports a
+     * failing file in place, so the reason is often above the last {@link #TAIL_LINES} lines: the error lines
+     * from before that tail are included as well, so the message names the file that failed. A formatter that
+     * printed nothing is said so, rather than leaving an empty tail.
+     *
+     * @param dockerImage the formatter image, for diagnostics
+     * @param workDir the generated-output directory the formatter ran in
+     * @param exitCode the formatter's exit code
+     * @param output every line the formatter printed, standard error included
+     * @return the message, naming the exit code and the output that explains it
+     */
+    static String failureMessage(
+            String dockerImage, String workDir, int exitCode, List<String> output) {
+        final String head =
+                "Docker formatter "
+                        + dockerImage
+                        + " exited with code "
+                        + exitCode
+                        + " in "
+                        + workDir
+                        + ".";
+        if (output.isEmpty()) {
+            return head + " The formatter printed nothing.";
+        }
+        final int tailFrom = Math.max(0, output.size() - TAIL_LINES);
+        final List<String> earlierErrors = new ArrayList<>();
+        for (int i = 0; i < tailFrom && earlierErrors.size() < TAIL_LINES; i++) {
+            if (ERROR_LINE.matcher(output.get(i)).find()) {
+                earlierErrors.add(output.get(i));
+            }
+        }
+        final StringBuilder message = new StringBuilder(head);
+        if (!earlierErrors.isEmpty()) {
+            message.append("\nErrors printed before the last output:\n")
+                    .append(String.join("\n", earlierErrors));
+        }
+        return message.append("\nLast output:\n").append(tail(output)).toString();
     }
 
     private static String tail(List<String> lines) {

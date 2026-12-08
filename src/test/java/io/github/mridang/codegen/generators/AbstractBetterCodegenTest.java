@@ -3768,6 +3768,61 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("a complexType that is an inline type expression is told apart from a class name")
+  void inlineTypeExpressionIsNotAClassName() {
+    assertAll(
+        () -> assertTrue(AbstractBetterCodegen.isInlineTypeExpression("{ [key: string]: unknown }")),
+        () -> assertTrue(AbstractBetterCodegen.isInlineTypeExpression("Array<Tag>")),
+        () -> assertFalse(AbstractBetterCodegen.isInlineTypeExpression("Tag")),
+        () -> assertFalse(AbstractBetterCodegen.isInlineTypeExpression("$Tag_2")),
+        () -> assertFalse(AbstractBetterCodegen.isInlineTypeExpression(null)));
+  }
+
+  @Test
+  @DisplayName("a map of arrays of a model is not a map of models, so no value is built as the model")
+  @SuppressWarnings("unchecked")
+  void mapOfArraysIsNotAMapOfModels() {
+    final CodegenProperty byGroup = new CodegenProperty();
+    byGroup.baseName = "byGroup";
+    byGroup.isMap = true;
+    byGroup.isContainer = true;
+    byGroup.items = new CodegenProperty();
+    byGroup.items.isArray = true;
+    byGroup.items.isContainer = true;
+    byGroup.items.complexType = "Tag";
+
+    codegen("node").populatePropertyDecorators(byGroup, Map.of());
+
+    final Map<String, Object> d =
+        Objects.requireNonNull(
+            (Map<String, Object>) Objects.requireNonNull(byGroup.vendorExtensions).get("prop"));
+    assertEquals(false, d.get("isMapOfModel"));
+  }
+
+  @Test
+  @DisplayName("a map of maps has an inline complexType, which no class decorator may name")
+  @SuppressWarnings("unchecked")
+  void mapOfMapsHasAnInlineComplexType() {
+    final CodegenProperty scopes = new CodegenProperty();
+    scopes.baseName = "scopes";
+    scopes.isMap = true;
+    scopes.isContainer = true;
+    scopes.complexType = "{ [key: string]: unknown }";
+    scopes.items = new CodegenProperty();
+    scopes.items.isMap = true;
+    scopes.items.isContainer = true;
+    scopes.items.complexType = "Tag";
+
+    codegen("node").populatePropertyDecorators(scopes, Map.of());
+
+    final Map<String, Object> d =
+        Objects.requireNonNull(
+            (Map<String, Object>) Objects.requireNonNull(scopes.vendorExtensions).get("prop"));
+    assertEquals(true, d.get("complexTypeIsInline"));
+    assertEquals(false, d.get("isMapOfModel"));
+  }
+
+  @Test
   @DisplayName("an integer enum model records its kind on the model")
   void integerEnumModelCarriesItsKind() {
     final IntegerSchema rank = new IntegerSchema();

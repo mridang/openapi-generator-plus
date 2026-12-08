@@ -758,7 +758,9 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{/vendorExtensions.prop.complexTypeIsUnion}}
 {{^vendorExtensions.prop.complexTypeIsUnion}}
 {{^vendorExtensions.prop.complexTypeIsTuple}}
+{{^vendorExtensions.prop.complexTypeIsInline}}
   @Type(() => {{complexType}})
+{{/vendorExtensions.prop.complexTypeIsInline}}
 {{#isModel}}
   /* A nested model that declares additionalProperties keeps its free-form
    * wire keys: class-transformer drops every key without an @Expose. */
@@ -813,7 +815,9 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{^isFreeFormObject}}
 {{^vendorExtensions.isUnionItem}}
 {{^vendorExtensions.prop.complexTypeIsTuple}}
+{{^vendorExtensions.prop.complexTypeIsInline}}
   @Type(() => {{complexType}})
+{{/vendorExtensions.prop.complexTypeIsInline}}
 {{/vendorExtensions.prop.complexTypeIsTuple}}
 {{/vendorExtensions.isUnionItem}}
 {{/isFreeFormObject}}
