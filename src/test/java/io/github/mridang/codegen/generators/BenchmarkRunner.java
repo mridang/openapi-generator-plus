@@ -55,9 +55,13 @@ public final class BenchmarkRunner {
     OpenAPI openAPI = result.getOpenAPI();
     if (openAPI == null) {
       // The parser returns no document for an invalid spec and says why in its messages, so the
-      // reason is reported instead of a null document reaching the generator.
-      throw new IllegalArgumentException(
-          "cannot parse " + specPath + ": " + String.join("; ", result.getMessages()));
+      // reason is reported instead of a null document reaching the generator. It returns no message
+      // list at all when it fails outright, so that case still names a reason.
+      final List<String> messages =
+          result.getMessages() == null ? List.of() : result.getMessages();
+      final String reason =
+          messages.isEmpty() ? "the parser read no document" : String.join("; ", messages);
+      throw new IllegalArgumentException("cannot parse " + specPath + ": " + reason);
     }
     if (openAPI.getInfo() == null || openAPI.getInfo().getTitle() == null) {
       throw new IllegalArgumentException("cannot read info.title from " + specPath);
