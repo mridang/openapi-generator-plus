@@ -30,7 +30,7 @@ class WireNameShapes {
   factory WireNameShapes.fromJson(Map<String, dynamic> json) {
     try {
       return WireNameShapes(
-        parent: json['$parent'] as String?,
+        parent: json['\$parent'] as String?,
 
         type: json['@type'] as String?,
 
@@ -47,7 +47,7 @@ class WireNameShapes {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (parent != null) {
-      json['$parent'] = parent;
+      json['\$parent'] = parent;
     }
     if (type != null) {
       json['@type'] = type;

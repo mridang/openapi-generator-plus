@@ -34,7 +34,7 @@ defmodule {{moduleName}}.ConstraintValidator do
   # Checks the properties of the model in declaration order.
   defp check_{{classFilename}}(value, prefix) do
 {{#vendorExtensions.constraintProps}}
-    check_field(value.{{name}}, prefix <> "{{#lambda.elixirString}}{{{baseName}}}{{/lambda.elixirString}}", fn field, path ->
+    check_field(value.{{name}}, prefix <> "{{{vendorExtensions.wireLiteral}}}", fn field, path ->
 {{#checks}}
 {{#isMinLength}}
       if shorter?(length(String.to_charlist(field)), {{limit}}), do: fail(path, "{{#lambda.elixirString}}{{{message}}}{{/lambda.elixirString}}")

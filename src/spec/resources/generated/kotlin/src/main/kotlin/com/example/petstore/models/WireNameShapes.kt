@@ -24,7 +24,7 @@ data class WireNameShapes(
     /**
      * A wire name that starts with a dollar sign.
      */
-    @SerialName("$parent")
+    @SerialName("\$parent")
     val parent: String? = null,
     /**
      * A wire name that starts with an at sign.

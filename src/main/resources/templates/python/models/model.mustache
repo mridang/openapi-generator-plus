@@ -436,7 +436,7 @@ if TYPE_CHECKING:
 
 
 class {{classname}}{{enumName}}({{#vendorExtensions.enumBase}}{{{.}}}, {{/vendorExtensions.enumBase}}Enum):
-    """{{classname}} - {{baseName}}"""
+    """{{classname}} - {{{vendorExtensions.wireLiteralDouble}}}"""
 
     {{#allowableValues}}
     {{#enumVars}}
@@ -484,18 +484,18 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{/deprecated}}
 {{#required}}
 {{#isEnum}}
-    {{name}}: {{#isNullable}}Optional[{{/isNullable}}{{classname}}{{enumName}}{{#isNullable}}]{{/isNullable}} = Field(alias='{{{baseName}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+    {{name}}: {{#isNullable}}Optional[{{/isNullable}}{{classname}}{{enumName}}{{#isNullable}}]{{/isNullable}} = Field(alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{^isEnum}}
-    {{name}}: {{#isNullable}}Optional[{{/isNullable}}{{{dataType}}}{{#isNullable}}]{{/isNullable}} = Field(alias='{{{baseName}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#isInteger}}{{^isArray}}{{^isMap}}, ge=-2147483648, le=2147483647{{/isMap}}{{/isArray}}{{/isInteger}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+    {{name}}: {{#isNullable}}Optional[{{/isNullable}}{{{dataType}}}{{#isNullable}}]{{/isNullable}} = Field(alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#isInteger}}{{^isArray}}{{^isMap}}, ge=-2147483648, le=2147483647{{/isMap}}{{/isArray}}{{/isInteger}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{/required}}
 {{^required}}
 {{#isEnum}}
-    {{name}}: Optional[{{classname}}{{enumName}}] = Field(default={{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}None{{/defaultValue}}, alias='{{{baseName}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+    {{name}}: Optional[{{classname}}{{enumName}}] = Field(default={{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}None{{/defaultValue}}, alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{^isEnum}}
-    {{name}}: Optional[{{{dataType}}}] = Field({{#defaultValue}}{{#isEnumRef}}default_factory=lambda: {{{.}}}{{/isEnumRef}}{{^isEnumRef}}{{#vendorExtensions.defaultFactory}}default_factory=lambda: {{{defaultValue}}}{{/vendorExtensions.defaultFactory}}{{^vendorExtensions.defaultFactory}}default={{{.}}}{{/vendorExtensions.defaultFactory}}{{/isEnumRef}}{{/defaultValue}}{{^defaultValue}}default=None{{/defaultValue}}, alias='{{{baseName}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#isInteger}}{{^isArray}}{{^isMap}}, ge=-2147483648, le=2147483647{{/isMap}}{{/isArray}}{{/isInteger}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+    {{name}}: Optional[{{{dataType}}}] = Field({{#defaultValue}}{{#isEnumRef}}default_factory=lambda: {{{.}}}{{/isEnumRef}}{{^isEnumRef}}{{#vendorExtensions.defaultFactory}}default_factory=lambda: {{{defaultValue}}}{{/vendorExtensions.defaultFactory}}{{^vendorExtensions.defaultFactory}}default={{{.}}}{{/vendorExtensions.defaultFactory}}{{/isEnumRef}}{{/defaultValue}}{{^defaultValue}}default=None{{/defaultValue}}, alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True}{{/isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{#isInteger}}{{^isArray}}{{^isMap}}, ge=-2147483648, le=2147483647{{/isMap}}{{/isArray}}{{/isInteger}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{/required}}
 {{/vars}}
@@ -603,7 +603,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{#vendorExtensions.hasRequiredNullable}}
 {{#vars}}
 {{#vendorExtensions.writesNull}}
-        data.setdefault({{#lambda.quotedLiteral}}{{{baseName}}}{{/lambda.quotedLiteral}} if info.by_alias else {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
+        data.setdefault('{{{vendorExtensions.wireLiteral}}}' if info.by_alias else {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
 {{/vendorExtensions.writesNull}}
 {{/vars}}
 {{/vendorExtensions.hasRequiredNullable}}
@@ -625,7 +625,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         data = handler(self)
 {{#vars}}
 {{#vendorExtensions.writesNull}}
-        data.setdefault({{#lambda.quotedLiteral}}{{{baseName}}}{{/lambda.quotedLiteral}} if info.by_alias else {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
+        data.setdefault('{{{vendorExtensions.wireLiteral}}}' if info.by_alias else {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
 {{/vendorExtensions.writesNull}}
 {{/vars}}
         return data

@@ -116,7 +116,7 @@ final class ConstraintValidator
 {{#phpNullable}}
         if ($property !== null) {
 {{/phpNullable}}
-            $path = self::join($prefix, '{{#lambda.phpSingleQuoted}}{{{baseName}}}{{/lambda.phpSingleQuoted}}');
+            $path = self::join($prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
 {{#isMinLength}}
             if (mb_strlen($property, 'UTF-8') < {{{limit}}}) {

@@ -1585,6 +1585,16 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return false;
     }
 
+
+    /**
+     * A double-quoted PHP literal interpolates a variable at each dollar sign; a wire name written
+     * in double quotes escapes the sigil, so {@code $parent} stays the text it is on the wire.
+     */
+    @Override
+    protected List<String[]> getAlternateQuoteEscapes() {
+        return List.<String[]>of(new String[] {"\\$", "\\\\\\$"});
+    }
+
     /** {@inheritDoc} */
     @Override
     protected List<OAuthTestFileSpec> getOAuthTestFileSpecs() {

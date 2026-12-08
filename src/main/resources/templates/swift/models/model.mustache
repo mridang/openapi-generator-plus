@@ -199,7 +199,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{^isAdditionalPropertiesTrue}}
     enum CodingKeys: String, CodingKey, CaseIterable {
 {{#vars}}
-        case {{name}} = "{{baseName}}"
+        case {{name}} = "{{{vendorExtensions.wireLiteral}}}"
 {{/vars}}
     }
 
@@ -361,10 +361,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/vars}}
 {{#vars}}
 {{#isUri}}
-        try ObjectSerializer.requireAbsoluteUri(self.{{name}}, property: "{{baseName}}")
+        try ObjectSerializer.requireAbsoluteUri(self.{{name}}, property: "{{{vendorExtensions.wireLiteral}}}")
 {{/isUri}}
 {{#vendorExtensions.isIpAddress}}
-        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "{{vendorExtensions.ipFormat}}", property: "{{baseName}}")
+        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "{{vendorExtensions.ipFormat}}", property: "{{{vendorExtensions.wireLiteral}}}")
 {{/vendorExtensions.isIpAddress}}
 {{/vars}}
 {{#isUnevaluatedPropertiesFalse}}
@@ -377,7 +377,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
             var intValue: Int? { return nil }
             init?(intValue: Int) { return nil }
         }
-        let allowed: Set<String> = [{{#vars}}"{{baseName}}"{{^-last}}, {{/-last}}{{/vars}}]
+        let allowed: Set<String> = [{{#vars}}"{{{vendorExtensions.wireLiteral}}}"{{^-last}}, {{/-last}}{{/vars}}]
         let extras = try decoder.container(keyedBy: AnyKey.self)
         for key in extras.allKeys where !allowed.contains(key.stringValue) {
             /* Throw a CATCHABLE DecodingError rather than crashing the process
@@ -485,7 +485,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#isAdditionalPropertiesTrue}}
     enum CodingKeys: String, CodingKey {
 {{#vars}}
-        case {{name}} = "{{baseName}}"
+        case {{name}} = "{{{vendorExtensions.wireLiteral}}}"
 {{/vars}}
     }
 
@@ -650,10 +650,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         self.additionalProperties = additionalProperties
 {{#vars}}
 {{#isUri}}
-        try ObjectSerializer.requireAbsoluteUri(self.{{name}}, property: "{{baseName}}")
+        try ObjectSerializer.requireAbsoluteUri(self.{{name}}, property: "{{{vendorExtensions.wireLiteral}}}")
 {{/isUri}}
 {{#vendorExtensions.isIpAddress}}
-        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "{{vendorExtensions.ipFormat}}", property: "{{baseName}}")
+        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "{{vendorExtensions.ipFormat}}", property: "{{{vendorExtensions.wireLiteral}}}")
 {{/vendorExtensions.isIpAddress}}
 {{/vars}}
     }

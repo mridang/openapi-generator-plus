@@ -638,7 +638,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{^isContainer}}
 {{^isEnum}}
 {{^isEnumRef}}
-        '{{baseName}}',
+        '{{{vendorExtensions.wireLiteral}}}',
 {{/isEnumRef}}
 {{/isEnum}}
 {{/isContainer}}
@@ -658,12 +658,12 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{#vars}}
 {{^isContainer}}
 {{#isDate}}
-        '{{baseName}}',
+        '{{{vendorExtensions.wireLiteral}}}',
 {{/isDate}}
 {{/isContainer}}
 {{#isArray}}
 {{#items.isDate}}
-        '{{baseName}}',
+        '{{{vendorExtensions.wireLiteral}}}',
 {{/items.isDate}}
 {{/isArray}}
 {{/vars}}
@@ -681,7 +681,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{#vars}}
 {{#isArray}}
 {{#items.isDateTime}}
-        '{{baseName}}',
+        '{{{vendorExtensions.wireLiteral}}}',
 {{/items.isDateTime}}
 {{/isArray}}
 {{/vars}}
@@ -902,7 +902,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
 {{#vendorExtensions.isDecimalString}}
     #[\{{invokerPackage}}\WireFormat('decimal')]
 {{/vendorExtensions.isDecimalString}}
-    #[SerializedName('{{{baseName}}}')]
+    #[SerializedName('{{{vendorExtensions.wireLiteral}}}')]
     public readonly {{>model_var_type}} ${{name}};
 {{^-last}}
 
@@ -925,7 +925,7 @@ class {{classname}}{{#parentSchema}} extends {{{parent}}}{{/parentSchema}} imple
      */
     protected static function assertNoUnknownProperties(array $data): void
     {
-        $declared = [{{#vars}}'{{baseName}}'{{^-last}}, {{/-last}}{{/vars}}];
+        $declared = [{{#vars}}'{{{vendorExtensions.wireLiteral}}}'{{^-last}}, {{/-last}}{{/vars}}];
         foreach (array_keys($data) as $key) {
             if (!in_array($key, $declared, true)) {
                 throw new \InvalidArgumentException(

@@ -292,10 +292,10 @@ type {{classname}} struct {
 {{#isNullable}}
 	{{! Required AND nullable: the key must be present, null is a legal value and
 	    is written back as null. A pointer holds null; no omitempty keeps the key. }}
-	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}}"`
+	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{{vendorExtensions.wireLiteral}}}"`
 {{/isNullable}}
 {{^isNullable}}
-	{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}}"`
+	{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{{vendorExtensions.wireLiteral}}}"`
 {{/isNullable}}
 {{/required}}
 {{^required}}
@@ -304,17 +304,17 @@ type {{classname}} struct {
 	{{! D222: a nullable optional with a schema default holds that default when
 	    built with New or decoded without the key, so a nil here was set by the
 	    caller and is written as null, which reads back as null. }}
-	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}}"`
+	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{{vendorExtensions.wireLiteral}}}"`
 {{/vendorExtensions.writesNull}}
 {{^vendorExtensions.writesNull}}
 	{{! An unset (nil) nullable optional must be OMITTED from the JSON body, not
 	    emitted as "field": null. The other SDKs omit the unset key; omitempty
 	    drops the nil pointer to match. }}
-	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}},omitempty"`
+	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{{vendorExtensions.wireLiteral}}},omitempty"`
 {{/vendorExtensions.writesNull}}
 {{/isNullable}}
 {{^isNullable}}
-	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}},omitempty"`
+	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{{vendorExtensions.wireLiteral}}},omitempty"`
 {{/isNullable}}
 {{/required}}
 {{/vars}}
@@ -490,17 +490,17 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	}
 {{#vendorExtensions.hasDurationFields}}
 	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
-	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{baseName}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
+	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{{vendorExtensions.wireLiteral}}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDurationFields}}
 {{#vendorExtensions.hasDecimalFields}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{baseName}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{{vendorExtensions.wireLiteral}}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDecimalFields}}
-	extras := withoutDeclaredKeys(o.AdditionalProperties{{#vars}}, "{{baseName}}"{{/vars}})
+	extras := withoutDeclaredKeys(o.AdditionalProperties{{#vars}}, "{{{vendorExtensions.wireLiteral}}}"{{/vars}})
 	if len(extras) == 0 {
 		return b, nil
 	}
@@ -537,13 +537,13 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	}
 {{#vendorExtensions.hasDurationFields}}
 	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
-	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{baseName}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
+	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{{vendorExtensions.wireLiteral}}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDurationFields}}
 {{#vendorExtensions.hasDecimalFields}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{baseName}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{{vendorExtensions.wireLiteral}}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDecimalFields}}
@@ -568,13 +568,13 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	}
 {{#vendorExtensions.hasDurationFields}}
 	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
-	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{baseName}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
+	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{{vendorExtensions.wireLiteral}}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDurationFields}}
 {{#vendorExtensions.hasDecimalFields}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{baseName}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{{vendorExtensions.wireLiteral}}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDecimalFields}}

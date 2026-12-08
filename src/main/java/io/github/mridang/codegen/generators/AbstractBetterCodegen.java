@@ -5578,6 +5578,58 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return value;
     }
 
+    /**
+     * Returns the escapes a language needs in a string literal that uses its
+     * <em>other</em> quote character (the one {@link #getQuoteChar()} does not
+     * return), as {@code [pattern, replacement]} pairs applied after
+     * {@link #escapeEnumStringValue}. Ruby's double-quoted and PHP's
+     * double-quoted literals interpolate, so they neutralise their sigils here;
+     * the default-quote table is not applied to the other quote. Defaults to none.
+     *
+     * @return ordered list of {@code [pattern, replacement]} pairs
+     */
+    protected List<String[]> getAlternateQuoteEscapes() {
+        return List.of();
+    }
+
+    /**
+     * Escapes the text for the inside of a string literal that uses the given quote
+     * character, so the literal evaluates to exactly the text. Backslashes, control
+     * characters and the language's sigils are escaped by
+     * {@link #escapeEnumStringValue}; the quote character is escaped last. The body is
+     * returned without the surrounding quotes. The default quote uses the language's
+     * own table; the other quote also applies {@link #getAlternateQuoteEscapes()}.
+     *
+     * @param text the unescaped text
+     * @param quote the quote character the literal is written with
+     * @return the escaped literal body
+     */
+    protected final String stringLiteralBody(String text, char quote) {
+        String body = escapeEnumStringValue(text);
+        if (quote != getQuoteChar()) {
+            for (final String[] escape : getAlternateQuoteEscapes()) {
+                body = body.replaceAll(escape[0], escape[1]);
+            }
+        }
+        return escapeQuoteChar(body, quote);
+    }
+
+    /**
+     * Escapes the text for the inside of a string literal written with the language's
+     * default quote character. See {@link #stringLiteralBody(String, char)}.
+     *
+     * @param text the unescaped text
+     * @return the escaped literal body, without quotes
+     */
+    protected final String stringLiteralBody(String text) {
+        return stringLiteralBody(text, getQuoteChar());
+    }
+
+    /** Backslash-escapes every occurrence of the quote character in an already escaped body. */
+    private static String escapeQuoteChar(String body, char quote) {
+        return body.replace(String.valueOf(quote), "\\" + quote);
+    }
+
     // =========================================================================
     // Gap 10 — postProcessModels sort flag
     // =========================================================================
@@ -8612,7 +8664,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // (o'clock would be sent as oclock). shouldEscapeQuotationMark only
         // governs escapeQuotationMark for other text.
         final char q = getQuoteChar();
-        return q + value.replace(String.valueOf(q), "\\" + q) + q;
+        return q + escapeQuoteChar(value, q) + q;
     }
 
     /**
@@ -9406,6 +9458,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public OperationsMap postProcessOperationsWithModels(
             OperationsMap objs, List<ModelMap> allModels) {
         objs = super.postProcessOperationsWithModels(objs, allModels);
+        applyWireLiteralsToOperations(objs);
         copyMediaVariantFields();
         capturePaginationModels(allModels);
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
@@ -11986,6 +12039,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         markClassicDiscriminatorInheritance(result);
         // Every model import list is rebuilt from the walker before the per-model passes below.
         applyCentralModelImports(result);
+        applyWireLiteralsToModels(result);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -12262,6 +12316,101 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         entry.put("classname", modelName);
         entry.put("filename", toModelFilename(modelName));
         return entry;
+    }
+
+    /** Key of the wire name escaped for the default quote character of the language. */
+    static final String WIRE_LITERAL = "wireLiteral";
+    /** Key of the wire name escaped for a double-quoted literal. */
+    static final String WIRE_LITERAL_DOUBLE = "wireLiteralDouble";
+    /** Key of the wire name escaped for a single-quoted literal. */
+    static final String WIRE_LITERAL_SINGLE = "wireLiteralSingle";
+
+    /**
+     * Computes the escaped wire name of one property or parameter, once, for every template that
+     * prints it inside a string literal. {@code wireLiteral} is the body for the language's default
+     * quote; {@code wireLiteralDouble} and {@code wireLiteralSingle} are the bodies for a literal
+     * written with the other quote. Templates print these triple-stashed, never the raw baseName.
+     */
+    protected void applyWireLiteral(final @Nullable Object carrier, final String baseName) {
+        final Map<String, Object> ext;
+        if (carrier instanceof CodegenProperty) {
+            final CodegenProperty property = (CodegenProperty) carrier;
+            if (property.vendorExtensions == null) {
+                property.vendorExtensions = new HashMap<>();
+            }
+            ext = property.vendorExtensions;
+        } else if (carrier instanceof CodegenParameter) {
+            final CodegenParameter parameter = (CodegenParameter) carrier;
+            if (parameter.vendorExtensions == null) {
+                parameter.vendorExtensions = new HashMap<>();
+            }
+            ext = parameter.vendorExtensions;
+        } else {
+            return;
+        }
+        final String text = Objects.toString(baseName, "");
+        ext.put(WIRE_LITERAL, stringLiteralBody(text));
+        ext.put(WIRE_LITERAL_DOUBLE, stringLiteralBody(text, '"'));
+        ext.put(WIRE_LITERAL_SINGLE, stringLiteralBody(text, '\''));
+    }
+
+    /** Computes the escaped wire names of every property of every model (see applyWireLiteral). */
+    protected void applyWireLiteralsToModels(final Map<String, ModelsMap> result) {
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                for (final List<CodegenProperty> props : List.of(
+                        nullToEmpty(model.vars), nullToEmpty(model.allVars),
+                        nullToEmpty(model.requiredVars), nullToEmpty(model.optionalVars),
+                        nullToEmpty(model.parentVars))) {
+                    for (final CodegenProperty prop : props) {
+                        applyWireLiteralTree(prop, "");
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Computes the wire names of a property and of the items a template opens with {@code {{#items}}}
+     * (the element of an array or the value of a map). An item has no baseName of its own, so, as a raw {@code {{baseName}}}
+     * resolved up the context stack, it takes the name of the property it belongs to.
+     */
+    private void applyWireLiteralTree(final CodegenProperty property, final String inherited) {
+        final String text = property.baseName != null ? property.baseName : inherited;
+        applyWireLiteral(property, text);
+        if (property.items != null) {
+            applyWireLiteralTree(property.items, text);
+        }
+    }
+
+    /** Computes the escaped wire names of every parameter of every operation (see applyWireLiteral). */
+    protected void applyWireLiteralsToOperations(final OperationsMap objs) {
+        for (final CodegenOperation op : objs.getOperations().getOperation()) {
+            for (final List<CodegenParameter> params : List.of(
+                    nullToEmpty(op.allParams), nullToEmpty(op.pathParams), nullToEmpty(op.queryParams),
+                    nullToEmpty(op.headerParams), nullToEmpty(op.cookieParams), nullToEmpty(op.formParams),
+                    nullToEmpty(op.bodyParams), nullToEmpty(op.requiredParams), nullToEmpty(op.optionalParams))) {
+                for (final CodegenParameter param : params) {
+                    applyWireLiteralToParameter(param);
+                }
+            }
+            if (op.bodyParam != null) {
+                applyWireLiteralToParameter(op.bodyParam);
+            }
+        }
+    }
+
+    /** Computes a parameter's wire names, and those of the items a template opens from it. */
+    private void applyWireLiteralToParameter(final CodegenParameter param) {
+        applyWireLiteral(param, param.baseName);
+        if (param.items != null) {
+            applyWireLiteralTree(param.items, Objects.toString(param.baseName, ""));
+        }
+    }
+
+    private static <T> List<T> nullToEmpty(@Nullable final List<T> list) {
+        return list == null ? List.of() : list;
     }
 
     /**

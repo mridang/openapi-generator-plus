@@ -86,7 +86,7 @@ def _check_{{classFilename}}(value: Any, prefix: str) -> None:
 {{#vendorExtensions.constraintProps}}
     field_value = getattr(value, {{#lambda.quotedLiteral}}{{{name}}}{{/lambda.quotedLiteral}}, None)
     if field_value is not None:
-        path = _join(prefix, {{#lambda.quotedLiteral}}{{{baseName}}}{{/lambda.quotedLiteral}})
+        path = _join(prefix, '{{{vendorExtensions.wireLiteral}}}')
 {{#checks}}
 {{#isMinLength}}
         if isinstance(field_value, str) and len(field_value) < {{{limit}}}:

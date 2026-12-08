@@ -590,7 +590,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     and gets neither the `required` keyword nor [JsonRequired] -- matching the
     pre-trim behaviour. It is excluded from requiredVars, so it is also not a
     convenience-constructor parameter. }}
-    [JsonPropertyName("{{baseName}}")]
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
     public {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} {{name}} { get; init; } = {{#isEnumRef}}global::{{packageName}}.Models.{{/isEnumRef}}{{{.}}};
 {{/defaultValue}}
 {{^defaultValue}}
@@ -602,13 +602,13 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     WhenWritingNull default). }}
     [JsonRequired]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    [JsonPropertyName("{{baseName}}")]
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
     public required {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? {{name}} { get; init; }
 {{/isNullable}}
 {{^isNullable}}
 {{#isEnum}}
     [JsonRequired]
-    [JsonPropertyName("{{baseName}}")]
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
     public required {{{datatypeWithEnum}}} {{name}} { get; init; }
 {{/isEnum}}
 {{^isEnum}}
@@ -618,7 +618,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     struct. valueTypeRef is set by the generator for exactly those properties. }}
 {{#vendorExtensions.valueTypeRef}}
     [JsonRequired]
-    [JsonPropertyName("{{baseName}}")]
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
     public required {{{dataType}}} {{name}} { get; init; }
 {{/vendorExtensions.valueTypeRef}}
 {{^vendorExtensions.valueTypeRef}}
@@ -633,7 +633,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{#isBinary}}{{>required_guarded_property}}{{/isBinary}}
 {{^isBinary}}
     [JsonRequired]
-    [JsonPropertyName("{{baseName}}")]
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
     public required {{{dataType}}} {{name}} { get; init; }
 {{/isBinary}}
 {{/isByteArray}}
@@ -649,7 +649,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{#vendorExtensions.writesNull}}
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
 {{/vendorExtensions.writesNull}}
-    [JsonPropertyName("{{baseName}}")]
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
     public {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}? {{name}} { get; init; }{{#defaultValue}} = {{#isEnumRef}}global::{{packageName}}.Models.{{/isEnumRef}}{{{.}}};{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
 {{/required}}
 {{^-last}}
@@ -695,7 +695,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{#vendorExtensions.guardedRequired}}
         if (_{{nameInCamelCase}} is null)
         {
-            throw new System.Text.Json.JsonException("Required property '{{baseName}}' on {{classname}} was null");
+            throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
 {{/vendorExtensions.guardedRequired}}
 {{/vars}}
@@ -718,7 +718,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{#vendorExtensions.guardedRequired}}
         if (_{{nameInCamelCase}} is null)
         {
-            throw new System.Text.Json.JsonException("Required property '{{baseName}}' on {{classname}} was null");
+            throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
 {{/vendorExtensions.guardedRequired}}
 {{/vars}}
@@ -738,7 +738,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{#vendorExtensions.guardedRequired}}
         if (_{{nameInCamelCase}} is null)
         {
-            throw new System.Text.Json.JsonException("Required property '{{baseName}}' on {{classname}} was null");
+            throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
 {{/vendorExtensions.guardedRequired}}
 {{/vars}}
@@ -917,7 +917,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
 {{/vendorExtensions.writesNull}}
 {{/required}}
-    [JsonPropertyName("{{baseName}}")]
+    [JsonPropertyName("{{{vendorExtensions.wireLiteral}}}")]
     public {{#isEnum}}{{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}}{{^required}}?{{/required}} {{name}} { get; init; }{{#defaultValue}} = {{#isEnumRef}}global::{{packageName}}.Models.{{/isEnumRef}}{{{.}}};{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}
 {{^-last}}
 
@@ -962,7 +962,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{#vendorExtensions.guardedRequired}}
         if (_{{nameInCamelCase}} is null)
         {
-            throw new System.Text.Json.JsonException("Required property '{{baseName}}' on {{classname}} was null");
+            throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
 {{/vendorExtensions.guardedRequired}}
 {{/vars}}
