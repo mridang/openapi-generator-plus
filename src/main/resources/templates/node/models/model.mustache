@@ -237,7 +237,7 @@ export type {{classname}}Type = {{#anyOf}}{{{.}}}{{^-last}} | {{/-last}}{{/anyOf
  * compatibility with callers that expect a single instance.
  */
 export class {{classname}} {
-  static readonly ANY_OF_SCHEMAS: string[] = [{{#composedSchemas.anyOf}}'{{{dataType}}}'{{^-last}}, {{/-last}}{{/composedSchemas.anyOf}}];
+  static readonly ANY_OF_SCHEMAS: string[] = [{{#composedSchemas.anyOf}}{{#vendorExtensions.isFreeFormVariant}}'unknown'{{/vendorExtensions.isFreeFormVariant}}{{^vendorExtensions.isFreeFormVariant}}'{{{dataType}}}'{{/vendorExtensions.isFreeFormVariant}}{{^-last}}, {{/-last}}{{/composedSchemas.anyOf}}];
 
   /**
    * Marks this wrapper as a lossless `anyOf` composite. The serializer checks
