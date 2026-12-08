@@ -3302,4 +3302,14 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     private static boolean isSetCookie(final String name) {
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
     }
+
+    /**
+     * A model named like a Rust primitive ({@code String}) takes the Model prefix, as the node and
+     * kotlin SDKs do: a struct named String in models::string shadowed the std type inside its own
+     * module, and its field of type String recursed into itself.
+     */
+    @Override
+    protected String getModelNameCollisionPrefix() {
+        return "Model";
+    }
 }

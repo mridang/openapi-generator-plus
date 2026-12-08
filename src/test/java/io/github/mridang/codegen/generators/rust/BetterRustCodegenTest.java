@@ -819,4 +819,12 @@ class BetterRustCodegenTest {
     property.items = typed(name + "Item", item);
     return property;
   }
+
+  @Test
+  @DisplayName("a model named String takes the Model prefix, so it never shadows the std type")
+  void aModelNamedLikeAPrimitiveGetsThePrefix() {
+    final BetterRustCodegen codegen = new BetterRustCodegen();
+    assertEquals("ModelString", codegen.toModelName("String"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
 }
