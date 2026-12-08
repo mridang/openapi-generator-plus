@@ -75,7 +75,7 @@ pub struct DocumentShapes {
     /// Signers, each a list of the fields to collect.
     /// Example: `\[\[email\], \[email\]\]`
     #[serde(rename = "signers", skip_serializing_if = "Option::is_none")]
-    pub signers: Option<Vec<DocumentShapesSignersEnum>>,
+    pub signers: Option<Vec<Vec<DocumentShapesSignersEnum>>>,
     #[serde(rename = "mode", skip_serializing_if = "Option::is_none")]
     pub mode: Option<DocumentShapesModeEnum>,
     /// A regular expression used for validation.
@@ -97,7 +97,7 @@ impl DocumentShapes {
     /// Returns this value with `signers` replaced, every other field kept.
     /// A model is not changed in place: bind the result, or call it on a
     /// clone to keep the original.
-    pub fn with_signers(mut self, signers: Vec<DocumentShapesSignersEnum>) -> Self {
+    pub fn with_signers(mut self, signers: Vec<Vec<DocumentShapesSignersEnum>>) -> Self {
         self.signers = Some(signers);
         self
     }

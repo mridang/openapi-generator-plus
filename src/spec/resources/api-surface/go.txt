@@ -335,7 +335,7 @@ field petstore/pkg/models.Defaults.Weight *float64 `json:"weight,omitempty"`
 field petstore/pkg/models.Department.Lead *petstore/pkg/models.Employee `json:"lead,omitempty"`
 field petstore/pkg/models.Department.Name string `json:"name"`
 field petstore/pkg/models.DocumentShapes.Mode *petstore/pkg/models.DocumentShapesModeEnum `json:"mode,omitempty"`
-field petstore/pkg/models.DocumentShapes.Signers *[]petstore/pkg/models.DocumentShapesSignersEnum `json:"signers,omitempty"`
+field petstore/pkg/models.DocumentShapes.Signers *[][]petstore/pkg/models.DocumentShapesSignersEnum `json:"signers,omitempty"`
 field petstore/pkg/models.DocumentShapes.Validation *string `json:"validation,omitempty"`
 field petstore/pkg/models.DryFood.FoodType string `json:"foodType"`
 field petstore/pkg/models.DryFood.PricePerKg *github.com/shopspring/decimal.Decimal `json:"pricePerKg,omitempty"`
@@ -2025,7 +2025,7 @@ method (petstore/pkg/models.Department).WithoutLead() petstore/pkg/models.Depart
 method (petstore/pkg/models.DocumentShapes).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DocumentShapes).String() string
 method (petstore/pkg/models.DocumentShapes).WithMode(petstore/pkg/models.DocumentShapesModeEnum) petstore/pkg/models.DocumentShapes
-method (petstore/pkg/models.DocumentShapes).WithSigners([]petstore/pkg/models.DocumentShapesSignersEnum) petstore/pkg/models.DocumentShapes
+method (petstore/pkg/models.DocumentShapes).WithSigners([][]petstore/pkg/models.DocumentShapesSignersEnum) petstore/pkg/models.DocumentShapes
 method (petstore/pkg/models.DocumentShapes).WithValidation(string) petstore/pkg/models.DocumentShapes
 method (petstore/pkg/models.DocumentShapes).WithoutMode() petstore/pkg/models.DocumentShapes
 method (petstore/pkg/models.DocumentShapes).WithoutSigners() petstore/pkg/models.DocumentShapes

@@ -658,13 +658,13 @@ DigestAuthenticator::bool acceptChallenge(String wwwAuthenticate)
 DigestAuthenticator::static const String defaultPasswordVariable
 DigestAuthenticator::static const String defaultUsernameVariable
 DocumentShapes::DocumentShapes copyWith({Object? signers = copyUnset, Object? mode = copyUnset, Object? validation = copyUnset})
-DocumentShapes::DocumentShapes({List<DocumentShapesSignersEnum>? signers, DocumentShapesModeEnum? mode, String? validation})
+DocumentShapes::DocumentShapes({List<List<DocumentShapesSignersEnum>>? signers, DocumentShapesModeEnum? mode, String? validation})
 DocumentShapes::DocumentShapes.fromJson(Map<String, dynamic> json)
 DocumentShapes::Map<String, dynamic> toJson()
 DocumentShapes::String toString()
 DocumentShapes::bool ==(Object other)
 DocumentShapes::final DocumentShapesModeEnum? mode
-DocumentShapes::final List<DocumentShapesSignersEnum>? signers
+DocumentShapes::final List<List<DocumentShapesSignersEnum>>? signers
 DocumentShapes::final String? validation
 DocumentShapes::int get hashCode
 DocumentShapesModeEnum::DocumentShapesModeEnum(String value)

@@ -2775,7 +2775,7 @@ petstore_client.models.document_shapes.DocumentShapes.__init__(self, /, **data: 
 petstore_client.models.document_shapes.DocumentShapes.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
 petstore_client.models.document_shapes.DocumentShapes.mode: petstore_client.models.document_shapes.DocumentShapesModeEnum | None
 petstore_client.models.document_shapes.DocumentShapes.model_config: dict
-petstore_client.models.document_shapes.DocumentShapes.signers: list[petstore_client.models.document_shapes.DocumentShapesSignersEnum] | None
+petstore_client.models.document_shapes.DocumentShapes.signers: list[list[petstore_client.models.document_shapes.DocumentShapesSignersEnum]] | None
 petstore_client.models.document_shapes.DocumentShapes.validation: str | None
 petstore_client.models.dry_food.DryFood.__init__(self, /, **data: Any) -> None
 petstore_client.models.dry_food.DryFood.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT

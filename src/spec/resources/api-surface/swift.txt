@@ -1026,12 +1026,12 @@ PetstoreClient.DocumentShapes: conforms to Swift.Equatable
 PetstoreClient.DocumentShapes: conforms to Swift.Hashable
 PetstoreClient.DocumentShapes: conforms to Swift.Sendable
 PetstoreClient.DocumentShapes: conforms to Swift.SendableMetatype
-PetstoreClient.DocumentShapes: func copy(signers: [DocumentShapesSignersEnum]?? = .none, mode: DocumentShapesModeEnum?? = .none, validation: String?? = .none) -> DocumentShapes
+PetstoreClient.DocumentShapes: func copy(signers: [[DocumentShapesSignersEnum]]?? = .none, mode: DocumentShapesModeEnum?? = .none, validation: String?? = .none) -> DocumentShapes
 PetstoreClient.DocumentShapes: func encode(to: any Encoder) throws
 PetstoreClient.DocumentShapes: init(from: any Decoder) throws
-PetstoreClient.DocumentShapes: init(signers: [DocumentShapesSignersEnum]? = nil, mode: DocumentShapesModeEnum? = nil, validation: String? = nil)
+PetstoreClient.DocumentShapes: init(signers: [[DocumentShapesSignersEnum]]? = nil, mode: DocumentShapesModeEnum? = nil, validation: String? = nil)
 PetstoreClient.DocumentShapes: let mode: DocumentShapesModeEnum?
-PetstoreClient.DocumentShapes: let signers: [DocumentShapesSignersEnum]?
+PetstoreClient.DocumentShapes: let signers: [[DocumentShapesSignersEnum]]?
 PetstoreClient.DocumentShapes: let validation: String?
 PetstoreClient.DocumentShapesModeEnum: case off
 PetstoreClient.DocumentShapesModeEnum: case on

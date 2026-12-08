@@ -43,7 +43,7 @@ class DocumentShapes(ApiModel):
     """
 
     # Example: [[email], [email]]
-    signers: Optional[List[DocumentShapesSignersEnum]] = Field(
+    signers: Optional[List[List[DocumentShapesSignersEnum]]] = Field(
         default=None,
         alias="signers",
         description="Signers, each a list of the fields to collect.",

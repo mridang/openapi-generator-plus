@@ -49,7 +49,7 @@ defmodule PetstoreClient.Models.DocumentShapes do
   end
 
   @type t :: %__MODULE__{
-          signers: [:email] | nil,
+          signers: [[:email]] | nil,
           mode: ModeEnum.t() | nil,
           validation: String.t() | nil
         }
@@ -131,7 +131,7 @@ defmodule PetstoreClient.Models.DocumentShapes do
   @spec openapi_types() :: %{atom() => String.t()}
   def openapi_types do
     %{
-      signers: "[Enum<email=email>]",
+      signers: "[[Enum<email=email>]]",
       mode: "Enum<on=on,off=off>",
       validation: "String.t()"
     }

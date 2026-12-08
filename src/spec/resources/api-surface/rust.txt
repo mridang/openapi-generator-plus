@@ -847,7 +847,7 @@ field petstore::models::DefaultsMeasure::string: Option<String>
 field petstore::models::Department::lead: Option<Box<petstore::models::Employee>>
 field petstore::models::Department::name: String
 field petstore::models::DocumentShapes::mode: Option<petstore::models::DocumentShapesModeEnum>
-field petstore::models::DocumentShapes::signers: Option<Vec<petstore::models::DocumentShapesSignersEnum>>
+field petstore::models::DocumentShapes::signers: Option<Vec<Vec<petstore::models::DocumentShapesSignersEnum>>>
 field petstore::models::DocumentShapes::validation: Option<String>
 field petstore::models::DryFood::food_type: String
 field petstore::models::DryFood::price_per_kg: Option<rust_decimal::Decimal>
@@ -2335,7 +2335,7 @@ fn petstore::models::Department::with_lead(self, Box<petstore::models::Employee>
 fn petstore::models::Department::with_name(self, String) -> Self
 fn petstore::models::DocumentShapes::new() -> Self
 fn petstore::models::DocumentShapes::with_mode(self, petstore::models::DocumentShapesModeEnum) -> Self
-fn petstore::models::DocumentShapes::with_signers(self, Vec<petstore::models::DocumentShapesSignersEnum>) -> Self
+fn petstore::models::DocumentShapes::with_signers(self, Vec<Vec<petstore::models::DocumentShapesSignersEnum>>) -> Self
 fn petstore::models::DocumentShapes::with_validation(self, String) -> Self
 fn petstore::models::DryFood::new(f64) -> Self
 fn petstore::models::DryFood::with_price_per_kg(self, rust_decimal::Decimal) -> Self

@@ -138,8 +138,8 @@ func (v DocumentShapesModeEnum) MarshalJSON() ([]byte, error) {
 type DocumentShapes struct {
 	/* Signers Signers, each a list of the fields to collect. */
 	// Example: [[email], [email]]
-	Signers *[]DocumentShapesSignersEnum `json:"signers,omitempty"`
-	Mode    *DocumentShapesModeEnum      `json:"mode,omitempty"`
+	Signers *[][]DocumentShapesSignersEnum `json:"signers,omitempty"`
+	Mode    *DocumentShapesModeEnum        `json:"mode,omitempty"`
 	/* Validation A regular expression used for validation. */
 	// Example: (^[a-zA-Z0-9._%+-]+)
 	Validation *string `json:"validation,omitempty"`
@@ -174,7 +174,7 @@ func (o DocumentShapes) String() string {
 }
 
 // WithSigners returns a copy of the model with Signers replaced; the receiver is unchanged.
-func (o DocumentShapes) WithSigners(value []DocumentShapesSignersEnum) DocumentShapes {
+func (o DocumentShapes) WithSigners(value [][]DocumentShapesSignersEnum) DocumentShapes {
 	o.Signers = &value
 	return o
 }

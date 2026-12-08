@@ -65,7 +65,7 @@ enum DocumentShapesModeEnum {
 class DocumentShapes {
   /// Signers, each a list of the fields to collect.
   /// Example: `\[\[email\], \[email\]\]`
-  final List<DocumentShapesSignersEnum>? signers;
+  final List<List<DocumentShapesSignersEnum>>? signers;
 
   final DocumentShapesModeEnum? mode;
 
@@ -84,7 +84,8 @@ class DocumentShapes {
                 json['signers'] as List,
                 (Object? e) => deserializeArray(
                   e,
-                  (Object? e) => String.fromJson(e as String),
+                  (Object? e) =>
+                      DocumentShapesSignersEnum.fromJson(e as String),
                 ),
               )
             : null,
@@ -125,7 +126,7 @@ class DocumentShapes {
     Object? validation = copyUnset,
   }) {
     return DocumentShapes(
-      signers: copyField<List<DocumentShapesSignersEnum>>(
+      signers: copyField<List<List<DocumentShapesSignersEnum>>>(
         signers,
         this.signers,
       ),

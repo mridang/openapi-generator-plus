@@ -532,7 +532,7 @@ DocumentShapes.constructor(data?: Partial<DocumentShapes>)
 DocumentShapes.equals(other: unknown): boolean
 DocumentShapes.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
 DocumentShapes.readonly mode?: DocumentShapesModeEnum | undefined
-DocumentShapes.readonly signers?: "email"[] | undefined
+DocumentShapes.readonly signers?: "email"[][] | undefined
 DocumentShapes.readonly validation?: string | undefined
 DocumentShapes.static readonly __decimalFields: ReadonlySet<string>
 DocumentShapes.static readonly __propertyNames: ReadonlySet<string>

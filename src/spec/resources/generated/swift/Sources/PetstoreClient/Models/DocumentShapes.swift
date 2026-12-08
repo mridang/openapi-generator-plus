@@ -39,7 +39,7 @@ public enum DocumentShapesModeEnum: String, Codable, Sendable, CaseIterable, Cus
 public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
   /// Signers, each a list of the fields to collect.
   /// Example: [[email], [email]]
-  public let signers: [DocumentShapesSignersEnum]?
+  public let signers: [[DocumentShapesSignersEnum]]?
   public let mode: DocumentShapesModeEnum?
   /// A regular expression used for validation.
   /// Example: (^[a-zA-Z0-9._%+-]+)
@@ -53,7 +53,7 @@ public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
 
   /// Creates a new DocumentShapes instance.
   public init(
-    signers: [DocumentShapesSignersEnum]? = nil, mode: DocumentShapesModeEnum? = nil,
+    signers: [[DocumentShapesSignersEnum]]? = nil, mode: DocumentShapesModeEnum? = nil,
     validation: String? = nil
   ) {
     self.signers = signers
@@ -65,7 +65,7 @@ public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
-    signers: [DocumentShapesSignersEnum]?? = .none, mode: DocumentShapesModeEnum?? = .none,
+    signers: [[DocumentShapesSignersEnum]]?? = .none, mode: DocumentShapesModeEnum?? = .none,
     validation: String?? = .none
   ) -> DocumentShapes {
     return DocumentShapes(
@@ -85,7 +85,8 @@ public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
   /// "discard extras on deserialise" expectation.
   public init(from decoder: Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    self.signers = try container.decodeIfPresent([DocumentShapesSignersEnum].self, forKey: .signers)
+    self.signers = try container.decodeIfPresent(
+      [[DocumentShapesSignersEnum]].self, forKey: .signers)
     self.mode = try container.decodeIfPresent(DocumentShapesModeEnum.self, forKey: .mode)
     self.validation = try container.decodeIfPresent(String.self, forKey: .validation)
   }
