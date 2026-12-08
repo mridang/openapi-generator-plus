@@ -654,4 +654,19 @@ class BetterCSharpCodegenTest {
             "Type", "global::System.Type"),
         new BetterCSharpCodegen().shadowableBuiltinTypes());
   }
+
+  @Test
+  @DisplayName("a property named like a System.Object member or Clone takes a suffix")
+  void aPropertyNamedLikeAnObjectMemberIsRenamed() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("toString", new io.swagger.v3.oas.models.media.StringSchema());
+    schema.addProperty("clone", new io.swagger.v3.oas.models.media.StringSchema());
+    schema.addProperty("hashCode", new io.swagger.v3.oas.models.media.StringSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterCSharpCodegen().fromModel("Record", schema);
+    assertEquals("ToString2", model.vars.get(0).name);
+    assertEquals("Clone2", model.vars.get(1).name);
+    assertEquals("HashCode2", model.vars.get(2).name);
+  }
 }

@@ -1582,6 +1582,25 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize");
     }
 
+    /**
+     * The members a generated model may not declare as a property: the ones System.Object declares
+     * (a property of the same name hides them, CS0108), and {@code Clone}, which a record may not
+     * declare (CS8859), and {@code HashCode}, which reads as a property of {@code GetHashCode}
+     * (CA1721). A model property of such a name takes a numeric suffix.
+     */
+    @Override
+    protected Set<String> reservedMemberNames() {
+        return Set.of(
+                "ToString",
+                "Equals",
+                "GetHashCode",
+                "GetType",
+                "MemberwiseClone",
+                "Finalize",
+                "Clone",
+                "HashCode");
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String generateOptionsFileContent(
