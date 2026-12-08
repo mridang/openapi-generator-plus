@@ -4167,4 +4167,21 @@ class AbstractBetterCodegenTest {
         assertEquals(3, identifiers.size(), "identifiers: " + identifiers);
         assertEquals(List.of("name", "Name", "NAME"), wireNames);
     }
+
+    @Test
+    @DisplayName("schemas whose class names collide case-insensitively get distinct class names")
+    void schemasWhoseClassNamesCollideGetDistinctNames() {
+        final AbstractBetterCodegen java = codegen("java");
+        final List<String> keys = List.of("Status", "status", "STATUS");
+        java.assignUniqueModelNames(keys);
+        final List<String> classes = new ArrayList<>();
+        for (final String key : keys) {
+            classes.add(java.toModelName(key));
+        }
+        assertEquals(
+            3,
+            classes.stream().map(c -> c.toLowerCase(Locale.ROOT)).distinct().count(),
+            classes.toString());
+        assertEquals("Status", classes.get(0));
+    }
 }

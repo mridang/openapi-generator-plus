@@ -4632,6 +4632,41 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toModelName(String name) {
+        final String unique = uniqueModelNames.get(name);
+        return unique != null ? unique : baseModelName(name);
+    }
+
+    /**
+     * The class name of each schema key of the document, made unique without regard to case. Two
+     * schemas named Status and status are both the class Status, and openapi-generator only numbers
+     * the file ({@code Status0.java} holding class Status), so the class name itself is numbered
+     * here: Status, Status2. Filled once per document by preprocessOpenAPI.
+     */
+    private Map<String, String> uniqueModelNames = Map.of();
+
+    /**
+     * Assigns each schema key its class name, numbered when an earlier key already has it (case
+     * folded). A key that does not collide keeps its name.
+     *
+     * @param schemaKeys the document's schema keys, in document order
+     */
+    void assignUniqueModelNames(final Collection<String> schemaKeys) {
+        final Map<String, String> assigned = new HashMap<>();
+        final Set<String> taken = new HashSet<>();
+        for (final String key : schemaKeys) {
+            final String base = baseModelName(key);
+            String unique = base;
+            for (int n = 2; taken.contains(caseFolded(unique)); n++) {
+                unique = base + n;
+            }
+            taken.add(caseFolded(unique));
+            assigned.put(key, unique);
+        }
+        uniqueModelNames = Map.copyOf(assigned);
+    }
+
+    /** The class name of a schema name before any numbering for a clash with another schema. */
+    private String baseModelName(String name) {
         for (final String[] rule : getModelNameSanitizationRules()) {
             name = name.replaceAll(rule[0], rule[1]);
         }
@@ -9255,6 +9290,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void preprocessOpenAPI(OpenAPI openAPI) {
+        if (openAPI != null && openAPI.getComponents() != null
+                && openAPI.getComponents().getSchemas() != null) {
+            assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
+        }
         if (openAPI != null) {
             inlineSecuritySchemeReferences(openAPI);
         }
