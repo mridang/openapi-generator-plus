@@ -16,7 +16,6 @@ import javax.annotation.Nullable;
 {{^description}}
 /** {{classname}}. */
 {{/description}}
-{{#isInteger}}
 public enum {{classname}} {
   {{#allowableValues}}
   {{#enumVars}}
@@ -30,9 +29,9 @@ public enum {{classname}} {
   {{/enumVars}}
   {{/allowableValues}}
 
-  private final int value;
+  private final {{{vendorExtensions.enumRawType}}} value;
 
-  {{classname}}(int value) {
+  {{classname}}({{{vendorExtensions.enumRawType}}} value) {
     this.value = value;
   }
 
@@ -42,7 +41,7 @@ public enum {{classname}} {
    * @return the wire value
    */
   @com.fasterxml.jackson.annotation.JsonValue
-  public int getValue() {
+  public {{{vendorExtensions.enumRawType}}} getValue() {
     return value;
   }
 
@@ -64,134 +63,15 @@ public enum {{classname}} {
    * @throws IllegalArgumentException if no constant matches
    */
   @com.fasterxml.jackson.annotation.JsonCreator
-  public static {{classname}} fromValue(int value) {
+  public static {{classname}} fromValue({{{vendorExtensions.enumRawType}}} value) {
     for ({{classname}} b : values()) {
-      if (b.value == value) {
+      {{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsBoolean}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.enumIsBoolean}}{{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsInteger}}if (b.value == value) {{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsBoolean}}if (b.value == value) {{/vendorExtensions.enumIsBoolean}}{
         return b;
       }
     }
     throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{classname}}");
   }
 }
-{{/isInteger}}
-{{^isInteger}}
-{{#isLong}}
-public enum {{classname}} {
-  {{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
-  /** {{#lambda.javadocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.javadocDescription}} */
-  {{/enumDescription}}
-  {{^enumDescription}}
-  /** The {@code {{{value}}}} value. */
-  {{/enumDescription}}
-  {{{name}}}({{{value}}}L){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-  {{/enumVars}}
-  {{/allowableValues}}
-
-  private final long value;
-
-  {{classname}}(long value) {
-    this.value = value;
-  }
-
-  /**
-   * Returns the wire value of this enum constant.
-   *
-   * @return the wire value
-   */
-  @com.fasterxml.jackson.annotation.JsonValue
-  public long getValue() {
-    return value;
-  }
-
-  /**
-   * Returns the wire value, so the string form of a constant is what is sent.
-   *
-   * @return the wire value as a string
-   */
-  @Override
-  public String toString() {
-    return String.valueOf(value);
-  }
-
-  /**
-   * Returns the enum constant for the given wire value.
-   *
-   * @param value the wire value
-   * @return the matching enum constant
-   * @throws IllegalArgumentException if no constant matches
-   */
-  @com.fasterxml.jackson.annotation.JsonCreator
-  public static {{classname}} fromValue(long value) {
-    for ({{classname}} b : values()) {
-      if (b.value == value) {
-        return b;
-      }
-    }
-    throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{classname}}");
-  }
-}
-{{/isLong}}
-{{^isLong}}
-public enum {{classname}} {
-  {{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
-  /** {{#lambda.javadocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.javadocDescription}} */
-  {{/enumDescription}}
-  {{^enumDescription}}
-  /** The {@code {{{value}}}} value. */
-  {{/enumDescription}}
-  {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-  {{/enumVars}}
-  {{/allowableValues}}
-
-  private final String value;
-
-  {{classname}}(String value) {
-    this.value = value;
-  }
-
-  /**
-   * Returns the wire value of this enum constant.
-   *
-   * @return the wire value
-   */
-  @com.fasterxml.jackson.annotation.JsonValue
-  public String getValue() {
-    return value;
-  }
-
-  /**
-   * Returns the wire value, so the string form of a constant is what is sent.
-   *
-   * @return the wire value as a string
-   */
-  @Override
-  public String toString() {
-    return String.valueOf(value);
-  }
-
-  /**
-   * Returns the enum constant for the given wire value.
-   *
-   * @param value the wire value
-   * @return the matching enum constant
-   * @throws IllegalArgumentException if no constant matches
-   */
-  @com.fasterxml.jackson.annotation.JsonCreator
-  public static {{classname}} fromValue(String value) {
-    for ({{classname}} b : values()) {
-      if (b.value.equals(value)) {
-        return b;
-      }
-    }
-    throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{classname}}");
-  }
-}
-{{/isLong}}
-{{/isInteger}}
 {{/isEnum}}
 {{^isEnum}}
 {{#vendorExtensions.isTuple}}
@@ -372,7 +252,7 @@ public class {{classname}} {
    * @return {@code true} when the wrapped variant is a {@code {{{dataType}}}}
    */
   public boolean is{{vendorExtensions.variantName}}() {
-    return actualInstance instanceof {{{dataType}}};
+    return {{#vendorExtensions.isObjectVariant}}actualInstance != null{{/vendorExtensions.isObjectVariant}}{{^vendorExtensions.isObjectVariant}}actualInstance instanceof {{{dataType}}}{{/vendorExtensions.isObjectVariant}};
   }
 
   /**
@@ -381,9 +261,16 @@ public class {{classname}} {
    * @return the variant, or empty when this union holds another variant
    */
   public java.util.Optional<{{{dataType}}}> as{{vendorExtensions.variantName}}() {
+{{#vendorExtensions.isObjectVariant}}
+    return actualInstance != null
+        ? java.util.Optional.of(actualInstance)
+        : java.util.Optional.empty();
+{{/vendorExtensions.isObjectVariant}}
+{{^vendorExtensions.isObjectVariant}}
     return actualInstance instanceof {{{dataType}}} variant
         ? java.util.Optional.of(variant)
         : java.util.Optional.empty();
+{{/vendorExtensions.isObjectVariant}}
   }
 {{/vendorExtensions.isPlainVariant}}
 {{/composedSchemas.oneOf}}
@@ -608,7 +495,7 @@ public class {{classname}} {
    * @return {@code true} when a retained variant is a {@code {{{dataType}}}}
    */
   public boolean is{{vendorExtensions.variantName}}() {
-    return matchedInstances.stream().anyMatch(instance -> instance instanceof {{{dataType}}});
+    return matchedInstances.stream().anyMatch(instance -> {{#vendorExtensions.isObjectVariant}}instance != null{{/vendorExtensions.isObjectVariant}}{{^vendorExtensions.isObjectVariant}}instance instanceof {{{dataType}}}{{/vendorExtensions.isObjectVariant}});
   }
 
   /**
@@ -618,9 +505,16 @@ public class {{classname}} {
    */
   public java.util.Optional<{{{dataType}}}> as{{vendorExtensions.variantName}}() {
     for (Object instance : matchedInstances) {
+{{#vendorExtensions.isObjectVariant}}
+      if (instance != null) {
+        return java.util.Optional.of(instance);
+      }
+{{/vendorExtensions.isObjectVariant}}
+{{^vendorExtensions.isObjectVariant}}
       if (instance instanceof {{{dataType}}} variant) {
         return java.util.Optional.of(variant);
       }
+{{/vendorExtensions.isObjectVariant}}
     }
     return java.util.Optional.empty();
   }
@@ -818,7 +712,6 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#isEnum}}
 
   /** Allowed values for the {@code {{name}}} property. */
-{{#isInteger}}
   public enum {{enumName}} {
     {{#allowableValues}}
     {{#enumVars}}
@@ -832,9 +725,9 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
     {{/enumVars}}
     {{/allowableValues}}
 
-    private final int value;
+    private final {{{vendorExtensions.enumRawType}}} value;
 
-    {{enumName}}(int value) {
+    {{enumName}}({{{vendorExtensions.enumRawType}}} value) {
       this.value = value;
     }
 
@@ -844,7 +737,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
      * @return the wire value
      */
     @JsonValue
-    public int getValue() {
+    public {{{vendorExtensions.enumRawType}}} getValue() {
       return value;
     }
 
@@ -866,134 +759,15 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
      * @throws IllegalArgumentException if no constant matches
      */
     @JsonCreator
-    public static {{enumName}} fromValue(int value) {
+    public static {{enumName}} fromValue({{{vendorExtensions.enumRawType}}} value) {
       for ({{enumName}} b : values()) {
-        if (b.value == value) {
+        {{^vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsBoolean}}if (java.util.Objects.equals(b.value, value)) {{/vendorExtensions.enumIsBoolean}}{{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsInteger}}if (b.value == value) {{/vendorExtensions.enumIsInteger}}{{#vendorExtensions.enumIsBoolean}}if (b.value == value) {{/vendorExtensions.enumIsBoolean}}{
           return b;
         }
       }
       throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{enumName}}");
     }
   }
-{{/isInteger}}
-{{^isInteger}}
-{{#isLong}}
-  public enum {{enumName}} {
-    {{#allowableValues}}
-    {{#enumVars}}
-    {{#enumDescription}}
-    /** {{#lambda.javadocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.javadocDescription}} */
-    {{/enumDescription}}
-    {{^enumDescription}}
-    /** The {@code {{{value}}}} value. */
-    {{/enumDescription}}
-    {{{name}}}({{{value}}}L){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/enumVars}}
-    {{/allowableValues}}
-
-    private final long value;
-
-    {{enumName}}(long value) {
-      this.value = value;
-    }
-
-    /**
-     * Returns the wire value of this enum constant.
-     *
-     * @return the wire value
-     */
-    @JsonValue
-    public long getValue() {
-      return value;
-    }
-
-    /**
-     * Returns the wire value, so the string form of a constant is what is sent.
-     *
-     * @return the wire value as a string
-     */
-    @Override
-    public String toString() {
-      return String.valueOf(value);
-    }
-
-    /**
-     * Returns the enum constant for the given wire value.
-     *
-     * @param value the wire value
-     * @return the matching enum constant
-     * @throws IllegalArgumentException if no constant matches
-     */
-    @JsonCreator
-    public static {{enumName}} fromValue(long value) {
-      for ({{enumName}} b : values()) {
-        if (b.value == value) {
-          return b;
-        }
-      }
-      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{enumName}}");
-    }
-  }
-{{/isLong}}
-{{^isLong}}
-  public enum {{enumName}} {
-    {{#allowableValues}}
-    {{#enumVars}}
-    {{#enumDescription}}
-    /** {{#lambda.javadocDescription}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.javadocDescription}} */
-    {{/enumDescription}}
-    {{^enumDescription}}
-    /** The {@code {{{value}}}} value. */
-    {{/enumDescription}}
-    {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-    {{/enumVars}}
-    {{/allowableValues}}
-
-    private final String value;
-
-    {{enumName}}(String value) {
-      this.value = value;
-    }
-
-    /**
-     * Returns the wire value of this enum constant.
-     *
-     * @return the wire value
-     */
-    @JsonValue
-    public String getValue() {
-      return value;
-    }
-
-    /**
-     * Returns the wire value, so the string form of a constant is what is sent.
-     *
-     * @return the wire value as a string
-     */
-    @Override
-    public String toString() {
-      return String.valueOf(value);
-    }
-
-    /**
-     * Returns the enum constant for the given wire value.
-     *
-     * @param value the wire value
-     * @return the matching enum constant
-     * @throws IllegalArgumentException if no constant matches
-     */
-    @JsonCreator
-    public static {{enumName}} fromValue(String value) {
-      for ({{enumName}} b : values()) {
-        if (b.value.equals(value)) {
-          return b;
-        }
-      }
-      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum {{enumName}}");
-    }
-  }
-{{/isLong}}
-{{/isInteger}}
 {{/isEnum}}
 {{/vars}}
 

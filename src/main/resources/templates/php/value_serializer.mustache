@@ -2,6 +2,7 @@
 namespace {{invokerPackage}};
 
 use {{invokerPackage}}\Errors\SerializationException;
+use Symfony\Component\Serializer\Exception\NotNormalizableValueException;
 
 /**
  * Serializes parameter values for HTTP requests based on their location and format.
@@ -703,5 +704,33 @@ final class ValueSerializer
                 "Parameter '$paramName' has a nested value under '$key', which cannot be written in this style"
             );
         }
+    }
+
+    /**
+     * The JSON number or boolean that a pure enum (one with no backing type) is written as: its value().
+     */
+    public static function pureEnumToWire(mixed $case): float|bool
+    {
+        \assert($case instanceof \UnitEnum && method_exists($case, 'value'));
+
+        return $case->value();
+    }
+
+    /**
+     * Reads a pure enum back from the JSON number or boolean it is written as, through its tryFrom().
+     *
+     * @throws NotNormalizableValueException when the value is not a number or boolean, or no case has it
+     */
+    public static function pureEnumFromWire(string $type, mixed $data): \UnitEnum
+    {
+        if (!is_int($data) && !is_float($data) && !is_bool($data)) {
+            throw new NotNormalizableValueException(sprintf('Expected a number or boolean for enum %s.', $type));
+        }
+        $case = $type::tryFrom($data);
+        if ($case === null) {
+            throw new NotNormalizableValueException(sprintf('%s is not a valid value for enum %s.', json_encode($data), $type));
+        }
+
+        return $case;
     }
 }

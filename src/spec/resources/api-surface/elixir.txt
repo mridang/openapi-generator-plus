@@ -140,6 +140,9 @@
 @callback PetstoreClient.Api.PetApiBehaviour.register_pet_webhook!(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(), keyword()) :: nil
 @callback PetstoreClient.Api.PetApiBehaviour.register_pet_webhook(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(), keyword()) :: {:ok, nil} | {:error, Exception.t()}
 @callback PetstoreClient.Api.PetApiBehaviour.register_pet_webhook_with_http_info(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(), keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+@callback PetstoreClient.Api.PetApiBehaviour.schedule_pet_reminder!(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Api.Options.SchedulePetReminderOptions.t(), PetstoreClient.Models.PetLabel.t() | nil, keyword()) :: nil
+@callback PetstoreClient.Api.PetApiBehaviour.schedule_pet_reminder(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Api.Options.SchedulePetReminderOptions.t(), PetstoreClient.Models.PetLabel.t() | nil, keyword()) :: {:ok, nil} | {:error, Exception.t()}
+@callback PetstoreClient.Api.PetApiBehaviour.schedule_pet_reminder_with_http_info(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Api.Options.SchedulePetReminderOptions.t(), PetstoreClient.Models.PetLabel.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 @callback PetstoreClient.Api.PetApiBehaviour.set_pet_avatar!(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Models.SetPetAvatarRequest.t(), PetstoreClient.Api.Options.SetPetAvatarOptions.t() | nil, keyword()) :: nil
 @callback PetstoreClient.Api.PetApiBehaviour.set_pet_avatar(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.Models.SetPetAvatarRequest.t(), PetstoreClient.Api.Options.SetPetAvatarOptions.t() | nil, keyword()) :: {:ok, nil} | {:error, Exception.t()}
 @callback PetstoreClient.Api.PetApiBehaviour.set_pet_avatar_jpeg!(PetstoreClient.Api.PetApi.t(), integer(), PetstoreClient.BodySource.t(), PetstoreClient.Api.Options.SetPetAvatarJpegOptions.t() | nil, keyword()) :: nil
@@ -390,6 +393,7 @@
 @type PetstoreClient.Api.Options.RecordPetCatalogEntryOptions.t() :: %PetstoreClient.Api.Options.RecordPetCatalogEntryOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.RegisterPetWebhookOptions.t() :: %PetstoreClient.Api.Options.RegisterPetWebhookOptions{callback_uri: String.t(), filter: any() | nil, headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil, url: String.t()}
 @type PetstoreClient.Api.Options.ReserveStockOptions.t() :: %PetstoreClient.Api.Options.ReserveStockOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
+@type PetstoreClient.Api.Options.SchedulePetReminderOptions.t() :: %PetstoreClient.Api.Options.SchedulePetReminderOptions{channel: String.t(), headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, snooze_minutes: integer() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.SearchStoreOptions.t() :: %PetstoreClient.Api.Options.SearchStoreOptions{at: Time.t() | nil, headers: %{optional(String.t()) => String.t()} | nil, labels: [String.t()] | nil, max_retries: non_neg_integer() | nil, q: PetstoreClient.Models.PhotoMetadata.t() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil, x_filter: map() | nil}
 @type PetstoreClient.Api.Options.SetPetAvatarJpegOptions.t() :: %PetstoreClient.Api.Options.SetPetAvatarJpegOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
 @type PetstoreClient.Api.Options.SetPetAvatarOptions.t() :: %PetstoreClient.Api.Options.SetPetAvatarOptions{headers: %{optional(String.t()) => String.t()} | nil, max_retries: non_neg_integer() | nil, raw_query: String.t() | nil, timeout: pos_integer() | nil}
@@ -491,8 +495,11 @@
 @type PetstoreClient.Models.Adoption.t() :: %PetstoreClient.Models.Adoption{adopted_at: DateTime.t(), class: PetstoreClient.Models.Adoption.ClassEnum.t() | nil, coverage: PetstoreClient.Models.Coverage.t() | nil, fee_usd: float() | nil, home_visit: boolean(), id: String.t(), object: String.t() | nil, pet_id: integer(), status: PetstoreClient.Models.Adoption.StatusEnum.t(), type: String.t() | nil}
 @type PetstoreClient.Models.AdoptionOutcome.t() :: %PetstoreClient.Models.AdoptionOutcome{result: PetstoreClient.Models.AdoptionResult.t()}
 @type PetstoreClient.Models.AdoptionResult.t() :: term()
+@type PetstoreClient.Models.Allowance.ConfirmedEnum.t() :: :_true
 @type PetstoreClient.Models.Allowance.GradeEnum.t() :: :number_1 | :number_2 | :number_3
-@type PetstoreClient.Models.Allowance.t() :: %PetstoreClient.Models.Allowance{by_group: %{required(String.t()) => [AllowanceTier]} | nil, codes: [String.t()] | nil, count: integer() | nil, grade: PetstoreClient.Models.Allowance.GradeEnum.t() | nil, label: String.t() | nil, limits: %{required(String.t()) => integer()} | nil, parts: [PetstoreClient.Models.AllowanceTier.t()] | nil, ratio: float() | nil, reference: PetstoreClient.Models.Reference.t() | nil, references_by_name: %{required(String.t()) => Reference} | nil, rows: [[PetstoreClient.Models.AllowanceTier.t()]] | nil, step: integer() | nil, tier: PetstoreClient.Models.AllowanceTier.t() | nil}
+@type PetstoreClient.Models.Allowance.OffsetEnum.t() :: :number_minus_1 | :number_0 | :number_1
+@type PetstoreClient.Models.Allowance.WeightEnum.t() :: :number_0_dot_5 | :number_1_dot_0 | :number_2_dot_5
+@type PetstoreClient.Models.Allowance.t() :: %PetstoreClient.Models.Allowance{by_group: %{required(String.t()) => [AllowanceTier]} | nil, codes: [String.t()] | nil, confirmed: PetstoreClient.Models.Allowance.ConfirmedEnum.t() | nil, count: integer() | nil, grade: PetstoreClient.Models.Allowance.GradeEnum.t() | nil, label: String.t() | nil, limits: %{required(String.t()) => integer()} | nil, offset: PetstoreClient.Models.Allowance.OffsetEnum.t() | nil, parts: [PetstoreClient.Models.AllowanceTier.t()] | nil, ratio: float() | nil, reference: PetstoreClient.Models.Reference.t() | nil, references_by_name: %{required(String.t()) => Reference} | nil, rows: [[PetstoreClient.Models.AllowanceTier.t()]] | nil, step: integer() | nil, tier: PetstoreClient.Models.AllowanceTier.t() | nil, weight: PetstoreClient.Models.Allowance.WeightEnum.t() | nil}
 @type PetstoreClient.Models.AllowanceTier.t() :: %PetstoreClient.Models.AllowanceTier{extras: %{required(String.t()) => String.t()} | nil, level: integer() | nil, meta: map() | nil, name: String.t() | nil, note: String.t() | nil, serial: integer() | nil, tags: [String.t()] | nil}
 @type PetstoreClient.Models.ApiResponse.t() :: %PetstoreClient.Models.ApiResponse{code: integer() | nil, message: String.t() | nil, type: String.t() | nil}
 @type PetstoreClient.Models.ApprovedAdoption.t() :: %PetstoreClient.Models.ApprovedAdoption{adoption_id: String.t(), approved_at: DateTime.t(), outcome: String.t()}
@@ -520,6 +527,9 @@
 @type PetstoreClient.Models.Freeform.t() :: %PetstoreClient.Models.Freeform{additional_properties: %{required(String.t()) => any()}, label: String.t() | nil}
 @type PetstoreClient.Models.FulfilmentState.t() :: :pending | :shipped
 @type PetstoreClient.Models.GeoPoint.t() :: {float(), float(), String.t()}
+@type PetstoreClient.Models.LabelFilter.t() :: term()
+@type PetstoreClient.Models.LabelMatch.t() :: %PetstoreClient.Models.LabelMatch{label: String.t()}
+@type PetstoreClient.Models.LabelNot.t() :: %PetstoreClient.Models.LabelNot{_not: PetstoreClient.Models.LabelFilter.t()}
 @type PetstoreClient.Models.Ledger.t() :: %PetstoreClient.Models.Ledger{entry_id: integer(), entry_ids: [integer()] | nil}
 @type PetstoreClient.Models.Letter.t() :: %PetstoreClient.Models.Letter{kind: String.t(), pages: integer() | nil, route: PetstoreClient.Models.LetterRoute.t() | nil}
 @type PetstoreClient.Models.LetterRoute.t() :: {String.t(), integer()}
@@ -770,6 +780,9 @@ def PetstoreClient.Api.PetApi.record_pet_catalog_entry_with_http_info/5 (t(), in
 def PetstoreClient.Api.PetApi.register_pet_webhook!/4 (t(), integer(), PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(), keyword()) :: nil
 def PetstoreClient.Api.PetApi.register_pet_webhook/4 (t(), integer(), PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(), keyword()) :: {:ok, nil} | {:error, Exception.t()}
 def PetstoreClient.Api.PetApi.register_pet_webhook_with_http_info/4 (t(), integer(), PetstoreClient.Api.Options.RegisterPetWebhookOptions.t(), keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+def PetstoreClient.Api.PetApi.schedule_pet_reminder!/5 (t(), integer(), PetstoreClient.Api.Options.SchedulePetReminderOptions.t(), PetstoreClient.Models.PetLabel.t() | nil, keyword()) :: nil
+def PetstoreClient.Api.PetApi.schedule_pet_reminder/5 (t(), integer(), PetstoreClient.Api.Options.SchedulePetReminderOptions.t(), PetstoreClient.Models.PetLabel.t() | nil, keyword()) :: {:ok, nil} | {:error, Exception.t()}
+def PetstoreClient.Api.PetApi.schedule_pet_reminder_with_http_info/5 (t(), integer(), PetstoreClient.Api.Options.SchedulePetReminderOptions.t(), PetstoreClient.Models.PetLabel.t() | nil, keyword()) :: {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 def PetstoreClient.Api.PetApi.set_pet_avatar!/5 (t(), integer(), PetstoreClient.Models.SetPetAvatarRequest.t(), PetstoreClient.Api.Options.SetPetAvatarOptions.t() | nil, keyword()) :: nil
 def PetstoreClient.Api.PetApi.set_pet_avatar/5 (t(), integer(), PetstoreClient.Models.SetPetAvatarRequest.t(), PetstoreClient.Api.Options.SetPetAvatarOptions.t() | nil, keyword()) :: {:ok, nil} | {:error, Exception.t()}
 def PetstoreClient.Api.PetApi.set_pet_avatar_jpeg!/5 (t(), integer(), PetstoreClient.BodySource.t(), PetstoreClient.Api.Options.SetPetAvatarJpegOptions.t() | nil, keyword()) :: nil
@@ -1127,12 +1140,28 @@ def PetstoreClient.Models.AdoptionResult.openapi_discriminator_mapping/0
 def PetstoreClient.Models.AdoptionResult.openapi_discriminator_name/0
 def PetstoreClient.Models.AdoptionResult.openapi_one_of/0 () :: [:ApprovedAdoption | :RejectedAdoption, ...]
 def PetstoreClient.Models.AdoptionResult.rejected_adoption?/1 (t()) :: boolean()
+def PetstoreClient.Models.Allowance.ConfirmedEnum._true/0
+def PetstoreClient.Models.Allowance.ConfirmedEnum.all_values/0 () :: [t(), ...]
+def PetstoreClient.Models.Allowance.ConfirmedEnum.from_value/1 (term()) :: t() | {:error, term()}
+def PetstoreClient.Models.Allowance.ConfirmedEnum.value/1 (t()) :: true
 def PetstoreClient.Models.Allowance.GradeEnum.all_values/0 () :: [t(), ...]
 def PetstoreClient.Models.Allowance.GradeEnum.from_value/1 (term()) :: t() | {:error, term()}
 def PetstoreClient.Models.Allowance.GradeEnum.number_1/0
 def PetstoreClient.Models.Allowance.GradeEnum.number_2/0
 def PetstoreClient.Models.Allowance.GradeEnum.number_3/0
 def PetstoreClient.Models.Allowance.GradeEnum.value/1 (t()) :: 1 | 2 | 3
+def PetstoreClient.Models.Allowance.OffsetEnum.all_values/0 () :: [t(), ...]
+def PetstoreClient.Models.Allowance.OffsetEnum.from_value/1 (term()) :: t() | {:error, term()}
+def PetstoreClient.Models.Allowance.OffsetEnum.number_0/0
+def PetstoreClient.Models.Allowance.OffsetEnum.number_1/0
+def PetstoreClient.Models.Allowance.OffsetEnum.number_minus_1/0
+def PetstoreClient.Models.Allowance.OffsetEnum.value/1 (t()) :: -1 | 0 | 1
+def PetstoreClient.Models.Allowance.WeightEnum.all_values/0 () :: [t(), ...]
+def PetstoreClient.Models.Allowance.WeightEnum.from_value/1 (term()) :: t() | {:error, term()}
+def PetstoreClient.Models.Allowance.WeightEnum.number_0_dot_5/0
+def PetstoreClient.Models.Allowance.WeightEnum.number_1_dot_0/0
+def PetstoreClient.Models.Allowance.WeightEnum.number_2_dot_5/0
+def PetstoreClient.Models.Allowance.WeightEnum.value/1 (t()) :: float()
 def PetstoreClient.Models.Allowance.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Allowance.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.Allowance.json_key_order/0 () :: [String.t()]
@@ -1308,6 +1337,26 @@ def PetstoreClient.Models.FulfilmentState.value/1 (t()) :: String.t()
 def PetstoreClient.Models.GeoPoint.build/1 (term()) :: t()
 def PetstoreClient.Models.GeoPoint.serialize/1 (t()) :: [term()]
 def PetstoreClient.Models.GeoPoint.tuple_arity/0 () :: 3
+def PetstoreClient.Models.LabelFilter.as_label_match/1 (t()) :: PetstoreClient.Models.LabelMatch.t() | nil
+def PetstoreClient.Models.LabelFilter.as_label_not/1 (t()) :: PetstoreClient.Models.LabelNot.t() | nil
+def PetstoreClient.Models.LabelFilter.build/1 (term()) :: term()
+def PetstoreClient.Models.LabelFilter.from_label_match/1 (PetstoreClient.Models.LabelMatch.t()) :: PetstoreClient.Models.LabelMatch.t()
+def PetstoreClient.Models.LabelFilter.from_label_not/1 (PetstoreClient.Models.LabelNot.t()) :: PetstoreClient.Models.LabelNot.t()
+def PetstoreClient.Models.LabelFilter.label_match?/1 (t()) :: boolean()
+def PetstoreClient.Models.LabelFilter.label_not?/1 (t()) :: boolean()
+def PetstoreClient.Models.LabelFilter.openapi_one_of/0 () :: [atom(), ...]
+def PetstoreClient.Models.LabelMatch.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.LabelMatch.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.LabelMatch.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.LabelMatch.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.LabelMatch.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.LabelMatch.required_nullable_fields/0 () :: [String.t()]
+def PetstoreClient.Models.LabelNot.attribute_map/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.LabelNot.json_key_map/0 () :: %{required(String.t()) => atom()}
+def PetstoreClient.Models.LabelNot.json_key_order/0 () :: [String.t()]
+def PetstoreClient.Models.LabelNot.openapi_types/0 () :: %{required(atom()) => String.t()}
+def PetstoreClient.Models.LabelNot.required_fields/0 () :: [String.t()]
+def PetstoreClient.Models.LabelNot.required_nullable_fields/0 () :: [String.t()]
 def PetstoreClient.Models.Ledger.attribute_map/0 () :: %{required(atom()) => String.t()}
 def PetstoreClient.Models.Ledger.json_key_map/0 () :: %{required(String.t()) => atom()}
 def PetstoreClient.Models.Ledger.json_key_order/0 () :: [String.t()]
@@ -1981,6 +2030,7 @@ defmodule PetstoreClient.Api.Options.ReadPetAsMachineOptions
 defmodule PetstoreClient.Api.Options.RecordPetCatalogEntryOptions
 defmodule PetstoreClient.Api.Options.RegisterPetWebhookOptions
 defmodule PetstoreClient.Api.Options.ReserveStockOptions
+defmodule PetstoreClient.Api.Options.SchedulePetReminderOptions
 defmodule PetstoreClient.Api.Options.SearchStoreOptions
 defmodule PetstoreClient.Api.Options.SetPetAvatarJpegOptions
 defmodule PetstoreClient.Api.Options.SetPetAvatarOptions
@@ -2113,7 +2163,10 @@ defmodule PetstoreClient.Models.Adoption.StatusEnum
 defmodule PetstoreClient.Models.AdoptionOutcome
 defmodule PetstoreClient.Models.AdoptionResult
 defmodule PetstoreClient.Models.Allowance
+defmodule PetstoreClient.Models.Allowance.ConfirmedEnum
 defmodule PetstoreClient.Models.Allowance.GradeEnum
+defmodule PetstoreClient.Models.Allowance.OffsetEnum
+defmodule PetstoreClient.Models.Allowance.WeightEnum
 defmodule PetstoreClient.Models.AllowanceTier
 defmodule PetstoreClient.Models.ApiResponse
 defmodule PetstoreClient.Models.ApprovedAdoption
@@ -2141,6 +2194,9 @@ defmodule PetstoreClient.Models.Error
 defmodule PetstoreClient.Models.Freeform
 defmodule PetstoreClient.Models.FulfilmentState
 defmodule PetstoreClient.Models.GeoPoint
+defmodule PetstoreClient.Models.LabelFilter
+defmodule PetstoreClient.Models.LabelMatch
+defmodule PetstoreClient.Models.LabelNot
 defmodule PetstoreClient.Models.Ledger
 defmodule PetstoreClient.Models.Letter
 defmodule PetstoreClient.Models.LetterRoute
@@ -2322,7 +2378,7 @@ defstruct PetstoreClient.Errors.UnsupportedMediaTypeError [:__exception__, :caus
 defstruct PetstoreClient.Errors.UpstreamFailureError [:__exception__, :cause, :error_body, :message, :request_method, :request_path, :response_body, :response_headers, :status_code]
 defstruct PetstoreClient.JsonLinesStream [:counters, :decoder, :headers, :max_bytes, :record_separated, :source, :status_code]
 defstruct PetstoreClient.Models.Account [:id, :password, :username]
-defstruct PetstoreClient.Models.Allowance [:by_group, :codes, :count, :grade, :label, :limits, :parts, :ratio, :reference, :references_by_name, :rows, :step, :tier]
+defstruct PetstoreClient.Models.Allowance [:by_group, :codes, :confirmed, :count, :grade, :label, :limits, :offset, :parts, :ratio, :reference, :references_by_name, :rows, :step, :tier, :weight]
 defstruct PetstoreClient.Models.AllowanceTier [:extras, :level, :meta, :name, :note, :serial, :tags]
 defstruct PetstoreClient.Models.Category [:annotation, :id, :name, :type]
 defstruct PetstoreClient.Models.EdgeCases [:_and, :_false, :_not, :_or, :_true, :class, :cutoff, :expires_at, :favorite_color, :free_form_any, :last_error, :n2fa, :null, :outcome, :permissions_note, :phase, :retry_after, :return, :separator, :slug]

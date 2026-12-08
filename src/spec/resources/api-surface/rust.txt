@@ -89,6 +89,8 @@ async fn petstore::api::PetApi::record_pet_catalog_entry(&self, i64, petstore::m
 async fn petstore::api::PetApi::record_pet_catalog_entry_with_http_info(&self, i64, petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, Option<&petstore::api::options::RecordPetCatalogEntryOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::register_pet_webhook(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::register_pet_webhook_with_http_info(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
+async fn petstore::api::PetApi::schedule_pet_reminder(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> Result<(), petstore::errors::Error>
+async fn petstore::api::PetApi::schedule_pet_reminder_with_http_info(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar(&self, i64, petstore::models::SetPetAvatarRequest, Option<&petstore::api::options::SetPetAvatarOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar_jpeg(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar_jpeg_with_http_info(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
@@ -212,7 +214,10 @@ enum petstore::errors::OAuth2AuthorizationCodeError
 enum petstore::models::AdoptionClassEnum
 enum petstore::models::AdoptionResult
 enum petstore::models::AdoptionStatusEnum
+enum petstore::models::AllowanceConfirmedEnum
 enum petstore::models::AllowanceGradeEnum
+enum petstore::models::AllowanceOffsetEnum
+enum petstore::models::AllowanceWeightEnum
 enum petstore::models::Availability
 enum petstore::models::Bucket
 enum petstore::models::Color
@@ -221,6 +226,7 @@ enum petstore::models::DefaultsModeEnum
 enum petstore::models::DefaultsModesEnum
 enum petstore::models::EdgeCasesPhaseEnum
 enum petstore::models::FulfilmentState
+enum petstore::models::LabelFilter
 enum petstore::models::OrderStatusEnum
 enum petstore::models::Parcel
 enum petstore::models::PetFood
@@ -621,6 +627,12 @@ field petstore::api::options::ReserveStockOptions::headers: HashMap<String, Stri
 field petstore::api::options::ReserveStockOptions::max_retries: Option<u32>
 field petstore::api::options::ReserveStockOptions::raw_query: Option<String>
 field petstore::api::options::ReserveStockOptions::timeout: Option<Duration>
+field petstore::api::options::SchedulePetReminderOptions::channel: String
+field petstore::api::options::SchedulePetReminderOptions::headers: HashMap<String, String>
+field petstore::api::options::SchedulePetReminderOptions::max_retries: Option<u32>
+field petstore::api::options::SchedulePetReminderOptions::raw_query: Option<String>
+field petstore::api::options::SchedulePetReminderOptions::snooze_minutes: Option<i64>
+field petstore::api::options::SchedulePetReminderOptions::timeout: Option<Duration>
 field petstore::api::options::SearchStoreOptions::at: Option<chrono::NaiveTime>
 field petstore::api::options::SearchStoreOptions::headers: HashMap<String, String>
 field petstore::api::options::SearchStoreOptions::labels: Option<Vec<String>>
@@ -743,10 +755,12 @@ field petstore::models::Adoption::type: Option<String>
 field petstore::models::AdoptionOutcome::result: petstore::models::AdoptionResult
 field petstore::models::Allowance::by_group: Option<HashMap<String, Vec<petstore::models::AllowanceTier>>>
 field petstore::models::Allowance::codes: Option<Vec<String>>
+field petstore::models::Allowance::confirmed: Option<petstore::models::AllowanceConfirmedEnum>
 field petstore::models::Allowance::count: Option<i32>
 field petstore::models::Allowance::grade: Option<petstore::models::AllowanceGradeEnum>
 field petstore::models::Allowance::label: Option<String>
 field petstore::models::Allowance::limits: Option<HashMap<String, i32>>
+field petstore::models::Allowance::offset: Option<petstore::models::AllowanceOffsetEnum>
 field petstore::models::Allowance::parts: Option<Vec<petstore::models::AllowanceTier>>
 field petstore::models::Allowance::ratio: Option<f64>
 field petstore::models::Allowance::reference: Option<petstore::models::Reference>
@@ -754,6 +768,7 @@ field petstore::models::Allowance::references_by_name: Option<HashMap<String, pe
 field petstore::models::Allowance::rows: Option<Vec<Vec<petstore::models::AllowanceTier>>>
 field petstore::models::Allowance::step: Option<i32>
 field petstore::models::Allowance::tier: Option<petstore::models::AllowanceTier>
+field petstore::models::Allowance::weight: Option<petstore::models::AllowanceWeightEnum>
 field petstore::models::AllowanceTier::extras: Option<HashMap<String, String>>
 field petstore::models::AllowanceTier::level: Option<i32>
 field petstore::models::AllowanceTier::meta: Option<petstore::JsonValue>
@@ -843,6 +858,8 @@ field petstore::models::Error::code: Option<i32>
 field petstore::models::Error::message: Option<String>
 field petstore::models::Freeform::additional_properties: HashMap<String, petstore::JsonValue>
 field petstore::models::Freeform::label: Option<String>
+field petstore::models::LabelMatch::label: String
+field petstore::models::LabelNot::not: Box<petstore::models::LabelFilter>
 field petstore::models::Ledger::entry_id: i64
 field petstore::models::Ledger::entry_ids: Option<Vec<i64>>
 field petstore::models::Letter::kind: String
@@ -1342,6 +1359,8 @@ fn petstore::api::PetApiTrait::record_pet_catalog_entry(&self, i64, petstore::mo
 fn petstore::api::PetApiTrait::record_pet_catalog_entry_with_http_info(&self, i64, petstore::models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, Option<&petstore::api::options::RecordPetCatalogEntryOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::register_pet_webhook(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::register_pet_webhook_with_http_info(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::schedule_pet_reminder(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
+fn petstore::api::PetApiTrait::schedule_pet_reminder_with_http_info(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar(&self, i64, petstore::models::SetPetAvatarRequest, Option<&petstore::api::options::SetPetAvatarOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar_jpeg(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar_jpeg_with_http_info(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
@@ -1871,6 +1890,12 @@ fn petstore::api::options::ReserveStockOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::ReserveStockOptions::new() -> Self
 fn petstore::api::options::ReserveStockOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::ReserveStockOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::new(String) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::snooze_minutes(self, i64) -> Self
+fn petstore::api::options::SchedulePetReminderOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::SearchStoreOptions::at(self, chrono::NaiveTime) -> Self
 fn petstore::api::options::SearchStoreOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::SearchStoreOptions::labels(self, Vec<String>) -> Self
@@ -2161,10 +2186,12 @@ fn petstore::models::AdoptionOutcome::with_result(self, petstore::models::Adopti
 fn petstore::models::Allowance::new() -> Self
 fn petstore::models::Allowance::with_by_group(self, HashMap<String, Vec<petstore::models::AllowanceTier>>) -> Self
 fn petstore::models::Allowance::with_codes(self, Vec<String>) -> Self
+fn petstore::models::Allowance::with_confirmed(self, petstore::models::AllowanceConfirmedEnum) -> Self
 fn petstore::models::Allowance::with_count(self, i32) -> Self
 fn petstore::models::Allowance::with_grade(self, petstore::models::AllowanceGradeEnum) -> Self
 fn petstore::models::Allowance::with_label(self, String) -> Self
 fn petstore::models::Allowance::with_limits(self, HashMap<String, i32>) -> Self
+fn petstore::models::Allowance::with_offset(self, petstore::models::AllowanceOffsetEnum) -> Self
 fn petstore::models::Allowance::with_parts(self, Vec<petstore::models::AllowanceTier>) -> Self
 fn petstore::models::Allowance::with_ratio(self, f64) -> Self
 fn petstore::models::Allowance::with_reference(self, petstore::models::Reference) -> Self
@@ -2172,7 +2199,10 @@ fn petstore::models::Allowance::with_references_by_name(self, HashMap<String, pe
 fn petstore::models::Allowance::with_rows(self, Vec<Vec<petstore::models::AllowanceTier>>) -> Self
 fn petstore::models::Allowance::with_step(self, i32) -> Self
 fn petstore::models::Allowance::with_tier(self, petstore::models::AllowanceTier) -> Self
+fn petstore::models::Allowance::with_weight(self, petstore::models::AllowanceWeightEnum) -> Self
+fn petstore::models::AllowanceConfirmedEnum::all_values() -> Vec<petstore::models::AllowanceConfirmedEnum>
 fn petstore::models::AllowanceGradeEnum::all_values() -> Vec<petstore::models::AllowanceGradeEnum>
+fn petstore::models::AllowanceOffsetEnum::all_values() -> Vec<petstore::models::AllowanceOffsetEnum>
 fn petstore::models::AllowanceTier::new() -> Self
 fn petstore::models::AllowanceTier::with_extras(self, HashMap<String, String>) -> Self
 fn petstore::models::AllowanceTier::with_level(self, i32) -> Self
@@ -2181,6 +2211,7 @@ fn petstore::models::AllowanceTier::with_name(self, String) -> Self
 fn petstore::models::AllowanceTier::with_note(self, String) -> Self
 fn petstore::models::AllowanceTier::with_serial(self, i64) -> Self
 fn petstore::models::AllowanceTier::with_tags(self, Vec<String>) -> Self
+fn petstore::models::AllowanceWeightEnum::all_values() -> Vec<petstore::models::AllowanceWeightEnum>
 fn petstore::models::ApiResponse::new() -> Self
 fn petstore::models::ApiResponse::with_code(self, i32) -> Self
 fn petstore::models::ApiResponse::with_message(self, String) -> Self
@@ -2280,6 +2311,10 @@ fn petstore::models::Freeform::new() -> Self
 fn petstore::models::Freeform::with_additional_properties(self, HashMap<String, petstore::JsonValue>) -> Self
 fn petstore::models::Freeform::with_label(self, String) -> Self
 fn petstore::models::FulfilmentState::all_values() -> Vec<petstore::models::FulfilmentState>
+fn petstore::models::LabelMatch::new(String) -> Self
+fn petstore::models::LabelMatch::with_label(self, String) -> Self
+fn petstore::models::LabelNot::new(Box<petstore::models::LabelFilter>) -> Self
+fn petstore::models::LabelNot::with_not(self, Box<petstore::models::LabelFilter>) -> Self
 fn petstore::models::Ledger::new(i64) -> Self
 fn petstore::models::Ledger::with_entry_id(self, i64) -> Self
 fn petstore::models::Ledger::with_entry_ids(self, Vec<i64>) -> Self
@@ -2658,6 +2693,7 @@ impl Clone for petstore::api::options::ReadPetAsMachineOptions
 impl Clone for petstore::api::options::RecordPetCatalogEntryOptions
 impl Clone for petstore::api::options::RegisterPetWebhookOptions
 impl Clone for petstore::api::options::ReserveStockOptions
+impl Clone for petstore::api::options::SchedulePetReminderOptions
 impl Clone for petstore::api::options::SearchStoreOptions
 impl Clone for petstore::api::options::SetPetAvatarJpegOptions
 impl Clone for petstore::api::options::SetPetAvatarOptions
@@ -2727,8 +2763,11 @@ impl Clone for petstore::models::AdoptionOutcome
 impl Clone for petstore::models::AdoptionResult
 impl Clone for petstore::models::AdoptionStatusEnum
 impl Clone for petstore::models::Allowance
+impl Clone for petstore::models::AllowanceConfirmedEnum
 impl Clone for petstore::models::AllowanceGradeEnum
+impl Clone for petstore::models::AllowanceOffsetEnum
 impl Clone for petstore::models::AllowanceTier
+impl Clone for petstore::models::AllowanceWeightEnum
 impl Clone for petstore::models::ApiResponse
 impl Clone for petstore::models::ApprovedAdoption
 impl Clone for petstore::models::AttachPetFilesRequest
@@ -2755,6 +2794,9 @@ impl Clone for petstore::models::Employee
 impl Clone for petstore::models::Error
 impl Clone for petstore::models::Freeform
 impl Clone for petstore::models::FulfilmentState
+impl Clone for petstore::models::LabelFilter
+impl Clone for petstore::models::LabelMatch
+impl Clone for petstore::models::LabelNot
 impl Clone for petstore::models::Ledger
 impl Clone for petstore::models::Letter
 impl Clone for petstore::models::Medication
@@ -2845,6 +2887,7 @@ impl Copy for petstore::auth::oauth::ClientAuthMethod
 impl Copy for petstore::date_time::DateTime
 impl Copy for petstore::errors::OAuth2AuthorizationCodeError
 impl Copy for petstore::models::AllowanceGradeEnum
+impl Copy for petstore::models::AllowanceOffsetEnum
 impl Copy for petstore::models::Bucket
 impl Copy for petstore::models::Priority
 impl Copy for petstore::models::Rank
@@ -2953,6 +2996,7 @@ impl Debug for petstore::api::options::ReadPetAsMachineOptions
 impl Debug for petstore::api::options::RecordPetCatalogEntryOptions
 impl Debug for petstore::api::options::RegisterPetWebhookOptions
 impl Debug for petstore::api::options::ReserveStockOptions
+impl Debug for petstore::api::options::SchedulePetReminderOptions
 impl Debug for petstore::api::options::SearchStoreOptions
 impl Debug for petstore::api::options::SetPetAvatarJpegOptions
 impl Debug for petstore::api::options::SetPetAvatarOptions
@@ -3057,8 +3101,11 @@ impl Debug for petstore::models::AdoptionOutcome
 impl Debug for petstore::models::AdoptionResult
 impl Debug for petstore::models::AdoptionStatusEnum
 impl Debug for petstore::models::Allowance
+impl Debug for petstore::models::AllowanceConfirmedEnum
 impl Debug for petstore::models::AllowanceGradeEnum
+impl Debug for petstore::models::AllowanceOffsetEnum
 impl Debug for petstore::models::AllowanceTier
+impl Debug for petstore::models::AllowanceWeightEnum
 impl Debug for petstore::models::ApiResponse
 impl Debug for petstore::models::ApprovedAdoption
 impl Debug for petstore::models::AttachPetFilesRequest
@@ -3085,6 +3132,9 @@ impl Debug for petstore::models::Employee
 impl Debug for petstore::models::Error
 impl Debug for petstore::models::Freeform
 impl Debug for petstore::models::FulfilmentState
+impl Debug for petstore::models::LabelFilter
+impl Debug for petstore::models::LabelMatch
+impl Debug for petstore::models::LabelNot
 impl Debug for petstore::models::Ledger
 impl Debug for petstore::models::Letter
 impl Debug for petstore::models::Medication
@@ -3280,8 +3330,11 @@ impl Default for petstore::models::Adoption
 impl Default for petstore::models::AdoptionClassEnum
 impl Default for petstore::models::AdoptionStatusEnum
 impl Default for petstore::models::Allowance
+impl Default for petstore::models::AllowanceConfirmedEnum
 impl Default for petstore::models::AllowanceGradeEnum
+impl Default for petstore::models::AllowanceOffsetEnum
 impl Default for petstore::models::AllowanceTier
+impl Default for petstore::models::AllowanceWeightEnum
 impl Default for petstore::models::ApiResponse
 impl Default for petstore::models::ApprovedAdoption
 impl Default for petstore::models::AttachPetFilesRequest
@@ -3308,6 +3361,7 @@ impl Default for petstore::models::Employee
 impl Default for petstore::models::Error
 impl Default for petstore::models::Freeform
 impl Default for petstore::models::FulfilmentState
+impl Default for petstore::models::LabelMatch
 impl Default for petstore::models::Ledger
 impl Default for petstore::models::Letter
 impl Default for petstore::models::Medication
@@ -3478,6 +3532,7 @@ impl Eq for petstore::errors::PaginationError
 impl Eq for petstore::models::AdoptionClassEnum
 impl Eq for petstore::models::AdoptionStatusEnum
 impl Eq for petstore::models::AllowanceGradeEnum
+impl Eq for petstore::models::AllowanceOffsetEnum
 impl Eq for petstore::models::Availability
 impl Eq for petstore::models::Bucket
 impl Eq for petstore::models::Color
@@ -3595,6 +3650,7 @@ impl Hash for petstore::date_time::DateTime
 impl Hash for petstore::models::AdoptionClassEnum
 impl Hash for petstore::models::AdoptionStatusEnum
 impl Hash for petstore::models::AllowanceGradeEnum
+impl Hash for petstore::models::AllowanceOffsetEnum
 impl Hash for petstore::models::Availability
 impl Hash for petstore::models::Bucket
 impl Hash for petstore::models::Color
@@ -3640,8 +3696,11 @@ impl PartialEq for petstore::models::AdoptionOutcome
 impl PartialEq for petstore::models::AdoptionResult
 impl PartialEq for petstore::models::AdoptionStatusEnum
 impl PartialEq for petstore::models::Allowance
+impl PartialEq for petstore::models::AllowanceConfirmedEnum
 impl PartialEq for petstore::models::AllowanceGradeEnum
+impl PartialEq for petstore::models::AllowanceOffsetEnum
 impl PartialEq for petstore::models::AllowanceTier
+impl PartialEq for petstore::models::AllowanceWeightEnum
 impl PartialEq for petstore::models::ApiResponse
 impl PartialEq for petstore::models::ApprovedAdoption
 impl PartialEq for petstore::models::AttachPetFilesRequest
@@ -3668,6 +3727,9 @@ impl PartialEq for petstore::models::Employee
 impl PartialEq for petstore::models::Error
 impl PartialEq for petstore::models::Freeform
 impl PartialEq for petstore::models::FulfilmentState
+impl PartialEq for petstore::models::LabelFilter
+impl PartialEq for petstore::models::LabelMatch
+impl PartialEq for petstore::models::LabelNot
 impl PartialEq for petstore::models::Ledger
 impl PartialEq for petstore::models::Letter
 impl PartialEq for petstore::models::Medication
@@ -3777,8 +3839,11 @@ impl StructuralPartialEq for petstore::models::AdoptionOutcome
 impl StructuralPartialEq for petstore::models::AdoptionResult
 impl StructuralPartialEq for petstore::models::AdoptionStatusEnum
 impl StructuralPartialEq for petstore::models::Allowance
+impl StructuralPartialEq for petstore::models::AllowanceConfirmedEnum
 impl StructuralPartialEq for petstore::models::AllowanceGradeEnum
+impl StructuralPartialEq for petstore::models::AllowanceOffsetEnum
 impl StructuralPartialEq for petstore::models::AllowanceTier
+impl StructuralPartialEq for petstore::models::AllowanceWeightEnum
 impl StructuralPartialEq for petstore::models::ApiResponse
 impl StructuralPartialEq for petstore::models::ApprovedAdoption
 impl StructuralPartialEq for petstore::models::AttachPetFilesRequest
@@ -3805,6 +3870,9 @@ impl StructuralPartialEq for petstore::models::Employee
 impl StructuralPartialEq for petstore::models::Error
 impl StructuralPartialEq for petstore::models::Freeform
 impl StructuralPartialEq for petstore::models::FulfilmentState
+impl StructuralPartialEq for petstore::models::LabelFilter
+impl StructuralPartialEq for petstore::models::LabelMatch
+impl StructuralPartialEq for petstore::models::LabelNot
 impl StructuralPartialEq for petstore::models::Ledger
 impl StructuralPartialEq for petstore::models::Letter
 impl StructuralPartialEq for petstore::models::Medication
@@ -3895,6 +3963,7 @@ impl TrivialClone for petstore::auth::oauth::ClientAuthMethod
 impl TrivialClone for petstore::date_time::DateTime
 impl TrivialClone for petstore::errors::OAuth2AuthorizationCodeError
 impl TrivialClone for petstore::models::AllowanceGradeEnum
+impl TrivialClone for petstore::models::AllowanceOffsetEnum
 impl TrivialClone for petstore::models::Bucket
 impl TrivialClone for petstore::models::Priority
 impl TrivialClone for petstore::models::Rank
@@ -4069,8 +4138,11 @@ impl serde::Serialize for petstore::models::AdoptionOutcome
 impl serde::Serialize for petstore::models::AdoptionResult
 impl serde::Serialize for petstore::models::AdoptionStatusEnum
 impl serde::Serialize for petstore::models::Allowance
+impl serde::Serialize for petstore::models::AllowanceConfirmedEnum
 impl serde::Serialize for petstore::models::AllowanceGradeEnum
+impl serde::Serialize for petstore::models::AllowanceOffsetEnum
 impl serde::Serialize for petstore::models::AllowanceTier
+impl serde::Serialize for petstore::models::AllowanceWeightEnum
 impl serde::Serialize for petstore::models::ApiResponse
 impl serde::Serialize for petstore::models::ApprovedAdoption
 impl serde::Serialize for petstore::models::AttachPetFilesRequest
@@ -4097,6 +4169,9 @@ impl serde::Serialize for petstore::models::Employee
 impl serde::Serialize for petstore::models::Error
 impl serde::Serialize for petstore::models::Freeform
 impl serde::Serialize for petstore::models::FulfilmentState
+impl serde::Serialize for petstore::models::LabelFilter
+impl serde::Serialize for petstore::models::LabelMatch
+impl serde::Serialize for petstore::models::LabelNot
 impl serde::Serialize for petstore::models::Ledger
 impl serde::Serialize for petstore::models::Letter
 impl serde::Serialize for petstore::models::Medication
@@ -4193,8 +4268,11 @@ impl<'de> serde::Deserialize<'de> for petstore::models::AdoptionOutcome
 impl<'de> serde::Deserialize<'de> for petstore::models::AdoptionResult
 impl<'de> serde::Deserialize<'de> for petstore::models::AdoptionStatusEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Allowance
+impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceConfirmedEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceGradeEnum
+impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceOffsetEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceTier
+impl<'de> serde::Deserialize<'de> for petstore::models::AllowanceWeightEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::ApiResponse
 impl<'de> serde::Deserialize<'de> for petstore::models::ApprovedAdoption
 impl<'de> serde::Deserialize<'de> for petstore::models::AttachPetFilesRequest
@@ -4221,6 +4299,9 @@ impl<'de> serde::Deserialize<'de> for petstore::models::Employee
 impl<'de> serde::Deserialize<'de> for petstore::models::Error
 impl<'de> serde::Deserialize<'de> for petstore::models::Freeform
 impl<'de> serde::Deserialize<'de> for petstore::models::FulfilmentState
+impl<'de> serde::Deserialize<'de> for petstore::models::LabelFilter
+impl<'de> serde::Deserialize<'de> for petstore::models::LabelMatch
+impl<'de> serde::Deserialize<'de> for petstore::models::LabelNot
 impl<'de> serde::Deserialize<'de> for petstore::models::Ledger
 impl<'de> serde::Deserialize<'de> for petstore::models::Letter
 impl<'de> serde::Deserialize<'de> for petstore::models::Medication
@@ -4536,6 +4617,7 @@ struct petstore::api::options::ReadPetAsMachineOptions
 struct petstore::api::options::RecordPetCatalogEntryOptions
 struct petstore::api::options::RegisterPetWebhookOptions
 struct petstore::api::options::ReserveStockOptions
+struct petstore::api::options::SchedulePetReminderOptions
 struct petstore::api::options::SearchStoreOptions
 struct petstore::api::options::SetPetAvatarJpegOptions
 struct petstore::api::options::SetPetAvatarOptions
@@ -4649,6 +4731,8 @@ struct petstore::models::EdgeCases
 struct petstore::models::Employee
 struct petstore::models::Error
 struct petstore::models::Freeform
+struct petstore::models::LabelMatch
+struct petstore::models::LabelNot
 struct petstore::models::Ledger
 struct petstore::models::Letter
 struct petstore::models::Medication
@@ -4859,9 +4943,16 @@ variant petstore::models::AdoptionResult::RejectedAdoption(petstore::models::Rej
 variant petstore::models::AdoptionStatusEnum::Approved
 variant petstore::models::AdoptionStatusEnum::Pending
 variant petstore::models::AdoptionStatusEnum::Rejected
+variant petstore::models::AllowanceConfirmedEnum::True
 variant petstore::models::AllowanceGradeEnum::Number1 = 1
 variant petstore::models::AllowanceGradeEnum::Number2 = 2
 variant petstore::models::AllowanceGradeEnum::Number3 = 3
+variant petstore::models::AllowanceOffsetEnum::Number0 = 0
+variant petstore::models::AllowanceOffsetEnum::Number1 = 1
+variant petstore::models::AllowanceOffsetEnum::NumberMinus1 = -1
+variant petstore::models::AllowanceWeightEnum::Number0Dot5
+variant petstore::models::AllowanceWeightEnum::Number1Dot0
+variant petstore::models::AllowanceWeightEnum::Number2Dot5
 variant petstore::models::Availability::AB
 variant petstore::models::Availability::Available
 variant petstore::models::Availability::Eq
@@ -4893,6 +4984,8 @@ variant petstore::models::EdgeCasesPhaseEnum::OUTOFSTOCK
 variant petstore::models::EdgeCasesPhaseEnum::OnHold
 variant petstore::models::FulfilmentState::Pending
 variant petstore::models::FulfilmentState::Shipped
+variant petstore::models::LabelFilter::LabelMatch(petstore::models::LabelMatch)
+variant petstore::models::LabelFilter::LabelNot(petstore::models::LabelNot)
 variant petstore::models::OrderStatusEnum::Approved
 variant petstore::models::OrderStatusEnum::Delivered
 variant petstore::models::OrderStatusEnum::Placed

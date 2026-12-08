@@ -57,7 +57,7 @@ public enum Separator {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Separator fromValue(String value) {
     for (Separator b : values()) {
-      if (b.value.equals(value)) {
+      if (java.util.Objects.equals(b.value, value)) {
         return b;
       }
     }

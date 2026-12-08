@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.swift;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -21,6 +22,10 @@ import java.util.Optional;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -56,6 +61,21 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterSwiftCodegen.class);
+
+    /** Swift has line comments, {@code //}, and block comments; strings are double quoted. */
+    private static final ImportDeriver.Delimiters SWIFT_DELIMITERS =
+            new ImportDeriver.Delimiters("//", "/*", "*/", "\"");
+
+    /**
+     * The import every model and enum file keeps. The template always emits it, and a member of
+     * Foundation (a method on a String or a Date) needs the import in the file, which the identifier
+     * scan cannot see after a dot.
+     */
+    private static final Set<String> SWIFT_NEVER_DROP = Set.of("Foundation");
+
+    /** An import line: {@code import Module} or {@code import Module.Sub}, nothing else on the line. */
+    private static final Pattern IMPORT_LINE =
+            Pattern.compile("import\\s+([A-Za-z_][A-Za-z0-9_.]*)\\s*");
 
     protected String packageName = "OpenApiClient";
     protected String packageVersion = "1.0.0";
@@ -745,6 +765,15 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * A union is an enum that holds its variants by value, so a cycle that passes through a union needs the
+     * indirection on the cycle's property too (the enum and the struct it holds would otherwise have no size).
+     */
+    @Override
+    protected boolean recursesThroughUnionVariants() {
+        return true;
+    }
+
+    /**
      * Flags a recursive model property so the model template stores it behind an
      * {@code @Indirect} reference. Read in the template as
      * {@code vendorExtensions.isSelfRecursive}. Idempotent.
@@ -881,6 +910,27 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected Set<String> getNumericDataTypes() {
         return Set.of("Int", "Int32", "Int64", "Float", "Double");
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Swift has no Bool raw type, so a boolean enum has none: its members carry their values through a
+     * generated {@code rawValue} and {@code Codable} conformance instead.
+     */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "Int";
+            case NUMBER:
+                return "Double";
+            case BOOLEAN:
+                return "";
+            case STRING:
+            default:
+                return "String";
+        }
     }
 
     /** {@inheritDoc} */
@@ -1162,12 +1212,173 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * The model and enum files of the models folder are the files the import deriver claims. Every other
+     * generated file keeps the imports its template wrote.
+     */
+    @Override
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
+        final String folder = "Sources/" + packageName + "/Models/";
+        final boolean modelOrEnum =
+                relativePath.startsWith(folder)
+                        && relativePath.endsWith(".swift")
+                        && relativePath.indexOf('/', folder.length()) < 0;
+        return modelOrEnum ? SWIFT_DELIMITERS : null;
+    }
+
+    /**
+     * Swift has no library table here. Foundation is the only library a model or enum file imports, and
+     * {@link #neverDropImports()} keeps it, so a type such as Date needs no entry. An entry would also
+     * clash with a model of the same name (a schema named Data would fail the deriver's table).
+     */
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        return Map.of();
+    }
+
+    @Override
+    protected Set<String> neverDropImports() {
+        return SWIFT_NEVER_DROP;
+    }
+
+    /** A Swift import names a module: {@code import Foundation}. */
+    @Override
+    protected String formatImportLine(final String importPath) {
+        return "import " + importPath;
+    }
+
+    /** The modules the file's import lines name, in the header before its first declaration. */
+    @Override
+    protected Set<String> presentImports(final String relativePath, final String fileText) {
+        final String[] lines = fileText.split("\n", -1);
+        final Set<String> present = new TreeSet<>();
+        for (int index : importLineIndexes(lines)) {
+            present.add(importedModule(lines[index]));
+        }
+        return present;
+    }
+
+    /**
+     * Replaces the file's import lines with the modules the deriver found, sorted, at the place of the
+     * first import line. A model that lives in the same module needs no import, so a sibling model is
+     * never written, and a sibling import line the file still has is dropped. Every other line of the
+     * file is left as it is. A file with no import line gets the block before its first declaration.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            final String relativePath, final String fileText, final SortedSet<String> imports) {
+        final String[] lines = fileText.split("\n", -1);
+        final List<Integer> indexes = importLineIndexes(lines);
+        final SortedSet<String> block = new TreeSet<>();
+        for (final String module : imports) {
+            if (!isSiblingModel(module)) {
+                block.add(formatImportLine(module));
+            }
+        }
+        for (final int index : indexes) {
+            final String module = importedModule(lines[index]);
+            if (!isManagedModule(module) && !isSiblingModel(module)) {
+                block.add(lines[index]);
+            }
+        }
+        final List<String> out = new ArrayList<>();
+        if (indexes.isEmpty()) {
+            final int at = declarationStart(lines);
+            out.addAll(Arrays.asList(lines).subList(0, at));
+            out.addAll(block);
+            if (!block.isEmpty()) {
+                out.add("");
+            }
+            out.addAll(Arrays.asList(lines).subList(at, lines.length));
+        } else {
+            final int first = indexes.get(0);
+            for (int i = 0; i < lines.length; i++) {
+                if (i == first) {
+                    out.addAll(block);
+                } else if (!indexes.contains(i)) {
+                    out.add(lines[i]);
+                }
+            }
+        }
+        return String.join("\n", out);
+    }
+
+    /** A module the deriver manages: Foundation or a library, never a sibling model. */
+    private boolean isManagedModule(final String module) {
+        return SWIFT_NEVER_DROP.contains(module) || libraryTypeImports().containsValue(module);
+    }
+
+    /** A sibling model is {@code Models.<Name>}, in the same module, so it is never imported. */
+    private boolean isSiblingModel(final String module) {
+        return module.startsWith(modelPackage + ".");
+    }
+
+    private static String importedModule(final String line) {
+        final Matcher matcher = IMPORT_LINE.matcher(line);
+        return matcher.matches() ? matcher.group(1) : "";
+    }
+
+    /** The indexes of the import lines before the first declaration. */
+    private static List<Integer> importLineIndexes(final String[] lines) {
+        final List<Integer> found = new ArrayList<>();
+        final int end = declarationStart(lines);
+        for (int i = 0; i < end; i++) {
+            if (IMPORT_LINE.matcher(lines[i]).matches()) {
+                found.add(i);
+            }
+        }
+        return found;
+    }
+
+    /**
+     * The first line of the declaration: the first line that is not blank, not a plain {@code //}
+     * comment and not an import, or the first doc comment, which belongs to the declaration and so comes
+     * after any import.
+     */
+    private static int declarationStart(final String[] lines) {
+        for (int i = 0; i < lines.length; i++) {
+            final String line = lines[i];
+            if (line.startsWith("///")
+                    || (!line.isBlank()
+                            && !line.startsWith("//")
+                            && !IMPORT_LINE.matcher(line).matches())) {
+                return i;
+            }
+        }
+        return lines.length;
+    }
+
+    /**
      * Returns the output directory for API source files.
      * Swift APIs go in Sources/{packageName}/Api/.
      */
     @Override
     public String apiFileFolder() {
         return Path.of(outputFolder, "Sources", packageName, "Api").toString();
+    }
+
+    /**
+     * A non-string enum's default is the member the shared layer matched by value, written as the
+     * case of the enum the model declares (a string enum keeps the default upstream gave it).
+     */
+    @Override
+    protected void fixEnumDefaultValue(
+            org.openapitools.codegen.CodegenProperty prop,
+            org.openapitools.codegen.CodegenModel model) {
+        if (prop.isEnum && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            if (Boolean.TRUE.equals(prop.vendorExtensions.get("enumIsBoolean"))) {
+                // A boolean enum has no raw value: its default is the case itself.
+                prop.defaultValue = model.classname + prop.enumName + "."
+                        + prop.vendorExtensions.get("enumDefaultMember");
+            } else {
+                // A number or integer enum takes the raw value of the member, which the template wraps.
+                prop.defaultValue = formatEnumLiteral(
+                        EnumValueKind.valueOf(String.valueOf(prop.vendorExtensions.get("enumValueKind"))),
+                        String.valueOf(prop.vendorExtensions.get("enumDefaultWire")));
+            }
+            return;
+        }
+        super.fixEnumDefaultValue(prop, model);
     }
 
     /**

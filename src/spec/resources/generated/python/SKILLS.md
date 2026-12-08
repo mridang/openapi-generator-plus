@@ -297,7 +297,7 @@ from petstore_client.models import Adoption
 
 async def create_adoption_or_report(client: Client, adoption: Adoption, options: Optional[CreateAdoptionOptions] = None) -> None:
     try:
-        result = await client.adoptions.create_adoption(adoption, options=options)
+        result = await client.adoptions.create_adoption(adoption=adoption, options=options)
         print(result)
     except NotFoundException as e:
         print(f"Not found: {e}")

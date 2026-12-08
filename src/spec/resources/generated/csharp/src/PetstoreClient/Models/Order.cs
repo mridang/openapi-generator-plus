@@ -37,14 +37,10 @@ public record Order
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
-            {
-                throw new System.Text.Json.JsonException(
-                    $"Expected a JSON string for enum StatusEnum but got {reader.TokenType}."
-                );
-            }
-
-            string? value = reader.GetString();
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 "placed" => StatusEnum.Placed,
@@ -62,7 +58,8 @@ public record Order
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            writer.WriteStringValue(
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
                 value switch
                 {
                     StatusEnum.Placed => "placed",
@@ -71,7 +68,8 @@ public record Order
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum StatusEnum."
                     ),
-                }
+                },
+                options
             );
         }
     }

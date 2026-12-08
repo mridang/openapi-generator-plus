@@ -54,6 +54,7 @@ import com.example.petstore.api.options.PostNoteXmlOptions
 import com.example.petstore.api.options.ReadPetAsMachineOptions
 import com.example.petstore.api.options.RecordPetCatalogEntryOptions
 import com.example.petstore.api.options.RegisterPetWebhookOptions
+import com.example.petstore.api.options.SchedulePetReminderOptions
 import com.example.petstore.api.options.SetPetAvatarJpegOptions
 import com.example.petstore.api.options.SetPetAvatarOptions
 import com.example.petstore.api.options.SetPetAvatarPngOptions
@@ -614,6 +615,20 @@ interface PetApiInterface {
     suspend fun registerPetWebhookWithHttpInfo(
         petId: Long,
         options: RegisterPetWebhookOptions,
+    ): ApiResult<Unit>
+
+    /** The `schedulePetReminder` operation. */
+    suspend fun schedulePetReminder(
+        petId: Long,
+        options: SchedulePetReminderOptions,
+        petLabel: PetLabel? = null,
+    ): Unit
+
+    /** The `schedulePetReminder` operation with its status code, headers and body. */
+    suspend fun schedulePetReminderWithHttpInfo(
+        petId: Long,
+        options: SchedulePetReminderOptions,
+        petLabel: PetLabel? = null,
     ): ApiResult<Unit>
 
     /** The `setPetAvatar` operation. */

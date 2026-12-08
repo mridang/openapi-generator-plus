@@ -82,6 +82,8 @@ mod record_pet_catalog_entry_options;
 pub use record_pet_catalog_entry_options::*;
 mod register_pet_webhook_options;
 pub use register_pet_webhook_options::*;
+mod schedule_pet_reminder_options;
+pub use schedule_pet_reminder_options::*;
 mod set_pet_avatar_options;
 pub use set_pet_avatar_options::*;
 mod set_pet_avatar_jpeg_options;

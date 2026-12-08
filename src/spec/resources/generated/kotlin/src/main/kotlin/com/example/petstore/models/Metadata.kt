@@ -18,7 +18,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import java.time.OffsetDateTime
-import kotlin.collections.Map
 
 @Serializable
 data class Metadata(

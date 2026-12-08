@@ -637,6 +637,8 @@ class ClientTest {
     assertTrue(petListed.contains("recordPetCatalogEntryWithHttpInfo"));
     assertTrue(petListed.contains("registerPetWebhook"));
     assertTrue(petListed.contains("registerPetWebhookWithHttpInfo"));
+    assertTrue(petListed.contains("schedulePetReminder"));
+    assertTrue(petListed.contains("schedulePetReminderWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatar"));
     assertTrue(petListed.contains("setPetAvatarWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatarJpeg"));
@@ -966,9 +968,11 @@ class ClientTest {
   void requestInFlightWhenTheClientIsClosedRetriesIncludedStillCompletes() throws Exception {
     com.sun.net.httpserver.HttpServer server =
         com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress(0), 0);
+    java.util.concurrent.CountDownLatch arrived = new java.util.concurrent.CountDownLatch(1);
     server.createContext(
         "/slow",
         exchange -> {
+          arrived.countDown();
           try {
             Thread.sleep(400);
           } catch (InterruptedException e) {
@@ -999,7 +1003,9 @@ class ClientTest {
             });
     try {
       caller.start();
-      Thread.sleep(100);
+      assertTrue(
+          arrived.await(10, java.util.concurrent.TimeUnit.SECONDS),
+          "the request reached the server");
       apiClient.close();
       caller.join(5000);
       assertNotNull(result.get());

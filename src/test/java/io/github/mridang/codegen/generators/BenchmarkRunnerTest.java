@@ -3,9 +3,16 @@ package io.github.mridang.codegen.generators;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 class BenchmarkRunnerTest {
 
@@ -45,5 +52,25 @@ class BenchmarkRunnerTest {
   void anUnknownLanguageIsRefused() {
     org.junit.jupiter.api.Assertions.assertThrows(
         IllegalArgumentException.class, () -> BenchmarkRunner.properties("cobol", "Train Travel API"));
+  }
+  @Test
+  @ResourceLock(Resources.SYSTEM_PROPERTIES)
+  void readingATitleRaisesTheYamlLimitFirst(@TempDir Path dir) throws IOException {
+    // swagger-parser reads the limit once, on first use, so title() must raise it before it parses.
+    final Path spec = Files.writeString(dir.resolve("spec.yaml"),
+        "openapi: 3.0.0\ninfo:\n  title: Large API\n  version: '1'\npaths: {}\n",
+        StandardCharsets.UTF_8);
+    final String before = System.getProperty("maxYamlCodePoints");
+    System.clearProperty("maxYamlCodePoints");
+    try {
+      assertEquals("Large API", BenchmarkRunner.title(spec.toString()));
+      assertEquals("50000000", System.getProperty("maxYamlCodePoints"));
+    } finally {
+      if (before == null) {
+        System.clearProperty("maxYamlCodePoints");
+      } else {
+        System.setProperty("maxYamlCodePoints", before);
+      }
+    }
   }
 }

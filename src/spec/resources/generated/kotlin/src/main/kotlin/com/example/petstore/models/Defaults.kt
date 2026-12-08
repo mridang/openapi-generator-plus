@@ -20,8 +20,6 @@ import kotlinx.serialization.UseSerializers
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.OffsetDateTime
-import kotlin.collections.List
-import kotlin.collections.Map
 
 @Serializable
 data class Defaults(

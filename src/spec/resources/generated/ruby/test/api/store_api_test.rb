@@ -1004,7 +1004,8 @@ describe Petstore::Client::Api::StoreApi do
 
       _(config.validate_constraints).must_equal false
       _(client.methods_sent).must_equal ['POST']
-      _(JSON.parse(client.bodies.first.to_s)).must_equal({ 'label' => 'a', 'count' => 0 })
+      # The body also carries the schema defaults of weight (1) and confirmed (true), which an absent property takes.
+      _(JSON.parse(client.bodies.first.to_s)).must_equal({ 'label' => 'a', 'count' => 0, 'weight' => 1.0, 'confirmed' => true })
     end
 
     # @type var constraint_cases: Hash[String, untyped]

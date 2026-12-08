@@ -176,6 +176,11 @@ public protocol PetApiProtocol: Sendable {
   func registerPetWebhook(petId: Int64, options: RegisterPetWebhookOptions) async throws
   func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions) async throws
     -> ApiResult<Void>
+  func schedulePetReminder(petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?)
+    async throws
+  func schedulePetReminderWithHTTPInfo(
+    petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?
+  ) async throws -> ApiResult<Void>
   func setPetAvatar(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?)
     async throws
@@ -706,6 +711,18 @@ extension PetApiProtocol {
     async throws -> ApiResult<Void>
   {
     try await registerPetWebhookWithHTTPInfo(petId: petId, options: options)
+  }
+
+  /// The `schedulePetReminder` operation with every optional parameter left out.
+  public func schedulePetReminder(petId: Int64, options: SchedulePetReminderOptions) async throws {
+    try await schedulePetReminder(petId: petId, options: options, petLabel: nil)
+  }
+
+  /// The `schedulePetReminderWithHTTPInfo` operation with every optional parameter left out.
+  public func schedulePetReminderWithHTTPInfo(petId: Int64, options: SchedulePetReminderOptions)
+    async throws -> ApiResult<Void>
+  {
+    try await schedulePetReminderWithHTTPInfo(petId: petId, options: options, petLabel: nil)
   }
 
   /// The `setPetAvatar` operation with every optional parameter left out.

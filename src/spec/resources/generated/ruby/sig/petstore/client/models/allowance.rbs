@@ -8,6 +8,28 @@ module Petstore::Client::Models
       def self.all_vars: () -> Array[Integer]
       def self.validate!: (Integer?) -> Integer?
     end
+    class OffsetEnum
+      NUMBER_MINUS_1: Integer
+      NUMBER_0: Integer
+      NUMBER_1: Integer
+      VALUES: Array[Integer]
+      def self.all_vars: () -> Array[Integer]
+      def self.validate!: (Integer?) -> Integer?
+    end
+    class WeightEnum
+      NUMBER_0_DOT_5: Float
+      NUMBER_1_DOT_0: Float
+      NUMBER_2_DOT_5: Float
+      VALUES: Array[Float]
+      def self.all_vars: () -> Array[Float]
+      def self.validate!: (Float?) -> Float?
+    end
+    class ConfirmedEnum
+      TRUE_: bool
+      VALUES: Array[bool]
+      def self.all_vars: () -> Array[bool]
+      def self.validate!: (bool?) -> bool?
+    end
     ATTRIBUTE_MAP: Hash[Symbol, String]
     JSON_KEY_MAP: Hash[String, Symbol]
     OPENAPI_TYPES: Hash[Symbol, String]
@@ -21,6 +43,9 @@ module Petstore::Client::Models
     attr_reader count: Integer?
     attr_reader ratio: Float?
     attr_reader grade: Integer?
+    attr_reader offset: Integer?
+    attr_reader weight: Float?
+    attr_reader confirmed: bool?
     attr_reader step: Integer?
     attr_reader codes: Array[String]?
     attr_reader limits: Hash[String, Integer]?

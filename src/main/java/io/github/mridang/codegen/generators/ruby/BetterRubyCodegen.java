@@ -7,6 +7,7 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.WithTypeSignatureSupport;
 import io.swagger.v3.oas.models.media.Schema;
@@ -14,6 +15,7 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -23,6 +25,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
@@ -1430,6 +1434,27 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return Set.of("Integer", "Float", "BigDecimal");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Ruby names the type in RBS signatures: {@code Integer}, {@code Float}, {@code bool} or
+     * {@code String}. An enum's members are constants, so the raw type is only that signature type.
+     */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "Integer";
+            case NUMBER:
+                return "Float";
+            case BOOLEAN:
+                return "bool";
+            case STRING:
+            default:
+                return "String";
+        }
+    }
+
     /** {@inheritDoc} */
     @Override
     protected char getQuoteChar() {
@@ -1503,6 +1528,37 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     public String toParamName(String name) {
         final String paramName = super.toParamName(name);
         return isReservedWord(paramName) ? escapeReservedWord(paramName) : paramName;
+    }
+
+    /**
+     * The methods a generated model inherits from Dry::Struct and Object that the model code calls
+     * or that callers rely on. {@code attributes} is Dry::Struct's hash of values, which {@code
+     * with} splats, and {@code send} is the call {@code inspect} makes to read each field: an
+     * attribute reader of either name replaces the method, so the property is escaped and the
+     * wire key in {@code JSON_KEY_MAP} is unchanged.
+     */
+    private static final Set<String> MODEL_MEMBER_NAMES = Set.of(
+            "attributes", "clone", "dup", "freeze", "hash", "inspect", "method", "public_send",
+            "send", "to_h", "to_hash", "to_s", "with");
+
+    @Override
+    protected Set<String> inheritedMemberNames() {
+        return MODEL_MEMBER_NAMES;
+    }
+
+    /**
+     * The enum class of a property whose name was escaped (a leading underscore, such as {@code _method}
+     * for {@code method}) is named from the wire name, because an underscore cannot start a Ruby constant.
+     *
+     * @param property the enum-typed property
+     * @return the enum class name, starting with an upper-case letter
+     */
+    @Override
+    public String toEnumName(final CodegenProperty property) {
+        if (property.name == null || !property.name.startsWith("_")) {
+            return super.toEnumName(property);
+        }
+        return org.openapitools.codegen.utils.StringUtils.camelize(property.baseName) + "Enum";
     }
 
     /**
@@ -1706,6 +1762,12 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      */
     @Override
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
+        if (prop.isEnum && prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            // A non-string enum's member is already matched by value; Ruby names it as a constant.
+            prop.defaultValue = formatEnumDefault(
+                    prop.datatypeWithEnum, String.valueOf(prop.vendorExtensions.get("enumDefaultMember")));
+            return;
+        }
         fixEnumRefDefault(prop, model);
     }
 
@@ -1743,6 +1805,10 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         // A constant cannot start with an underscore in Ruby or in RBS: a keyword value
         // (class) takes the shared escape, and that is dropped here (CLASS).
         final String constant = name.startsWith("_") && name.length() > 1 ? name.substring(1) : name;
+        if (constant.equals("TRUE") || constant.equals("FALSE")) {
+            // Rubocop's Lint/DeprecatedConstants rejects the constants TRUE and FALSE.
+            return constant + "_";
+        }
         return constant.isEmpty() ? getEmptyEnumVarName() : constant;
     }
 
@@ -2446,6 +2512,200 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     @Override
     protected Set<String> getReservedEnumMemberNames() {
         return Set.of("VALUES");
+    }
+
+    /** Requires every model and enum file carries whatever it uses, so the import deriver never drops them. */
+    private static final Set<String> RUBY_NEVER_DROP =
+            Set.of("date", "iso8601", "time", "tod", "dry-struct", "../types");
+
+    /** Library types a model or enum file names in code, with the require that brings each in. */
+    private static final Map<String, String> RUBY_LIBRARY_TYPES =
+            Map.of("BigDecimal", "bigdecimal", "IPAddr", "ipaddr");
+
+    /** Ruby comments start at {@code #}; strings are single or double quoted, with no block comments. */
+    private static final ImportDeriver.Delimiters RUBY_DELIMITERS =
+            new ImportDeriver.Delimiters("#", null, null, "'\"");
+
+    /** The order of a require block: library and stdlib requires by name, then the relative ones. */
+    private static final Comparator<String> REQUIRE_LINE_ORDER =
+            Comparator.comparing((String line) -> line.startsWith("require_relative"))
+                    .thenComparing(Comparator.<String>naturalOrder());
+
+    /** One require line of a model file, {@code require 'x'} or {@code require_relative 'x'}. */
+    private static final Pattern REQUIRE_LINE = Pattern.compile("require(_relative)? '([^']+)'");
+
+    /**
+     * The import path of a model or enum: its file in the models folder, written {@code ./<file>}. The
+     * deriver uses it to tell a sibling require from a library require.
+     */
+    @Override
+    public String toModelImport(String name) {
+        return "./" + toModelFilename(name);
+    }
+
+    /**
+     * Model and enum files, which are the files the import deriver claims. Ruby's comment and string
+     * syntax applies to them; every other generated file keeps its requires as the template wrote them.
+     */
+    @Override
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
+        final boolean modelOrEnum =
+                relativePath.startsWith(LIB_FOLDER + "/")
+                        && relativePath.contains("/" + modelPackage() + "/")
+                        && relativePath.endsWith(".rb");
+        return modelOrEnum ? RUBY_DELIMITERS : null;
+    }
+
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        return RUBY_LIBRARY_TYPES;
+    }
+
+    @Override
+    protected Set<String> neverDropImports() {
+        return RUBY_NEVER_DROP;
+    }
+
+    /** A dot-relative path is a {@code require_relative}; any other path is a {@code require}. */
+    @Override
+    protected String formatImportLine(final String importPath) {
+        return importPath.startsWith(".")
+                ? "require_relative '" + importPath + "'"
+                : "require '" + importPath + "'";
+    }
+
+    /** The paths of the require lines in the file's require block. */
+    @Override
+    protected Set<String> presentImports(final String relativePath, final String fileText) {
+        final String[] lines = fileText.split("\n", -1);
+        final Set<String> present = new TreeSet<>();
+        final int[] span = requireSpan(lines);
+        if (span != null) {
+            for (int i = span[0]; i <= span[1]; i++) {
+                final String path = requiredPath(lines[i]);
+                if (path != null) {
+                    present.add(path);
+                }
+            }
+        }
+        return present;
+    }
+
+    /**
+     * Rewrites the file's require block so that it holds the managed requires the deriver found. A line the
+     * file already has keeps its place: the template's order is kept, because it is the order the gem loads
+     * the models in, and a sibling require's position matters for a constant that a class body reads at load
+     * time. A managed require the file lacks is placed after the last managed require of the same kind (a
+     * {@code require} or a {@code require_relative}), or first or last when there is none. A sibling or
+     * other require the deriver does not manage stays exactly where the template wrote it. Every other line
+     * of the file is left as it is.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            final String relativePath, final String fileText, final SortedSet<String> imports) {
+        final String[] lines = fileText.split("\n", -1);
+        final int[] span = requireSpan(lines);
+        final SortedSet<String> wanted = new TreeSet<>(REQUIRE_LINE_ORDER);
+        for (final String path : imports) {
+            if (isManagedImport(path)) {
+                wanted.add(formatImportLine(path));
+            }
+        }
+        final List<String> block = new ArrayList<>();
+        if (span != null) {
+            for (int i = span[0]; i <= span[1]; i++) {
+                final String path = requiredPath(lines[i]);
+                if (path == null || !isManagedImport(path) || wanted.contains(lines[i])) {
+                    block.add(lines[i]);
+                }
+            }
+        }
+        final List<String> out = new ArrayList<>();
+        if (span == null) {
+            int insertAt = 0;
+            while (insertAt < lines.length
+                    && (lines[insertAt].isBlank() || lines[insertAt].startsWith("#"))) {
+                insertAt++;
+            }
+            out.addAll(Arrays.asList(lines).subList(0, insertAt));
+            out.addAll(wanted);
+            if (!wanted.isEmpty()) {
+                out.add("");
+            }
+            out.addAll(Arrays.asList(lines).subList(insertAt, lines.length));
+        } else {
+            for (final String line : wanted) {
+                if (!block.contains(line)) {
+                    insertRequire(block, line);
+                }
+            }
+            out.addAll(Arrays.asList(lines).subList(0, span[0]));
+            out.addAll(block);
+            out.addAll(Arrays.asList(lines).subList(span[1] + 1, lines.length));
+        }
+        return String.join("\n", out);
+    }
+
+    /**
+     * Places one new managed require: after the last managed require of its kind already in the block, else
+     * first for a {@code require} and last for a {@code require_relative}.
+     */
+    private static void insertRequire(final List<String> block, final String line) {
+        final boolean relative = line.startsWith("require_relative");
+        int at = relative ? block.size() : 0;
+        for (int k = 0; k < block.size(); k++) {
+            final String existing = block.get(k);
+            final String path = requiredPath(existing);
+            if (path != null && isManagedImport(path) && existing.startsWith("require_relative") == relative) {
+                at = k + 1;
+            }
+        }
+        block.add(at, line);
+    }
+
+    /** Whether the deriver manages a path: a library or stdlib require, never a sibling file. */
+    private static boolean isManagedImport(final String path) {
+        return RUBY_NEVER_DROP.contains(path) || RUBY_LIBRARY_TYPES.containsValue(path);
+    }
+
+    /**
+     * The path a require line names: a sibling is {@code ./<file>}, a relative path keeps its dots, and a
+     * library is its name. Null when the line is not a require.
+     */
+    @Nullable
+    private static String requiredPath(final String line) {
+        final Matcher matcher = REQUIRE_LINE.matcher(line);
+        if (!matcher.matches()) {
+            return null;
+        }
+        final String target = matcher.group(2);
+        if (matcher.group(1) == null || target.startsWith(".")) {
+            return target;
+        }
+        return "./" + target;
+    }
+
+    /**
+     * The first and last index of the file's leading require block, which may hold blank lines between
+     * its requires, or null when the file has none. Comment lines before the block are skipped.
+     */
+    @Nullable
+    private static int[] requireSpan(final String[] lines) {
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < lines.length; i++) {
+            final String line = lines[i];
+            if (REQUIRE_LINE.matcher(line).matches()) {
+                if (first < 0) {
+                    first = i;
+                }
+                last = i;
+            } else if (!line.isBlank() && (first >= 0 || !line.startsWith("#"))) {
+                break;
+            }
+        }
+        return first < 0 ? null : new int[] {first, last};
     }
 
     /**

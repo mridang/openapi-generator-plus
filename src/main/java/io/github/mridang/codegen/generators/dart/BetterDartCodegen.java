@@ -1,11 +1,13 @@
 package io.github.mridang.codegen.generators.dart;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
@@ -26,6 +28,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
@@ -410,6 +416,22 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected Set<String> getNumericDataTypes() {
         return Set.of("int", "double", "num");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "int";
+            case NUMBER:
+                return "double";
+            case BOOLEAN:
+                return "bool";
+            case STRING:
+            default:
+                return "String";
+        }
     }
 
     /** {@inheritDoc} */
@@ -927,6 +949,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         propagateEnumRefBackingType(property);
         tagRequiredNullable(property);
         typeInlineEnumArray(model, property);
+        typeEnumRefArray(property);
         tagDecodeDefault(property);
         constUnionDefault(property);
     }
@@ -941,6 +964,23 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 && property.defaultValue != null && !property.defaultValue.startsWith("const ")) {
             property.defaultValue = "const " + property.defaultValue;
         }
+    }
+
+    /**
+     * An array whose elements name a declared enum by reference is typed as a list of that enum,
+     * as {@link #typeInlineEnumArray} types an inline one (D225). The shared layer can resolve an
+     * inline enum to a declared enum after the array's type is set, so the container can still
+     * read {@code List<String>} while its items name the enum, and the enum's member is then
+     * passed where a string is expected. The container type is taken from the items here.
+     */
+    static void typeEnumRefArray(final CodegenProperty property) {
+        final CodegenProperty items = property.items;
+        if (property.isEnum || !property.isArray || items == null || !items.isEnumRef
+                || items.dataType == null) {
+            return;
+        }
+        final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
+        property.dataType = (unique ? "Set<" : "List<") + items.dataType + ">";
     }
 
     /**
@@ -1347,6 +1387,11 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                registerModelFile(modelMap.getModel().classname);
+            }
+        }
         markTuples(result);
         markVariantDecodes(result);
         final Map<String, CodegenModel> byName = new HashMap<>();
@@ -1467,7 +1512,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         final String wanted = unquote(property.defaultValue);
         if (referenced != null && referenced.getEnum() != null) {
             for (final Object value : referenced.getEnum()) {
-                if (value != null && String.valueOf(value).equals(wanted)) {
+                if (value != null && sameEnumMember(property, String.valueOf(value), wanted)) {
                     final String datatype = property.isInteger || property.isLong ? "int" : "String";
                     property.defaultValue =
                             property.dataType
@@ -1497,7 +1542,13 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * the default pointing at the same identifier the declaration uses.
      */
     @SuppressWarnings("unchecked")
-    private static void setDefaultEnumVarName(CodegenProperty property) {
+    private void setDefaultEnumVarName(CodegenProperty property) {
+        if (property.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            // A non-string enum's member is matched by value in the shared layer (AbstractBetterCodegen).
+            property.vendorExtensions.put(
+                    "defaultEnumVarName", property.vendorExtensions.get("enumDefaultMember"));
+            return;
+        }
         if (!property.isEnum
                 || property.defaultValue == null
                 || property.allowableValues == null) {
@@ -1513,12 +1564,18 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             final Object nameLowercase = ev.get("nameLowercase");
             if (value != null
                     && nameLowercase != null
-                    && unquote(String.valueOf(value)).equals(wanted)) {
+                    && sameEnumMember(property, unquote(String.valueOf(value)), wanted)) {
                 property.vendorExtensions.put(
                         "defaultEnumVarName", String.valueOf(nameLowercase));
                 return;
             }
         }
+    }
+
+    /** Dart declares each enum member by its lowercase identifier, so a default names that spelling. */
+    @Override
+    protected String enumMemberIdentifierKey() {
+        return "nameLowercase";
     }
 
     /** Strips a single layer of surrounding single or double quotes. */
@@ -2794,5 +2851,207 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     private static boolean isSetCookie(final String name) {
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+    }
+
+    // =========================================================================
+    // Import derivation (issue #297, theme 1). Model and enum source files only: the
+    // import block of a file under lib/src/models is derived from the identifiers the
+    // file uses. APIs, tests, docs and manifests keep their templates' imports.
+    // =========================================================================
+
+    /** The comment and string tokens of a Dart file: line comments, block comments and quotes. */
+    private static final ImportDeriver.Delimiters DART_DELIMITERS =
+            new ImportDeriver.Delimiters("//", "/*", "*/", "'\"");
+
+    /** A plain import as the templates write it. Other import lines are kept verbatim. */
+    private static final Pattern PLAIN_IMPORT = Pattern.compile("import '([^']+)';");
+
+    /**
+     * The support library every model file imports. Its exports (the serializer helpers, the decimal
+     * type, the serialization exception and the uuid type) are not all named in one place, so the
+     * import stays in every model file; the formatter's unused-import fix removes it where nothing
+     * from it is used.
+     */
+    private static final String OBJECT_SERIALIZER_IMPORT = "../object_serializer.dart";
+
+    /** Model file name (for example {@code pet.dart}) to the model's import path. */
+    private final Map<String, String> modelPathByFile = new HashMap<>();
+
+    /** The import path of a model to its file name, the reverse of {@link #modelPathByFile}. */
+    private final Map<String, String> modelFileByPath = new HashMap<>();
+
+    /**
+     * Records the file and the import path of one generated model, so that a file name read from a
+     * Dart import maps back to the path the deriver knows.
+     *
+     * @param classname the model's class name
+     */
+    void registerModelFile(final String classname) {
+        final String path = toModelImport(classname);
+        final String file = toModelFilename(classname) + ".dart";
+        modelPathByFile.put(file, path);
+        modelFileByPath.put(path, file);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        return ImmutableMap.of(
+                "Uint8List", "dart:typed_data",
+                "base64Encode", "dart:convert",
+                "DeepCollectionEquality", "package:collection/collection.dart");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected Set<String> neverDropImports() {
+        return ImmutableSet.of(OBJECT_SERIALIZER_IMPORT);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatImportLine(final String importPath) {
+        return "import '" + importTarget(importPath) + "';";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected Set<String> presentImports(final String relativePath, final String fileText) {
+        final List<String> lines = Arrays.asList(fileText.split("\n", -1));
+        final Set<String> present = new TreeSet<>();
+        final int end = leadingRegionEnd(lines);
+        for (int i = 0; i < end; i++) {
+            final Matcher plain = PLAIN_IMPORT.matcher(lines.get(i).trim());
+            if (plain.matches()) {
+                present.add(modelPathByFile.getOrDefault(plain.group(1), plain.group(1)));
+            }
+        }
+        return present;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String rewriteImportBlock(
+            final String relativePath, final String fileText, final SortedSet<String> imports) {
+        final List<String> lines = Arrays.asList(fileText.split("\n", -1));
+        final int end = leadingRegionEnd(lines);
+        int first = -1;
+        int last = -1;
+        for (int i = 0; i < end; i++) {
+            if (lines.get(i).trim().startsWith("import ")) {
+                if (first < 0) {
+                    first = i;
+                }
+                last = i;
+            }
+        }
+        final int replaceFrom = first < 0 ? end : first;
+        final int suffixFrom = first < 0 ? end : last + 1;
+        final List<String> block = importBlock(relativePath, imports);
+        final List<String> out = new ArrayList<>(lines.subList(0, replaceFrom));
+        out.addAll(block);
+        for (int i = replaceFrom; i < suffixFrom; i++) {
+            final String line = lines.get(i);
+            if (!line.isBlank() && !PLAIN_IMPORT.matcher(line.trim()).matches()) {
+                out.add(line);
+            }
+        }
+        if (suffixFrom < lines.size()
+                && !out.isEmpty()
+                && !out.get(out.size() - 1).isBlank()
+                && !lines.get(suffixFrom).isBlank()) {
+            out.add("");
+        }
+        out.addAll(lines.subList(suffixFrom, lines.size()));
+        return String.join("\n", out);
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
+        return isModelSourceFile(relativePath) ? DART_DELIMITERS : null;
+    }
+
+    /**
+     * {@inheritDoc} A Dart enum of a property is declared in the model file that owns the property, and a model
+     * that reuses an identical enum refers to it by that name, so the deriver imports it from the owner's file.
+     */
+    @Override
+    protected boolean enumsLiveInOwningModel() {
+        return true;
+    }
+
+    /** Whether a file is a generated model or enum source file, the only kind the deriver claims. */
+    private static boolean isModelSourceFile(final String relativePath) {
+        return relativePath.startsWith("lib/src/models/") && relativePath.endsWith(".dart");
+    }
+
+    /** The import target of an import path: a model's file name, or the path itself. */
+    private String importTarget(final String importPath) {
+        final String file = modelFileByPath.get(importPath);
+        return file != null ? file : importPath;
+    }
+
+    /**
+     * The import lines of one file's block, grouped the way the model templates lay them out: the
+     * SDK libraries, the packages, the support library, then the sibling model files. A file never
+     * imports itself, so its own model is left out.
+     */
+    private List<String> importBlock(final String relativePath, final SortedSet<String> imports) {
+        final String fileName = relativePath.substring(relativePath.lastIndexOf('/') + 1);
+        final String self = modelPathByFile.get(fileName);
+        final SortedSet<String> sdk = new TreeSet<>();
+        final SortedSet<String> packages = new TreeSet<>();
+        final SortedSet<String> support = new TreeSet<>();
+        final SortedSet<String> models = new TreeSet<>();
+        for (final String path : imports) {
+            if (path.equals(self)) {
+                continue;
+            }
+            final String target = importTarget(path);
+            final String line = formatImportLine(path);
+            if (target.startsWith("dart:")) {
+                sdk.add(line);
+            } else if (target.startsWith("package:")) {
+                packages.add(line);
+            } else if (path.equals(OBJECT_SERIALIZER_IMPORT)) {
+                support.add(line);
+            } else {
+                models.add(line);
+            }
+        }
+        final List<String> block = new ArrayList<>();
+        for (final SortedSet<String> group : List.of(sdk, packages, support, models)) {
+            if (group.isEmpty()) {
+                continue;
+            }
+            if (!block.isEmpty()) {
+                block.add("");
+            }
+            block.addAll(group);
+        }
+        return block;
+    }
+
+    /**
+     * Where the leading run of a Dart file ends: the comments, blank lines and import directives
+     * before the first declaration. An import is legal only there, so a string that happens to hold
+     * the word import further down is never read as one.
+     */
+    private static int leadingRegionEnd(final List<String> lines) {
+        int i = 0;
+        while (i < lines.size()) {
+            final String line = lines.get(i).trim();
+            if (line.startsWith("/*")) {
+                while (i < lines.size() && !lines.get(i).contains("*/")) {
+                    i++;
+                }
+            } else if (!(line.isEmpty() || line.startsWith("//") || line.startsWith("import "))) {
+                break;
+            }
+            i++;
+        }
+        return Math.min(i, lines.size());
     }
 }

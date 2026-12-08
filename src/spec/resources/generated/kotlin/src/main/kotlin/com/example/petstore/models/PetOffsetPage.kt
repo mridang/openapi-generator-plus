@@ -16,7 +16,6 @@ import com.example.petstore.Base64ByteArraySerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
-import kotlin.collections.List
 
 @Serializable
 data class PetOffsetPage(

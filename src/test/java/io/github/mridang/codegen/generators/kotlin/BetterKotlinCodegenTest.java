@@ -1,11 +1,13 @@
 package io.github.mridang.codegen.generators.kotlin;
 
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -19,7 +21,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
@@ -111,6 +117,24 @@ class BetterKotlinCodegenTest {
         assertTrue(BetterKotlinCodegen.markEquality(map));
         assertEquals(true, map.vendorExtensions.get("eqDecimalMap"));
         assertEquals(true, map.vendorExtensions.get("eqDecimalNullable"));
+    }
+
+    /* A numeric enum is declared with its enum class, so it is compared and hashed as an enum and never
+     * with stripTrailingZeros, which only a BigDecimal has. */
+    @Test
+    void aNumericEnumIsNotComparedAsADecimal() {
+        CodegenProperty mode = property("BigDecimal", false, false);
+        mode.isEnum = true;
+        mode.datatypeWithEnum = "ModeEnum";
+
+        assertFalse(BetterKotlinCodegen.markEquality(mode));
+        assertEquals(false, mode.vendorExtensions.get("eqDecimal"));
+
+        CodegenProperty modes = property("List<BigDecimal>", true, false);
+        modes.items = property("BigDecimal", true, false);
+        modes.items.isEnum = true;
+        assertFalse(BetterKotlinCodegen.markEquality(modes));
+        assertEquals(false, modes.vendorExtensions.get("eqDecimalList"));
     }
 
     @Test
@@ -245,6 +269,19 @@ class BetterKotlinCodegenTest {
         assertEquals(true, variants.get(1).vendorExtensions.get("isPlainVariant"));
         assertEquals(false, variants.get(2).vendorExtensions.get("isPlainVariant"));
         assertEquals(false, variants.get(3).vendorExtensions.get("isPlainVariant"));
+    }
+
+    /* ktlint cannot wrap a signature, so an accessor past 140 columns gets its return type on its own line. */
+    @Test
+    void aLongVariantAccessorIsWrappedAndAShortOneIsNot() {
+        String longType = "Audit" + "X".repeat(70);
+        CodegenModel model = unionOf("Reservation", longType);
+
+        BetterKotlinCodegen.nameUnionVariants(model);
+
+        List<CodegenProperty> variants = model.getComposedSchemas().getOneOf();
+        assertEquals(false, variants.get(0).vendorExtensions.get("accessorWraps"));
+        assertEquals(true, variants.get(1).vendorExtensions.get("accessorWraps"));
     }
 
     @Test
@@ -396,6 +433,46 @@ class BetterKotlinCodegenTest {
         assertFalse(doc.contains("Holds \\\"\\\"\\\""), doc);
     }
 
+    private static final String REQUIRED_OPTIONS_SPEC =
+            String.join(
+                    "\n",
+                    "openapi: 3.0.3",
+                    "info: {title: Order, version: '1'}",
+                    "paths:",
+                    "  /pets/{petId}/reminders:",
+                    "    post:",
+                    "      operationId: scheduleReminder",
+                    "      parameters:",
+                    "        - {name: petId, in: path, required: true, schema: {type: integer, format: int64}}",
+                    "        - {name: channel, in: query, required: true, schema: {type: string}}",
+                    "      requestBody:",
+                    "        content:",
+                    "          application/json:",
+                    "            schema: {$ref: '#/components/schemas/Label'}",
+                    "      responses:",
+                    "        '200': {description: ok}",
+                    "components:",
+                    "  schemas:",
+                    "    Label: {type: string}",
+                    "");
+
+    /** A required Options object is placed ahead of an optional body, as the shared requiredFirst order does. */
+    @Test
+    void aRequiredOptionsObjectComesBeforeAnOptionalBody(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(spec, REQUIRED_OPTIONS_SPEC);
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate(
+                "kotlin-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        final String signature = lineHolding(out, "fun scheduleReminder(");
+        final int petId = signature.indexOf("petId:");
+        final int options = signature.indexOf("options:");
+        final int body = signature.indexOf("body:");
+        assertTrue(petId >= 0 && petId < options, signature);
+        assertTrue(options < body, signature);
+    }
+
     private static String lineHolding(Path out, String marker) throws IOException {
         try (Stream<Path> files = Files.walk(out)) {
             for (final Path file : files.filter(Files::isRegularFile).collect(java.util.stream.Collectors.toList())) {
@@ -427,6 +504,21 @@ class BetterKotlinCodegenTest {
                     .map(this::renderSchemeAuthenticator)
                     .collect(java.util.stream.Collectors.toList());
         }
+
+        String renderConstraintValidator() {
+            additionalProperties().put("invokerPackage", "com.example.client");
+            return renderOptionsTemplate("constraint_validator.mustache", new java.util.HashMap<>());
+        }
+    }
+
+    /* The validator reads the Uuid properties of the models it checks, and a file that names Uuid
+     * without the opt-in does not compile (the same opt-in the model and API files carry). */
+    @Test
+    void theConstraintValidatorOptsInToTheUuidApi() {
+        assertTrue(
+                new MultiFlowRenderer()
+                        .renderConstraintValidator()
+                        .contains("@file:OptIn(kotlin.uuid.ExperimentalUuidApi::class)"));
     }
 
     /* D190 - a flow after the first gets its own class, which renders the metadata URL too. */
@@ -560,4 +652,162 @@ class BetterKotlinCodegenTest {
         BetterKotlinCodegen codegen = new BetterKotlinCodegen();
         assertNull(codegen.markLongLine("README.md", List.of("x".repeat(150)), 0));
     }
+
+    /* Only the direct children of the model package folder are model or enum sources. */
+    @Test
+    void onlyModelAndEnumSourceFilesClaimTheirImports() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.setModelPackage("com.example.models");
+
+        assertNotNull(codegen.importDelimiters("src/main/kotlin/com/example/models/Pet.kt"));
+        assertNotNull(codegen.importDelimiters("out/src/main/kotlin/com/example/models/Tier.kt"));
+        assertNull(codegen.importDelimiters("src/main/kotlin/com/example/models/nested/Pet.kt"));
+        assertNull(codegen.importDelimiters("src/main/kotlin/com/example/api/PetApi.kt"));
+        assertNull(codegen.importDelimiters("src/test/kotlin/com/example/models/PetTest.kt"));
+        assertNull(codegen.importDelimiters("src/main/kotlin/com/example/models/README.md"));
+    }
+
+    @Test
+    void aKotlinImportLineNamesTheQualifiedType() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        assertEquals("import java.time.LocalDate", codegen.formatImportLine("java.time.LocalDate"));
+    }
+
+    /* Only the import block is read, so an import-looking comment is not a present import. */
+    @Test
+    void presentImportsReadsTheImportBlockOnly() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        String text =
+                String.join(
+                        "\n",
+                        "// import com.example.Ignored",
+                        "package com.example.models",
+                        "",
+                        "import java.time.LocalDate",
+                        "import kotlinx.serialization.Serializable as Ser",
+                        "",
+                        "@Serializable",
+                        "data class Pet(val born: LocalDate)");
+
+        assertEquals(
+                Set.of("java.time.LocalDate", "kotlinx.serialization.Serializable"),
+                codegen.presentImports("src/main/kotlin/com/example/models/Pet.kt", text));
+    }
+
+    /* An unused import goes, a missing one comes in; the same-package model and the comment do not. */
+    @Test
+    void rewriteImportBlockDropsUnusedImportsAndAddsMissingOnes() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.setModelPackage("com.example.models");
+        String path = "src/main/kotlin/com/example/models/Pet.kt";
+        String text =
+                String.join(
+                        "\n",
+                        "// Generated by: https://openapi-generator.tech",
+                        "",
+                        "@file:UseSerializers(Base64ByteArraySerializer::class)",
+                        "",
+                        "package com.example.models",
+                        "",
+                        "import java.time.Duration",
+                        "import kotlinx.serialization.Serializable",
+                        "import kotlinx.serialization.UseSerializers",
+                        "import org.openapitools.Base64ByteArraySerializer",
+                        "",
+                        "@Serializable",
+                        "data class Pet(",
+                        "    val born: LocalDate,",
+                        "    val owner: Owner,",
+                        "    val avatar: URI?,",
+                        ") {",
+                        "    // Duration is only named in this comment",
+                        "}",
+                        "");
+        ImportDeriver deriver =
+                new ImportDeriver(
+                        Map.of("Owner", "com.example.models.Owner"),
+                        codegen.libraryTypeImports(),
+                        codegen.neverDropImports(),
+                        Objects.requireNonNull(codegen.importDelimiters(path)));
+
+        String rewritten =
+                codegen.rewriteImportBlock(path, text, deriver.derive(text, Set.of("Pet")));
+
+        assertEquals(
+                String.join(
+                        "\n",
+                        "// Generated by: https://openapi-generator.tech",
+                        "",
+                        "@file:UseSerializers(Base64ByteArraySerializer::class)",
+                        "",
+                        "package com.example.models",
+                        "",
+                        "import kotlinx.serialization.Serializable",
+                        "import kotlinx.serialization.UseSerializers",
+                        "import org.openapitools.Base64ByteArraySerializer",
+                        "import java.net.URI",
+                        "import java.time.LocalDate",
+                        "",
+                        "@Serializable",
+                        "data class Pet(",
+                        "    val born: LocalDate,",
+                        "    val owner: Owner,",
+                        "    val avatar: URI?,",
+                        ") {",
+                        "    // Duration is only named in this comment",
+                        "}",
+                        ""),
+                rewritten);
+    }
+
+    /* A file with no import block gets its imports after the package line. */
+    @Test
+    void rewriteImportBlockAddsABlockAfterThePackageLine() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.setModelPackage("com.example.models");
+        String path = "src/main/kotlin/com/example/models/Tag.kt";
+        String text =
+                String.join(
+                        "\n",
+                        "package com.example.models",
+                        "",
+                        "@Serializable",
+                        "data class Tag(val id: Uuid)",
+                        "");
+
+        assertEquals(
+                String.join(
+                        "\n",
+                        "package com.example.models",
+                        "",
+                        "import kotlinx.serialization.Serializable",
+                        "import org.openapitools.Base64ByteArraySerializer",
+                        "import kotlin.uuid.Uuid",
+                        "",
+                        "@Serializable",
+                        "data class Tag(val id: Uuid)",
+                        ""),
+                codegen.rewriteImportBlock(
+                        path,
+                        text,
+                        new TreeSet<>(
+                                List.of(
+                                        "kotlinx.serialization.Serializable",
+                                        "org.openapitools.Base64ByteArraySerializer",
+                                        "kotlin.uuid.Uuid"))));
+    }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+    assertEquals("Int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("Long", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("Double", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("Boolean", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
 }

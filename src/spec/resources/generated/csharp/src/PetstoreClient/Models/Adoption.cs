@@ -75,14 +75,10 @@ public record Adoption
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
-            {
-                throw new System.Text.Json.JsonException(
-                    $"Expected a JSON string for enum StatusEnum but got {reader.TokenType}."
-                );
-            }
-
-            string? value = reader.GetString();
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 "pending" => StatusEnum.Pending,
@@ -100,7 +96,8 @@ public record Adoption
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            writer.WriteStringValue(
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
                 value switch
                 {
                     StatusEnum.Pending => "pending",
@@ -109,7 +106,8 @@ public record Adoption
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum StatusEnum."
                     ),
-                }
+                },
+                options
             );
         }
     }
@@ -135,14 +133,10 @@ public record Adoption
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
-            {
-                throw new System.Text.Json.JsonException(
-                    $"Expected a JSON string for enum ClassEnum but got {reader.TokenType}."
-                );
-            }
-
-            string? value = reader.GetString();
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 "economy" => ClassEnum.Economy,
@@ -159,7 +153,8 @@ public record Adoption
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            writer.WriteStringValue(
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
                 value switch
                 {
                     ClassEnum.Economy => "economy",
@@ -167,7 +162,8 @@ public record Adoption
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ClassEnum."
                     ),
-                }
+                },
+                options
             );
         }
     }

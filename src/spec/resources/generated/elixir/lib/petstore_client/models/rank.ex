@@ -13,7 +13,7 @@ defmodule PetstoreClient.Models.Rank do
   Enumeration of allowed values for Rank.
 
   Values are exposed as atoms (e.g. `:low`) and as the canonical
-  integer form via `value/1` when wire interop is needed.
+  wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for Rank."

@@ -46,12 +46,88 @@ module Petstore::Client
         end
       end
 
+      # Allowed values of the offset property.
+      class OffsetEnum
+        NUMBER_MINUS_1 = -1
+        NUMBER_0 = 0
+        NUMBER_1 = 1
+
+        # Frozen set of all allowed values, used for validation.
+        VALUES = [NUMBER_MINUS_1, NUMBER_0, NUMBER_1].freeze
+
+        def self.all_vars
+          VALUES
+        end
+
+        # Validate that +value+ is a recognized enum value.
+        #
+        # @param value [Object] the value to validate
+        # @return [Object] the value, if valid
+        # @raise [ArgumentError] if +value+ is not in {VALUES}
+        def self.validate!(value)
+          return value if value.nil? || VALUES.include?(value)
+
+          raise ArgumentError, "Unknown enum value for Allowance::OffsetEnum: #{value.inspect} (allowed: #{VALUES.inspect})"
+        end
+      end
+
+      # Allowed values of the weight property.
+      class WeightEnum
+        NUMBER_0_DOT_5 = 0.5
+        NUMBER_1_DOT_0 = 1.0
+        NUMBER_2_DOT_5 = 2.5
+
+        # Frozen set of all allowed values, used for validation.
+        VALUES = [NUMBER_0_DOT_5, NUMBER_1_DOT_0, NUMBER_2_DOT_5].freeze
+
+        def self.all_vars
+          VALUES
+        end
+
+        # Validate that +value+ is a recognized enum value.
+        #
+        # @param value [Object] the value to validate
+        # @return [Object] the value, if valid
+        # @raise [ArgumentError] if +value+ is not in {VALUES}
+        def self.validate!(value)
+          return value if value.nil? || VALUES.include?(value)
+
+          raise ArgumentError, "Unknown enum value for Allowance::WeightEnum: #{value.inspect} (allowed: #{VALUES.inspect})"
+        end
+      end
+
+      # Allowed values of the confirmed property.
+      class ConfirmedEnum
+        TRUE_ = true
+
+        # Frozen set of all allowed values, used for validation.
+        VALUES = [TRUE_].freeze
+
+        def self.all_vars
+          VALUES
+        end
+
+        # Validate that +value+ is a recognized enum value.
+        #
+        # @param value [Object] the value to validate
+        # @return [Object] the value, if valid
+        # @raise [ArgumentError] if +value+ is not in {VALUES}
+        def self.validate!(value)
+          return value if value.nil? || VALUES.include?(value)
+
+          raise ArgumentError, "Unknown enum value for Allowance::ConfirmedEnum: #{value.inspect} (allowed: #{VALUES.inspect})"
+        end
+      end
+
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         label: 'label',
         count: 'count',
         ratio: 'ratio',
         grade: 'grade',
+        offset: 'offset',
+        weight: 'weight',
+        confirmed: 'confirmed',
         step: 'step',
         codes: 'codes',
         limits: 'limits',
@@ -74,6 +150,9 @@ module Petstore::Client
         count: 'Integer',
         ratio: 'Float',
         grade: 'Allowance::GradeEnum',
+        offset: 'Allowance::OffsetEnum',
+        weight: 'Allowance::WeightEnum',
+        confirmed: 'Allowance::ConfirmedEnum',
         step: 'Integer',
         codes: 'Array<String>',
         limits: 'Hash<String, Integer>',
@@ -164,6 +243,9 @@ module Petstore::Client
       attribute :count, Types::Any.optional.meta(omittable: true)
       attribute :ratio, Types::Any.optional.meta(omittable: true)
       attribute :grade, Types::Any.optional.meta(omittable: true)
+      attribute :offset, Types::Any.optional.meta(omittable: true)
+      attribute :weight, Types::Any.optional.meta(omittable: true).default(WeightEnum::NUMBER_1_DOT_0)
+      attribute :confirmed, Types::Any.optional.meta(omittable: true).default(ConfirmedEnum::TRUE_)
       attribute :step, Types::Any.optional.meta(omittable: true)
       attribute :codes, Types::Any.optional.meta(omittable: true)
       attribute :limits, Types::Any.optional.meta(omittable: true)

@@ -1,7 +1,11 @@
 package io.github.mridang.codegen.generators.dart;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.media.ArraySchema;
@@ -20,6 +24,11 @@ import java.util.LinkedHashMap;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
@@ -619,6 +628,93 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  void aOneOfWithADiscriminatorButNoMappingDeclaresNoPrivateConstructor(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Shapes\n  version: '1'\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n"
+            + "    Shape:\n      oneOf:\n"
+            + "        - $ref: '#/components/schemas/Circle'\n"
+            + "        - $ref: '#/components/schemas/Square'\n"
+            + "      discriminator:\n        propertyName: kind\n"
+            + "    Circle:\n      type: object\n      required: [kind]\n"
+            + "      properties:\n        kind: {type: string}\n"
+            + "    Square:\n      type: object\n      required: [kind]\n"
+            + "      properties:\n        kind: {type: string}\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "shapes", "skipFormatter", "true"), out, spec.toString());
+    final String shape = Files.readString(out.resolve("lib/src/models/shape.dart"));
+    assertThat(shape).doesNotContain("const Shape._(");
+  }
+
+  @Test
+  void aListOfMapsIsWrittenThroughEachMapsValuesAndNotByCallingToJsonOnTheMap(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.1.0\n"
+            + "info:\n  title: Rows\n  version: '1'\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n"
+            + "    Cell:\n      type: object\n      required: [v]\n"
+            + "      properties:\n        v: {type: string}\n"
+            + "    Page:\n      type: object\n      required: [data]\n"
+            + "      properties:\n"
+            + "        data:\n          type: array\n          items:\n"
+            + "            type: object\n            additionalProperties:\n"
+            + "              $ref: '#/components/schemas/Cell'\n"
+            + "        extra:\n          type: array\n          items:\n"
+            + "            type: object\n            additionalProperties:\n"
+            + "              $ref: '#/components/schemas/Cell'\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "rows", "skipFormatter", "true"), out, spec.toString());
+    final String page = Files.readString(out.resolve("lib/src/models/page.dart"));
+    assertThat(page).doesNotContain("data.map((e) => e.toJson())");
+    assertThat(page).doesNotContain("extra?.map((e) => e.toJson())");
+    assertThat(page).contains("wireJson(data)");
+    assertThat(page).contains("wireJson(extra)");
+  }
+
+  @Test
+  void anArrayWhoseItemsNameADeclaredEnumIsTypedAsAListOfThatEnum() {
+    final CodegenProperty items = new CodegenProperty();
+    items.isEnumRef = true;
+    items.dataType = "InboxAgentActionsEnum";
+    final CodegenProperty actions = new CodegenProperty();
+    actions.isArray = true;
+    actions.isContainer = true;
+    actions.items = items;
+    actions.dataType = "List<String>";
+
+    new BetterDartCodegen().postProcessModelProperty(new CodegenModel(), actions);
+
+    assertThat(actions.dataType).isEqualTo("List<InboxAgentActionsEnum>");
+  }
+
+  @Test
+  void aSetWhoseItemsNameADeclaredEnumKeepsItsSetType() {
+    final CodegenProperty items = new CodegenProperty();
+    items.isEnumRef = true;
+    items.dataType = "InboxAgentActionsEnum";
+    final CodegenProperty actions = new CodegenProperty();
+    actions.isArray = true;
+    actions.isContainer = true;
+    actions.items = items;
+    actions.dataType = "Set<String>";
+
+    new BetterDartCodegen().postProcessModelProperty(new CodegenModel(), actions);
+
+    assertThat(actions.dataType).isEqualTo("Set<InboxAgentActionsEnum>");
+  }
+
+  @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterDartCodegen codegen = new BetterDartCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(
@@ -767,5 +863,185 @@ class BetterDartCodegenTest {
             .components(new Components().addSecuritySchemes("owner", scheme)));
     final String source = codegen.render("owner", scheme);
     assertThat(source).contains("refreshUrl: 'https://auth.example.com/refresh'");
+  }
+
+  /** A model file as the model template renders it: an unused import, a missing one, a header. */
+  private static final String PET_MODEL =
+      String.join(
+          "\n",
+          "// Generated by: https://openapi-generator.tech",
+          "import 'dart:convert';",
+          "import 'unused.dart';",
+          "import '../object_serializer.dart';",
+          "",
+          "class Pet {",
+          "  final Owner owner;",
+          "  final Uint8List avatar;",
+          "}",
+          "");
+
+  private static final String PET_MODEL_DERIVED_IMPORTS =
+      String.join(
+          "\n",
+          "// Generated by: https://openapi-generator.tech",
+          "import 'dart:typed_data';",
+          "",
+          "import '../object_serializer.dart';",
+          "",
+          "import 'owner.dart';",
+          "",
+          "class Pet {",
+          "  final Owner owner;",
+          "  final Uint8List avatar;",
+          "}",
+          "");
+
+  private static final String PET_PATH = "lib/src/models/pet.dart";
+
+  /** A codegen that knows the Pet and Owner models and the Unused model the fixture imports. */
+  private static BetterDartCodegen modelCodegen() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    codegen.registerModelFile("Pet");
+    codegen.registerModelFile("Owner");
+    codegen.registerModelFile("Unused");
+    return codegen;
+  }
+
+  /** The deriver the codegen builds for a model file, over the three models of the fixture. */
+  private static ImportDeriver modelDeriver(final BetterDartCodegen codegen) {
+    return new ImportDeriver(
+        Map.of(
+            "Pet", codegen.toModelImport("Pet"),
+            "Owner", codegen.toModelImport("Owner"),
+            "Unused", codegen.toModelImport("Unused")),
+        codegen.libraryTypeImports(),
+        codegen.neverDropImports(),
+        Objects.requireNonNull(codegen.importDelimiters(PET_PATH)));
+  }
+
+  @Test
+  void importDelimitersClaimOnlyModelAndEnumFiles() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertThat(codegen.importDelimiters("lib/src/models/pet.dart"))
+        .isEqualTo(new ImportDeriver.Delimiters("//", "/*", "*/", "'\""));
+    assertThat(codegen.importDelimiters("lib/src/api/pet_api.dart")).isNull();
+    assertThat(codegen.importDelimiters("lib/src/api/options/find_pets_options.dart")).isNull();
+    assertThat(codegen.importDelimiters("test/models/pet_test.dart")).isNull();
+  }
+
+  @Test
+  void formatImportLineWritesEachKindOfImportAsDartSyntax() {
+    final BetterDartCodegen codegen = modelCodegen();
+    assertThat(codegen.formatImportLine(codegen.toModelImport("Pet")))
+        .isEqualTo("import 'pet.dart';");
+    assertThat(codegen.formatImportLine("dart:typed_data"))
+        .isEqualTo("import 'dart:typed_data';");
+    assertThat(codegen.formatImportLine("package:collection/collection.dart"))
+        .isEqualTo("import 'package:collection/collection.dart';");
+    assertThat(codegen.formatImportLine("../object_serializer.dart"))
+        .isEqualTo("import '../object_serializer.dart';");
+  }
+
+  @Test
+  void presentImportsReadsTheImportsAtTheTopAndNothingElse() {
+    final BetterDartCodegen codegen = modelCodegen();
+    final String text =
+        String.join(
+            "\n",
+            "import 'dart:convert';",
+            "import 'owner.dart';",
+            "",
+            "class Pet {",
+            "  final String text = \"import 'unused.dart';\";",
+            "}",
+            "");
+    assertThat(codegen.presentImports(PET_PATH, text))
+        .containsExactlyInAnyOrder("dart:convert", codegen.toModelImport("Owner"));
+  }
+
+  @Test
+  void rewriteImportBlockDropsAnUnusedImportAndAddsAMissingOne() {
+    final BetterDartCodegen codegen = modelCodegen();
+    final SortedSet<String> derived =
+        new TreeSet<>(
+            Set.of(
+                "../object_serializer.dart",
+                "dart:typed_data",
+                codegen.toModelImport("Owner")));
+    assertThat(codegen.rewriteImportBlock(PET_PATH, PET_MODEL, derived))
+        .isEqualTo(PET_MODEL_DERIVED_IMPORTS);
+  }
+
+  @Test
+  void rewriteImportBlockLeavesAnAlreadyCorrectFileUnchanged() {
+    final BetterDartCodegen codegen = modelCodegen();
+    final SortedSet<String> derived =
+        new TreeSet<>(
+            Set.of(
+                "../object_serializer.dart",
+                "dart:typed_data",
+                codegen.toModelImport("Owner")));
+    final String once = codegen.rewriteImportBlock(PET_PATH, PET_MODEL, derived);
+    assertThat(codegen.rewriteImportBlock(PET_PATH, once, derived)).isEqualTo(once);
+  }
+
+  @Test
+  void rewriteImportBlockAddsTheBlockAboveTheFirstDeclarationWhenThereIsNone() {
+    final BetterDartCodegen codegen = modelCodegen();
+    final String text =
+        String.join("\n", "class Pet {", "  final Uint8List avatar;", "}", "");
+    final SortedSet<String> derived = new TreeSet<>(Set.of("dart:typed_data"));
+    assertThat(codegen.rewriteImportBlock(PET_PATH, text, derived))
+        .isEqualTo(
+            String.join(
+                "\n",
+                "import 'dart:typed_data';",
+                "",
+                "class Pet {",
+                "  final Uint8List avatar;",
+                "}",
+                ""));
+  }
+
+  @Test
+  void theDeriverDropsTheUnusedImportAndAddsTheMissingOneAndNeverImportsTheFileItself() {
+    final BetterDartCodegen codegen = modelCodegen();
+    final SortedSet<String> derived = modelDeriver(codegen).derive(PET_MODEL, Set.of("Pet"));
+    assertThat(codegen.rewriteImportBlock(PET_PATH, PET_MODEL, derived))
+        .isEqualTo(PET_MODEL_DERIVED_IMPORTS);
+  }
+
+  @Test
+  void theReportNamesTheImportsToDropAndTheOnesToAdd() {
+    final BetterDartCodegen codegen = modelCodegen();
+    final ImportDeriver.Plan plan =
+        modelDeriver(codegen)
+            .plan(PET_MODEL, Set.of("Pet"), codegen.presentImports(PET_PATH, PET_MODEL));
+    assertThat(plan.toDrop())
+        .containsExactlyInAnyOrder("dart:convert", codegen.toModelImport("Unused"));
+    assertThat(plan.toAdd()).contains("dart:typed_data", codegen.toModelImport("Owner"));
+  }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+  @Test
+  @DisplayName("a referenced enum with a default casts its wire value to the raw type")
+  void aReferencedEnumDefaultCastsItsWireValue() throws IOException {
+    final String model =
+        Files.readString(Path.of("src/spec/resources/generated/dart/lib/src/models/stock_item.dart"));
+    assertThat(model).contains("as String)");
+    assertThat(model).doesNotContain("as )");
   }
 }

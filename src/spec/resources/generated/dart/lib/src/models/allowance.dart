@@ -15,7 +15,7 @@ import 'allowance_tier.dart';
 import 'reference.dart';
 
 /// Allowance is a model class generated from the OpenAPI schema.
-/// Typed integer enum for Allowance.grade.
+/// Typed enum for Allowance.grade.
 enum AllowanceGradeEnum {
   /// Represents the value 1.
   number1(1),
@@ -44,6 +44,87 @@ enum AllowanceGradeEnum {
   String toString() => value.toString();
 }
 
+/// Typed enum for Allowance.offset.
+enum AllowanceOffsetEnum {
+  /// Represents the value -1.
+  numberminus_1(-1),
+
+  /// Represents the value 0.
+  number0(0),
+
+  /// Represents the value 1.
+  number1(1);
+
+  final int value;
+  const AllowanceOffsetEnum(this.value);
+
+  /// Returns the enum value matching the given [value], or throws.
+  static AllowanceOffsetEnum fromJson(int value) {
+    return AllowanceOffsetEnum.values.firstWhere(
+      (e) => e.value == value,
+      orElse: () =>
+          throw ArgumentError('Unknown AllowanceOffsetEnum value: $value'),
+    );
+  }
+
+  int toJson() => value;
+
+  @override
+  String toString() => value.toString();
+}
+
+/// Typed enum for Allowance.weight.
+enum AllowanceWeightEnum {
+  /// Represents the value 0.5.
+  number0_dot_5(0.5),
+
+  /// Represents the value 1.0.
+  number1_dot_0(1.0),
+
+  /// Represents the value 2.5.
+  number2_dot_5(2.5);
+
+  final double value;
+  const AllowanceWeightEnum(this.value);
+
+  /// Returns the enum value matching the given [value], or throws.
+  static AllowanceWeightEnum fromJson(double value) {
+    return AllowanceWeightEnum.values.firstWhere(
+      (e) => e.value == value,
+      orElse: () =>
+          throw ArgumentError('Unknown AllowanceWeightEnum value: $value'),
+    );
+  }
+
+  double toJson() => value;
+
+  @override
+  String toString() => value.toString();
+}
+
+/// Typed enum for Allowance.confirmed.
+enum AllowanceConfirmedEnum {
+  /// Represents the value true.
+  true_(true);
+
+  final bool value;
+  const AllowanceConfirmedEnum(this.value);
+
+  /// Returns the enum value matching the given [value], or throws.
+  static AllowanceConfirmedEnum fromJson(bool value) {
+    return AllowanceConfirmedEnum.values.firstWhere(
+      (e) => e.value == value,
+      orElse: () =>
+          throw ArgumentError('Unknown AllowanceConfirmedEnum value: $value'),
+    );
+  }
+
+  bool toJson() => value;
+
+  @override
+  String toString() => value.toString();
+}
+
 class Allowance {
   final String? label;
 
@@ -52,6 +133,12 @@ class Allowance {
   final double? ratio;
 
   final AllowanceGradeEnum? grade;
+
+  final AllowanceOffsetEnum? offset;
+
+  final AllowanceWeightEnum? weight;
+
+  final AllowanceConfirmedEnum? confirmed;
 
   final int? step;
 
@@ -76,6 +163,25 @@ class Allowance {
     this.count,
     this.ratio,
     this.grade,
+    this.offset,
+    /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
+     * with a schema `default` is initialised to that default variant so a
+     * default-constructed model serialises the default on the wire (parity
+     * with the SDKs that emit `"status":"placed"`). `defaultEnumVarName` is
+     * the `nameLowercase` of the variant whose wire value equals the schema
+     * default — i.e. the exact identifier the typed enum declares above — so
+     * a non-lowercase wire value (e.g. `IN_STOCK`) still references a real
+     * variant rather than a re-camelcased copy of the literal. */
+    this.weight = AllowanceWeightEnum.number1_dot_0,
+    /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
+     * with a schema `default` is initialised to that default variant so a
+     * default-constructed model serialises the default on the wire (parity
+     * with the SDKs that emit `"status":"placed"`). `defaultEnumVarName` is
+     * the `nameLowercase` of the variant whose wire value equals the schema
+     * default — i.e. the exact identifier the typed enum declares above — so
+     * a non-lowercase wire value (e.g. `IN_STOCK`) still references a real
+     * variant rather than a re-camelcased copy of the literal. */
+    this.confirmed = AllowanceConfirmedEnum.true_,
     this.step,
     this.codes,
     this.limits,
@@ -100,6 +206,25 @@ class Allowance {
         grade: json['grade'] != null
             ? AllowanceGradeEnum.fromJson(json['grade'] as int)
             : null,
+        offset: json['offset'] != null
+            ? AllowanceOffsetEnum.fromJson(json['offset'] as int)
+            : null,
+        /* Cross-cutting `default-applies-only-when-absent`: apply the enum
+         default solely when the key is OMITTED; an explicit `null` is
+         preserved as null per the JSON-Schema contract. */
+        weight: json.containsKey('weight')
+            ? (json['weight'] != null
+                  ? AllowanceWeightEnum.fromJson(json['weight'] as double)
+                  : null)
+            : AllowanceWeightEnum.number1_dot_0,
+        /* Cross-cutting `default-applies-only-when-absent`: apply the enum
+         default solely when the key is OMITTED; an explicit `null` is
+         preserved as null per the JSON-Schema contract. */
+        confirmed: json.containsKey('confirmed')
+            ? (json['confirmed'] != null
+                  ? AllowanceConfirmedEnum.fromJson(json['confirmed'] as bool)
+                  : null)
+            : AllowanceConfirmedEnum.true_,
 
         step: readInt32OrNull(json['step']),
 
@@ -170,6 +295,15 @@ class Allowance {
     if (grade != null) {
       json['grade'] = grade?.toJson();
     }
+    if (offset != null) {
+      json['offset'] = offset?.toJson();
+    }
+    if (weight != null) {
+      json['weight'] = weight?.toJson();
+    }
+    if (confirmed != null) {
+      json['confirmed'] = confirmed?.toJson();
+    }
     if (step != null) {
       json['step'] = step;
     }
@@ -210,6 +344,9 @@ class Allowance {
     Object? count = copyUnset,
     Object? ratio = copyUnset,
     Object? grade = copyUnset,
+    Object? offset = copyUnset,
+    Object? weight = copyUnset,
+    Object? confirmed = copyUnset,
     Object? step = copyUnset,
     Object? codes = copyUnset,
     Object? limits = copyUnset,
@@ -225,6 +362,9 @@ class Allowance {
       count: copyField<int>(count, this.count),
       ratio: copyField<double>(ratio, this.ratio),
       grade: copyField<AllowanceGradeEnum>(grade, this.grade),
+      offset: copyField<AllowanceOffsetEnum>(offset, this.offset),
+      weight: copyField<AllowanceWeightEnum>(weight, this.weight),
+      confirmed: copyField<AllowanceConfirmedEnum>(confirmed, this.confirmed),
       step: copyField<int>(step, this.step),
       codes: copyField<List<String>>(codes, this.codes),
       limits: copyField<Map<String, int>>(limits, this.limits),
@@ -255,6 +395,9 @@ class Allowance {
         count == other.count &&
         ratio == other.ratio &&
         grade == other.grade &&
+        offset == other.offset &&
+        weight == other.weight &&
+        confirmed == other.confirmed &&
         step == other.step &&
         const DeepCollectionEquality().equals(codes, other.codes) &&
         const DeepCollectionEquality().equals(limits, other.limits) &&
@@ -280,6 +423,9 @@ class Allowance {
     count,
     ratio,
     grade,
+    offset,
+    weight,
+    confirmed,
     step,
     const DeepCollectionEquality().hash(codes),
     const DeepCollectionEquality().hash(limits),
@@ -297,5 +443,5 @@ class Allowance {
   /// unchanged.
   @override
   String toString() =>
-      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName)';
+      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, offset: $offset, weight: $weight, confirmed: $confirmed, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName)';
 }

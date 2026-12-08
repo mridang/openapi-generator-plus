@@ -2802,6 +2802,30 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
+  public func schedulePetReminder(
+    petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?
+  ) async throws {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "schedulePetReminder(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func schedulePetReminderWithHTTPInfo(
+    petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?
+  ) async throws -> ApiResult<Void> {
+    let parts: [String] = [
+      String(describing: petId)
+    ]
+    var call = "schedulePetReminderWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
   public func setPetAvatar(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
   ) async throws {
@@ -4011,6 +4035,8 @@ private func environmentClient(
     #expect(petListed.contains("recordPetCatalogEntryWithHTTPInfo"))
     #expect(petListed.contains("registerPetWebhook"))
     #expect(petListed.contains("registerPetWebhookWithHTTPInfo"))
+    #expect(petListed.contains("schedulePetReminder"))
+    #expect(petListed.contains("schedulePetReminderWithHTTPInfo"))
     #expect(petListed.contains("setPetAvatar"))
     #expect(petListed.contains("setPetAvatarWithHTTPInfo"))
     #expect(petListed.contains("setPetAvatarJpeg"))

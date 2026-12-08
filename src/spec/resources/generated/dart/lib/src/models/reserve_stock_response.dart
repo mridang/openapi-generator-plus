@@ -18,8 +18,6 @@ import 'reservation_receipt.dart';
 class ReserveStockResponse {
   final Object? _value;
 
-  const ReserveStockResponse._(this._value);
-
   /// Wraps a variant value, so a oneOf body can be built in code and not
   /// only decoded from JSON.
   const ReserveStockResponse(Object? actualInstance) : _value = actualInstance;
@@ -78,10 +76,10 @@ class ReserveStockResponse {
       );
     }
     try {
-      return ReserveStockResponse._(Reservation.fromJson(json));
+      return ReserveStockResponse(Reservation.fromJson(json));
     } catch (_) {}
     try {
-      return ReserveStockResponse._(ReservationReceipt.fromJson(json));
+      return ReserveStockResponse(ReservationReceipt.fromJson(json));
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException (the same family

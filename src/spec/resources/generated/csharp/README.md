@@ -208,6 +208,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `ReadPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
 | `RecordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
 | `RegisterPetWebhook` | `POST /pet/{petId}/webhooks` | none |
+| `SchedulePetReminder` | `POST /pet/{petId}/reminder` | none |
 | `SetPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `SetPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `SetPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |

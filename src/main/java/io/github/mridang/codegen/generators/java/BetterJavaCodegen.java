@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.java;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
@@ -15,6 +16,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
@@ -1456,6 +1461,35 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return enumType + "." + member;
     }
 
+    /** {@inheritDoc} */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return isLong ? "long" : "int";
+            case NUMBER:
+                return "double";
+            case BOOLEAN:
+                return "boolean";
+            case STRING:
+            default:
+                return "String";
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>A 64-bit integer takes the {@code L} suffix: a value past the int range does not compile
+     * without it.
+     */
+    @Override
+    public String formatEnumLiteral(
+            final EnumValueKind kind, final String value, final boolean isLong) {
+        final String literal = formatEnumLiteral(kind, value);
+        return kind == EnumValueKind.INTEGER && isLong ? literal + "L" : literal;
+    }
+
     /**
      * {@inheritDoc}
      *
@@ -1727,6 +1761,9 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 }
                 variant.vendorExtensions.put("variantName", name.length() == 0 ? "Value" : name.toString());
                 variant.vendorExtensions.put("isPlainVariant", type.matches("[A-Za-z_][A-Za-z0-9_.]*"));
+                /* Object accepts every non-null value, so its test is a null check: Error Prone
+                 * (BadInstanceof) rejects instanceof Object as equivalent to a null check. */
+                variant.vendorExtensions.put("isObjectVariant", "Object".equals(type));
             }
         }
     }
@@ -2241,6 +2278,189 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                         "options",
                         optionsClassName + ".java")
                 .toString();
+    }
+
+    // =========================================================================
+    // Import derivation (issue #297). Only the model and enum files are claimed: their import
+    // block is rebuilt from the identifiers they use. The API, Options, test and build files keep
+    // what their templates write.
+    // =========================================================================
+
+    /** The comment and string delimiters of a Java source file. */
+    private static final ImportDeriver.Delimiters JAVA_DELIMITERS =
+            new ImportDeriver.Delimiters("//", "/*", "*/", "\"'");
+
+    /**
+     * The library types a model or enum file may use: simple name to the import path that brings it
+     * in.
+     */
+    private static final Map<String, String> MODEL_LIBRARY_TYPES =
+            Map.ofEntries(
+                    Map.entry("List", "java.util.List"),
+                    Map.entry("Set", "java.util.Set"),
+                    Map.entry("Map", "java.util.Map"),
+                    Map.entry("ArrayList", "java.util.ArrayList"),
+                    Map.entry("LinkedHashSet", "java.util.LinkedHashSet"),
+                    Map.entry("HashMap", "java.util.HashMap"),
+                    Map.entry("Arrays", "java.util.Arrays"),
+                    Map.entry("UUID", "java.util.UUID"),
+                    Map.entry("URI", "java.net.URI"),
+                    Map.entry("LocalDate", "java.time.LocalDate"),
+                    Map.entry("LocalTime", "java.time.LocalTime"),
+                    Map.entry("OffsetDateTime", "java.time.OffsetDateTime"),
+                    Map.entry("Duration", "java.time.Duration"),
+                    Map.entry("BigDecimal", "java.math.BigDecimal"),
+                    Map.entry("File", "java.io.File"),
+                    Map.entry("InputStream", "java.io.InputStream"),
+                    Map.entry("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty"),
+                    Map.entry("JsonValue", "com.fasterxml.jackson.annotation.JsonValue"),
+                    Map.entry("JsonCreator", "com.fasterxml.jackson.annotation.JsonCreator"),
+                    Map.entry("JsonInclude", "com.fasterxml.jackson.annotation.JsonInclude"),
+                    Map.entry("JsonTypeName", "com.fasterxml.jackson.annotation.JsonTypeName"),
+                    Map.entry("JsonTypeInfo", "com.fasterxml.jackson.annotation.JsonTypeInfo"),
+                    Map.entry("JsonSubTypes", "com.fasterxml.jackson.annotation.JsonSubTypes"),
+                    Map.entry("Nullable", "javax.annotation.Nullable"));
+
+    /** One non-static import line: {@code import a.b.C;}. A static import does not match. */
+    private static final Pattern IMPORT_LINE = Pattern.compile("import\\s+([\\w.]+)\\s*;");
+
+    /** {@inheritDoc} */
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        return MODEL_LIBRARY_TYPES;
+    }
+
+    /**
+     * Empty. Every import a model or enum file gets is named by an identifier the scan sees (a
+     * {@code @Nullable} annotation, a {@code JsonProperty} annotation, a collection type), and the
+     * formatter that runs after the derivation removes any import nothing uses.
+     */
+    @Override
+    protected Set<String> neverDropImports() {
+        return Set.of();
+    }
+
+    /** {@inheritDoc} */
+    @Nullable
+    @Override
+    protected ImportDeriver.Delimiters importDelimiters(String relativePath) {
+        return isModelSourceFile(relativePath) ? JAVA_DELIMITERS : null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatImportLine(String importPath) {
+        return "import " + importPath + ";";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected Set<String> presentImports(String relativePath, String fileText) {
+        final List<String> lines = Arrays.asList(fileText.split("\n", -1));
+        final int packageLine = packageLineIndex(lines);
+        final Set<String> present = new TreeSet<>();
+        if (packageLine < 0) {
+            return present;
+        }
+        for (String line : lines.subList(packageLine + 1, importBlockEnd(lines, packageLine))) {
+            final Matcher matcher = IMPORT_LINE.matcher(line.strip());
+            if (matcher.matches()) {
+                present.add(matcher.group(1));
+            }
+        }
+        return present;
+    }
+
+    /**
+     * Replaces the import block that follows the package line with the derived imports, one per
+     * line in sorted order, with the static imports first as google-java-format puts them. The
+     * block is the run of blank and import lines after the package line. An existing import of a
+     * library type or of the model package is replaced by the derived list; any other import is
+     * kept, so nothing the file needs is lost. Every line outside the block is left as it is.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            String relativePath, String fileText, SortedSet<String> imports) {
+        final List<String> lines = new ArrayList<>(Arrays.asList(fileText.split("\n", -1)));
+        final int packageLine = packageLineIndex(lines);
+        if (packageLine < 0) {
+            return fileText;
+        }
+        final int end = importBlockEnd(lines, packageLine);
+        final Set<String> managed = new HashSet<>(MODEL_LIBRARY_TYPES.values());
+        final SortedSet<String> paths = new TreeSet<>(imports);
+        final List<String> statics = new ArrayList<>();
+        for (String line : lines.subList(packageLine + 1, end)) {
+            final String stripped = line.strip();
+            if (stripped.startsWith("import static ")) {
+                statics.add(stripped);
+                continue;
+            }
+            final Matcher matcher = IMPORT_LINE.matcher(stripped);
+            if (matcher.matches()
+                    && !managed.contains(matcher.group(1))
+                    && !isModelClass(matcher.group(1))) {
+                paths.add(matcher.group(1));
+            }
+        }
+        paths.removeIf(this::isModelClass);
+
+        final List<String> body = new ArrayList<>(statics);
+        if (!statics.isEmpty() && !paths.isEmpty()) {
+            body.add("");
+        }
+        for (String path : paths) {
+            body.add(formatImportLine(path));
+        }
+        final List<String> rewritten = new ArrayList<>(lines.subList(0, packageLine + 1));
+        rewritten.add("");
+        rewritten.addAll(body);
+        if (!body.isEmpty()) {
+            rewritten.add("");
+        }
+        rewritten.addAll(lines.subList(end, lines.size()));
+        return String.join("\n", rewritten);
+    }
+
+    /** Whether a file is a model or enum source file: a {@code .java} file in the model package. */
+    private boolean isModelSourceFile(String relativePath) {
+        final String packagePath =
+                Path.of(getSourceFolder(), modelPackage.replace('.', '/')).toString();
+        final String folder = packagePath.replace('\\', '/') + "/";
+        if (!relativePath.startsWith(folder)) {
+            return false;
+        }
+        final String fileName = relativePath.substring(folder.length());
+        return fileName.endsWith(".java") && fileName.indexOf('/') < 0;
+    }
+
+    /** Whether an import names a class in the model package, which a model file never imports. */
+    private boolean isModelClass(String importPath) {
+        final String prefix = modelPackage + ".";
+        return importPath.startsWith(prefix) && importPath.indexOf('.', prefix.length()) < 0;
+    }
+
+    /** The index of the package line, or -1 when the text has none. */
+    private static int packageLineIndex(List<String> lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            if (lines.get(i).startsWith("package ")) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** The index one past the import block: the blank and import lines after the package line. */
+    private static int importBlockEnd(List<String> lines, int packageLine) {
+        int end = packageLine + 1;
+        while (end < lines.size()) {
+            final String line = lines.get(end).strip();
+            if (!line.isEmpty() && !line.startsWith("import ")) {
+                break;
+            }
+            end++;
+        }
+        return end;
     }
 
     /**

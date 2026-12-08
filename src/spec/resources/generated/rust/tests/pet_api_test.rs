@@ -3930,6 +3930,35 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn schedule_pet_reminder(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> impl Future<Output = Result<(), petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "schedule_pet_reminder({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn schedule_pet_reminder_with_http_info(
+        &self,
+        pet_id: i64,
+        pet_label: Option<PetLabel>,
+        options: Option<&SchedulePetReminderOptions>,
+    ) -> impl Future<Output = Result<ApiResult<()>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "schedule_pet_reminder_with_http_info({:?}, options={})",
+            pet_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
     fn set_pet_avatar(
         &self,
         pet_id: i64,

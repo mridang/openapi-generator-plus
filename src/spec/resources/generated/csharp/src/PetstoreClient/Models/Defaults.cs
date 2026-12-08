@@ -37,14 +37,10 @@ public record Defaults
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
-            {
-                throw new System.Text.Json.JsonException(
-                    $"Expected a JSON string for enum ModeEnum but got {reader.TokenType}."
-                );
-            }
-
-            string? value = reader.GetString();
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 "low" => ModeEnum.Low,
@@ -62,7 +58,8 @@ public record Defaults
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            writer.WriteStringValue(
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
                 value switch
                 {
                     ModeEnum.Low => "low",
@@ -71,7 +68,8 @@ public record Defaults
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ModeEnum."
                     ),
-                }
+                },
+                options
             );
         }
     }
@@ -99,14 +97,10 @@ public record Defaults
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
-            {
-                throw new System.Text.Json.JsonException(
-                    $"Expected a JSON string for enum ModesEnum but got {reader.TokenType}."
-                );
-            }
-
-            string? value = reader.GetString();
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 "low" => ModesEnum.Low,
@@ -124,7 +118,8 @@ public record Defaults
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            writer.WriteStringValue(
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
                 value switch
                 {
                     ModesEnum.Low => "low",
@@ -133,7 +128,8 @@ public record Defaults
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum ModesEnum."
                     ),
-                }
+                },
+                options
             );
         }
     }

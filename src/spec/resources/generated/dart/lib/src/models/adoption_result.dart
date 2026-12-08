@@ -18,8 +18,6 @@ import 'rejected_adoption.dart';
 class AdoptionResult {
   final Object? _value;
 
-  const AdoptionResult._(this._value);
-
   /// Wraps a variant value, so a oneOf body can be built in code and not
   /// only decoded from JSON.
   const AdoptionResult(Object? actualInstance) : _value = actualInstance;
@@ -86,9 +84,9 @@ class AdoptionResult {
     }
     switch (disc) {
       case 'approved':
-        return AdoptionResult._(ApprovedAdoption.fromJson(json));
+        return AdoptionResult(ApprovedAdoption.fromJson(json));
       case 'rejected':
-        return AdoptionResult._(RejectedAdoption.fromJson(json));
+        return AdoptionResult(RejectedAdoption.fromJson(json));
       default:
         /* 4.7 — discriminator value not in the listed mappings.
            Throw a SerializationException instead of falling through, so

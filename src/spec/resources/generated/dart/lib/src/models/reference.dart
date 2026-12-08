@@ -21,8 +21,6 @@ class Reference {
   /// generated model instance. Never null once constructed from the wire.
   final Object? _value;
 
-  const Reference._(this._value);
-
   /// Wraps an already-decoded value. The value must match one of the
   /// declared oneOf variants; it is re-encoded verbatim by [toJson].
   const Reference(Object? actualInstance) : _value = actualInstance;
@@ -63,10 +61,10 @@ class Reference {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory Reference.fromJson(Object? json) {
     try {
-      return Reference._(json as int);
+      return Reference(json as int);
     } catch (_) {}
     try {
-      return Reference._(json as String);
+      return Reference(json as String);
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than

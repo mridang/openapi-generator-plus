@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.php;
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -13,6 +14,7 @@ import io.swagger.v3.oas.models.servers.Server;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -21,6 +23,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -1527,6 +1532,38 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return Set.of("int", "float");
     }
 
+    /**
+     * The backing type of an inline enum: {@code int} or {@code string} for a backed enum, and the
+     * empty string for a number or boolean enum, which is a pure enum with a {@code value()} method.
+     */
+    private static String phpBackingType(final CodegenProperty var) {
+        if (Boolean.TRUE.equals(var.vendorExtensions.get("enumIsInteger"))) {
+            return "int";
+        }
+        return Boolean.TRUE.equals(var.vendorExtensions.get("enumIsString")) ? "string" : "";
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>A PHP backed enum takes only {@code int} or {@code string}. A number or boolean enum therefore
+     * has no backing type of its own and falls back to {@code string}; that is a known limit, not a fix.
+     */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "int";
+            case NUMBER:
+                return "float";
+            case BOOLEAN:
+                return "bool";
+            case STRING:
+            default:
+                return "string";
+        }
+    }
+
     /** {@inheritDoc} */
     @Override
     protected char getQuoteChar() {
@@ -1988,7 +2025,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             if ((p.isArray || p.isMap) && p.items != null && p.items.baseType != null
                     && !p.items.isPrimitiveType
                     && !languageSpecificPrimitives.contains(p.items.baseType)) {
-                modelTypes.add(p.items.baseType);
+                /* An item type may already be fully qualified (an enum in an array), and the
+                 * use statement takes the short class name, as for the scalar cases above. */
+                modelTypes.add(p.items.baseType.substring(p.items.baseType.lastIndexOf('\\') + 1));
             }
         }
 
@@ -2873,10 +2912,17 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                             && model.getComposedSchemas().getOneOf().stream().anyMatch(
                                     BetterPHPCodegen::holdsBytes));
             modelMap.put("unionVariants", unionVariants(model));
+            /* A discriminator with no mapped variant (a oneOf whose discriminator names no
+             * schema) renders an empty DISCRIMINATOR_MAPPING. PHPStan types the literal `[]`
+             * as array{}, so a lookup into it is an error; the template does not emit one. */
+            modelMap.put("hasMappedModels", model.discriminator != null
+                    && model.discriminator.getMappedModels() != null
+                    && !model.discriminator.getMappedModels().isEmpty());
             if (model.vars == null) {
                 continue;
             }
             addSiblingDefaultLiterals(model);
+            orderRequiredDefaultsLast(model);
             modelMap.put("hasByteVars", model.vars.stream().anyMatch(
                     BetterPHPCodegen::holdsBytes));
             /* A scalar int32 property is range-checked on decode (D210): PHP's int is
@@ -2917,7 +2963,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 ctx.put("modelClassname", model.classname);
                 ctx.put("baseName", var.baseName);
                 ctx.put("enumClassName", enumClassName);
-                ctx.put("backingType", var.isInteger || var.isLong ? "int" : "string");
+                ctx.put("backingType", phpBackingType(var));
+                ctx.put("isBacked", !phpBackingType(var).isEmpty());
+                ctx.put("rawType", String.valueOf(var.vendorExtensions.get("enumRawType")));
                 ctx.put("enumVars", var.allowableValues.get("enumVars"));
                 writePhpClassFile(modelFileFolder(), enumClassName,
                         "models/inline_enum.mustache", ctx);
@@ -2946,6 +2994,19 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     property.vendorExtensions.put("siblingDefaultLiteral", literal);
                 }
             }
+        }
+    }
+
+    /**
+     * Moves the required properties that carry a default behind the required ones without a
+     * default. The constructor writes {@code requiredVars} in order, and PHP reads a required
+     * parameter after a defaulted one as optional, which PHP 8 deprecates and PHPStan reports.
+     * A required constant such as {@code event_version: const 1} is the case that does this. The
+     * sort is stable, so each group keeps its spec order and no other parameter moves.
+     */
+    private static void orderRequiredDefaultsLast(CodegenModel model) {
+        if (model.requiredVars != null) {
+            model.requiredVars.sort(Comparator.comparing(prop -> prop.defaultValue != null));
         }
     }
 
@@ -3116,5 +3177,201 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                 into.add(p.dataType);
             }
         }
+    }
+
+    // =========================================================================
+    // Import derivation (issue #297). Only the model and enum source files are claimed: their use
+    // block is rebuilt from the identifiers they use. APIs, options, errors, tests and manifests
+    // keep what their templates write.
+    // =========================================================================
+
+    /**
+     * The comment and string delimiters of a PHP source file. {@code #} is not a line comment here,
+     * because {@code #[} opens an attribute.
+     */
+    private static final ImportDeriver.Delimiters PHP_DELIMITERS =
+            new ImportDeriver.Delimiters("//", "/*", "*/", "'\"");
+
+    /** The library types a model or enum file may use: simple name to its fully qualified name. */
+    private static final Map<String, String> MODEL_LIBRARY_TYPES =
+            Map.of("SerializedName", "Symfony\\Component\\Serializer\\Attribute\\SerializedName");
+
+    /** A namespace declaration, such as {@code namespace Acme\Models;}. */
+    private static final Pattern NAMESPACE_LINE =
+            Pattern.compile("^namespace\\s+([\\w\\\\]+)\\s*;$");
+
+    /** A plain use import, such as {@code use Acme\Models\Pet;}. */
+    private static final Pattern USE_LINE = Pattern.compile("^use\\s+([\\w\\\\]+)\\s*;$");
+
+    /** {@inheritDoc} */
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        return MODEL_LIBRARY_TYPES;
+    }
+
+    /**
+     * Empty. A model's {@code SerializedName} use is named by its attributes, and the formatter
+     * that runs after the derivation drops any use nothing references.
+     */
+    @Override
+    protected Set<String> neverDropImports() {
+        return Set.of();
+    }
+
+    /** {@inheritDoc} */
+    @Nullable
+    @Override
+    protected ImportDeriver.Delimiters importDelimiters(String relativePath) {
+        return isModelSourceFile(relativePath) ? PHP_DELIMITERS : null;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String formatImportLine(String importPath) {
+        return "use " + phpName(importPath) + ";";
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected Set<String> presentImports(String relativePath, String fileText) {
+        final List<String> lines = Arrays.asList(fileText.split("\n", -1));
+        final Set<String> present = new TreeSet<>();
+        final int namespaceLine = namespaceLineIndex(lines);
+        if (namespaceLine < 0) {
+            return present;
+        }
+        for (String line : lines.subList(namespaceLine + 1, useBlockEnd(lines, namespaceLine))) {
+            final Matcher matcher = USE_LINE.matcher(line.strip());
+            if (matcher.matches()) {
+                present.add(deriverPath(matcher.group(1)));
+            }
+        }
+        return present;
+    }
+
+    /**
+     * Replaces the use block that follows the namespace line with the derived imports, one per line
+     * in sorted order, with one blank line before and after the block. An existing use of a
+     * library type is replaced by the derived one, and a use of a class in the file's own namespace
+     * is dropped, since PHP needs no import for it. A derived import whose name the code after the
+     * block never mentions is left out too, because the deriver also reads the use line itself as a
+     * use. Any other use is kept, so nothing the file needs is lost. Every line outside the block
+     * is left as it is.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            String relativePath, String fileText, SortedSet<String> imports) {
+        final List<String> lines = new ArrayList<>(Arrays.asList(fileText.split("\n", -1)));
+        final int namespaceLine = namespaceLineIndex(lines);
+        if (namespaceLine < 0) {
+            return fileText;
+        }
+        final String namespace = namespaceOf(lines.get(namespaceLine));
+        final int end = useBlockEnd(lines, namespaceLine);
+        final SortedSet<String> body = new TreeSet<>();
+        boolean hadUse = false;
+        for (String line : lines.subList(namespaceLine + 1, end)) {
+            final Matcher matcher = USE_LINE.matcher(line.strip());
+            if (!matcher.matches()) {
+                continue;
+            }
+            hadUse = true;
+            final String name = matcher.group(1);
+            if (!MODEL_LIBRARY_TYPES.containsValue(name) && !inNamespace(name, namespace)) {
+                body.add("use " + name + ";");
+            }
+        }
+        final String code = String.join("\n", lines.subList(end, lines.size()));
+        for (String path : imports) {
+            final String name = phpName(path);
+            if (!inNamespace(name, namespace) && isNamedIn(code, simpleName(name))) {
+                body.add(formatImportLine(path));
+            }
+        }
+        if (!hadUse && body.isEmpty()) {
+            return fileText;
+        }
+        final List<String> rewritten = new ArrayList<>(lines.subList(0, namespaceLine + 1));
+        if (!body.isEmpty()) {
+            rewritten.add("");
+            rewritten.addAll(body);
+        }
+        rewritten.add("");
+        rewritten.addAll(lines.subList(end, lines.size()));
+        return String.join("\n", rewritten);
+    }
+
+    /**
+     * Whether a file is a model or enum source file: a {@code .php} file directly in the model
+     * folder.
+     */
+    private boolean isModelSourceFile(String relativePath) {
+        final String folder = toSrcPath(modelPackage).replace('\\', '/') + "/";
+        return relativePath.startsWith(folder)
+                && relativePath.endsWith(".php")
+                && relativePath.indexOf('/', folder.length()) < 0;
+    }
+
+    /** The index of the namespace line, or -1 when the file has none. */
+    private static int namespaceLineIndex(List<String> lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            if (NAMESPACE_LINE.matcher(lines.get(i).strip()).matches()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * The index of the first line after the namespace line that is neither blank nor a use line, so
+     * the use block is the run of blank and use lines between the two.
+     */
+    private static int useBlockEnd(List<String> lines, int namespaceLine) {
+        int end = namespaceLine + 1;
+        while (end < lines.size()) {
+            final String stripped = lines.get(end).strip();
+            if (!stripped.isEmpty() && !USE_LINE.matcher(stripped).matches()) {
+                break;
+            }
+            end++;
+        }
+        return end;
+    }
+
+    private static String namespaceOf(String namespaceLine) {
+        final Matcher matcher = NAMESPACE_LINE.matcher(namespaceLine.strip());
+        return matcher.matches() ? matcher.group(1) : "";
+    }
+
+    private static String simpleName(String name) {
+        return name.substring(name.lastIndexOf('\\') + 1);
+    }
+
+    /** Whether the code mentions the simple name as a whole word. */
+    private static boolean isNamedIn(String code, String simpleName) {
+        return Pattern.compile("\\b" + Pattern.quote(simpleName) + "\\b").matcher(code).find();
+    }
+
+    /** Whether a fully qualified name is a class directly in the given namespace. */
+    private static boolean inNamespace(String name, String namespace) {
+        final int cut = name.lastIndexOf('\\');
+        return cut >= 0 && name.substring(0, cut).equals(namespace);
+    }
+
+    /**
+     * The name a PHP file writes for a derived path. The deriver joins a model's package and simple
+     * name with a dot, which PHP writes with a backslash.
+     */
+    private static String phpName(String importPath) {
+        return importPath.replace('.', '\\');
+    }
+
+    /** The deriver's form of a PHP name: a class of the model package is package.Name. */
+    private String deriverPath(String phpName) {
+        final int cut = phpName.lastIndexOf('\\');
+        if (cut > 0 && phpName.substring(0, cut).equals(modelPackage)) {
+            return modelPackage + "." + phpName.substring(cut + 1);
+        }
+        return phpName;
     }
 }

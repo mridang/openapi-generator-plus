@@ -66,7 +66,7 @@ func (v Availability) IsValid() bool {
 // the pointer. Implementing fmt.Stringer lets the shared stringify helper render
 // the value for both the value and pointer forms.
 func (v Availability) String() string {
-	return string(v)
+	return fmt.Sprintf("%v", string(v))
 }
 
 // UnmarshalJSON enforces that the deserialized value is one of the

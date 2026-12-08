@@ -1,5 +1,7 @@
 package io.github.mridang.codegen.generators.csharp;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
@@ -8,11 +10,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.nio.file.Path;
+import io.github.mridang.codegen.generators.ImportDeriver;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenMediaType;
@@ -316,6 +323,49 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
+  void aDeprecatedRequiredPropertyCarriesItsDeprecationInTheDocOnly() {
+    final CodegenModel model = new CodegenModel();
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.deprecated = true;
+    property.required = true;
+    model.vars.add(property);
+
+    BetterCSharpCodegen.markObsoleteAttribute(model);
+
+    assertThat(property.vendorExtensions.get("obsoleteAttribute")).isEqualTo(false);
+  }
+
+  @Test
+  void aDeprecatedOptionalPropertyCarriesTheObsoleteAttribute() {
+    final CodegenModel model = new CodegenModel();
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.deprecated = true;
+    property.required = false;
+    model.vars.add(property);
+
+    BetterCSharpCodegen.markObsoleteAttribute(model);
+
+    assertThat(property.vendorExtensions.get("obsoleteAttribute")).isEqualTo(true);
+  }
+
+  @Test
+  void aDeprecatedRequiredPropertyWithADefaultCarriesTheObsoleteAttribute() {
+    final CodegenModel model = new CodegenModel();
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.deprecated = true;
+    property.required = true;
+    property.defaultValue = "\"dog\"";
+    model.vars.add(property);
+
+    BetterCSharpCodegen.markObsoleteAttribute(model);
+
+    assertThat(property.vendorExtensions.get("obsoleteAttribute")).isEqualTo(true);
+  }
+
+  @Test
   void requiredValueTypeScalarsAreRecognised() {
     assertThat(BetterCSharpCodegen.isValueTypeScalar("Guid")).isTrue();
     assertThat(BetterCSharpCodegen.isValueTypeScalar("DateTimeOffset")).isTrue();
@@ -331,4 +381,259 @@ class BetterCSharpCodegenTest {
         assertThat(codegen.rootObjectMemberNames()).contains("ToString", "GetHashCode", "Equals", "GetType");
         assertThat(codegen.rootObjectMemberNames()).doesNotContain("Address");
     }
+
+    private static BetterCSharpCodegen processedCodegen() {
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        codegen.processOpts();
+        return codegen;
+    }
+
+    private static String lines(String... lines) {
+        return String.join("\n", lines);
+    }
+
+    @Test
+    void importDelimitersClaimsOnlyTheModelAndEnumFilesInTheModelsFolder() {
+        final BetterCSharpCodegen codegen = processedCodegen();
+
+        assertThat(codegen.importDelimiters("src/OpenApi/Models/Pet.cs")).isNotNull();
+        assertThat(codegen.importDelimiters("src/OpenApi/Api/PetApi.cs")).isNull();
+        assertThat(codegen.importDelimiters("src/OpenApi/Models/Nested/Pet.cs")).isNull();
+        assertThat(codegen.importDelimiters("src/OpenApi/Models/Pet.txt")).isNull();
+        assertThat(codegen.importDelimiters("test/OpenApi.Tests/Models/PetTest.cs")).isNull();
+    }
+
+    @Test
+    void formatImportLineWritesACSharpUsingDirective() {
+        assertThat(processedCodegen().formatImportLine("System.Text.Json"))
+                .isEqualTo("using System.Text.Json;");
+    }
+
+    @Test
+    void presentImportsReadsOnlyTheUsingsAboveTheNamespace() {
+        final String text =
+                lines(
+                        "#nullable enable",
+                        "using System.Text.Json;",
+                        "using System.Text.Json.Serialization;",
+                        "",
+                        "namespace OpenApi.Models;",
+                        "",
+                        "public sealed class Pet",
+                        "{",
+                        "    public void Read()",
+                        "    {",
+                        "        using JsonDocument doc = JsonDocument.Parse(\"{}\");",
+                        "    }",
+                        "}");
+
+        assertThat(processedCodegen().presentImports("src/OpenApi/Models/Pet.cs", text))
+                .containsExactly("System.Text.Json", "System.Text.Json.Serialization");
+    }
+
+    @Test
+    void libraryTypesMapToTheNamespaceThatDeclaresThem() {
+        final Map<String, String> types = processedCodegen().libraryTypeImports();
+
+        assertThat(types).containsEntry("JsonElement", "System.Text.Json");
+        assertThat(types).containsEntry("JsonPropertyName", "System.Text.Json.Serialization");
+        assertThat(types).doesNotContainKey("Guid");
+        assertThat(processedCodegen().neverDropImports()).isEmpty();
+    }
+
+    @Test
+    void rewriteImportBlockDropsAUsingTheFileDoesNotUse() {
+        final String text =
+                lines(
+                        "// Generated by: https://openapi-generator.tech",
+                        "#nullable enable",
+                        "",
+                        "using System.Net.Http;",
+                        "using System.Text.Json;",
+                        "",
+                        "namespace OpenApi.Models;",
+                        "",
+                        "public sealed class Pet",
+                        "{",
+                        "}",
+                        "");
+        final SortedSet<String> imports = new TreeSet<>(List.of("System.Text.Json"));
+
+        final BetterCSharpCodegen codegen = processedCodegen();
+        assertThat(codegen.rewriteImportBlock("src/OpenApi/Models/Pet.cs", text, imports))
+                .isEqualTo(
+                        lines(
+                                "// Generated by: https://openapi-generator.tech",
+                                "#nullable enable",
+                                "",
+                                "using System.Text.Json;",
+                                "",
+                                "namespace OpenApi.Models;",
+                                "",
+                                "public sealed class Pet",
+                                "{",
+                                "}",
+                                ""));
+    }
+
+    @Test
+    void rewriteImportBlockAddsAUsingTheFileNeedsAndIsMissing() {
+        final String text =
+                lines(
+                        "#nullable enable",
+                        "",
+                        "using System.Text.Json;",
+                        "",
+                        "namespace OpenApi.Models;",
+                        "",
+                        "public sealed class Pet",
+                        "{",
+                        "}",
+                        "");
+        final SortedSet<String> imports =
+                new TreeSet<>(List.of("System.Text.Json", "System.Text.Json.Serialization"));
+
+        final BetterCSharpCodegen codegen = processedCodegen();
+        assertThat(codegen.rewriteImportBlock("src/OpenApi/Models/Pet.cs", text, imports))
+                .isEqualTo(
+                        lines(
+                                "#nullable enable",
+                                "",
+                                "using System.Text.Json;",
+                                "using System.Text.Json.Serialization;",
+                                "",
+                                "namespace OpenApi.Models;",
+                                "",
+                                "public sealed class Pet",
+                                "{",
+                                "}",
+                                ""));
+    }
+
+    @Test
+    void rewriteImportBlockInsertsTheFirstUsingBeforeTheNamespaceWhenThereIsNone() {
+        final String text =
+                lines(
+                        "#nullable enable",
+                        "",
+                        "namespace OpenApi.Models;",
+                        "",
+                        "public class Pet {}",
+                        "");
+        final SortedSet<String> imports = new TreeSet<>(List.of("System.Text.Json"));
+
+        final BetterCSharpCodegen codegen = processedCodegen();
+        assertThat(codegen.rewriteImportBlock("src/OpenApi/Models/Pet.cs", text, imports))
+                .isEqualTo(
+                        lines(
+                                "#nullable enable",
+                                "",
+                                "using System.Text.Json;",
+                                "",
+                                "namespace OpenApi.Models;",
+                                "",
+                                "public class Pet {}",
+                                ""));
+    }
+
+    @Test
+    void rewriteImportBlockPutsSystemNamespacesFirstAndNeverWritesASiblingModel() {
+        final String text =
+                lines(
+                        "#nullable enable",
+                        "",
+                        "namespace OpenApi.Models;",
+                        "",
+                        "public class Pet {}",
+                        "");
+        final SortedSet<String> imports =
+                new TreeSet<>(List.of("OpenApi.Extensions", "Models.Owner", "System.Text.Json"));
+
+        final String rewritten =
+                processedCodegen().rewriteImportBlock("src/OpenApi/Models/Pet.cs", text, imports);
+
+        assertThat(rewritten)
+                .contains("using System.Text.Json;\nusing OpenApi.Extensions;\n\nnamespace")
+                .doesNotContain("Models.Owner");
+    }
+
+    @Test
+    void deriverFindsTheUsingsAModelFileNeedsAndIgnoresCommentsAndSiblingModels() {
+        final BetterCSharpCodegen codegen = processedCodegen();
+        final String text =
+                lines(
+                        "// Generated by: https://openapi-generator.tech",
+                        "#nullable enable",
+                        "",
+                        "using System.Net.Http;",
+                        "",
+                        "namespace OpenApi.Models;",
+                        "",
+                        "/// <summary>Mentions JsonIgnore only in this comment.</summary>",
+                        "public sealed class Pet",
+                        "{",
+                        "    [JsonPropertyName(\"owner\")]",
+                        "    public Owner? Owner { get; init; }",
+                        "",
+                        "    public JsonElement Raw { get; init; }",
+                        "}",
+                        "");
+        final ImportDeriver deriver =
+                new ImportDeriver(
+                        Map.of("Owner", "Models.Owner"),
+                        codegen.libraryTypeImports(),
+                        codegen.neverDropImports(),
+                        Objects.requireNonNull(codegen.importDelimiters("src/OpenApi/Models/Pet.cs")));
+
+        final SortedSet<String> derived = deriver.derive(text, Set.of("Pet"));
+
+        assertThat(derived)
+                .containsExactly(
+                        "Models.Owner", "System.Text.Json", "System.Text.Json.Serialization");
+        assertThat(codegen.rewriteImportBlock("src/OpenApi/Models/Pet.cs", text, derived))
+                .isEqualTo(
+                        lines(
+                                "// Generated by: https://openapi-generator.tech",
+                                "#nullable enable",
+                                "",
+                                "using System.Text.Json;",
+                                "using System.Text.Json.Serialization;",
+                                "",
+                                "namespace OpenApi.Models;",
+                                "",
+                                "/// <summary>Mentions JsonIgnore only in this comment.</summary>",
+                                "public sealed class Pet",
+                                "{",
+                                "    [JsonPropertyName(\"owner\")]",
+                                "    public Owner? Owner { get; init; }",
+                                "",
+                                "    public JsonElement Raw { get; init; }",
+                                "}",
+                                ""));
+    }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("long", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("double", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+  @Test
+  @DisplayName("a client property named by a Visual Basic keyword takes the Api suffix")
+  void aClientPropertyNamedByAVisualBasicKeywordTakesTheApiSuffix() {
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+    assertEquals("MeApi", codegen.clientPropertyName("Me"));
+    assertEquals("ErrorApi", codegen.clientPropertyName("Error"));
+    assertEquals("Pet", codegen.clientPropertyName("Pet"));
+    assertEquals(
+        codegen.escapeReservedWord("Default"), codegen.clientPropertyName("Default"));
+  }
 }

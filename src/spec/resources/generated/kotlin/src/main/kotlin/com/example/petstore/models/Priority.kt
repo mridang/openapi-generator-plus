@@ -15,6 +15,7 @@ package com.example.petstore.models
 import com.example.petstore.Base64ByteArraySerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import kotlinx.serialization.serializer
 
 /** Task priority, integer-backed enum */
 @Serializable(with = Priority.Serializer::class)
@@ -36,17 +37,16 @@ enum class Priority(
     }
 
     internal object Serializer : kotlinx.serialization.KSerializer<Priority> {
-        override val descriptor =
-            kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
-                "Priority",
-                kotlinx.serialization.descriptors.PrimitiveKind.INT,
-            )
+        private val wire = serializer<Int>()
+
+        override val descriptor = wire.descriptor
 
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
             value: Priority,
-        ) = encoder.encodeInt(value.value)
+        ) = encoder.encodeSerializableValue(wire, value.value)
 
-        override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Priority = fromValue(decoder.decodeInt())
+        override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Priority =
+            fromValue(decoder.decodeSerializableValue(wire))
     }
 }

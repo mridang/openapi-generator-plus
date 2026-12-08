@@ -13,7 +13,7 @@ defmodule PetstoreClient.Models.FulfilmentState do
   Enumeration of allowed values for FulfilmentState.
 
   Values are exposed as atoms (e.g. `:pending`) and as the canonical
-  string form via `value/1` when wire interop is needed.
+  wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for FulfilmentState."

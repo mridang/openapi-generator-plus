@@ -3852,7 +3852,9 @@ func TestClient_ARetryAfterHeaderGivenAsAnHTTPDateIsHonouredAsTheTimeLeftUntilTh
 	if _, err := client.Pet.GetPetById(context.Background(), int64(1), nil); err != nil {
 		t.Fatalf("expected the retried call to succeed, got %v", err)
 	}
-	if secondAt.Before(retryAt) {
+	// The header has whole-second precision, so the retry may land up to one second before the
+	// date on the wall clock (sub-second truncation); anything earlier is a real failure.
+	if secondAt.Add(time.Second).Before(retryAt) {
 		t.Errorf("expected the retry no earlier than %s, got %s", retryAt, secondAt)
 	}
 }

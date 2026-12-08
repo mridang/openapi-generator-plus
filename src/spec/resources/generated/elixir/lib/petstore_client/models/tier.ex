@@ -13,7 +13,7 @@ defmodule PetstoreClient.Models.Tier do
   Enumeration of allowed values for Tier.
 
   Values are exposed as atoms (e.g. `:small`) and as the canonical
-  string form via `value/1` when wire interop is needed.
+  wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for Tier."

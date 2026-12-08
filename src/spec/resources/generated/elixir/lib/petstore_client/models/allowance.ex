@@ -53,11 +53,119 @@ defmodule PetstoreClient.Models.Allowance do
     def from_value(value), do: {:error, value}
   end
 
+  defmodule OffsetEnum do
+    @moduledoc "Allowed values of Allowance.offset"
+
+    @typedoc "One of the allowed enum atoms for Allowance.offset."
+    @type t :: :number_minus_1 | :number_0 | :number_1
+
+    @doc "Enum value `number_minus_1`"
+    def number_minus_1, do: :number_minus_1
+
+    @doc "Enum value `number_0`"
+    def number_0, do: :number_0
+
+    @doc "Enum value `number_1`"
+    def number_1, do: :number_1
+
+    @doc "All allowed values as atoms."
+    @spec all_values() :: [t(), ...]
+    def all_values do
+      [number_minus_1(), number_0(), number_1()]
+    end
+
+    @doc "Map an atom to its wire value."
+    @spec value(t()) :: -1 | 0 | 1
+    def value(:number_minus_1), do: -1
+    def value(:number_0), do: 0
+    def value(:number_1), do: 1
+
+    @doc """
+    Map a wire value back to its atom, the inverse of `value/1`.
+
+    Returns `{:error, value}` for an unrecognised wire value.
+    """
+    @spec from_value(term()) :: t() | {:error, term()}
+    def from_value(-1), do: :number_minus_1
+    def from_value(0), do: :number_0
+    def from_value(1), do: :number_1
+    def from_value(value), do: {:error, value}
+  end
+
+  defmodule WeightEnum do
+    @moduledoc "Allowed values of Allowance.weight"
+
+    @typedoc "One of the allowed enum atoms for Allowance.weight."
+    @type t :: :number_0_dot_5 | :number_1_dot_0 | :number_2_dot_5
+
+    @doc "Enum value `number_0_dot_5`"
+    def number_0_dot_5, do: :number_0_dot_5
+
+    @doc "Enum value `number_1_dot_0`"
+    def number_1_dot_0, do: :number_1_dot_0
+
+    @doc "Enum value `number_2_dot_5`"
+    def number_2_dot_5, do: :number_2_dot_5
+
+    @doc "All allowed values as atoms."
+    @spec all_values() :: [t(), ...]
+    def all_values do
+      [number_0_dot_5(), number_1_dot_0(), number_2_dot_5()]
+    end
+
+    @doc "Map an atom to its wire value."
+    @spec value(t()) :: float()
+    def value(:number_0_dot_5), do: 0.5
+    def value(:number_1_dot_0), do: 1.0
+    def value(:number_2_dot_5), do: 2.5
+
+    @doc """
+    Map a wire value back to its atom, the inverse of `value/1`.
+
+    Returns `{:error, value}` for an unrecognised wire value.
+    """
+    @spec from_value(term()) :: t() | {:error, term()}
+    def from_value(0.5), do: :number_0_dot_5
+    def from_value(1.0), do: :number_1_dot_0
+    def from_value(2.5), do: :number_2_dot_5
+    def from_value(value), do: {:error, value}
+  end
+
+  defmodule ConfirmedEnum do
+    @moduledoc "Allowed values of Allowance.confirmed"
+
+    @typedoc "One of the allowed enum atoms for Allowance.confirmed."
+    @type t :: :_true
+
+    @doc "Enum value `_true`"
+    def _true, do: :_true
+
+    @doc "All allowed values as atoms."
+    @spec all_values() :: [t(), ...]
+    def all_values do
+      [_true()]
+    end
+
+    @doc "Map an atom to its wire value."
+    @spec value(t()) :: true
+    def value(:_true), do: true
+
+    @doc """
+    Map a wire value back to its atom, the inverse of `value/1`.
+
+    Returns `{:error, value}` for an unrecognised wire value.
+    """
+    @spec from_value(term()) :: t() | {:error, term()}
+    def from_value(true), do: :_true
+    def from_value(value), do: {:error, value}
+  end
+
   @type t :: %__MODULE__{
           label: String.t() | nil,
           count: integer() | nil,
           ratio: float() | nil,
           grade: GradeEnum.t() | nil,
+          offset: OffsetEnum.t() | nil,
           step: integer() | nil,
           codes: [String.t()] | nil,
           limits: %{String.t() => integer()} | nil,
@@ -66,7 +174,9 @@ defmodule PetstoreClient.Models.Allowance do
           rows: [[PetstoreClient.Models.AllowanceTier.t()]] | nil,
           by_group: %{String.t() => [AllowanceTier]} | nil,
           reference: PetstoreClient.Models.Reference.t() | nil,
-          references_by_name: %{String.t() => Reference} | nil
+          references_by_name: %{String.t() => Reference} | nil,
+          weight: WeightEnum.t() | nil,
+          confirmed: ConfirmedEnum.t() | nil
         }
 
   defstruct [
@@ -74,6 +184,7 @@ defmodule PetstoreClient.Models.Allowance do
     :count,
     :ratio,
     :grade,
+    :offset,
     :step,
     :codes,
     :limits,
@@ -82,7 +193,9 @@ defmodule PetstoreClient.Models.Allowance do
     :rows,
     :by_group,
     :reference,
-    :references_by_name
+    :references_by_name,
+    weight: :number_1_dot_0,
+    confirmed: :_true
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -93,6 +206,7 @@ defmodule PetstoreClient.Models.Allowance do
       count: "count",
       ratio: "ratio",
       grade: "grade",
+      offset: "offset",
       step: "step",
       codes: "codes",
       limits: "limits",
@@ -101,7 +215,9 @@ defmodule PetstoreClient.Models.Allowance do
       rows: "rows",
       by_group: "byGroup",
       reference: "reference",
-      references_by_name: "referencesByName"
+      references_by_name: "referencesByName",
+      weight: "weight",
+      confirmed: "confirmed"
     }
   end
 
@@ -119,6 +235,9 @@ defmodule PetstoreClient.Models.Allowance do
       "count",
       "ratio",
       "grade",
+      "offset",
+      "weight",
+      "confirmed",
       "step",
       "codes",
       "limits",
@@ -136,6 +255,7 @@ defmodule PetstoreClient.Models.Allowance do
   @doc false
   def int32_key?("count"), do: true
   def int32_key?("grade"), do: true
+  def int32_key?("offset"), do: true
   def int32_key?("step"), do: true
   def int32_key?(_key), do: false
 
@@ -183,6 +303,7 @@ defmodule PetstoreClient.Models.Allowance do
       count: "integer()",
       ratio: "float()",
       grade: "Enum<number_1=#1,number_2=#2,number_3=#3>",
+      offset: "Enum<number_minus_1=#-1,number_0=#0,number_1=#1>",
       step: "integer()",
       codes: "[String.t()]",
       limits: "%{String.t() => integer()}",
@@ -191,7 +312,9 @@ defmodule PetstoreClient.Models.Allowance do
       rows: "[[AllowanceTier]]",
       by_group: "%{String.t() => [AllowanceTier]}",
       reference: "Reference",
-      references_by_name: "%{String.t() => Reference}"
+      references_by_name: "%{String.t() => Reference}",
+      weight: "Enum<number_0_dot_5=#0.5,number_1_dot_0=#1.0,number_2_dot_5=#2.5>",
+      confirmed: "Enum<_true=#true>"
     }
   end
 end

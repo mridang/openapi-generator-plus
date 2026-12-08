@@ -64,7 +64,7 @@
                 {{paramName}},
 {{/isPath}}
 {{#isBody}}
-                {{paramName}},
+                {{paramName}}={{paramName}},
 {{/isBody}}
 {{#isOptions}}
                 options=_replace_options(page_options, {{vendorExtensions.op.pagination.requestParamName}}=cursor),
@@ -135,7 +135,7 @@
                 {{paramName}},
 {{/isPath}}
 {{#isBody}}
-                {{paramName}},
+                {{paramName}}={{paramName}},
 {{/isBody}}
 {{#isOptions}}
                 options=page_options,

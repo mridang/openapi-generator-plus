@@ -53,6 +53,7 @@ import com.example.petstore.api.options.PostNoteXmlOptions;
 import com.example.petstore.api.options.ReadPetAsMachineOptions;
 import com.example.petstore.api.options.RecordPetCatalogEntryOptions;
 import com.example.petstore.api.options.RegisterPetWebhookOptions;
+import com.example.petstore.api.options.SchedulePetReminderOptions;
 import com.example.petstore.api.options.SetPetAvatarJpegOptions;
 import com.example.petstore.api.options.SetPetAvatarOptions;
 import com.example.petstore.api.options.SetPetAvatarPngOptions;
@@ -2283,6 +2284,31 @@ public interface PetApiInterface {
    * @throws ApiException if fails to make API call
    */
   ApiResult<Void> registerPetWebhookWithHttpInfo(Long petId, RegisterPetWebhookOptions options);
+
+  /**
+   * Schedule a reminder for a pet
+   *
+   * @param petId (required)
+   * @param petLabel (optional)
+   * @param options options for query, header, form, and cookie parameters
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  void schedulePetReminder(
+      Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel);
+
+  /**
+   * Schedule a reminder for a pet
+   *
+   * @param petId (required)
+   * @param petLabel (optional)
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping no body
+   * @throws ApiException if fails to make API call
+   * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+   */
+  ApiResult<Void> schedulePetReminderWithHttpInfo(
+      Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel);
 
   /**
    * Set the pet's profile photo

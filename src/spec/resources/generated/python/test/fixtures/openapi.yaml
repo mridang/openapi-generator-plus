@@ -1007,6 +1007,43 @@ paths:
 
   # ─── Pet treatment ──────────────────────────────────────────────────────────
 
+  # Optional parameters declared ahead of a required one, and an optional body ahead of the
+  # required options object. Each language must still emit the required argument first.
+  /pet/{petId}/reminder:
+    post:
+      tags:
+        - pet
+      summary: Schedule a reminder for a pet
+      operationId: schedulePetReminder
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: snoozeMinutes
+          in: query
+          required: false
+          schema:
+            type: integer
+        - name: channel
+          in: query
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetLabel'
+      responses:
+        '204':
+          description: Reminder scheduled
+        '404':
+          description: Pet not found
+
   /pet/{petId}/treatment:
     post:
       tags:
@@ -3651,6 +3688,28 @@ components:
           description: The label text.
           example: vaccinated
 
+    # A mutually recursive union: LabelFilter is a oneOf whose LabelNot variant holds a LabelFilter.
+    # Each language must break the cycle (Rust and Swift box or indirect the property that closes it).
+    LabelFilter:
+      oneOf:
+        - $ref: '#/components/schemas/LabelMatch'
+        - $ref: '#/components/schemas/LabelNot'
+    LabelMatch:
+      type: object
+      required:
+        - label
+      properties:
+        label:
+          type: string
+    LabelNot:
+      type: object
+      additionalProperties: false
+      required:
+        - not
+      properties:
+        not:
+          $ref: '#/components/schemas/LabelFilter'
+
     PetPassport:
       type: object
       properties:
@@ -4764,6 +4823,20 @@ components:
           type: integer
           format: int32
           enum: [1, 2, 3]
+        # Enum and const kinds the templates must print as their own type (issue #297): an integer
+        # enum with a negative member, a number enum, and a boolean const.
+        offset:
+          type: integer
+          format: int32
+          enum: [-1, 0, 1]
+        weight:
+          type: number
+          format: double
+          enum: [0.5, 1.0, 2.5]
+          default: 1
+        confirmed:
+          type: boolean
+          const: true
         step:
           type: integer
           format: int32

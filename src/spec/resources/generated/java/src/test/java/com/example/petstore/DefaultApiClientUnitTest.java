@@ -3881,20 +3881,21 @@ class DefaultApiClientUnitTest {
   @DisplayName("psr 18 timeout budget starts afresh for every call")
   void psr18TimeoutBudgetStartsAfreshForEveryCall() throws Exception {
     var hits = new java.util.concurrent.atomic.AtomicInteger();
-    /* Odd requests succeed and even ones answer 503 with a one-second Retry-After, so
+    /* Odd requests succeed and even ones answer 503 with a two-second Retry-After, so
      * each call sends one failing attempt, waits, and sends its retry. The first call is
-     * a warm-up that absorbs the cold start of the HTTP client. The budget of 1950 ms
-     * covers one such wait per call, but not one wait left over from the call before. */
+     * a warm-up that absorbs the cold start of the HTTP client. The budget of 3000 ms
+     * covers one such wait plus the request latency of that call, but not one wait left
+     * over from the call before (two waits would take 4000 ms). */
     HttpServer scripted =
-        scriptedServer(n -> n % 2 == 1 ? new Reply(200, "") : new Reply(503, "1"), hits);
+        scriptedServer(n -> n % 2 == 1 ? new Reply(200, "") : new Reply(503, "2"), hits);
     try {
       DefaultApiClient client =
-          new DefaultApiClient(TransportOptions.builder().timeout(1950).maxRetries(5).build());
+          new DefaultApiClient(TransportOptions.builder().timeout(3000).maxRetries(5).build());
       String url = urlOf(scripted);
       assertEquals(200, client.sendRequest("GET", url, Map.of(), null).statusCode(), "warm-up");
       assertEquals(200, client.sendRequest("GET", url, Map.of(), null).statusCode(), "first call");
       assertEquals(200, client.sendRequest("GET", url, Map.of(), null).statusCode(), "second call");
-      assertEquals(5, hits.get(), "each call's one-second wait fits its own budget");
+      assertEquals(5, hits.get(), "each call's two-second wait fits its own budget");
     } finally {
       scripted.stop(0);
     }
@@ -6215,15 +6216,15 @@ class DefaultApiClientUnitTest {
             (self, socket, hit, head) -> {
               rawHead(socket, 200, "Transfer-Encoding: chunked");
               rawChunk(socket, "ab");
-              Thread.sleep(1200);
+              Thread.sleep(3000);
               rawChunk(socket, "cd");
               rawEnd(socket);
             })) {
       ApiStreamResponse response =
           streamingClient()
-              .sendStreaming("GET", server.url("/items/blob"), Map.of(), null, 400, 0, 0);
+              .sendStreaming("GET", server.url("/items/blob"), Map.of(), null, 1500, 0, 0);
       assertEquals(
-          "abcd", text(response.body().readAllBytes()), "the body outlived the 400 ms timeout");
+          "abcd", text(response.body().readAllBytes()), "the body outlived the 1500 ms timeout");
     }
   }
 

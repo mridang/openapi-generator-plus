@@ -616,6 +616,22 @@ public interface IPetApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>SchedulePetReminder</c> operation.</summary>
+    Task SchedulePetReminderAsync(
+        long petId,
+        SchedulePetReminderOptions options,
+        PetLabel? petLabel,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SchedulePetReminder</c> operation with its status code, headers and body.</summary>
+    Task<ApiResult<object?>> SchedulePetReminderWithHttpInfoAsync(
+        long petId,
+        SchedulePetReminderOptions options,
+        PetLabel? petLabel,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>SetPetAvatar</c> operation.</summary>
     Task SetPetAvatarAsync(
         long petId,

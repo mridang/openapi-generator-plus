@@ -112,7 +112,7 @@ class AdoptionsApi(BaseApi):
         :raises ApiException: if fails to make API call
         """
         result = await self.create_adoption_with_http_info(
-            adoption,
+            adoption=adoption,
             options=options,
         )
 
@@ -300,7 +300,7 @@ class AdoptionsApi(BaseApi):
         """
         result = await self.upload_adoption_contract_with_http_info(
             adoption_id,
-            body,
+            body=body,
             options=options,
         )
 

@@ -20,86 +20,7 @@ import kotlinx.serialization.serializer
 {{#models}}
 {{#model}}
 {{#isEnum}}
-{{#isInteger}}
-{{#description}}
-/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/description}}
-@Serializable(with = {{classname}}.Serializer::class)
-enum class {{classname}}(val value: Int) {
-  {{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
-  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-  {{/enumDescription}}
-  {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-  {{/enumVars}}
-  {{/allowableValues}}
-
-  /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
-  override fun toString(): String = value.toString()
-
-  companion object {
-    fun fromValue(value: Int): {{classname}} =
-      entries.firstOrNull { it.value == value }
-        ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{classname}}")
-  }
-
-  internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
-    override val descriptor =
-      kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
-        "{{classname}}", kotlinx.serialization.descriptors.PrimitiveKind.INT)
-
-    override fun serialize(
-      encoder: kotlinx.serialization.encoding.Encoder,
-      value: {{classname}},
-    ) = encoder.encodeInt(value.value)
-
-    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{classname}} =
-      fromValue(decoder.decodeInt())
-  }
-}
-{{/isInteger}}
-{{^isInteger}}
-{{#isLong}}
-{{#description}}
-/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
-{{/description}}
-@Serializable(with = {{classname}}.Serializer::class)
-enum class {{classname}}(val value: Long) {
-  {{#allowableValues}}
-  {{#enumVars}}
-  {{#enumDescription}}
-  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
-  {{/enumDescription}}
-  {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
-  {{/enumVars}}
-  {{/allowableValues}}
-
-  /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
-  override fun toString(): String = value.toString()
-
-  companion object {
-    fun fromValue(value: Long): {{classname}} =
-      entries.firstOrNull { it.value == value }
-        ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{classname}}")
-  }
-
-  internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
-    override val descriptor =
-      kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
-        "{{classname}}", kotlinx.serialization.descriptors.PrimitiveKind.LONG)
-
-    override fun serialize(
-      encoder: kotlinx.serialization.encoding.Encoder,
-      value: {{classname}},
-    ) = encoder.encodeLong(value.value)
-
-    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{classname}} =
-      fromValue(decoder.decodeLong())
-  }
-}
-{{/isLong}}
-{{^isLong}}
+{{#vendorExtensions.enumIsString}}
 {{#description}}
 /** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
 {{/description}}
@@ -124,8 +45,46 @@ enum class {{classname}}(val value: String) {
         ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{classname}}")
   }
 }
-{{/isLong}}
-{{/isInteger}}
+{{/vendorExtensions.enumIsString}}
+{{^vendorExtensions.enumIsString}}
+{{#description}}
+/** {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} */
+{{/description}}
+@Serializable(with = {{classname}}.Serializer::class)
+enum class {{classname}}(val value: {{{vendorExtensions.enumRawType}}}) {
+  {{#allowableValues}}
+  {{#enumVars}}
+  {{#enumDescription}}
+  /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
+  {{/enumDescription}}
+  {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+  {{/enumVars}}
+  {{/allowableValues}}
+
+  /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
+  override fun toString(): String = value.toString()
+
+  companion object {
+    fun fromValue(value: {{{vendorExtensions.enumRawType}}}): {{classname}} =
+      entries.firstOrNull { it.value == value }
+        ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{classname}}")
+  }
+
+  internal object Serializer : kotlinx.serialization.KSerializer<{{classname}}> {
+    private val wire = serializer<{{{vendorExtensions.enumRawType}}}>()
+
+    override val descriptor = wire.descriptor
+
+    override fun serialize(
+      encoder: kotlinx.serialization.encoding.Encoder,
+      value: {{classname}},
+    ) = encoder.encodeSerializableValue(wire, value.value)
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{classname}} =
+      fromValue(decoder.decodeSerializableValue(wire))
+  }
+}
+{{/vendorExtensions.enumIsString}}
 {{/isEnum}}
 {{^isEnum}}
 {{#oneOf}}
@@ -246,7 +205,14 @@ class {{classname}}(
     get() = actualInstance is {{{dataType}}}
 
   /** The held variant as a [{{{dataType}}}], or null when this union holds another variant. */
+{{#vendorExtensions.accessorWraps}}
+  fun as{{vendorExtensions.variantName}}():
+    {{{dataType}}}? =
+    actualInstance as? {{{dataType}}}
+{{/vendorExtensions.accessorWraps}}
+{{^vendorExtensions.accessorWraps}}
   fun as{{vendorExtensions.variantName}}(): {{{dataType}}}? = actualInstance as? {{{dataType}}}
+{{/vendorExtensions.accessorWraps}}
 {{/vendorExtensions.isPlainVariant}}
 {{/composedSchemas.oneOf}}
 {{#composedSchemas.oneOf}}
@@ -369,7 +335,14 @@ class {{classname}}(
     get() = actualInstance is {{{dataType}}}
 
   /** The held variant as a [{{{dataType}}}], or null when this union holds another variant. */
+{{#vendorExtensions.accessorWraps}}
+  fun as{{vendorExtensions.variantName}}():
+    {{{dataType}}}? =
+    actualInstance as? {{{dataType}}}
+{{/vendorExtensions.accessorWraps}}
+{{^vendorExtensions.accessorWraps}}
   fun as{{vendorExtensions.variantName}}(): {{{dataType}}}? = actualInstance as? {{{dataType}}}
+{{/vendorExtensions.accessorWraps}}
 {{/vendorExtensions.isPlainVariant}}
 {{/composedSchemas.oneOf}}
 {{#composedSchemas.oneOf}}
@@ -1058,6 +1031,44 @@ data class {{classname}}(
   }
 {{/isLong}}
 {{^isLong}}
+{{^vendorExtensions.enumIsString}}
+
+  @Serializable(with = {{enumName}}.Serializer::class)
+  enum class {{enumName}}(val value: {{{vendorExtensions.enumRawType}}}) {
+    {{#allowableValues}}
+    {{#enumVars}}
+    {{#enumDescription}}
+    /** {{#lambda.kdoc}}{{#lambda.singleLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.singleLine}}{{/lambda.kdoc}} */
+    {{/enumDescription}}
+    {{{name}}}({{{value}}}){{^-last}},{{/-last}}{{#-last}};{{/-last}}
+    {{/enumVars}}
+    {{/allowableValues}}
+
+    /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
+    override fun toString(): String = value.toString()
+
+    companion object {
+      fun fromValue(value: {{{vendorExtensions.enumRawType}}}): {{enumName}} =
+        entries.firstOrNull { it.value == value }
+          ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{enumName}}")
+    }
+
+    internal object Serializer : kotlinx.serialization.KSerializer<{{enumName}}> {
+      private val wire = serializer<{{{vendorExtensions.enumRawType}}}>()
+
+      override val descriptor = wire.descriptor
+
+      override fun serialize(
+        encoder: kotlinx.serialization.encoding.Encoder,
+        value: {{enumName}},
+      ) = encoder.encodeSerializableValue(wire, value.value)
+
+      override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): {{enumName}} =
+        fromValue(decoder.decodeSerializableValue(wire))
+    }
+  }
+{{/vendorExtensions.enumIsString}}
+{{#vendorExtensions.enumIsString}}
 
   @Serializable
   enum class {{enumName}}(val value: String) {
@@ -1080,6 +1091,7 @@ data class {{classname}}(
           ?: throw IllegalArgumentException("Unexpected value '$value' for enum {{enumName}}")
     }
   }
+{{/vendorExtensions.enumIsString}}
 {{/isLong}}
 {{/isInteger}}
 {{/isEnum}}

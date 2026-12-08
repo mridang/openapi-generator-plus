@@ -1007,6 +1007,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.pet_api",
             "PetApi",
+            "schedule_pet_reminder",
+            "SchedulePetReminderOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
             "set_pet_avatar",
             "SetPetAvatarOptions",
             True,

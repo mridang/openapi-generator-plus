@@ -1,13 +1,18 @@
 package io.github.mridang.codegen.generators.elixir;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenModel;
@@ -285,5 +290,131 @@ class BetterElixirCodegenTest {
   @Test
   void theLimitIsCredosMaxLineLength() {
     assertThat(new BetterElixirCodegen().maxLineLength()).isEqualTo(120);
+  }
+
+  @Test
+  void aModelFileIsNotClaimedByTheImportDeriver() {
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+
+    assertThat(codegen.importDelimiters("lib/petstore_client/models/order.ex")).isNull();
+    assertThat(codegen.importDelimiters("lib/petstore_client/api/pet_api.ex")).isNull();
+  }
+
+  @Test
+  void anAliasLineNamesTheModuleByItsFullPath() {
+    assertThat(new BetterElixirCodegen().formatImportLine("PetstoreClient.Models.Pet"))
+        .isEqualTo("  alias PetstoreClient.Models.Pet");
+  }
+
+  @Test
+  void readsOnlyTheAliasLinesOfTheModuleBody() {
+    final String text =
+        elixirModule(
+            "  alias PetstoreClient.Models.Pet",
+            "  alias PetstoreClient.Models.Tag, as: T",
+            "  @type t :: %__MODULE__{}");
+
+    assertThat(new BetterElixirCodegen().presentImports("lib/x.ex", text))
+        .containsExactly("PetstoreClient.Models.Pet");
+  }
+
+  @Test
+  void addsAMissingAliasAfterTheModuledocOfAModelWithNone() {
+    final String text = elixirModule("  @type t :: %__MODULE__{}");
+
+    final String rewritten =
+        new BetterElixirCodegen()
+            .rewriteImportBlock(
+                "lib/x/models/order.ex",
+                text,
+                new TreeSet<>(List.of("PetstoreClient.Models.Pet")));
+
+    assertThat(rewritten)
+        .isEqualTo(
+            elixirModule(
+                "  alias PetstoreClient.Models.Pet", "", "  @type t :: %__MODULE__{}"));
+  }
+
+  @Test
+  void dropsAnAliasTheModelDoesNotUseAndAddsTheOneItNeeds() {
+    final String text =
+        elixirModule(
+            "  alias PetstoreClient.Models.Old",
+            "",
+            "  @type t :: %__MODULE__{pet: PetstoreClient.Models.Pet.t() | nil}");
+
+    final String rewritten =
+        new BetterElixirCodegen()
+            .rewriteImportBlock(
+                "lib/x/models/order.ex",
+                text,
+                new TreeSet<>(List.of("PetstoreClient.Models.Pet")));
+
+    assertThat(rewritten)
+        .isEqualTo(
+            elixirModule(
+                "  alias PetstoreClient.Models.Pet",
+                "",
+                "  @type t :: %__MODULE__{pet: PetstoreClient.Models.Pet.t() | nil}"));
+  }
+
+  @Test
+  void removesTheWholeAliasBlockWhenNothingIsNeededAndLeavesOneBlankLine() {
+    final String text =
+        elixirModule("  alias PetstoreClient.Models.Old", "", "  @type t :: %__MODULE__{}");
+
+    final String rewritten =
+        new BetterElixirCodegen()
+            .rewriteImportBlock("lib/x/models/order.ex", text, new TreeSet<>());
+
+    assertThat(rewritten).isEqualTo(elixirModule("  @type t :: %__MODULE__{}"));
+  }
+
+  @Test
+  void leavesAModuleWithNoAliasAndNothingNeededExactlyAsItWas() {
+    final String text = elixirModule("  @type t :: %__MODULE__{}");
+
+    assertThat(
+            new BetterElixirCodegen()
+                .rewriteImportBlock("lib/x/models/order.ex", text, new TreeSet<>()))
+        .isEqualTo(text);
+  }
+
+  /** A model module as the generator writes it: a heredoc moduledoc, then the given body lines. */
+  private static String elixirModule(String... body) {
+    final List<String> lines = new ArrayList<>(
+        List.of(
+            "defmodule PetstoreClient.Models.Order do",
+            "  @moduledoc \"\"\"",
+            "  Model for Order.",
+            "  \"\"\"",
+            ""));
+    lines.addAll(List.of(body));
+    lines.add("end");
+    return String.join("\n", lines) + "\n";
+  }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    assertEquals("integer()", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("integer()", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("float()", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("boolean()", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("String.t()", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+  @Test
+  @DisplayName("the zero member of a number enum is +0.0, which OTP 27 matches without a warning")
+  void aZeroNumberEnumMemberIsWrittenAsPositiveZero() {
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    assertEquals("+0.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "0", false));
+    assertEquals("+0.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "0.0", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("0", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "0", false));
   }
 }

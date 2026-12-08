@@ -1,0 +1,65 @@
+{{#description}}
+/// {{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}
+{{/description}}
+{{^description}}
+/// {{classname}}{{enumName}} is an enumeration of allowed values.
+{{/description}}
+#[derive(Debug, Clone, PartialEq, Default)]
+pub enum {{classname}}{{enumName}} {
+{{#allowableValues}}
+{{#enumVars}}
+{{#enumDescription}}
+    /// {{#lambda.docCommentLine}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.docCommentLine}}
+{{/enumDescription}}
+{{^enumDescription}}
+    /// Represents the value {{{value}}}.
+{{/enumDescription}}
+    {{#-first}}#[default]
+    {{/-first}}{{name}},
+{{/enumVars}}
+{{/allowableValues}}
+}
+
+impl serde::Serialize for {{classname}}{{enumName}} {
+    /// Writes the declared wire value, typed as the enum's JSON number or boolean.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let value: {{{vendorExtensions.enumRawType}}} = match self {
+{{#allowableValues}}
+{{#enumVars}}
+            {{classname}}{{enumName}}::{{name}} => {{{value}}},
+{{/enumVars}}
+{{/allowableValues}}
+        };
+        <{{{vendorExtensions.enumRawType}}} as serde::Serialize>::serialize(&value, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for {{classname}}{{enumName}} {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    #[allow(clippy::float_cmp, clippy::bool_comparison)]
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <{{{vendorExtensions.enumRawType}}} as serde::Deserialize>::deserialize(deserializer)?;
+{{#allowableValues}}
+{{#enumVars}}
+        if value == {{{value}}} {
+            return Ok({{classname}}{{enumName}}::{{name}});
+        }
+{{/enumVars}}
+{{/allowableValues}}
+        Err(serde::de::Error::custom(format!("unknown value {value:?} for enum {{classname}}{{enumName}}")))
+    }
+}
+
+impl {{classname}}{{enumName}} {
+    /// Returns all allowed values of {{classname}}{{enumName}}.
+    pub fn all_values() -> Vec<{{classname}}{{enumName}}> {
+        vec![
+{{#allowableValues}}
+{{#enumVars}}
+            {{classname}}{{enumName}}::{{name}},
+{{/enumVars}}
+{{/allowableValues}}
+        ]
+    }
+}

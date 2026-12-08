@@ -586,6 +586,7 @@ export class {{classname}} extends BaseApi implements {{classname}}Interface {
 
 {{#operations}}
 {{#operation}}
+{{#vendorExtensions.op.declaresEnums}}
 {{#allParams}}
 {{#isEnum}}
 export const {{operationIdCamelCase}}{{enumName}} = {
@@ -601,6 +602,7 @@ export const {{operationIdCamelCase}}{{enumName}} = {
 export type {{operationIdCamelCase}}{{enumName}} = (typeof {{operationIdCamelCase}}{{enumName}})[keyof typeof {{operationIdCamelCase}}{{enumName}}];
 {{/isEnum}}
 {{/allParams}}
+{{/vendorExtensions.op.declaresEnums}}
 {{/operation}}
 {{/operations}}
 {{/hasEnums}}

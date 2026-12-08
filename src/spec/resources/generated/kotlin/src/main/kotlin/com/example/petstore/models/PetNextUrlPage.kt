@@ -18,7 +18,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import java.net.URI
-import kotlin.collections.List
 
 @Serializable
 data class PetNextUrlPage(

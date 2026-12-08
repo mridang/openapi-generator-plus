@@ -1,7 +1,10 @@
 package io.github.mridang.codegen.generators.rust;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -13,8 +16,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openapitools.codegen.CodegenProperty;
 
@@ -276,24 +282,23 @@ class BetterRustCodegenTest {
     assertThat(configured.additionalProperties().get("envPrefix")).isEqualTo("ITEM_CLIENT");
   }
 
-  /* A union names its members, so its file imports the sibling models with the glob. A subtype
-   * that names no sibling, and a union of primitives, must not carry an unused glob, which fails
-   * the -D warnings lint gate. */
+  /* A union names its members, so its file imports each sibling model by name. A subtype that names no
+   * sibling, and a union of primitives, must not carry an import, since an unused import fails the
+   * -D warnings lint gate. */
   @Test
-  void theSiblingGlobIsWrittenOnlyWhereAFileNamesASibling() throws IOException {
+  void aUnionImportsEachMemberByNameAndASubtypeImportsNothing() throws IOException {
     final Path models = Path.of("src/spec/resources/generated/rust/src/models");
-    for (final String union : new String[] {"shape.rs", "vehicle.rs"}) {
-      assertThat(Files.readString(models.resolve(union)))
-          .as(union)
-          .contains("use super::*;");
-    }
+    assertThat(Files.readString(models.resolve("shape.rs")))
+        .contains("use super::Circle;\nuse super::Square;\n");
+    assertThat(Files.readString(models.resolve("vehicle.rs")))
+        .contains("use super::Car;\nuse super::Truck;\n");
     for (final String subtype : new String[] {"car.rs", "circle.rs", "square.rs", "truck.rs"}) {
       assertThat(Files.readString(models.resolve(subtype)))
           .as(subtype)
-          .doesNotContain("use super::*;");
+          .doesNotContain("use super::");
     }
     assertThat(Files.readString(models.resolve("set_pet_avatar_thumbnail_request.rs")))
-        .doesNotContain("use super::*;");
+        .doesNotContain("use super::");
   }
 
   /** Exposes the protected reserved-word lookup of BetterRustCodegen to this test. */
@@ -469,6 +474,242 @@ class BetterRustCodegenTest {
         assertThat(modelled).doesNotContain("use crate::object_serializer;", "use crate::value_serializer;");
     }
 
+  private static final String MODEL_PATH = "src/models/pet.rs";
+
+  private static final Map<String, String> MODEL_TABLE =
+      Map.of(
+          "Error", "models.Error",
+          "Owner", "models.Owner",
+          "Pet", "models.Pet",
+          "Tag", "models.Tag");
+
+  private static final String NO_IMPORT_BLOCK =
+      String.join(
+          "\n",
+          "/*",
+          " * Swagger Petstore",
+          " */",
+          "",
+          "/// A pet and its owner.",
+          "#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]",
+          "pub struct Pet {",
+          "    /// The owner, when one is recorded.",
+          "    #[serde(rename = \"owner\", skip_serializing_if = \"Option::is_none\")]",
+          "    pub owner: Option<Owner>,",
+          "    /// The tags.",
+          "    #[serde(rename = \"tags\")]",
+          "    pub tags: Vec<Tag>,",
+          "}",
+          "");
+
+  @Test
+  void theImportDeriverClaimsOnlyTheModelFiles() {
+    final BetterRustCodegen codegen = new BetterRustCodegen();
+    assertThat(codegen.importDelimiters(MODEL_PATH)).isNotNull();
+    assertThat(codegen.importDelimiters("src/models/mod.rs")).isNull();
+    assertThat(codegen.importDelimiters("src/models/base64_serde.rs")).isNull();
+    assertThat(codegen.importDelimiters("src/api/pet_api.rs")).isNull();
+    assertThat(codegen.importDelimiters("tests/pet_test.rs")).isNull();
+  }
+
+  @Test
+  void aSiblingModelIsImportedWithASuperUse() {
+    assertThat(new BetterRustCodegen().formatImportLine("models.Pet"))
+        .isEqualTo("use super::Pet;");
+  }
+
+  @Test
+  void presentImportsReadsTheNamedSiblingsAndIgnoresTheGlob() {
+    final String text =
+        String.join(
+            "\n",
+            "/*",
+            " */",
+            "",
+            "use super::Owner;",
+            "use super::*;",
+            "",
+            "pub struct Pet {}",
+            "");
+    assertThat(new BetterRustCodegen().presentImports(MODEL_PATH, text))
+        .containsExactly("models.Owner");
+  }
+
+  @Test
+  void aMissingSiblingImportIsAddedAfterTheHeaderAndTheDeclaredTypeIsNot() {
+    final String expected =
+        String.join(
+            "\n",
+            "/*",
+            " * Swagger Petstore",
+            " */",
+            "",
+            "use super::Owner;",
+            "use super::Tag;",
+            "",
+            "/// A pet and its owner.",
+            "#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]",
+            "pub struct Pet {",
+            "    /// The owner, when one is recorded.",
+            "    #[serde(rename = \"owner\", skip_serializing_if = \"Option::is_none\")]",
+            "    pub owner: Option<Owner>,",
+            "    /// The tags.",
+            "    #[serde(rename = \"tags\")]",
+            "    pub tags: Vec<Tag>,",
+            "}",
+            "");
+    assertThat(rewriteDerived(MODEL_PATH, NO_IMPORT_BLOCK)).isEqualTo(expected);
+  }
+
+  @Test
+  void theGlobIsReplacedByTheNamedSiblingsItUses() {
+    final String text =
+        String.join(
+            "\n",
+            "/*",
+            " * Swagger Petstore",
+            " */",
+            "",
+            "use super::*;",
+            "",
+            "/// A pet and its owner.",
+            "pub struct Pet {",
+            "    pub owner: Option<Owner>,",
+            "}",
+            "");
+    final String expected =
+        String.join(
+            "\n",
+            "/*",
+            " * Swagger Petstore",
+            " */",
+            "",
+            "use super::Owner;",
+            "",
+            "/// A pet and its owner.",
+            "pub struct Pet {",
+            "    pub owner: Option<Owner>,",
+            "}",
+            "");
+    assertThat(rewriteDerived(MODEL_PATH, text)).isEqualTo(expected);
+  }
+
+  @Test
+  void aGlobThatNamesNoSiblingIsDropped() {
+    final String text =
+        String.join(
+            "\n",
+            "/*",
+            " * Swagger Petstore",
+            " */",
+            "",
+            "use super::*;",
+            "",
+            "/// A tag.",
+            "pub struct Tag {",
+            "    pub name: String,",
+            "}",
+            "");
+    final String expected =
+        String.join(
+            "\n",
+            "/*",
+            " * Swagger Petstore",
+            " */",
+            "",
+            "/// A tag.",
+            "pub struct Tag {",
+            "    pub name: String,",
+            "}",
+            "");
+    assertThat(rewriteDerived(MODEL_PATH, text)).isEqualTo(expected);
+  }
+
+  @Test
+  void aNameUsedOnlyAsAPathSegmentIsNotImported() {
+    final String text =
+        String.join(
+            "\n",
+            "/*",
+            " */",
+            "",
+            "/// Reads a pet.",
+            "pub struct Pet {",
+            "    pub owner: Option<Owner>,",
+            "}",
+            "",
+            "impl Pet {",
+            "    fn read<'de, D>(d: D) -> Result<Self, D::Error> {",
+            "        use serde::de::Error;",
+            "        Err(D::Error::custom(\"Error in a string\"))",
+            "    }",
+            "}",
+            "");
+    final String expected =
+        String.join(
+            "\n",
+            "/*",
+            " */",
+            "",
+            "use super::Owner;",
+            "",
+            "/// Reads a pet.",
+            "pub struct Pet {",
+            "    pub owner: Option<Owner>,",
+            "}",
+            "",
+            "impl Pet {",
+            "    fn read<'de, D>(d: D) -> Result<Self, D::Error> {",
+            "        use serde::de::Error;",
+            "        Err(D::Error::custom(\"Error in a string\"))",
+            "    }",
+            "}",
+            "");
+    assertThat(rewriteDerived(MODEL_PATH, text)).isEqualTo(expected);
+  }
+
+  /* A field's type after its colon is a bare use, so the type needs its import; only a path segment after :: is not. */
+  @Test
+  void aFieldTypeAfterAColonIsAUseOfItsImport() {
+    final String text =
+        String.join(
+            "\n",
+            "/*",
+            " */",
+            "",
+            "/// Reads a pet.",
+            "pub struct Pet {",
+            "    pub owner: Owner,",
+            "}",
+            "");
+    final String expected =
+        String.join(
+            "\n",
+            "/*",
+            " */",
+            "",
+            "use super::Owner;",
+            "",
+            "/// Reads a pet.",
+            "pub struct Pet {",
+            "    pub owner: Owner,",
+            "}",
+            "");
+    assertThat(rewriteDerived(MODEL_PATH, text)).isEqualTo(expected);
+  }
+
+  /** Derives the imports of a claimed file the way the post-process pass does, then rewrites it. */
+  private static String rewriteDerived(final String path, final String text) {
+    final BetterRustCodegen codegen = new BetterRustCodegen();
+    final ImportDeriver deriver =
+        new ImportDeriver(
+            MODEL_TABLE,
+            codegen.libraryTypeImports(),
+            codegen.neverDropImports(),
+            Objects.requireNonNull(codegen.importDelimiters(path)));
+    return codegen.rewriteImportBlock(path, text, deriver.derive(text));
+  }
+
     private static String healthApi(String name, String spec) throws IOException {
         final Path out = Path.of("target", "rust-api-imports", name).toAbsolutePath();
         final Path file = Files.createTempFile("rust-imports", ".yaml");
@@ -476,4 +717,27 @@ class BetterRustCodegenTest {
         ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, file.toString());
         return Files.readString(out.resolve("src/api/health_api.rs"), StandardCharsets.UTF_8);
     }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterRustCodegen codegen = new BetterRustCodegen();
+    assertEquals("i64", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("i64", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("f64", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+  @Test
+  @DisplayName("a number enum is written with a hand-written serde impl, not a rename attribute")
+  void aNumberEnumUsesAHandWrittenSerdeImpl() throws IOException {
+    final String model =
+        Files.readString(Path.of("src/spec/resources/generated/rust/src/models/allowance.rs"));
+    assertThat(model).contains("impl serde::Serialize for AllowanceWeightEnum");
+    assertThat(model).doesNotContain("serde(rename = 1.0)");
+  }
 }

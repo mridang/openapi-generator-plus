@@ -62,7 +62,7 @@ public class Subscription {
     @JsonCreator
     public static IntervalEnum fromValue(String value) {
       for (IntervalEnum b : values()) {
-        if (b.value.equals(value)) {
+        if (java.util.Objects.equals(b.value, value)) {
           return b;
         }
       }

@@ -67,14 +67,10 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            if (reader.TokenType != System.Text.Json.JsonTokenType.String)
-            {
-                throw new System.Text.Json.JsonException(
-                    $"Expected a JSON string for enum StatusEnum but got {reader.TokenType}."
-                );
-            }
-
-            string? value = reader.GetString();
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+                ref reader,
+                options
+            );
             return value switch
             {
                 "available" => StatusEnum.Available,
@@ -92,7 +88,8 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
             System.Text.Json.JsonSerializerOptions options
         )
         {
-            writer.WriteStringValue(
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
                 value switch
                 {
                     StatusEnum.Available => "available",
@@ -101,7 +98,8 @@ public record Pet : global::System.Text.Json.Serialization.IJsonOnDeserialized
                     _ => throw new System.Text.Json.JsonException(
                         $"Unknown value '{value}' for enum StatusEnum."
                     ),
-                }
+                },
+                options
             );
         }
     }

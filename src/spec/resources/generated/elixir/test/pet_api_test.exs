@@ -3338,6 +3338,30 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
+    def schedule_pet_reminder(_api, pet_id, _options, _pet_label \\ nil, _opts \\ []) do
+      send(self(), {:called, :schedule_pet_reminder, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
+    def schedule_pet_reminder!(_api, pet_id, _options, _pet_label \\ nil, _opts \\ []) do
+      send(self(), {:called, :schedule_pet_reminder!, [pet_id]})
+      raise failure()
+    end
+
+    @impl true
+    def schedule_pet_reminder_with_http_info(
+          _api,
+          pet_id,
+          _options,
+          _pet_label \\ nil,
+          _opts \\ []
+        ) do
+      send(self(), {:called, :schedule_pet_reminder_with_http_info, [pet_id]})
+      {:error, failure()}
+    end
+
+    @impl true
     def set_pet_avatar(_api, pet_id, _set_pet_avatar_request, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :set_pet_avatar, [pet_id]})
       {:error, failure()}

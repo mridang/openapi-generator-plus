@@ -1,11 +1,16 @@
 package io.github.mridang.codegen.generators.php;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.ProbeGenerator;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -14,7 +19,11 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
@@ -188,6 +197,30 @@ class BetterPHPCodegenTest {
 
         assertTrue(content.contains("public readonly mixed $filter = null"));
         assertFalse(content.contains("?mixed"));
+    }
+
+    /* An array of a fully qualified enum imports the short class name, never the qualified one again. */
+    @Test
+    void anArrayOfAQualifiedModelImportsTheShortName() {
+        final BetterPHPCodegen codegen = new BetterPHPCodegen();
+        codegen.invokerPackage = "Acme";
+        final org.openapitools.codegen.CodegenOperation op = new org.openapitools.codegen.CodegenOperation();
+        op.operationId = "listDimensions";
+        final CodegenParameter dimensions = new CodegenParameter();
+        dimensions.paramName = "dimensions";
+        dimensions.baseName = "dimensions";
+        dimensions.dataType = "array";
+        dimensions.isArray = true;
+        dimensions.required = false;
+        dimensions.items = new CodegenProperty();
+        dimensions.items.baseType = "\\Acme\\Models\\DimensionsEnum";
+        dimensions.items.dataType = "\\Acme\\Models\\DimensionsEnum";
+
+        final String content =
+                codegen.generateOptionsFileContent(op, List.of(dimensions), "ListDimensionsOptions");
+
+        assertTrue(content.contains("use Acme\\Models\\DimensionsEnum;"), content);
+        assertFalse(content.contains("Models\\\\Acme"), content);
     }
 
     @Test
@@ -440,6 +473,38 @@ class BetterPHPCodegenTest {
      * skip a large file, so the generated code must already be in the final form.
      */
     @Test
+    void pureEnumsAreReadAndWrittenThroughTheValueSerializerNotASeparateNormalizer() throws IOException {
+        final Path work = Path.of("target", "probe-php-pure-enum").toAbsolutePath();
+        Files.createDirectories(work);
+        final Path spec = work.resolve("openapi.yaml");
+        Files.writeString(
+            spec,
+            "openapi: 3.0.3\n"
+                + "info:\n  title: Probe\n  version: '1'\n"
+                + "paths: {}\n"
+                + "components:\n  schemas:\n    Level:\n      type: number\n      enum: [1.5, 2]\n"
+                + "    Thing:\n      type: object\n      properties:\n        level:\n"
+                + "          $ref: '#/components/schemas/Level'\n");
+        final Path out = work.resolve("php-plus");
+        ProbeGenerator.generate(
+            "php-plus", Map.of("packageName", "probe", "skipFormatter", "true"), out, spec.toString());
+        final Path lib = out.resolve("lib");
+        assertFalse(Files.exists(lib.resolve("Serializer").resolve("ValueEnumNormalizer.php")),
+            "no separate pure-enum normalizer file");
+        final String objectSerializer = Files.readString(lib.resolve("ObjectSerializer.php"));
+        final String valueSerializer = Files.readString(lib.resolve("ValueSerializer.php"));
+        assertFalse(objectSerializer.contains("ValueEnumNormalizer"), "no registration of the old normalizer");
+        assertTrue(objectSerializer.contains("ValueSerializer::pureEnumFromWire($type, $data)"),
+            "the adapter reads a pure enum through ValueSerializer");
+        assertTrue(objectSerializer.contains("ValueSerializer::pureEnumToWire($object)"),
+            "the adapter writes a pure enum through ValueSerializer");
+        assertTrue(valueSerializer.contains("public static function pureEnumFromWire("),
+            "ValueSerializer holds the pure-enum read");
+        assertTrue(valueSerializer.contains("public static function pureEnumToWire("),
+            "ValueSerializer holds the pure-enum write");
+    }
+
+    @Test
     void aModelReturnTypeIsPassedAsAClassConstant() throws IOException {
         final Path work = Path.of("target", "probe-php-return-class").toAbsolutePath();
         Files.createDirectories(work);
@@ -639,5 +704,244 @@ class BetterPHPCodegenTest {
     final CodegenParameter map = new CodegenParameter();
     map.dataType = "\\Ds\\Map";
     assertEquals("\\Ds\\Map<array-key, mixed>", BetterPHPCodegen.phpDocParamType(map));
+  }
+
+    /* Import derivation (issue #297): the model and enum source files of the SDK. */
+    private static final String MODEL_PATH = "lib/Models/Pet.php";
+
+    private static final String SERIALIZED_NAME =
+            "Symfony\\Component\\Serializer\\Attribute\\SerializedName";
+
+    /* A model as the templates render it: a use line for the attribute it uses. */
+    private static final String PET_MODEL =
+            String.join(
+                    "\n",
+                    "<?php",
+                    "",
+                    "declare(strict_types=1);",
+                    "",
+                    "namespace Acme\\Models;",
+                    "",
+                    "use Symfony\\Component\\Serializer\\Attribute\\SerializedName;",
+                    "",
+                    "/**",
+                    " * Pet.",
+                    " */",
+                    "class Pet",
+                    "{",
+                    "    #[SerializedName('tier')]",
+                    "    public readonly ?\\Acme\\Models\\Tier $tier;",
+                    "}",
+                    "");
+
+    private static BetterPHPCodegen phpModels() {
+        BetterPHPCodegen codegen = new BetterPHPCodegen();
+        codegen.invokerPackage = "Acme";
+        codegen.setModelPackage("Acme\\Models");
+        return codegen;
+    }
+
+    /* Only a .php file directly in the model folder is claimed. */
+    @Test
+    void importDelimitersClaimOnlyTheModelAndEnumFiles() {
+        BetterPHPCodegen codegen = phpModels();
+        assertNotNull(codegen.importDelimiters(MODEL_PATH));
+        assertNull(codegen.importDelimiters("lib/Api/PetApi.php"));
+        assertNull(codegen.importDelimiters("lib/Models/Nested/Pet.php"));
+        assertNull(codegen.importDelimiters("tests/Models/PetTest.php"));
+        assertNull(codegen.importDelimiters("composer.json"));
+    }
+
+    /* PHP line comments start with two slashes, block comments with a slash and a star. */
+    @Test
+    void importDelimitersArePhpCommentAndQuoteTokens() {
+        assertEquals(
+                new ImportDeriver.Delimiters("//", "/*", "*/", "'\""),
+                phpModels().importDelimiters(MODEL_PATH));
+    }
+
+    @Test
+    void formatImportLineWritesOneUseStatement() {
+        assertEquals("use " + SERIALIZED_NAME + ";", phpModels().formatImportLine(SERIALIZED_NAME));
+    }
+
+    /* The deriver names a model by its package and a dot; the use statement writes a backslash. */
+    @Test
+    void formatImportLineWritesAModelPathWithBackslashes() {
+        assertEquals(
+                "use Acme\\Models\\Tier;", phpModels().formatImportLine("Acme\\Models.Tier"));
+    }
+
+    @Test
+    void presentImportsReadsTheUseStatementsOfTheFile() {
+        assertEquals(Set.of(SERIALIZED_NAME), phpModels().presentImports(MODEL_PATH, PET_MODEL));
+    }
+
+    @Test
+    void presentImportsNamesAModelOfThePackageAsTheDeriverDoes() {
+        final String text = PET_MODEL.replace(SERIALIZED_NAME + ";", "Acme\\Models\\Tier;");
+        assertEquals(Set.of("Acme\\Models.Tier"), phpModels().presentImports(MODEL_PATH, text));
+    }
+
+    @Test
+    void rewriteImportBlockAddsAnImportTheCodeNeeds() {
+        final String text = PET_MODEL.replace("use " + SERIALIZED_NAME + ";\n\n", "");
+        final SortedSet<String> imports = new TreeSet<>(Set.of(SERIALIZED_NAME));
+        assertEquals(
+                PET_MODEL,
+                phpModels().rewriteImportBlock(MODEL_PATH, text, imports));
+    }
+
+    @Test
+    void rewriteImportBlockDropsAnImportTheCodeDoesNotUse() {
+        final String text = PET_MODEL.replace("    #[SerializedName('tier')]\n", "");
+        final SortedSet<String> imports = new TreeSet<>(Set.of(SERIALIZED_NAME));
+        final String rewritten = phpModels().rewriteImportBlock(MODEL_PATH, text, imports);
+        assertFalse(rewritten.contains("use "), rewritten);
+    }
+
+    @Test
+    void rewriteImportBlockLeavesAFileWhoseImportsMatchUnchanged() {
+        final SortedSet<String> imports = new TreeSet<>(Set.of(SERIALIZED_NAME));
+        assertEquals(PET_MODEL, phpModels().rewriteImportBlock(MODEL_PATH, PET_MODEL, imports));
+    }
+
+    @Test
+    void rewriteImportBlockNeverImportsAClassOfTheFilesOwnNamespace() {
+        final SortedSet<String> imports = new TreeSet<>(Set.of("Acme\\Models.Tier"));
+        final String rewritten = phpModels().rewriteImportBlock(MODEL_PATH, PET_MODEL, imports);
+        assertFalse(rewritten.contains("use Acme"), rewritten);
+    }
+
+    @Test
+    void rewriteImportBlockLeavesAnEnumWithoutImportsAlone() {
+        final String text =
+                String.join(
+                        "\n",
+                        "<?php",
+                        "",
+                        "namespace Acme\\Models;",
+                        "",
+                        "/** Status. */",
+                        "enum Status: string",
+                        "{",
+                        "    case Open = 'open';",
+                        "}",
+                        "");
+        assertEquals(
+                text,
+                phpModels().rewriteImportBlock(MODEL_PATH, text, new TreeSet<>()));
+    }
+
+    @Test
+    void rewriteImportBlockLeavesATextWithoutANamespaceLineAlone() {
+        assertEquals(
+                "<?php\nclass Pet {}\n",
+                phpModels()
+                        .rewriteImportBlock(MODEL_PATH, "<?php\nclass Pet {}\n", new TreeSet<>()));
+    }
+
+  @Test
+  @DisplayName("a boolean or null member name is escaped, because PHP reserves those words")
+  void aMemberNamedAfterAPhpConstantIsEscaped() {
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    assertNotEquals("TRUE", codegen.toEnumVarName("true", "bool"));
+    assertNotEquals("NULL", codegen.toEnumVarName("null", "String"));
+    assertEquals("ACTIVE", codegen.toEnumVarName("active", "String"));
+  }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("float", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+  @Test
+  @DisplayName("a number enum is a pure enum with a value() method and tryFrom() helper")
+  void aNumberEnumIsAPureEnumWithAValueMethod() throws IOException {
+    final String model =
+        Files.readString(Path.of("src/spec/resources/generated/php/lib/Models/AllowanceWeightEnum.php"));
+    assertThat(model).contains("enum AllowanceWeightEnum\n{");
+    assertThat(model).contains("public static function tryFrom(float $value): ?self");
+  }
+
+  @Test
+  @DisplayName("a required property with a constant is written after the required ones")
+  void aRequiredConstantIsNotWrittenBeforeARequiredParameter(@TempDir Path tmp) throws IOException {
+    final String spec =
+        String.join(
+            "\n",
+            "openapi: 3.1.0",
+            "info: {title: Ordered, version: '1'}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Event:",
+            "      type: object",
+            "      required: [event_version, event_id, occurred_at]",
+            "      properties:",
+            "        event_version: {const: 1, type: number}",
+            "        event_id: {type: string}",
+            "        occurred_at: {type: string, format: date-time}",
+            "");
+    final Path specFile = tmp.resolve("openapi.yaml");
+    Files.writeString(specFile, spec);
+    final Path out = tmp.resolve("out");
+    ProbeGenerator.generate(
+            "php-plus",
+            Map.of("invokerPackage", "OrderedClient", "skipFormatter", "true"),
+            out,
+            specFile.toString());
+
+    final String model = Files.readString(out.resolve("lib/Models/Event.php"));
+    assertTrue(
+            model.indexOf("$occurredAt,") < model.indexOf("$eventVersion = "),
+            "the required occurredAt is not written after the defaulted eventVersion");
+  }
+
+  @Test
+  @DisplayName("a discriminator that maps no variant does not look up an empty mapping")
+  void anUnmappedDiscriminatorDoesNotLookUpAnEmptyMapping(@TempDir Path tmp) throws IOException {
+    final String spec =
+        String.join(
+            "\n",
+            "openapi: 3.0.3",
+            "info: {title: Unmapped, version: '1'}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Track: {type: object, properties: {type: {type: string}, name: {type: string}}}",
+            "    Episode: {type: object, properties: {type: {type: string}, show: {type: string}}}",
+            "    Item:",
+            "      oneOf:",
+            "        - $ref: '#/components/schemas/Track'",
+            "        - $ref: '#/components/schemas/Episode'",
+            "      discriminator:",
+            "        propertyName: type",
+            "");
+    final Path specFile = tmp.resolve("openapi.yaml");
+    Files.writeString(specFile, spec);
+    final Path out = tmp.resolve("out");
+    ProbeGenerator.generate(
+            "php-plus",
+            Map.of("invokerPackage", "UnmappedClient", "skipFormatter", "true"),
+            out,
+            specFile.toString());
+
+    final String model = Files.readString(out.resolve("lib/Models/Item.php"));
+    assertFalse(
+            model.contains("self::DISCRIMINATOR_MAPPING[$discValue]"),
+            "no lookup into the empty DISCRIMINATOR_MAPPING constant");
+    assertTrue(
+            model.contains("Unknown discriminator value '$discValue' for "),
+            "an unmapped discriminator value is refused");
   }
 }

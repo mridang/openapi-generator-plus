@@ -58,6 +58,7 @@ use PetstoreClient\Api\Options\PostNoteXmlOptions;
 use PetstoreClient\Api\Options\ReadPetAsMachineOptions;
 use PetstoreClient\Api\Options\RecordPetCatalogEntryOptions;
 use PetstoreClient\Api\Options\RegisterPetWebhookOptions;
+use PetstoreClient\Api\Options\SchedulePetReminderOptions;
 use PetstoreClient\Api\Options\SetPetAvatarOptions;
 use PetstoreClient\Api\Options\SetPetAvatarJpegOptions;
 use PetstoreClient\Api\Options\SetPetAvatarPngOptions;
@@ -950,6 +951,26 @@ interface PetApiInterface
      * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
      */
     public function registerPetWebhookWithHttpInfo(int $petId, RegisterPetWebhookOptions $options): ApiResult;
+
+    /**
+     * Schedule a reminder for a pet
+     * @param SchedulePetReminderOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function schedulePetReminder(int $petId, SchedulePetReminderOptions $options, \PetstoreClient\Models\PetLabel|null $petLabel = null): void;
+
+    /**
+     * @param SchedulePetReminderOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<null>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     * @throws \PetstoreClient\Errors\NotFoundException on HTTP 404
+     */
+    /* phpcs:ignore Generic.Files.LineLength.TooLong */
+    public function schedulePetReminderWithHttpInfo(int $petId, SchedulePetReminderOptions $options, \PetstoreClient\Models\PetLabel|null $petLabel = null): ApiResult;
 
     /**
      * Set the pet's profile photo

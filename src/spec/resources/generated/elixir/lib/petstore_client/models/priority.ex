@@ -13,7 +13,7 @@ defmodule PetstoreClient.Models.Priority do
   Task priority, integer-backed enum
 
   Values are exposed as atoms (e.g. `:number_1`) and as the canonical
-  integer form via `value/1` when wire interop is needed.
+  wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for Priority."

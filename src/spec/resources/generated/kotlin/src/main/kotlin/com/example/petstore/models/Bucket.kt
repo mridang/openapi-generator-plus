@@ -15,6 +15,7 @@ package com.example.petstore.models
 import com.example.petstore.Base64ByteArraySerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import kotlinx.serialization.serializer
 
 @Serializable(with = Bucket.Serializer::class)
 enum class Bucket(
@@ -38,17 +39,15 @@ enum class Bucket(
     }
 
     internal object Serializer : kotlinx.serialization.KSerializer<Bucket> {
-        override val descriptor =
-            kotlinx.serialization.descriptors.PrimitiveSerialDescriptor(
-                "Bucket",
-                kotlinx.serialization.descriptors.PrimitiveKind.INT,
-            )
+        private val wire = serializer<Int>()
+
+        override val descriptor = wire.descriptor
 
         override fun serialize(
             encoder: kotlinx.serialization.encoding.Encoder,
             value: Bucket,
-        ) = encoder.encodeInt(value.value)
+        ) = encoder.encodeSerializableValue(wire, value.value)
 
-        override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Bucket = fromValue(decoder.decodeInt())
+        override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): Bucket = fromValue(decoder.decodeSerializableValue(wire))
     }
 }

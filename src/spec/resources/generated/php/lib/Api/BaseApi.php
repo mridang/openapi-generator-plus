@@ -1724,7 +1724,7 @@ class BaseApi
         return is_scalar($value)
             || $value instanceof \DateTimeInterface
             || $value instanceof \DateInterval
-            || $value instanceof \BackedEnum
+            || $value instanceof \UnitEnum
             || $value instanceof \Symfony\Component\Uid\Uuid;
     }
 

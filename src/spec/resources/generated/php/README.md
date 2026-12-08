@@ -161,6 +161,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `readPetAsMachine` | `GET /pet/{petId}/machine-read` | `pets:read` of `machineAuth` |
 | `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
 | `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
+| `schedulePetReminder` | `POST /pet/{petId}/reminder` | none |
 | `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
@@ -612,7 +613,7 @@ A property or parameter of `format: uri` is a PHP `string`: the native URI type 
 
 ### Enum string form
 
-A generated enum is a PHP backed enum, which cannot be interpolated into a string. Read the wire value with `->value` (`$case->value`), and use `::tryFrom($value)` to map a string back to a case.
+A generated enum is a PHP enum, which cannot be interpolated into a string. Read the wire value of a string or integer enum with `->value` (`$case->value`), and of a number or boolean enum with `->value()`. Use `::tryFrom($value)` to map a wire value back to a case.
 
 ### Schema constraints
 

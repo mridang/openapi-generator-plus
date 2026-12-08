@@ -5,12 +5,12 @@ module {{moduleName}}::Models
   class {{classname}}
 {{#allowableValues}}
 {{#enumVars}}
-    {{{name}}}: {{{dataType}}}
+    {{{name}}}: {{{vendorExtensions.enumRawType}}}
 {{/enumVars}}
-    VALUES: Array[{{{dataType}}}]
+    VALUES: Array[{{{vendorExtensions.enumRawType}}}]
 {{/allowableValues}}
-    def self.all_vars: () -> Array[{{{dataType}}}]
-    def self.validate!: ({{{dataType}}}?) -> {{{dataType}}}?
+    def self.all_vars: () -> Array[{{{vendorExtensions.enumRawType}}}]
+    def self.validate!: ({{{vendorExtensions.enumRawType}}}?) -> {{{vendorExtensions.enumRawType}}}?
   end
 {{/isEnum}}
 {{^isEnum}}
@@ -84,11 +84,11 @@ module {{moduleName}}::Models
 {{#allowableValues}}
     class {{enumName}}
 {{#enumVars}}
-      {{{name}}}: {{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{dataType}}}{{/vendorExtensions.enumMemberType}}
+      {{{name}}}: {{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumMemberType}}
 {{/enumVars}}
-      VALUES: Array[{{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{dataType}}}{{/vendorExtensions.enumMemberType}}]
-      def self.all_vars: () -> Array[{{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{dataType}}}{{/vendorExtensions.enumMemberType}}]
-      def self.validate!: ({{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{dataType}}}{{/vendorExtensions.enumMemberType}}?) -> {{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{dataType}}}{{/vendorExtensions.enumMemberType}}?
+      VALUES: Array[{{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumMemberType}}]
+      def self.all_vars: () -> Array[{{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumMemberType}}]
+      def self.validate!: ({{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumMemberType}}?) -> {{#vendorExtensions.enumMemberType}}{{{.}}}{{/vendorExtensions.enumMemberType}}{{^vendorExtensions.enumMemberType}}{{{vendorExtensions.enumRawType}}}{{/vendorExtensions.enumMemberType}}?
     end
 {{/allowableValues}}
 {{/vendorExtensions.enumClass}}

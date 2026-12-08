@@ -43,6 +43,9 @@ public final class BenchmarkRunner {
 
   /** The document's title, or a fallback when it declares none. */
   static String title(String specPath) {
+    // The title is read before any generator class loads, so the YAML limit the generator raises
+    // is not in force yet: a spec over 3 MB (Asana) would fail here first.
+    AbstractBetterCodegen.raiseYamlCodePointLimit();
     OpenAPI openAPI = new OpenAPIV3Parser().read(specPath);
     if (openAPI == null || openAPI.getInfo() == null || openAPI.getInfo().getTitle() == null) {
       throw new IllegalArgumentException("cannot read info.title from " + specPath);

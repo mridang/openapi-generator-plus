@@ -13,7 +13,7 @@ defmodule PetstoreClient.Models.Coverage do
   Insurance cover, including values that are keywords in some languages
 
   Values are exposed as atoms (e.g. `:basic`) and as the canonical
-  string form via `value/1` when wire interop is needed.
+  wire value via `value/1` when wire interop is needed.
   """
 
   @typedoc "One of the allowed enum atoms for Coverage."

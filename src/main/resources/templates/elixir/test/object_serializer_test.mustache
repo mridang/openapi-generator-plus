@@ -2657,6 +2657,11 @@ defmodule {{moduleName}}.ObjectSerializerTest do
         {{moduleName}}.ObjectSerializer.deserialize(~s({"phase":"on-hold"}), "EdgeCases")
 
       assert decoded.phase == :on_hold
+
+      allowance =
+        {{moduleName}}.ObjectSerializer.deserialize(~s({"confirmed":true}), "Allowance")
+
+      assert allowance.confirmed == :_true
     end
 
     @tag bhv: "serialization004"
@@ -3853,6 +3858,9 @@ defmodule {{moduleName}}.ObjectSerializerTest do
       assert {{moduleName}}.ObjectSerializer.deserialize(json, "Defaults").label == nil
     end
 
+    # Every model is checked over max_runs generated values, which takes longer than
+    # ExUnit's default 60 second timeout once every enum round-trips correctly.
+    @tag timeout: 300_000
     @tag bhv: "serialization850"
     test "every model round-trips random schema-valid values through JSON" do
       schemas = @round_trip_schemas |> Enum.join() |> Base.decode64!() |> Jason.decode!()
@@ -3884,8 +3892,17 @@ defmodule {{moduleName}}.ObjectSerializerTest do
     if first == second, do: {:ok, json}, else: {:error, "#{name} #{json}"}
   end
 
-  # Draws a JSON value for a round-trip schema from StreamData.
+  # Draws a JSON value for a round-trip schema from StreamData. The generator is
+  # built when a value is drawn, not when it is named: a required property can
+  # refer back to the union it sits in (LabelNot requires a LabelFilter, which can
+  # be a LabelNot), and built eagerly that cycle never ends and exhausts the VM's
+  # memory. Built on draw, each union picks one branch at random, so a value stops
+  # at a branch that does not refer back.
   defp round_trip_generator(schemas, schema, depth) do
+    StreamData.bind(StreamData.constant(nil), fn _ -> round_trip_built(schemas, schema, depth) end)
+  end
+
+  defp round_trip_built(schemas, schema, depth) do
     generator = round_trip_base(schemas, schema, depth)
 
     if schema["nullable"] == true do

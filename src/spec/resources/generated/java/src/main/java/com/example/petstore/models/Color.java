@@ -55,7 +55,7 @@ public enum Color {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Color fromValue(String value) {
     for (Color b : values()) {
-      if (b.value.equals(value)) {
+      if (java.util.Objects.equals(b.value, value)) {
         return b;
       }
     }

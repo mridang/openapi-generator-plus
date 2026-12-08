@@ -48,7 +48,7 @@ func (v AllowanceGradeEnum) IsValid() bool {
 // String returns the declared wire value of the enum, so the shared stringify
 // helper renders the value rather than the fmt-default "%v" of a pointer.
 func (v AllowanceGradeEnum) String() string {
-	return fmt.Sprintf("%d", int(v))
+	return fmt.Sprintf("%v", int(v))
 }
 
 // UnmarshalJSON validates the value is one of the declared
@@ -79,11 +79,196 @@ func (v AllowanceGradeEnum) MarshalJSON() ([]byte, error) {
 	return nil, fmt.Errorf("unexpected value %v for enum AllowanceGradeEnum", int(v))
 }
 
+// AllowanceOffsetEnum is the typed enum for Allowance.Offset.
+type AllowanceOffsetEnum int
+
+const (
+	AllowanceOffsetEnumNumberMinus1 AllowanceOffsetEnum = -1
+	AllowanceOffsetEnumNumber0      AllowanceOffsetEnum = 0
+	AllowanceOffsetEnumNumber1      AllowanceOffsetEnum = 1
+)
+
+// AllAllowanceOffsetEnumValues returns all allowed values.
+func AllAllowanceOffsetEnumValues() []AllowanceOffsetEnum {
+	return []AllowanceOffsetEnum{
+		AllowanceOffsetEnumNumberMinus1,
+		AllowanceOffsetEnumNumber0,
+		AllowanceOffsetEnumNumber1,
+	}
+}
+
+// IsValid reports whether the value is one of the allowed values.
+func (v AllowanceOffsetEnum) IsValid() bool {
+	for _, allowed := range AllAllowanceOffsetEnumValues() {
+		if allowed == v {
+			return true
+		}
+	}
+	return false
+}
+
+// String returns the declared wire value of the enum, so the shared stringify
+// helper renders the value rather than the fmt-default "%v" of a pointer.
+func (v AllowanceOffsetEnum) String() string {
+	return fmt.Sprintf("%v", int(v))
+}
+
+// UnmarshalJSON validates the value is one of the declared
+// enum members at deserialise time.
+func (v *AllowanceOffsetEnum) UnmarshalJSON(data []byte) error {
+	var raw int
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	candidate := AllowanceOffsetEnum(raw)
+	for _, allowed := range AllAllowanceOffsetEnumValues() {
+		if allowed == candidate {
+			*v = candidate
+			return nil
+		}
+	}
+	return fmt.Errorf("unexpected value %v for enum AllowanceOffsetEnum", raw)
+}
+
+// MarshalJSON enforces the same membership on the way out, so a value outside
+// the declared members is rejected instead of being sent.
+func (v AllowanceOffsetEnum) MarshalJSON() ([]byte, error) {
+	for _, allowed := range AllAllowanceOffsetEnumValues() {
+		if allowed == v {
+			return marshalJSON(int(v))
+		}
+	}
+	return nil, fmt.Errorf("unexpected value %v for enum AllowanceOffsetEnum", int(v))
+}
+
+// AllowanceWeightEnum is the typed enum for Allowance.Weight.
+type AllowanceWeightEnum float64
+
+const (
+	AllowanceWeightEnumNumber0Dot5 AllowanceWeightEnum = 0.5
+	AllowanceWeightEnumNumber1Dot0 AllowanceWeightEnum = 1.0
+	AllowanceWeightEnumNumber2Dot5 AllowanceWeightEnum = 2.5
+)
+
+// AllAllowanceWeightEnumValues returns all allowed values.
+func AllAllowanceWeightEnumValues() []AllowanceWeightEnum {
+	return []AllowanceWeightEnum{
+		AllowanceWeightEnumNumber0Dot5,
+		AllowanceWeightEnumNumber1Dot0,
+		AllowanceWeightEnumNumber2Dot5,
+	}
+}
+
+// IsValid reports whether the value is one of the allowed values.
+func (v AllowanceWeightEnum) IsValid() bool {
+	for _, allowed := range AllAllowanceWeightEnumValues() {
+		if allowed == v {
+			return true
+		}
+	}
+	return false
+}
+
+// String returns the declared wire value of the enum, so the shared stringify
+// helper renders the value rather than the fmt-default "%v" of a pointer.
+func (v AllowanceWeightEnum) String() string {
+	return fmt.Sprintf("%v", float64(v))
+}
+
+// UnmarshalJSON validates the value is one of the declared
+// enum members at deserialise time.
+func (v *AllowanceWeightEnum) UnmarshalJSON(data []byte) error {
+	var raw float64
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	candidate := AllowanceWeightEnum(raw)
+	for _, allowed := range AllAllowanceWeightEnumValues() {
+		if allowed == candidate {
+			*v = candidate
+			return nil
+		}
+	}
+	return fmt.Errorf("unexpected value %v for enum AllowanceWeightEnum", raw)
+}
+
+// MarshalJSON enforces the same membership on the way out, so a value outside
+// the declared members is rejected instead of being sent.
+func (v AllowanceWeightEnum) MarshalJSON() ([]byte, error) {
+	for _, allowed := range AllAllowanceWeightEnumValues() {
+		if allowed == v {
+			return marshalJSON(float64(v))
+		}
+	}
+	return nil, fmt.Errorf("unexpected value %v for enum AllowanceWeightEnum", float64(v))
+}
+
+// AllowanceConfirmedEnum is the typed enum for Allowance.Confirmed.
+type AllowanceConfirmedEnum bool
+
+const (
+	AllowanceConfirmedEnum_True AllowanceConfirmedEnum = true
+)
+
+// AllAllowanceConfirmedEnumValues returns all allowed values.
+func AllAllowanceConfirmedEnumValues() []AllowanceConfirmedEnum {
+	return []AllowanceConfirmedEnum{
+		AllowanceConfirmedEnum_True,
+	}
+}
+
+// IsValid reports whether the value is one of the allowed values.
+func (v AllowanceConfirmedEnum) IsValid() bool {
+	for _, allowed := range AllAllowanceConfirmedEnumValues() {
+		if allowed == v {
+			return true
+		}
+	}
+	return false
+}
+
+// String returns the declared wire value of the enum, so the shared stringify
+// helper renders the value rather than the fmt-default "%v" of a pointer.
+func (v AllowanceConfirmedEnum) String() string {
+	return fmt.Sprintf("%v", bool(v))
+}
+
+// UnmarshalJSON validates the value is one of the declared
+// enum members at deserialise time.
+func (v *AllowanceConfirmedEnum) UnmarshalJSON(data []byte) error {
+	var raw bool
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	candidate := AllowanceConfirmedEnum(raw)
+	for _, allowed := range AllAllowanceConfirmedEnumValues() {
+		if allowed == candidate {
+			*v = candidate
+			return nil
+		}
+	}
+	return fmt.Errorf("unexpected value %v for enum AllowanceConfirmedEnum", raw)
+}
+
+// MarshalJSON enforces the same membership on the way out, so a value outside
+// the declared members is rejected instead of being sent.
+func (v AllowanceConfirmedEnum) MarshalJSON() ([]byte, error) {
+	for _, allowed := range AllAllowanceConfirmedEnumValues() {
+		if allowed == v {
+			return marshalJSON(bool(v))
+		}
+	}
+	return nil, fmt.Errorf("unexpected value %v for enum AllowanceConfirmedEnum", bool(v))
+}
+
 type Allowance struct {
 	Label            *string                     `json:"label,omitempty"`
 	Count            *int32                      `json:"count,omitempty"`
 	Ratio            *float64                    `json:"ratio,omitempty"`
 	Grade            *AllowanceGradeEnum         `json:"grade,omitempty"`
+	Offset           *AllowanceOffsetEnum        `json:"offset,omitempty"`
+	Weight           *AllowanceWeightEnum        `json:"weight,omitempty"`
+	Confirmed        *AllowanceConfirmedEnum     `json:"confirmed,omitempty"`
 	Step             *int32                      `json:"step,omitempty"`
 	Codes            *[]string                   `json:"codes,omitempty"`
 	Limits           *map[string]int32           `json:"limits,omitempty"`
@@ -168,6 +353,42 @@ func (o Allowance) WithGrade(value AllowanceGradeEnum) Allowance {
 // WithoutGrade returns a copy of the model with Grade left unset; the receiver is unchanged.
 func (o Allowance) WithoutGrade() Allowance {
 	o.Grade = nil
+	return o
+}
+
+// WithOffset returns a copy of the model with Offset replaced; the receiver is unchanged.
+func (o Allowance) WithOffset(value AllowanceOffsetEnum) Allowance {
+	o.Offset = &value
+	return o
+}
+
+// WithoutOffset returns a copy of the model with Offset left unset; the receiver is unchanged.
+func (o Allowance) WithoutOffset() Allowance {
+	o.Offset = nil
+	return o
+}
+
+// WithWeight returns a copy of the model with Weight replaced; the receiver is unchanged.
+func (o Allowance) WithWeight(value AllowanceWeightEnum) Allowance {
+	o.Weight = &value
+	return o
+}
+
+// WithoutWeight returns a copy of the model with Weight left unset; the receiver is unchanged.
+func (o Allowance) WithoutWeight() Allowance {
+	o.Weight = nil
+	return o
+}
+
+// WithConfirmed returns a copy of the model with Confirmed replaced; the receiver is unchanged.
+func (o Allowance) WithConfirmed(value AllowanceConfirmedEnum) Allowance {
+	o.Confirmed = &value
+	return o
+}
+
+// WithoutConfirmed returns a copy of the model with Confirmed left unset; the receiver is unchanged.
+func (o Allowance) WithoutConfirmed() Allowance {
+	o.Confirmed = nil
 	return o
 }
 
@@ -281,7 +502,12 @@ func (o Allowance) WithoutReferencesByName() Allowance {
 
 // NewAllowance creates a new Allowance instance.
 func NewAllowance() *Allowance {
-	return &Allowance{}
+	var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
+	var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnum_True
+	return &Allowance{
+		Weight:    &defaultWeight,
+		Confirmed: &defaultConfirmed,
+	}
 }
 
 // MarshalJSON implements the json.Marshaler interface.
@@ -320,6 +546,21 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["grade"]; ok {
 		if err := unmarshalValue(value, &out.Grade); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["offset"]; ok {
+		if err := unmarshalValue(value, &out.Offset); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["weight"]; ok {
+		if err := unmarshalValue(value, &out.Weight); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["confirmed"]; ok {
+		if err := unmarshalValue(value, &out.Confirmed); err != nil {
 			return err
 		}
 	}
@@ -367,6 +608,18 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 		if err := unmarshalValue(value, &out.ReferencesByName); err != nil {
 			return err
 		}
+	}
+	/* Rather than pre-seed optional fields that declare a schema default
+	 * before decoding, the decode checks which keys it read and gives each
+	 * absent one its default here; a key that is present, null included,
+	 * keeps what it decoded to, matching the other SDKs. */
+	if _, ok := members["weight"]; !ok {
+		var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
+		out.Weight = &defaultWeight
+	}
+	if _, ok := members["confirmed"]; !ok {
+		var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnum_True
+		out.Confirmed = &defaultConfirmed
 	}
 	*o = out
 	return nil

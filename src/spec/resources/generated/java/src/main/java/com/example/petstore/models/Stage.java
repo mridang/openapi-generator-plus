@@ -55,7 +55,7 @@ public enum Stage {
   @com.fasterxml.jackson.annotation.JsonCreator
   public static Stage fromValue(String value) {
     for (Stage b : values()) {
-      if (b.value.equals(value)) {
+      if (java.util.Objects.equals(b.value, value)) {
         return b;
       }
     }

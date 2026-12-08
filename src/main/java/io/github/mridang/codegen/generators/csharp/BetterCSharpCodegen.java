@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.swagger.v3.oas.models.media.Schema;
@@ -19,6 +20,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
@@ -226,6 +231,26 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     @Override
     protected boolean shouldEscapeReservedVarName(String name) {
         return false;
+    }
+
+    /** Visual Basic keywords, lowercased, that CA1716 rejects as an interface member name. */
+    private static final Set<String> CA1716_KEYWORDS =
+            loadReservedWords("/reserved-words/csharp-ca1716.txt");
+
+    /**
+     * Names the client property of an API group. {@code IClient} declares one property per group,
+     * and CA1716 rejects an interface member named by a Visual Basic keyword ({@code Me},
+     * {@code Error}, {@code Module}), which fails the build because analyzer warnings are errors.
+     * Such a group takes the {@code Api} suffix of its type ({@code IMeApi MeApi}); a C# keyword
+     * keeps the shared escape.
+     */
+    @Override
+    protected String clientPropertyName(final String groupName) {
+        if (!isReservedWord(groupName)
+                && CA1716_KEYWORDS.contains(groupName.toLowerCase(Locale.ROOT))) {
+            return groupName + "Api";
+        }
+        return super.clientPropertyName(groupName);
     }
 
     /** Returns the generated model type names of every component schema. */
@@ -985,6 +1010,36 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return Set.of(
                 "int", "uint", "long", "ulong", "short", "ushort",
                 "byte", "sbyte", "float", "double", "decimal");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return isLong ? "long" : "int";
+            case NUMBER:
+                return "double";
+            case BOOLEAN:
+                return "bool";
+            case STRING:
+            default:
+                return "string";
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The C# converters print each literal as it stands in a pattern, so a string member carries
+     * its own quotes here (the template no longer adds them).
+     */
+    @Override
+    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
+        if (kind == EnumValueKind.STRING) {
+            return "\"" + escapeEnumStringValue(value) + "\"";
+        }
+        return super.formatEnumLiteral(kind, value);
     }
 
     /**
@@ -2068,9 +2123,33 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 nameUnionVariants(model);
                 markValueTypeReferences(model, tupleTypes);
                 markGuardedRequiredProperties(model);
+                markObsoleteAttribute(model);
             }
         }
         return result;
+    }
+
+    /**
+     * Decides which deprecated properties carry {@code [Obsolete]}. C# rejects the attribute on a
+     * {@code required} member (CS9042, an error that {@code --warnaserror} does not change), so a
+     * deprecated property written with the {@code required} keyword keeps its deprecation in the
+     * doc remark only, as a deprecated Options parameter does (T2-3). A defaulted required
+     * property has no {@code required} keyword, so it keeps the attribute.
+     */
+    static void markObsoleteAttribute(final CodegenModel model) {
+        for (final CodegenProperty property : model.vars) {
+            property.vendorExtensions.put("obsoleteAttribute", carriesObsoleteAttribute(property));
+        }
+    }
+
+    /**
+     * Returns {@code true} when a property's generated member carries {@code [Obsolete]}: it is
+     * deprecated and is not a {@code required} member (see {@link #markObsoleteAttribute}).
+     */
+    static boolean carriesObsoleteAttribute(final CodegenProperty property) {
+        final boolean hasDefault = property.defaultValue != null && !property.defaultValue.isEmpty();
+        final boolean requiredMember = property.required && !hasDefault;
+        return property.deprecated && !requiredMember;
     }
 
     /** The C# value types a string format maps to: {@code uuid} is Guid, {@code date-time} is DateTimeOffset. */
@@ -2192,7 +2271,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return true;
         }
         for (final CodegenProperty prop : model.allVars) {
-            if (prop.deprecated
+            if (carriesObsoleteAttribute(prop)
                     || deprecatedModels.contains(prop.complexType)
                     || (prop.items != null && deprecatedModels.contains(prop.items.complexType))) {
                 return true;
@@ -2219,5 +2298,191 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                     + apiTemplateFiles().get(templateName);
         }
         return super.apiFilename(templateName, tag);
+    }
+
+    // =========================================================================
+    // Import derivation (issue #297, theme 1). Only the model and enum source files, which
+    // models/model.mustache renders, derive their using directives. The generated project
+    // has ImplicitUsings on, so System, System.Collections.Generic, System.IO, System.Linq,
+    // System.Net.Http, System.Threading and System.Threading.Tasks are never written as usings.
+    // GenerateDocumentationFile turns IDE0005 on in the build, so an unused using fails the build
+    // as much as a missing one does; the derived list has to be exact.
+    // =========================================================================
+
+    private static final String JSON_NAMESPACE = "System.Text.Json";
+    private static final String JSON_SERIALIZATION_NAMESPACE = "System.Text.Json.Serialization";
+
+    /** A top-level using directive: a plain dotted namespace, with no alias and no static. */
+    private static final Pattern USING_DIRECTIVE =
+            Pattern.compile("^using ([A-Za-z_][A-Za-z0-9_.]*);$");
+
+    /** C# comments are line comments, block comments and quoted literals; see the delimiters. */
+    private static final ImportDeriver.Delimiters CSHARP_DELIMITERS =
+            new ImportDeriver.Delimiters("//", "/*", "*/", "\"'");
+
+    /**
+     * The library types the model and enum templates name without a qualifier, each with the
+     * namespace that declares it. The qualified uses ({@code global::System.*}) need no import.
+     */
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        final Map<String, String> types = new LinkedHashMap<>();
+        for (String name : List.of(
+                "JsonDocument",
+                "JsonElement",
+                "JsonException",
+                "JsonProperty",
+                "JsonSerializer",
+                "JsonSerializerOptions",
+                "JsonTokenType",
+                "JsonValueKind",
+                "Utf8JsonReader",
+                "Utf8JsonWriter")) {
+            types.put(name, JSON_NAMESPACE);
+        }
+        for (String name : List.of(
+                "IJsonOnDeserialized",
+                "JsonConstructor",
+                "JsonConverter",
+                "JsonExtensionData",
+                "JsonIgnore",
+                "JsonIgnoreCondition",
+                "JsonInclude",
+                "JsonNumberHandling",
+                "JsonPropertyName",
+                "JsonPropertyOrder",
+                "JsonRequired",
+                "JsonStringEnumMemberName")) {
+            types.put(name, JSON_SERIALIZATION_NAMESPACE);
+        }
+        return types;
+    }
+
+    /**
+     * Nothing is kept beyond the identifiers a file uses: the model and enum templates write only
+     * the usings they need, and an unused one is a build error (see above).
+     */
+    @Override
+    protected Set<String> neverDropImports() {
+        return Set.of();
+    }
+
+    /** Claims the model and enum source files and no other file. */
+    @Override
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
+        return isModelSourceFile(relativePath) ? CSHARP_DELIMITERS : null;
+    }
+
+    /** The C# import syntax: {@code using Namespace;}. */
+    @Override
+    protected String formatImportLine(final String importPath) {
+        return "using " + importPath + ";";
+    }
+
+    /** The namespaces named by the top-level using directives above the file's namespace line. */
+    @Override
+    protected Set<String> presentImports(final String relativePath, final String fileText) {
+        final Set<String> present = new TreeSet<>();
+        for (String line : fileText.split("\n", -1)) {
+            if (line.startsWith("namespace ")) {
+                break;
+            }
+            final Matcher using = USING_DIRECTIVE.matcher(line);
+            if (using.matches()) {
+                present.add(using.group(1));
+            }
+        }
+        return present;
+    }
+
+    /**
+     * Replaces the top-level using directives with the derived ones, in the place of the first
+     * existing one, or before the namespace line when there is none. Every other line is kept as it
+     * is. System namespaces come first, as the generated code's style does. A model import (a
+     * sibling type in the file's own namespace) is never written, since it needs no using.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            final String relativePath, final String fileText, final SortedSet<String> imports) {
+        final String[] lines = fileText.split("\n", -1);
+        int namespaceLine = -1;
+        for (int i = 0; i < lines.length; i++) {
+            if (lines[i].startsWith("namespace ")) {
+                namespaceLine = i;
+                break;
+            }
+        }
+        if (namespaceLine < 0) {
+            return fileText;
+        }
+        final List<String> block = new ArrayList<>();
+        for (String path : orderedUsings(imports)) {
+            block.add(formatImportLine(path));
+        }
+        final List<String> out = new ArrayList<>();
+        boolean written = false;
+        boolean afterUsing = false;
+        for (int i = 0; i < namespaceLine; i++) {
+            final String line = lines[i];
+            if (USING_DIRECTIVE.matcher(line).matches()) {
+                if (!written) {
+                    out.addAll(block);
+                    written = true;
+                }
+                afterUsing = true;
+                continue;
+            }
+            if (afterUsing && block.isEmpty() && line.isEmpty()) {
+                afterUsing = false;
+                continue;
+            }
+            afterUsing = false;
+            out.add(line);
+        }
+        if (!written && !block.isEmpty()) {
+            out.addAll(block);
+            out.add("");
+        }
+        for (int i = namespaceLine; i < lines.length; i++) {
+            out.add(lines[i]);
+        }
+        return String.join("\n", out);
+    }
+
+    /** System namespaces first, then the rest, each in the order the deriver gave. */
+    private List<String> orderedUsings(final SortedSet<String> imports) {
+        final String modelPrefix = modelPackage + ".";
+        final List<String> ordered = new ArrayList<>();
+        for (String path : imports) {
+            if (path.startsWith("System.") && !path.startsWith(modelPrefix)) {
+                ordered.add(path);
+            }
+        }
+        for (String path : imports) {
+            if (!path.startsWith("System.") && !path.startsWith(modelPrefix)) {
+                ordered.add(path);
+            }
+        }
+        return ordered;
+    }
+
+    /**
+     * Whether {@code relativePath} is a file directly in the models folder, that is
+     * {@code <source>/<package>/Models/<Name>.cs}. The folders come from the configured names.
+     */
+    private boolean isModelSourceFile(final String relativePath) {
+        final String folder =
+                Path.of(sourceFolder, packageName.replace(".", "/"), modelPackage)
+                                .toString()
+                                .replace('\\', '/')
+                        + "/";
+        final String padded = "/" + relativePath.replace('\\', '/');
+        final int at = padded.lastIndexOf("/" + folder);
+        if (at < 0) {
+            return false;
+        }
+        final String name = padded.substring(at + folder.length() + 1);
+        return name.endsWith(".cs") && !name.contains("/");
     }
 }

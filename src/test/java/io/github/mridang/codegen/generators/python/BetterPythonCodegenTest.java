@@ -1,7 +1,10 @@
 package io.github.mridang.codegen.generators.python;
 
+import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.ProbeGenerator;
@@ -15,9 +18,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.api.parallel.ResourceAccessMode;
@@ -29,6 +36,41 @@ import org.junit.jupiter.api.parallel.ResourceLock;
  * generated source.
  */
 class BetterPythonCodegenTest {
+
+    @Test
+    void aDiscriminatorDefaultOnAnEnumIsTheMemberWithThatWireValueOrNoDefault() {
+        final BetterPythonCodegen codegen = new BetterPythonCodegen();
+        final org.openapitools.codegen.CodegenProperty prop =
+                enumProperty("EpisodeObjectTypeEnum", "EPISODE", "\"episode\"");
+        assertEquals(
+                "EpisodeObjectTypeEnum.EPISODE",
+                codegen.discriminatorDefaultFor(prop, "\"episode\""));
+        assertNull(codegen.discriminatorDefaultFor(prop, "\"EpisodeObject\""));
+    }
+
+    private static org.openapitools.codegen.CodegenProperty enumProperty(
+            final String enumClass,
+            final String memberName,
+            final String memberValue) {
+        final org.openapitools.codegen.CodegenProperty prop =
+                new org.openapitools.codegen.CodegenProperty();
+        prop.isEnum = true;
+        prop.dataType = enumClass;
+        prop.datatypeWithEnum = enumClass;
+        prop.allowableValues = new java.util.HashMap<>();
+        prop.allowableValues.put(
+                "enumVars",
+                List.of(Map.of("name", memberName, "value", memberValue)));
+        return prop;
+    }
+
+    @Test
+    void aPropertyNamedAsABaseModelMemberIsEscapedWithItsWireNameKept() {
+        final BetterPythonCodegen codegen = new BetterPythonCodegen();
+        assertEquals("schema_", codegen.toVarName("schema"));
+        assertEquals("object_", codegen.toVarName("object"));
+        assertEquals("name", codegen.toVarName("name"));
+    }
 
     @Test
     void quoteAndBackslashInAnApiKeyNameAreEscaped() {
@@ -75,6 +117,140 @@ class BetterPythonCodegenTest {
     @Test
     void anOrdinaryNameIsUnchanged() {
         assertEquals("X-API-Key", BetterPythonCodegen.pythonStringBody("X-API-Key"));
+    }
+
+    private static final String MODEL_WITH_UNUSED_AND_MISSING_IMPORTS =
+            "# header\n"
+                    + "from __future__ import annotations\n"
+                    + "\n"
+                    + "from typing import Any, Optional\n"
+                    + "from pydantic import BaseModel, Field\n"
+                    + "from openapi_client.models.owner import Owner\n"
+                    + "\n"
+                    + "\n"
+                    + "class Pet(BaseModel):\n"
+                    + "    name: Optional[str] = Field(default=None)\n"
+                    + "    owner: Optional[Owner] = None\n"
+                    + "    price: Optional[Decimal] = None\n";
+
+    @Test
+    void theDeriverClaimsOnlyTheModelAndEnumModules() {
+        final BetterPythonCodegen codegen = new BetterPythonCodegen();
+
+        assertNotNull(codegen.importDelimiters("openapi_client/models/pet.py"));
+        assertNull(codegen.importDelimiters("openapi_client/models/__init__.py"));
+        assertNull(codegen.importDelimiters("openapi_client/models/nested/pet.py"));
+        assertNull(codegen.importDelimiters("openapi_client/models/pet.md"));
+        assertNull(codegen.importDelimiters("openapi_client/api/pet_api.py"));
+    }
+
+    @Test
+    void anImportPathIsAlreadyItsImportStatement() {
+        assertEquals(
+                "from pydantic import Field",
+                new BetterPythonCodegen().formatImportLine("from pydantic import Field"));
+    }
+
+    @Test
+    void presentImportsReadsEveryImportStatementOfAModelFile() {
+        assertEquals(
+                Set.of(
+                        "from __future__ import annotations",
+                        "from typing import Any",
+                        "from typing import Optional",
+                        "from pydantic import BaseModel",
+                        "from pydantic import Field",
+                        "from openapi_client.models.owner import Owner"),
+                new BetterPythonCodegen()
+                        .presentImports("openapi_client/models/pet.py", MODEL_WITH_UNUSED_AND_MISSING_IMPORTS));
+    }
+
+    @Test
+    void rewriteDropsAnUnusedLibraryImportAndAddsAMissingOneAndKeepsTheModelImport() {
+        final SortedSet<String> derived =
+                new TreeSet<>(
+                        List.of(
+                                "from decimal import Decimal",
+                                "from pydantic import BaseModel",
+                                "from pydantic import Field",
+                                "from typing import Any",
+                                "from typing import Optional"));
+
+        final String rewritten =
+                new BetterPythonCodegen()
+                        .rewriteImportBlock(
+                                "openapi_client/models/pet.py",
+                                MODEL_WITH_UNUSED_AND_MISSING_IMPORTS,
+                                derived);
+
+        assertEquals(
+                "# header\n"
+                        + "from __future__ import annotations\n"
+                        + "from decimal import Decimal\n"
+                        + "from typing import Optional\n"
+                        + "\n"
+                        + "from pydantic import BaseModel, Field\n"
+                        + "\n"
+                        + "from openapi_client.models.owner import Owner\n"
+                        + "\n"
+                        + "\n"
+                        + "class Pet(BaseModel):\n"
+                        + "    name: Optional[str] = Field(default=None)\n"
+                        + "    owner: Optional[Owner] = None\n"
+                        + "    price: Optional[Decimal] = None\n",
+                rewritten);
+    }
+
+    /* A comment in the header that holds three quotes must not hide the body's uses. */
+    @Test
+    void aTripleQuoteInACommentDoesNotHideTheUsesInTheBody() {
+        final String text =
+                "# A line that holds \"\"\" triple quotes.\n"
+                        + "from __future__ import annotations\n"
+                        + "\n"
+                        + "\n"
+                        + "class Pet(ApiModel):\n"
+                        + "    \"\"\"\n"
+                        + "    Doc\n"
+                        + "    \"\"\"\n"
+                        + "    name: Optional[str] = None\n";
+
+        assertEquals(
+                "# A line that holds \"\"\" triple quotes.\n"
+                        + "from __future__ import annotations\n"
+                        + "from typing import Optional\n"
+                        + "\n"
+                        + "from openapi_client._types import ApiModel\n"
+                        + "\n"
+                        + "\n"
+                        + "class Pet(ApiModel):\n"
+                        + "    \"\"\"\n"
+                        + "    Doc\n"
+                        + "    \"\"\"\n"
+                        + "    name: Optional[str] = None\n",
+                new BetterPythonCodegen()
+                        .rewriteImportBlock("openapi_client/models/pet.py", text, new TreeSet<>()));
+    }
+
+    /* A name that appears only inside a type-expression string annotation is still a use. */
+    @Test
+    void aNameInsideAStringAnnotationIsAUse() {
+        final String text =
+                "from __future__ import annotations\n"
+                        + "\n"
+                        + "\n"
+                        + "class Pet:\n"
+                        + "    value: \"Optional[int]\" = None\n";
+
+        assertEquals(
+                "from __future__ import annotations\n"
+                        + "from typing import Optional\n"
+                        + "\n"
+                        + "\n"
+                        + "class Pet:\n"
+                        + "    value: \"Optional[int]\" = None\n",
+                new BetterPythonCodegen()
+                        .rewriteImportBlock("openapi_client/models/pet.py", text, new TreeSet<>()));
     }
 
     /* F1055: a parameter named like an argument the operation signature adds must not duplicate it. */
@@ -483,4 +659,29 @@ class BetterPythonCodegenTest {
                 .tokenUrl("https://id.example.com/token")
                 .scopes(new io.swagger.v3.oas.models.security.Scopes().addString("read", "Read"));
     }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
+  void enumKindsMapToRawTypesAndLiterals() {
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, false));
+    assertEquals("int", codegen.enumRawType(EnumValueKind.INTEGER, true));
+    assertEquals("float", codegen.enumRawType(EnumValueKind.NUMBER, false));
+    assertEquals("", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
+    assertEquals("str", codegen.enumRawType(EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
+    assertEquals("True", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+  @Test
+  void theImportTableNamesEveryTypesModuleAlias() {
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    assertEquals(
+        "from openapi_client._types import JsonNumber",
+        codegen.libraryTypeImports().get("JsonNumber"));
+    assertEquals(
+        "from openapi_client._types import OffsetDateTime",
+        codegen.libraryTypeImports().get("OffsetDateTime"));
+  }
 }

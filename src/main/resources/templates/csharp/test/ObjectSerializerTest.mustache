@@ -4759,7 +4759,10 @@ public static class ObjectSerializerTest
             value.ValueKind switch
             {
                 System.Text.Json.JsonValueKind.Null => null,
-                System.Text.Json.JsonValueKind.Number => System.Text.Json.Nodes.JsonValue.Create(value.GetInt64()),
+                System.Text.Json.JsonValueKind.True => System.Text.Json.Nodes.JsonValue.Create(true),
+                System.Text.Json.JsonValueKind.False => System.Text.Json.Nodes.JsonValue.Create(false),
+                System.Text.Json.JsonValueKind.Number => System.Text.Json.Nodes.JsonValue.Create(
+                    value.TryGetInt64(out var whole) ? (object)whole : value.GetDouble()),
                 _ => System.Text.Json.Nodes.JsonValue.Create(value.GetString()),
             };
 

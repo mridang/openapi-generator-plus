@@ -21,8 +21,6 @@ class ReadingLevel {
   /// generated model instance. Never null once constructed from the wire.
   final Object? _value;
 
-  const ReadingLevel._(this._value);
-
   /// Wraps an already-decoded value. The value must match one of the
   /// declared anyOf variants; it is re-encoded verbatim by [toJson].
   const ReadingLevel(Object? actualInstance) : _value = actualInstance;
@@ -63,10 +61,10 @@ class ReadingLevel {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory ReadingLevel.fromJson(Object? json) {
     try {
-      return ReadingLevel._(json as String);
+      return ReadingLevel(json as String);
     } catch (_) {}
     try {
-      return ReadingLevel._(json as int);
+      return ReadingLevel(json as int);
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape — surface a SerializationException rather than

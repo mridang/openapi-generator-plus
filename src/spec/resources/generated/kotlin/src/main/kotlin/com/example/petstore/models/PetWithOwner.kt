@@ -19,8 +19,6 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 import java.math.BigDecimal
 import java.net.URI
-import kotlin.collections.List
-import kotlin.collections.Set
 
 /** A pet record extended with owner information */
 @Serializable

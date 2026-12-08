@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.python;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import com.google.common.base.Splitter;
 import com.google.common.collect.ImmutableMap;
@@ -11,6 +12,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import java.io.File;
 import java.nio.file.Path;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -23,6 +25,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
@@ -302,6 +306,23 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     public String escapeReservedWord(String name) {
         return name + "_";
+    }
+
+    /**
+     * The pydantic {@code BaseModel} members a model inherits (its deprecated v1-style classmethods
+     * and methods), plus {@code object}, which the generated class body uses as a type: a field
+     * named {@code object} is read as that type by every annotation after it, which mypy reports as
+     * "not valid as a type". A field named {@code schema} or {@code json} shadows the inherited
+     * method and mypy reports an incompatible assignment, so the property is escaped and its alias
+     * keeps the wire name.
+     */
+    private static final Set<String> BASE_MODEL_MEMBER_NAMES = Set.of(
+            "construct", "copy", "dict", "from_orm", "json", "object", "parse_file", "parse_obj",
+            "parse_raw", "schema", "schema_json", "update_forward_refs", "validate");
+
+    @Override
+    protected Set<String> inheritedMemberNames() {
+        return BASE_MODEL_MEMBER_NAMES;
     }
 
     /** Returns a short description shown in the help output. */
@@ -1344,6 +1365,277 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 + name;
     }
 
+    // =========================================================================
+    // Import derivation (issue #297, theme 1). Only the model and enum modules are claimed.
+    // The library imports in the header are derived from the body. Model imports stay where
+    // the template puts them (below the class, or under TYPE_CHECKING): a top-level import of
+    // a model that refers back would be an import cycle.
+    // =========================================================================
+
+    private static final ImportDeriver.Delimiters PYTHON_DELIMITERS =
+            new ImportDeriver.Delimiters("#", null, null, "\"'", List.of("\"\"\"", "'''"));
+
+    /** The standard-library modules a model module imports from; they sort into the first group. */
+    private static final Set<String> PYTHON_STDLIB_MODULES =
+            Set.of("datetime", "decimal", "enum", "re", "typing", "uuid", "warnings");
+
+    private static final Pattern PYTHON_FROM_IMPORT =
+            Pattern.compile("^from (\\S+) import (\\S.*?)\\s*$");
+
+    private static final Pattern PYTHON_PLAIN_IMPORT = Pattern.compile("^import (\\S+)\\s*$");
+
+    /**
+     * A single-quoted or double-quoted string that reads as a type expression, such as the forward reference
+     * in {@code Callable[[], "ApiResult[B]"]} or {@code result: "Page[T, C]"}. The names inside it are uses of
+     * their imports, because the interpreter resolves a string annotation.
+     */
+    private static final Pattern PYTHON_ANNOTATION_STRING =
+            Pattern.compile("(?<=[:\\[,>])\\s*(?:\"([A-Za-z_][\\w.\\[\\], |]*)\"|'([A-Za-z_][\\w.\\[\\], |]*)')");
+
+    /** The library names the model and enum templates use, each with the statement that imports it. */
+    private static final Map<String, String> PYTHON_LIBRARY_IMPORTS;
+
+    static {
+        final Map<String, String> imports = new HashMap<>();
+        imports.put("re", "import re");
+        imports.put("warnings", "import warnings");
+        imports.put("Decimal", "from decimal import Decimal");
+        imports.put("Enum", "from enum import Enum");
+        for (final String name : List.of(
+                "Annotated", "Any", "Callable", "ClassVar", "Dict", "List", "Optional",
+                "Set", "TYPE_CHECKING", "Tuple", "Union")) {
+            imports.put(name, "from typing import " + name);
+        }
+        for (final String name : List.of(
+                "BaseModel", "ConfigDict", "Field", "SerializationInfo", "StrictBool",
+                "StrictFloat", "StrictInt", "StrictStr", "TypeAdapter", "ValidationError",
+                "ValidationInfo", "field_validator", "model_serializer", "model_validator")) {
+            imports.put(name, "from pydantic import " + name);
+        }
+        PYTHON_LIBRARY_IMPORTS = Map.copyOf(imports);
+    }
+
+    /** The class names of this run's models, so that no library name shadows a model. */
+    private Set<String> modelClassNames = Set.of();
+
+    @Override
+    protected void applyCentralModelImports(final Map<String, ModelsMap> result) {
+        super.applyCentralModelImports(result);
+        final Set<String> names = new HashSet<>();
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                names.add(modelMap.getModel().classname);
+            }
+        }
+        modelClassNames = Set.copyOf(names);
+    }
+
+    /** {@inheritDoc} Claims a .py module directly under the models package, but not its __init__. */
+    @Override
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
+        return isModelSourceFile(relativePath) ? PYTHON_DELIMITERS : null;
+    }
+
+    private boolean isModelSourceFile(final String relativePath) {
+        final String directory = packageName.replace('.', '/') + "/models/";
+        if (!relativePath.startsWith(directory) || !relativePath.endsWith(".py")) {
+            return false;
+        }
+        final String name = relativePath.substring(directory.length());
+        return !name.contains("/") && !name.equals("__init__.py");
+    }
+
+    /**
+     * {@inheritDoc} The package's private types come from its _types module. Every package-private name a
+     * property can use is here too, JsonNumber included: a member of an anyOf or oneOf is typed without going
+     * through a property, so only this table brings its import in.
+     */
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        final Map<String, String> imports = new HashMap<>(PYTHON_LIBRARY_IMPORTS);
+        for (final String name : List.of("ApiModel", "hash_model", "lenient_init")) {
+            imports.put(name, "from " + packageName + "._types import " + name);
+        }
+        for (final Map.Entry<String, String> entry : getPropertyTypeImportMap().entrySet()) {
+            if (entry.getValue().startsWith("from " + packageName + ".")) {
+                imports.put(entry.getKey(), entry.getValue());
+            }
+        }
+        imports.keySet().removeAll(modelClassNames);
+        return imports;
+    }
+
+    /** {@inheritDoc} The import paths here are already whole statements, so the line is the path. */
+    @Override
+    protected String formatImportLine(final String importPath) {
+        return importPath;
+    }
+
+    /** {@inheritDoc} Reads every import statement, indented or not, one statement per imported name. */
+    @Override
+    protected Set<String> presentImports(final String relativePath, final String fileText) {
+        final Set<String> present = new TreeSet<>();
+        for (final String line : Splitter.on('\n').split(fileText)) {
+            final String statement = line.stripLeading();
+            final Matcher fromMatch = PYTHON_FROM_IMPORT.matcher(statement);
+            if (fromMatch.matches()) {
+                for (final String name : Splitter.on(',').split(fromMatch.group(2))) {
+                    present.add("from " + fromMatch.group(1) + " import " + name.trim());
+                }
+                continue;
+            }
+            final Matcher plainMatch = PYTHON_PLAIN_IMPORT.matcher(statement);
+            if (plainMatch.matches()) {
+                present.add("import " + plainMatch.group(1));
+            }
+        }
+        return present;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The header block holds the library imports the body uses, grouped as standard library,
+     * third party and this package, with a blank line between groups. The body is derived again here
+     * without its import lines, because the deriver counts an import line as a use of its name, which
+     * would keep an unused import. Model imports are not in the table, so they stay where they are, and
+     * {@code from __future__} stays in place, first. The scanner skips triple-quoted strings (a comment
+     * that holds three quotes is a comment, not the start of a string), and the names inside a
+     * type-expression string count as uses.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            final String relativePath, final String fileText, final SortedSet<String> imports) {
+        final Map<String, String> library = libraryTypeImports();
+        final Set<String> managed = new HashSet<>(library.values());
+        final List<String> lines = new ArrayList<>(Arrays.asList(fileText.split("\n", -1)));
+
+        final StringBuilder body = new StringBuilder();
+        for (final String line : lines) {
+            if (!isTopLevelImport(line)) {
+                body.append(line).append('\n');
+            }
+        }
+        final Matcher annotations = PYTHON_ANNOTATION_STRING.matcher(body);
+        final StringBuilder annotationNames = new StringBuilder();
+        while (annotations.find()) {
+            final String text = annotations.group(1) != null ? annotations.group(1) : annotations.group(2);
+            annotationNames.append(' ').append(text);
+        }
+        final SortedSet<String> wanted =
+                new ImportDeriver(Map.of(), library, Set.of(), PYTHON_DELIMITERS)
+                        .derive(body + "\n" + annotationNames);
+
+        final List<String> out = new ArrayList<>();
+        int insertAt = -1;
+        for (final String line : lines) {
+            if (line.startsWith("from __future__ import ")) {
+                out.add(line);
+                insertAt = out.size();
+            } else if (isTopLevelImport(line)) {
+                if (insertAt < 0) {
+                    insertAt = out.size();
+                }
+                final String kept = withoutManagedNames(line, managed);
+                if (kept != null) {
+                    out.add(kept);
+                }
+            } else {
+                out.add(line);
+            }
+        }
+        if (insertAt < 0) {
+            insertAt = 0;
+            while (insertAt < out.size()
+                    && (out.get(insertAt).isBlank() || out.get(insertAt).startsWith("#"))) {
+                insertAt++;
+            }
+        }
+        out.addAll(insertAt, importBlock(wanted));
+        return String.join("\n", out);
+    }
+
+    private static boolean isTopLevelImport(final String line) {
+        return PYTHON_FROM_IMPORT.matcher(line).matches() || PYTHON_PLAIN_IMPORT.matcher(line).matches();
+    }
+
+    /**
+     * The line without the names the table manages, or {@code null} when none is left. A line that
+     * names nothing managed is returned as it is.
+     */
+    @Nullable
+    private static String withoutManagedNames(final String line, final Set<String> managed) {
+        final Matcher fromMatch = PYTHON_FROM_IMPORT.matcher(line);
+        if (fromMatch.matches()) {
+            final String module = fromMatch.group(1);
+            final List<String> kept = new ArrayList<>();
+            boolean dropped = false;
+            for (final String name : Splitter.on(',').split(fromMatch.group(2))) {
+                final String trimmed = name.trim();
+                if (managed.contains("from " + module + " import " + trimmed)) {
+                    dropped = true;
+                } else {
+                    kept.add(trimmed);
+                }
+            }
+            if (!dropped) {
+                return line;
+            }
+            return kept.isEmpty() ? null : "from " + module + " import " + String.join(", ", kept);
+        }
+        final Matcher plainMatch = PYTHON_PLAIN_IMPORT.matcher(line);
+        if (plainMatch.matches() && managed.contains("import " + plainMatch.group(1))) {
+            return null;
+        }
+        return line;
+    }
+
+    /** The header lines for the given statements: plain imports, then from-imports, per group. */
+    private List<String> importBlock(final Set<String> statements) {
+        final SortedSet<String> plain = new TreeSet<>();
+        final Map<String, SortedSet<String>> names = new TreeMap<>();
+        for (final String statement : statements) {
+            final Matcher fromMatch = PYTHON_FROM_IMPORT.matcher(statement);
+            if (fromMatch.matches()) {
+                names.computeIfAbsent(fromMatch.group(1), module -> new TreeSet<>())
+                        .add(fromMatch.group(2));
+            } else {
+                final Matcher plainMatch = PYTHON_PLAIN_IMPORT.matcher(statement);
+                if (plainMatch.matches()) {
+                    plain.add(plainMatch.group(1));
+                }
+            }
+        }
+        final List<List<String>> groups = List.of(
+                new ArrayList<String>(), new ArrayList<String>(), new ArrayList<String>());
+        for (final String module : plain) {
+            groups.get(importGroup(module)).add("import " + module);
+        }
+        for (final Map.Entry<String, SortedSet<String>> entry : names.entrySet()) {
+            groups.get(importGroup(entry.getKey()))
+                    .add("from " + entry.getKey() + " import " + String.join(", ", entry.getValue()));
+        }
+        final List<String> block = new ArrayList<>();
+        for (final List<String> group : groups) {
+            if (!group.isEmpty()) {
+                if (!block.isEmpty()) {
+                    block.add("");
+                }
+                block.addAll(group);
+            }
+        }
+        return block;
+    }
+
+    /** 0 for the standard library, 1 for a third-party module, 2 for this package. */
+    private int importGroup(final String module) {
+        if (module.equals(packageName) || module.startsWith(packageName + ".")) {
+            return 2;
+        }
+        return PYTHON_STDLIB_MODULES.contains(module) ? 0 : 1;
+    }
+
     /**
      * Overrides the base class to skip the PascalCase camelize
      * that DefaultCodegen applies, since Python API class names
@@ -1573,9 +1865,24 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * compare and serialize as JSON numbers, {@code str} otherwise. An array of an inline enum takes
      * its base from the items, since the array property itself is a container.
      */
+    @Nullable
     private static String enumBase(final CodegenProperty property) {
         final CodegenProperty source =
                 property.isContainer && property.items != null ? property.items : property;
+        final Object kind = source.vendorExtensions.get("enumValueKind");
+        if (kind instanceof String) {
+            switch (EnumValueKind.valueOf((String) kind)) {
+                case INTEGER:
+                    return "int";
+                case NUMBER:
+                    return "float";
+                case BOOLEAN:
+                    return null;
+                case STRING:
+                default:
+                    return "str";
+            }
+        }
         return source.isInteger || source.isLong ? "int" : "str";
     }
 
@@ -1641,6 +1948,36 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return Set.of(
                 "int", "float", "StrictInt", "StrictFloat", "LaxFloat", "Decimal",
                 "JsonNumber");
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * <p>A boolean enum has no raw type: Python cannot subclass {@code bool}, so its class is a plain
+     * {@code Enum}.
+     */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+                return "int";
+            case NUMBER:
+                return "float";
+            case BOOLEAN:
+                return "";
+            case STRING:
+            default:
+                return "str";
+        }
+    }
+
+    /** {@inheritDoc} Python spells the boolean members {@code True} and {@code False}. */
+    @Override
+    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
+        if (kind == EnumValueKind.BOOLEAN) {
+            return Boolean.parseBoolean(value.trim()) ? "True" : "False";
+        }
+        return super.formatEnumLiteral(kind, value);
     }
 
     /**
@@ -1868,6 +2205,68 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 && isNumericLiteral(prop.defaultValue)) {
             prop.defaultValue = "Decimal(\"" + prop.defaultValue + "\")";
         }
+    }
+
+    /**
+     * A discriminator default is rendered as a quoted string (the mapping name). On an enum-typed
+     * discriminator that string is a str and mypy rejects it, so the default is the enum member
+     * whose wire value matches. A value no member carries gives no default: the enum cannot hold
+     * it, and the field stays required.
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(CodegenProperty prop, String literal) {
+        if (!prop.isEnum || !isQuotedLiteral(literal)) {
+            return literal;
+        }
+        final String member = enumMemberNameForWire(
+                prop, literal.substring(1, literal.length() - 1));
+        if (member == null) {
+            return null;
+        }
+        final String enumClass = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
+        return enumClass + "." + member;
+    }
+
+    /**
+     * Whether a rendered default is a double-quoted string literal.
+     *
+     * @param value the rendered default
+     * @return true when it starts and ends with a double quote and is at least two characters
+     */
+    private static boolean isQuotedLiteral(String value) {
+        return value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"");
+    }
+
+    /**
+     * The name of the enum member whose wire value is {@code wire}.
+     *
+     * @param prop the enum-typed property
+     * @param wire the wire value, without quotes
+     * @return the member name, or null when no member carries the value
+     */
+    @Nullable
+    private static String enumMemberNameForWire(CodegenProperty prop, String wire) {
+        final Object vars = prop.allowableValues == null
+                ? null
+                : prop.allowableValues.get("enumVars");
+        if (!(vars instanceof List)) {
+            return null;
+        }
+        for (final Object entry : (List<?>) vars) {
+            if (!(entry instanceof Map)) {
+                continue;
+            }
+            final Map<?, ?> member = (Map<?, ?>) entry;
+            final String value = String.valueOf(member.get("value"));
+            final String unquoted = isQuotedLiteral(value)
+                    ? value.substring(1, value.length() - 1)
+                    : value;
+            if (wire.equals(unquoted)) {
+                return String.valueOf(member.get("name"));
+            }
+        }
+        return null;
     }
 
     /**

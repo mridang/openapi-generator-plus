@@ -63,6 +63,7 @@ import type { ListPetOffsetsOptions } from "./options/list-pet-offsets-options.j
 import type { ListPetPageNumbersOptions } from "./options/list-pet-page-numbers-options.js";
 import type { ListPetsAfterOptions } from "./options/list-pets-after-options.js";
 import type { RegisterPetWebhookOptions } from "./options/register-pet-webhook-options.js";
+import type { SchedulePetReminderOptions } from "./options/schedule-pet-reminder-options.js";
 import type { SetPetPreferencesOptions } from "./options/set-pet-preferences-options.js";
 import type { UploadPetCertificateOptions } from "./options/upload-pet-certificate-options.js";
 import type { UploadPetDocumentOptions } from "./options/upload-pet-document-options.js";
@@ -638,6 +639,18 @@ export interface PetApiInterface {
   registerPetWebhookWithHttpInfo(
     petId: bigint,
     options: RegisterPetWebhookOptions,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>>;
+  schedulePetReminder(
+    petId: bigint,
+    options: SchedulePetReminderOptions,
+    petLabel?: DeepInput<PetLabel>,
+    requestOptions?: RequestOptions,
+  ): Promise<void>;
+  schedulePetReminderWithHttpInfo(
+    petId: bigint,
+    options: SchedulePetReminderOptions,
+    petLabel?: DeepInput<PetLabel>,
     requestOptions?: RequestOptions,
   ): Promise<ApiResult<void>>;
   setPetAvatar(
@@ -4654,6 +4667,118 @@ export class PetApi extends BaseApi implements PetApiInterface {
       undefined,
       "registerPetWebhook",
       "/pet/{petId}/webhooks",
+    );
+  }
+
+  /**
+   * Schedule a reminder for a pet
+   * @param petId  (required)
+   * @param petLabel  (optional)
+   * @param options options for query, header, form, and cookie parameters
+   * @param options.snoozeMinutes  (optional)
+   * @param options.channel  (required)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async schedulePetReminder(
+    petId: bigint,
+    options: SchedulePetReminderOptions,
+    petLabel?: DeepInput<PetLabel>,
+    requestOptions?: RequestOptions,
+  ): Promise<void> {
+    await this.schedulePetReminderWithHttpInfo(
+      petId,
+      options,
+      petLabel,
+      requestOptions,
+    );
+  }
+
+  /**
+   * Schedule a reminder for a pet (with HTTP info)
+   * @param requestOptions optional per-call options: `signal` cancels this call, `timeout`, `maxRetries`, `headers` and `rawQuery` apply to this call only
+   * @throws {ApiError} if fails to make API call
+   * @throws NotFoundError on HTTP 404
+   */
+  async schedulePetReminderWithHttpInfo(
+    petId: bigint,
+    options: SchedulePetReminderOptions,
+    petLabel?: DeepInput<PetLabel>,
+    requestOptions?: RequestOptions,
+  ): Promise<ApiResult<void>> {
+    if (petId == null) {
+      throw new TypeError(
+        "Missing the required parameter 'petId' when calling PetApi.schedulePetReminder",
+      );
+    }
+    if (options?.channel == null || options.channel === "") {
+      throw new TypeError(
+        "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder",
+      );
+    }
+    let path = `/pet/{petId}/reminder`;
+    path = path.replace(
+      `{${"petId"}}`,
+      () =>
+        ValueSerializer.serializeStyled(
+          "petId",
+          petId,
+          "path",
+          "bigint",
+          null,
+          "simple",
+          false,
+        ) as string,
+    );
+    const queryParams: Record<string, unknown> = {};
+    if (options?.snoozeMinutes != null) {
+      queryParams["snoozeMinutes"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "snoozeMinutes",
+          options.snoozeMinutes,
+          "query",
+          "number",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    if (options?.channel != null) {
+      queryParams["channel"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "channel",
+          options.channel,
+          "query",
+          "string",
+          null,
+          "form",
+          true,
+        ),
+        false,
+      );
+    }
+    const headerParams: Record<string, string> = {};
+    return await this.invokeApiForResult(
+      "POST",
+      path,
+      queryParams,
+      headerParams,
+      petLabel,
+      [],
+      "application/json",
+      null,
+      this.resolveSchemeAuth(["petStoreBasic", "petStoreBearer"]),
+      false,
+      undefined,
+      "schedulePetReminder",
+      requestOptions,
+      undefined,
+      "schedulePetReminder",
+      "/pet/{petId}/reminder",
+      "PetLabel",
     );
   }
 

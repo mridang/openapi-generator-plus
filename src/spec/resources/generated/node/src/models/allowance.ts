@@ -37,6 +37,9 @@ export class Allowance {
     "count",
     "ratio",
     "grade",
+    "offset",
+    "weight",
+    "confirmed",
     "step",
     "codes",
     "limits",
@@ -83,6 +86,13 @@ export class Allowance {
   readonly ratio?: number;
   @Expose({ name: "grade" })
   readonly grade?: AllowanceGradeEnum;
+  @Expose({ name: "offset" })
+  readonly offset?: AllowanceOffsetEnum;
+  @Expose({ name: "weight" })
+  readonly weight?: AllowanceWeightEnum = AllowanceWeightEnum.Number1Dot0;
+  @Expose({ name: "confirmed" })
+  readonly confirmed?: AllowanceConfirmedEnum =
+    AllowanceConfirmedEnum.NumberTrue;
   /** @multipleOf 5 */
   @Expose({ name: "step" })
   readonly step?: number;
@@ -151,6 +161,12 @@ export class Allowance {
         Object.entries(data ?? {}).filter(([key]) => key !== "__proto__"),
       ),
     );
+    if (this.weight === undefined) {
+      this.weight = AllowanceWeightEnum.Number1Dot0;
+    }
+    if (this.confirmed === undefined) {
+      this.confirmed = AllowanceConfirmedEnum.NumberTrue;
+    }
     if (Array.isArray(this.codes)) {
       this.codes = Object.freeze([...this.codes]) as typeof this.codes;
     }
@@ -351,6 +367,33 @@ export class Allowance {
         );
       }
     }
+    if (this.offset != null) {
+      const offsetValues = Object.values(AllowanceOffsetEnum);
+      if (!(offsetValues as readonly unknown[]).includes(this.offset)) {
+        throw new TypeError(
+          `Unknown enum value for offset (AllowanceOffsetEnum): ${JSON.stringify(this.offset)}. ` +
+            `Expected one of [${offsetValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+        );
+      }
+    }
+    if (this.weight != null) {
+      const weightValues = Object.values(AllowanceWeightEnum);
+      if (!(weightValues as readonly unknown[]).includes(this.weight)) {
+        throw new TypeError(
+          `Unknown enum value for weight (AllowanceWeightEnum): ${JSON.stringify(this.weight)}. ` +
+            `Expected one of [${weightValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+        );
+      }
+    }
+    if (this.confirmed != null) {
+      const confirmedValues = Object.values(AllowanceConfirmedEnum);
+      if (!(confirmedValues as readonly unknown[]).includes(this.confirmed)) {
+        throw new TypeError(
+          `Unknown enum value for confirmed (AllowanceConfirmedEnum): ${JSON.stringify(this.confirmed)}. ` +
+            `Expected one of [${confirmedValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+        );
+      }
+    }
   }
 
   /**
@@ -392,6 +435,17 @@ export class Allowance {
       return false;
     }
     if (!Allowance.__deepEquals(this.grade, (other as Allowance).grade)) {
+      return false;
+    }
+    if (!Allowance.__deepEquals(this.offset, (other as Allowance).offset)) {
+      return false;
+    }
+    if (!Allowance.__deepEquals(this.weight, (other as Allowance).weight)) {
+      return false;
+    }
+    if (
+      !Allowance.__deepEquals(this.confirmed, (other as Allowance).confirmed)
+    ) {
       return false;
     }
     if (!Allowance.__deepEquals(this.step, (other as Allowance).step)) {
@@ -521,3 +575,22 @@ export const AllowanceGradeEnum = {
 } as const;
 export type AllowanceGradeEnum =
   (typeof AllowanceGradeEnum)[keyof typeof AllowanceGradeEnum];
+export const AllowanceOffsetEnum = {
+  NumberMinus1: -1,
+  Number0: 0,
+  Number1: 1,
+} as const;
+export type AllowanceOffsetEnum =
+  (typeof AllowanceOffsetEnum)[keyof typeof AllowanceOffsetEnum];
+export const AllowanceWeightEnum = {
+  Number0Dot5: 0.5,
+  Number1Dot0: 1.0,
+  Number2Dot5: 2.5,
+} as const;
+export type AllowanceWeightEnum =
+  (typeof AllowanceWeightEnum)[keyof typeof AllowanceWeightEnum];
+export const AllowanceConfirmedEnum = {
+  NumberTrue: true,
+} as const;
+export type AllowanceConfirmedEnum =
+  (typeof AllowanceConfirmedEnum)[keyof typeof AllowanceConfirmedEnum];

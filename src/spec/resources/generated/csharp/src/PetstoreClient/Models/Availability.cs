@@ -49,14 +49,7 @@ internal sealed class AvailabilityConverter : JsonConverter<Availability>
         JsonSerializerOptions options
     )
     {
-        if (reader.TokenType != JsonTokenType.String)
-        {
-            throw new JsonException(
-                $"Expected a JSON string for enum Availability but got {reader.TokenType}."
-            );
-        }
-
-        string? value = reader.GetString();
+        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
         return value switch
         {
             "Available" => Availability.Available,
@@ -76,7 +69,8 @@ internal sealed class AvailabilityConverter : JsonConverter<Availability>
         JsonSerializerOptions options
     )
     {
-        writer.WriteStringValue(
+        System.Text.Json.JsonSerializer.Serialize(
+            writer,
             value switch
             {
                 Availability.Available => "Available",
@@ -87,7 +81,8 @@ internal sealed class AvailabilityConverter : JsonConverter<Availability>
                 Availability.Eq => "$eq",
                 Availability.X => "#{x}",
                 _ => throw new JsonException($"Unknown value '{value}' for enum Availability."),
-            }
+            },
+            options
         );
     }
 }

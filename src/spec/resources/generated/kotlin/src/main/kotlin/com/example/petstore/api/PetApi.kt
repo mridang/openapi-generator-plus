@@ -57,6 +57,7 @@ import com.example.petstore.api.options.PostNoteXmlOptions
 import com.example.petstore.api.options.ReadPetAsMachineOptions
 import com.example.petstore.api.options.RecordPetCatalogEntryOptions
 import com.example.petstore.api.options.RegisterPetWebhookOptions
+import com.example.petstore.api.options.SchedulePetReminderOptions
 import com.example.petstore.api.options.SetPetAvatarJpegOptions
 import com.example.petstore.api.options.SetPetAvatarOptions
 import com.example.petstore.api.options.SetPetAvatarPngOptions
@@ -3197,6 +3198,86 @@ class PetApi :
             callRawQuery = callRawQuery,
             operationId = "registerPetWebhook",
             urlTemplate = "/pet/{petId}/webhooks",
+        )
+    }
+
+    /**
+     * Schedule a reminder for a pet
+     * @param petId  (required)
+     * @param petLabel  (optional)
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @throws ApiException if fails to make API call
+     * @throws com.example.petstore.errors.NotFoundException on HTTP 404
+     */
+    override suspend fun schedulePetReminder(
+        petId: Long,
+        options: SchedulePetReminderOptions,
+        petLabel: PetLabel?,
+    ) {
+        schedulePetReminderWithHttpInfo(
+            petId,
+            options,
+            petLabel,
+        )
+    }
+
+    /** Same as [schedulePetReminder] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun schedulePetReminderWithHttpInfo(
+        petId: Long,
+        options: SchedulePetReminderOptions,
+        petLabel: PetLabel?,
+    ): ApiResult<Unit> {
+        val callTimeout: Long? = options.timeout
+        val callHeaders: Map<String, String>? = options.headers
+        val callMaxRetries: Int? = options.maxRetries
+        val callRawQuery: String? = options.rawQuery
+        requireNotNull(petId) {
+            "Missing the required parameter 'petId' when calling PetApi.schedulePetReminder"
+        }
+        requireNotNull(options.channel) {
+            "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder"
+        }
+        require(options.channel.isNotEmpty()) {
+            "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder"
+        }
+        var path =
+            "/pet/{petId}/reminder"
+                .replace(
+                    "{" + "petId" + "}",
+                    ValueSerializer.serializeStyled("petId", petId, "path", "Long", null, "simple", false) as String,
+                )
+        val queryParams = mutableMapOf<String, Any?>()
+        if (options.snoozeMinutes != null) {
+            ValueSerializer.putQuery(
+                queryParams,
+                "snoozeMinutes",
+                ValueSerializer.serializeStyled("snoozeMinutes", options.snoozeMinutes, "query", "Long", null, "form", true),
+                false,
+            )
+        }
+        ValueSerializer.putQuery(
+            queryParams,
+            "channel",
+            ValueSerializer.serializeStyled("channel", options.channel, "query", "String", null, "form", true),
+            false,
+        )
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<Unit>(
+            "POST",
+            path,
+            queryParams,
+            headerParams,
+            petLabel,
+            arrayOf(),
+            "application/json",
+            schemeAuthenticator("petStoreBasic", "petStoreBearer"),
+            "PetApi.schedulePetReminder",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "schedulePetReminder",
+            urlTemplate = "/pet/{petId}/reminder",
         )
     }
 

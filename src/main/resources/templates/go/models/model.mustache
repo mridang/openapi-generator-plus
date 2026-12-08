@@ -100,7 +100,7 @@ func (o *{{classname}}) Equal(other *{{classname}}) bool {
 {{^vendorExtensions.isTuple}}
 {{#isEnum}}
 // {{classname}} {{#description}}{{#lambda.docComment}}{{{description}}}{{/lambda.docComment}}{{/description}}{{^description}}is an enumeration of allowed values.{{/description}}
-type {{classname}} {{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}
+type {{classname}} {{{vendorExtensions.enumRawType}}}
 
 const (
 {{#allowableValues}}
@@ -144,16 +144,14 @@ func (v {{classname}}) IsValid() bool {
 // the pointer. Implementing fmt.Stringer lets the shared stringify helper render
 // the value for both the value and pointer forms.
 func (v {{classname}}) String() string {
-{{#isInteger}}	return fmt.Sprintf("%d", int(v))
-{{/isInteger}}{{#isLong}}	return fmt.Sprintf("%d", int64(v))
-{{/isLong}}{{^isInteger}}{{^isLong}}	return string(v)
-{{/isLong}}{{/isInteger}}}
+	return fmt.Sprintf("%v", {{{vendorExtensions.enumRawType}}}(v))
+}
 
 // UnmarshalJSON enforces that the deserialized value is one of the
 // declared enum members and returns an error otherwise. The default
 // json.Unmarshal would silently accept any value, masking spec drift.
 func (v *{{classname}}) UnmarshalJSON(data []byte) error {
-	var raw {{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}
+	var raw {{{vendorExtensions.enumRawType}}}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
@@ -172,10 +170,10 @@ func (v *{{classname}}) UnmarshalJSON(data []byte) error {
 func (v {{classname}}) MarshalJSON() ([]byte, error) {
 	for _, allowed := range All{{classname}}Values() {
 		if allowed == v {
-			return marshalJSON({{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}(v))
+			return marshalJSON({{{vendorExtensions.enumRawType}}}(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum {{classname}}", {{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}(v))
+	return nil, fmt.Errorf("unexpected value %v for enum {{classname}}", {{{vendorExtensions.enumRawType}}}(v))
 }
 {{/isEnum}}
 {{^isEnum}}
@@ -197,7 +195,7 @@ func (v {{classname}}) MarshalJSON() ([]byte, error) {
 {{#vars}}
 {{#vendorExtensions.enumClass}}
 // {{classname}}{{enumName}} is the typed enum for {{classname}}.{{name}}.
-type {{classname}}{{enumName}} {{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}
+type {{classname}}{{enumName}} {{{vendorExtensions.enumRawType}}}
 
 const (
 {{#allowableValues}}
@@ -234,15 +232,13 @@ func (v {{classname}}{{enumName}}) IsValid() bool {
 // String returns the declared wire value of the enum, so the shared stringify
 // helper renders the value rather than the fmt-default "%v" of a pointer.
 func (v {{classname}}{{enumName}}) String() string {
-{{#isInteger}}	return fmt.Sprintf("%d", int(v))
-{{/isInteger}}{{#isLong}}	return fmt.Sprintf("%d", int64(v))
-{{/isLong}}{{^isInteger}}{{^isLong}}	return string(v)
-{{/isLong}}{{/isInteger}}}
+	return fmt.Sprintf("%v", {{{vendorExtensions.enumRawType}}}(v))
+}
 
 // UnmarshalJSON validates the value is one of the declared
 // enum members at deserialise time.
 func (v *{{classname}}{{enumName}}) UnmarshalJSON(data []byte) error {
-	var raw {{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}
+	var raw {{{vendorExtensions.enumRawType}}}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
@@ -261,10 +257,10 @@ func (v *{{classname}}{{enumName}}) UnmarshalJSON(data []byte) error {
 func (v {{classname}}{{enumName}}) MarshalJSON() ([]byte, error) {
 	for _, allowed := range All{{classname}}{{enumName}}Values() {
 		if allowed == v {
-			return marshalJSON({{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}(v))
+			return marshalJSON({{{vendorExtensions.enumRawType}}}(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum {{classname}}{{enumName}}", {{#isInteger}}int{{/isInteger}}{{#isLong}}int64{{/isLong}}{{^isInteger}}{{^isLong}}string{{/isLong}}{{/isInteger}}(v))
+	return nil, fmt.Errorf("unexpected value %v for enum {{classname}}{{enumName}}", {{{vendorExtensions.enumRawType}}}(v))
 }
 
 {{/vendorExtensions.enumClass}}

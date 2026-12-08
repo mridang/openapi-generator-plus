@@ -1,14 +1,17 @@
 package io.github.mridang.codegen.generators.node;
 
+import com.google.common.base.Splitter;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
+import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -18,6 +21,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
@@ -956,9 +962,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                     if (p.isQueryParam || p.isHeaderParam || p.isFormParam || p.isCookieParam) {
                         continue;
                     }
-                    if (p.dataType != null && BRAND_TYPES.contains(p.dataType)) {
-                        brands.add(p.dataType);
-                    }
+                    brands.addAll(brandsNamedBy(p));
                 }
             }
         }
@@ -967,6 +971,23 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     private static final Set<String> BRAND_TYPES = Set.of("UUID", "URI", "Email", "Decimal");
+
+    /**
+     * The branded scalars a parameter's type names. The type is read as a whole, so a list such as
+     * {@code Array<UUID>} (an {@code emailId} or {@code domainId} filter) names {@code UUID}, and a
+     * brand is imported for it; a bare check on the type alone missed the wrapped form.
+     */
+    static Set<String> brandsNamedBy(final CodegenParameter p) {
+        final Set<String> named = new java.util.TreeSet<>();
+        if (p.dataType != null) {
+            for (final String word : Splitter.on(Pattern.compile("\\W+")).split(p.dataType)) {
+                if (BRAND_TYPES.contains(word)) {
+                    named.add(word);
+                }
+            }
+        }
+        return named;
+    }
 
     /**
      * Registers the node-only Mustache lambdas: {@code tsString} renders its
@@ -1041,6 +1062,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * {@code $ref}, so without this a property typed {@code Error} would import
      * and decorate the global {@code Error} while the model file exports
      * {@code ModelError}.
+     *
+     * <p>The same holds for a schema named like a language primitive, such as
+     * {@code Email} or {@code UUID}: the model file is written as {@code ModelEmail}
+     * (see {@link #getModelNameCollisionPrefix}), so a reference must name that class
+     * too, and not the branded scalar of the same name. A {@code format: email}
+     * string is not a reference, so it keeps the {@code Email} brand.
      */
     @SuppressWarnings("rawtypes")
     @Override
@@ -1049,6 +1076,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         /* An unformatted integer was given int64 by NormalizeIntegerWidthRule; #270 keeps it a number. */
         if ("bigint".equals(type) && NormalizeIntegerWidthRule.isUnformattedInteger(schema)) {
             return "number";
+        }
+        if (schema != null && schema.get$ref() != null && languageSpecificPrimitives.contains(type)) {
+            return toModelName(type);
         }
         return SHADOWING_MODEL_NAMES.contains(type) ? toModelName(type) : type;
     }
@@ -1067,6 +1097,21 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected Set<String> getNumericDataTypes() {
         return Set.of("number", "boolean");
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        switch (kind) {
+            case INTEGER:
+            case NUMBER:
+                return "number";
+            case BOOLEAN:
+                return "boolean";
+            case STRING:
+            default:
+                return "string";
+        }
     }
 
     /** {@inheritDoc} */
@@ -1117,6 +1162,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     protected void fixEnumDefaultValue(
             org.openapitools.codegen.CodegenProperty prop,
             org.openapitools.codegen.CodegenModel model) {
+        if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
+            // A non-string enum's member is already matched by value (AbstractBetterCodegen).
+            prop.defaultValue = model.classname + prop.enumName + "."
+                    + prop.vendorExtensions.get("enumDefaultMember");
+            return;
+        }
         if (prop.defaultValue != null && prop.isEnum) {
             String raw = prop.defaultValue;
             // Base class may have already lowered the value to a quoted
@@ -1243,9 +1294,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                         hasJsonLinesStream |=
                                 Boolean.TRUE.equals(((Map<?, ?>) marked).get("streamsJsonLines"));
                     }
+                    hasEnums |= markDeclaredInlineEnums(op);
                     for (final CodegenParameter param : op.allParams) {
                         if (param.isEnum) {
-                            hasEnums = true;
                             final String opIdCamelCase =
                                     NamingConvention.PASCAL_CASE.apply(
                                             op.operationId);
@@ -1795,21 +1846,15 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final boolean hasHeader = op.headerParams != null && !op.headerParams.isEmpty();
         final boolean hasForm = op.formParams != null && !op.formParams.isEmpty();
         final boolean hasCookie = op.cookieParams != null && !op.cookieParams.isEmpty();
-        /* Order: required parameters, then the server, then the optional
-         * parameters object, then the per-call request options. Security adds
+        /* Order: the path and required parameters first, then the optional
+         * ones (requiredFirst, shared with every language), so a required
+         * argument never follows an optional one. Security adds
          * no argument: an operation uses the credential of the scheme its spec
          * names, so there is no per-call authenticator to pass (F857). */
         final boolean optionsParamRequired = Boolean.TRUE.equals(d.get("optionsParamRequired"));
         final boolean hasOptions = hasQuery || hasHeader || hasForm || hasCookie;
         if (op.servers != null && !op.servers.isEmpty()) {
-            /* TypeScript forbids a required parameter after an optional one, so
-             * when the options object that follows is required the server is
-             * spelled out as `Server | undefined` instead of `server?`. */
-            if (hasOptions && optionsParamRequired) {
-                fields.add(wrapperField("server", serverClassName + " | undefined", false));
-            } else {
-                fields.add(wrapperField("server", serverClassName, true));
-            }
+            fields.add(wrapperField("server", serverClassName, true));
         }
         if (hasOptions) {
             final Map<String, Object> optionsField =
@@ -1817,6 +1862,10 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             optionsField.put("isOptions", true);
             fields.add(optionsField);
         }
+        final List<Map<String, Object>> ordered =
+                requiredFirst(fields, field -> Boolean.TRUE.equals(field.get("optional")));
+        fields.clear();
+        fields.addAll(ordered);
 
         // Optional request content-type selector. An operation that declares
         // MULTIPLE request content-types (e.g. setPetAvatar: image/jpeg,
@@ -2486,9 +2535,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         // Branded and decimal parameter types come from the brand module.
         final Set<String> brands = new java.util.TreeSet<>();
         for (final CodegenParameter p : optionsParams) {
-            if (p.dataType != null && BRAND_TYPES.contains(p.dataType)) {
-                brands.add(p.dataType);
-            }
+            brands.addAll(brandsNamedBy(p));
         }
 
         // A file part of a multipart body is a BodySource, imported from the body-source module.
@@ -2659,6 +2706,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 if (modelMap.getModel() != null) {
                     modelNames.add(modelMap.getModel().classname);
+                    modelClassNames.add(modelMap.getModel().classname);
                 }
             }
         }
@@ -2813,6 +2861,42 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 && !leaf.isContainer
                 && "decimal".equals(leaf.dataFormat)
                 && "string".equals(leaf.openApiType);
+    }
+
+    /**
+     * Decides which of an operation's inline enums this API file declares, and records the decision in the
+     * operation's {@code op} decorator as {@code declaresEnums}. The same operation can sit under several tags,
+     * so the generator writes it into several API files, and each file would export the same enum name; the
+     * barrel re-exports every API file, which makes those names clash (TS2308). An enum is therefore declared
+     * by the first API file that carries it, and a later file declares it again only when its values differ.
+     *
+     * @return {@code true} when this file declares at least one enum
+     */
+    private boolean markDeclaredInlineEnums(final CodegenOperation op) {
+        boolean declares = false;
+        for (final CodegenParameter param : op.allParams) {
+            if (!param.isEnum) {
+                continue;
+            }
+            final String name = NamingConvention.PASCAL_CASE.apply(op.operationId) + param.enumName;
+            final Object values =
+                    param.allowableValues == null ? null : param.allowableValues.get("values");
+            if (!declaredInlineEnums.containsKey(name)
+                    || !Objects.equals(declaredInlineEnums.get(name), values)) {
+                declares = true;
+                declaredInlineEnums.putIfAbsent(name, values);
+            }
+        }
+        if (op.vendorExtensions == null) {
+            op.vendorExtensions = new HashMap<>();
+        }
+        final Object existing = op.vendorExtensions.get("op");
+        @SuppressWarnings("unchecked")
+        final Map<String, Object> deco =
+                existing instanceof Map ? (Map<String, Object>) existing : new HashMap<>();
+        deco.put("declaresEnums", declares);
+        op.vendorExtensions.put("op", deco);
+        return declares;
     }
 
     /**
@@ -3147,5 +3231,277 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     private static boolean isSetCookie(final String name) {
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+    }
+
+    // =========================================================================
+    // Import derivation (issue #297, theme 1). Only model and enum source files are claimed.
+    // A generated model or enum is named by its bare class name, which is the path the shared
+    // table holds; a library symbol is "module#name". formatImportLine turns either into a line.
+    // =========================================================================
+
+    /** Separates a library module from the name it exports, in an import path. */
+    private static final String IMPORT_PATH_SEPARATOR = "#";
+
+    /** The import extension the model templates write on every relative import. */
+    private static final String IMPORT_EXTENSION = ".js";
+
+    /** The comment and string delimiters of a TypeScript file; a template literal is a string too. */
+    private static final ImportDeriver.Delimiters TS_DELIMITERS =
+            new ImportDeriver.Delimiters("//", "/*", "*/", "'\"`");
+
+    /** A model or enum source file: directly in src/models, and not the barrel index. */
+    private static final Pattern MODEL_SOURCE_FILE =
+            Pattern.compile("src/models/(?!index\\.ts$)[^/]+\\.ts");
+
+    /** A named import statement as the templates write it, with its braced names and module. */
+    private static final Pattern NAMED_IMPORT =
+            Pattern.compile("(?m)^import\\s*\\{([^}]*)\\}\\s*from\\s*['\"]([^'\"]+)['\"]");
+
+    /** A top-level exported declaration, whose name the file declares and never imports. */
+    private static final Pattern DECLARED_NAME =
+            Pattern.compile(
+                    "(?m)^export\\s+(?:abstract\\s+)?(?:class|const|type|interface|enum|function)\\s+"
+                            + "([A-Za-z_$][\\w$]*)");
+
+    /** The library modules a model or enum file imports from, with the names each exports. */
+    private static final Map<String, List<String>> LIBRARY_EXPORTS =
+            Map.of(
+                    "class-transformer", List.of("Expose", "Type", "Transform"),
+                    "temporal-polyfill", List.of("Temporal"),
+                    "../brand.js", List.of("UUID", "URI", "Email", "Decimal"),
+                    "../object-serializer.js",
+                            List.of(
+                                    "ObjectSerializer",
+                                    "decodeBase64",
+                                    "decodeInt64Field",
+                                    "decodePlainNumber",
+                                    "decodePlainNumberArray",
+                                    "decodeStringDecimal",
+                                    "decodeWithSource",
+                                    "durationFromProtoJson",
+                                    "durationToProtoJson",
+                                    "encodeBase64",
+                                    "isIpv4Address",
+                                    "isIpv6Address",
+                                    "isTemporalValue",
+                                    "plainDate",
+                                    "reattachAdditionalProperties"));
+
+    /** The generated model and enum class names, recorded by {@link #postProcessAllModels}. */
+    private final Set<String> modelClassNames = new HashSet<>();
+
+    /** Inline enum name to its values, for every inline enum an API file has declared so far. */
+    private final Map<String, Object> declaredInlineEnums = new HashMap<>();
+
+    @Override
+    @Nullable
+    protected ImportDeriver.Delimiters importDelimiters(final String relativePath) {
+        return MODEL_SOURCE_FILE.matcher(relativePath).matches() ? TS_DELIMITERS : null;
+    }
+
+    /**
+     * The library names a model or enum may import. A name that a generated model already takes is
+     * left out, so the deriver's table never holds one simple name for two paths.
+     */
+    @Override
+    protected Map<String, String> libraryTypeImports() {
+        final Map<String, String> types = new HashMap<>();
+        for (final Map.Entry<String, List<String>> module : LIBRARY_EXPORTS.entrySet()) {
+            for (final String name : module.getValue()) {
+                if (!modelClassNames.contains(name)) {
+                    types.put(name, module.getKey() + IMPORT_PATH_SEPARATOR + name);
+                }
+            }
+        }
+        return types;
+    }
+
+    /** One import line for one name, in the TypeScript syntax the model templates use. */
+    @Override
+    protected String formatImportLine(final String importPath) {
+        return importStatement(moduleOf(importPath), List.of(importedName(importPath)));
+    }
+
+    /** One import statement that brings the given names from one module, as the model templates write it. */
+    private static String importStatement(final String module, final List<String> names) {
+        return "import { " + String.join(", ", names) + " } from '" + module + "';";
+    }
+
+    /** The import paths a file's braced imports name now, in the deriver's form. */
+    @Override
+    protected Set<String> presentImports(final String relativePath, final String fileText) {
+        final Set<String> present = new HashSet<>();
+        final Matcher statement = NAMED_IMPORT.matcher(fileText);
+        while (statement.find()) {
+            for (final String symbol : Splitter.on(',').split(statement.group(1))) {
+                final String name = symbol.trim();
+                if (!name.isEmpty()) {
+                    present.add(importPath(statement.group(2), name));
+                }
+            }
+        }
+        return present;
+    }
+
+    /**
+     * Replaces the file's import block with one statement per module, ordered relative imports first, then
+     * packages, then parent-directory imports. The names of one module share a statement, in the order the
+     * file wrote them, with a name the file did not have appended in sorted order. A name the file declares
+     * itself is never imported, which keeps a model from importing its own class. Every other byte of the
+     * file is kept.
+     */
+    @Override
+    protected String rewriteImportBlock(
+            final String relativePath, final String fileText, final SortedSet<String> imports) {
+        final Set<String> declared = declaredNames(fileText);
+        final Map<String, Integer> written = writtenOrder(fileText);
+        final Map<String, List<String>> namesByModule = new HashMap<>();
+        for (final String path : imports) {
+            if (!declared.contains(importedName(path))) {
+                namesByModule
+                        .computeIfAbsent(moduleOf(path), module -> new ArrayList<>())
+                        .add(importedName(path));
+            }
+        }
+        final List<String> modules = orderModules(namesByModule.keySet(), written);
+        final StringBuilder block = new StringBuilder();
+        for (final String module : modules) {
+            final List<String> names = Objects.requireNonNull(namesByModule.get(module));
+            names.sort(
+                    Comparator.comparingInt(
+                                    (String name) -> written.getOrDefault(module + IMPORT_PATH_SEPARATOR + name, Integer.MAX_VALUE))
+                            .thenComparing(Comparator.naturalOrder()));
+            block.append(importStatement(module, names)).append('\n');
+        }
+        return replaceImportBlock(fileText, block.toString());
+    }
+
+    /**
+     * The modules in the order the file already imports them, so a module that was there keeps its place; a
+     * module the file did not import goes before the first module of a later rank, and a module of the same
+     * rank as the last one goes after it, in sorted order.
+     */
+    private static List<String> orderModules(final Set<String> modules, final Map<String, Integer> written) {
+        final Map<String, Integer> firstWritten = new HashMap<>();
+        for (final Map.Entry<String, Integer> entry : written.entrySet()) {
+            final String module = entry.getKey().substring(0, entry.getKey().indexOf(IMPORT_PATH_SEPARATOR));
+            firstWritten.merge(module, entry.getValue(), Math::min);
+        }
+        final List<String> kept = new ArrayList<>();
+        final List<String> added = new ArrayList<>();
+        for (final String module : modules) {
+            (firstWritten.containsKey(module) ? kept : added).add(module);
+        }
+        kept.sort(Comparator.comparingInt((String module) -> Objects.requireNonNull(firstWritten.get(module))));
+        added.sort(Comparator.comparingInt(BetterNodeCodegen::importRank).thenComparing(Comparator.naturalOrder()));
+        for (final String module : added) {
+            int at = kept.size();
+            for (int i = 0; i < kept.size(); i++) {
+                if (importRank(kept.get(i)) > importRank(module)) {
+                    at = i;
+                    break;
+                }
+            }
+            kept.add(at, module);
+        }
+        return kept;
+    }
+
+    /** The position of every braced name in the file, keyed by its module and name, in the order written. */
+    private static Map<String, Integer> writtenOrder(final String fileText) {
+        final Map<String, Integer> order = new HashMap<>();
+        final Matcher statement = NAMED_IMPORT.matcher(fileText);
+        while (statement.find()) {
+            for (final String symbol : Splitter.on(',').split(statement.group(1))) {
+                final String name = symbol.trim();
+                if (!name.isEmpty()) {
+                    order.putIfAbsent(statement.group(2) + IMPORT_PATH_SEPARATOR + name, order.size());
+                }
+            }
+        }
+        return order;
+    }
+
+    /** The path of one name a module exports: the bare name for a model, else module#name. */
+    private static String importPath(final String module, final String name) {
+        return module.startsWith("./") ? name : module + IMPORT_PATH_SEPARATOR + name;
+    }
+
+    /** The name an import path brings in. */
+    private static String importedName(final String importPath) {
+        final int separator = importPath.indexOf(IMPORT_PATH_SEPARATOR);
+        if (separator >= 0) {
+            return importPath.substring(separator + IMPORT_PATH_SEPARATOR.length());
+        }
+        return importPath.substring(importPath.lastIndexOf('.') + 1);
+    }
+
+    /** The module an import path loads from: the model's own file, or the library module. */
+    private String moduleOf(final String importPath) {
+        final int separator = importPath.indexOf(IMPORT_PATH_SEPARATOR);
+        if (separator >= 0) {
+            return importPath.substring(0, separator);
+        }
+        return "./" + toModelFilename(importedName(importPath)) + IMPORT_EXTENSION;
+    }
+
+    /** Sort rank of a module: the generated models, then the packages, then the parent directory. */
+    private static int importRank(final String module) {
+        if (module.startsWith("./")) {
+            return 0;
+        }
+        return module.startsWith("../") ? 2 : 1;
+    }
+
+    /** The names a file declares at the top level. */
+    private static Set<String> declaredNames(final String fileText) {
+        final Set<String> names = new HashSet<>();
+        final Matcher declaration = DECLARED_NAME.matcher(fileText);
+        while (declaration.find()) {
+            names.add(declaration.group(1));
+        }
+        return names;
+    }
+
+    /**
+     * Replaces the file's leading import statements with the given block, or inserts the block above the
+     * first code line when the file has none. The scan stops at the first code line after the imports, so
+     * the header comment, the blank lines and the rest of the file keep their exact bytes.
+     */
+    private static String replaceImportBlock(final String text, final String block) {
+        int blockStart = -1;
+        int blockEnd = -1;
+        int insertAt = -1;
+        boolean inStatement = false;
+        int lineStart = 0;
+        while (lineStart < text.length()) {
+            final int newline = text.indexOf('\n', lineStart);
+            final int lineEnd = newline < 0 ? text.length() : newline + 1;
+            final String line = text.substring(lineStart, lineEnd).trim();
+            if (inStatement) {
+                blockEnd = lineEnd;
+                inStatement = !line.endsWith(";");
+            } else if (line.startsWith("import ") || line.startsWith("import{")) {
+                if (blockStart < 0) {
+                    blockStart = lineStart;
+                }
+                blockEnd = lineEnd;
+                inStatement = !line.endsWith(";");
+            } else if (!line.isEmpty() && !(blockStart < 0 && line.startsWith("//"))) {
+                if (blockStart < 0) {
+                    insertAt = lineStart;
+                }
+                break;
+            }
+            lineStart = lineEnd;
+        }
+        if (blockStart >= 0) {
+            return text.substring(0, blockStart) + block + text.substring(blockEnd);
+        }
+        if (block.isEmpty()) {
+            return text;
+        }
+        final int at = insertAt < 0 ? text.length() : insertAt;
+        return text.substring(0, at) + block + "\n" + text.substring(at);
     }
 }

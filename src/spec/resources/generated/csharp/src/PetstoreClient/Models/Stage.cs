@@ -44,14 +44,7 @@ internal sealed class StageConverter : JsonConverter<Stage>
         JsonSerializerOptions options
     )
     {
-        if (reader.TokenType != JsonTokenType.String)
-        {
-            throw new JsonException(
-                $"Expected a JSON string for enum Stage but got {reader.TokenType}."
-            );
-        }
-
-        string? value = reader.GetString();
+        string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
         return value switch
         {
             "paused" => Stage.OnHold,
@@ -63,14 +56,16 @@ internal sealed class StageConverter : JsonConverter<Stage>
 
     public override void Write(Utf8JsonWriter writer, Stage value, JsonSerializerOptions options)
     {
-        writer.WriteStringValue(
+        System.Text.Json.JsonSerializer.Serialize(
+            writer,
             value switch
             {
                 Stage.OnHold => "paused",
                 Stage.Active => "active",
                 Stage.Active2 => "live",
                 _ => throw new JsonException($"Unknown value '{value}' for enum Stage."),
-            }
+            },
+            options
         );
     }
 }

@@ -223,26 +223,4 @@ class BetterKotlinCodegenTypeMappingTest {
         assertTrue(cat.contains("override val petType"), "base field flattened and overridden");
         assertTrue(cat.contains("val indoor"), cat);
     }
-
-    /* Required parameters, then server, then the options object. */
-    @Test
-    void placesTheServerBeforeTheOptionsObject() {
-        final Map<String, Object> path = Map.of("paramName", "petId");
-        final Map<String, Object> options = Map.of("paramName", "options", "isOptions", true);
-        final Map<String, Object> server = Map.of("paramName", "server", "isServer", true);
-
-        assertEquals(
-                List.of(path, server, options),
-                BetterKotlinCodegen.serverBeforeOptions(List.of(path, options, server)));
-    }
-
-    @Test
-    void keepsASignatureWithoutAServerUnchanged() {
-        final Map<String, Object> path = Map.of("paramName", "petId");
-        final Map<String, Object> options = Map.of("paramName", "options", "isOptions", true);
-
-        assertEquals(
-                List.of(path, options),
-                BetterKotlinCodegen.serverBeforeOptions(List.of(path, options)));
-    }
 }
