@@ -1430,9 +1430,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Call this from {@link #toAuthFilename} in PascalCase languages.
      */
     protected final String pascalAuthFilename(String stem, String extension) {
+        final String recorded = schemePascalStems.get(stem);
+        if (recorded != null) {
+            return recorded + extension;
+        }
         return PASCAL_STEM_LOOKUP.getOrDefault(stem, NamingConvention.PASCAL_CASE.apply(stem))
                 + extension;
     }
+
+    /**
+     * The class name of each per-scheme authenticator, keyed by its snake_case stem. The stem
+     * loses the capitals of an acronym ({@code HTTPBearer} becomes {@code http_bearer}), so
+     * the file is named from the recorded class instead, which the class must match.
+     */
+    private final Map<String, String> schemePascalStems = new HashMap<>();
 
     /**
      * Returns {@code true} if this language should emit a
@@ -2111,6 +2122,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // Split by directory so each mod.rs declares only its own files.
             (spec.isOAuth() ? perSchemeOAuthModules : perSchemeAuthModules)
                     .add(Map.of("module", stem));
+            schemePascalStems.put(stem, spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
             final String filename = toAuthFilename(stem);
             final String filePath = Path.of(outputFolder, dir, filename).toString();
             writeFile(filePath, code);

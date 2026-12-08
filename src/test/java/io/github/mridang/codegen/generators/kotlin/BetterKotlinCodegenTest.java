@@ -860,4 +860,28 @@ class BetterKotlinCodegenTest {
         BetterKotlinCodegen.deepByteArrayEquals("List<ByteArray>", "a", "b", 1));
     assertEquals("e.contentHashCode()", BetterKotlinCodegen.deepByteArrayHash("ByteArray", "e", 1));
   }
+
+  /** A scheme whose name keeps an acronym gets a file named after its class, which ktlint requires. */
+  @Test
+  void aSchemeAuthenticatorFileIsNamedAfterItsClass() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  securitySchemes:",
+        "    HTTPBearer:",
+        "      type: http",
+        "      scheme: bearer",
+        "");
+    final Path out = Files.createTempDirectory("kotlin-scheme-file-name").toAbsolutePath();
+    final Path file = Files.createTempFile("kotlin-scheme-file-name", ".yaml");
+    Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
+    ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    try (Stream<Path> files = Files.walk(out)) {
+      assertTrue(files.anyMatch(p -> p.getFileName().toString().equals("HTTPBearerAuthenticator.kt")));
+    }
+  }
 }
+
