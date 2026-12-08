@@ -154,17 +154,15 @@ class ReadingShape(
                     }
                 }
                 if (element == null) {
-                    // A free-form variant has no generated serializer: the contextual Any serializer
-                    // (the one a @Contextual Any field uses) writes any JSON value.
-                    element =
-                        jsonEncoder.json.serializersModule.getContextual(Any::class)?.let { anySerializer ->
-                            try {
-                                jsonEncoder.json.encodeToJsonElement(anySerializer, instance as Any)
-                            } catch (_: Exception) {
-                                // wrapped value is not a JSON value; try the next
-                                null
-                            }
-                        }
+                    try {
+                        element =
+                            jsonEncoder.json.encodeToJsonElement(
+                                kotlinx.serialization.serializer<Map<String, String>>(),
+                                instance as Map<String, String>,
+                            )
+                    } catch (_: Exception) {
+                        // wrapped value is not this variant; try the next
+                    }
                 }
                 val obj = element as? kotlinx.serialization.json.JsonObject
                 if (obj != null) {
@@ -220,14 +218,15 @@ class ReadingShape(
             } catch (_: Exception) {
                 // variant did not match; try the next
             }
-            // A free-form variant takes any JSON value through the contextual Any serializer, so no
-            // serializer is looked up by the variant's type name (Any has none of its own).
-            lenientJson.serializersModule.getContextual(Any::class)?.let { anySerializer ->
-                try {
-                    retained.add(lenientJson.decodeFromJsonElement(anySerializer, element))
-                } catch (_: Exception) {
-                    // variant did not match; try the next
-                }
+            try {
+                retained.add(
+                    lenientJson.decodeFromJsonElement(
+                        kotlinx.serialization.serializer<Map<String, String>>(),
+                        element,
+                    ),
+                )
+            } catch (_: Exception) {
+                // variant did not match; try the next
             }
             if (retained.isNotEmpty()) {
                 return ReadingShape(matchedInstances = retained)

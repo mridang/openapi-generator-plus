@@ -7219,15 +7219,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Tells whether a oneOf or anyOf variant is free-form: an any-type schema, or an object with no
      * declared properties and no typed {@code additionalProperties} (so it holds whatever JSON object
-     * arrives). A free-form variant has no generated type to decode into, so a template reads the
-     * raw JSON value for it, and never calls a {@code fromJson}-style constructor on its type name,
-     * which the variant's type ({@code Object}, {@code Any}) does not have.
+     * arrives). A typed map or array is not free-form, even where the schema flags it as a free-form
+     * object, because its element type is known and it decodes through that type. A free-form variant
+     * has no generated type to decode into, so a template reads the raw JSON value for it, and never
+     * calls a {@code fromJson}-style constructor on its type name, which the variant's type
+     * ({@code Object}, {@code Any}) does not have.
      *
      * @param variant the variant, with its schema flags set
      * @return true for a free-form variant
      */
     protected static boolean isFreeFormVariant(final CodegenProperty variant) {
-        return variant.isFreeFormObject || variant.isAnyType;
+        return (variant.isFreeFormObject || variant.isAnyType) && !variant.isMap && !variant.isArray;
     }
 
     /**

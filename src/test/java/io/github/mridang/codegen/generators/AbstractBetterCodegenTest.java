@@ -1131,6 +1131,28 @@ class AbstractBetterCodegenTest {
     }
   }
 
+  @Test
+  @DisplayName("A typed map or array variant is not free-form, even when the schema flags it as one")
+  void aTypedMapOrArrayVariantIsNotFreeForm() {
+    final AbstractBetterCodegen codegen = codegen("kotlin");
+    codegen.setOpenAPI(new OpenAPI().components(new Components()));
+    final CodegenModel model = new CodegenModel();
+    model.name = "Reading";
+    model.classname = "Reading";
+    final CodegenProperty map = variantOf("Map<String, String>");
+    map.isFreeFormObject = true;
+    map.isMap = true;
+    final CodegenProperty array = variantOf("List<String>");
+    array.isAnyType = true;
+    array.isArray = true;
+    model.setComposedSchemas(new CodegenComposedSchemas(null, null, List.of(map, array), null));
+
+    codegen.postProcessAllModels(Map.of("Reading", modelsMapOf(model)));
+
+    assertEquals(false, map.vendorExtensions.get("isFreeFormVariant"));
+    assertEquals(false, array.vendorExtensions.get("isFreeFormVariant"));
+  }
+
   private static CodegenProperty variantOf(String dataType) {
     final CodegenProperty variant = new CodegenProperty();
     variant.dataType = dataType;
