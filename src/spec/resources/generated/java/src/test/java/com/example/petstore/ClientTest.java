@@ -371,6 +371,7 @@ class ClientTest {
     assertNotNull(client.pet);
     assertNotNull(client.problems);
     assertNotNull(client.store);
+    assertNotNull(client.tasks);
   }
 
   @Test
@@ -760,6 +761,16 @@ class ClientTest {
     assertTrue(storeListed.contains("watchNoticesStream"));
     assertTrue(storeListed.contains("watchOrderEnvelopesStream"));
     assertTrue(storeListed.contains("watchOrdersStream"));
+    assertTrue(
+        com.example.petstore.api.TasksApiInterface.class.isAssignableFrom(
+            com.example.petstore.api.TasksApi.class));
+    java.util.Set<String> tasksListed = new java.util.HashSet<>();
+    for (java.lang.reflect.Method method :
+        com.example.petstore.api.TasksApiInterface.class.getMethods()) {
+      tasksListed.add(method.getName());
+    }
+    assertTrue(tasksListed.contains("getCurrentTask"));
+    assertTrue(tasksListed.contains("getCurrentTaskWithHttpInfo"));
   }
 
   @Test
@@ -784,6 +795,9 @@ class ClientTest {
     assertEquals(
         publicMethodNames(com.example.petstore.api.StoreApi.class.getDeclaredMethods()),
         publicMethodNames(com.example.petstore.api.StoreApiInterface.class.getMethods()));
+    assertEquals(
+        publicMethodNames(com.example.petstore.api.TasksApi.class.getDeclaredMethods()),
+        publicMethodNames(com.example.petstore.api.TasksApiInterface.class.getMethods()));
   }
 
   private static java.util.Set<String> publicMethodNames(java.lang.reflect.Method[] methods) {
@@ -828,6 +842,10 @@ class ClientTest {
         com.example.petstore.api.StoreApiInterface.class,
         ClientInterface.class.getMethod("getStore").getReturnType());
     assertSame(client.store, viaInterface.getStore());
+    assertEquals(
+        com.example.petstore.api.TasksApiInterface.class,
+        ClientInterface.class.getMethod("getTasks").getReturnType());
+    assertSame(client.tasks, viaInterface.getTasks());
     viaInterface.close();
     assertThrows(
         IllegalStateException.class,
@@ -898,6 +916,15 @@ class ClientTest {
           }
 
           @Override
+          public com.example.petstore.api.TasksApiInterface getTasks() {
+            return (com.example.petstore.api.TasksApiInterface)
+                java.lang.reflect.Proxy.newProxyInstance(
+                    com.example.petstore.api.TasksApiInterface.class.getClassLoader(),
+                    new Class<?>[] {com.example.petstore.api.TasksApiInterface.class},
+                    (proxy, method, args) -> null);
+          }
+
+          @Override
           public void close() {
             closed[0]++;
           }
@@ -909,6 +936,7 @@ class ClientTest {
     assertNotNull(fake.getPet());
     assertNotNull(fake.getProblems());
     assertNotNull(fake.getStore());
+    assertNotNull(fake.getTasks());
     fake.close();
     fake.close();
     assertEquals(2, closed[0]);

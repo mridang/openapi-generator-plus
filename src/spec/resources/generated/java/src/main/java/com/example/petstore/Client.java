@@ -16,6 +16,7 @@ import com.example.petstore.api.HealthApi;
 import com.example.petstore.api.PetApi;
 import com.example.petstore.api.ProblemsApi;
 import com.example.petstore.api.StoreApi;
+import com.example.petstore.api.TasksApi;
 import com.example.petstore.auth.AdminBasicAuthenticator;
 import com.example.petstore.auth.ApiKeyHeaderAuthenticator;
 import com.example.petstore.auth.ApiKeyQueryAuthenticator;
@@ -127,6 +128,9 @@ public final class Client implements ClientInterface {
   /** API operations for the StoreApi group. */
   public final StoreApi store;
 
+  /** API operations for the TasksApi group. */
+  public final TasksApi tasks;
+
   /**
    * Creates a new client with the given authenticator and default transport settings.
    *
@@ -178,6 +182,7 @@ public final class Client implements ClientInterface {
     this.pet = new PetApi(apiClient, config, authenticator, schemeAuthenticators);
     this.problems = new ProblemsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.store = new StoreApi(apiClient, config, authenticator, schemeAuthenticators);
+    this.tasks = new TasksApi(apiClient, config, authenticator, schemeAuthenticators);
   }
 
   private static String hostOf(Authenticator authenticator) {
@@ -509,6 +514,17 @@ public final class Client implements ClientInterface {
   @Override
   public StoreApi getStore() {
     return store;
+  }
+
+  /**
+   * Returns the API operations of the TasksApi group, the interface form of the {@link #tasks}
+   * field.
+   *
+   * @return the group
+   */
+  @Override
+  public TasksApi getTasks() {
+    return tasks;
   }
 
   /**
