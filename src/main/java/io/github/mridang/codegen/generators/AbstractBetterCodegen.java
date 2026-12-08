@@ -8,6 +8,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -4643,6 +4644,52 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * here: Status, Status2. Filled once per document by preprocessOpenAPI.
      */
     private Map<String, String> uniqueModelNames = Map.of();
+
+    /**
+     * A component array or map whose items or values are an inline enum has no model of its own,
+     * so no enum class was declared where the container is used: Java wrote Map&lt;String, InnerEnum&gt;
+     * with no InnerEnum anywhere. Such an enum is moved to a component named after the container
+     * ({@code <Component>Item} for an array item, {@code <Component>Value} for a map value, one suffix
+     * per level), and the container refers to it, so every language generates one enum with a name.
+     *
+     * @param schemas the document's component schemas, changed in place
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void liftInlineEnumsOfComponentContainers(final Map<String, Schema> schemas) {
+        for (final String key : new ArrayList<>(schemas.keySet())) {
+            final Schema container = schemas.get(key);
+            if (container != null) {
+                liftChildren(schemas, key, container, "");
+            }
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void liftChildren(
+            final Map<String, Schema> schemas, final String owner, final Schema container, final String suffix) {
+        if (container instanceof ArraySchema && ((ArraySchema) container).getItems() != null) {
+            final Schema items = ((ArraySchema) container).getItems();
+            ((ArraySchema) container).setItems(liftChild(schemas, owner, items, suffix + "Item"));
+        } else if (container.getAdditionalProperties() instanceof Schema) {
+            final Schema values = (Schema) container.getAdditionalProperties();
+            container.setAdditionalProperties(liftChild(schemas, owner, values, suffix + "Value"));
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Schema liftChild(
+            final Map<String, Schema> schemas, final String owner, final Schema child, final String suffix) {
+        if (child.get$ref() == null && child.getEnum() != null && !child.getEnum().isEmpty()) {
+            String name = owner + suffix;
+            for (int n = 2; schemas.containsKey(name); n++) {
+                name = owner + suffix + n;
+            }
+            schemas.put(name, child);
+            return new Schema().$ref("#/components/schemas/" + name);
+        }
+        liftChildren(schemas, owner, child, suffix);
+        return child;
+    }
 
     /**
      * Assigns each schema key its class name, numbered when an earlier key already has it (case
@@ -9311,6 +9358,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public void preprocessOpenAPI(OpenAPI openAPI) {
         if (openAPI != null && openAPI.getComponents() != null
                 && openAPI.getComponents().getSchemas() != null) {
+            liftInlineEnumsOfComponentContainers(openAPI.getComponents().getSchemas());
             assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
         }
         if (openAPI != null) {

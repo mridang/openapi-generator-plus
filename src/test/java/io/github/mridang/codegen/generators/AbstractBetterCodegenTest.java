@@ -4200,4 +4200,25 @@ class AbstractBetterCodegenTest {
             java.modelFilename(template, "STATUS", "out").endsWith(File.separator + "STATUS3" + suffix),
             java.modelFilename(template, "STATUS", "out"));
     }
+
+    @Test
+    @DisplayName("an inline enum inside a component map moves to its own component the map refers to")
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void anInlineEnumOfAComponentContainerBecomesAComponent() {
+        final Map<String, io.swagger.v3.oas.models.media.Schema> schemas = new HashMap<>();
+        final io.swagger.v3.oas.models.media.Schema<?> colours =
+            new io.swagger.v3.oas.models.media.MapSchema();
+        colours.setAdditionalProperties(
+            new StringSchema()._enum(List.of("red", "blue")));
+        schemas.put("Colours", colours);
+        AbstractBetterCodegen.liftInlineEnumsOfComponentContainers(schemas);
+        assertTrue(schemas.containsKey("ColoursValue"), schemas.keySet().toString());
+        final io.swagger.v3.oas.models.media.Schema<?> value = schemas.get("ColoursValue");
+        assertNotNull(value);
+        assertEquals(List.of("red", "blue"), value.getEnum());
+        assertEquals(
+            "#/components/schemas/ColoursValue",
+            ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
+                .getAdditionalProperties()).get$ref());
+    }
 }
