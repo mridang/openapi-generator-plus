@@ -10,7 +10,7 @@
  */
 
 /// ReservedWordRequired A required property named after a keyword in Go and C#.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct ReservedWordRequired {
     #[serde(rename = "type")]
     pub r#type: String,

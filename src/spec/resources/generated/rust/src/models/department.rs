@@ -12,7 +12,7 @@
 use super::Employee;
 
 /// Department is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct Department {
     #[serde(rename = "name")]
     pub name: String,

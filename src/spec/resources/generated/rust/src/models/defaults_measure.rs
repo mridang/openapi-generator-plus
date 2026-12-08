@@ -10,7 +10,7 @@
  */
 
 /// DefaultsMeasure is a union type (anyOf).
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub struct DefaultsMeasure {
     /// The `String` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite

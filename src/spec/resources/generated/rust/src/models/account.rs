@@ -11,7 +11,7 @@
 
 /// Account is a model class generated from the OpenAPI schema.
 /// See <https://example.com/docs/account> Account \<docs\> & "notes" it's here
-#[derive(Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct Account {
     ///
     /// Read-only: set by the server. It is still sent and received like any

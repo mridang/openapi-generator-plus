@@ -10,7 +10,7 @@
  */
 
 /// RequiredNullable is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct RequiredNullable {
     /* Required AND nullable: the key must be present on decode (null is a legal
      * value) and is always written on encode, as null when the value is None. */

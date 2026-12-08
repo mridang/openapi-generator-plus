@@ -13,7 +13,7 @@ use super::LabelMatch;
 use super::LabelNot;
 
 /// LabelFilter is a union type (oneOf).
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum LabelFilter {
     LabelMatch(LabelMatch),

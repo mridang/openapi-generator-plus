@@ -13,7 +13,7 @@ use super::NumberChoice;
 use super::TextChoice;
 
 /// SlotChoice is a union type (oneOf).
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum SlotChoice {
     TextChoice(TextChoice),

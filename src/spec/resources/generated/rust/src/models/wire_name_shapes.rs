@@ -10,7 +10,7 @@
  */
 
 /// WireNameShapes Ends a comment early with *_/ or opens one with /_*, holds a regex ^\[a-z\]+$, a generic List\<String\>, #{interpolation}, $variable, \(swift) and an @example tag.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct WireNameShapes {
     /// A wire name that starts with a dollar sign.
     #[serde(rename = "$parent", skip_serializing_if = "Option::is_none")]
