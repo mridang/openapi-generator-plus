@@ -353,7 +353,7 @@ public sealed class Client : IClient
         {
             return explicitValue;
         }
-        string? fromEnvironment = Environment.GetEnvironmentVariable(variable);
+        string? fromEnvironment = global::System.Environment.GetEnvironmentVariable(variable);
         return string.IsNullOrEmpty(fromEnvironment) ? null : fromEnvironment;
     }
 

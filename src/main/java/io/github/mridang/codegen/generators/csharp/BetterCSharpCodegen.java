@@ -877,6 +877,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (resolved.getDefault() == null) {
             return null;
         }
+        /* `default: null` on a nullable property is the null literal, not the text "null". */
+        if (resolved.getDefault() instanceof com.fasterxml.jackson.databind.JsonNode
+                && ((com.fasterxml.jackson.databind.JsonNode) resolved.getDefault()).isNull()) {
+            return "null";
+        }
         final String dateDefault = toDateDefaultValue(resolved);
         if (dateDefault != null) {
             return dateDefault;
@@ -888,6 +893,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (ModelUtils.isStringSchema(resolved)) {
             if (isEnum) {
                 return resolved.getDefault().toString();
+            }
+            /* A uri property is a System.Uri, so its default is one, not a string (CS0029). */
+            if ("uri".equals(resolved.getFormat())) {
+                return "new global::System.Uri(\""
+                        + escapeStringLiteralBody(String.valueOf(resolved.getDefault())) + "\")";
             }
             return "\"" + escapeStringLiteralBody(String.valueOf(resolved.getDefault())) + "\"";
         }
@@ -969,6 +979,52 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     protected String inlineEnumType(final CodegenProperty items) {
         /* The enum is nested in its model, so a default names it through the model. */
         return currentModelClassname() + "." + items.datatypeWithEnum;
+    }
+
+    /**
+     * A discriminator default is rendered as a quoted string (the mapping name). On an enum-typed
+     * discriminator that string is not a member of the enum, so the compile fails with CS0029. The
+     * default is the enum member whose wire value matches; a value no member carries gives none.
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
+        if (!prop.isEnum && !prop.isEnumRef || !isQuotedDefault(literal)) {
+            return literal;
+        }
+        final String member = enumMemberNameForWire(prop, literal.substring(1, literal.length() - 1));
+        if (member == null) {
+            return null;
+        }
+        /* A referenced enum is named through its model namespace by the template, so the default names the bare type. */
+        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
+        return enumType + "." + member;
+    }
+
+    /** Whether a rendered default is a double-quoted string literal. */
+    private static boolean isQuotedDefault(final String value) {
+        return value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"");
+    }
+
+    /** The name of the enum member whose wire value is {@code wire}, or null when none carries it. */
+    @Nullable
+    private static String enumMemberNameForWire(final CodegenProperty prop, final String wire) {
+        final Object vars = prop.allowableValues == null ? null : prop.allowableValues.get("enumVars");
+        if (!(vars instanceof List)) {
+            return null;
+        }
+        for (final Object entry : (List<?>) vars) {
+            if (!(entry instanceof Map)) {
+                continue;
+            }
+            final Map<?, ?> member = (Map<?, ?>) entry;
+            final String value = String.valueOf(member.get("value"));
+            final String unquoted = isQuotedDefault(value) ? value.substring(1, value.length() - 1) : value;
+            if (wire.equals(unquoted)) {
+                return String.valueOf(member.get("name"));
+            }
+        }
+        return null;
     }
 
     /** {@inheritDoc} */
