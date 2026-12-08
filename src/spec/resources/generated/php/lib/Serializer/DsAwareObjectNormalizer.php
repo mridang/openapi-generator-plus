@@ -403,30 +403,13 @@ final class DsAwareObjectNormalizer extends AbstractObjectNormalizer
         ) {
             return null;
         }
-        $inner = trim($matches[1]);
-        /* Split off a Map's key type (`KeyType, ValueType`) to keep only
-         * the value type, but only at the top level — a nested generic
-         * such as `\Ds\Map<string, \Ds\Vector<int>>` must not be split on
-         * a comma that lives inside the nested `<...>`. Track angle-bracket
-         * depth and split on the first depth-zero comma. */
-        if (str_contains($inner, ',')) {
-            $depth = 0;
-            $splitAt = null;
-            for ($i = 0, $len = strlen($inner); $i < $len; $i++) {
-                $char = $inner[$i];
-                if ($char === '<') {
-                    $depth++;
-                } elseif ($char === '>') {
-                    $depth--;
-                } elseif ($char === ',' && $depth === 0) {
-                    $splitAt = $i;
-                    break;
-                }
-            }
-            if ($splitAt !== null) {
-                $inner = trim(substr($inner, $splitAt + 1));
-            }
-        }
+        /* A Map's list is `KeyType, ValueType`; the bracket-aware split in
+         * ObjectSerializer keeps only the value type, so a nested generic such
+         * as `\Ds\Map<string, \Ds\Vector<int>>` is not split inside its own
+         * `<...>`. Vectors and sets have one argument and pass through. */
+        $parameterType = $parameter->getType();
+        $isMap = $parameterType instanceof \ReflectionNamedType && $parameterType->getName() === \Ds\Map::class;
+        $inner = \PetstoreClient\ObjectSerializer::containerElementType($isMap ? 'Map' : 'Vector', $matches[1]);
 
         /* A nested Ds container (e.g. `\Ds\Vector<int>` or
          * `\Ds\Map<string, Foo>`) is not a class — it is a typed-container
