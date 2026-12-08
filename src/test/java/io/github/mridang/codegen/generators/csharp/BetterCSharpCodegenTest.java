@@ -31,6 +31,12 @@ import org.openapitools.codegen.model.ModelsMap;
 class BetterCSharpCodegenTest {
 
   @Test
+  @DisplayName("a property may not share the name of its model (#308)")
+  void memberMayNotShareItsTypeName() {
+    assertThat(new BetterCSharpCodegen().memberMayShareTypeName()).isFalse();
+  }
+
+  @Test
   void escapesQuoteAndBackslashInAnApiKeyName() {
     assertThat(BetterCSharpCodegen.escapeStringLiteralBody("X-Api\"Key\\x"))
         .isEqualTo("X-Api\\\"Key\\\\x");

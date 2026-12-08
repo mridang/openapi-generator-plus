@@ -126,6 +126,7 @@
         <type fullname="PetstoreClient.Models.Tally" preserve="all" />
         <type fullname="PetstoreClient.Models.Task" preserve="all" />
         <type fullname="PetstoreClient.Models.Tier" preserve="all" />
+        <type fullname="PetstoreClient.Models.Token" preserve="all" />
         <type fullname="PetstoreClient.Models.TreatmentChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.TreatmentRecord" preserve="all" />
         <type fullname="PetstoreClient.Models.TreeNode" preserve="all" />

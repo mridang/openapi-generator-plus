@@ -226,6 +226,7 @@ export 'src/models/tally.dart';
 export 'src/models/task.dart';
 export 'src/models/text_choice.dart';
 export 'src/models/tier.dart';
+export 'src/models/token.dart';
 export 'src/models/treatment_choice.dart';
 export 'src/models/treatment_record.dart';
 export 'src/models/tree_node.dart';

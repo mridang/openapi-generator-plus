@@ -916,6 +916,12 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 
 Decision D251: the generated test suite that checks the generator against the petstore fixture is off by default. A client generated from any other specification gets no petstore test, test template or test-only support file. The option is `generateTests`; set it to `true` only to regenerate the golden. The spec-independent unit tests are a separate option, `generateUnitTests`.
 
+## D268: A property named like its model takes the `Value` suffix where the language forbids it
+
+**Decision.** A property whose generated name equals the name of the model that holds it takes the suffix `Value` in the languages that forbid a member named like its enclosing type. So the Box property `access_token` in the model `AccessToken` is the C# property `AccessTokenValue`, not `AccessToken.AccessToken`, which C# rejects (CS0542). The same rule holds in Swift (a reference to the type inside its own body resolves to the property) and in Dart (the analyzer's MEMBER_WITH_CLASS_NAME). Java, Kotlin, PHP, Python, Ruby, Node, Go, Rust and Elixir allow the name and keep it. The wire name is unchanged in every SDK: the property still reads and writes the schema's own name.
+
+**Consequences.** A schema with a property named like its model compiles in C#, Swift and Dart (#308). The renamed property is documented under its new name, and its JSON key is the schema's name.
+
 ## Under review
 
 Nothing below is decided. Each item is an open issue, and the list can change.

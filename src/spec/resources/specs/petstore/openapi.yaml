@@ -3733,6 +3733,13 @@ components:
       properties:
         reason:
           type: string
+    # Hardening (#308): a property named like its model. C# forbids a member with the name of
+    # its enclosing type (CS0542), so the property is renamed there and keeps its wire name.
+    Token:
+      type: object
+      properties:
+        token:
+          type: string
     # Wire names with characters that start interpolation or are not
     # identifiers, and doc text with comment terminators, a regex, angle
     # brackets and interpolation sigils.
