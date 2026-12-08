@@ -221,6 +221,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     op.vendorExtensions.put("hasMultipleConsumes", hasMultipleConsumes);
                     markBinaryUpload(op);
                     markMultipartFiles(op);
+                    addListImportWhenReferenced(op);
                 }
                 objs.put("hasBodyReturn", anyBodyReturn(ops));
             }
@@ -2265,16 +2266,29 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
      * under the default (no custom exclude filter) analysis.
      */
     @Nullable
-    private static String collectionCopyFactory(CodegenParameter p) {
+    static String collectionCopyFactory(CodegenParameter p) {
         if (p.isMap) {
-            return "java.util.Map";
+            return p.dataType == null || p.dataType.startsWith("Map<") ? "java.util.Map" : null;
         }
         if (p.isArray) {
-            return (p.dataType != null && p.dataType.startsWith("Set"))
-                    ? "java.util.Set"
-                    : "java.util.List";
+            if (p.dataType != null && p.dataType.startsWith("Set<")) {
+                return "java.util.Set";
+            }
+            return p.dataType == null || p.dataType.startsWith("List<") ? "java.util.List" : null;
         }
         return null;
+    }
+
+    /**
+     * Adds the {@code List} import to an operation whose return or parameter type names it, such
+     * as {@code List<Map<String, X>>}. The shared pass does not add it for a list nested inside a
+     * map, so the interface would not compile without it.
+     */
+    static void addListImportWhenReferenced(CodegenOperation op) {
+        if (typeReferencesName(op.returnType, "List")
+                || op.allParams.stream().anyMatch(p -> typeReferencesName(p.dataType, "List"))) {
+            op.imports.add("List");
+        }
     }
 
     /** {@inheritDoc} */

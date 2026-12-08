@@ -829,4 +829,36 @@ class BetterJavaCodegenTest {
         java.util.Set.of("java.io.InputStream"),
         BetterJavaCodegen.optionsExtraImports(java.util.List.of(binary), importMapping));
   }
+
+  @Test
+  void anOperationReturningAListOfMapsImportsList() {
+    final CodegenOperation op = new CodegenOperation();
+    op.returnType = "List<Map<String, MatrixAnyOf>>";
+    BetterJavaCodegen.addListImportWhenReferenced(op);
+    assertTrue(op.imports.contains("List"));
+  }
+
+  @Test
+  void anOperationWithoutAListTypeGetsNoListImport() {
+    final CodegenOperation op = new CodegenOperation();
+    op.returnType = "Map<String, String>";
+    BetterJavaCodegen.addListImportWhenReferenced(op);
+    assertFalse(op.imports.contains("List"));
+  }
+
+  @Test
+  void aFreeFormObjectParameterIsNotCopiedAsAMap() {
+    final CodegenParameter freeForm = new CodegenParameter();
+    freeForm.dataType = "Object";
+    freeForm.isMap = true;
+    assertNull(BetterJavaCodegen.collectionCopyFactory(freeForm));
+  }
+
+  @Test
+  void aMapParameterIsCopiedAsAMap() {
+    final CodegenParameter map = new CodegenParameter();
+    map.dataType = "Map<String, String>";
+    map.isMap = true;
+    assertEquals("java.util.Map", BetterJavaCodegen.collectionCopyFactory(map));
+  }
 }
