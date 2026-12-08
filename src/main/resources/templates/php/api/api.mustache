@@ -662,7 +662,7 @@ class {{classname}} extends BaseApi implements {{classname}}Interface
 {{/vendorExtensions.param.formStyled}}
 {{/required}}
 {{^required}}
-        if ({{^vendorExtensions.op.optionsParamRequired}}$options !== null && {{/vendorExtensions.op.optionsParamRequired}}$options->{{paramName}} !== null) {
+        if ({{#vendorExtensions.param.optionsNullable}}$options !== null && {{/vendorExtensions.param.optionsNullable}}$options->{{paramName}} !== null) {
 {{#vendorExtensions.param.formStyled}}
             $requestBody = ValueSerializer::putQueryParam($requestBody, '{{{vendorExtensions.wireLiteral}}}', ValueSerializer::serializeStyled(
                 '{{{vendorExtensions.wireLiteral}}}',
