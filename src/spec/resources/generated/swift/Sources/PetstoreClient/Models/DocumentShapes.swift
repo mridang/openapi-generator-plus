@@ -36,6 +36,22 @@ public enum DocumentShapesModeEnum: String, Codable, Sendable, CaseIterable, Cus
   }
 }
 
+/// Typed enum for DocumentShapes.direction.
+public enum DocumentShapesDirectionEnum: String, Codable, Sendable, CaseIterable,
+  CustomStringConvertible
+{
+  case asc = "ASC"
+  case desc = "DESC"
+  case asc2 = "asc"
+  case desc2 = "desc"
+
+  /// The wire value (`"active"`, `2`), not the case name, so interpolating
+  /// the enum prints what the server sees.
+  public var description: String {
+    return "\(rawValue)"
+  }
+}
+
 public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
   /// Signers, each a list of the fields to collect.
   /// Example: [[email], [email]]
@@ -44,21 +60,25 @@ public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
   /// A regular expression used for validation.
   /// Example: (^[a-zA-Z0-9._%+-]+)
   public let validation: String?
+  /// The sort direction of the matching documents.
+  public let direction: DocumentShapesDirectionEnum?
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case signers = "signers"
     case mode = "mode"
     case validation = "validation"
+    case direction = "direction"
   }
 
   /// Creates a new DocumentShapes instance.
   public init(
     signers: [[DocumentShapesSignersEnum]]? = nil, mode: DocumentShapesModeEnum? = nil,
-    validation: String? = nil
+    validation: String? = nil, direction: DocumentShapesDirectionEnum? = nil
   ) {
     self.signers = signers
     self.mode = mode
     self.validation = validation
+    self.direction = direction
   }
 
   /// Returns a copy of this instance with the given properties replaced. A
@@ -66,11 +86,11 @@ public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
     signers: [[DocumentShapesSignersEnum]]?? = .none, mode: DocumentShapesModeEnum?? = .none,
-    validation: String?? = .none
+    validation: String?? = .none, direction: DocumentShapesDirectionEnum?? = .none
   ) -> DocumentShapes {
     return DocumentShapes(
       signers: signers ?? self.signers, mode: mode ?? self.mode,
-      validation: validation ?? self.validation)
+      validation: validation ?? self.validation, direction: direction ?? self.direction)
   }
 
   /// Decodes this instance from the given decoder.
@@ -89,6 +109,8 @@ public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
       [[DocumentShapesSignersEnum]].self, forKey: .signers)
     self.mode = try container.decodeIfPresent(DocumentShapesModeEnum.self, forKey: .mode)
     self.validation = try container.decodeIfPresent(String.self, forKey: .validation)
+    self.direction = try container.decodeIfPresent(
+      DocumentShapesDirectionEnum.self, forKey: .direction)
   }
 
   /// Encodes this instance, omitting nil optional fields from the JSON output.
@@ -102,5 +124,6 @@ public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
     try container.encodeIfPresent(ObjectSerializer.ordered(signers), forKey: .signers)
     try container.encodeIfPresent(ObjectSerializer.ordered(mode), forKey: .mode)
     try container.encodeIfPresent(ObjectSerializer.ordered(validation), forKey: .validation)
+    try container.encodeIfPresent(ObjectSerializer.ordered(direction), forKey: .direction)
   }
 }

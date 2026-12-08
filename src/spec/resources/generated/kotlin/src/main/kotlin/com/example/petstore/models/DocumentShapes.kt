@@ -38,6 +38,11 @@ data class DocumentShapes(
      */
     @SerialName("validation")
     val validation: String? = null,
+    /**
+     * The sort direction of the matching documents.
+     */
+    @SerialName("direction")
+    val direction: DirectionEnum? = null,
 ) {
     @Serializable
     enum class SignersEnum(
@@ -75,6 +80,33 @@ data class DocumentShapes(
             fun fromValue(value: String): ModeEnum =
                 entries.firstOrNull { it.value == value }
                     ?: throw IllegalArgumentException("Unexpected value '$value' for enum ModeEnum")
+        }
+    }
+
+    @Serializable
+    enum class DirectionEnum(
+        val value: String,
+    ) {
+        @SerialName("ASC")
+        ASC("ASC"),
+
+        @SerialName("DESC")
+        DESC("DESC"),
+
+        @SerialName("asc")
+        ASC2("asc"),
+
+        @SerialName("desc")
+        DESC2("desc"),
+        ;
+
+        /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
+        override fun toString(): String = value.toString()
+
+        companion object {
+            fun fromValue(value: String): DirectionEnum =
+                entries.firstOrNull { it.value == value }
+                    ?: throw IllegalArgumentException("Unexpected value '$value' for enum DirectionEnum")
         }
     }
 }

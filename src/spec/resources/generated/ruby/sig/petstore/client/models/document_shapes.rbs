@@ -13,6 +13,15 @@ module Petstore::Client::Models
       def self.all_vars: () -> Array[String]
       def self.validate!: (String?) -> String?
     end
+    class DirectionEnum
+      ASC: String
+      DESC: String
+      ASC2: String
+      DESC2: String
+      VALUES: Array[String]
+      def self.all_vars: () -> Array[String]
+      def self.validate!: (String?) -> String?
+    end
     ATTRIBUTE_MAP: Hash[Symbol, String]
     JSON_KEY_MAP: Hash[String, Symbol]
     OPENAPI_TYPES: Hash[Symbol, String]
@@ -25,5 +34,6 @@ module Petstore::Client::Models
     attr_reader signers: Array[Array[DocumentShapes::SignersEnum]]?
     attr_reader mode: String?
     attr_reader validation: String?
+    attr_reader direction: String?
   end
 end

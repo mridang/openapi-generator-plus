@@ -5247,7 +5247,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Renames, in declaration order, every entry whose {@code key} value
      * repeats an earlier entry's, appending {@code _<n>} (or {@code <n>}
      * when the name has no underscore) with the smallest {@code n >= 2}
-     * that is still free.
+     * that is still free. The comparison ignores case: {@code ASC} and
+     * {@code Asc} are one name for the purpose of this check, because
+     * case-insensitive compilers and analysers (C# CA1708, Windows and
+     * macOS file systems) treat them as the same identifier. Wire values
+     * are untouched.
      *
      * @param entries the enum entries, mutated in place
      * @param key the map key holding the constant name
@@ -5258,7 +5262,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map<String, ?> entry : entries) {
             final Object current = entry.get(key);
             if (current != null) {
-                taken.add(String.valueOf(current));
+                taken.add(caseFolded(String.valueOf(current)));
             }
         }
         final Set<String> seen = new HashSet<>();
@@ -5268,18 +5272,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 continue;
             }
             final String name = String.valueOf(current);
-            if (seen.add(name)) {
+            if (seen.add(caseFolded(name))) {
                 continue;
             }
             final String separator = name.contains("_") ? "_" : "";
             String unique = name;
-            for (int n = 2; taken.contains(unique); n++) {
+            for (int n = 2; taken.contains(caseFolded(unique)); n++) {
                 unique = name + separator + n;
             }
-            taken.add(unique);
-            seen.add(unique);
+            taken.add(caseFolded(unique));
+            seen.add(caseFolded(unique));
             ((Map<String, Object>) entry).put(key, unique);
         }
+    }
+
+    private static String caseFolded(String name) {
+        return name.toLowerCase(Locale.ROOT);
     }
 
     /**

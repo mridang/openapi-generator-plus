@@ -1929,16 +1929,27 @@ PetstoreClient\Models\Department::public function withLead(?PetstoreClient\Model
 PetstoreClient\Models\Department::public function withName(string $name): PetstoreClient\Models\Department
 PetstoreClient\Models\Department::public readonly ?PetstoreClient\Models\Employee $lead
 PetstoreClient\Models\Department::public readonly string $name
-PetstoreClient\Models\DocumentShapes::public function __construct(?Ds\Vector $signers = NULL, ?PetstoreClient\Models\DocumentShapesModeEnum $mode = NULL, ?string $validation = NULL) [doc $signers: Ds\Vector<Ds\Vector<PetstoreClient\Models\DocumentShapesSignersEnum>>|null]
+PetstoreClient\Models\DocumentShapes::public function __construct(?Ds\Vector $signers = NULL, ?PetstoreClient\Models\DocumentShapesModeEnum $mode = NULL, ?string $validation = NULL, ?PetstoreClient\Models\DocumentShapesDirectionEnum $direction = NULL) [doc $signers: Ds\Vector<Ds\Vector<PetstoreClient\Models\DocumentShapesSignersEnum>>|null]
 PetstoreClient\Models\DocumentShapes::public function __toString(): string
 PetstoreClient\Models\DocumentShapes::public function equals(mixed $other): bool
 PetstoreClient\Models\DocumentShapes::public function hash(): mixed
+PetstoreClient\Models\DocumentShapes::public function withDirection(?PetstoreClient\Models\DocumentShapesDirectionEnum $direction): PetstoreClient\Models\DocumentShapes
 PetstoreClient\Models\DocumentShapes::public function withMode(?PetstoreClient\Models\DocumentShapesModeEnum $mode): PetstoreClient\Models\DocumentShapes
 PetstoreClient\Models\DocumentShapes::public function withSigners(?Ds\Vector $signers): PetstoreClient\Models\DocumentShapes [doc $signers: Ds\Vector<Ds\Vector<PetstoreClient\Models\DocumentShapesSignersEnum>>|null]
 PetstoreClient\Models\DocumentShapes::public function withValidation(?string $validation): PetstoreClient\Models\DocumentShapes
 PetstoreClient\Models\DocumentShapes::public readonly ?Ds\Vector $signers [doc Ds\Vector<Ds\Vector<PetstoreClient\Models\DocumentShapesSignersEnum>>|null]
+PetstoreClient\Models\DocumentShapes::public readonly ?PetstoreClient\Models\DocumentShapesDirectionEnum $direction
 PetstoreClient\Models\DocumentShapes::public readonly ?PetstoreClient\Models\DocumentShapesModeEnum $mode
 PetstoreClient\Models\DocumentShapes::public readonly ?string $validation
+PetstoreClient\Models\DocumentShapesDirectionEnum::case ASC = 'ASC'
+PetstoreClient\Models\DocumentShapesDirectionEnum::case ASC2 = 'asc'
+PetstoreClient\Models\DocumentShapesDirectionEnum::case DESC = 'DESC'
+PetstoreClient\Models\DocumentShapesDirectionEnum::case DESC2 = 'desc'
+PetstoreClient\Models\DocumentShapesDirectionEnum::public readonly string $name
+PetstoreClient\Models\DocumentShapesDirectionEnum::public readonly string $value
+PetstoreClient\Models\DocumentShapesDirectionEnum::public static function cases(): array
+PetstoreClient\Models\DocumentShapesDirectionEnum::public static function from(string|int $value): static
+PetstoreClient\Models\DocumentShapesDirectionEnum::public static function tryFrom(string|int $value): ?static
 PetstoreClient\Models\DocumentShapesModeEnum::case OFF = 'off'
 PetstoreClient\Models\DocumentShapesModeEnum::case ON = 'on'
 PetstoreClient\Models\DocumentShapesModeEnum::public readonly string $name
@@ -3481,6 +3492,7 @@ enum PetstoreClient\Models\Color: string
 enum PetstoreClient\Models\Coverage: string
 enum PetstoreClient\Models\DefaultsModeEnum: string
 enum PetstoreClient\Models\DefaultsModesEnum: string
+enum PetstoreClient\Models\DocumentShapesDirectionEnum: string
 enum PetstoreClient\Models\DocumentShapesModeEnum: string
 enum PetstoreClient\Models\DocumentShapesSignersEnum: string
 enum PetstoreClient\Models\EdgeCasesPhaseEnum: string

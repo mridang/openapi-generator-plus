@@ -58,6 +58,10 @@ const petstore/pkg/models.DefaultsModeEnumMedium petstore/pkg/models.DefaultsMod
 const petstore/pkg/models.DefaultsModesEnumHigh petstore/pkg/models.DefaultsModesEnum = "high"
 const petstore/pkg/models.DefaultsModesEnumLow petstore/pkg/models.DefaultsModesEnum = "low"
 const petstore/pkg/models.DefaultsModesEnumMedium petstore/pkg/models.DefaultsModesEnum = "medium"
+const petstore/pkg/models.DocumentShapesDirectionEnumASC petstore/pkg/models.DocumentShapesDirectionEnum = "ASC"
+const petstore/pkg/models.DocumentShapesDirectionEnumAsc2 petstore/pkg/models.DocumentShapesDirectionEnum = "asc"
+const petstore/pkg/models.DocumentShapesDirectionEnumDESC petstore/pkg/models.DocumentShapesDirectionEnum = "DESC"
+const petstore/pkg/models.DocumentShapesDirectionEnumDesc2 petstore/pkg/models.DocumentShapesDirectionEnum = "desc"
 const petstore/pkg/models.DocumentShapesModeEnumOff petstore/pkg/models.DocumentShapesModeEnum = "off"
 const petstore/pkg/models.DocumentShapesModeEnumOn petstore/pkg/models.DocumentShapesModeEnum = "on"
 const petstore/pkg/models.DocumentShapesSignersEnumEmail petstore/pkg/models.DocumentShapesSignersEnum = "email"
@@ -335,6 +339,7 @@ field petstore/pkg/models.Defaults.Tags *[]string `json:"tags,omitempty"`
 field petstore/pkg/models.Defaults.Weight *float64 `json:"weight,omitempty"`
 field petstore/pkg/models.Department.Lead *petstore/pkg/models.Employee `json:"lead,omitempty"`
 field petstore/pkg/models.Department.Name string `json:"name"`
+field petstore/pkg/models.DocumentShapes.Direction *petstore/pkg/models.DocumentShapesDirectionEnum `json:"direction,omitempty"`
 field petstore/pkg/models.DocumentShapes.Mode *petstore/pkg/models.DocumentShapesModeEnum `json:"mode,omitempty"`
 field petstore/pkg/models.DocumentShapes.Signers *[][]petstore/pkg/models.DocumentShapesSignersEnum `json:"signers,omitempty"`
 field petstore/pkg/models.DocumentShapes.Validation *string `json:"validation,omitempty"`
@@ -805,6 +810,7 @@ func petstore/pkg/models.AllColorValues() []petstore/pkg/models.Color
 func petstore/pkg/models.AllCoverageValues() []petstore/pkg/models.Coverage
 func petstore/pkg/models.AllDefaultsModeEnumValues() []petstore/pkg/models.DefaultsModeEnum
 func petstore/pkg/models.AllDefaultsModesEnumValues() []petstore/pkg/models.DefaultsModesEnum
+func petstore/pkg/models.AllDocumentShapesDirectionEnumValues() []petstore/pkg/models.DocumentShapesDirectionEnum
 func petstore/pkg/models.AllDocumentShapesModeEnumValues() []petstore/pkg/models.DocumentShapesModeEnum
 func petstore/pkg/models.AllDocumentShapesSignersEnumValues() []petstore/pkg/models.DocumentShapesSignersEnum
 func petstore/pkg/models.AllEdgeCasesPhaseEnumValues() []petstore/pkg/models.EdgeCasesPhaseEnum
@@ -1471,6 +1477,7 @@ method (*petstore/pkg/models.Department).Equal(*petstore/pkg/models.Department) 
 method (*petstore/pkg/models.Department).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DocumentShapes).Equal(*petstore/pkg/models.DocumentShapes) bool
 method (*petstore/pkg/models.DocumentShapes).UnmarshalJSON([]byte) error
+method (*petstore/pkg/models.DocumentShapesDirectionEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DocumentShapesModeEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DocumentShapesSignersEnum).UnmarshalJSON([]byte) error
 method (*petstore/pkg/models.DryFood).Equal(*petstore/pkg/models.DryFood) bool
@@ -2037,12 +2044,17 @@ method (petstore/pkg/models.Department).WithName(string) petstore/pkg/models.Dep
 method (petstore/pkg/models.Department).WithoutLead() petstore/pkg/models.Department
 method (petstore/pkg/models.DocumentShapes).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DocumentShapes).String() string
+method (petstore/pkg/models.DocumentShapes).WithDirection(petstore/pkg/models.DocumentShapesDirectionEnum) petstore/pkg/models.DocumentShapes
 method (petstore/pkg/models.DocumentShapes).WithMode(petstore/pkg/models.DocumentShapesModeEnum) petstore/pkg/models.DocumentShapes
 method (petstore/pkg/models.DocumentShapes).WithSigners([][]petstore/pkg/models.DocumentShapesSignersEnum) petstore/pkg/models.DocumentShapes
 method (petstore/pkg/models.DocumentShapes).WithValidation(string) petstore/pkg/models.DocumentShapes
+method (petstore/pkg/models.DocumentShapes).WithoutDirection() petstore/pkg/models.DocumentShapes
 method (petstore/pkg/models.DocumentShapes).WithoutMode() petstore/pkg/models.DocumentShapes
 method (petstore/pkg/models.DocumentShapes).WithoutSigners() petstore/pkg/models.DocumentShapes
 method (petstore/pkg/models.DocumentShapes).WithoutValidation() petstore/pkg/models.DocumentShapes
+method (petstore/pkg/models.DocumentShapesDirectionEnum).IsValid() bool
+method (petstore/pkg/models.DocumentShapesDirectionEnum).MarshalJSON() ([]byte, error)
+method (petstore/pkg/models.DocumentShapesDirectionEnum).String() string
 method (petstore/pkg/models.DocumentShapesModeEnum).IsValid() bool
 method (petstore/pkg/models.DocumentShapesModeEnum).MarshalJSON() ([]byte, error)
 method (petstore/pkg/models.DocumentShapesModeEnum).String() string
@@ -3249,6 +3261,7 @@ type petstore/pkg/models.DefaultsModeEnum string
 type petstore/pkg/models.DefaultsModesEnum string
 type petstore/pkg/models.Department struct
 type petstore/pkg/models.DocumentShapes struct
+type petstore/pkg/models.DocumentShapesDirectionEnum string
 type petstore/pkg/models.DocumentShapesModeEnum string
 type petstore/pkg/models.DocumentShapesSignersEnum string
 type petstore/pkg/models.DryFood struct

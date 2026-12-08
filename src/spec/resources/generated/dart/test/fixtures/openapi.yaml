@@ -3834,6 +3834,12 @@ components:
           type: string
           description: A regular expression used for validation.
           example: '(^[a-zA-Z0-9._%+-]+)'
+        # Values that differ only by case (ASC and asc). Case-insensitive tools (C# CA1708)
+        # reject the enum members a case-only clash would otherwise make.
+        direction:
+          type: string
+          description: The sort direction of the matching documents.
+          enum: [ASC, DESC, asc, desc]
 
     # Hardening (#297): shapes real specs (Box) carry that broke the build.
     # Model names that equal a language built-in (C# Task, Java File) or one

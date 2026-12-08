@@ -1343,7 +1343,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 final String enumType = optionsBase + optionsFieldName(p.paramName);
                 final String enumBase = p.isInteger ? "int32" : p.isLong ? "int64" : "string";
                 final List<Map<String, String>> enumValues = new ArrayList<>();
-                final Set<String> usedNames = new HashSet<>();
+                final Set<String> usedNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
                 for (final String value : p._enum) {
                     final Map<String, Object> declared = declaredEnumVar(p.allowableValues, value);
                     final String memberName =

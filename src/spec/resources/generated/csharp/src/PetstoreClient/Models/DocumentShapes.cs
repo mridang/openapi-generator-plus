@@ -122,6 +122,70 @@ public record DocumentShapes
         }
     }
 
+    [JsonConverter(typeof(DirectionEnumConverter))]
+    public enum DirectionEnum
+    {
+        ASC,
+
+        DESC,
+
+        Asc2,
+
+        Desc2,
+    }
+
+    /// <summary>
+    /// Serializes <see cref="DirectionEnum"/> to and from its OpenAPI wire string
+    /// values -- an explicit replacement for the
+    /// <c>[JsonStringEnumMemberName]</c> attribute.
+    /// </summary>
+    private sealed class DirectionEnumConverter : JsonConverter<DirectionEnum>
+    {
+        public override DirectionEnum Read(
+            ref System.Text.Json.Utf8JsonReader reader,
+            Type typeToConvert,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
+                ref reader,
+                options
+            );
+            return value switch
+            {
+                "ASC" => DirectionEnum.ASC,
+                "DESC" => DirectionEnum.DESC,
+                "asc" => DirectionEnum.Asc2,
+                "desc" => DirectionEnum.Desc2,
+                _ => throw new System.Text.Json.JsonException(
+                    $"Unknown value '{value}' for enum DirectionEnum."
+                ),
+            };
+        }
+
+        public override void Write(
+            System.Text.Json.Utf8JsonWriter writer,
+            DirectionEnum value,
+            System.Text.Json.JsonSerializerOptions options
+        )
+        {
+            System.Text.Json.JsonSerializer.Serialize(
+                writer,
+                value switch
+                {
+                    DirectionEnum.ASC => "ASC",
+                    DirectionEnum.DESC => "DESC",
+                    DirectionEnum.Asc2 => "asc",
+                    DirectionEnum.Desc2 => "desc",
+                    _ => throw new System.Text.Json.JsonException(
+                        $"Unknown value '{value}' for enum DirectionEnum."
+                    ),
+                },
+                options
+            );
+        }
+    }
+
     /// <summary>
     /// Signers, each a list of the fields to collect.
     /// </summary>
@@ -139,6 +203,12 @@ public record DocumentShapes
     [JsonPropertyName("validation")]
     public string? Validation { get; init; }
 
+    /// <summary>
+    /// The sort direction of the matching documents.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public DirectionEnum? Direction { get; init; }
+
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(DocumentShapes? other)
     {
@@ -151,6 +221,10 @@ public record DocumentShapes
                 )
                     && EqualityComparer<ModeEnum?>.Default.Equals(this.Mode, other.Mode)
                     && EqualityComparer<string?>.Default.Equals(this.Validation, other.Validation)
+                    && EqualityComparer<DirectionEnum?>.Default.Equals(
+                        this.Direction,
+                        other.Direction
+                    )
             );
     }
 
@@ -160,6 +234,7 @@ public record DocumentShapes
         hash.Add(global::PetstoreClient.ObjectSerializer.StructuralHashCode(this.Signers));
         hash.Add(this.Mode);
         hash.Add(this.Validation);
+        hash.Add(this.Direction);
         return hash.ToHashCode();
     }
 
@@ -173,6 +248,8 @@ public record DocumentShapes
         sb.Append(", Mode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Mode));
         sb.Append(", Validation=")
             .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Validation));
+        sb.Append(", Direction=")
+            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Direction));
         sb.Append('}');
         return sb.ToString();
     }

@@ -135,6 +135,70 @@ func (v DocumentShapesModeEnum) MarshalJSON() ([]byte, error) {
 	return nil, fmt.Errorf("unexpected value %v for enum DocumentShapesModeEnum", string(v))
 }
 
+// DocumentShapesDirectionEnum is the typed enum for DocumentShapes.Direction.
+type DocumentShapesDirectionEnum string
+
+const (
+	DocumentShapesDirectionEnumASC   DocumentShapesDirectionEnum = "ASC"
+	DocumentShapesDirectionEnumDESC  DocumentShapesDirectionEnum = "DESC"
+	DocumentShapesDirectionEnumAsc2  DocumentShapesDirectionEnum = "asc"
+	DocumentShapesDirectionEnumDesc2 DocumentShapesDirectionEnum = "desc"
+)
+
+// AllDocumentShapesDirectionEnumValues returns all allowed values.
+func AllDocumentShapesDirectionEnumValues() []DocumentShapesDirectionEnum {
+	return []DocumentShapesDirectionEnum{
+		DocumentShapesDirectionEnumASC,
+		DocumentShapesDirectionEnumDESC,
+		DocumentShapesDirectionEnumAsc2,
+		DocumentShapesDirectionEnumDesc2,
+	}
+}
+
+// IsValid reports whether the value is one of the allowed values.
+func (v DocumentShapesDirectionEnum) IsValid() bool {
+	for _, allowed := range AllDocumentShapesDirectionEnumValues() {
+		if allowed == v {
+			return true
+		}
+	}
+	return false
+}
+
+// String returns the declared wire value of the enum, so the shared stringify
+// helper renders the value rather than the fmt-default "%v" of a pointer.
+func (v DocumentShapesDirectionEnum) String() string {
+	return fmt.Sprintf("%v", string(v))
+}
+
+// UnmarshalJSON validates the value is one of the declared
+// enum members at deserialise time.
+func (v *DocumentShapesDirectionEnum) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	candidate := DocumentShapesDirectionEnum(raw)
+	for _, allowed := range AllDocumentShapesDirectionEnumValues() {
+		if allowed == candidate {
+			*v = candidate
+			return nil
+		}
+	}
+	return fmt.Errorf("unexpected value %v for enum DocumentShapesDirectionEnum", raw)
+}
+
+// MarshalJSON enforces the same membership on the way out, so a value outside
+// the declared members is rejected instead of being sent.
+func (v DocumentShapesDirectionEnum) MarshalJSON() ([]byte, error) {
+	for _, allowed := range AllDocumentShapesDirectionEnumValues() {
+		if allowed == v {
+			return marshalJSON(string(v))
+		}
+	}
+	return nil, fmt.Errorf("unexpected value %v for enum DocumentShapesDirectionEnum", string(v))
+}
+
 type DocumentShapes struct {
 	/* Signers Signers, each a list of the fields to collect. */
 	// Example: [[email], [email]]
@@ -143,6 +207,8 @@ type DocumentShapes struct {
 	/* Validation A regular expression used for validation. */
 	// Example: (^[a-zA-Z0-9._%+-]+)
 	Validation *string `json:"validation,omitempty"`
+	/* Direction The sort direction of the matching documents. */
+	Direction *DocumentShapesDirectionEnum `json:"direction,omitempty"`
 }
 
 // Equal reports whether this DocumentShapes is value-equal to other.
@@ -209,6 +275,18 @@ func (o DocumentShapes) WithoutValidation() DocumentShapes {
 	return o
 }
 
+// WithDirection returns a copy of the model with Direction replaced; the receiver is unchanged.
+func (o DocumentShapes) WithDirection(value DocumentShapesDirectionEnum) DocumentShapes {
+	o.Direction = &value
+	return o
+}
+
+// WithoutDirection returns a copy of the model with Direction left unset; the receiver is unchanged.
+func (o DocumentShapes) WithoutDirection() DocumentShapes {
+	o.Direction = nil
+	return o
+}
+
 // NewDocumentShapes creates a new DocumentShapes instance.
 func NewDocumentShapes() *DocumentShapes {
 	return &DocumentShapes{}
@@ -245,6 +323,11 @@ func (o *DocumentShapes) UnmarshalJSON(data []byte) error {
 	}
 	if value, ok := members["validation"]; ok {
 		if err := unmarshalValue(value, &out.Validation); err != nil {
+			return err
+		}
+	}
+	if value, ok := members["direction"]; ok {
+		if err := unmarshalValue(value, &out.Direction); err != nil {
 			return err
 		}
 	}

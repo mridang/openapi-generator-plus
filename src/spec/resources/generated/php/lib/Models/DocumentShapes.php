@@ -39,16 +39,24 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
     public readonly ?string $validation;
 
     /**
+     * The sort direction of the matching documents.
+     */
+    #[SerializedName('direction')]
+    public readonly ?DocumentShapesDirectionEnum $direction;
+
+    /**
      * @param \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\DocumentShapesSignersEnum>>|null $signers
      */
     public function __construct(
         ?\Ds\Vector $signers = null,
         ?DocumentShapesModeEnum $mode = null,
         ?string $validation = null,
+        ?DocumentShapesDirectionEnum $direction = null,
     ) {
         $this->signers = $signers;
         $this->mode = $mode;
         $this->validation = $validation;
+        $this->direction = $direction;
     }
 
     /**
@@ -62,6 +70,7 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
             signers: $signers,
             mode: $this->mode,
             validation: $this->validation,
+            direction: $this->direction,
         );
     }
 
@@ -74,6 +83,7 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
             signers: $this->signers,
             mode: $mode,
             validation: $this->validation,
+            direction: $this->direction,
         );
     }
 
@@ -86,6 +96,20 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
             signers: $this->signers,
             mode: $this->mode,
             validation: $validation,
+            direction: $this->direction,
+        );
+    }
+
+    /**
+     * Returns a copy of this model with direction replaced. This model is not changed.
+     */
+    public function withDirection(?DocumentShapesDirectionEnum $direction): self
+    {
+        return new self(
+            signers: $this->signers,
+            mode: $this->mode,
+            validation: $this->validation,
+            direction: $direction,
         );
     }
 

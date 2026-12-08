@@ -304,6 +304,13 @@
     "allPublicMethods": true
   },
   {
+    "name": "com.example.petstore.models.DocumentShapes$DirectionEnum",
+    "allDeclaredFields": true,
+    "allDeclaredMethods": true,
+    "allPublicFields": true,
+    "allPublicMethods": true
+  },
+  {
     "name": "com.example.petstore.models.DryFood",
     "allDeclaredConstructors": true,
     "allDeclaredFields": true,

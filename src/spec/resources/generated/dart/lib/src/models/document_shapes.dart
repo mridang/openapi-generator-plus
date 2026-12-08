@@ -62,6 +62,39 @@ enum DocumentShapesModeEnum {
   String toString() => value;
 }
 
+/// Typed enum for DocumentShapes.direction.
+enum DocumentShapesDirectionEnum {
+  /// Represents the value 'ASC'.
+  asc('ASC'),
+
+  /// Represents the value 'DESC'.
+  desc('DESC'),
+
+  /// Represents the value 'asc'.
+  asc2('asc'),
+
+  /// Represents the value 'desc'.
+  desc2('desc');
+
+  final String value;
+  const DocumentShapesDirectionEnum(this.value);
+
+  /// Returns the enum value matching the given [value], or throws.
+  static DocumentShapesDirectionEnum fromJson(String value) {
+    return DocumentShapesDirectionEnum.values.firstWhere(
+      (e) => e.value == value,
+      orElse: () => throw ArgumentError(
+        'Unknown DocumentShapesDirectionEnum value: $value',
+      ),
+    );
+  }
+
+  String toJson() => value;
+
+  @override
+  String toString() => value;
+}
+
 class DocumentShapes {
   /// Signers, each a list of the fields to collect.
   /// Example: `\[\[email\], \[email\]\]`
@@ -73,7 +106,15 @@ class DocumentShapes {
   /// Example: `(^\[a-zA-Z0-9._%+-\]+)`
   final String? validation;
 
-  const DocumentShapes({this.signers, this.mode, this.validation});
+  /// The sort direction of the matching documents.
+  final DocumentShapesDirectionEnum? direction;
+
+  const DocumentShapes({
+    this.signers,
+    this.mode,
+    this.validation,
+    this.direction,
+  });
 
   /// Creates a [DocumentShapes] from a JSON map.
   factory DocumentShapes.fromJson(Map<String, dynamic> json) {
@@ -94,6 +135,10 @@ class DocumentShapes {
             : null,
 
         validation: json['validation'] as String?,
+
+        direction: json['direction'] != null
+            ? DocumentShapesDirectionEnum.fromJson(json['direction'] as String)
+            : null,
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for DocumentShapes: $e', e);
@@ -112,6 +157,9 @@ class DocumentShapes {
     if (validation != null) {
       json['validation'] = validation;
     }
+    if (direction != null) {
+      json['direction'] = direction?.toJson();
+    }
     return json;
   }
 
@@ -124,6 +172,7 @@ class DocumentShapes {
     Object? signers = copyUnset,
     Object? mode = copyUnset,
     Object? validation = copyUnset,
+    Object? direction = copyUnset,
   }) {
     return DocumentShapes(
       signers: copyField<List<List<DocumentShapesSignersEnum>>>(
@@ -132,6 +181,10 @@ class DocumentShapes {
       ),
       mode: copyField<DocumentShapesModeEnum>(mode, this.mode),
       validation: copyField<String>(validation, this.validation),
+      direction: copyField<DocumentShapesDirectionEnum>(
+        direction,
+        this.direction,
+      ),
     );
   }
 
@@ -145,7 +198,8 @@ class DocumentShapes {
     return other is DocumentShapes &&
         const DeepCollectionEquality().equals(signers, other.signers) &&
         mode == other.mode &&
-        validation == other.validation;
+        validation == other.validation &&
+        direction == other.direction;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -158,6 +212,7 @@ class DocumentShapes {
     const DeepCollectionEquality().hash(signers),
     mode,
     validation,
+    direction,
   ]);
 
   /// Dumps every field; lists, maps
@@ -166,5 +221,5 @@ class DocumentShapes {
   /// unchanged.
   @override
   String toString() =>
-      'DocumentShapes(signers: $signers, mode: $mode, validation: $validation)';
+      'DocumentShapes(signers: $signers, mode: $mode, validation: $validation, direction: $direction)';
 }

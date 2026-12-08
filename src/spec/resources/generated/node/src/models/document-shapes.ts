@@ -30,6 +30,7 @@ export class DocumentShapes {
     "signers",
     "mode",
     "validation",
+    "direction",
   ]);
 
   /**
@@ -66,6 +67,11 @@ export class DocumentShapes {
    */
   @Expose({ name: "validation" })
   readonly validation?: string;
+  /**
+   * The sort direction of the matching documents.
+   */
+  @Expose({ name: "direction" })
+  readonly direction?: DocumentShapesDirectionEnum;
 
   constructor(data?: Partial<DocumentShapes>) {
     Object.assign(
@@ -112,6 +118,15 @@ export class DocumentShapes {
         throw new TypeError(
           `Unknown enum value for mode (DocumentShapesModeEnum): ${JSON.stringify(this.mode)}. ` +
             `Expected one of [${modeValues.map((v) => JSON.stringify(v)).join(", ")}].`,
+        );
+      }
+    }
+    if (this.direction != null) {
+      const directionValues = Object.values(DocumentShapesDirectionEnum);
+      if (!(directionValues as readonly unknown[]).includes(this.direction)) {
+        throw new TypeError(
+          `Unknown enum value for direction (DocumentShapesDirectionEnum): ${JSON.stringify(this.direction)}. ` +
+            `Expected one of [${directionValues.map((v) => JSON.stringify(v)).join(", ")}].`,
         );
       }
     }
@@ -163,6 +178,14 @@ export class DocumentShapes {
       !DocumentShapes.__deepEquals(
         this.validation,
         (other as DocumentShapes).validation,
+      )
+    ) {
+      return false;
+    }
+    if (
+      !DocumentShapes.__deepEquals(
+        this.direction,
+        (other as DocumentShapes).direction,
       )
     ) {
       return false;
@@ -264,3 +287,11 @@ export const DocumentShapesModeEnum = {
 } as const;
 export type DocumentShapesModeEnum =
   (typeof DocumentShapesModeEnum)[keyof typeof DocumentShapesModeEnum];
+export const DocumentShapesDirectionEnum = {
+  ASC: "ASC",
+  DESC: "DESC",
+  Asc2: "asc",
+  Desc2: "desc",
+} as const;
+export type DocumentShapesDirectionEnum =
+  (typeof DocumentShapesDirectionEnum)[keyof typeof DocumentShapesDirectionEnum];

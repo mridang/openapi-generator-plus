@@ -312,6 +312,21 @@ class AbstractBetterCodegenTest {
                 vars.stream().map(v -> v.get("name")).collect(Collectors.toList()));
     }
 
+    @Test
+    @DisplayName("enum constants whose names differ only by case are suffixed, as case-insensitive tools reject them")
+    void enumNamesThatDifferOnlyByCaseAreSuffixedInOrder() {
+        final List<Map<String, Object>> vars = new ArrayList<>();
+        for (final String name : List.of("ASC", "DESC", "Asc", "Desc")) {
+            final Map<String, Object> entry = new HashMap<>();
+            entry.put("name", name);
+            vars.add(entry);
+        }
+        AbstractBetterCodegen.dedupeEnumNames(vars, "name");
+        assertEquals(
+                List.of("ASC", "DESC", "Asc2", "Desc2"),
+                vars.stream().map(v -> v.get("name")).collect(Collectors.toList()));
+    }
+
     /* Row: language, raw name, variable name, parameter name. */
     private static List<List<String>> numberLeadingNames() {
         return List.of(

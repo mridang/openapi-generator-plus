@@ -2819,6 +2819,7 @@ petstore_client.models.department.Department.model_config: dict
 petstore_client.models.department.Department.name: str
 petstore_client.models.document_shapes.DocumentShapes.__init__(self, /, **data: Any) -> None
 petstore_client.models.document_shapes.DocumentShapes.copy_with(self: ~_ModelT, /, **changes: Any) -> ~_ModelT
+petstore_client.models.document_shapes.DocumentShapes.direction: petstore_client.models.document_shapes.DocumentShapesDirectionEnum | None
 petstore_client.models.document_shapes.DocumentShapes.mode: petstore_client.models.document_shapes.DocumentShapesModeEnum | None
 petstore_client.models.document_shapes.DocumentShapes.model_config: dict
 petstore_client.models.document_shapes.DocumentShapes.signers: list[list[petstore_client.models.document_shapes.DocumentShapesSignersEnum]] | None

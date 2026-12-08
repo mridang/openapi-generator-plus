@@ -1465,6 +1465,7 @@ Petstore::Client::Models::Department::JSON_KEY_MAP = Hash
 Petstore::Client::Models::Department::OPENAPI_FORMATS = Hash
 Petstore::Client::Models::Department::OPENAPI_TYPES = Hash
 Petstore::Client::Models::Department::REQUIRED_NULLABLE = Hash
+Petstore::Client::Models::DocumentShapes#attribute direction?: DocumentShapes::DirectionEnum
 Petstore::Client::Models::DocumentShapes#attribute mode?: DocumentShapes::ModeEnum
 Petstore::Client::Models::DocumentShapes#attribute signers?: Array<Array<DocumentShapes::SignersEnum>>
 Petstore::Client::Models::DocumentShapes#attribute validation?: String
@@ -1472,6 +1473,13 @@ Petstore::Client::Models::DocumentShapes#inspect() [doc return: String]
 Petstore::Client::Models::DocumentShapes#to_s()
 Petstore::Client::Models::DocumentShapes#with(**changes) [doc param changes: Hash{Symbol => Object}; raise: ArgumentError; return: DocumentShapes]
 Petstore::Client::Models::DocumentShapes::ATTRIBUTE_MAP = Hash
+Petstore::Client::Models::DocumentShapes::DirectionEnum.all_vars()
+Petstore::Client::Models::DocumentShapes::DirectionEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
+Petstore::Client::Models::DocumentShapes::DirectionEnum::ASC = "ASC"
+Petstore::Client::Models::DocumentShapes::DirectionEnum::ASC2 = "asc"
+Petstore::Client::Models::DocumentShapes::DirectionEnum::DESC = "DESC"
+Petstore::Client::Models::DocumentShapes::DirectionEnum::DESC2 = "desc"
+Petstore::Client::Models::DocumentShapes::DirectionEnum::VALUES = ["ASC", "DESC", "asc", "desc"]
 Petstore::Client::Models::DocumentShapes::JSON_KEY_MAP = Hash
 Petstore::Client::Models::DocumentShapes::ModeEnum.all_vars()
 Petstore::Client::Models::DocumentShapes::ModeEnum.validate!(value) [doc param value: Object; raise: ArgumentError; return: Object]
@@ -2993,6 +3001,7 @@ class Petstore::Client::Models::Defaults::ModesEnum
 class Petstore::Client::Models::DefaultsMeasure::Composite
 class Petstore::Client::Models::Department < Dry::Struct
 class Petstore::Client::Models::DocumentShapes < Dry::Struct
+class Petstore::Client::Models::DocumentShapes::DirectionEnum
 class Petstore::Client::Models::DocumentShapes::ModeEnum
 class Petstore::Client::Models::DocumentShapes::SignersEnum
 class Petstore::Client::Models::DryFood < Dry::Struct

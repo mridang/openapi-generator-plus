@@ -48,16 +48,62 @@ defmodule PetstoreClient.Models.DocumentShapes do
     def from_value(value), do: {:error, value}
   end
 
+  defmodule DirectionEnum do
+    @moduledoc "Allowed values of DocumentShapes.direction"
+
+    @typedoc "One of the allowed enum atoms for DocumentShapes.direction."
+    @type t :: :asc | :desc | :asc2 | :desc2
+
+    @doc "Enum value `asc`"
+    def asc, do: :asc
+
+    @doc "Enum value `desc`"
+    def desc, do: :desc
+
+    @doc "Enum value `asc2`"
+    def asc2, do: :asc2
+
+    @doc "Enum value `desc2`"
+    def desc2, do: :desc2
+
+    @doc "All allowed values as atoms."
+    @spec all_values() :: [t(), ...]
+    def all_values do
+      [asc(), desc(), asc2(), desc2()]
+    end
+
+    @doc "Map an atom to its wire value."
+    @spec value(t()) :: String.t()
+    def value(:asc), do: "ASC"
+    def value(:desc), do: "DESC"
+    def value(:asc2), do: "asc"
+    def value(:desc2), do: "desc"
+
+    @doc """
+    Map a wire value back to its atom, the inverse of `value/1`.
+
+    Returns `{:error, value}` for an unrecognised wire value.
+    """
+    @spec from_value(term()) :: t() | {:error, term()}
+    def from_value("ASC"), do: :asc
+    def from_value("DESC"), do: :desc
+    def from_value("asc"), do: :asc2
+    def from_value("desc"), do: :desc2
+    def from_value(value), do: {:error, value}
+  end
+
   @type t :: %__MODULE__{
           signers: [[:email]] | nil,
           mode: ModeEnum.t() | nil,
-          validation: String.t() | nil
+          validation: String.t() | nil,
+          direction: DirectionEnum.t() | nil
         }
 
   defstruct [
     :signers,
     :mode,
-    :validation
+    :validation,
+    :direction
   ]
 
   @doc "Attribute mapping from Elixir field name to JSON key."
@@ -66,7 +112,8 @@ defmodule PetstoreClient.Models.DocumentShapes do
     %{
       signers: "signers",
       mode: "mode",
-      validation: "validation"
+      validation: "validation",
+      direction: "direction"
     }
   end
 
@@ -82,7 +129,8 @@ defmodule PetstoreClient.Models.DocumentShapes do
     [
       "signers",
       "mode",
-      "validation"
+      "validation",
+      "direction"
     ]
   end
 
@@ -133,7 +181,8 @@ defmodule PetstoreClient.Models.DocumentShapes do
     %{
       signers: "[[Enum<email=email>]]",
       mode: "Enum<on=on,off=off>",
-      validation: "String.t()"
+      validation: "String.t()",
+      direction: "Enum<asc=ASC,desc=DESC,asc2=asc,desc2=desc>"
     }
   end
 end

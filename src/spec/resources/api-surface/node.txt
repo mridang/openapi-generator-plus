@@ -533,6 +533,7 @@ DocumentShapes.__validate(): void
 DocumentShapes.constructor(data?: Partial<DocumentShapes>)
 DocumentShapes.equals(other: unknown): boolean
 DocumentShapes.protected static __deepEquals(a: unknown, b: unknown, decimal?: boolean): boolean
+DocumentShapes.readonly direction?: DocumentShapesDirectionEnum | undefined
 DocumentShapes.readonly mode?: DocumentShapesModeEnum | undefined
 DocumentShapes.readonly signers?: "email"[][] | undefined
 DocumentShapes.readonly validation?: string | undefined
@@ -2806,6 +2807,7 @@ const Color: { readonly Red: "red"; readonly Green: "green"; readonly Blue: "blu
 const Coverage: { readonly Basic: "basic"; readonly _Try: "try"; readonly _Class: "class"; readonly Gold: "gold "; }
 const DefaultsModeEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
 const DefaultsModesEnum: { readonly Low: "low"; readonly Medium: "medium"; readonly High: "high"; }
+const DocumentShapesDirectionEnum: { readonly ASC: "ASC"; readonly DESC: "DESC"; readonly Asc2: "asc"; readonly Desc2: "desc"; }
 const DocumentShapesModeEnum: { readonly On: "on"; readonly Off: "off"; }
 const DocumentShapesSignersEnum: { readonly Email: "email"; }
 const EdgeCasesPhaseEnum: { readonly InStock: "In-Stock"; readonly OnHold: "on-hold"; readonly OUTOFSTOCK: "OUT_OF_STOCK"; }
@@ -2929,6 +2931,7 @@ type CredentialProvider = () => string | Promise<string>
 type DefaultsMeasureType = number | string
 type DefaultsModeEnum = (typeof DefaultsModeEnum)[keyof typeof DefaultsModeEnum]
 type DefaultsModesEnum = (typeof DefaultsModesEnum)[keyof typeof DefaultsModesEnum]
+type DocumentShapesDirectionEnum = (typeof DocumentShapesDirectionEnum)[keyof typeof DocumentShapesDirectionEnum]
 type DocumentShapesModeEnum = (typeof DocumentShapesModeEnum)[keyof typeof DocumentShapesModeEnum]
 type DocumentShapesSignersEnum = (typeof DocumentShapesSignersEnum)[keyof typeof DocumentShapesSignersEnum]
 type EdgeCasesPhaseEnum = (typeof EdgeCasesPhaseEnum)[keyof typeof EdgeCasesPhaseEnum]

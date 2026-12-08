@@ -37,6 +37,19 @@ class DocumentShapesModeEnum(str, Enum):
         return str(self.value)
 
 
+class DocumentShapesDirectionEnum(str, Enum):
+    """DocumentShapes - direction"""
+
+    ASC = "ASC"
+    DESC = "DESC"
+    ASC2 = "asc"
+    DESC2 = "desc"
+
+    def __str__(self) -> str:
+        """The wire value, so interpolating a member gives the text the server sees."""
+        return str(self.value)
+
+
 class DocumentShapes(ApiModel):
     """
     DocumentShapes
@@ -54,6 +67,11 @@ class DocumentShapes(ApiModel):
         default=None,
         alias="validation",
         description="A regular expression used for validation.",
+    )
+    direction: Optional[DocumentShapesDirectionEnum] = Field(
+        default=None,
+        alias="direction",
+        description="The sort direction of the matching documents.",
     )
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the

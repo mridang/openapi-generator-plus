@@ -2302,6 +2302,18 @@ com/example/petstore/models/Department: public fun hashCode ()I
 com/example/petstore/models/Department: public fun toString ()Ljava/lang/String;
 com/example/petstore/models/Department: public static final field Companion Lcom/example/petstore/models/Department$Companion;
 com/example/petstore/models/DocumentShapes$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DocumentShapes$DirectionEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/DocumentShapes$DirectionEnum;
+com/example/petstore/models/DocumentShapes$DirectionEnum$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
+com/example/petstore/models/DocumentShapes$DirectionEnum: public final fun getValue ()Ljava/lang/String;
+com/example/petstore/models/DocumentShapes$DirectionEnum: public fun toString ()Ljava/lang/String;
+com/example/petstore/models/DocumentShapes$DirectionEnum: public static final field ASC Lcom/example/petstore/models/DocumentShapes$DirectionEnum;
+com/example/petstore/models/DocumentShapes$DirectionEnum: public static final field ASC2 Lcom/example/petstore/models/DocumentShapes$DirectionEnum;
+com/example/petstore/models/DocumentShapes$DirectionEnum: public static final field Companion Lcom/example/petstore/models/DocumentShapes$DirectionEnum$Companion;
+com/example/petstore/models/DocumentShapes$DirectionEnum: public static final field DESC Lcom/example/petstore/models/DocumentShapes$DirectionEnum;
+com/example/petstore/models/DocumentShapes$DirectionEnum: public static final field DESC2 Lcom/example/petstore/models/DocumentShapes$DirectionEnum;
+com/example/petstore/models/DocumentShapes$DirectionEnum: public static fun getEntries ()Lkotlin/enums/EnumEntries;
+com/example/petstore/models/DocumentShapes$DirectionEnum: public static fun valueOf (Ljava/lang/String;)Lcom/example/petstore/models/DocumentShapes$DirectionEnum;
+com/example/petstore/models/DocumentShapes$DirectionEnum: public static fun values ()[Lcom/example/petstore/models/DocumentShapes$DirectionEnum;
 com/example/petstore/models/DocumentShapes$ModeEnum$Companion: public final fun fromValue (Ljava/lang/String;)Lcom/example/petstore/models/DocumentShapes$ModeEnum;
 com/example/petstore/models/DocumentShapes$ModeEnum$Companion: public final fun serializer ()Lkotlinx/serialization/KSerializer;
 com/example/petstore/models/DocumentShapes$ModeEnum: public final fun getValue ()Ljava/lang/String;
@@ -2324,12 +2336,14 @@ com/example/petstore/models/DocumentShapes$SignersEnum: public static fun values
 com/example/petstore/models/DocumentShapes: public final fun component1 ()Ljava/util/List;
 com/example/petstore/models/DocumentShapes: public final fun component2 ()Lcom/example/petstore/models/DocumentShapes$ModeEnum;
 com/example/petstore/models/DocumentShapes: public final fun component3 ()Ljava/lang/String;
-com/example/petstore/models/DocumentShapes: public final fun copy (Ljava/util/List;Lcom/example/petstore/models/DocumentShapes$ModeEnum;Ljava/lang/String;)Lcom/example/petstore/models/DocumentShapes;
+com/example/petstore/models/DocumentShapes: public final fun component4 ()Lcom/example/petstore/models/DocumentShapes$DirectionEnum;
+com/example/petstore/models/DocumentShapes: public final fun copy (Ljava/util/List;Lcom/example/petstore/models/DocumentShapes$ModeEnum;Ljava/lang/String;Lcom/example/petstore/models/DocumentShapes$DirectionEnum;)Lcom/example/petstore/models/DocumentShapes;
+com/example/petstore/models/DocumentShapes: public final fun getDirection ()Lcom/example/petstore/models/DocumentShapes$DirectionEnum;
 com/example/petstore/models/DocumentShapes: public final fun getMode ()Lcom/example/petstore/models/DocumentShapes$ModeEnum;
 com/example/petstore/models/DocumentShapes: public final fun getSigners ()Ljava/util/List;
 com/example/petstore/models/DocumentShapes: public final fun getValidation ()Ljava/lang/String;
 com/example/petstore/models/DocumentShapes: public fun <init> ()V
-com/example/petstore/models/DocumentShapes: public fun <init> (Ljava/util/List;Lcom/example/petstore/models/DocumentShapes$ModeEnum;Ljava/lang/String;)V
+com/example/petstore/models/DocumentShapes: public fun <init> (Ljava/util/List;Lcom/example/petstore/models/DocumentShapes$ModeEnum;Ljava/lang/String;Lcom/example/petstore/models/DocumentShapes$DirectionEnum;)V
 com/example/petstore/models/DocumentShapes: public fun equals (Ljava/lang/Object;)Z
 com/example/petstore/models/DocumentShapes: public fun hashCode ()I
 com/example/petstore/models/DocumentShapes: public fun toString ()Ljava/lang/String;
@@ -4166,6 +4180,8 @@ public final class com/example/petstore/models/Department
 public final class com/example/petstore/models/Department$Companion
 public final class com/example/petstore/models/DocumentShapes
 public final class com/example/petstore/models/DocumentShapes$Companion
+public final class com/example/petstore/models/DocumentShapes$DirectionEnum : java/lang/Enum
+public final class com/example/petstore/models/DocumentShapes$DirectionEnum$Companion
 public final class com/example/petstore/models/DocumentShapes$ModeEnum : java/lang/Enum
 public final class com/example/petstore/models/DocumentShapes$ModeEnum$Companion
 public final class com/example/petstore/models/DocumentShapes$SignersEnum : java/lang/Enum

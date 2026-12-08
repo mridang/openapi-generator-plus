@@ -69,6 +69,53 @@ impl<'de> serde::Deserialize<'de> for DocumentShapesModeEnum {
     }
 }
 
+/// Typed enum for DocumentShapes.direction.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize)]
+pub enum DocumentShapesDirectionEnum {
+    /// Represents the value "ASC".
+    #[default]
+    #[serde(rename = "ASC")]
+    ASC,
+    /// Represents the value "DESC".
+    #[serde(rename = "DESC")]
+    DESC,
+    /// Represents the value "asc".
+    #[serde(rename = "asc")]
+    Asc2,
+    /// Represents the value "desc".
+    #[serde(rename = "desc")]
+    Desc2,
+}
+
+impl std::fmt::Display for DocumentShapesDirectionEnum {
+    /// Writes the wire value, not the variant name.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            DocumentShapesDirectionEnum::ASC => "ASC",
+            DocumentShapesDirectionEnum::DESC => "DESC",
+            DocumentShapesDirectionEnum::Asc2 => "asc",
+            DocumentShapesDirectionEnum::Desc2 => "desc",
+        })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for DocumentShapesDirectionEnum {
+    /// Reads a declared wire value; any other value fails the decode with an
+    /// error that names the enum and the value.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        match value.as_str() {
+            "ASC" => Ok(DocumentShapesDirectionEnum::ASC),
+            "DESC" => Ok(DocumentShapesDirectionEnum::DESC),
+            "asc" => Ok(DocumentShapesDirectionEnum::Asc2),
+            "desc" => Ok(DocumentShapesDirectionEnum::Desc2),
+            _ => Err(serde::de::Error::custom(format!(
+                "unknown value {value:?} for enum DocumentShapesDirectionEnum"
+            ))),
+        }
+    }
+}
+
 /// DocumentShapes is a model class generated from the OpenAPI schema.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct DocumentShapes {
@@ -82,6 +129,9 @@ pub struct DocumentShapes {
     /// Example: `(^\[a-zA-Z0-9._%+-\]+)`
     #[serde(rename = "validation", skip_serializing_if = "Option::is_none")]
     pub validation: Option<String>,
+    /// The sort direction of the matching documents.
+    #[serde(rename = "direction", skip_serializing_if = "Option::is_none")]
+    pub direction: Option<DocumentShapesDirectionEnum>,
 }
 
 impl DocumentShapes {
@@ -91,6 +141,7 @@ impl DocumentShapes {
             signers: None,
             mode: None,
             validation: None,
+            direction: None,
         }
     }
 
@@ -115,6 +166,14 @@ impl DocumentShapes {
     /// clone to keep the original.
     pub fn with_validation(mut self, validation: String) -> Self {
         self.validation = Some(validation);
+        self
+    }
+
+    /// Returns this value with `direction` replaced, every other field kept.
+    /// A model is not changed in place: bind the result, or call it on a
+    /// clone to keep the original.
+    pub fn with_direction(mut self, direction: DocumentShapesDirectionEnum) -> Self {
+        self.direction = Some(direction);
         self
     }
 }

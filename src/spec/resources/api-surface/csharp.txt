@@ -1879,6 +1879,10 @@ PetstoreClient.Models.Department: public required string Name { get; init; }
 PetstoreClient.Models.Department: public static bool op_Equality(PetstoreClient.Models.Department? left, PetstoreClient.Models.Department? right)
 PetstoreClient.Models.Department: public static bool op_Inequality(PetstoreClient.Models.Department? left, PetstoreClient.Models.Department? right)
 PetstoreClient.Models.Department: public virtual bool Equals(PetstoreClient.Models.Department? other)
+PetstoreClient.Models.DocumentShapes.DirectionEnum: ASC = 0
+PetstoreClient.Models.DocumentShapes.DirectionEnum: Asc2 = 2
+PetstoreClient.Models.DocumentShapes.DirectionEnum: DESC = 1
+PetstoreClient.Models.DocumentShapes.DirectionEnum: Desc2 = 3
 PetstoreClient.Models.DocumentShapes.ModeEnum: Off = 1
 PetstoreClient.Models.DocumentShapes.ModeEnum: On = 0
 PetstoreClient.Models.DocumentShapes.SignersEnum: Email = 0
@@ -1886,6 +1890,7 @@ PetstoreClient.Models.DocumentShapes: protected .ctor(PetstoreClient.Models.Docu
 PetstoreClient.Models.DocumentShapes: protected virtual System.Type EqualityContract { get; }
 PetstoreClient.Models.DocumentShapes: protected virtual bool PrintMembers(System.Text.StringBuilder builder)
 PetstoreClient.Models.DocumentShapes: public .ctor()
+PetstoreClient.Models.DocumentShapes: public PetstoreClient.Models.DocumentShapes.DirectionEnum? Direction { get; init; }
 PetstoreClient.Models.DocumentShapes: public PetstoreClient.Models.DocumentShapes.ModeEnum? Mode { get; init; }
 PetstoreClient.Models.DocumentShapes: public System.Collections.Generic.List<System.Collections.Generic.List<PetstoreClient.Models.DocumentShapes.SignersEnum>>? Signers { get; init; }
 PetstoreClient.Models.DocumentShapes: public override bool Equals(object? obj)
@@ -3428,6 +3433,7 @@ public enum PetstoreClient.Models.Color : int
 public enum PetstoreClient.Models.Coverage : int
 public enum PetstoreClient.Models.Defaults.ModeEnum : int
 public enum PetstoreClient.Models.Defaults.ModesEnum : int
+public enum PetstoreClient.Models.DocumentShapes.DirectionEnum : int
 public enum PetstoreClient.Models.DocumentShapes.ModeEnum : int
 public enum PetstoreClient.Models.DocumentShapes.SignersEnum : int
 public enum PetstoreClient.Models.EdgeCases.PhaseEnum : int

@@ -120,6 +120,61 @@ public class DocumentShapes {
     }
   }
 
+  /** Allowed values for the {@code direction} property. */
+  public enum DirectionEnum {
+    /** The {@code "ASC"} value. */
+    ASC("ASC"),
+    /** The {@code "DESC"} value. */
+    DESC("DESC"),
+    /** The {@code "asc"} value. */
+    ASC2("asc"),
+    /** The {@code "desc"} value. */
+    DESC2("desc");
+
+    private final String value;
+
+    DirectionEnum(String value) {
+      this.value = value;
+    }
+
+    /**
+     * Returns the wire value of this enum constant.
+     *
+     * @return the wire value
+     */
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    /**
+     * Returns the wire value, so the string form of a constant is what is sent.
+     *
+     * @return the wire value as a string
+     */
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+
+    /**
+     * Returns the enum constant for the given wire value.
+     *
+     * @param value the wire value
+     * @return the matching enum constant
+     * @throws IllegalArgumentException if no constant matches
+     */
+    @JsonCreator
+    public static DirectionEnum fromValue(String value) {
+      for (DirectionEnum b : values()) {
+        if (java.util.Objects.equals(b.value, value)) {
+          return b;
+        }
+      }
+      throw new IllegalArgumentException("Unexpected value '" + value + "' for enum DirectionEnum");
+    }
+  }
+
   /**
    * Signers, each a list of the fields to collect.
    *
@@ -143,6 +198,11 @@ public class DocumentShapes {
   @Nullable
   public final String validation;
 
+  /** The sort direction of the matching documents. */
+  @JsonProperty("direction")
+  @Nullable
+  public final DirectionEnum direction;
+
   /** Creates an instance with every property at its default. */
   public DocumentShapes() {
     this(new Builder());
@@ -159,6 +219,7 @@ public class DocumentShapes {
             : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(builder.signers));
     this.mode = builder.mode;
     this.validation = builder.validation;
+    this.direction = builder.direction;
   }
 
   /**
@@ -181,6 +242,7 @@ public class DocumentShapes {
     builder.signers = this.signers;
     builder.mode = this.mode;
     builder.validation = this.validation;
+    builder.direction = this.direction;
     return builder;
   }
 
@@ -196,6 +258,7 @@ public class DocumentShapes {
     @Nullable private List<List<SignersEnum>> signers;
     @Nullable private ModeEnum mode;
     @Nullable private String validation;
+    @Nullable private DirectionEnum direction;
 
     private Builder() {}
 
@@ -238,6 +301,18 @@ public class DocumentShapes {
       return this;
     }
 
+    /**
+     * Sets the "direction" property.
+     *
+     * @param direction the new value
+     * @return this builder
+     */
+    @JsonProperty("direction")
+    public Builder direction(@Nullable DirectionEnum direction) {
+      this.direction = direction;
+      return this;
+    }
+
     /* A required nullable property accepts null but not silence, so it must have been set. */
     void requireNullableProperties() {}
 
@@ -268,13 +343,17 @@ public class DocumentShapes {
     }
     return com.example.petstore.ObjectSerializer.structuralEquals(this.signers, other.signers)
         && java.util.Objects.equals(this.mode, other.mode)
-        && java.util.Objects.equals(this.validation, other.validation);
+        && java.util.Objects.equals(this.validation, other.validation)
+        && java.util.Objects.equals(this.direction, other.direction);
   }
 
   @Override
   public int hashCode() {
     return java.util.Objects.hash(
-        com.example.petstore.ObjectSerializer.structuralHashCode(signers), mode, validation);
+        com.example.petstore.ObjectSerializer.structuralHashCode(signers),
+        mode,
+        validation,
+        direction);
   }
 
   @Override
@@ -284,6 +363,7 @@ public class DocumentShapes {
     sb.append("signers=").append(com.example.petstore.ObjectSerializer.structuralToString(signers));
     sb.append(", mode=").append(mode);
     sb.append(", validation=").append(validation);
+    sb.append(", direction=").append(direction);
     sb.append("}");
     return sb.toString();
   }

@@ -3083,9 +3083,19 @@ com.example.petstore.models.Department: public int hashCode()
 com.example.petstore.models.Department: public java.lang.String toString()
 com.example.petstore.models.Department: public static com.example.petstore.models.Department$Builder builder()
 com.example.petstore.models.DocumentShapes$Builder: public com.example.petstore.models.DocumentShapes build()
+com.example.petstore.models.DocumentShapes$Builder: public com.example.petstore.models.DocumentShapes$Builder direction(com.example.petstore.models.DocumentShapes$DirectionEnum)
 com.example.petstore.models.DocumentShapes$Builder: public com.example.petstore.models.DocumentShapes$Builder mode(com.example.petstore.models.DocumentShapes$ModeEnum)
 com.example.petstore.models.DocumentShapes$Builder: public com.example.petstore.models.DocumentShapes$Builder signers(java.util.List<java.util.List<com.example.petstore.models.DocumentShapes$SignersEnum>>)
 com.example.petstore.models.DocumentShapes$Builder: public com.example.petstore.models.DocumentShapes$Builder validation(java.lang.String)
+com.example.petstore.models.DocumentShapes$DirectionEnum: public java.lang.String getValue()
+com.example.petstore.models.DocumentShapes$DirectionEnum: public java.lang.String toString()
+com.example.petstore.models.DocumentShapes$DirectionEnum: public static com.example.petstore.models.DocumentShapes$DirectionEnum fromValue(java.lang.String)
+com.example.petstore.models.DocumentShapes$DirectionEnum: public static com.example.petstore.models.DocumentShapes$DirectionEnum valueOf(java.lang.String)
+com.example.petstore.models.DocumentShapes$DirectionEnum: public static com.example.petstore.models.DocumentShapes$DirectionEnum[] values()
+com.example.petstore.models.DocumentShapes$DirectionEnum: public static final com.example.petstore.models.DocumentShapes$DirectionEnum ASC
+com.example.petstore.models.DocumentShapes$DirectionEnum: public static final com.example.petstore.models.DocumentShapes$DirectionEnum ASC2
+com.example.petstore.models.DocumentShapes$DirectionEnum: public static final com.example.petstore.models.DocumentShapes$DirectionEnum DESC
+com.example.petstore.models.DocumentShapes$DirectionEnum: public static final com.example.petstore.models.DocumentShapes$DirectionEnum DESC2
 com.example.petstore.models.DocumentShapes$ModeEnum: public java.lang.String getValue()
 com.example.petstore.models.DocumentShapes$ModeEnum: public java.lang.String toString()
 com.example.petstore.models.DocumentShapes$ModeEnum: public static com.example.petstore.models.DocumentShapes$ModeEnum fromValue(java.lang.String)
@@ -3102,6 +3112,7 @@ com.example.petstore.models.DocumentShapes$SignersEnum: public static final com.
 com.example.petstore.models.DocumentShapes: public boolean equals(java.lang.Object)
 com.example.petstore.models.DocumentShapes: public com.example.petstore.models.DocumentShapes$Builder toBuilder()
 com.example.petstore.models.DocumentShapes: public com.example.petstore.models.DocumentShapes()
+com.example.petstore.models.DocumentShapes: public final com.example.petstore.models.DocumentShapes$DirectionEnum direction
 com.example.petstore.models.DocumentShapes: public final com.example.petstore.models.DocumentShapes$ModeEnum mode
 com.example.petstore.models.DocumentShapes: public final java.lang.String validation
 com.example.petstore.models.DocumentShapes: public final java.util.List<java.util.List<com.example.petstore.models.DocumentShapes$SignersEnum>> signers
@@ -4804,6 +4815,7 @@ public final class com.example.petstore.models.Defaults$ModeEnum extends java.la
 public final class com.example.petstore.models.Defaults$ModesEnum extends java.lang.Enum<com.example.petstore.models.Defaults$ModesEnum>
 public final class com.example.petstore.models.Department$Builder
 public final class com.example.petstore.models.DocumentShapes$Builder
+public final class com.example.petstore.models.DocumentShapes$DirectionEnum extends java.lang.Enum<com.example.petstore.models.DocumentShapes$DirectionEnum>
 public final class com.example.petstore.models.DocumentShapes$ModeEnum extends java.lang.Enum<com.example.petstore.models.DocumentShapes$ModeEnum>
 public final class com.example.petstore.models.DocumentShapes$SignersEnum extends java.lang.Enum<com.example.petstore.models.DocumentShapes$SignersEnum>
 public final class com.example.petstore.models.DryFood$Builder

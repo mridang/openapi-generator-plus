@@ -659,16 +659,26 @@ DigestAuthenticator::String? authorization(String method, String requestTarget)
 DigestAuthenticator::bool acceptChallenge(String wwwAuthenticate)
 DigestAuthenticator::static const String defaultPasswordVariable
 DigestAuthenticator::static const String defaultUsernameVariable
-DocumentShapes::DocumentShapes copyWith({Object? signers = copyUnset, Object? mode = copyUnset, Object? validation = copyUnset})
-DocumentShapes::DocumentShapes({List<List<DocumentShapesSignersEnum>>? signers, DocumentShapesModeEnum? mode, String? validation})
+DocumentShapes::DocumentShapes copyWith({Object? signers = copyUnset, Object? mode = copyUnset, Object? validation = copyUnset, Object? direction = copyUnset})
+DocumentShapes::DocumentShapes({List<List<DocumentShapesSignersEnum>>? signers, DocumentShapesModeEnum? mode, String? validation, DocumentShapesDirectionEnum? direction})
 DocumentShapes::DocumentShapes.fromJson(Map<String, dynamic> json)
 DocumentShapes::Map<String, dynamic> toJson()
 DocumentShapes::String toString()
 DocumentShapes::bool ==(Object other)
+DocumentShapes::final DocumentShapesDirectionEnum? direction
 DocumentShapes::final DocumentShapesModeEnum? mode
 DocumentShapes::final List<List<DocumentShapesSignersEnum>>? signers
 DocumentShapes::final String? validation
 DocumentShapes::int get hashCode
+DocumentShapesDirectionEnum::DocumentShapesDirectionEnum(String value)
+DocumentShapesDirectionEnum::String toJson()
+DocumentShapesDirectionEnum::String toString()
+DocumentShapesDirectionEnum::enum value asc
+DocumentShapesDirectionEnum::enum value asc2
+DocumentShapesDirectionEnum::enum value desc
+DocumentShapesDirectionEnum::enum value desc2
+DocumentShapesDirectionEnum::final String value
+DocumentShapesDirectionEnum::static DocumentShapesDirectionEnum fromJson(String value)
 DocumentShapesModeEnum::DocumentShapesModeEnum(String value)
 DocumentShapesModeEnum::String toJson()
 DocumentShapesModeEnum::String toString()
@@ -3511,6 +3521,7 @@ enum Color
 enum Coverage
 enum DefaultsModeEnum
 enum DefaultsModesEnum
+enum DocumentShapesDirectionEnum
 enum DocumentShapesModeEnum
 enum DocumentShapesSignersEnum
 enum EdgeCasesPhaseEnum

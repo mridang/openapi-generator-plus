@@ -1029,13 +1029,29 @@ PetstoreClient.DocumentShapes: conforms to Swift.Equatable
 PetstoreClient.DocumentShapes: conforms to Swift.Hashable
 PetstoreClient.DocumentShapes: conforms to Swift.Sendable
 PetstoreClient.DocumentShapes: conforms to Swift.SendableMetatype
-PetstoreClient.DocumentShapes: func copy(signers: [[DocumentShapesSignersEnum]]?? = .none, mode: DocumentShapesModeEnum?? = .none, validation: String?? = .none) -> DocumentShapes
+PetstoreClient.DocumentShapes: func copy(signers: [[DocumentShapesSignersEnum]]?? = .none, mode: DocumentShapesModeEnum?? = .none, validation: String?? = .none, direction: DocumentShapesDirectionEnum?? = .none) -> DocumentShapes
 PetstoreClient.DocumentShapes: func encode(to: any Encoder) throws
 PetstoreClient.DocumentShapes: init(from: any Decoder) throws
-PetstoreClient.DocumentShapes: init(signers: [[DocumentShapesSignersEnum]]? = nil, mode: DocumentShapesModeEnum? = nil, validation: String? = nil)
+PetstoreClient.DocumentShapes: init(signers: [[DocumentShapesSignersEnum]]? = nil, mode: DocumentShapesModeEnum? = nil, validation: String? = nil, direction: DocumentShapesDirectionEnum? = nil)
+PetstoreClient.DocumentShapes: let direction: DocumentShapesDirectionEnum?
 PetstoreClient.DocumentShapes: let mode: DocumentShapesModeEnum?
 PetstoreClient.DocumentShapes: let signers: [[DocumentShapesSignersEnum]]?
 PetstoreClient.DocumentShapes: let validation: String?
+PetstoreClient.DocumentShapesDirectionEnum: case asc
+PetstoreClient.DocumentShapesDirectionEnum: case asc2
+PetstoreClient.DocumentShapesDirectionEnum: case desc
+PetstoreClient.DocumentShapesDirectionEnum: case desc2
+PetstoreClient.DocumentShapesDirectionEnum: conforms to Swift.CaseIterable
+PetstoreClient.DocumentShapesDirectionEnum: conforms to Swift.CustomStringConvertible
+PetstoreClient.DocumentShapesDirectionEnum: conforms to Swift.Decodable
+PetstoreClient.DocumentShapesDirectionEnum: conforms to Swift.Encodable
+PetstoreClient.DocumentShapesDirectionEnum: conforms to Swift.Equatable
+PetstoreClient.DocumentShapesDirectionEnum: conforms to Swift.Hashable
+PetstoreClient.DocumentShapesDirectionEnum: conforms to Swift.RawRepresentable
+PetstoreClient.DocumentShapesDirectionEnum: conforms to Swift.Sendable
+PetstoreClient.DocumentShapesDirectionEnum: conforms to Swift.SendableMetatype
+PetstoreClient.DocumentShapesDirectionEnum: init?(rawValue: String)
+PetstoreClient.DocumentShapesDirectionEnum: var description: String { get }
 PetstoreClient.DocumentShapesModeEnum: case off
 PetstoreClient.DocumentShapesModeEnum: case on
 PetstoreClient.DocumentShapesModeEnum: conforms to Swift.CaseIterable
@@ -4818,6 +4834,7 @@ PetstoreClient: enum ConfigurationError
 PetstoreClient: enum Coverage
 PetstoreClient: enum DefaultsModeEnum
 PetstoreClient: enum DefaultsModesEnum
+PetstoreClient: enum DocumentShapesDirectionEnum
 PetstoreClient: enum DocumentShapesModeEnum
 PetstoreClient: enum DocumentShapesSignersEnum
 PetstoreClient: enum EdgeCasesPhaseEnum

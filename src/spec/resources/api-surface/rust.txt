@@ -230,6 +230,7 @@ enum petstore::models::Color
 enum petstore::models::Coverage
 enum petstore::models::DefaultsModeEnum
 enum petstore::models::DefaultsModesEnum
+enum petstore::models::DocumentShapesDirectionEnum
 enum petstore::models::DocumentShapesModeEnum
 enum petstore::models::DocumentShapesSignersEnum
 enum petstore::models::EdgeCasesPhaseEnum
@@ -864,6 +865,7 @@ field petstore::models::DefaultsMeasure::i64: Option<i64>
 field petstore::models::DefaultsMeasure::string: Option<String>
 field petstore::models::Department::lead: Option<Box<petstore::models::Employee>>
 field petstore::models::Department::name: String
+field petstore::models::DocumentShapes::direction: Option<petstore::models::DocumentShapesDirectionEnum>
 field petstore::models::DocumentShapes::mode: Option<petstore::models::DocumentShapesModeEnum>
 field petstore::models::DocumentShapes::signers: Option<Vec<Vec<petstore::models::DocumentShapesSignersEnum>>>
 field petstore::models::DocumentShapes::validation: Option<String>
@@ -2374,6 +2376,7 @@ fn petstore::models::Department::new(String) -> Self
 fn petstore::models::Department::with_lead(self, Box<petstore::models::Employee>) -> Self
 fn petstore::models::Department::with_name(self, String) -> Self
 fn petstore::models::DocumentShapes::new() -> Self
+fn petstore::models::DocumentShapes::with_direction(self, petstore::models::DocumentShapesDirectionEnum) -> Self
 fn petstore::models::DocumentShapes::with_mode(self, petstore::models::DocumentShapesModeEnum) -> Self
 fn petstore::models::DocumentShapes::with_signers(self, Vec<Vec<petstore::models::DocumentShapesSignersEnum>>) -> Self
 fn petstore::models::DocumentShapes::with_validation(self, String) -> Self
@@ -2931,6 +2934,7 @@ impl Clone for petstore::models::DefaultsModeEnum
 impl Clone for petstore::models::DefaultsModesEnum
 impl Clone for petstore::models::Department
 impl Clone for petstore::models::DocumentShapes
+impl Clone for petstore::models::DocumentShapesDirectionEnum
 impl Clone for petstore::models::DocumentShapesModeEnum
 impl Clone for petstore::models::DocumentShapesSignersEnum
 impl Clone for petstore::models::DryFood
@@ -3298,6 +3302,7 @@ impl Debug for petstore::models::DefaultsModeEnum
 impl Debug for petstore::models::DefaultsModesEnum
 impl Debug for petstore::models::Department
 impl Debug for petstore::models::DocumentShapes
+impl Debug for petstore::models::DocumentShapesDirectionEnum
 impl Debug for petstore::models::DocumentShapesModeEnum
 impl Debug for petstore::models::DocumentShapesSignersEnum
 impl Debug for petstore::models::DryFood
@@ -3557,6 +3562,7 @@ impl Default for petstore::models::DefaultsModeEnum
 impl Default for petstore::models::DefaultsModesEnum
 impl Default for petstore::models::Department
 impl Default for petstore::models::DocumentShapes
+impl Default for petstore::models::DocumentShapesDirectionEnum
 impl Default for petstore::models::DocumentShapesModeEnum
 impl Default for petstore::models::DocumentShapesSignersEnum
 impl Default for petstore::models::DryFood
@@ -3729,6 +3735,7 @@ impl Display for petstore::models::Availability
 impl Display for petstore::models::Color
 impl Display for petstore::models::Coverage
 impl Display for petstore::models::DefaultsModeEnum
+impl Display for petstore::models::DocumentShapesDirectionEnum
 impl Display for petstore::models::DocumentShapesModeEnum
 impl Display for petstore::models::EdgeCasesPhaseEnum
 impl Display for petstore::models::FulfilmentState
@@ -3776,6 +3783,7 @@ impl Eq for petstore::models::DefaultsModeEnum
 impl Eq for petstore::models::DefaultsModesEnum
 impl Eq for petstore::models::Department
 impl Eq for petstore::models::DocumentShapes
+impl Eq for petstore::models::DocumentShapesDirectionEnum
 impl Eq for petstore::models::DocumentShapesModeEnum
 impl Eq for petstore::models::DocumentShapesSignersEnum
 impl Eq for petstore::models::EdgeCasesPhaseEnum
@@ -3971,6 +3979,7 @@ impl Hash for petstore::models::DefaultsModeEnum
 impl Hash for petstore::models::DefaultsModesEnum
 impl Hash for petstore::models::Department
 impl Hash for petstore::models::DocumentShapes
+impl Hash for petstore::models::DocumentShapesDirectionEnum
 impl Hash for petstore::models::DocumentShapesModeEnum
 impl Hash for petstore::models::DocumentShapesSignersEnum
 impl Hash for petstore::models::EdgeCasesPhaseEnum
@@ -4101,6 +4110,7 @@ impl PartialEq for petstore::models::DefaultsModeEnum
 impl PartialEq for petstore::models::DefaultsModesEnum
 impl PartialEq for petstore::models::Department
 impl PartialEq for petstore::models::DocumentShapes
+impl PartialEq for petstore::models::DocumentShapesDirectionEnum
 impl PartialEq for petstore::models::DocumentShapesModeEnum
 impl PartialEq for petstore::models::DocumentShapesSignersEnum
 impl PartialEq for petstore::models::DryFood
@@ -4270,6 +4280,7 @@ impl StructuralPartialEq for petstore::models::DefaultsModeEnum
 impl StructuralPartialEq for petstore::models::DefaultsModesEnum
 impl StructuralPartialEq for petstore::models::Department
 impl StructuralPartialEq for petstore::models::DocumentShapes
+impl StructuralPartialEq for petstore::models::DocumentShapesDirectionEnum
 impl StructuralPartialEq for petstore::models::DocumentShapesModeEnum
 impl StructuralPartialEq for petstore::models::DocumentShapesSignersEnum
 impl StructuralPartialEq for petstore::models::DryFood
@@ -4598,6 +4609,7 @@ impl serde::Serialize for petstore::models::DefaultsModeEnum
 impl serde::Serialize for petstore::models::DefaultsModesEnum
 impl serde::Serialize for petstore::models::Department
 impl serde::Serialize for petstore::models::DocumentShapes
+impl serde::Serialize for petstore::models::DocumentShapesDirectionEnum
 impl serde::Serialize for petstore::models::DocumentShapesModeEnum
 impl serde::Serialize for petstore::models::DocumentShapesSignersEnum
 impl serde::Serialize for petstore::models::DryFood
@@ -4754,6 +4766,7 @@ impl<'de> serde::Deserialize<'de> for petstore::models::DefaultsModeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::DefaultsModesEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::Department
 impl<'de> serde::Deserialize<'de> for petstore::models::DocumentShapes
+impl<'de> serde::Deserialize<'de> for petstore::models::DocumentShapesDirectionEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::DocumentShapesModeEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::DocumentShapesSignersEnum
 impl<'de> serde::Deserialize<'de> for petstore::models::DryFood
@@ -5492,6 +5505,10 @@ variant petstore::models::DefaultsModeEnum::Medium
 variant petstore::models::DefaultsModesEnum::High
 variant petstore::models::DefaultsModesEnum::Low
 variant petstore::models::DefaultsModesEnum::Medium
+variant petstore::models::DocumentShapesDirectionEnum::ASC
+variant petstore::models::DocumentShapesDirectionEnum::Asc2
+variant petstore::models::DocumentShapesDirectionEnum::DESC
+variant petstore::models::DocumentShapesDirectionEnum::Desc2
 variant petstore::models::DocumentShapesModeEnum::Off
 variant petstore::models::DocumentShapesModeEnum::On
 variant petstore::models::DocumentShapesSignersEnum::Email

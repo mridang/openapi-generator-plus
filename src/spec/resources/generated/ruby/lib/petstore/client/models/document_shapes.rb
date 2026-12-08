@@ -68,11 +68,38 @@ module Petstore::Client
         end
       end
 
+      # Allowed values of the direction property.
+      class DirectionEnum
+        ASC = 'ASC'
+        DESC = 'DESC'
+        ASC2 = 'asc'
+        DESC2 = 'desc'
+
+        # Frozen set of all allowed values, used for validation.
+        VALUES = [ASC, DESC, ASC2, DESC2].freeze
+
+        def self.all_vars
+          VALUES
+        end
+
+        # Validate that +value+ is a recognized enum value.
+        #
+        # @param value [Object] the value to validate
+        # @return [Object] the value, if valid
+        # @raise [ArgumentError] if +value+ is not in {VALUES}
+        def self.validate!(value)
+          return value if value.nil? || VALUES.include?(value)
+
+          raise ArgumentError, "Unknown enum value for DocumentShapes::DirectionEnum: #{value.inspect} (allowed: #{VALUES.inspect})"
+        end
+      end
+
       # Attribute mapping from ruby-style variable name to JSON key.
       ATTRIBUTE_MAP = {
         signers: 'signers',
         mode: 'mode',
-        validation: 'validation'
+        validation: 'validation',
+        direction: 'direction'
       }.freeze
 
       # Inverse mapping from JSON key to ruby attribute name.
@@ -84,7 +111,8 @@ module Petstore::Client
       OPENAPI_TYPES = {
         signers: 'Array<Array<DocumentShapes::SignersEnum>>',
         mode: 'DocumentShapes::ModeEnum',
-        validation: 'String'
+        validation: 'String',
+        direction: 'DocumentShapes::DirectionEnum'
       }.freeze
 
       # Per-attribute OpenAPI `format` for properties whose wire form
@@ -163,6 +191,8 @@ module Petstore::Client
       # A regular expression used for validation.
       # @example (^[a-zA-Z0-9._%+-]+)
       attribute :validation, Types::Any.optional.meta(omittable: true)
+      # The sort direction of the matching documents.
+      attribute :direction, Types::Any.optional.meta(omittable: true)
     end
   end
 end
