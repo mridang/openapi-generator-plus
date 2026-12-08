@@ -77,6 +77,7 @@
           <effort>Max</effort>
           <threshold>Low</threshold>
           <xmlOutput>true</xmlOutput>
+          <maxHeap>2048</maxHeap>
           <failOnError>true</failOnError>
           <excludeFilterFile>${project.basedir}/spotbugs.xml</excludeFilterFile>
           <plugins>
