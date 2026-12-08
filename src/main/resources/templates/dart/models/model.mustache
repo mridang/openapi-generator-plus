@@ -1361,6 +1361,17 @@ class {{classname}} {
 
   /// Creates a [{{classname}}] from a JSON value.
   factory {{classname}}.fromJson(Object? json) {
+{{^discriminator}}
+{{#composedSchemas}}
+{{#oneOf}}
+{{#vendorExtensions.dartScalarVariant}}
+    try {
+      return {{classname}}({{{vendorExtensions.dartVariantDecode}}});
+    } catch (_) {}
+{{/vendorExtensions.dartScalarVariant}}
+{{/oneOf}}
+{{/composedSchemas}}
+{{/discriminator}}
     if (json is! Map<String, dynamic>) {
       throw SerializationException('Data does not match any oneOf schemas for {{classname}}');
     }
@@ -1397,9 +1408,11 @@ class {{classname}} {
 {{^discriminator}}
 {{#composedSchemas}}
 {{#oneOf}}
+{{^vendorExtensions.dartScalarVariant}}
     try {
       return {{classname}}({{{vendorExtensions.dartVariantDecode}}});
     } catch (_) {}
+{{/vendorExtensions.dartScalarVariant}}
 {{/oneOf}}
 {{/composedSchemas}}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant

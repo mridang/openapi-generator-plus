@@ -629,6 +629,76 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  void anInlineEnumArrayCopiedIntoAnAllOfModelKeepsTheNameOfItsOwnModel(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.0.0\n"
+            + "info:\n  title: Modes\n  version: '1'\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n"
+            + "    Tagged:\n      type: object\n      properties:\n        modes:\n"
+            + "          type: array\n          items:\n            type: string\n"
+            + "            enum: [low, high]\n"
+            + "    Wrapper:\n      type: object\n      properties:\n        inner:\n"
+            + "          allOf:\n            - $ref: '#/components/schemas/Tagged'\n"
+            + "            - type: object\n              properties:\n"
+            + "                extra: {type: string}\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "modes", "skipFormatter", "true"), out, spec.toString());
+    final String tagged = Files.readString(out.resolve("lib/src/models/tagged.dart"));
+    assertThat(tagged).contains("TaggedModesEnum.fromJson(e as String)");
+    assertThat(tagged).doesNotContain("WrapperInner");
+  }
+
+  @Test
+  void aOneOfWithAStringVariantDecodesItBeforeTheMapGuard(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.0.0\n"
+            + "info:\n  title: Labels\n  version: '1'\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n"
+            + "    LabelOrNote:\n      oneOf:\n"
+            + "        - type: string\n"
+            + "        - $ref: '#/components/schemas/Note'\n"
+            + "    Note:\n      type: object\n      properties:\n        text: {type: string}\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "labels", "skipFormatter", "true"), out, spec.toString());
+    final String union = Files.readString(out.resolve("lib/src/models/label_or_note.dart"));
+    assertThat(union).doesNotContain("String.fromJson");
+    assertThat(union).contains("LabelOrNote(((Object? e) => e as String)(json))");
+    assertThat(union.indexOf("e as String)(json)"))
+        .isLessThan(union.indexOf("json is! Map<String, dynamic>"));
+  }
+
+  @Test
+  void aScalarVariantIsDecodedFromItsJsonValueNotThroughFromJson() {
+    final CodegenProperty text = new CodegenProperty();
+    text.dataType = "String";
+    text.isPrimitiveType = true;
+
+    assertThat(BetterDartCodegen.isScalarVariant(text)).isTrue();
+    assertThat(BetterDartCodegen.variantDecode(text)).isEqualTo("((Object? e) => e as String)(json)");
+  }
+
+  @Test
+  void aReferencedEnumVariantIsDecodedThroughItsOwnFromJsonWithAStringValue() {
+    final CodegenProperty status = new CodegenProperty();
+    status.dataType = "Status";
+    status.isEnumRef = true;
+
+    assertThat(BetterDartCodegen.isScalarVariant(status)).isTrue();
+    assertThat(BetterDartCodegen.variantDecode(status))
+        .isEqualTo("((Object? e) => Status.fromJson(e as String))(json)");
+  }
+
+  @Test
   void aOneOfWithADiscriminatorButNoMappingDeclaresNoPrivateConstructor(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");

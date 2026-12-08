@@ -1352,6 +1352,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 }
                 for (final CodegenProperty variant : model.getComposedSchemas().getOneOf()) {
                     variant.vendorExtensions.put("dartVariantDecode", variantDecode(variant));
+                    variant.vendorExtensions.put("dartScalarVariant", isScalarVariant(variant));
                 }
             }
         }
@@ -1359,14 +1360,39 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /**
      * The expression that decodes a oneOf variant from {@code json}. A map variant decodes through
-     * {@code deserializeMap} with the element decoder of its values; any other variant through its
-     * own {@code fromJson}.
+     * {@code deserializeMap} with the element decoder of its values. A scalar or array variant
+     * (a string, an enum, a date, an array) is decoded from its JSON value through the shared
+     * element decoder, so {@code String} is never asked for a {@code fromJson}. Any other variant
+     * is a model, decoded through its own {@code fromJson}.
      */
     static String variantDecode(final CodegenProperty variant) {
-        if (!variant.isMap) {
-            return variant.dataType + ".fromJson(json)";
+        if (variant.isMap) {
+            return "deserializeMap(json, " + elementDecoder(variant.items) + ")";
         }
-        return "deserializeMap(json, " + elementDecoder(variant.items) + ")";
+        if (isScalarVariant(variant)) {
+            return "(" + elementDecoder(variant) + ")(json)";
+        }
+        return variant.dataType + ".fromJson(json)";
+    }
+
+    /**
+     * Whether a oneOf variant is decoded from its JSON value rather than from a JSON object, so the
+     * union tries it before it requires a {@code Map} (the union's {@code fromJson} guard). A map
+     * is decoded from a map and is not one of these.
+     */
+    static boolean isScalarVariant(final CodegenProperty variant) {
+        if (variant.isMap) {
+            return false;
+        }
+        return variant.isArray
+                || variant.isByteArray
+                || variant.isEnum
+                || variant.isEnumRef
+                || variant.isDateTime
+                || variant.isDate
+                || variant.isUuid
+                || variant.isPrimitiveType
+                || Boolean.TRUE.equals(variant.vendorExtensions.get("isDuration"));
     }
 
     /**
