@@ -1277,7 +1277,7 @@ public sealed class TestHueConverter : System.Text.Json.Serialization.JsonConver
 {
     public override TestHue Read(
         ref System.Text.Json.Utf8JsonReader reader,
-        Type typeToConvert,
+        {{builtin.Type}} typeToConvert,
         System.Text.Json.JsonSerializerOptions options)
     {
         return reader.GetString() switch

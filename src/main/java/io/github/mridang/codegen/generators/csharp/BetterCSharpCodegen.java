@@ -61,7 +61,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 "Task", "global::System.Threading.Tasks.Task",
                 "Stream", "global::System.IO.Stream",
                 "Uri", "global::System.Uri",
-                "File", "global::System.IO.File");
+                "File", "global::System.IO.File",
+                "Type", "global::System.Type");
     }
 
     /**

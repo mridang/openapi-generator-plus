@@ -7741,7 +7741,7 @@ public sealed class MultipartShadeConverter : System.Text.Json.Serialization.Jso
 {
     public override MultipartShade Read(
         ref System.Text.Json.Utf8JsonReader reader,
-        Type typeToConvert,
+        {{builtin.Type}} typeToConvert,
         System.Text.Json.JsonSerializerOptions options) => MultipartShade.Red;
 
     public override void Write(

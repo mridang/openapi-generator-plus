@@ -30,7 +30,7 @@ public enum {{classname}}
 /// </summary>
 internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
 {
-    public override {{classname}} Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override {{classname}} Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.Number)
         {

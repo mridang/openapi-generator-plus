@@ -41,7 +41,7 @@ public enum {{classname}}
 /// </summary>
 internal sealed class {{classname}}Converter : JsonConverter<{{classname}}>
 {
-    public override {{classname}} Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override {{classname}} Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         {{{vendorExtensions.enumRawType}}}? value = System.Text.Json.JsonSerializer.Deserialize<{{{vendorExtensions.enumRawType}}}>(ref reader, options);
         return value switch
@@ -106,7 +106,7 @@ public abstract record {{classname}}
 {
     private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
-        public override {{classname}}? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override {{classname}}? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
@@ -217,7 +217,7 @@ public class {{classname}}(object value) : IEquatable<{{classname}}>, global::{{
 
     private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
-        public override {{classname}}? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override {{classname}}? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
@@ -353,7 +353,7 @@ public class {{classname}} : IEquatable<{{classname}}>
 
     private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
-        public override {{classname}}? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override {{classname}}? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
         {
             using JsonDocument doc = JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();
@@ -511,7 +511,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// </summary>
     private sealed class {{enumName}}Converter : JsonConverter<{{enumName}}>
     {
-        public override {{enumName}} Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+        public override {{enumName}} Read(ref System.Text.Json.Utf8JsonReader reader, {{builtin.Type}} typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
             {{{vendorExtensions.enumRawType}}}? value = System.Text.Json.JsonSerializer.Deserialize<{{{vendorExtensions.enumRawType}}}>(ref reader, options);
             return value switch
@@ -848,7 +848,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// </summary>
     private sealed class {{enumName}}Converter : JsonConverter<{{enumName}}>
     {
-        public override {{enumName}} Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+        public override {{enumName}} Read(ref System.Text.Json.Utf8JsonReader reader, {{builtin.Type}} typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
             {{{vendorExtensions.enumRawType}}}? value = System.Text.Json.JsonSerializer.Deserialize<{{{vendorExtensions.enumRawType}}}>(ref reader, options);
             return value switch
