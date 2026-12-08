@@ -27,6 +27,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
+import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
 
@@ -688,22 +689,74 @@ class BetterPHPCodegenTest {
         assertNull(codegen.lineLengthDirectives("README.md"));
     }
   @Test
-  void aListParameterIsDocumentedWithItsItemTypeAsTheDsGeneric() {
-    final CodegenProperty item = new CodegenProperty();
-    item.dataType = "\\DiscordHttpApiPreview\\Models\\Thing";
-    final CodegenParameter list = new CodegenParameter();
-    list.isArray = true;
-    list.dataType = "\\Ds\\Vector";
-    list.items = item;
+  void aPropertyListIsDocumentedWithItsItemTypeAsTheDsGeneric() {
     assertEquals("\\Ds\\Vector<\\DiscordHttpApiPreview\\Models\\Thing>",
-        BetterPHPCodegen.phpDocParamType(list));
+        new BetterPHPCodegen().docArrayType("\\DiscordHttpApiPreview\\Models\\Thing", "\\Ds\\Vector", false));
   }
 
   @Test
-  void aBareDsParameterGetsTheDefaultGenerics() {
-    final CodegenParameter map = new CodegenParameter();
-    map.dataType = "\\Ds\\Map";
-    assertEquals("\\Ds\\Map<array-key, mixed>", BetterPHPCodegen.phpDocParamType(map));
+  void aBareDsLeafGetsTheDefaultGenerics() {
+    assertEquals("\\Ds\\Map<array-key, mixed>",
+        new BetterPHPCodegen().docLeafType("\\Ds\\Map", new HashMap<>()));
+  }
+
+  @Test
+  void anOptionsFieldListIsDocumentedAsAPlainList() {
+    assertEquals("list<string>", new BetterPHPCodegen().docArrayType("string", "array", true));
+  }
+
+  @Test
+  void anOptionsFieldMapIsDocumentedAsAPlainArray() {
+    assertEquals("array<string, string>", new BetterPHPCodegen().docMapType("string", true));
+  }
+
+  @Test
+  void aPlainTagValueIsWrittenAsItIs() {
+    assertEquals("email", BetterPHPCodegen.phpDocTagValue("email"));
+  }
+
+  @Test
+  void aRegularExpressionTagValueIsQuotedSoPhpstanReadsText() {
+    assertEquals("\"(^[a-zA-Z0-9._%+-]+)\"", BetterPHPCodegen.phpDocTagValue("(^[a-zA-Z0-9._%+-]+)"));
+  }
+
+  @Test
+  void aSpacedTagValueIsWrittenAsItIs() {
+    assertEquals("sold Sold pets", BetterPHPCodegen.phpDocTagValue("sold Sold pets"));
+  }
+
+  @Test
+  void aQuoteInAParenthesisedTagValueIsEscapedInsideTheQuotes() {
+    assertEquals("\"(\\\"a\\\") b\"", BetterPHPCodegen.phpDocTagValue("(\"a\") b"));
+  }
+
+  @Test
+  void anArrayOfArraysOfAnInlineEnumNamesTheEnumAtTheInnermostItem() {
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    codegen.setModelPackage("Models");
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Document";
+    final Map<String, Object> values = Map.of("values", List.of("email"));
+    final CodegenProperty leaf = new CodegenProperty();
+    leaf.dataType = "string";
+    leaf.allowableValues = values;
+    final CodegenProperty inner = new CodegenProperty();
+    inner.isArray = true;
+    inner.isContainer = true;
+    inner.dataType = "\\Ds\\Vector";
+    inner.items = leaf;
+    inner.allowableValues = values;
+    final CodegenProperty outer = new CodegenProperty();
+    outer.isArray = true;
+    outer.isContainer = true;
+    outer.isEnum = true;
+    outer.enumName = "Signers";
+    outer.dataType = "\\Ds\\Vector";
+    outer.items = inner;
+    codegen.postProcessModelProperty(model, outer);
+    assertEquals("\\Models\\DocumentSigners", leaf.dataType);
+    assertTrue(leaf.isEnumRef);
+    assertEquals("\\Ds\\Vector", inner.dataType);
   }
 
     /* Import derivation (issue #297): the model and enum source files of the SDK. */

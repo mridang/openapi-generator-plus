@@ -32,6 +32,10 @@ module Petstore::Client
     # @return [::Petstore::Client::Api::AdoptionsApi]
     attr_reader :adoptions
 
+    # API operations for the DocumentsApi group.
+    # @return [::Petstore::Client::Api::DocumentsApi]
+    attr_reader :documents
+
     # API operations for the HealthApi group.
     # @return [::Petstore::Client::Api::HealthApi]
     attr_reader :health
@@ -126,6 +130,7 @@ module Petstore::Client
         .call_hook(call_hook)
         .build
       @adoptions = Api::AdoptionsApi.new(api_client, config, authenticator, schemes)
+      @documents = Api::DocumentsApi.new(api_client, config, authenticator, schemes)
       @health = Api::HealthApi.new(api_client, config, authenticator, schemes)
       @pet = Api::PetApi.new(api_client, config, authenticator, schemes)
       @problems = Api::ProblemsApi.new(api_client, config, authenticator, schemes)

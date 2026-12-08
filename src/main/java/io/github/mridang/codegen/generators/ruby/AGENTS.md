@@ -181,6 +181,12 @@ Why: one rule across the twelve; the multipart filename form is the go/php/rust 
 Where: `base_api.mustache`, `object_serializer.mustache`.
 Test: `base_api_test`, `object_serializer_test`.
 
+### RBS documentation types (D263, #304)
+
+Rule: an RBS type is `vendorExtensions.docType`, computed by the shared pass and spelled with square brackets (`Array[T]`, `Set[T]`, `Hash[String, T]`); a leaf is its RBS type, or the enum class the model declares for an inline enum array. An enum class's member type is the scalar at the innermost item (`String`), never the array type, so an array of arrays of an enum keeps a `String` member and the nested type on the property.
+Where: `BetterRubyCodegen` (`docArrayType`, `docMapType`, `docLeafType`, `postProcessModelProperty`, `optionRbsType`), `models/model_rbs.mustache`.
+Test: `BetterRubyCodegenTest`, `AbstractBetterCodegenTest`; the petstore fixture `DocumentShapes` (an array of arrays of an inline enum) and `searchDocuments`.
+
 ### Literals, doc prose and escaping (D40, D41, D44, D45, D46, D43)
 Rule: spec strings in code are single-quoted literals with only `\\` and `\'` escaped (`toDefaultValue`, `toRubyStringLiteral`); enum string values escape only `\\` and `\'` and keep control characters raw (`escapesEnumControlCharacters`); the `escapeUnsafeCharacters` override that rewrote `#{` is removed and the gemspec description uses `lambda.stringLiteral`; enum arrays are emitted as quoted arrays, not `%w[]`; model docs use `lambda.unescapeDocComment`/`rubyDocComment` so `"` is not JSON-escaped; digit-leading names get an `n` prefix; properties keep `and`, `or`, `not`, `return` plain (`PLAIN_PROPERTY_KEYWORDS`) while parameters escape every keyword; the model-name collision set includes `Types`.
 Why: a literal must evaluate to the spec's bytes; a keyword is legal as an attribute reader but not as a keyword argument.

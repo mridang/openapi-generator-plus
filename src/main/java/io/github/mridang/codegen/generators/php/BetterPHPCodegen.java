@@ -609,6 +609,50 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * An Options field is documented with the plain list or map its native {@code array} type is;
+     * a property, a path or a body parameter with the collection class it is declared as.
+     */
+    @Override
+    protected String docArrayType(String item, @Nullable String container, boolean parameter) {
+        if (parameter) {
+            return "list<" + item + ">";
+        }
+        return (container != null && container.contains("Set") ? "\\Ds\\Set<" : "\\Ds\\Vector<") + item + ">";
+    }
+
+    @Override
+    protected String docMapType(String value, boolean parameter) {
+        return parameter ? "array<string, " + value + ">" : "\\Ds\\Map<string, " + value + ">";
+    }
+
+    @Override
+    protected String docLeafType(@Nullable String dataType, Map<String, Object> vendorExtensions) {
+        return withDsGenerics(dataType == null ? "mixed" : dataType);
+    }
+
+    /** A {@code @example} value PHPStan reads as a path or a type, quoted unless it is one plain token. */
+    @Override
+    protected String docTagValue(@Nullable String text) {
+        return phpDocTagValue(super.docTagValue(text));
+    }
+
+    /**
+     * Quotes a doc tag value that begins with a parenthesis. PHPStan reads the value after
+     * {@code @example} as a path, a URI or a type, and rejects a parenthesised regular expression
+     * such as {@code (^[a-z]+)} as a type, while the quoted form is read as text. Every other value
+     * is written as it is.
+     *
+     * @param value the value, already escaped for a comment
+     * @return the value as PHPStan reads it
+     */
+    static String phpDocTagValue(String value) {
+        if (!value.startsWith("(")) {
+            return value;
+        }
+        return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    }
+
+    /**
      * Adds the php-only data the constraint validator (D189) needs to each entry the shared
      * {@code ConstraintChecks} computed: {@code phpNullable} on a property whose declared PHP type
      * admits {@code null} (the same rule as {@code model_var_type.mustache}, so the validator never
@@ -1937,7 +1981,9 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             param.put("paramName", p.paramName);
             final String fileType = multipartFileType(op, p);
             final String phpType = fileType == null ? resolvePhpType(p) : (p.isArray ? "array" : fileType);
-            final String phpDocType = fileType == null ? resolvePhpDocType(p) : (p.isArray ? fileType + "[]" : fileType);
+            final String phpDocType = fileType == null
+                    ? String.valueOf(p.vendorExtensions.get("docType"))
+                    : (p.isArray ? fileType + "[]" : fileType);
             param.put("phpType", phpType);
             /* mixed already includes null, so a nullable mixed option is written without the ? marker. */
             param.put("untypedMixed", "mixed".equals(phpType));
@@ -2133,69 +2179,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Returns a PHPDoc-specific type string that is more
-     * descriptive than the native PHP type hint. For arrays,
-     * returns {@code ItemType[]}; for maps, returns
-     * {@code array<string, ValueType>}; for scalars, returns
-     * the data type unchanged. This ensures {@code @var}
-     * annotations add useful type information beyond what
-     * PHP's native {@code array} hint conveys.
-     */
-    private static String resolvePhpDocType(CodegenParameter p) {
-        if (p.isArray && p.items != null) {
-            return withDsGenerics(p.items.dataType) + "[]";
-        }
-        if (p.isMap) {
-            return "array<string, " + resolveMapValueType(p) + ">";
-        }
-        return withDsGenerics(p.dataType);
-    }
-
-    /**
-     * Resolves the PHPDoc value type for a map parameter
-     * ({@code additionalProperties: {...}}). The schema's value type can live
-     * on one of several fields depending on how openapi-generator built the
-     * parameter:
-     *
-     * <ul>
-     *   <li>For a plain map query/body param ({@code updateParameterForMap}),
-     *       {@code items} is the value schema, so {@code items.dataType} (e.g.
-     *       {@code string}) is the value type.</li>
-     *   <li>For a {@code style: deepObject} query param,
-     *       {@code DefaultCodegen} overwrites {@code items} with the whole map
-     *       schema (whose own {@code dataType} is the container placeholder
-     *       {@code \Ds\Map}), and the real value schema is nested one level
-     *       deeper on {@code items.additionalProperties}. Without unwrapping
-     *       this we would emit the container placeholder
-     *       {@code \Ds\Map<array-key, mixed>} as the value type instead of the
-     *       declared scalar.</li>
-     *   <li>{@code additionalProperties} directly on the parameter is honoured
-     *       when present.</li>
-     * </ul>
-     *
-     * Falls back to {@code mixed} only when no value schema can be located.
-     */
-    private static String resolveMapValueType(CodegenParameter p) {
-        // Param-level additionalProperties (the map's value schema) wins when set.
-        if (p.additionalProperties != null && p.additionalProperties.dataType != null) {
-            return withDsGenerics(p.additionalProperties.dataType);
-        }
-        if (p.items != null) {
-            // deepObject case: items is the map schema itself, the value schema
-            // is one level deeper on items.additionalProperties. Resolving from
-            // items.dataType here would leak the \Ds\Map container placeholder.
-            if (p.items.additionalProperties != null
-                    && p.items.additionalProperties.dataType != null) {
-                return withDsGenerics(p.items.additionalProperties.dataType);
-            }
-            if (p.items.dataType != null) {
-                return withDsGenerics(p.items.dataType);
-            }
-        }
-        return "mixed";
-    }
-
-    /**
      * Appends the default generic type arguments to a bare {@code \Ds\*}
      * container type so the PHPDoc satisfies PHPStan's {@code
      * missingType.generics} rule at the default strict level. A bare
@@ -2286,18 +2269,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * The PHPDoc type of a path or body parameter: a list is its container with the item's
-     * PHPDoc type as its generic argument, and every other type gets the default generics of
-     * its bare {@code \Ds\*} container.
-     */
-    static String phpDocParamType(final CodegenParameter p) {
-        if (p.isArray && p.items != null && p.dataType != null && !p.dataType.contains("<")) {
-            return withDsGenerics(p.dataType + "<" + phpDocItemType(p.items) + ">");
-        }
-        return withDsGenerics(p.dataType);
-    }
-
-    /**
      * Recursive worker for {@link #phpDocReturnType(String, CodegenProperty)}
      * that produces the un-{@code withDsGenerics}-normalised PHPDoc string for a
      * single property, wrapping array elements and map values in their generic
@@ -2327,10 +2298,15 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         final String enumType = markInlineEnumArray(model, property);
         if (enumType != null) {
             final String qualified = "\\" + modelPackage + "\\" + enumType;
-            property.items.isEnumRef = true;
-            property.items.isPrimitiveType = false;
-            property.items.dataType = qualified;
-            property.items.baseType = qualified;
+            /* The enum is the innermost item, so an array of arrays of the enum names it at that depth. */
+            CodegenProperty leaf = property.items;
+            while (leaf.items != null && (leaf.isArray || leaf.isMap)) {
+                leaf = leaf.items;
+            }
+            leaf.isEnumRef = true;
+            leaf.isPrimitiveType = false;
+            leaf.dataType = qualified;
+            leaf.baseType = qualified;
         }
     }
 
@@ -2498,14 +2474,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
                     // The path and body parameters print their PHPDoc type with the same
                     // generics as the return type, so a \Ds\Vector parameter is documented
                     // as \Ds\Vector<Item> and PHPStan sees the element type.
-                    final List<CodegenParameter> documented = new ArrayList<>(op.allParams);
-                    documented.addAll(op.pathParams);
-                    if (op.bodyParam != null) {
-                        documented.add(op.bodyParam);
-                    }
-                    for (final CodegenParameter p : documented) {
-                        p.vendorExtensions.put("phpDocType", phpDocParamType(p));
-                    }
                     final String phpDoc = phpDocReturnType(op.returnType, op.returnProperty);
                     if (phpDoc != null) {
                         op.vendorExtensions.put("phpDocReturnType", phpDoc);
@@ -2522,6 +2490,22 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             }
         }
         final OperationsMap processed = super.postProcessOperationsWithModels(objs, allModels);
+        // The shared pass computes vendorExtensions.docType for every parameter, so the PHPDoc type of a
+        // path, body or all-parameters entry is copied from it once that pass has run.
+        final Map<String, Object> docOperations = (Map<String, Object>) processed.get("operations");
+        final List<CodegenOperation> docOps = docOperations == null
+                ? null
+                : (List<CodegenOperation>) docOperations.get("operation");
+        for (final CodegenOperation op : docOps == null ? List.<CodegenOperation>of() : docOps) {
+            final List<CodegenParameter> documented = new ArrayList<>(op.allParams);
+            documented.addAll(op.pathParams);
+            if (op.bodyParam != null) {
+                documented.add(op.bodyParam);
+            }
+            for (final CodegenParameter p : documented) {
+                p.vendorExtensions.put("phpDocType", p.vendorExtensions.get("docType"));
+            }
+        }
         // Lift hasServerTypeDefs to the template root so the api template can
         // emit a file-level phpcs:ignoreFile directive before the namespace
         // declaration. Per-operation server overrides emit co-located

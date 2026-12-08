@@ -161,6 +161,7 @@ describe 'Client' do
     client = Petstore::Client::Petstore.new(authenticator)
 
     _(client.adoptions).wont_be_nil
+    _(client.documents).wont_be_nil
     _(client.health).wont_be_nil
     _(client.pet).wont_be_nil
     _(client.problems).wont_be_nil
@@ -511,6 +512,13 @@ describe 'Client' do
     _(listed).must_include 'upload_adoption_contract_with_http_info'
     _(group).must_respond_to :upload_adoption_contract
     _(group).must_respond_to :upload_adoption_contract_with_http_info
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'documents_api.rbs')).fetch(0))
+    listed = interface_methods(source, '_DocumentsApiInterface')
+    group = Petstore::Client::Api::DocumentsApi.new(nil, TEST_CONFIGURATION)
+    _(listed).must_include 'search_documents'
+    _(listed).must_include 'search_documents_with_http_info'
+    _(group).must_respond_to :search_documents
+    _(group).must_respond_to :search_documents_with_http_info
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'health_api.rbs')).fetch(0))
     listed = interface_methods(source, '_HealthApiInterface')
     group = Petstore::Client::Api::HealthApi.new(nil, TEST_CONFIGURATION)
@@ -882,6 +890,9 @@ describe 'Client' do
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'adoptions_api.rbs')).fetch(0))
     _(interface_methods(source, '_AdoptionsApiInterface'))
       .must_equal Petstore::Client::Api::AdoptionsApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'documents_api.rbs')).fetch(0))
+    _(interface_methods(source, '_DocumentsApiInterface'))
+      .must_equal Petstore::Client::Api::DocumentsApi.public_instance_methods(false).map(&:to_s).sort
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'health_api.rbs')).fetch(0))
     _(interface_methods(source, '_HealthApiInterface'))
       .must_equal Petstore::Client::Api::HealthApi.public_instance_methods(false).map(&:to_s).sort
@@ -906,6 +917,9 @@ describe 'Client' do
     _(listed).must_include 'adoptions'
     _(source).must_include 'def adoptions: () -> Api::_AdoptionsApiInterface'
     _(client).must_respond_to :adoptions
+    _(listed).must_include 'documents'
+    _(source).must_include 'def documents: () -> Api::_DocumentsApiInterface'
+    _(client).must_respond_to :documents
     _(listed).must_include 'health'
     _(source).must_include 'def health: () -> Api::_HealthApiInterface'
     _(client).must_respond_to :health
@@ -925,9 +939,9 @@ describe 'Client' do
   # bhv: mocking008
   it 'a fake client built from fake groups never opens a connection and closing it does not fail' do
     closed = 0
-    fake = Struct.new(:adoptions, :health, :pet, :problems, :store, :closer) do
+    fake = Struct.new(:adoptions, :documents, :health, :pet, :problems, :store, :closer) do
       define_method(:close) { closer.call }
-    end.new(Object.new, Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
+    end.new(Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
 
     fake.close
     fake.close

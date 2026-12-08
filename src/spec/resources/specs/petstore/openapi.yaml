@@ -2963,6 +2963,32 @@ paths:
         '200':
           description: Empty body
 
+  # Hardening (#303, #304): an array query parameter of an inline enum. Its documentation type
+  # is a list of the enum's strings, never an unspecified array.
+  /search/documents:
+    get:
+      operationId: searchDocuments
+      tags: [documents]
+      security: []
+      parameters:
+        - name: contentTypes
+          in: query
+          description: The content types to match.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [name, description]
+      responses:
+        '200':
+          description: The matching documents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentShapes'
+
   /notes:
     post:
       tags:
@@ -3709,6 +3735,29 @@ components:
       properties:
         not:
           $ref: '#/components/schemas/LabelFilter'
+
+    # Hardening (#303, #304): an array of arrays of an inline enum, an enum-typed property, and a
+    # property whose example is a regular expression. Each documentation type is the one the
+    # language writes for it, and the example reaches the generated doc comment as text.
+    DocumentShapes:
+      type: object
+      properties:
+        signers:
+          type: array
+          description: Signers, each a list of the fields to collect.
+          items:
+            type: array
+            items:
+              type: string
+              enum: [email]
+          example: [[email], [email]]
+        mode:
+          type: string
+          enum: ['on', 'off']
+        validation:
+          type: string
+          description: A regular expression used for validation.
+          example: '(^[a-zA-Z0-9._%+-]+)'
 
     # Hardening (#297): shapes real specs (Box) carry that broke the build.
     # Model names that equal a language built-in (C# Task, Java File) or one

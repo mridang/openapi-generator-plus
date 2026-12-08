@@ -1,0 +1,13 @@
+module Petstore::Client
+  module Api
+    interface _DocumentsApiInterface
+      def search_documents: (?Options::SearchDocumentsOptions? options) -> Models::DocumentShapes
+      def search_documents_with_http_info: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::ApiResult[Models::DocumentShapes]
+    end
+    class DocumentsApi < BaseApi
+      def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
+      def search_documents: (?Options::SearchDocumentsOptions? options) -> Models::DocumentShapes
+      def search_documents_with_http_info: (?Options::SearchDocumentsOptions? options) -> ::Petstore::Client::ApiResult[Models::DocumentShapes]
+    end
+  end
+end

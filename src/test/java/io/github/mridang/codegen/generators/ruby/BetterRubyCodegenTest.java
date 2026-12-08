@@ -599,4 +599,32 @@ class BetterRubyCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+  @Test
+  void anArrayOfArraysOfAnInlineEnumKeepsTheScalarMemberTypeAndNamesTheClassAtTheLeaf() {
+    final BetterRubyCodegen codegen = new BetterRubyCodegen();
+    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+    model.classname = "Document";
+    final Map<String, Object> values = Map.of("values", List.of("email"));
+    final org.openapitools.codegen.CodegenProperty leaf = new org.openapitools.codegen.CodegenProperty();
+    leaf.dataType = "String";
+    leaf.allowableValues = values;
+    final org.openapitools.codegen.CodegenProperty inner = new org.openapitools.codegen.CodegenProperty();
+    inner.isArray = true;
+    inner.isContainer = true;
+    inner.dataType = "Array<String>";
+    inner.items = leaf;
+    inner.allowableValues = values;
+    final org.openapitools.codegen.CodegenProperty outer = new org.openapitools.codegen.CodegenProperty();
+    outer.isArray = true;
+    outer.isContainer = true;
+    outer.isEnum = true;
+    outer.enumName = "Signers";
+    outer.dataType = "Array<String>";
+    outer.items = inner;
+    codegen.postProcessModelProperty(model, outer);
+    assertEquals("String", outer.vendorExtensions.get("enumMemberType"));
+    assertEquals("Document::Signers", leaf.vendorExtensions.get("docEnumClass"));
+    assertEquals("Array<Array<Document::Signers>>", outer.dataType);
+  }
 }

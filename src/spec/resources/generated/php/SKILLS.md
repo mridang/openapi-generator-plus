@@ -17,7 +17,7 @@ $host = getenv('SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL') ?: throw new \RuntimeEx
 $token = getenv('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN') ?: throw new \RuntimeException('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set');
 $client = Client::withToken($host, $token);
 try {
-    $result = $client->health->pingHealth();
+    $result = $client->documents->searchDocuments();
     print_r($result);
 } finally {
     $client->close();
@@ -456,11 +456,11 @@ Every operation takes an options object as its last argument, including one with
 
 ```php file
 use PetstoreClient\Client;
-use PetstoreClient\Api\Options\PingHealthOptions;
+use PetstoreClient\Api\Options\SearchDocumentsOptions;
 
-function pingHealthWithinTwoSeconds(Client $client): void
+function searchDocumentsWithinTwoSeconds(Client $client): void
 {
-    $client->health->pingHealth(new PingHealthOptions(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
+    $client->documents->searchDocuments(new SearchDocumentsOptions(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
 }
 ```
 

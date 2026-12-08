@@ -129,7 +129,7 @@ module {{moduleName}}::Models
     UNEVALUATED_PROPERTIES_FALSE: bool
 {{/isUnevaluatedPropertiesFalse}}
 {{#vars}}
-    attr_reader {{name}}: {{#lambda.rbsType}}{{{dataType}}}{{/lambda.rbsType}}{{^required}}?{{/required}}
+    attr_reader {{name}}: {{{vendorExtensions.docType}}}{{^required}}?{{/required}}
 {{/vars}}
   end
 {{/vendorExtensions.isTuple}}
