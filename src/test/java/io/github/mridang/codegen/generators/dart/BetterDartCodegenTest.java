@@ -1184,4 +1184,12 @@ class BetterDartCodegenTest {
     assertEquals("int2", model.vars.get(0).name);
     assertEquals("int", model.vars.get(0).baseName);
   }
+
+  @Test
+  @DisplayName("an enum constant named like a member every Dart enum inherits takes a suffix")
+  void anEnumConstantNamedLikeAnInheritedMemberGetsASuffix() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals("index2", codegen.toEnumVarName("index", "string"));
+    assertEquals("create", codegen.toEnumVarName("create", "string"));
+  }
 }

@@ -559,3 +559,9 @@ Recorded, not implemented here:
 
 - **D254 (built-in names).** Every SDK file that uses `dart:io`'s `File` writes `{{builtin.File}}`, which is always `io.File`, and imports `dart:io` a second time as `io` (`import 'dart:io' as io;`). The plain `dart:io` import stays where other `dart:io` names are used, and is dropped where `File` was the only one (`body_source_files_io`, the readme and skills examples, `object_serializer_test`, `readme_test`). `Directory`, `Platform` and `Cookie` are not in the list yet.
 - **D268 (member named like its model).** A Dart property named like its class is renamed with the suffix `Value`, because the analyzer rejects a member named like its enclosing class (MEMBER_WITH_CLASS_NAME, D268, #308). `BetterDartCodegen.memberMayShareTypeName()` returns `false`. The JSON name is unchanged.
+
+### Enum constants named like an inherited member (svix benchmark)
+Rule: an enum constant named `index`, `name`, `values`, `hashCode`, `runtimeType` or `toString` takes a `2` suffix (`index2`), because every Dart enum inherits that member and the analyzer rejects a duplicate.
+Why: the Svix spec has an enum with the value `index`; the Dart analyzer reported a static and instance member clash.
+Where: `BetterDartCodegen.toEnumVarName`.
+Test: `BetterDartCodegenTest.anEnumConstantNamedLikeAnInheritedMemberGetsASuffix`.

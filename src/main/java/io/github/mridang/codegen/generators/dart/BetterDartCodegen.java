@@ -416,8 +416,16 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (isNumericEnumDatatype(datatype) && name.startsWith("NUMBER_")) {
             return "number" + name.substring("NUMBER_".length()).toLowerCase(Locale.ROOT);
         }
+        /* A constant named like an inherited member is a duplicate member (the analyzer rejects index). */
+        if (DART_ENUM_MEMBERS.contains(name)) {
+            return name + "2";
+        }
         return name;
     }
+
+    /** The members every Dart enum inherits from Enum and Object (Dart analyzer: a duplicate member). */
+    private static final Set<String> DART_ENUM_MEMBERS =
+            Set.of("index", "name", "values", "hashCode", "runtimeType", "toString");
 
     /** {@inheritDoc} */
     @Override
