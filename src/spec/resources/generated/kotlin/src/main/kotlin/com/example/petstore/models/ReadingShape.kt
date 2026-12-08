@@ -140,12 +140,21 @@ class ReadingShape(
             val merged = linkedMapOf<String, kotlinx.serialization.json.JsonElement>()
             var bare: kotlinx.serialization.json.JsonElement? = null
             var sawObject = false
+            // A retained free-form value carries every key the payload sent, so a typed variant must add
+            // none of its own. Its unset nullable fields are left out when a free-form value is retained,
+            // so the merged object equals the payload on the next decode.
+            val typedJson =
+                if (value.matchedInstances.any { it is kotlinx.serialization.json.JsonElement }) {
+                    kotlinx.serialization.json.Json(jsonEncoder.json) { explicitNulls = false }
+                } else {
+                    jsonEncoder.json
+                }
             for (instance in value.matchedInstances) {
                 var element: kotlinx.serialization.json.JsonElement? = null
                 if (element == null) {
                     try {
                         element =
-                            jsonEncoder.json.encodeToJsonElement(
+                            typedJson.encodeToJsonElement(
                                 kotlinx.serialization.serializer<List<String>>(),
                                 instance as List<String>,
                             )
@@ -156,7 +165,7 @@ class ReadingShape(
                 if (element == null) {
                     try {
                         element =
-                            jsonEncoder.json.encodeToJsonElement(
+                            typedJson.encodeToJsonElement(
                                 kotlinx.serialization.serializer<Map<String, String>>(),
                                 instance as Map<String, String>,
                             )
