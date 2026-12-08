@@ -47,6 +47,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.net.URI;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -2737,15 +2738,62 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         property.vendorExtensions.put("enumClass", true);
         model.hasEnums = true;
         final CodegenProperty items = property.items;
-        if (!property.isContainer || items == null || items.allowableValues == null
+        final CodegenProperty element = innermostArrayItem(property);
+        if (!property.isContainer || items == null || element == null || element.allowableValues == null
                 || property.enumName == null) {
             return null;
         }
         if (property.allowableValues == null) {
-            property.allowableValues = items.allowableValues;
+            property.allowableValues = element.allowableValues;
         }
         property.isEnum = false;
         return model.classname + property.enumName;
+    }
+
+    /**
+     * The element an array's items chain ends in: the inline enum of an array of arrays of it, or
+     * the items of a plain array. Null when the property has no items.
+     */
+    @Nullable
+    protected static CodegenProperty innermostArrayItem(final CodegenProperty property) {
+        CodegenProperty element = property.items;
+        while (element != null && element.isArray && element.items != null) {
+            element = element.items;
+        }
+        return element;
+    }
+
+    /**
+     * The type of an array of an inline enum, with one container for each array level. The
+     * enum class {@code enumType} is wrapped by {@code inner} once for every level below the
+     * outermost, and by {@code outer} for the outermost, so an array of arrays of the enum keeps
+     * both levels and no language flattens it into one. Each nested array item takes the type of
+     * its own level, so a codec that reads the items reads the same nesting. Call it with the enum
+     * class {@link #markInlineEnumArray} returned.
+     *
+     * @param property the array property, whose items chain holds the enum
+     * @param enumType the enum class the model declares
+     * @param outer wraps the outermost level, which may be a set or a list
+     * @param inner wraps every nested level
+     * @return the nested container type
+     */
+    protected final String inlineEnumArrayType(
+            final CodegenProperty property,
+            final String enumType,
+            final UnaryOperator<String> outer,
+            final UnaryOperator<String> inner) {
+        final List<CodegenProperty> nested = new ArrayList<>();
+        CodegenProperty item = property.items;
+        while (item != null && item.isArray && item.items != null) {
+            nested.add(item);
+            item = item.items;
+        }
+        String type = enumType;
+        for (int i = nested.size() - 1; i >= 0; i--) {
+            type = inner.apply(type);
+            nested.get(i).dataType = type;
+        }
+        return outer.apply(type);
     }
 
     /**

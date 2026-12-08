@@ -1839,7 +1839,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * elements are an inline enum is typed as a list of that enum, {@code List[<Model><Name>Enum]},
      * the class the model declares, and is no enum itself, so its field is the container one.
      */
-    private static void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
+    private void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
         if (!property.isEnum) {
             return;
         }
@@ -1857,7 +1857,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         property.isEnum = false;
         items.isEnum = false;
         final boolean unique = property.dataType != null && property.dataType.startsWith("Set[");
-        property.dataType = (unique ? "Set[" : "List[") + model.classname + property.enumName + "]";
+        property.dataType = inlineEnumArrayType(
+                property,
+                model.classname + property.enumName,
+                t -> (unique ? "Set[" : "List[") + t + "]",
+                t -> "List[" + t + "]");
     }
 
     /**

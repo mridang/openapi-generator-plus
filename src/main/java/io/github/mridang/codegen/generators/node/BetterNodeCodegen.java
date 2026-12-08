@@ -3122,8 +3122,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         /* An array of an inline enum is typed Array<Model...Enum>, the enum the model exports. */
         final String enumType = markInlineEnumArray(model, property);
         if (enumType != null) {
-            property.dataType = (property.dataType != null && property.dataType.startsWith("Set<")
-                    ? "Set<" : "Array<") + enumType + ">";
+            final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
+            property.dataType = inlineEnumArrayType(
+                    property,
+                    enumType,
+                    t -> (unique ? "Set<" : "Array<") + t + ">",
+                    t -> "Array<" + t + ">");
         }
         markBigint(property);
         if ("time".equals(property.dataFormat)) {

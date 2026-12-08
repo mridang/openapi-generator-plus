@@ -929,7 +929,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         forEachPropertyCopy(model, property, copy -> {
             final String enumType = markInlineEnumArray(model, copy);
             if (enumType != null) {
-                copy.dataType = "[]" + enumType;
+                copy.dataType = inlineEnumArrayType(copy, enumType, t -> "[]" + t, t -> "[]" + t);
             }
         });
     }

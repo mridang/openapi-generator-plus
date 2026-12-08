@@ -1017,28 +1017,33 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * its items are enum references; the model still declares the enum class, which the
      * template keys on {@code dartEnumClass}.
      */
-    private static void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
+    private void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
         if (!property.isEnum) {
             return;
         }
         property.vendorExtensions.put("dartEnumClass", true);
         final CodegenProperty items = property.items;
-        if (!property.isContainer || items == null || items.allowableValues == null
+        final CodegenProperty element = innermostArrayItem(property);
+        if (!property.isContainer || items == null || element == null || element.allowableValues == null
                 || property.enumName == null) {
             return;
         }
         final String enumType = model.classname + property.enumName;
         if (property.allowableValues == null) {
-            property.allowableValues = items.allowableValues;
+            property.allowableValues = element.allowableValues;
         }
         property.isEnum = false;
         /* Written as a reference to a declared enum, as an array of a referenced enum is. */
-        items.isEnumRef = true;
-        items.isEnum = false;
-        items.isPrimitiveType = false;
-        items.dataType = enumType;
+        element.isEnumRef = true;
+        element.isEnum = false;
+        element.isPrimitiveType = false;
+        element.dataType = enumType;
         final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
-        property.dataType = (unique ? "Set<" : "List<") + enumType + ">";
+        property.dataType = inlineEnumArrayType(
+                property,
+                enumType,
+                t -> (unique ? "Set<" : "List<") + t + ">",
+                t -> "List<" + t + ">");
     }
 
     /** {@inheritDoc} */

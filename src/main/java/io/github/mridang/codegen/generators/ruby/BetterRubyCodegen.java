@@ -1287,21 +1287,19 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         if (markInlineEnumArray(model, property) != null) {
             /* The enum is the innermost item, so an array of arrays of the enum names it at that
              * depth. Its members keep the scalar type; the property is the nested array. */
-            final List<CodegenProperty> containers = new ArrayList<>();
             CodegenProperty leaf = property.items;
             while (leaf.items != null && (leaf.isArray || leaf.isMap)) {
-                containers.add(leaf);
                 leaf = leaf.items;
             }
             final String enumClass = model.classname + "::" + property.enumName;
             property.vendorExtensions.put("enumMemberType", leaf.dataType);
             leaf.vendorExtensions.put("docEnumClass", enumClass);
-            String type = enumClass;
-            for (int i = containers.size(); i > 0; i--) {
-                type = "Array<" + type + ">";
-            }
-            property.dataType = (property.dataType != null && property.dataType.startsWith("Set<")
-                    ? "Set<" : "Array<") + type + ">";
+            final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
+            property.dataType = inlineEnumArrayType(
+                    property,
+                    enumClass,
+                    t -> (unique ? "Set<" : "Array<") + t + ">",
+                    t -> "Array<" + t + ">");
         }
     }
 

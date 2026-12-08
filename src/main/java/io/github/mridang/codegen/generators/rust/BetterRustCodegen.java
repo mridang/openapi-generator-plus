@@ -877,8 +877,12 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         forEachPropertyCopy(model, property, copy -> {
             final String enumType = markInlineEnumArray(model, copy);
             if (enumType != null) {
-                copy.dataType = (copy.dataType != null && copy.dataType.startsWith("HashSet<")
-                        ? "HashSet<" : "Vec<") + enumType + ">";
+                final boolean unique = copy.dataType != null && copy.dataType.startsWith("HashSet<");
+                copy.dataType = inlineEnumArrayType(
+                        copy,
+                        enumType,
+                        t -> (unique ? "HashSet<" : "Vec<") + t + ">",
+                        t -> "Vec<" + t + ">");
             }
         });
         property.vendorExtensions.put("isDuration", "duration".equals(property.dataFormat));
