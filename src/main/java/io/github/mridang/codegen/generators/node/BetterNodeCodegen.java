@@ -1041,11 +1041,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /** Schema names that would shadow a global or collide with another SDK's model name. */
-    private static final Set<String> SHADOWING_MODEL_NAMES = Set.of("Error", "Result");
+    private static final Set<String> SHADOWING_MODEL_NAMES = Set.of("Error", "Result", "Object");
 
     /**
      * Prefixes a schema named like the global {@code Error} (which it would shadow
-     * in every model file that imports it) or like {@code Result} with {@code Model},
+     * in every model file that imports it), like {@code Result}, or like {@code Object}
+     * (whose model shadowed {@code Object.assign} in the generated constructor) with {@code Model},
      * matching the other SDKs (D45, F173). This is done here and not through the
      * language primitives, because a primitive is never rewritten where a property
      * refers to it.
@@ -3509,10 +3510,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return text.substring(0, at) + block + "\n" + text.substring(at);
     }
 
-    /**
-     * A class member cannot be named constructor in TypeScript (a SyntaxError on the field), so a
-     * property of that name takes a suffix.
-     */
     @Override
     protected Set<String> reservedMemberNames() {
         return Set.of("constructor");

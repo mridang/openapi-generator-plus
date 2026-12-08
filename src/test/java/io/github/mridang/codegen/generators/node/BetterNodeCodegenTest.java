@@ -1114,4 +1114,12 @@ class BetterNodeCodegenTest {
     assertEquals("constructor2", model.vars.get(0).name);
     assertEquals("constructor", model.vars.get(0).baseName);
   }
+
+  @Test
+  @DisplayName("a model named Object takes the model prefix, so the global Object stays usable")
+  void aModelNamedLikeTheGlobalObjectGetsThePrefix() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    assertEquals("ModelObject", codegen.toModelName("Object"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
 }
