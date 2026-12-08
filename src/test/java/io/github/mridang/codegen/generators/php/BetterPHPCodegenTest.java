@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
 
@@ -1040,5 +1042,29 @@ class BetterPHPCodegenTest {
     assertTrue(
             model.contains("Unknown discriminator value '$discValue' for "),
             "an unmapped discriminator value is refused");
+  }
+
+  @Test
+  @DisplayName("a path parameter of a model type is imported, so its short name resolves in the API namespace")
+  @SuppressWarnings("unchecked")
+  void aModelTypedPathParameterIsImported() {
+    final CodegenParameter id = new CodegenParameter();
+    id.paramName = "id";
+    id.dataType = "MatrixModel";
+    id.isModel = true;
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "getModelRefLeaf";
+    op.pathParams = new ArrayList<>(List.of(id));
+    op.allParams = new ArrayList<>(List.of(id));
+    final org.openapitools.codegen.model.OperationsMap objs =
+        new org.openapitools.codegen.model.OperationsMap();
+    final org.openapitools.codegen.model.OperationMap operations =
+        new org.openapitools.codegen.model.OperationMap();
+    operations.setOperation(new ArrayList<>(List.of(op)));
+    objs.setOperation(operations);
+    new BetterPHPCodegen().postProcessOperationsWithModels(objs, List.of());
+    final java.util.Collection<?> imports =
+        Objects.requireNonNull((java.util.Collection<?>) objs.get("enumParamImports"));
+    assertTrue(imports.contains("MatrixModel"));
   }
 }

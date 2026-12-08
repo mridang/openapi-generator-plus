@@ -2455,7 +2455,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     public OperationsMap postProcessOperationsWithModels(
             OperationsMap objs, List<ModelMap> allModels) {
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
-        // Model types of required enum-ref signature params (path/body). A
+        // Model types of required enum-ref or model signature params (path/body). A
         // required param whose type is a $ref to a named enum is resolved away
         // by the parser, so getTypeDeclaration cannot FQN it and the signature
         // would emit the bare name, which php resolves against the API
@@ -3171,7 +3171,7 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             return;
         }
         for (final CodegenParameter p : params) {
-            if (p.isEnumRef
+            if ((p.isEnumRef || p.isModel)
                     && p.dataType != null
                     && !p.dataType.startsWith("\\")
                     && !languageSpecificPrimitives.contains(p.dataType)) {
