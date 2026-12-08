@@ -46,6 +46,7 @@ class ShapeMatrixDimensionsTest {
   }
 
   @Test
+  @SuppressWarnings("EnumOrdinal") // the matrix is indexed by ordinal, as its value arrays are
   void theOnlyRefusedPairIsAUnicodeNameAtASlotThatRejectsIt() {
     for (boolean document32 : new boolean[] {false, true}) {
       List<Slot> slots = ShapeMatrixDimensions.slots(document32);

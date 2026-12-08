@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import javax.annotation.Nullable;
 
 /**
  * A deterministic pairwise (2-wise) covering array over parameters with small finite domains.
@@ -148,6 +149,7 @@ final class CoveringArray {
   }
 
   /** Starts a row with the pair placed, then fills the other parameters greedily. */
+  @Nullable
   private static int[] seed(
       int[] domains,
       int[] offset,

@@ -277,6 +277,7 @@ final class ShapeMatrixDimensions {
    * own type, and lists the facts the parsed model must still carry (see {@link Row}). A fact that
    * starts with {@code !} is a key the parsed model must not carry.
    */
+  @SuppressWarnings("ImmutableEnumChecker") // holds a supplier of fresh schemas, read only
   enum Feature {
     STRING(
         () -> obj("type", "string"),
@@ -609,6 +610,7 @@ final class ShapeMatrixDimensions {
    * only in a 3.2 document; the second whether a unicode name is refused there; the rest are facts
    * the root of the slot must carry in the parsed model.
    */
+  @SuppressWarnings("ImmutableEnumChecker") // holds the root facts as a list read only
   enum Slot {
     COMPONENT_ROOT(false, true),
     PROPERTY_REQUIRED(false, false, "type:object"),

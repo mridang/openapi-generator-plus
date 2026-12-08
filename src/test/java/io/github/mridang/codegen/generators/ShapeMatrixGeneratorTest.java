@@ -60,7 +60,9 @@ class ShapeMatrixGeneratorTest {
   /** The reserved identifiers of the twelve languages, which the name styles index. */
   private static final List<String> RESERVED = reservedIdentifiers();
 
-  @TempDir static Path dir;
+  @SuppressWarnings("NullAway.Init") // JUnit assigns the temporary directory before any test
+  @TempDir
+  static Path dir;
 
   /** Each version is built and parsed once: the build and the parse are the slow part. */
   private static final Map<Version, Fixture> FIXTURES = new EnumMap<>(Version.class);
@@ -496,6 +498,7 @@ class ShapeMatrixGeneratorTest {
    * four modifiers come from the parsed feature. The marker is found where the feature is, so a
    * document that loses it, or moves it, fails here.
    */
+  @SuppressWarnings("EnumOrdinal") // the marker and the value array are both indexed by ordinal
   private static int[] decodeValues(Placement placement, Fixture fixture, List<Slot> slots) {
     String label = "row " + placement.row().index();
     JsonNode parsedFeature = fixture.parsed().at(parsedPointers(placement)[1]);

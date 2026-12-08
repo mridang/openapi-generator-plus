@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import javax.annotation.Nullable;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -327,6 +328,7 @@ public final class ShapeMatrixGenerator {
    * feature, its slot and its name style. The parser keeps a description on every schema, a $ref
    * included, so the test reads the row back from the parsed document.
    */
+  @SuppressWarnings("EnumOrdinal") // the marker encodes the ordinals the test decodes
   static String marker(Row row) {
     return MARKER_START
         + row.index()
@@ -343,6 +345,7 @@ public final class ShapeMatrixGenerator {
    * Reads the row marker at the end of a description: the row index, the feature ordinal, the slot
    * ordinal and the name ordinal, in that order. Returns null when the description has no marker.
    */
+  @Nullable
   static int[] readMarker(String description) {
     int start = description.lastIndexOf(MARKER_START);
     if (start < 0) {
@@ -1307,8 +1310,8 @@ public final class ShapeMatrixGenerator {
       String method,
       String opId,
       String summary,
-      List<Object> parameters,
-      Map<String, Object> requestBody) {
+      @Nullable List<Object> parameters,
+      @Nullable Map<String, Object> requestBody) {
     return operation(em, row, path, method, opId, summary, parameters, requestBody, ok());
   }
 
@@ -1319,8 +1322,8 @@ public final class ShapeMatrixGenerator {
       String method,
       String opId,
       String summary,
-      List<Object> parameters,
-      Map<String, Object> requestBody,
+      @Nullable List<Object> parameters,
+      @Nullable Map<String, Object> requestBody,
       Map<String, Object> responses) {
     Map<String, Object> op = new LinkedHashMap<>();
     op.put("operationId", opId);
