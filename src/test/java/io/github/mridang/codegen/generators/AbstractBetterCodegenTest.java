@@ -2072,6 +2072,32 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a PEP 440 version takes its pre, post and dev segments in order and only with digits")
+    void pep440SegmentsAreCheckedInOrder() {
+        assertAll(
+                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0a1")),
+                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0.post2")),
+                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0.dev3")),
+                () -> assertTrue(AbstractBetterCodegen.isPep440("1.0rc1.post2.dev3")),
+                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0.a1")),
+                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0a")),
+                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0.post")),
+                () -> assertFalse(AbstractBetterCodegen.isPep440("1.0.dev3.post1")),
+                () -> assertFalse(AbstractBetterCodegen.isPep440("1..0")),
+                () -> assertFalse(AbstractBetterCodegen.isPep440("")));
+    }
+
+    @Test
+    @DisplayName("a very long PEP 440 version is checked without overflowing the stack")
+    void aLongPep440VersionIsCheckedInOnePass() {
+        String release = "1" + ".1".repeat(100_000);
+
+        assertAll(
+                () -> assertTrue(AbstractBetterCodegen.isPep440(release)),
+                () -> assertFalse(AbstractBetterCodegen.isPep440(release + "x")));
+    }
+
+    @Test
     @DisplayName("the semver and gem rules check each part and answer a long hostile version at once")
     void semverAndGemRulesCheckEachPartWithoutBacktracking() {
         final String hostile = "1.0.0-" + "a.".repeat(50_000) + "!";

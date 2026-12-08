@@ -1253,9 +1253,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 final String literal = resolved.getDefault().toString();
                 // Ruby style groups five or more integer digits with '_'
                 // (9_000_000_000); the value is unchanged.
-                return literal.matches("-?\\d{5,}")
-                        ? literal.replaceAll("(\\d)(?=(\\d{3})+$)", "$1_")
-                        : literal;
+                return literal.matches("-?\\d{5,}") ? groupThousands(literal) : literal;
             }
         } else if (ModelUtils.isStringSchema(resolved)) {
             if (resolved.getDefault() != null) {
@@ -2062,14 +2060,30 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
+     * Puts an underscore after every third digit counted from the right, of a whole number such as
+     * {@code -9000000000} (which gives {@code -9_000_000_000}). A regular expression for the groups
+     * recursed once per group, so a long literal overflowed the stack; this is one pass.
+     */
+    static String groupThousands(String number) {
+        final StringBuilder grouped = new StringBuilder(number.length() + number.length() / 3);
+        for (int i = 0; i < number.length(); i++) {
+            final char c = number.charAt(i);
+            grouped.append(c);
+            final int digitsAfter = number.length() - 1 - i;
+            if (c >= '0' && c <= '9' && digitsAfter > 0 && digitsAfter % 3 == 0) {
+                grouped.append('_');
+            }
+        }
+        return grouped.toString();
+    }
+
+    /**
      * Groups the digits of a whole-number literal of five or more digits with {@code _}, the
      * form Style/NumericLiterals asks for (9_000_000_000); the value is unchanged.
      */
     static String rubyNumberLiteral(String literal) {
         final String text = literal.trim();
-        return text.matches("-?\\d{5,}")
-                ? text.replaceAll("(\\d)(?=(\\d{3})+$)", "$1_")
-                : text;
+        return text.matches("-?\\d{5,}") ? groupThousands(text) : text;
     }
 
     /**

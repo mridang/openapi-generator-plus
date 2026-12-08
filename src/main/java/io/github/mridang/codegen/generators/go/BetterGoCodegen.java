@@ -2266,6 +2266,25 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * The type under its leading pointer, slice and string-keyed map wrappers. A regular expression for the
+     * repeated wrapper recursed once per wrapper, so a long run of them overflowed the stack; this is one pass.
+     */
+    static String withoutContainerPrefixes(String type) {
+        int start = 0;
+        while (true) {
+            if (type.startsWith("*", start)) {
+                start += 1;
+            } else if (type.startsWith("[]", start)) {
+                start += 2;
+            } else if (type.startsWith("map[string]", start)) {
+                start += "map[string]".length();
+            } else {
+                return type.substring(start);
+            }
+        }
+    }
+
+    /**
      * Whether an operation names a model of the spec in its signature. A type is a
      * model when its bare name (under any pointer, slice or string-keyed map wrapper) is the name of a
      * model: a per-operation server type or an options type is a bare name too, but not a model.
@@ -2281,7 +2300,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             }
         }
         for (final String type : types) {
-            if (type != null && modelNames.contains(type.replaceAll("^(\\*|\\[\\]|map\\[string\\])+", ""))) {
+            if (type != null && modelNames.contains(withoutContainerPrefixes(type))) {
                 return true;
             }
         }

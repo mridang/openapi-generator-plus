@@ -464,24 +464,71 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     private static final String KTLINT_MAX_LINE_LENGTH_SUPPRESS =
             "@Suppress(\"ktlint:standard:max-line-length\")";
 
-    private static final Pattern KOTLIN_DECLARATION =
-            Pattern.compile(
-                    "^\\s*(?:(?:public|private|internal|protected|override|open|final|data|sealed"
-                            + "|abstract|const|lateinit|inline|suspend|operator|infix|tailrec"
-                            + "|external|actual|expect|value|enum|annotation|companion)\\s+)*"
-                            + "(?:val|var|fun|class|object|interface|typealias|constructor)\\b");
+    private static final Set<String> DECLARATION_MODIFIERS =
+            Set.of(
+                    "public", "private", "internal", "protected", "override", "open", "final", "data",
+                    "sealed", "abstract", "const", "lateinit", "inline", "suspend", "operator", "infix",
+                    "tailrec", "external", "actual", "expect", "value", "enum", "annotation", "companion");
+
+    private static final Set<String> DECLARATION_KEYWORDS =
+            Set.of("val", "var", "fun", "class", "object", "interface", "typealias", "constructor");
 
     private static int declarationContaining(final List<String> lines, final int index) {
         final String text = lines.get(index).trim();
         final boolean comment = text.startsWith("*") || text.startsWith("/*") || text.startsWith("//");
         final int step = comment ? 1 : -1;
         for (int line = index; line >= 0 && line < lines.size(); line += step) {
-            if (KOTLIN_DECLARATION.matcher(lines.get(line)).find()) {
+            if (startsDeclaration(lines.get(line))) {
                 return line;
             }
         }
         throw new IllegalStateException(
                 "No declaration contains line " + (index + 1) + " of a generated Kotlin file");
+    }
+
+    /**
+     * Whether a line opens a declaration: leading white space, any number of modifiers each followed by
+     * white space, then a declaration keyword on a word of its own. The words are read in one scan; a
+     * regular expression for the repeated modifiers recursed once per modifier and overflowed the stack.
+     */
+    static boolean startsDeclaration(final String line) {
+        int start = skipWhitespace(line, 0);
+        while (true) {
+            int end = start;
+            while (end < line.length() && isWordChar(line.charAt(end))) {
+                end++;
+            }
+            if (end == start) {
+                return false;
+            }
+            final String word = line.substring(start, end);
+            if (DECLARATION_KEYWORDS.contains(word)) {
+                return true;
+            }
+            if (!DECLARATION_MODIFIERS.contains(word) || end == line.length()
+                    || !isWhitespace(line.charAt(end))) {
+                return false;
+            }
+            start = skipWhitespace(line, end);
+        }
+    }
+
+    private static int skipWhitespace(final String line, final int from) {
+        int i = from;
+        while (i < line.length() && isWhitespace(line.charAt(i))) {
+            i++;
+        }
+        return i;
+    }
+
+    /** The characters {@code \s} matches in Java. */
+    private static boolean isWhitespace(final char c) {
+        return c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\f' || c == '\r';
+    }
+
+    /** The characters {@code \w} matches in Java. */
+    private static boolean isWordChar(final char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
     }
 
     private static int leadingBlanks(final String line) {

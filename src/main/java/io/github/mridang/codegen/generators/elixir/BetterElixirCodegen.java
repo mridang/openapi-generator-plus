@@ -597,7 +597,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         }
         final List<String> marked = new ArrayList<>(lines);
         if (insideHeredoc(lines, index)
-                || STRING_OR_SIGIL.matcher(lines.get(index)).replaceAll("").length() <= maxLineLength()
+                || withoutStringsOrSigils(lines.get(index)).length() <= maxLineLength()
                 || (index > 0 && lines.get(index - 1).trim().equals(CREDO_MAX_LINE_LENGTH_DISABLE))) {
             return marked;
         }
@@ -619,12 +619,54 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * A string or sigil literal on one line. Credo's MaxLineLength leaves strings, sigils and heredocs out
-     * of the length it measures (its ignore_strings, ignore_sigils and ignore_heredocs defaults), so a
-     * line is only marked when it is still too long without them.
+     * The line without its string and sigil literals. Credo's MaxLineLength leaves strings, sigils and
+     * heredocs out of the length it measures (its ignore_strings, ignore_sigils and ignore_heredocs
+     * defaults), so a line is only marked when it is still too long without them. This is a single
+     * scan, not a regular expression: Java's regex recurses once per character of a literal, so a long
+     * description or example overflows the stack. A quote or sigil with no closing mark is plain text,
+     * as it was to the regular expression.
      */
-    private static final Pattern STRING_OR_SIGIL =
-            Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"|~[a-zA-Z]\\((?:[^)\\\\]|\\\\.)*\\)");
+    static String withoutStringsOrSigils(String line) {
+        final StringBuilder kept = new StringBuilder(line.length());
+        int i = 0;
+        while (i < line.length()) {
+            final char c = line.charAt(i);
+            int end = -1;
+            if (c == '"') {
+                end = closingIndex(line, i + 1, '"');
+            } else if (c == '~' && i + 2 < line.length() && isAsciiLetter(line.charAt(i + 1))
+                    && line.charAt(i + 2) == '(') {
+                end = closingIndex(line, i + 3, ')');
+            }
+            if (end < 0) {
+                kept.append(c);
+                i++;
+            } else {
+                i = end;
+            }
+        }
+        return kept.toString();
+    }
+
+    /** The index just past the first unescaped {@code close} at or after {@code from}, or -1 if there is none. */
+    private static int closingIndex(String line, int from, char close) {
+        for (int j = from; j < line.length(); j++) {
+            final char c = line.charAt(j);
+            if (c == '\\') {
+                if (j + 1 >= line.length()) {
+                    return -1;
+                }
+                j++;
+            } else if (c == close) {
+                return j + 1;
+            }
+        }
+        return -1;
+    }
+
+    private static boolean isAsciiLetter(char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+    }
 
     /** Whether line {@code index} sits between the opening and the closing {@code """} of a heredoc. */
     private static boolean insideHeredoc(List<String> lines, int index) {

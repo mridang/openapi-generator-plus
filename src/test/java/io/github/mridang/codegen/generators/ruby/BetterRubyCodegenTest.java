@@ -599,4 +599,18 @@ class BetterRubyCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+    /* Ruby style puts an underscore after every third digit of a whole number of five or more digits. */
+    @Test
+    void aWholeNumberIsGroupedByThrees() {
+        assertEquals("9_000_000_000", BetterRubyCodegen.rubyNumberLiteral("9000000000"));
+    }
+
+    /* A long literal is grouped in one pass; a regex per group recursed and overflowed the stack. */
+    @Test
+    void aLongWholeNumberIsGroupedWithoutOverflowing() {
+        String digits = "7".repeat(100_000);
+
+        assertEquals(100_000 + 33_333, BetterRubyCodegen.rubyNumberLiteral(digits).length());
+    }
 }
