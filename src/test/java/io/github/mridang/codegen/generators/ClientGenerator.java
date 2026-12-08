@@ -45,6 +45,14 @@ public final class ClientGenerator {
     // The goldens are the only output that carries the petstore-coupled test tree, so only this
     // overload turns generateTests on; a spec passed by path (the benchmark) gets the default.
     golden.put("generateTests", "true");
+    // D170: the petstore's getMemo carries x-audience, documented on the operation.
+    golden.putIfAbsent("exposedExtensions", "x-audience");
+    // Two petstore operations are paged or left alone by this option alone, not by inference or a hint.
+    golden.putIfAbsent(
+        "paginationOverrides",
+        "{\"listPetEvents\":{\"style\":\"token\",\"requestParam\":\"since\","
+            + "\"responseProperty\":\"upto\",\"itemsProperty\":\"events\"},"
+            + "\"listPetArchive\":\"none\"}");
     generateClient(generatorName, golden, outputDir, specUrl.getPath());
   }
 
@@ -74,14 +82,6 @@ public final class ClientGenerator {
 
     Map<String, Object> props = new HashMap<>(properties);
     props.put("generateExamples", "true");
-    // D170: the petstore's getMemo carries x-audience, documented on the operation.
-    props.putIfAbsent("exposedExtensions", "x-audience");
-    // Two petstore operations are paged or left alone by this option alone, not by inference or a hint.
-    props.putIfAbsent(
-        "paginationOverrides",
-        "{\"listPetEvents\":{\"style\":\"token\",\"requestParam\":\"since\","
-            + "\"responseProperty\":\"upto\",\"itemsProperty\":\"events\"},"
-            + "\"listPetArchive\":\"none\"}");
 
     CodegenConfigurator configurator =
         new CodegenConfigurator()
