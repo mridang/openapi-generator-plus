@@ -1536,7 +1536,7 @@ class {{classname}} {
 {{#composedSchemas}}
 {{#anyOf}}
 {{#vendorExtensions.isFreeFormVariant}}
-    // A free-form variant has no type to decode into: the payload itself is the value.
+    /* A free-form variant has no type to decode into: the payload itself is the value. */
     decoded.add(json);
 {{/vendorExtensions.isFreeFormVariant}}
 {{^vendorExtensions.isFreeFormVariant}}
