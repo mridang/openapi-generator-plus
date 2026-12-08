@@ -689,6 +689,10 @@ describe 'Client' do
     _(listed).must_include 'schedule_pet_reminder_with_http_info'
     _(group).must_respond_to :schedule_pet_reminder
     _(group).must_respond_to :schedule_pet_reminder_with_http_info
+    _(listed).must_include 'search_pets_by_owner'
+    _(listed).must_include 'search_pets_by_owner_with_http_info'
+    _(group).must_respond_to :search_pets_by_owner
+    _(group).must_respond_to :search_pets_by_owner_with_http_info
     _(listed).must_include 'set_pet_avatar'
     _(listed).must_include 'set_pet_avatar_with_http_info'
     _(group).must_respond_to :set_pet_avatar

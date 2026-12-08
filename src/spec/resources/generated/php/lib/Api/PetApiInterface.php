@@ -59,6 +59,7 @@ use PetstoreClient\Api\Options\ReadPetAsMachineOptions;
 use PetstoreClient\Api\Options\RecordPetCatalogEntryOptions;
 use PetstoreClient\Api\Options\RegisterPetWebhookOptions;
 use PetstoreClient\Api\Options\SchedulePetReminderOptions;
+use PetstoreClient\Api\Options\SearchPetsByOwnerOptions;
 use PetstoreClient\Api\Options\SetPetAvatarOptions;
 use PetstoreClient\Api\Options\SetPetAvatarJpegOptions;
 use PetstoreClient\Api\Options\SetPetAvatarPngOptions;
@@ -971,6 +972,41 @@ interface PetApiInterface
      */
     /* phpcs:ignore Generic.Files.LineLength.TooLong */
     public function schedulePetReminderWithHttpInfo(int $petId, SchedulePetReminderOptions $options, \PetstoreClient\Models\PetLabel|null $petLabel = null): ApiResult;
+
+    /**
+     * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+     * @param SearchPetsByOwnerOptions $options Options for query, header, form, and cookie parameters
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function searchPetsByOwner(SearchPetsByOwnerOptions $options): \PetstoreClient\Models\PetNotePage;
+
+    /**
+     * @param SearchPetsByOwnerOptions $options Options for query, header, form, and cookie parameters
+     * @return ApiResult<\PetstoreClient\Models\PetNotePage>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\CancelledException when the call is cancelled through its token or the client's
+     */
+    public function searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions $options): ApiResult;
+
+    /**
+     * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+     *
+     * Returns the items as a lazy {@see Paginator}: no request is sent until you first read an item or a
+     * page, and each next page is requested only when you ask for more. Every page is an ordinary call of
+     * {@see searchPetsByOwnerWithHttpInfo()}, with the same options on each page.
+     * The value of the `cursor` option is where the list starts,
+     * and the page after each one is requested with the `following`
+     * it returned.
+     *
+     * @param SearchPetsByOwnerOptions $options Options for query, header, form, and cookie parameters
+     * @return Paginator<string, string>
+     * @throws \PetstoreClient\Errors\ApiException
+     * @throws \PetstoreClient\Errors\SerializationException when a response body cannot be decoded
+     * @throws \PetstoreClient\Errors\PaginationException when the list cannot be followed
+     * @throws \PetstoreClient\CancelledException when a page request is cancelled
+     */
+    public function searchPetsByOwnerPages(SearchPetsByOwnerOptions $options): Paginator;
 
     /**
      * Set the pet's profile photo
