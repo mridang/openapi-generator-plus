@@ -481,7 +481,7 @@ class ObjectSerializer
                      * keys survive the union. */
                     $merged = array_replace($merged, $sanitized);
                 }
-                return $keyed ? self::asJsonObject($merged) : $merged;
+                return $keyed ? new \ArrayObject($merged) : $merged;
             }
 
             if (method_exists($data, 'getActualInstance')) {
