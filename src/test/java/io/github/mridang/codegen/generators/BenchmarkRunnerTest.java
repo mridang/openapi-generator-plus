@@ -50,6 +50,19 @@ class BenchmarkRunnerTest {
   }
 
   @Test
+  void theFormatterIsSkippedWhenAsked() {
+    assertEquals(
+        "true",
+        BenchmarkRunner.properties("python", "Train Travel API", true).get("skipFormatter"));
+  }
+
+  @Test
+  void theFormatterRunsByDefault() {
+    assertFalse(
+        BenchmarkRunner.properties("python", "Train Travel API", false).containsKey("skipFormatter"));
+  }
+
+  @Test
   void anUnknownLanguageIsRefused() {
     org.junit.jupiter.api.Assertions.assertThrows(
         IllegalArgumentException.class, () -> BenchmarkRunner.properties("cobol", "Train Travel API"));
