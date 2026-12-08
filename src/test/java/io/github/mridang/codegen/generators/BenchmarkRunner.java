@@ -2,6 +2,8 @@ package io.github.mridang.codegen.generators;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.OpenAPIV3Parser;
+import io.swagger.v3.parser.core.models.SwaggerParseResult;
+import io.swagger.v3.parser.core.models.ParseOptions;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -46,8 +48,16 @@ public final class BenchmarkRunner {
     // The title is read before any generator class loads, so the YAML limit the generator raises
     // is not in force yet: a spec over 3 MB (Asana) would fail here first.
     AbstractBetterCodegen.raiseYamlCodePointLimit();
-    OpenAPI openAPI = new OpenAPIV3Parser().read(specPath);
-    if (openAPI == null || openAPI.getInfo() == null || openAPI.getInfo().getTitle() == null) {
+    SwaggerParseResult result =
+        new OpenAPIV3Parser().readLocation(specPath, List.of(), new ParseOptions());
+    OpenAPI openAPI = result.getOpenAPI();
+    if (openAPI == null) {
+      // The parser returns no document for an invalid spec and says why in its messages, so the
+      // reason is reported instead of a null document reaching the generator.
+      throw new IllegalArgumentException(
+          "cannot parse " + specPath + ": " + String.join("; ", result.getMessages()));
+    }
+    if (openAPI.getInfo() == null || openAPI.getInfo().getTitle() == null) {
       throw new IllegalArgumentException("cannot read info.title from " + specPath);
     }
     return openAPI.getInfo().getTitle();

@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -53,6 +54,18 @@ class BenchmarkRunnerTest {
     org.junit.jupiter.api.Assertions.assertThrows(
         IllegalArgumentException.class, () -> BenchmarkRunner.properties("cobol", "Train Travel API"));
   }
+  @Test
+  @ResourceLock(Resources.SYSTEM_PROPERTIES)
+  void anUnparsableSpecReportsTheParserMessage(@TempDir Path dir) throws IOException {
+    final Path spec = Files.writeString(dir.resolve("spec.yaml"),
+        "openapi: [unclosed\n", StandardCharsets.UTF_8);
+    final IllegalArgumentException failure = org.junit.jupiter.api.Assertions.assertThrows(
+        IllegalArgumentException.class, () -> BenchmarkRunner.title(spec.toString()));
+    final String message = String.valueOf(failure.getMessage());
+    assertTrue(message.startsWith("cannot parse " + spec + ": "), message);
+    assertFalse(message.endsWith(": "), message);
+  }
+
   @Test
   @ResourceLock(Resources.SYSTEM_PROPERTIES)
   void readingATitleRaisesTheYamlLimitFirst(@TempDir Path dir) throws IOException {
