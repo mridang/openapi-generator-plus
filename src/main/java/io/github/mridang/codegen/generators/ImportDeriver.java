@@ -217,6 +217,9 @@ public final class ImportDeriver {
                 final int start = i;
                 i = scanWhile(text, i, ImportDeriver::isIdentifierPart);
                 final String word = text.substring(start, i);
+                if (delimiters.keysAreNotUses && isKeyDeclaration(text, start, i)) {
+                    continue;
+                }
                 if (!follows(text, start, '.') || dottedUses.contains(word)) {
                     found.add(word);
                 }
@@ -225,6 +228,26 @@ public final class ImportDeriver {
             }
         }
         return found;
+    }
+
+    /**
+     * Whether the name spanning {@code [start, end)} is written as a key: followed by a single colon and
+     * preceded by an opening brace or a comma, as an object-literal member or a parameter is.
+     */
+    private static boolean isKeyDeclaration(String text, int start, int end) {
+        int after = end;
+        while (after < text.length() && (text.charAt(after) == ' ' || text.charAt(after) == '\t')) {
+            after++;
+        }
+        if (after >= text.length() || text.charAt(after) != ':'
+                || (after + 1 < text.length() && text.charAt(after + 1) == ':')) {
+            return false;
+        }
+        int before = start - 1;
+        while (before >= 0 && Character.isWhitespace(text.charAt(before))) {
+            before--;
+        }
+        return before >= 0 && (text.charAt(before) == '{' || text.charAt(before) == ',');
     }
 
     private static boolean startsWithAt(String text, @Nullable String token, int at) {
@@ -293,6 +316,7 @@ public final class ImportDeriver {
         @Nullable private final String blockClose;
         private final String quotes;
         private final List<String> longQuotes;
+        private final boolean keysAreNotUses;
 
         /**
          * @param lineComment the token that starts a comment running to the end of the line, such as
@@ -324,6 +348,27 @@ public final class ImportDeriver {
                 @Nullable String blockClose,
                 String quotes,
                 List<String> longQuotes) {
+            this(lineComment, blockOpen, blockClose, quotes, longQuotes, false);
+        }
+
+        /**
+         * @param lineComment the token that starts a comment running to the end of the line, or {@code null}
+         * @param blockOpen the token that opens a block comment, or {@code null} for none
+         * @param blockClose the token that closes a block comment, or {@code null} for none
+         * @param quotes the single-character string delimiters
+         * @param longQuotes the multi-line string delimiters, such as Python's triple quotes
+         * @param keysAreNotUses whether a name written as an object-literal or parameter key ({@code {Name: value}},
+         *     {@code (a, Name: T)}) is a declaration of that key and not a use of an imported {@code Name}; a
+         *     language whose key is a name it might also import (TypeScript's {@code Email: "email"} enum member)
+         *     sets it
+         */
+        public Delimiters(
+                @Nullable String lineComment,
+                @Nullable String blockOpen,
+                @Nullable String blockClose,
+                String quotes,
+                List<String> longQuotes,
+                boolean keysAreNotUses) {
             if ((blockOpen == null) != (blockClose == null)) {
                 throw new IllegalArgumentException("A block comment needs both its open and close token");
             }
@@ -332,6 +377,7 @@ public final class ImportDeriver {
             this.blockClose = blockClose;
             this.quotes = Objects.requireNonNull(quotes, "quotes");
             this.longQuotes = List.copyOf(Objects.requireNonNull(longQuotes, "longQuotes"));
+            this.keysAreNotUses = keysAreNotUses;
         }
 
         @Override
@@ -347,12 +393,13 @@ public final class ImportDeriver {
                     && Objects.equals(blockOpen, that.blockOpen)
                     && Objects.equals(blockClose, that.blockClose)
                     && quotes.equals(that.quotes)
-                    && longQuotes.equals(that.longQuotes);
+                    && longQuotes.equals(that.longQuotes)
+                    && keysAreNotUses == that.keysAreNotUses;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(lineComment, blockOpen, blockClose, quotes, longQuotes);
+            return Objects.hash(lineComment, blockOpen, blockClose, quotes, longQuotes, keysAreNotUses);
         }
     }
 

@@ -226,4 +226,33 @@ class ImportDeriverTest {
                 IllegalArgumentException.class,
                 () -> new ImportDeriver.Delimiters("//", "/*", null, "\""));
     }
+
+    private static ImportDeriver typeScript() {
+        return new ImportDeriver(
+                MODELS,
+                Map.of("Email", "brand.Email"),
+                Collections.emptySet(),
+                new ImportDeriver.Delimiters("//", "/*", "*/", "'\"`", List.of(), true));
+    }
+
+    @Test
+    void anObjectKeyNamedLikeAnImportIsNotAUse() {
+        final String text = "export const Signers = {\n  Email: \"email\",\n};";
+
+        assertTrue(typeScript().derive(text).isEmpty());
+    }
+
+    @Test
+    void aKeyNamedLikeAnImportIsAUseWhenTheLanguageDoesNotSayKeysAreNotUses() {
+        final String text = "export const Signers = {\n  Email: \"email\",\n};";
+
+        assertEquals(List.of("brand.Email"), list(deriver(MODELS, Map.of("Email", "brand.Email")).derive(text)));
+    }
+
+    @Test
+    void aTypeNamedLikeAnImportIsStillAUseWhenItIsAnAnnotation() {
+        final String text = "readonly signers: Email;";
+
+        assertEquals(List.of("brand.Email"), list(typeScript().derive(text)));
+    }
 }

@@ -3251,7 +3251,7 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** The comment and string delimiters of a TypeScript file; a template literal is a string too. */
     private static final ImportDeriver.Delimiters TS_DELIMITERS =
-            new ImportDeriver.Delimiters("//", "/*", "*/", "'\"`");
+            new ImportDeriver.Delimiters("//", "/*", "*/", "'\"`", List.of(), true);
 
     /** A model or enum source file: directly in src/models, and not the barrel index. */
     private static final Pattern MODEL_SOURCE_FILE =
