@@ -187,6 +187,12 @@ Rule: an RBS type is `vendorExtensions.docType`, computed by the shared pass and
 Where: `BetterRubyCodegen` (`docArrayType`, `docMapType`, `docLeafType`, `postProcessModelProperty`, `optionRbsType`), `models/model_rbs.mustache`.
 Test: `BetterRubyCodegenTest`, `AbstractBetterCodegenTest`; the petstore fixture `DocumentShapes` (an array of arrays of an inline enum) and `searchDocuments`.
 
+### Paged options copy names every keyword (D275)
+
+Rule: `copy_with` on a paged Options object calls `self.class.new(...)` with every parameter written as a keyword at the call, then `**changes`; it does not build a `members` hash and splat it. Steep reads a splatted hash of unknown keys as missing every required keyword, so a required query parameter (`owner:`) is reported as "More keyword arguments are required" at the call, while the explicit keywords satisfy the signature.
+Where: `api/options.mustache` (`copy_with`), `api/options_rbs.mustache` (`def copy_with: (**untyped)`).
+Test: `BetterRubyCodegenTest.aPagedOptionsCopyNamesEveryRequiredKeywordAtTheCall`; the petstore fixture `searchPetsByOwner` (a paged operation with a required `owner`), checked by `RubyTypeCheckSpec`.
+
 ### Literals, doc prose and escaping (D40, D41, D44, D45, D46, D43)
 Rule: spec strings in code are single-quoted literals with only `\\` and `\'` escaped (`toDefaultValue`, `toRubyStringLiteral`); enum string values escape only `\\` and `\'` and keep control characters raw (`escapesEnumControlCharacters`); the `escapeUnsafeCharacters` override that rewrote `#{` is removed and the gemspec description uses `lambda.stringLiteral`; enum arrays are emitted as quoted arrays, not `%w[]`; model docs use `lambda.unescapeDocComment`/`rubyDocComment` so `"` is not JSON-escaped; digit-leading names get an `n` prefix; properties keep `and`, `or`, `not`, `return` plain (`PLAIN_PROPERTY_KEYWORDS`) while parameters escape every keyword; the model-name collision set includes `Types`.
 Why: a literal must evaluate to the spec's bytes; a keyword is legal as an attribute reader but not as a keyword argument.

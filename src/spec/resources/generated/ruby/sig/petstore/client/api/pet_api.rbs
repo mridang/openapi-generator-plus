@@ -157,6 +157,9 @@ module Petstore::Client
       def register_pet_webhook_with_http_info: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> ::Petstore::Client::ApiResult[nil]
       def schedule_pet_reminder: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> void
       def schedule_pet_reminder_with_http_info: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> ::Petstore::Client::ApiResult[nil]
+      def search_pets_by_owner: (Options::SearchPetsByOwnerOptions options) -> Models::PetNotePage
+      def search_pets_by_owner_with_http_info: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::ApiResult[Models::PetNotePage]
+      def search_pets_by_owner_pages: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::Paginator[String, String]
       def set_pet_avatar: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> void
       def set_pet_avatar_with_http_info: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def set_pet_avatar_jpeg: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> void
@@ -270,6 +273,9 @@ module Petstore::Client
       def register_pet_webhook_with_http_info: (Integer pet_id, Options::RegisterPetWebhookOptions options) -> ::Petstore::Client::ApiResult[nil]
       def schedule_pet_reminder: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> void
       def schedule_pet_reminder_with_http_info: (Integer pet_id, Options::SchedulePetReminderOptions options, Models::PetLabel? pet_label) -> ::Petstore::Client::ApiResult[nil]
+      def search_pets_by_owner: (Options::SearchPetsByOwnerOptions options) -> Models::PetNotePage
+      def search_pets_by_owner_with_http_info: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::ApiResult[Models::PetNotePage]
+      def search_pets_by_owner_pages: (Options::SearchPetsByOwnerOptions options) -> ::Petstore::Client::Paginator[String, String]
       def set_pet_avatar: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> void
       def set_pet_avatar_with_http_info: (Integer pet_id, Models::SetPetAvatarRequest set_pet_avatar_request, ?Options::SetPetAvatarOptions? options) -> ::Petstore::Client::ApiResult[nil]
       def set_pet_avatar_jpeg: (Integer pet_id, ::Petstore::Client::BodySource body, ?Options::SetPetAvatarJpegOptions? options) -> void

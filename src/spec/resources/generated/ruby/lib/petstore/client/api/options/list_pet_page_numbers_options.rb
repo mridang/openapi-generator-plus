@@ -46,12 +46,12 @@ module Petstore::Client
         # @param changes [Hash{Symbol => Object}] the members to replace
         # @return [ListPetPageNumbersOptions] the copy
         def copy_with(**changes)
-          members = {
+          self.class.new(
             page: @page,
             per_page: @per_page,
-            timeout: @timeout, headers: @headers, max_retries: @max_retries, raw_query: @raw_query
-          }
-          self.class.new(**members, **changes)
+            timeout: @timeout, headers: @headers, max_retries: @max_retries, raw_query: @raw_query,
+            **changes
+          )
         end
       end
     end

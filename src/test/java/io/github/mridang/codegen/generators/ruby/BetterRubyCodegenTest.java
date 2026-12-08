@@ -8,14 +8,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -148,6 +153,48 @@ class BetterRubyCodegenTest {
     @Test
     void everyOperationGetsAnOptionsObject() {
         assertTrue(new BetterRubyCodegen().mintsOptionsForEveryOperation());
+    }
+
+    private static final String PAGED_REQUIRED_SPEC =
+            String.join(
+                    "\n",
+                    "openapi: 3.0.3",
+                    "info: {title: Paged, version: '1'}",
+                    "paths:",
+                    "  /items:",
+                    "    get:",
+                    "      operationId: listItems",
+                    "      x-fern-pagination: {cursor: $request.cursor, next_cursor: $response.next, results: $response.rows}",
+                    "      parameters:",
+                    "        - {name: owner, in: query, required: true, schema: {type: string}}",
+                    "        - {name: cursor, in: query, required: false, schema: {type: string}}",
+                    "      responses:",
+                    "        '200': {description: ok, content: {application/json: {schema: {type: object, properties: {rows: {type: array, items: {type: string}}, next: {type: string}}}}}}",
+                    "");
+
+    /** The copy of a paged options object names each required keyword at its call, so Steep sees it. */
+    @Test
+    void aPagedOptionsCopyNamesEveryRequiredKeywordAtTheCall(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(spec, PAGED_REQUIRED_SPEC);
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate("ruby-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        assertTrue(anyLineIs(out, "owner: @owner,"), "copy_with names the required owner keyword");
+        assertFalse(anyLineIs(out, "members = {"), "copy_with no longer splats a members hash");
+    }
+
+    private static boolean anyLineIs(Path out, String text) throws IOException {
+        try (Stream<Path> files = Files.walk(out)) {
+            for (final Path file : files.filter(Files::isRegularFile).collect(Collectors.toList())) {
+                for (final String line : Files.readAllLines(file)) {
+                    if (line.trim().equals(text)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static String renderScheme(SchemeAuthSpec spec, OpenAPI openApi, Path outputDir) {
