@@ -1108,6 +1108,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // <Owner><Property> that the property refers to, as the components above do.
             RawSpecReader.hoistInlineTuples(openAPI.getComponents().getSchemas(), getInputSpec());
         }
+        // #305: an inline composed property the inliner named after its owner and property must not
+        // overwrite a component the document wrote whose model name it shares (after camel-casing).
+        new io.github.mridang.codegen.rules.DisambiguateCollidingModelNamesRule(
+                RawSpecReader.componentNames(getInputSpec()), this::toModelName)
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizePrefixItemsRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // Normalize OAS 3.1 `contentEncoding`/`contentMediaType` onto the OAS
         // 3.0 `format: byte` / `format: binary` machinery the rest of the
