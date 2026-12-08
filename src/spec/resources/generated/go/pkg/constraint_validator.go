@@ -167,6 +167,10 @@ var constraintsPriceBoundsAmount = []constraintCheck{
 	{kind: constraintExclusiveMinimum, limit: 0, rule: "must be greater than 0"},
 }
 
+var constraintsWireNameShapesCode = []constraintCheck{
+	{kind: constraintPattern, pattern: "^[a-zA-Z-._%+-]+$", rule: "must match the pattern ^[a-zA-Z-._%+-]+$"},
+}
+
 /* validateRequestBody checks a request body against the validation keywords of
  * its schema and of every model it holds, depth first in declaration order, and
  * returns the first violation. A body that is not a model with a keyword (a map,
@@ -417,6 +421,20 @@ func validateConstraintValue(value any, path string) error {
 		if v != nil {
 			return validateConstraintValue(*v, path)
 		}
+	case models.WireNameShapes:
+		return validateWireNameShapesConstraints(&v, path)
+	case *models.WireNameShapes:
+		return validateWireNameShapesConstraints(v, path)
+	case []models.WireNameShapes:
+		for i := range v {
+			if err := validateWireNameShapesConstraints(&v[i], fmt.Sprintf("%s[%d]", path, i)); err != nil {
+				return err
+			}
+		}
+	case *[]models.WireNameShapes:
+		if v != nil {
+			return validateConstraintValue(*v, path)
+		}
 	}
 	return nil
 }
@@ -624,6 +642,16 @@ func validatePriceBoundsConstraints(o *models.PriceBounds, path string) error {
 		return nil
 	}
 	if err := checkConstraints(o.Amount, joinConstraintPath(path, "amount"), constraintsPriceBoundsAmount); err != nil {
+		return err
+	}
+	return nil
+}
+
+func validateWireNameShapesConstraints(o *models.WireNameShapes, path string) error {
+	if o == nil {
+		return nil
+	}
+	if err := checkConstraints(o.Code, joinConstraintPath(path, "code"), constraintsWireNameShapesCode); err != nil {
 		return err
 	}
 	return nil

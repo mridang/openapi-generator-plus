@@ -25,6 +25,7 @@ import 'models/pet_store_catalog_entry_batch_of_revision_history_entries.dart';
 import 'models/pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.dart';
 import 'models/pet_with_owner.dart';
 import 'models/price_bounds.dart';
+import 'models/wire_name_shapes.dart';
 
 /// Checks a request body against the validation keywords of its schema
 /// (minLength, maxLength, pattern, minimum, maximum, exclusiveMinimum,
@@ -125,6 +126,10 @@ void _validateValue(Object? value, String prefix) {
     _checkPriceBounds(value as PriceBounds, prefix);
     return;
   }
+  if (value.runtimeType == WireNameShapes) {
+    _checkWireNameShapes(value as WireNameShapes, prefix);
+    return;
+  }
 }
 
 final RegExp? _allowanceLabelPattern = _compile('^[a-z]+\$');
@@ -134,6 +139,8 @@ final RegExp? _edgeCasesSlugPattern = _compile('^\\d+/[a-z]+\$');
 final RegExp? _petNicknamePattern = _compile('^(?!admin)[a-z\']+\$');
 
 final RegExp? _petWithOwnerNicknamePattern = _compile('^(?!admin)[a-z\']+\$');
+
+final RegExp? _wireNameShapesCodePattern = _compile('^[a-zA-Z-._%+-]+\$');
 
 /// Checks the properties of a [Allowance] in declaration order.
 void _checkAllowance(Allowance value, String prefix) {
@@ -399,6 +406,16 @@ void _checkPriceBounds(PriceBounds value, String prefix) {
     final path = _at(prefix, 'amount');
     if (field <= Decimal.parse('0')) {
       _fail(path, 'must be greater than 0');
+    }
+  }
+}
+
+/// Checks the properties of a [WireNameShapes] in declaration order.
+void _checkWireNameShapes(WireNameShapes value, String prefix) {
+  if (value.code case final field?) {
+    final path = _at(prefix, 'code');
+    if (_mismatch(_wireNameShapesCodePattern, field)) {
+      _fail(path, 'must match the pattern ^[a-zA-Z-._%+-]+\$');
     }
   }
 }

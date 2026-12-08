@@ -3710,6 +3710,62 @@ components:
         not:
           $ref: '#/components/schemas/LabelFilter'
 
+    # Hardening (#297): shapes real specs (Box) carry that broke the build.
+    # Model names that equal a language built-in (C# Task, Java File) or one
+    # of the SDK's own types (ClientError, ConflictError).
+    Task:
+      type: object
+      properties:
+        title:
+          type: string
+    File:
+      type: object
+      properties:
+        size:
+          type: integer
+    ClientError:
+      type: object
+      properties:
+        reason:
+          type: string
+    ConflictError:
+      type: object
+      properties:
+        reason:
+          type: string
+    # Wire names with characters that start interpolation or are not
+    # identifiers, and doc text with comment terminators, a regex, angle
+    # brackets and interpolation sigils.
+    WireNameShapes:
+      type: object
+      description: >-
+        Ends a comment early with */ or opens one with /*, holds a regex
+        ^[a-z]+$, a generic List<String>, #{interpolation}, $variable,
+        \(swift) and an @example tag.
+      properties:
+        $parent:
+          type: string
+          description: A wire name that starts with a dollar sign.
+        '@type':
+          type: string
+          description: A wire name that starts with an at sign.
+        a.b:
+          type: string
+          description: A wire name with a dot.
+        code:
+          type: string
+          pattern: '^[a-zA-Z-._%+-]+$'
+          example: '^[a-zA-Z-._%+-]+'
+          description: A pattern and an example that are regexes.
+    # A union with two members of the same type (string or string).
+    RetentionLength:
+      oneOf:
+        - type: string
+          enum:
+            - none
+        - type: string
+          pattern: '^[0-9]+$'
+
     PetPassport:
       type: object
       properties:

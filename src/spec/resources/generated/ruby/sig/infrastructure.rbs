@@ -917,6 +917,7 @@ module Petstore::Client
     EDGE_CASES_SLUG_PATTERN: Regexp?
     PET_NICKNAME_PATTERN: Regexp?
     PET_WITH_OWNER_NICKNAME_PATTERN: Regexp?
+    WIRE_NAME_SHAPES_CODE_PATTERN: Regexp?
     def self.validate: (untyped) -> void
 
     private
@@ -940,6 +941,7 @@ module Petstore::Client
     def self.check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields: (untyped, String) -> void
     def self.check_pet_with_owner: (untyped, String) -> void
     def self.check_price_bounds: (untyped, String) -> void
+    def self.check_wire_name_shapes: (untyped, String) -> void
     def self.mismatch?: (Regexp?, String) -> bool
     def self.below?: (Integer | Float, Integer | Float) -> bool
     def self.above?: (Integer | Float, Integer | Float) -> bool

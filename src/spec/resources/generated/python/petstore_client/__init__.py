@@ -90,7 +90,9 @@ __all__ = [
     "Car",
     "Category",
     "Circle",
+    "ClientError",
     "Color",
+    "ConflictError",
     "Counters",
     "Coverage",
     "Defaults",
@@ -100,6 +102,7 @@ __all__ = [
     "EdgeCases",
     "Employee",
     "Error",
+    "File",
     "Freeform",
     "FulfilmentState",
     "GeoPoint",
@@ -159,6 +162,7 @@ __all__ = [
     "ReservedWordFields",
     "ReservedWordRequired",
     "Result",
+    "RetentionLength",
     "Roster",
     "Sensors",
     "Separator",
@@ -177,6 +181,7 @@ __all__ = [
     "Swatch",
     "Tag",
     "Tally",
+    "Task",
     "Tier",
     "TreatmentChoice",
     "TreatmentRecord",
@@ -186,6 +191,7 @@ __all__ = [
     "UpstreamFailure",
     "Vehicle",
     "WetFood",
+    "WireNameShapes",
 ]
 
 # import apis into sdk package
@@ -323,8 +329,14 @@ from petstore_client.models.category import (
 from petstore_client.models.circle import (
     Circle as Circle,
 )
+from petstore_client.models.client_error import (
+    ClientError as ClientError,
+)
 from petstore_client.models.color import (
     Color as Color,
+)
+from petstore_client.models.conflict_error import (
+    ConflictError as ConflictError,
 )
 from petstore_client.models.counters import (
     Counters as Counters,
@@ -352,6 +364,9 @@ from petstore_client.models.employee import (
 )
 from petstore_client.models.error import (
     Error as Error,
+)
+from petstore_client.models.file import (
+    File as File,
 )
 from petstore_client.models.freeform import (
     Freeform as Freeform,
@@ -530,6 +545,9 @@ from petstore_client.models.reserved_word_required import (
 from petstore_client.models.result import (
     Result as Result,
 )
+from petstore_client.models.retention_length import (
+    RetentionLength as RetentionLength,
+)
 from petstore_client.models.roster import (
     Roster as Roster,
 )
@@ -584,6 +602,9 @@ from petstore_client.models.tag import (
 from petstore_client.models.tally import (
     Tally as Tally,
 )
+from petstore_client.models.task import (
+    Task as Task,
+)
 from petstore_client.models.tier import (
     Tier as Tier,
 )
@@ -610,4 +631,7 @@ from petstore_client.models.vehicle import (
 )
 from petstore_client.models.wet_food import (
     WetFood as WetFood,
+)
+from petstore_client.models.wire_name_shapes import (
+    WireNameShapes as WireNameShapes,
 )

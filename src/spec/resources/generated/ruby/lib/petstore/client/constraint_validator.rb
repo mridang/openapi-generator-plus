@@ -32,6 +32,7 @@ module Petstore::Client
     EDGE_CASES_SLUG_PATTERN = compile('^\\d+/[a-z]+$')
     PET_NICKNAME_PATTERN = compile('^(?!admin)[a-z\']+$')
     PET_WITH_OWNER_NICKNAME_PATTERN = compile('^(?!admin)[a-z\']+$')
+    WIRE_NAME_SHAPES_CODE_PATTERN = compile('^[a-zA-Z-._%+-]+$')
 
     # Checks a request body. A list body is checked item by item; any other
     # value that is not a model with constraints passes.
@@ -69,6 +70,7 @@ module Petstore::Client
       return check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields)
       return check_pet_with_owner(value, prefix) if value.instance_of?(::Petstore::Client::Models::PetWithOwner)
       return check_price_bounds(value, prefix) if value.instance_of?(::Petstore::Client::Models::PriceBounds)
+      return check_wire_name_shapes(value, prefix) if value.instance_of?(::Petstore::Client::Models::WireNameShapes)
 
       nil
     end
@@ -355,6 +357,19 @@ module Petstore::Client
       nil
     end
 
+    # Checks the properties of a {Models::WireNameShapes} in declaration order.
+    # @param value [Models::WireNameShapes] the model
+    # @param prefix [String] the path of the model, ending in a dot when not empty
+    # @return [void]
+    def self.check_wire_name_shapes(value, prefix)
+      field = value.code
+      unless field.nil?
+        path = "#{prefix}code"
+        fail_at(path, 'must match the pattern ^[a-zA-Z-._%+-]+$') if mismatch?(WIRE_NAME_SHAPES_CODE_PATTERN, field)
+      end
+      nil
+    end
+
     # Whether a compiled pattern finds no match in the text; a pattern that
     # did not compile never fails.
     # @param pattern [Regexp, nil] the compiled pattern
@@ -415,6 +430,7 @@ module Petstore::Client
                          :check_pet_store_catalog_entry_batch_of_revision_history_entries,
                          :check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
                          :check_pet_with_owner,
-                         :check_price_bounds
+                         :check_price_bounds,
+                         :check_wire_name_shapes
   end
 end

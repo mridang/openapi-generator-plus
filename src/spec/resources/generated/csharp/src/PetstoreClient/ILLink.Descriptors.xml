@@ -29,7 +29,9 @@
         <type fullname="PetstoreClient.Models.Car" preserve="all" />
         <type fullname="PetstoreClient.Models.Category" preserve="all" />
         <type fullname="PetstoreClient.Models.Circle" preserve="all" />
+        <type fullname="PetstoreClient.Models.ClientError" preserve="all" />
         <type fullname="PetstoreClient.Models.Color" preserve="all" />
+        <type fullname="PetstoreClient.Models.ConflictError" preserve="all" />
         <type fullname="PetstoreClient.Models.Counters" preserve="all" />
         <type fullname="PetstoreClient.Models.Coverage" preserve="all" />
         <type fullname="PetstoreClient.Models.Defaults" preserve="all" />
@@ -39,6 +41,7 @@
         <type fullname="PetstoreClient.Models.EdgeCases" preserve="all" />
         <type fullname="PetstoreClient.Models.Employee" preserve="all" />
         <type fullname="PetstoreClient.Models.Error" preserve="all" />
+        <type fullname="PetstoreClient.Models.File" preserve="all" />
         <type fullname="PetstoreClient.Models.Freeform" preserve="all" />
         <type fullname="PetstoreClient.Models.FulfilmentState" preserve="all" />
         <type fullname="PetstoreClient.Models.LabelFilter" preserve="all" />
@@ -102,6 +105,7 @@
         <type fullname="PetstoreClient.Models.ReservedWordFields" preserve="all" />
         <type fullname="PetstoreClient.Models.ReservedWordRequired" preserve="all" />
         <type fullname="PetstoreClient.Models.Result" preserve="all" />
+        <type fullname="PetstoreClient.Models.RetentionLength" preserve="all" />
         <type fullname="PetstoreClient.Models.Roster" preserve="all" />
         <type fullname="PetstoreClient.Models.Sensors" preserve="all" />
         <type fullname="PetstoreClient.Models.Separator" preserve="all" />
@@ -120,6 +124,7 @@
         <type fullname="PetstoreClient.Models.Swatch" preserve="all" />
         <type fullname="PetstoreClient.Models.Tag" preserve="all" />
         <type fullname="PetstoreClient.Models.Tally" preserve="all" />
+        <type fullname="PetstoreClient.Models.Task" preserve="all" />
         <type fullname="PetstoreClient.Models.Tier" preserve="all" />
         <type fullname="PetstoreClient.Models.TreatmentChoice" preserve="all" />
         <type fullname="PetstoreClient.Models.TreatmentRecord" preserve="all" />
@@ -129,5 +134,6 @@
         <type fullname="PetstoreClient.Models.UpstreamFailure" preserve="all" />
         <type fullname="PetstoreClient.Models.Vehicle" preserve="all" />
         <type fullname="PetstoreClient.Models.WetFood" preserve="all" />
+        <type fullname="PetstoreClient.Models.WireNameShapes" preserve="all" />
     </assembly>
 </linker>

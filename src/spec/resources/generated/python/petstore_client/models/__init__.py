@@ -29,7 +29,9 @@ from petstore_client.models.bucket import Bucket as Bucket
 from petstore_client.models.car import Car as Car
 from petstore_client.models.category import Category as Category
 from petstore_client.models.circle import Circle as Circle
+from petstore_client.models.client_error import ClientError as ClientError
 from petstore_client.models.color import Color as Color
+from petstore_client.models.conflict_error import ConflictError as ConflictError
 from petstore_client.models.counters import Counters as Counters
 from petstore_client.models.coverage import Coverage as Coverage
 from petstore_client.models.defaults import Defaults as Defaults
@@ -39,6 +41,7 @@ from petstore_client.models.dry_food import DryFood as DryFood
 from petstore_client.models.edge_cases import EdgeCases as EdgeCases
 from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.error import Error as Error
+from petstore_client.models.file import File as File
 from petstore_client.models.freeform import Freeform as Freeform
 from petstore_client.models.fulfilment_state import FulfilmentState as FulfilmentState
 from petstore_client.models.geo_point import GeoPoint as GeoPoint
@@ -122,6 +125,7 @@ from petstore_client.models.reserved_word_required import (
     ReservedWordRequired as ReservedWordRequired,
 )
 from petstore_client.models.result import Result as Result
+from petstore_client.models.retention_length import RetentionLength as RetentionLength
 from petstore_client.models.roster import Roster as Roster
 from petstore_client.models.sensors import Sensors as Sensors
 from petstore_client.models.separator import Separator as Separator
@@ -144,6 +148,7 @@ from petstore_client.models.surgery import Surgery as Surgery
 from petstore_client.models.swatch import Swatch as Swatch
 from petstore_client.models.tag import Tag as Tag
 from petstore_client.models.tally import Tally as Tally
+from petstore_client.models.task import Task as Task
 from petstore_client.models.tier import Tier as Tier
 from petstore_client.models.treatment_choice import TreatmentChoice as TreatmentChoice
 from petstore_client.models.treatment_record import TreatmentRecord as TreatmentRecord
@@ -155,3 +160,4 @@ from petstore_client.models.unexpected_failure import (
 from petstore_client.models.upstream_failure import UpstreamFailure as UpstreamFailure
 from petstore_client.models.vehicle import Vehicle as Vehicle
 from petstore_client.models.wet_food import WetFood as WetFood
+from petstore_client.models.wire_name_shapes import WireNameShapes as WireNameShapes

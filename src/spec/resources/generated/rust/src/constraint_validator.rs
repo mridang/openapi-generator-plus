@@ -582,6 +582,21 @@ impl Validated for crate::models::PriceBounds {
     }
 }
 
+impl Validated for crate::models::WireNameShapes {
+    fn validate(&self, path: &str) -> Result<(), ConfigurationError> {
+        {
+            const CHECKS: &[Check] = &[Check {
+                kind: Kind::Pattern,
+                limit: 0.0,
+                pattern: "^[a-zA-Z-._%+-]+$",
+                rule: "must match the pattern ^[a-zA-Z-._%+-]+$",
+            }];
+            check(&self.code, &join(path, "code"), CHECKS)?;
+        }
+        Ok(())
+    }
+}
+
 /// Checks a request body against the validation keywords of its schema and of
 /// every model it holds, depth first in declaration order, and returns the
 /// first violation. A body that is not a model with a keyword, or a list of
@@ -744,6 +759,15 @@ pub(crate) fn validate_request_body(body: &dyn Any) -> Result<(), ConfigurationE
         return models.validate("");
     }
     if let Some(model) = body.downcast_ref::<Option<crate::models::PriceBounds>>() {
+        return model.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<crate::models::WireNameShapes>() {
+        return model.validate("");
+    }
+    if let Some(models) = body.downcast_ref::<Vec<crate::models::WireNameShapes>>() {
+        return models.validate("");
+    }
+    if let Some(model) = body.downcast_ref::<Option<crate::models::WireNameShapes>>() {
         return model.validate("");
     }
     Ok(())

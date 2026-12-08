@@ -155,6 +155,11 @@ final class ConstraintValidator {
       validatePriceBounds(model, prefix);
       return;
     }
+    if (value instanceof com.example.petstore.models.WireNameShapes model
+        && value.getClass() == com.example.petstore.models.WireNameShapes.class) {
+      validateWireNameShapes(model, prefix);
+      return;
+    }
   }
 
   static void validateItems(@Nullable Collection<?> items, String prefix, String name) {
@@ -290,6 +295,16 @@ final class ConstraintValidator {
   private static void validatePriceBounds(
       com.example.petstore.models.PriceBounds model, String prefix) {
     exclusiveMinimum(model.amount, 0.0, prefix, "amount", "must be greater than 0");
+  }
+
+  private static void validateWireNameShapes(
+      com.example.petstore.models.WireNameShapes model, String prefix) {
+    pattern(
+        model.code,
+        "^[a-zA-Z-._%+-]+$",
+        prefix,
+        "code",
+        "must match the pattern ^[a-zA-Z-._%+-]+$");
   }
 
   static IllegalArgumentException refused(String prefix, String name, String message) {

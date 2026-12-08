@@ -666,6 +666,30 @@ function checkPriceBounds(
   }
 }
 
+/**
+ * Check a value of the WireNameShapes model.
+ *
+ * @param value the value
+ * @param prefix the path of the value in the body, empty at the root
+ */
+function checkWireNameShapes(
+  value: Record<string, unknown>,
+  prefix: string,
+): void {
+  {
+    const property = value["code"];
+    if (property != null) {
+      const path = ConstraintValidator.join(prefix, "code");
+      if (!ConstraintValidator.matches(property, "^[a-zA-Z-._%+-]+$")) {
+        ConstraintValidator.refuse(
+          path,
+          "must match the pattern ^[a-zA-Z-._%+-]+$",
+        );
+      }
+    }
+  }
+}
+
 /** The check of every model that has one, by model name. */
 const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
   Allowance: checkAllowance,
@@ -687,4 +711,5 @@ const MODEL_CHECKS: Readonly<Record<string, ModelCheck>> = {
     checkPetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
   PetWithOwner: checkPetWithOwner,
   PriceBounds: checkPriceBounds,
+  WireNameShapes: checkWireNameShapes,
 };
