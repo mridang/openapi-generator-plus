@@ -490,4 +490,13 @@ class BetterElixirCodegenTest {
     property.nameInPascalCase = "Refvalue";
     assertEquals("RefvalueEnum", new BetterElixirCodegen().toEnumName(property));
   }
+
+  /* An atom is a member name, so an inline enum matches it by name before its wire text: the wire text asc is the member asc2. */
+  @Test
+  @DisplayName("an inline enum atom is matched by its member name before its wire text")
+  void anInlineEnumAtomIsMatchedByMemberNameBeforeItsWireText() throws IOException {
+    final String template = Files.readString(Path.of("src/main/resources/templates/elixir/object_serializer.mustache"));
+    assertThat(template).contains(
+        "if(is_atom(value), do: Enum.find(members, fn {name, _wire} -> name == str end)) ||");
+  }
 }
