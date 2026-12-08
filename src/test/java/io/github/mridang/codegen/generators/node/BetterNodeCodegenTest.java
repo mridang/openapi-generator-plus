@@ -1102,4 +1102,16 @@ class BetterNodeCodegenTest {
     assertEquals(Set.of("UUID"), BetterNodeCodegen.brandsNamedBy(list));
     assertTrue(BetterNodeCodegen.brandsNamedBy(plain).isEmpty());
   }
+
+  @Test
+  @DisplayName("a property named constructor takes a suffix, because a class cannot declare it")
+  void aPropertyNamedConstructorGetsASuffix() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("constructor", new io.swagger.v3.oas.models.media.StringSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterNodeCodegen().fromModel("CaseFields", schema);
+    assertEquals("constructor2", model.vars.get(0).name);
+    assertEquals("constructor", model.vars.get(0).baseName);
+  }
 }

@@ -3508,4 +3508,13 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         final int at = insertAt < 0 ? text.length() : insertAt;
         return text.substring(0, at) + block + "\n" + text.substring(at);
     }
+
+    /**
+     * A class member cannot be named constructor in TypeScript (a SyntaxError on the field), so a
+     * property of that name takes a suffix.
+     */
+    @Override
+    protected Set<String> reservedMemberNames() {
+        return Set.of("constructor");
+    }
 }
