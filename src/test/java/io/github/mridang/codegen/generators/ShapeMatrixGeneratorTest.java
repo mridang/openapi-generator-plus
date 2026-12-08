@@ -12,6 +12,7 @@ import io.github.mridang.codegen.generators.ShapeMatrixGenerator.Placement;
 import io.github.mridang.codegen.generators.ShapeMatrixGenerator.Version;
 import io.swagger.parser.OpenAPIParser;
 import io.swagger.v3.core.util.Json;
+import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
@@ -527,7 +528,9 @@ class ShapeMatrixGeneratorTest {
       Path spec = dir.resolve("matrix-" + label(version) + ".json");
       Json.mapper().writerWithDefaultPrettyPrinter().writeValue(spec.toFile(), built.document());
       SwaggerParseResult result = parse(spec);
-      JsonNode parsed = Json.mapper().valueToTree(result.getOpenAPI());
+      // The 3.0 mapper drops $ref siblings, type arrays, exclusiveMinimum and examples, so the
+      // parsed side is read through the 3.1 mapper, as SpecWarnings does.
+      JsonNode parsed = Json31.mapper().valueToTree(result.getOpenAPI());
       return new Fixture(built, written, parsed, result);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
