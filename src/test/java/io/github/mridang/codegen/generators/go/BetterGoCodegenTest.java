@@ -515,4 +515,11 @@ class BetterGoCodegenTest {
     assertEquals("String2", model.vars.get(0).name);
     assertEquals("string", model.vars.get(0).baseName);
   }
+
+  @Test
+  @DisplayName("a model named Credentials takes the model suffix, because the root package declares that type")
+  void aModelNamedCredentialsGetsTheSuffix() {
+    assertEquals("CredentialsModel", new BetterGoCodegen().toModelName("Credentials"));
+    assertEquals("Widget", new BetterGoCodegen().toModelName("Widget"));
+  }
 }

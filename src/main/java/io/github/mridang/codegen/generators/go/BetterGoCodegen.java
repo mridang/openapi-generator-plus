@@ -3025,6 +3025,15 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * {@code Credentials} is the root package's own type (the one-credential-per-scheme struct), and the
+     * models package is dot-imported beside it, so a model of that name would be declared twice.
+     */
+    @Override
+    protected Set<String> sdkOwnTypeNames() {
+        return Set.of("Credentials");
+    }
+
+    /**
      * The methods a generated struct carries: a property of the same name is a field and a method
      * with the same name, which Go rejects, so it takes a suffix (String, MarshalJSON, ...).
      */
