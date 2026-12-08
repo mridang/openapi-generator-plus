@@ -602,10 +602,17 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return " * ";
     }
 
-    /** Breaks a comment terminator in one line of docblock prose. */
+    /**
+     * Breaks a comment terminator in one line of docblock prose, and drops the backticks of a
+     * Markdown code span. PHPStan's docblock lexer cannot pair the double quote of a quoted phrase
+     * that sits inside a code span with a space in it (a manager written as a code span of the
+     * quoted phrase): the stray quote opens a string that runs to the next quote, every
+     * {@code @param} in between is lost, and an array parameter is reported with no value type
+     * (missingType.iterableValue). The backticks carry nothing a PHP reader needs.
+     */
     @Override
     protected String escapeDocCommentLine(String line) {
-        return line.replace("*/", "*_/");
+        return line.replace("*/", "*_/").replace("`", "");
     }
 
     /**

@@ -759,6 +759,14 @@ class BetterPHPCodegenTest {
   }
 
   @Test
+  void aCodeSpanInDocblockProseIsWrittenWithoutItsBackticks() {
+    assertEquals(
+        "a manager is written \"the boss\" in the records",
+        new BetterPHPCodegen()
+            .escapeDocCommentLine("a manager is written `\"the boss\"` in the records"));
+  }
+
+  @Test
   void aQuoteInAParenthesisedTagValueIsEscapedInsideTheQuotes() {
     assertEquals("\"(\\\"a\\\") b\"", BetterPHPCodegen.phpDocTagValue("(\"a\") b"));
   }
