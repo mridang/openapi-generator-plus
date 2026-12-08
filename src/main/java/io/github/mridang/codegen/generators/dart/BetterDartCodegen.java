@@ -61,6 +61,17 @@ import org.slf4j.LoggerFactory;
 public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
 
     /**
+     * The names a model's own body refers to that a member of the same spelling would hide. Members
+     * are camel-cased, so only the lowercase built-in types can collide with one: a member {@code int}
+     * hides the type in the next {@code int? int;} reference. {@code override} is the annotation
+     * name, which a member of that name would hide too. Such a property takes a numeric suffix.
+     */
+    @Override
+    protected Set<String> reservedMemberNames() {
+        return Set.of("int", "double", "num", "bool", "dynamic", "override");
+    }
+
+    /**
      * The built-in type the SDK's own templates name that a model of the same name would shadow
      * (issue #300). Dart's {@code File} is always written as {@code io.File}: the SDK imports
      * {@code dart:io} with the prefix {@code io} in every file that uses it, so a prefixed name is

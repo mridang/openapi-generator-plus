@@ -1172,4 +1172,16 @@ class BetterDartCodegenTest {
     typed.dataType = "Map<String, String>";
     assertFalse(codegen.isFreeFormUnionVariant(typed));
   }
+
+  @Test
+  @DisplayName("a property named like a type the model body uses takes a suffix")
+  void aPropertyNamedLikeATypeIsRenamed() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("int", new io.swagger.v3.oas.models.media.IntegerSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterDartCodegen().fromModel("Counter", schema);
+    assertEquals("int2", model.vars.get(0).name);
+    assertEquals("int", model.vars.get(0).baseName);
+  }
 }
