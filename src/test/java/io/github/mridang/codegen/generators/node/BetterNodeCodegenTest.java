@@ -846,6 +846,33 @@ class BetterNodeCodegenTest {
         assertTrue(generatedFile(out, "src/models/sink.ts").contains("'app-portal': 'AppPortalSink'"));
     }
 
+    /** A null default on a nullable uri property is the null literal, not the string "null". */
+    @Test
+    void aNullDefaultOnANullableUriIsTheNullLiteral() throws IOException {
+        final String spec = String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths: {}",
+                "components:",
+                "  schemas:",
+                "    Settings:",
+                "      type: object",
+                "      properties:",
+                "        logo:",
+                "          type: [string, \"null\"]",
+                "          format: uri",
+                "          default: null",
+                "");
+        final Path out = Files.createTempDirectory("node-null-uri-default").toAbsolutePath();
+        final Path file = Files.createTempFile("node-null-uri-default", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        final String model = generatedFile(out, "src/models/settings.ts");
+        assertTrue(model.contains("URI | null = null;"));
+        assertFalse(model.contains("= \"null\";"));
+    }
+
     /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
     private static final class MultiFlowRenderer extends BetterNodeCodegen {
         java.util.List<String> renderEachFlow(String schemeId, io.swagger.v3.oas.models.security.SecurityScheme scheme) {

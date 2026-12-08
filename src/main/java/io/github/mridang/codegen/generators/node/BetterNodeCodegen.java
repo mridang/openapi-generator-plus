@@ -754,6 +754,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if (resolved.getDefault() == null) {
             return null;
         }
+        if (hasJsonNullDefault(resolved)) {
+            return "null";
+        }
         final String dateDefault = toDateDefaultValue(resolved);
         if (dateDefault != null) {
             return dateDefault;

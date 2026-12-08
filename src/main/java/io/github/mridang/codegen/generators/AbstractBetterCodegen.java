@@ -38,6 +38,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Comparator;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -12583,6 +12584,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String discriminatorDefaultFor(CodegenProperty prop, String literal) {
         return literal;
+    }
+
+    /**
+     * Whether a schema's default is the JSON null. A language renders that as its null literal; quoting
+     * its text would store the string {@code "null"} in a property of a non-string type.
+     *
+     * @param schema the schema, or null
+     * @return true when the default is a JSON null
+     */
+    protected static boolean hasJsonNullDefault(@Nullable final Schema<?> schema) {
+        return schema != null
+                && schema.getDefault() instanceof JsonNode
+                && ((JsonNode) schema.getDefault()).isNull();
     }
 
     /**

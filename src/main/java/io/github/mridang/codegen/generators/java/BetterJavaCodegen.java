@@ -1386,6 +1386,9 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
+        if (hasJsonNullDefault(unaliased)) {
+            return "null";
+        }
         final String dateDefault = toDateDefaultValue(unaliased);
         if (dateDefault != null) {
             return dateDefault;

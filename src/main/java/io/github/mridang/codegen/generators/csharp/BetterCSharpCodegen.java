@@ -878,8 +878,7 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
             return null;
         }
         /* `default: null` on a nullable property is the null literal, not the text "null". */
-        if (resolved.getDefault() instanceof com.fasterxml.jackson.databind.JsonNode
-                && ((com.fasterxml.jackson.databind.JsonNode) resolved.getDefault()).isNull()) {
+        if (hasJsonNullDefault(resolved)) {
             return "null";
         }
         final String dateDefault = toDateDefaultValue(resolved);
