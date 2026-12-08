@@ -93,6 +93,8 @@ async fn petstore::api::PetApi::register_pet_webhook(&self, i64, Option<&petstor
 async fn petstore::api::PetApi::register_pet_webhook_with_http_info(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
 async fn petstore::api::PetApi::schedule_pet_reminder(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::schedule_pet_reminder_with_http_info(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
+async fn petstore::api::PetApi::search_pets_by_owner(&self, Option<&petstore::api::options::SearchPetsByOwnerOptions>) -> Result<petstore::models::PetNotePage, petstore::errors::Error>
+async fn petstore::api::PetApi::search_pets_by_owner_with_http_info(&self, Option<&petstore::api::options::SearchPetsByOwnerOptions>) -> Result<petstore::ApiResult<petstore::models::PetNotePage>, petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar(&self, i64, petstore::models::SetPetAvatarRequest, Option<&petstore::api::options::SetPetAvatarOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar_jpeg(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> Result<(), petstore::errors::Error>
 async fn petstore::api::PetApi::set_pet_avatar_jpeg_with_http_info(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> Result<petstore::ApiResult<()>, petstore::errors::Error>
@@ -187,6 +189,8 @@ async fn petstore::api::StoreApi::trace_memo_with_http_info(&self, String, Optio
 async fn petstore::api::StoreApi::watch_notices_stream(&self, Option<&petstore::api::options::WatchNoticesOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::SseStream<String>, petstore::errors::Error>
 async fn petstore::api::StoreApi::watch_order_envelopes_stream(&self, Option<&petstore::api::options::WatchOrderEnvelopesOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::SseStream<petstore::models::Order>, petstore::errors::Error>
 async fn petstore::api::StoreApi::watch_orders_stream(&self, Option<&petstore::api::options::WatchOrdersOptions>, Option<&petstore::StreamOptions>) -> Result<petstore::SseStream<petstore::models::Order>, petstore::errors::Error>
+async fn petstore::api::TasksApi::get_current_task(&self, Option<&petstore::api::options::GetCurrentTaskOptions>) -> Result<petstore::models::Task, petstore::errors::Error>
+async fn petstore::api::TasksApi::get_current_task_with_http_info(&self, Option<&petstore::api::options::GetCurrentTaskOptions>) -> Result<petstore::ApiResult<petstore::models::Task>, petstore::errors::Error>
 async fn petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator::exchange_code(&self, &str) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::poll_for_token(&self, &petstore::auth::oauth::DeviceAuthorization) -> Result<(), Box<dyn Error + Send + Sync>>
 async fn petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator::request_device_authorization(&self) -> Result<petstore::auth::oauth::DeviceAuthorization, Box<dyn Error + Send + Sync>>
@@ -271,6 +275,7 @@ field petstore::Client::health: petstore::api::HealthApi
 field petstore::Client::pet: petstore::api::PetApi
 field petstore::Client::problems: petstore::api::ProblemsApi
 field petstore::Client::store: petstore::api::StoreApi
+field petstore::Client::tasks: petstore::api::TasksApi
 field petstore::ServerSentEvent::data: T
 field petstore::ServerSentEvent::event: String
 field petstore::ServerSentEvent::id: Option<String>
@@ -378,6 +383,10 @@ field petstore::api::options::GetBySwatchOptions::preferred_swatch: Option<petst
 field petstore::api::options::GetBySwatchOptions::query_swatch: Option<petstore::models::Swatch>
 field petstore::api::options::GetBySwatchOptions::raw_query: Option<String>
 field petstore::api::options::GetBySwatchOptions::timeout: Option<Duration>
+field petstore::api::options::GetCurrentTaskOptions::headers: HashMap<String, String>
+field petstore::api::options::GetCurrentTaskOptions::max_retries: Option<u32>
+field petstore::api::options::GetCurrentTaskOptions::raw_query: Option<String>
+field petstore::api::options::GetCurrentTaskOptions::timeout: Option<Duration>
 field petstore::api::options::GetDefaultsOptions::headers: HashMap<String, String>
 field petstore::api::options::GetDefaultsOptions::max_retries: Option<u32>
 field petstore::api::options::GetDefaultsOptions::raw_query: Option<String>
@@ -648,6 +657,15 @@ field petstore::api::options::SearchDocumentsOptions::headers: HashMap<String, S
 field petstore::api::options::SearchDocumentsOptions::max_retries: Option<u32>
 field petstore::api::options::SearchDocumentsOptions::raw_query: Option<String>
 field petstore::api::options::SearchDocumentsOptions::timeout: Option<Duration>
+field petstore::api::options::SearchPetsByOwnerOptions::cursor: Option<String>
+field petstore::api::options::SearchPetsByOwnerOptions::headers: HashMap<String, String>
+field petstore::api::options::SearchPetsByOwnerOptions::ids: Option<Vec<i64>>
+field petstore::api::options::SearchPetsByOwnerOptions::max_retries: Option<u32>
+field petstore::api::options::SearchPetsByOwnerOptions::owner: String
+field petstore::api::options::SearchPetsByOwnerOptions::owners: Option<Vec<petstore::models::Tag>>
+field petstore::api::options::SearchPetsByOwnerOptions::raw_query: Option<String>
+field petstore::api::options::SearchPetsByOwnerOptions::tags: Option<Vec<String>>
+field petstore::api::options::SearchPetsByOwnerOptions::timeout: Option<Duration>
 field petstore::api::options::SearchStoreOptions::at: Option<chrono::NaiveTime>
 field petstore::api::options::SearchStoreOptions::headers: HashMap<String, String>
 field petstore::api::options::SearchStoreOptions::labels: Option<Vec<String>>
@@ -1152,6 +1170,7 @@ fn petstore::ClientTrait::is_closed(&self) -> bool
 fn petstore::ClientTrait::pet(&self) -> &<Self as petstore::ClientTrait>::Pet
 fn petstore::ClientTrait::problems(&self) -> &<Self as petstore::ClientTrait>::Problems
 fn petstore::ClientTrait::store(&self) -> &<Self as petstore::ClientTrait>::Store
+fn petstore::ClientTrait::tasks(&self) -> &<Self as petstore::ClientTrait>::Tasks
 fn petstore::Clock::instant(&self) -> Instant
 fn petstore::Clock::now(&self) -> SystemTime
 fn petstore::Clock::sleep(&self, Duration) -> Pin<Box<dyn Future<Output = ()> + Send + 'static>>
@@ -1319,6 +1338,7 @@ fn petstore::api::PetApi::list_pet_offsets_pages(&self, Option<&petstore::api::o
 fn petstore::api::PetApi::list_pet_page_numbers_pages(&self, Option<&petstore::api::options::ListPetPageNumbersOptions>) -> petstore::Paginator<petstore::models::Pet, i32, petstore::models::PetPageNumberPage>
 fn petstore::api::PetApi::list_pets_after_pages(&self, Option<&petstore::api::options::ListPetsAfterOptions>) -> petstore::Paginator<petstore::models::Pet, String, petstore::models::PetAfterPage>
 fn petstore::api::PetApi::new(Arc<dyn petstore::ApiClient>, petstore::Configuration, Option<Arc<dyn petstore::Authenticator>>) -> Self
+fn petstore::api::PetApi::search_pets_by_owner_pages(&self, Option<&petstore::api::options::SearchPetsByOwnerOptions>) -> petstore::Paginator<String, String, petstore::models::PetNotePage>
 fn petstore::api::PetApiTrait::add_pet(&self, petstore::models::Pet, Option<&petstore::api::options::AddPetOptions>) -> impl Future<Output = Result<petstore::models::Pet, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::add_pet_label(&self, i64, petstore::models::PetLabel, Option<&petstore::api::options::AddPetLabelOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::add_pet_label_form(&self, i64, Option<&petstore::api::options::AddPetLabelFormOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
@@ -1407,6 +1427,9 @@ fn petstore::api::PetApiTrait::register_pet_webhook(&self, i64, Option<&petstore
 fn petstore::api::PetApiTrait::register_pet_webhook_with_http_info(&self, i64, Option<&petstore::api::options::RegisterPetWebhookOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::schedule_pet_reminder(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::schedule_pet_reminder_with_http_info(&self, i64, Option<petstore::models::PetLabel>, Option<&petstore::api::options::SchedulePetReminderOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::search_pets_by_owner(&self, Option<&petstore::api::options::SearchPetsByOwnerOptions>) -> impl Future<Output = Result<petstore::models::PetNotePage, petstore::errors::Error>>
+fn petstore::api::PetApiTrait::search_pets_by_owner_pages(&self, Option<&petstore::api::options::SearchPetsByOwnerOptions>) -> petstore::Paginator<String, String, petstore::models::PetNotePage>
+fn petstore::api::PetApiTrait::search_pets_by_owner_with_http_info(&self, Option<&petstore::api::options::SearchPetsByOwnerOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::PetNotePage>, petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar(&self, i64, petstore::models::SetPetAvatarRequest, Option<&petstore::api::options::SetPetAvatarOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar_jpeg(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> impl Future<Output = Result<(), petstore::errors::Error>>
 fn petstore::api::PetApiTrait::set_pet_avatar_jpeg_with_http_info(&self, i64, petstore::BodySource, Option<&petstore::api::options::SetPetAvatarJpegOptions>) -> impl Future<Output = Result<petstore::ApiResult<()>, petstore::errors::Error>>
@@ -1503,6 +1526,9 @@ fn petstore::api::StoreApiTrait::trace_memo_with_http_info(&self, String, Option
 fn petstore::api::StoreApiTrait::watch_notices_stream(&self, Option<&petstore::api::options::WatchNoticesOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::SseStream<String>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::watch_order_envelopes_stream(&self, Option<&petstore::api::options::WatchOrderEnvelopesOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::SseStream<petstore::models::Order>, petstore::errors::Error>>
 fn petstore::api::StoreApiTrait::watch_orders_stream(&self, Option<&petstore::api::options::WatchOrdersOptions>, Option<&petstore::StreamOptions>) -> impl Future<Output = Result<petstore::SseStream<petstore::models::Order>, petstore::errors::Error>>
+fn petstore::api::TasksApi::new(Arc<dyn petstore::ApiClient>, petstore::Configuration, Option<Arc<dyn petstore::Authenticator>>) -> Self
+fn petstore::api::TasksApiTrait::get_current_task(&self, Option<&petstore::api::options::GetCurrentTaskOptions>) -> impl Future<Output = Result<petstore::models::Task, petstore::errors::Error>>
+fn petstore::api::TasksApiTrait::get_current_task_with_http_info(&self, Option<&petstore::api::options::GetCurrentTaskOptions>) -> impl Future<Output = Result<petstore::ApiResult<petstore::models::Task>, petstore::errors::Error>>
 fn petstore::api::options::AddPetLabelFormOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::AddPetLabelFormOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::AddPetLabelFormOptions::new(String) -> Self
@@ -1616,6 +1642,11 @@ fn petstore::api::options::GetBySwatchOptions::preferred_swatch(self, petstore::
 fn petstore::api::options::GetBySwatchOptions::query_swatch(self, petstore::models::Swatch) -> Self
 fn petstore::api::options::GetBySwatchOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::GetBySwatchOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::GetCurrentTaskOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::GetCurrentTaskOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::GetCurrentTaskOptions::new() -> Self
+fn petstore::api::options::GetCurrentTaskOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::GetCurrentTaskOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::GetDefaultsOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::GetDefaultsOptions::max_retries(self, u32) -> Self
 fn petstore::api::options::GetDefaultsOptions::new() -> Self
@@ -1948,6 +1979,15 @@ fn petstore::api::options::SearchDocumentsOptions::max_retries(self, u32) -> Sel
 fn petstore::api::options::SearchDocumentsOptions::new() -> Self
 fn petstore::api::options::SearchDocumentsOptions::raw_query(self, &str) -> Self
 fn petstore::api::options::SearchDocumentsOptions::timeout(self, Duration) -> Self
+fn petstore::api::options::SearchPetsByOwnerOptions::cursor(self, String) -> Self
+fn petstore::api::options::SearchPetsByOwnerOptions::header(self, &str, &str) -> Self
+fn petstore::api::options::SearchPetsByOwnerOptions::ids(self, Vec<i64>) -> Self
+fn petstore::api::options::SearchPetsByOwnerOptions::max_retries(self, u32) -> Self
+fn petstore::api::options::SearchPetsByOwnerOptions::new(String) -> Self
+fn petstore::api::options::SearchPetsByOwnerOptions::owners(self, Vec<petstore::models::Tag>) -> Self
+fn petstore::api::options::SearchPetsByOwnerOptions::raw_query(self, &str) -> Self
+fn petstore::api::options::SearchPetsByOwnerOptions::tags(self, Vec<String>) -> Self
+fn petstore::api::options::SearchPetsByOwnerOptions::timeout(self, Duration) -> Self
 fn petstore::api::options::SearchStoreOptions::at(self, chrono::NaiveTime) -> Self
 fn petstore::api::options::SearchStoreOptions::header(self, &str, &str) -> Self
 fn petstore::api::options::SearchStoreOptions::labels(self, Vec<String>) -> Self
@@ -2711,6 +2751,7 @@ impl Clone for petstore::api::HealthApi
 impl Clone for petstore::api::PetApi
 impl Clone for petstore::api::ProblemsApi
 impl Clone for petstore::api::StoreApi
+impl Clone for petstore::api::TasksApi
 impl Clone for petstore::api::options::AddPetLabelFormOptions
 impl Clone for petstore::api::options::AddPetLabelOptions
 impl Clone for petstore::api::options::AddPetOptions
@@ -2731,6 +2772,7 @@ impl Clone for petstore::api::options::FindPetsByStatusOptions
 impl Clone for petstore::api::options::GetAdoptionOptions
 impl Clone for petstore::api::options::GetAuditTrailOptions
 impl Clone for petstore::api::options::GetBySwatchOptions
+impl Clone for petstore::api::options::GetCurrentTaskOptions
 impl Clone for petstore::api::options::GetDefaultsOptions
 impl Clone for petstore::api::options::GetDepartmentOptions
 impl Clone for petstore::api::options::GetExternalPetInfoOptions
@@ -2792,6 +2834,7 @@ impl Clone for petstore::api::options::RegisterPetWebhookOptions
 impl Clone for petstore::api::options::ReserveStockOptions
 impl Clone for petstore::api::options::SchedulePetReminderOptions
 impl Clone for petstore::api::options::SearchDocumentsOptions
+impl Clone for petstore::api::options::SearchPetsByOwnerOptions
 impl Clone for petstore::api::options::SearchStoreOptions
 impl Clone for petstore::api::options::SetPetAvatarJpegOptions
 impl Clone for petstore::api::options::SetPetAvatarOptions
@@ -3061,6 +3104,7 @@ impl Debug for petstore::api::options::FindPetsByStatusOptions
 impl Debug for petstore::api::options::GetAdoptionOptions
 impl Debug for petstore::api::options::GetAuditTrailOptions
 impl Debug for petstore::api::options::GetBySwatchOptions
+impl Debug for petstore::api::options::GetCurrentTaskOptions
 impl Debug for petstore::api::options::GetDefaultsOptions
 impl Debug for petstore::api::options::GetDepartmentOptions
 impl Debug for petstore::api::options::GetExternalPetInfoOptions
@@ -3122,6 +3166,7 @@ impl Debug for petstore::api::options::RegisterPetWebhookOptions
 impl Debug for petstore::api::options::ReserveStockOptions
 impl Debug for petstore::api::options::SchedulePetReminderOptions
 impl Debug for petstore::api::options::SearchDocumentsOptions
+impl Debug for petstore::api::options::SearchPetsByOwnerOptions
 impl Debug for petstore::api::options::SearchStoreOptions
 impl Debug for petstore::api::options::SetPetAvatarJpegOptions
 impl Debug for petstore::api::options::SetPetAvatarOptions
@@ -3386,6 +3431,7 @@ impl Default for petstore::api::HealthApi
 impl Default for petstore::api::PetApi
 impl Default for petstore::api::ProblemsApi
 impl Default for petstore::api::StoreApi
+impl Default for petstore::api::TasksApi
 impl Default for petstore::api::options::AddPetLabelOptions
 impl Default for petstore::api::options::AddPetOptions
 impl Default for petstore::api::options::AddPetTreatmentOptions
@@ -3403,6 +3449,7 @@ impl Default for petstore::api::options::FindPetsByStatusOptions
 impl Default for petstore::api::options::GetAdoptionOptions
 impl Default for petstore::api::options::GetAuditTrailOptions
 impl Default for petstore::api::options::GetBySwatchOptions
+impl Default for petstore::api::options::GetCurrentTaskOptions
 impl Default for petstore::api::options::GetDefaultsOptions
 impl Default for petstore::api::options::GetDepartmentOptions
 impl Default for petstore::api::options::GetExternalPetInfoOptions
@@ -4420,6 +4467,7 @@ impl petstore::api::HealthApiTrait for petstore::api::HealthApi
 impl petstore::api::PetApiTrait for petstore::api::PetApi
 impl petstore::api::ProblemsApiTrait for petstore::api::ProblemsApi
 impl petstore::api::StoreApiTrait for petstore::api::StoreApi
+impl petstore::api::TasksApiTrait for petstore::api::TasksApi
 impl petstore::auth::HttpAwareAuthenticator for petstore::auth::oauth::OAuth2AuthorizationCodeAuthenticator
 impl petstore::auth::HttpAwareAuthenticator for petstore::auth::oauth::OAuth2ClientCredentialsAuthenticator
 impl petstore::auth::HttpAwareAuthenticator for petstore::auth::oauth::OAuth2DeviceAuthorizationAuthenticator
@@ -4976,6 +5024,7 @@ struct petstore::api::HealthApi
 struct petstore::api::PetApi
 struct petstore::api::ProblemsApi
 struct petstore::api::StoreApi
+struct petstore::api::TasksApi
 struct petstore::api::options::AddPetLabelFormOptions
 struct petstore::api::options::AddPetLabelOptions
 struct petstore::api::options::AddPetOptions
@@ -4996,6 +5045,7 @@ struct petstore::api::options::FindPetsByStatusOptions
 struct petstore::api::options::GetAdoptionOptions
 struct petstore::api::options::GetAuditTrailOptions
 struct petstore::api::options::GetBySwatchOptions
+struct petstore::api::options::GetCurrentTaskOptions
 struct petstore::api::options::GetDefaultsOptions
 struct petstore::api::options::GetDepartmentOptions
 struct petstore::api::options::GetExternalPetInfoOptions
@@ -5057,6 +5107,7 @@ struct petstore::api::options::RegisterPetWebhookOptions
 struct petstore::api::options::ReserveStockOptions
 struct petstore::api::options::SchedulePetReminderOptions
 struct petstore::api::options::SearchDocumentsOptions
+struct petstore::api::options::SearchPetsByOwnerOptions
 struct petstore::api::options::SearchStoreOptions
 struct petstore::api::options::SetPetAvatarJpegOptions
 struct petstore::api::options::SetPetAvatarOptions
@@ -5272,6 +5323,7 @@ trait petstore::api::HealthApiTrait
 trait petstore::api::PetApiTrait
 trait petstore::api::ProblemsApiTrait
 trait petstore::api::StoreApiTrait
+trait petstore::api::TasksApiTrait
 trait petstore::auth::HttpAwareAuthenticator: petstore::Authenticator
 trait petstore::errors::ApiErrorInfo
 trait petstore::errors::OpenAPIError: Error + Send + Sync
@@ -5287,6 +5339,7 @@ type petstore::ClientTrait::Health: petstore::api::HealthApiTrait
 type petstore::ClientTrait::Pet: petstore::api::PetApiTrait
 type petstore::ClientTrait::Problems: petstore::api::ProblemsApiTrait
 type petstore::ClientTrait::Store: petstore::api::StoreApiTrait
+type petstore::ClientTrait::Tasks: petstore::api::TasksApiTrait
 type petstore::ContentDecoder = Arc<dyn Fn(&[u8]) -> Result<Vec<u8>> + Send + Sync>
 type petstore::auth::TokenProvider = Arc<dyn Fn() -> Result<String, Box<dyn Error + Send + Sync>> + Send + Sync>
 type petstore::body_source::BodyChunks = Pin<Box<dyn futures_core::Stream<Item = Result<bytes::Bytes>> + Send>>

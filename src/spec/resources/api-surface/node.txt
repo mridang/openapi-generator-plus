@@ -357,6 +357,7 @@ Client.readonly health: HealthApi
 Client.readonly pet: PetApi
 Client.readonly problems: ProblemsApi
 Client.readonly store: StoreApi
+Client.readonly tasks: TasksApi
 Client.static withAuthenticator(authenticator: Authenticator, transportOptions?: TransportOptions, clientOptions?: ClientOptions): Client
 Client.static withToken(host: string, accessToken?: string | CredentialProvider, transportOptions?: TransportOptions, clientOptions?: ClientOptions): Client
 ClientAuthMethod.Basic = "basic"
@@ -380,6 +381,7 @@ ClientInterface.readonly health: HealthApiInterface
 ClientInterface.readonly pet: PetApiInterface
 ClientInterface.readonly problems: ProblemsApiInterface
 ClientInterface.readonly store: StoreApiInterface
+ClientInterface.readonly tasks: TasksApiInterface
 ClientOptions.readonly callHook?: CallHook | undefined
 ClientOptions.readonly clock?: Clock | undefined
 Clock.monotonic(): number
@@ -1276,6 +1278,9 @@ PetApi.registerPetWebhook(petId: bigint, options: RegisterPetWebhookOptions, req
 PetApi.registerPetWebhookWithHttpInfo(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApi.schedulePetReminder(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<void>
 PetApi.schedulePetReminderWithHttpInfo(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApi.searchPetsByOwner(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<PetNotePage>
+PetApi.searchPetsByOwnerPages(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Paginator<string, string>
+PetApi.searchPetsByOwnerWithHttpInfo(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetNotePage>>
 PetApi.setPetAvatar(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<void>
 PetApi.setPetAvatarJpeg(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
 PetApi.setPetAvatarJpegWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
@@ -1384,6 +1389,9 @@ PetApiInterface.registerPetWebhook(petId: bigint, options: RegisterPetWebhookOpt
 PetApiInterface.registerPetWebhookWithHttpInfo(petId: bigint, options: RegisterPetWebhookOptions, requestOptions?: RequestOptions): Promise<ApiResult<void>>
 PetApiInterface.schedulePetReminder(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.schedulePetReminderWithHttpInfo(petId: bigint, options: SchedulePetReminderOptions, petLabel?: DeepInput<PetLabel>, requestOptions?: RequestOptions): Promise<ApiResult<void>>
+PetApiInterface.searchPetsByOwner(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<PetNotePage>
+PetApiInterface.searchPetsByOwnerPages(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Paginator<string, string>
+PetApiInterface.searchPetsByOwnerWithHttpInfo(options: SearchPetsByOwnerOptions, requestOptions?: RequestOptions): Promise<ApiResult<PetNotePage>>
 PetApiInterface.setPetAvatar(petId: bigint, setPetAvatarRequest: DeepInput<SetPetAvatarRequest>, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.setPetAvatarJpeg(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<void>
 PetApiInterface.setPetAvatarJpegWithHttpInfo(petId: bigint, body: BodySource, requestOptions?: RequestOptions): Promise<ApiResult<void>>
@@ -1890,6 +1898,11 @@ Roster.with(patch: Partial<Roster>): Roster
 SchedulePetReminderOptions.readonly channel: string
 SchedulePetReminderOptions.readonly snoozeMinutes?: number | undefined
 SearchDocumentsOptions.readonly contentTypes?: string[] | undefined
+SearchPetsByOwnerOptions.readonly cursor?: string | undefined
+SearchPetsByOwnerOptions.readonly ids?: bigint[] | undefined
+SearchPetsByOwnerOptions.readonly owner: string
+SearchPetsByOwnerOptions.readonly owners?: Tag[] | undefined
+SearchPetsByOwnerOptions.readonly tags?: string[] | undefined
 SearchStoreOptions.readonly at?: Temporal.PlainTime | undefined [uses temporal-spec:Temporal.PlainTime]
 SearchStoreOptions.readonly labels?: Set<string> | undefined
 SearchStoreOptions.readonly q?: PhotoMetadata | undefined
@@ -2317,6 +2330,23 @@ Task.static readonly __requiredNullableFields: ReadonlySet<string>
 Task.static readonly __stringDecimalFields: ReadonlySet<string>
 Task.static readonly __uuidFields: ReadonlySet<string>
 Task.with(patch: Partial<Task>): Task
+TasksApi.constructor(apiClient?: ApiClient, config?: Configuration, authenticator?: Authenticator | null, schemeAuthenticators?: Readonly<Record<string, Authenticator>> | null)
+TasksApi.getCurrentTask(requestOptions?: RequestOptions): Promise<Task>
+TasksApi.getCurrentTaskWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Task>>
+TasksApi.protected invokeApi<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<T | void>
+TasksApi.protected invokeApiForJsonLines<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, recordSeparated: boolean, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<JsonLinesStream<T>>
+TasksApi.protected invokeApiForResult<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, returnType: ((json: unknown, statusCode: number) => T) | null, auth?: Authenticator | null, rawBody?: boolean, returnKind?: "model" | "string" | "binary", operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<T>>
+TasksApi.protected invokeApiForSse<T>(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth: Authenticator | null | undefined, rawBody: boolean, decode: ((json: unknown) => T) | null, terminator: string | null, streamOptions?: StreamOptions, errorSchemas?: ErrorSchemas, operationName?: string, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<SseStream<T>>
+TasksApi.protected invokeApiForStream(method: string, path: string, queryParams: Record<string, unknown>, headerParams: Record<string, string>, body: unknown, accepts: string[], contentType: string, auth?: Authenticator | null, rawBody?: boolean, operationName?: string, requestOptions?: RequestOptions, errorSchemas?: ErrorSchemas, operationId?: string, urlTemplate?: string, bodyType?: string): Promise<ApiResult<ByteStream>>
+TasksApi.protected readonly apiClient: ApiClient
+TasksApi.protected readonly authenticator: Authenticator | null
+TasksApi.protected readonly config: Configuration
+TasksApi.protected readonly headerSelector: HeaderSelector
+TasksApi.protected readonly schemeAuthenticators: Readonly<Record<string, Authenticator>>
+TasksApi.protected resolveRequirementAuth(groups: ReadonlyArray<readonly string[]>): Authenticator | undefined
+TasksApi.protected resolveSchemeAuth(schemes: readonly string[]): Authenticator | undefined
+TasksApiInterface.getCurrentTask(requestOptions?: RequestOptions): Promise<Task>
+TasksApiInterface.getCurrentTaskWithHttpInfo(requestOptions?: RequestOptions): Promise<ApiResult<Task>>
 TextChoice.__validate(): void
 TextChoice.constructor(data?: Partial<TextChoice>)
 TextChoice.equals(other: unknown): boolean
@@ -2740,6 +2770,7 @@ class Surgery
 class Tag
 class Tagged
 class Task
+class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
 class Token
 class TooManyRequestsError<T = unknown> extends ClientError<T>
@@ -2863,6 +2894,7 @@ interface RegisterPetWebhookOptions
 interface RequestOptions
 interface SchedulePetReminderOptions
 interface SearchDocumentsOptions
+interface SearchPetsByOwnerOptions
 interface SearchStoreOptions
 interface SendRequestOptions
 interface SendStreamingOptions extends SendRequestOptions
@@ -2871,6 +2903,7 @@ interface ServerSentEvent<T>
 interface SetPetPreferencesOptions
 interface StoreApiInterface
 interface StreamOptions extends RequestOptions
+interface TasksApiInterface
 interface UploadPetCertificateOptions
 interface UploadPetDocumentOptions
 interface WatchOrdersOptions

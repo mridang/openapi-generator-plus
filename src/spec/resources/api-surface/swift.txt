@@ -718,6 +718,7 @@ PetstoreClient.Client: let health: HealthApi
 PetstoreClient.Client: let pet: PetApi
 PetstoreClient.Client: let problems: ProblemsApi
 PetstoreClient.Client: let store: StoreApi
+PetstoreClient.Client: let tasks: TasksApi
 PetstoreClient.Client: static func fromEnvironment(host: String? = nil, token: String? = nil, tokenProvider: (() async throws -> String)? = nil, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws -> Client
 PetstoreClient.Client: static func withAuthenticator(_: any Authenticator, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws -> Client
 PetstoreClient.Client: static func withToken(host: String, accessToken: String, transportOptions: TransportOptions? = nil, callHook: (any CallHook)? = nil) throws -> Client
@@ -750,6 +751,7 @@ PetstoreClient.ClientProtocol: associatedtype HealthApiType: HealthApiProtocol
 PetstoreClient.ClientProtocol: associatedtype PetApiType: PetApiProtocol
 PetstoreClient.ClientProtocol: associatedtype ProblemsApiType: ProblemsApiProtocol
 PetstoreClient.ClientProtocol: associatedtype StoreApiType: StoreApiProtocol
+PetstoreClient.ClientProtocol: associatedtype TasksApiType: TasksApiProtocol
 PetstoreClient.ClientProtocol: conforms to Swift.Sendable
 PetstoreClient.ClientProtocol: conforms to Swift.SendableMetatype
 PetstoreClient.ClientProtocol: func close()
@@ -759,6 +761,7 @@ PetstoreClient.ClientProtocol: var health: Self.HealthApiType { get }
 PetstoreClient.ClientProtocol: var pet: Self.PetApiType { get }
 PetstoreClient.ClientProtocol: var problems: Self.ProblemsApiType { get }
 PetstoreClient.ClientProtocol: var store: Self.StoreApiType { get }
+PetstoreClient.ClientProtocol: var tasks: Self.TasksApiType { get }
 PetstoreClient.Color: case blue
 PetstoreClient.Color: case green
 PetstoreClient.Color: case red
@@ -1280,6 +1283,13 @@ PetstoreClient.GetBySwatchOptions: let preferredSwatch: Swatch?
 PetstoreClient.GetBySwatchOptions: let querySwatch: Swatch?
 PetstoreClient.GetBySwatchOptions: let rawQuery: String?
 PetstoreClient.GetBySwatchOptions: let timeout: Int?
+PetstoreClient.GetCurrentTaskOptions: conforms to Swift.Sendable
+PetstoreClient.GetCurrentTaskOptions: conforms to Swift.SendableMetatype
+PetstoreClient.GetCurrentTaskOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.GetCurrentTaskOptions: let headers: [String: String]?
+PetstoreClient.GetCurrentTaskOptions: let maxRetries: Int?
+PetstoreClient.GetCurrentTaskOptions: let rawQuery: String?
+PetstoreClient.GetCurrentTaskOptions: let timeout: Int?
 PetstoreClient.GetDefaultsOptions: conforms to Swift.Sendable
 PetstoreClient.GetDefaultsOptions: conforms to Swift.SendableMetatype
 PetstoreClient.GetDefaultsOptions: init(timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -2551,6 +2561,9 @@ PetstoreClient.PetApi: func registerPetWebhook(petId: Int64, options: RegisterPe
 PetstoreClient.PetApi: func registerPetWebhookWithHTTPInfo(petId: Int64, options: RegisterPetWebhookOptions) async throws -> ApiResult<Void>
 PetstoreClient.PetApi: func schedulePetReminder(petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil) async throws
 PetstoreClient.PetApi: func schedulePetReminderWithHTTPInfo(petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel? = nil) async throws -> ApiResult<Void>
+PetstoreClient.PetApi: func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage
+PetstoreClient.PetApi: func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
+PetstoreClient.PetApi: func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws -> ApiResult<PetNotePage>
 PetstoreClient.PetApi: func setPetAvatar(petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions? = nil) async throws
 PetstoreClient.PetApi: func setPetAvatarJpeg(petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil) async throws
 PetstoreClient.PetApi: func setPetAvatarJpegWithHTTPInfo(petId: Int64, body: BodySource, options: SetPetAvatarJpegOptions? = nil) async throws -> ApiResult<Void>
@@ -2737,6 +2750,9 @@ PetstoreClient.PetApiProtocol: func schedulePetReminder(petId: Int64, options: S
 PetstoreClient.PetApiProtocol: func schedulePetReminder(petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?) async throws
 PetstoreClient.PetApiProtocol: func schedulePetReminderWithHTTPInfo(petId: Int64, options: SchedulePetReminderOptions) async throws -> ApiResult<Void>
 PetstoreClient.PetApiProtocol: func schedulePetReminderWithHTTPInfo(petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?) async throws -> ApiResult<Void>
+PetstoreClient.PetApiProtocol: func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage
+PetstoreClient.PetApiProtocol: func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
+PetstoreClient.PetApiProtocol: func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws -> ApiResult<PetNotePage>
 PetstoreClient.PetApiProtocol: func setPetAvatar(petId: Int64, setPetAvatarRequest: SetPetAvatarRequest) async throws
 PetstoreClient.PetApiProtocol: func setPetAvatar(petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?) async throws
 PetstoreClient.PetApiProtocol: func setPetAvatarJpeg(petId: Int64, body: BodySource) async throws
@@ -3563,6 +3579,19 @@ PetstoreClient.SearchDocumentsOptions: let headers: [String: String]?
 PetstoreClient.SearchDocumentsOptions: let maxRetries: Int?
 PetstoreClient.SearchDocumentsOptions: let rawQuery: String?
 PetstoreClient.SearchDocumentsOptions: let timeout: Int?
+PetstoreClient.SearchPetsByOwnerOptions: conforms to Swift.Sendable
+PetstoreClient.SearchPetsByOwnerOptions: conforms to Swift.SendableMetatype
+PetstoreClient.SearchPetsByOwnerOptions: func withCursor(_: String) -> SearchPetsByOwnerOptions
+PetstoreClient.SearchPetsByOwnerOptions: init(owner: String, tags: [String]? = nil, ids: [Int64]? = nil, owners: [Tag]? = nil, cursor: String? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
+PetstoreClient.SearchPetsByOwnerOptions: let cursor: String?
+PetstoreClient.SearchPetsByOwnerOptions: let headers: [String: String]?
+PetstoreClient.SearchPetsByOwnerOptions: let ids: [Int64]?
+PetstoreClient.SearchPetsByOwnerOptions: let maxRetries: Int?
+PetstoreClient.SearchPetsByOwnerOptions: let owner: String
+PetstoreClient.SearchPetsByOwnerOptions: let owners: [Tag]?
+PetstoreClient.SearchPetsByOwnerOptions: let rawQuery: String?
+PetstoreClient.SearchPetsByOwnerOptions: let tags: [String]?
+PetstoreClient.SearchPetsByOwnerOptions: let timeout: Int?
 PetstoreClient.SearchStoreOptions: conforms to Swift.Sendable
 PetstoreClient.SearchStoreOptions: conforms to Swift.SendableMetatype
 PetstoreClient.SearchStoreOptions: init(q: PhotoMetadata? = nil, labels: [String]? = nil, at: DateComponents? = nil, xFilter: [String: String]? = nil, timeout: Int? = nil, headers: [String: String]? = nil, maxRetries: Int? = nil, rawQuery: String? = nil)
@@ -4311,6 +4340,19 @@ PetstoreClient.Task: func encode(to: any Encoder) throws
 PetstoreClient.Task: init(from: any Decoder) throws
 PetstoreClient.Task: init(title: String? = nil)
 PetstoreClient.Task: let title: String?
+PetstoreClient.TasksApi: conforms to PetstoreClient.TasksApiProtocol
+PetstoreClient.TasksApi: conforms to Swift.Sendable
+PetstoreClient.TasksApi: conforms to Swift.SendableMetatype
+PetstoreClient.TasksApi: func getCurrentTask(options: GetCurrentTaskOptions? = nil) async throws -> Task
+PetstoreClient.TasksApi: func getCurrentTaskWithHTTPInfo(options: GetCurrentTaskOptions? = nil) async throws -> ApiResult<Task>
+PetstoreClient.TasksApi: inherits from PetstoreClient.BaseApi
+PetstoreClient.TasksApi: override init(apiClient: (any ApiClient)? = nil, config: Configuration? = nil, authenticator: (any Authenticator)? = nil, schemeAuthenticators: [String: any Authenticator] = [:])
+PetstoreClient.TasksApiProtocol: conforms to Swift.Sendable
+PetstoreClient.TasksApiProtocol: conforms to Swift.SendableMetatype
+PetstoreClient.TasksApiProtocol: func getCurrentTask() async throws -> Task
+PetstoreClient.TasksApiProtocol: func getCurrentTask(options: GetCurrentTaskOptions?) async throws -> Task
+PetstoreClient.TasksApiProtocol: func getCurrentTaskWithHTTPInfo() async throws -> ApiResult<Task>
+PetstoreClient.TasksApiProtocol: func getCurrentTaskWithHTTPInfo(options: GetCurrentTaskOptions?) async throws -> ApiResult<Task>
 PetstoreClient.TextChoice: conforms to Swift.Decodable
 PetstoreClient.TextChoice: conforms to Swift.Encodable
 PetstoreClient.TextChoice: conforms to Swift.Equatable
@@ -4837,6 +4879,7 @@ PetstoreClient: final class SessionCookieAuthenticator
 PetstoreClient: final class SseStream<T> where T: Sendable
 PetstoreClient: final class SsoAuthAuthenticator
 PetstoreClient: final class StoreApi
+PetstoreClient: final class TasksApi
 PetstoreClient: final class TransportOptions
 PetstoreClient: final class TransportOptionsBuilder
 PetstoreClient: final class UserAuthAuthorizationCodeAuthenticator
@@ -4862,6 +4905,7 @@ PetstoreClient: protocol PetApiProtocol: Sendable
 PetstoreClient: protocol ProblemsApiProtocol: Sendable
 PetstoreClient: protocol SDKClock: Sendable
 PetstoreClient: protocol StoreApiProtocol: Sendable
+PetstoreClient: protocol TasksApiProtocol: Sendable
 PetstoreClient: struct Account
 PetstoreClient: struct AddPetLabelFormOptions
 PetstoreClient: struct AddPetLabelOptions
@@ -4916,6 +4960,7 @@ PetstoreClient: struct Freeform
 PetstoreClient: struct GetAdoptionOptions
 PetstoreClient: struct GetAuditTrailOptions
 PetstoreClient: struct GetBySwatchOptions
+PetstoreClient: struct GetCurrentTaskOptions
 PetstoreClient: struct GetDefaultsOptions
 PetstoreClient: struct GetDepartmentOptions
 PetstoreClient: struct GetExternalPetInfoOptions
@@ -5051,6 +5096,7 @@ PetstoreClient: struct RetentionLength
 PetstoreClient: struct Roster
 PetstoreClient: struct SchedulePetReminderOptions
 PetstoreClient: struct SearchDocumentsOptions
+PetstoreClient: struct SearchPetsByOwnerOptions
 PetstoreClient: struct SearchStoreOptions
 PetstoreClient: struct Sensors
 PetstoreClient: struct SerializationError

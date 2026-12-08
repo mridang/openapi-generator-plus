@@ -461,6 +461,7 @@ Client::final HealthApi health
 Client::final PetApi pet
 Client::final ProblemsApi problems
 Client::final StoreApi store
+Client::final TasksApi tasks
 Client::static Client withAuthenticator(Authenticator authenticator, [TransportOptions? transportOptions])
 Client::void close()
 ClientAuthMethod::ClientAuthMethod()
@@ -482,6 +483,7 @@ ClientInterface::HealthApiInterface get health
 ClientInterface::PetApiInterface get pet
 ClientInterface::ProblemsApiInterface get problems
 ClientInterface::StoreApiInterface get store
+ClientInterface::TasksApiInterface get tasks
 ClientInterface::void close()
 Clock::Clock()
 Clock::DateTime now()
@@ -830,6 +832,12 @@ GetBySwatchOptions::final Swatch? preferredSwatch
 GetBySwatchOptions::final Swatch? querySwatch
 GetBySwatchOptions::final int? maxRetries
 GetBySwatchOptions::final int? timeout
+GetCurrentTaskOptions::GetCurrentTaskOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetCurrentTaskOptions::final CancellationToken? cancellationToken
+GetCurrentTaskOptions::final Map<String, String>? headers
+GetCurrentTaskOptions::final String? rawQuery
+GetCurrentTaskOptions::final int? maxRetries
+GetCurrentTaskOptions::final int? timeout
 GetDefaultsOptions::GetDefaultsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetDefaultsOptions::final CancellationToken? cancellationToken
 GetDefaultsOptions::final Map<String, String>? headers
@@ -1646,6 +1654,7 @@ PetApi::Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(ListPetEventsO
 PetApi::Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(ListPetMatchesOptions? options)
 PetApi::Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(ListPetNextUrlOptions? options)
 PetApi::Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(ListPetNotesOptions? options)
+PetApi::Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options)
 PetApi::Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(ListPetOffsetsOptions? options)
 PetApi::Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(ListPetPageNumbersOptions? options)
 PetApi::Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(int petId, GetPetPassportOptions? options)
@@ -1690,6 +1699,7 @@ PetApi::Future<PetEventPage> listPetEvents(ListPetEventsOptions? options)
 PetApi::Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options)
 PetApi::Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options)
 PetApi::Future<PetNotePage> listPetNotes(ListPetNotesOptions? options)
+PetApi::Future<PetNotePage> searchPetsByOwner(SearchPetsByOwnerOptions options)
 PetApi::Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options)
 PetApi::Future<PetPageNumberPage> listPetPageNumbers(ListPetPageNumbersOptions? options)
 PetApi::Future<PetPassport> getPetPassport(int petId, GetPetPassportOptions? options)
@@ -1717,6 +1727,7 @@ PetApi::Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options)
 PetApi::Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options)
 PetApi::Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options)
 PetApi::Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options)
+PetApi::Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options)
 PetApi::PetApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 PetApiInterface::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options)
 PetApiInterface::Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options)
@@ -1755,6 +1766,7 @@ PetApiInterface::Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(ListP
 PetApiInterface::Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(ListPetMatchesOptions? options)
 PetApiInterface::Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(ListPetNextUrlOptions? options)
 PetApiInterface::Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(ListPetNotesOptions? options)
+PetApiInterface::Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options)
 PetApiInterface::Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(ListPetOffsetsOptions? options)
 PetApiInterface::Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(ListPetPageNumbersOptions? options)
 PetApiInterface::Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(int petId, GetPetPassportOptions? options)
@@ -1799,6 +1811,7 @@ PetApiInterface::Future<PetEventPage> listPetEvents(ListPetEventsOptions? option
 PetApiInterface::Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options)
 PetApiInterface::Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options)
 PetApiInterface::Future<PetNotePage> listPetNotes(ListPetNotesOptions? options)
+PetApiInterface::Future<PetNotePage> searchPetsByOwner(SearchPetsByOwnerOptions options)
 PetApiInterface::Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options)
 PetApiInterface::Future<PetPageNumberPage> listPetPageNumbers(ListPetPageNumbersOptions? options)
 PetApiInterface::Future<PetPassport> getPetPassport(int petId, GetPetPassportOptions? options)
@@ -1826,6 +1839,7 @@ PetApiInterface::Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? optio
 PetApiInterface::Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options)
 PetApiInterface::Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options)
 PetApiInterface::Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options)
+PetApiInterface::Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options)
 PetApiInterface::PetApiInterface()
 PetArchivePage::Map<String, dynamic> toJson()
 PetArchivePage::PetArchivePage copyWith({Object? items = copyUnset, Object? nextCursor = copyUnset})
@@ -2362,6 +2376,18 @@ SearchDocumentsOptions::final Map<String, String>? headers
 SearchDocumentsOptions::final String? rawQuery
 SearchDocumentsOptions::final int? maxRetries
 SearchDocumentsOptions::final int? timeout
+SearchPetsByOwnerOptions::SearchPetsByOwnerOptions withCursor(String cursor)
+SearchPetsByOwnerOptions::SearchPetsByOwnerOptions({required String owner, List<String>? tags, List<int>? ids, List<Tag>? owners, String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SearchPetsByOwnerOptions::final CancellationToken? cancellationToken
+SearchPetsByOwnerOptions::final List<String>? tags
+SearchPetsByOwnerOptions::final List<Tag>? owners
+SearchPetsByOwnerOptions::final List<int>? ids
+SearchPetsByOwnerOptions::final Map<String, String>? headers
+SearchPetsByOwnerOptions::final String owner
+SearchPetsByOwnerOptions::final String? cursor
+SearchPetsByOwnerOptions::final String? rawQuery
+SearchPetsByOwnerOptions::final int? maxRetries
+SearchPetsByOwnerOptions::final int? timeout
 SearchStoreOptions::SearchStoreOptions({PhotoMetadata? q, List<String>? labels, String? at, Map<String, String>? xFilter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 SearchStoreOptions::final CancellationToken? cancellationToken
 SearchStoreOptions::final List<String>? labels
@@ -2837,6 +2863,12 @@ Task::Task.fromJson(Map<String, dynamic> json)
 Task::bool ==(Object other)
 Task::final String? title
 Task::int get hashCode
+TasksApi::Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(GetCurrentTaskOptions? options)
+TasksApi::Future<Task> getCurrentTask(GetCurrentTaskOptions? options)
+TasksApi::TasksApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
+TasksApiInterface::Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(GetCurrentTaskOptions? options)
+TasksApiInterface::Future<Task> getCurrentTask(GetCurrentTaskOptions? options)
+TasksApiInterface::TasksApiInterface()
 TextChoice::Map<String, dynamic> toJson()
 TextChoice::String toString()
 TextChoice::TextChoice copyWith({Object? text = copyUnset})
@@ -3139,6 +3171,7 @@ abstract interface class HealthApiInterface
 abstract interface class PetApiInterface
 abstract interface class ProblemsApiInterface
 abstract interface class StoreApiInterface
+abstract interface class TasksApiInterface
 class Account
 class AddPetLabelFormOptions
 class AddPetLabelOptions
@@ -3218,6 +3251,7 @@ class GatewayTimeoutException extends ServerException
 class GetAdoptionOptions
 class GetAuditTrailOptions
 class GetBySwatchOptions
+class GetCurrentTaskOptions
 class GetDefaultsOptions
 class GetDepartmentOptions
 class GetExternalPetInfoOptions
@@ -3383,6 +3417,7 @@ class RetentionLength
 class Roster
 class SchedulePetReminderOptions
 class SearchDocumentsOptions
+class SearchPetsByOwnerOptions
 class SearchStoreOptions
 class Sensors
 class SerializationException extends OpenAPIException
@@ -3423,6 +3458,7 @@ class Tagged
 class TakeLockOptions
 class Tally
 class Task
+class TasksApi extends BaseApi implements TasksApiInterface
 class TextChoice
 class Token
 class TooManyRequestsException extends ClientException

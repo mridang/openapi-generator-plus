@@ -135,6 +135,7 @@ field petstore/pkg.Client.Health petstore/pkg.HealthApiInterface
 field petstore/pkg.Client.Pet petstore/pkg.PetApiInterface
 field petstore/pkg.Client.Problems petstore/pkg.ProblemsApiInterface
 field petstore/pkg.Client.Store petstore/pkg.StoreApiInterface
+field petstore/pkg.Client.Tasks petstore/pkg.TasksApiInterface
 field petstore/pkg.Credentials.AdminBasic petstore/pkg.Authenticator
 field petstore/pkg.Credentials.AdoptionAuth petstore/pkg.Authenticator
 field petstore/pkg.Credentials.AdoptionClientAuth petstore/pkg.Authenticator
@@ -626,6 +627,11 @@ field petstore/pkg/options.RegisterPetWebhookOptions.Url string
 field petstore/pkg/options.SchedulePetReminderOptions.Channel string
 field petstore/pkg/options.SchedulePetReminderOptions.SnoozeMinutes *int64
 field petstore/pkg/options.SearchDocumentsOptions.ContentTypes *[]string
+field petstore/pkg/options.SearchPetsByOwnerOptions.Cursor *string
+field petstore/pkg/options.SearchPetsByOwnerOptions.Ids *[]int64
+field petstore/pkg/options.SearchPetsByOwnerOptions.Owner string
+field petstore/pkg/options.SearchPetsByOwnerOptions.Owners *[]petstore/pkg/models.Tag
+field petstore/pkg/options.SearchPetsByOwnerOptions.Tags *[]string
 field petstore/pkg/options.SearchStoreOptions.At *string
 field petstore/pkg/options.SearchStoreOptions.Labels *[]string
 field petstore/pkg/options.SearchStoreOptions.Q *petstore/pkg/models.PhotoMetadata
@@ -714,6 +720,7 @@ func petstore/pkg.NewProblemsApi(petstore/pkg.ApiClient, *petstore/pkg.Configura
 func petstore/pkg.NewServerConfiguration(string, string, map[string]petstore/pkg.ServerVariable) *petstore/pkg.ServerConfiguration
 func petstore/pkg.NewServerVariable(string, string, []string) petstore/pkg.ServerVariable
 func petstore/pkg.NewStoreApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.StoreApi
+func petstore/pkg.NewTasksApi(petstore/pkg.ApiClient, *petstore/pkg.Configuration, petstore/pkg.Authenticator, petstore/pkg.Credentials) *petstore/pkg.TasksApi
 func petstore/pkg.NewTransportOptionsBuilder() *petstore/pkg.TransportOptionsBuilder
 func petstore/pkg.ParseTimeOfDay(string) (time.Time, error)
 func petstore/pkg.ServerByName(string) (*petstore/pkg.ServerConfiguration, error)
@@ -1008,6 +1015,7 @@ method (*petstore/pkg.Client).HealthApi() petstore/pkg.HealthApiInterface
 method (*petstore/pkg.Client).PetApi() petstore/pkg.PetApiInterface
 method (*petstore/pkg.Client).ProblemsApi() petstore/pkg.ProblemsApiInterface
 method (*petstore/pkg.Client).StoreApi() petstore/pkg.StoreApiInterface
+method (*petstore/pkg.Client).TasksApi() petstore/pkg.TasksApiInterface
 method (*petstore/pkg.Configuration).BaseURL() string
 method (*petstore/pkg.Configuration).CallHook() petstore/pkg.CallHook
 method (*petstore/pkg.Configuration).DefaultHeaders() map[string]string
@@ -1123,6 +1131,9 @@ method (*petstore/pkg.PetApi).RegisterPetWebhook(context.Context, int64, *petsto
 method (*petstore/pkg.PetApi).RegisterPetWebhookWithHTTPInfo(context.Context, int64, *petstore/pkg/options.RegisterPetWebhookOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method (*petstore/pkg.PetApi).SchedulePetReminder(context.Context, int64, *petstore/pkg/options.SchedulePetReminderOptions, *petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.PetApi).SchedulePetReminderWithHTTPInfo(context.Context, int64, *petstore/pkg/options.SchedulePetReminderOptions, *petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method (*petstore/pkg.PetApi).SearchPetsByOwner(context.Context, *petstore/pkg/options.SearchPetsByOwnerOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.PetNotePage, error)
+method (*petstore/pkg.PetApi).SearchPetsByOwnerPages(context.Context, *petstore/pkg/options.SearchPetsByOwnerOptions, ...petstore/pkg.RequestOption) *petstore/pkg.Paginator[string, string]
+method (*petstore/pkg.PetApi).SearchPetsByOwnerWithHTTPInfo(context.Context, *petstore/pkg/options.SearchPetsByOwnerOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.PetNotePage], error)
 method (*petstore/pkg.PetApi).SetPetAvatar(context.Context, int64, petstore/pkg/models.SetPetAvatarRequest, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.PetApi).SetPetAvatarJpeg(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
 method (*petstore/pkg.PetApi).SetPetAvatarJpegWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
@@ -1228,6 +1239,8 @@ method (*petstore/pkg.StoreApi).TraceMemoWithHTTPInfo(context.Context, string, .
 method (*petstore/pkg.StoreApi).WatchNoticesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[string], error)
 method (*petstore/pkg.StoreApi).WatchOrderEnvelopesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method (*petstore/pkg.StoreApi).WatchOrdersStream(context.Context, *petstore/pkg/options.WatchOrdersOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
+method (*petstore/pkg.TasksApi).GetCurrentTask(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Task, error)
+method (*petstore/pkg.TasksApi).GetCurrentTaskWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Task], error)
 method (*petstore/pkg.TransportOptions).CACertPath() string
 method (*petstore/pkg.TransportOptions).ContentDecoders() map[string]petstore/pkg.ContentDecoder
 method (*petstore/pkg.TransportOptions).Context() context.Context
@@ -2801,6 +2814,7 @@ method petstore/pkg.ClientInterface.HealthApi() petstore/pkg.HealthApiInterface
 method petstore/pkg.ClientInterface.PetApi() petstore/pkg.PetApiInterface
 method petstore/pkg.ClientInterface.ProblemsApi() petstore/pkg.ProblemsApiInterface
 method petstore/pkg.ClientInterface.StoreApi() petstore/pkg.StoreApiInterface
+method petstore/pkg.ClientInterface.TasksApi() petstore/pkg.TasksApiInterface
 method petstore/pkg.DocumentsApiInterface.SearchDocuments(context.Context, *petstore/pkg/options.SearchDocumentsOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.DocumentShapes, error)
 method petstore/pkg.DocumentsApiInterface.SearchDocumentsWithHTTPInfo(context.Context, *petstore/pkg/options.SearchDocumentsOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.DocumentShapes], error)
 method petstore/pkg.GetExternalPetInfoServer.GetUrl() string
@@ -2899,6 +2913,9 @@ method petstore/pkg.PetApiInterface.RegisterPetWebhook(context.Context, int64, *
 method petstore/pkg.PetApiInterface.RegisterPetWebhookWithHTTPInfo(context.Context, int64, *petstore/pkg/options.RegisterPetWebhookOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
 method petstore/pkg.PetApiInterface.SchedulePetReminder(context.Context, int64, *petstore/pkg/options.SchedulePetReminderOptions, *petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) error
 method petstore/pkg.PetApiInterface.SchedulePetReminderWithHTTPInfo(context.Context, int64, *petstore/pkg/options.SchedulePetReminderOptions, *petstore/pkg/models.PetLabel, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
+method petstore/pkg.PetApiInterface.SearchPetsByOwner(context.Context, *petstore/pkg/options.SearchPetsByOwnerOptions, ...petstore/pkg.RequestOption) (*petstore/pkg/models.PetNotePage, error)
+method petstore/pkg.PetApiInterface.SearchPetsByOwnerPages(context.Context, *petstore/pkg/options.SearchPetsByOwnerOptions, ...petstore/pkg.RequestOption) *petstore/pkg.Paginator[string, string]
+method petstore/pkg.PetApiInterface.SearchPetsByOwnerWithHTTPInfo(context.Context, *petstore/pkg/options.SearchPetsByOwnerOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.PetNotePage], error)
 method petstore/pkg.PetApiInterface.SetPetAvatar(context.Context, int64, petstore/pkg/models.SetPetAvatarRequest, ...petstore/pkg.RequestOption) error
 method petstore/pkg.PetApiInterface.SetPetAvatarJpeg(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) error
 method petstore/pkg.PetApiInterface.SetPetAvatarJpegWithHTTPInfo(context.Context, int64, *petstore/pkg.BodySource, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[any], error)
@@ -2994,6 +3011,8 @@ method petstore/pkg.StoreApiInterface.WatchNoticesStream(context.Context, ...pet
 method petstore/pkg.StoreApiInterface.WatchOrderEnvelopesStream(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StoreApiInterface.WatchOrdersStream(context.Context, *petstore/pkg/options.WatchOrdersOptions, ...petstore/pkg.RequestOption) (*petstore/pkg.SseStream[petstore/pkg/models.Order], error)
 method petstore/pkg.StreamingApiClient.SendStreaming(string, string, map[string]string, any, *petstore/pkg.RequestOptions) (*petstore/pkg.ApiStreamResponse, error)
+method petstore/pkg.TasksApiInterface.GetCurrentTask(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg/models.Task, error)
+method petstore/pkg.TasksApiInterface.GetCurrentTaskWithHTTPInfo(context.Context, ...petstore/pkg.RequestOption) (*petstore/pkg.ApiResult[petstore/pkg/models.Task], error)
 method petstore/pkg/auth.AccessTokenInvalidator.InvalidateAccessToken()
 method petstore/pkg/auth.ApiClient.SendRequest(string, string, map[string]string, any) (*petstore/pkg/auth.ApiHttpResponse, error)
 method petstore/pkg/auth.ApiClient.SendRequestWithOptions(string, string, map[string]string, any, *petstore/pkg/auth.RequestOptions) (*petstore/pkg/auth.ApiHttpResponse, error)
@@ -3100,6 +3119,8 @@ type petstore/pkg.StoreApi struct
 type petstore/pkg.StoreApiInterface interface
 type petstore/pkg.StreamError = petstore/pkg/errors.StreamError
 type petstore/pkg.StreamingApiClient interface
+type petstore/pkg.TasksApi struct
+type petstore/pkg.TasksApiInterface interface
 type petstore/pkg.TooManyRequestsError = petstore/pkg/errors.TooManyRequestsError
 type petstore/pkg.TraceContextPropagatorFunc func(ctx context.Context, headers map[string]string)
 type petstore/pkg.TransportOptions struct
@@ -3386,6 +3407,7 @@ type petstore/pkg/options.ReadPetAsMachineOptions struct
 type petstore/pkg/options.RegisterPetWebhookOptions struct
 type petstore/pkg/options.SchedulePetReminderOptions struct
 type petstore/pkg/options.SearchDocumentsOptions struct
+type petstore/pkg/options.SearchPetsByOwnerOptions struct
 type petstore/pkg/options.SearchStoreOptions struct
 type petstore/pkg/options.SetPetPreferencesOptions struct
 type petstore/pkg/options.UploadPetCertificateOptions struct
