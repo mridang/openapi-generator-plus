@@ -15,6 +15,7 @@ import com.example.petstore.api.HealthApi
 import com.example.petstore.api.PetApi
 import com.example.petstore.api.ProblemsApi
 import com.example.petstore.api.StoreApi
+import com.example.petstore.api.TasksApi
 import com.example.petstore.auth.Authenticator
 import com.example.petstore.auth.BearerAuthenticator
 import com.example.petstore.auth.HttpAwareAuthenticator
@@ -64,6 +65,9 @@ class Client : ClientInterface {
 
     /** API operations for the StoreApi group. */
     override val store: StoreApi
+
+    /** API operations for the TasksApi group. */
+    override val tasks: TasksApi
 
     /**
      * Creates a new client with the given authenticator and default transport settings.
@@ -202,6 +206,7 @@ class Client : ClientInterface {
         this.pet = PetApi(apiClient, config, authenticator, schemeAuthenticators)
         this.problems = ProblemsApi(apiClient, config, authenticator, schemeAuthenticators)
         this.store = StoreApi(apiClient, config, authenticator, schemeAuthenticators)
+        this.tasks = TasksApi(apiClient, config, authenticator, schemeAuthenticators)
     }
 
     /**

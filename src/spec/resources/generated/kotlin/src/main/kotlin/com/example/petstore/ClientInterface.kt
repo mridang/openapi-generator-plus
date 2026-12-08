@@ -15,6 +15,7 @@ import com.example.petstore.api.HealthApiInterface
 import com.example.petstore.api.PetApiInterface
 import com.example.petstore.api.ProblemsApiInterface
 import com.example.petstore.api.StoreApiInterface
+import com.example.petstore.api.TasksApiInterface
 
 /**
  * ClientInterface is the contract of [Client]: every API group typed as
@@ -40,6 +41,9 @@ interface ClientInterface : AutoCloseable {
 
     /** API operations for the StoreApi group. */
     val store: StoreApiInterface
+
+    /** API operations for the TasksApi group. */
+    val tasks: TasksApiInterface
 
     /** Closes the client; a fake client has nothing to release. */
     override fun close()

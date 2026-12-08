@@ -695,6 +695,7 @@ class ClientTest {
         assertNotNull(client.pet)
         assertNotNull(client.problems)
         assertNotNull(client.store)
+        assertNotNull(client.tasks)
     }
 
     @Test
@@ -921,6 +922,13 @@ class ClientTest {
         assertTrue("watchNoticesStream" in storeListed)
         assertTrue("watchOrderEnvelopesStream" in storeListed)
         assertTrue("watchOrdersStream" in storeListed)
+        assertTrue(com.example.petstore.api.TasksApiInterface::class.java.isAssignableFrom(com.example.petstore.api.TasksApi::class.java))
+        val tasksListed =
+            com.example.petstore.api.TasksApiInterface::class.java.methods
+                .map { it.name }
+                .toSet()
+        assertTrue("getCurrentTask" in tasksListed)
+        assertTrue("getCurrentTaskWithHttpInfo" in tasksListed)
     }
 
     private fun publicMethodNames(methods: Array<java.lang.reflect.Method>): Set<String> =
@@ -961,6 +969,10 @@ class ClientTest {
             publicMethodNames(com.example.petstore.api.StoreApi::class.java.declaredMethods),
             publicMethodNames(com.example.petstore.api.StoreApiInterface::class.java.methods),
         )
+        assertEquals(
+            publicMethodNames(com.example.petstore.api.TasksApi::class.java.declaredMethods),
+            publicMethodNames(com.example.petstore.api.TasksApiInterface::class.java.methods),
+        )
     }
 
     @Test
@@ -1000,6 +1012,11 @@ class ClientTest {
             ClientInterface::class.java.getMethod("getStore").returnType,
         )
         assertSame(client.store, viaInterface.store)
+        assertEquals(
+            com.example.petstore.api.TasksApiInterface::class.java,
+            ClientInterface::class.java.getMethod("getTasks").returnType,
+        )
+        assertSame(client.tasks, viaInterface.tasks)
         viaInterface.close()
         assertThrows(IllegalStateException::class.java) {
             runBlocking { client.pet.getPetById(1L) }
@@ -1043,6 +1060,11 @@ class ClientTest {
                         com.example.petstore.api.StoreApiInterface::class.java.classLoader,
                         arrayOf(com.example.petstore.api.StoreApiInterface::class.java),
                     ) { _, _, _ -> null } as com.example.petstore.api.StoreApiInterface
+                override val tasks: com.example.petstore.api.TasksApiInterface =
+                    java.lang.reflect.Proxy.newProxyInstance(
+                        com.example.petstore.api.TasksApiInterface::class.java.classLoader,
+                        arrayOf(com.example.petstore.api.TasksApiInterface::class.java),
+                    ) { _, _, _ -> null } as com.example.petstore.api.TasksApiInterface
 
                 override fun close() {
                     closed++
@@ -1055,6 +1077,7 @@ class ClientTest {
         assertNotNull(fake.pet)
         assertNotNull(fake.problems)
         assertNotNull(fake.store)
+        assertNotNull(fake.tasks)
         fake.close()
         fake.close()
         assertEquals(2, closed)

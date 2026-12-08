@@ -203,6 +203,7 @@ import com.example.petstore.api.HealthApiInterface
 import com.example.petstore.api.PetApiInterface
 import com.example.petstore.api.ProblemsApiInterface
 import com.example.petstore.api.StoreApiInterface
+import com.example.petstore.api.TasksApiInterface
 import com.example.petstore.ClientInterface
 import java.lang.reflect.Proxy
 
@@ -228,6 +229,7 @@ fun main() {
             override val pet: PetApiInterface = fake(calls)
             override val problems: ProblemsApiInterface = fake(calls)
             override val store: StoreApiInterface = fake(calls)
+            override val tasks: TasksApiInterface = fake(calls)
 
             override fun close() {}
         }
@@ -376,6 +378,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watchNotices` | `GET /store/notices` | none |
 | `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
 | `watchOrders` | `GET /store/orders/events` | none |
+| `getCurrentTask` | `GET /tasks/current` | none |
 
 ### Security schemes
 
