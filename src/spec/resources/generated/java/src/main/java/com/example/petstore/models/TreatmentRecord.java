@@ -129,7 +129,8 @@ public class TreatmentRecord {
    * @return the union holding {@code value}
    */
   public static TreatmentRecord ofSurgery(Surgery value) {
-    return new TreatmentRecord((Object) value);
+    Object variant = value;
+    return new TreatmentRecord(variant);
   }
 
   /**
@@ -162,7 +163,8 @@ public class TreatmentRecord {
    * @return the union holding {@code value}
    */
   public static TreatmentRecord ofMedication(Medication value) {
-    return new TreatmentRecord((Object) value);
+    Object variant = value;
+    return new TreatmentRecord(variant);
   }
 
   /**

@@ -129,7 +129,8 @@ public class SlotChoice2 {
    * @return the union holding {@code value}
    */
   public static SlotChoice2 ofSlotChoice(SlotChoice value) {
-    return new SlotChoice2((Object) value);
+    Object variant = value;
+    return new SlotChoice2(variant);
   }
 
   /**
@@ -162,7 +163,8 @@ public class SlotChoice2 {
    * @return the union holding {@code value}
    */
   public static SlotChoice2 ofObject(Object value) {
-    return new SlotChoice2((Object) value);
+    Object variant = value;
+    return new SlotChoice2(variant);
   }
 
   /**

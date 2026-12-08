@@ -129,7 +129,8 @@ public class DefaultsMeasure {
    * @return the union holding {@code value}
    */
   public static DefaultsMeasure ofString(String value) {
-    return new DefaultsMeasure((Object) value);
+    Object variant = value;
+    return new DefaultsMeasure(variant);
   }
 
   /**
@@ -162,7 +163,8 @@ public class DefaultsMeasure {
    * @return the union holding {@code value}
    */
   public static DefaultsMeasure ofLong(Long value) {
-    return new DefaultsMeasure((Object) value);
+    Object variant = value;
+    return new DefaultsMeasure(variant);
   }
 
   /**

@@ -485,7 +485,8 @@ public class {{classname}} {
    * @return the union holding {@code value}
    */
   public static {{classname}} of{{vendorExtensions.variantName}}({{{dataType}}} value) {
-    return new {{classname}}((Object) value);
+    Object variant = value;
+    return new {{classname}}(variant);
   }
 {{#vendorExtensions.isPlainVariant}}
 

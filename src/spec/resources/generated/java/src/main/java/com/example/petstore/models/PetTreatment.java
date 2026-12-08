@@ -129,7 +129,8 @@ public class PetTreatment {
    * @return the union holding {@code value}
    */
   public static PetTreatment ofMedication(Medication value) {
-    return new PetTreatment((Object) value);
+    Object variant = value;
+    return new PetTreatment(variant);
   }
 
   /**
@@ -162,7 +163,8 @@ public class PetTreatment {
    * @return the union holding {@code value}
    */
   public static PetTreatment ofSurgery(Surgery value) {
-    return new PetTreatment((Object) value);
+    Object variant = value;
+    return new PetTreatment(variant);
   }
 
   /**

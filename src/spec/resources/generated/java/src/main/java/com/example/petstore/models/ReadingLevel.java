@@ -129,7 +129,8 @@ public class ReadingLevel {
    * @return the union holding {@code value}
    */
   public static ReadingLevel ofString(String value) {
-    return new ReadingLevel((Object) value);
+    Object variant = value;
+    return new ReadingLevel(variant);
   }
 
   /**
@@ -162,7 +163,8 @@ public class ReadingLevel {
    * @return the union holding {@code value}
    */
   public static ReadingLevel ofLong(Long value) {
-    return new ReadingLevel((Object) value);
+    Object variant = value;
+    return new ReadingLevel(variant);
   }
 
   /**

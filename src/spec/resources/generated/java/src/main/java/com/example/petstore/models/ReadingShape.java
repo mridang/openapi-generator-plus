@@ -131,7 +131,8 @@ public class ReadingShape {
    * @return the union holding {@code value}
    */
   public static ReadingShape ofListOfString(List<String> value) {
-    return new ReadingShape((Object) value);
+    Object variant = value;
+    return new ReadingShape(variant);
   }
 
   /**
@@ -141,7 +142,8 @@ public class ReadingShape {
    * @return the union holding {@code value}
    */
   public static ReadingShape ofMapOfStringString(Map<String, String> value) {
-    return new ReadingShape((Object) value);
+    Object variant = value;
+    return new ReadingShape(variant);
   }
 
   /* Value equality on the retained variants, in order, so two unions decoded
