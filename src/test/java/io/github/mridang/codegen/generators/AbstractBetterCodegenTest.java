@@ -165,6 +165,8 @@ class AbstractBetterCodegenTest {
         final String before = System.getProperty("maxYamlCodePoints");
         try {
             System.clearProperty("maxYamlCodePoints");
+            io.swagger.v3.parser.util.DeserializationUtils.getOptions()
+                    .setMaxYamlCodePoints(3 * 1024 * 1024);
             AbstractBetterCodegen.raiseYamlCodePointLimit();
             final String yaml = "openapi: 3.0.0\ninfo:\n  title: Large API\n  version: '1'\n"
                     + "  description: '" + "x".repeat(3_200_000) + "'\npaths: {}\n";

@@ -143,13 +143,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Raises the YAML code-point limit swagger-parser reads, unless the user set one already. The
-     * parser reads it when a document is loaded, and a generator is always constructed before its
-     * spec is loaded, so the class initialiser runs in time.
+     * Raises the YAML code-point limit swagger-parser reads, unless the user set one already.
+     * swagger-parser copies the property into a static options object once, when its
+     * DeserializationUtils class loads, so a spec parsed before this class loads would freeze the
+     * 3 MB default. The live options object is therefore raised too, not only the property.
      */
     static void raiseYamlCodePointLimit() {
         if (System.getProperty(MAX_YAML_CODE_POINTS) == null) {
             System.setProperty(MAX_YAML_CODE_POINTS, MAX_YAML_CODE_POINTS_VALUE);
+            io.swagger.v3.parser.util.DeserializationUtils.getOptions()
+                    .setMaxYamlCodePoints(Integer.valueOf(MAX_YAML_CODE_POINTS_VALUE));
         }
     }
 
