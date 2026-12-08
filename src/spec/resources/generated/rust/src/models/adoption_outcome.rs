@@ -12,7 +12,7 @@
 use super::AdoptionResult;
 
 /// AdoptionOutcome is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct AdoptionOutcome {
     #[serde(rename = "result")]
     pub result: AdoptionResult,

@@ -16,7 +16,7 @@ fn default_food_type() -> String {
 }
 
 /// WetFood is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct WetFood {
     /* Discriminator field — always present on the wire so the parent
      * untagged enum can dispatch. Initialised by `new()` to the

@@ -1278,7 +1278,198 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "noDefaultDerive", withoutDefault.contains(modelMap.getModel().classname));
             }
         }
+        final List<org.openapitools.codegen.CodegenModel> all = new ArrayList<>();
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                all.add(modelMap.getModel());
+            }
+        }
+        final Set<String> hashable = hashableModelNames(all);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                modelMap.put("isHashable", hashable.contains(modelMap.getModel().classname));
+            }
+        }
+        for (final org.openapitools.codegen.CodegenModel model : all) {
+            for (final List<CodegenProperty> properties :
+                    List.of(
+                            model.vars,
+                            model.allVars,
+                            model.optionalVars,
+                            model.requiredVars,
+                            model.readOnlyVars,
+                            model.readWriteVars)) {
+                properties.forEach(property -> keepUniqueSetOnlyIfHashable(property, hashable));
+            }
+            if (model.getComposedSchemas() != null) {
+                final List<CodegenProperty> variants = new ArrayList<>();
+                variants.addAll(orEmpty(model.getComposedSchemas().getOneOf()));
+                variants.addAll(orEmpty(model.getComposedSchemas().getAnyOf()));
+                variants.forEach(variant -> keepUniqueSetOnlyIfHashable(variant, hashable));
+            }
+        }
         return result;
+    }
+
+    /** Rust types that derive both {@code Hash} and {@code Eq}. Floats, JSON values and maps are not here. */
+    private static final Set<String> HASHABLE_TYPES =
+            Set.of(
+                    "String", "bool", "char",
+                    "i8", "i16", "i32", "i64", "i128", "isize",
+                    "u8", "u16", "u32", "u64", "u128", "usize",
+                    "uuid::Uuid", "rust_decimal::Decimal",
+                    "chrono::NaiveTime", "chrono::TimeDelta",
+                    "std::net::Ipv4Addr", "std::net::Ipv6Addr",
+                    "crate::date_time::DateTime");
+
+    private static <T> List<T> orEmpty(@Nullable final List<T> items) {
+        return items == null ? List.of() : items;
+    }
+
+    /**
+     * The names of the models whose Rust type derives {@code Hash} and {@code Eq}, so a
+     * {@code uniqueItems} array of them can be a {@code HashSet}. This is the one rule that
+     * decides both the derive list (the template reads {@code vendorExtensions.isHashable}) and
+     * the set-or-vec choice ({@link #keepUniqueSetOnlyIfHashable}), so the two cannot disagree.
+     *
+     * <p>The set is the greatest fixpoint: every model starts hashable and a model is dropped
+     * while one of its fields is not, so a recursive model (through {@code Box} or {@code Option})
+     * stays hashable when its non-recursive fields are.
+     *
+     * @param all every model of the spec, enums and unions included
+     * @return the names of the hashable models
+     */
+    static Set<String> hashableModelNames(final List<org.openapitools.codegen.CodegenModel> all) {
+        final Set<String> hashable = new HashSet<>();
+        for (final org.openapitools.codegen.CodegenModel model : all) {
+            hashable.add(model.classname);
+        }
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (final org.openapitools.codegen.CodegenModel model : all) {
+                if (hashable.contains(model.classname) && !isHashableModel(model, hashable)) {
+                    hashable.remove(model.classname);
+                    changed = true;
+                }
+            }
+        }
+        return hashable;
+    }
+
+    /**
+     * Whether one model's own Rust type derives {@code Hash} and {@code Eq}, given the models
+     * currently assumed hashable. A typed or integer enum always does; a raw enum does not. A
+     * struct with {@code additionalProperties} holds a {@code HashMap}, which is not {@code Hash}.
+     * A union or an {@code anyOf} composite is hashable when each of its variants is.
+     */
+    private static boolean isHashableModel(
+            final org.openapitools.codegen.CodegenModel model, final Set<String> hashable) {
+        if (model.isEnum) {
+            return isTrue(model.vendorExtensions.get("enumIsString"))
+                    || isTrue(model.vendorExtensions.get("enumIsInteger"));
+        }
+        if (isTrue(model.vendorExtensions.get("isTuple"))) {
+            return false;
+        }
+        final List<CodegenProperty> oneOfVariants =
+                model.getComposedSchemas() == null
+                        ? List.of()
+                        : orEmpty(model.getComposedSchemas().getOneOf());
+        final List<CodegenProperty> anyOfMembers =
+                model.getComposedSchemas() == null
+                        ? List.of()
+                        : orEmpty(model.getComposedSchemas().getAnyOf());
+        final boolean union =
+                !isEmptySet(model.oneOf) || !oneOfVariants.isEmpty() || model.discriminator != null;
+        if (union) {
+            final boolean namesHashable =
+                    (model.oneOf == null || model.oneOf.stream().allMatch(hashable::contains))
+                            && (model.discriminator == null
+                                    || model.discriminator.getMappedModels().stream()
+                                            .allMatch(
+                                                    mapped ->
+                                                            hashable.contains(
+                                                                    mapped.getModelName())));
+            return namesHashable
+                    && oneOfVariants.stream()
+                            .allMatch(variant -> isHashableProperty(variant, hashable));
+        }
+        if (!anyOfMembers.isEmpty()) {
+            return anyOfMembers.stream().allMatch(member -> isHashableProperty(member, hashable));
+        }
+        if (model.isAdditionalPropertiesTrue) {
+            return false;
+        }
+        return model.vars == null
+                || model.vars.stream().allMatch(var -> isHashableProperty(var, hashable));
+    }
+
+    /**
+     * Whether a field's Rust type derives {@code Hash} and {@code Eq}. A {@code uniqueItems} array
+     * is never hashable: as a {@code HashSet} it is not {@code Hash}, and as a {@code Vec} of a
+     * non-hashable item it is not either, so a model holding one is not hashable.
+     */
+    private static boolean isHashableProperty(
+            @Nullable final CodegenProperty property, final Set<String> hashable) {
+        if (property == null) {
+            return false;
+        }
+        if (property.isArray) {
+            return !property.getUniqueItems()
+                    && property.items != null
+                    && isHashableProperty(property.items, hashable);
+        }
+        if (property.isEnum
+                && (isTrue(property.vendorExtensions.get("enumIsString"))
+                        || isTrue(property.vendorExtensions.get("enumIsInteger")))) {
+            return true;
+        }
+        return isHashableTypeName(property.dataType, hashable);
+    }
+
+    /**
+     * Whether a Rust type name derives {@code Hash} and {@code Eq}, after the {@code Option},
+     * {@code Box} and {@code Vec} wrappers are peeled off. A {@code HashSet}, a {@code HashMap},
+     * a float or a JSON value is not in the list, so it is not hashable.
+     */
+    private static boolean isHashableTypeName(@Nullable final String type, final Set<String> hashable) {
+        final String name = type == null ? "" : type.trim();
+        for (final String wrapper : List.of("Option<", "Box<", "Vec<")) {
+            if (name.startsWith(wrapper) && name.endsWith(">")) {
+                return isHashableTypeName(
+                        name.substring(wrapper.length(), name.length() - 1), hashable);
+            }
+        }
+        return HASHABLE_TYPES.contains(name) || hashable.contains(name);
+    }
+
+    /**
+     * Turns a {@code uniqueItems} array back into a {@code Vec} when its item is not hashable, so a
+     * {@code HashSet} never holds an item that cannot be hashed. A set whose item is hashable stays
+     * a {@code HashSet}, and its model then derives no {@code Hash}: {@code HashSet} is not
+     * {@code Hash}.
+     */
+    static void keepUniqueSetOnlyIfHashable(
+            final CodegenProperty property, final Set<String> hashable) {
+        if (!property.isArray || !property.getUniqueItems()) {
+            return;
+        }
+        if (isHashableProperty(property.items, hashable)) {
+            return;
+        }
+        final String vec = "Vec<";
+        final String set = "std::collections::HashSet<";
+        if (property.dataType != null && property.dataType.startsWith(set)) {
+            property.dataType = vec + property.dataType.substring(set.length());
+        }
+        if (property.datatypeWithEnum != null && property.datatypeWithEnum.startsWith(set)) {
+            property.datatypeWithEnum = vec + property.datatypeWithEnum.substring(set.length());
+        }
+    }
+
+    private static boolean isTrue(@Nullable final Object flag) {
+        return Boolean.TRUE.equals(flag);
     }
 
     /**

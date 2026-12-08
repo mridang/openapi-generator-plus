@@ -3757,6 +3757,17 @@ components:
           pattern: '^[a-zA-Z-._%+-]+$'
           example: '^[a-zA-Z-._%+-]+'
           description: A pattern and an example that are regexes.
+    # Hardening (#306): a map whose values are maps of a model (Box file metadata). Node wrote the
+    # inline map type into a class decorator, which is not valid TypeScript.
+    NestedMapHolder:
+      type: object
+      properties:
+        scopes:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              $ref: '#/components/schemas/Tag'
     # A union with two members of the same type (string or string).
     RetentionLength:
       oneOf:
@@ -3766,6 +3777,32 @@ components:
         - type: string
           pattern: '^[0-9]+$'
 
+    # Hardening (#311): a uniqueItems array of a model that holds a float cannot be a HashSet, since
+    # the model derives no Hash or Eq, so it stays a Vec. A uniqueItems array of a model that holds
+    # only strings is a HashSet, and that model derives Hash and Eq.
+    UniqueRanking:
+      type: object
+      properties:
+        measurements:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Measurement'
+        labels:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Label'
+    Measurement:
+      type: object
+      properties:
+        value:
+          type: number
+    Label:
+      type: object
+      properties:
+        text:
+          type: string
     # Hardening (#305): an inline anyOf property named after its owner and property (Slot.choice)
     # camel-cases to the name of a component the document wrote (SlotChoice), as Box's
     # TemplateSigner.verification_method does with TemplateSignerVerificationMethod. The member

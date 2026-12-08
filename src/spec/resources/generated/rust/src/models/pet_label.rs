@@ -10,7 +10,7 @@
  */
 
 /// PetLabel One label to add to a pet.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct PetLabel {
     /// The label text.
     /// Example: `vaccinated`

@@ -61,7 +61,7 @@ fn default_status() -> Option<OrderStatusEnum> {
 }
 
 /// Order is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct Order {
     /// Example: `10`
     #[serde(rename = "id", skip_serializing_if = "Option::is_none")]

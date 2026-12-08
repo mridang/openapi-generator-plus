@@ -31,7 +31,7 @@ The crate forbids `unsafe` code (`unsafe_code = "forbid"`).
 | `string` / `decimal` | `rust_decimal::Decimal` | Exact (D135). Read only from a JSON string (a bare number fails with `SerializationError`) and written back as a JSON string that keeps its scale, so `"12.50"` stays `"12.50"`. |
 | `boolean` | `bool` | |
 | `array` | `Vec<T>` | |
-| `array` with `uniqueItems` | `std::collections::HashSet<T>` | Written in sorted order by a serde adapter so the bytes are stable. |
+| `array` with `uniqueItems` | `std::collections::HashSet<T>` when `T` derives `Hash` and `Eq`, otherwise `Vec<T>` | Written in sorted order by a serde adapter so the bytes are stable. A model with a float, a JSON value or a map field derives neither `Hash` nor `Eq` (D271). |
 | `object` with `additionalProperties` | `std::collections::HashMap<String, T>` | `T` is the declared value type; a free-form bucket keeps the any-type |
 | free-form `object`, any type | `crate::json_value::JsonValue` | An SDK newtype over `serde_json::Value`, so `serde_json` types do not appear in public signatures. |
 | nullable | `Option<T>` | A required nullable property is handled by a dedicated serde adapter. |
