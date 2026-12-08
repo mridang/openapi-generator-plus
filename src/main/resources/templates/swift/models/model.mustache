@@ -199,7 +199,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{^isAdditionalPropertiesTrue}}
     enum CodingKeys: String, CodingKey, CaseIterable {
 {{#vars}}
-        case {{name}} = "{{baseName}}"
+        case {{name}} = "{{{vendorExtensions.wireLiteral}}}"
 {{/vars}}
     }
 
@@ -277,19 +277,19 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#defaultValue}}
         /* An absent key takes the schema default (D225); an explicit null stays nil. */
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+            ? try container.decodeIfPresent({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
             : {{{.}}}
 {{/defaultValue}}
 {{^defaultValue}}
-        self.{{name}} = try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+        self.{{name}} = try container.decodeIfPresent({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
 {{/defaultValue}}
 {{/required}}
 {{#required}}
-        self.{{name}} = try container.decode([String]?.self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+        self.{{name}} = try container.decode({{{vendorExtensions.textWireType}}}?.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
 {{/required}}
 {{/vendorExtensions.textCodecOptional}}
 {{^vendorExtensions.textCodecOptional}}
-        self.{{name}} = try container.decode([String].self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
+        self.{{name}} = try container.decode({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeElem}}} }
 {{/vendorExtensions.textCodecOptional}}
 {{/vendorExtensions.hasTextCodecItems}}
 {{^vendorExtensions.hasTextCodecItems}}
@@ -361,10 +361,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{/vars}}
 {{#vars}}
 {{#isUri}}
-        try ObjectSerializer.requireAbsoluteUri(self.{{name}}, property: "{{baseName}}")
+        try ObjectSerializer.requireAbsoluteUri(self.{{name}}, property: "{{{vendorExtensions.wireLiteral}}}")
 {{/isUri}}
 {{#vendorExtensions.isIpAddress}}
-        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "{{vendorExtensions.ipFormat}}", property: "{{baseName}}")
+        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "{{vendorExtensions.ipFormat}}", property: "{{{vendorExtensions.wireLiteral}}}")
 {{/vendorExtensions.isIpAddress}}
 {{/vars}}
 {{#isUnevaluatedPropertiesFalse}}
@@ -377,7 +377,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
             var intValue: Int? { return nil }
             init?(intValue: Int) { return nil }
         }
-        let allowed: Set<String> = [{{#vars}}"{{baseName}}"{{^-last}}, {{/-last}}{{/vars}}]
+        let allowed: Set<String> = [{{#vars}}"{{{vendorExtensions.wireLiteral}}}"{{^-last}}, {{/-last}}{{/vars}}]
         let extras = try decoder.container(keyedBy: AnyKey.self)
         for key in extras.allKeys where !allowed.contains(key.stringValue) {
             /* Throw a CATCHABLE DecodingError rather than crashing the process
@@ -403,74 +403,74 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         var container = encoder.container(keyedBy: CodingKeys.self)
 {{#vars}}
 {{#vendorExtensions.tupleArity}}
-        try ObjectSerializer.encodeTuple{{#vendorExtensions.tupleOptional}}IfPresent{{/vendorExtensions.tupleOptional}}{{vendorExtensions.tupleArity}}({{name}}, into: &container, forKey: .{{name}})
+        try ObjectSerializer.encodeTuple{{#vendorExtensions.tupleOptional}}IfPresent{{/vendorExtensions.tupleOptional}}{{vendorExtensions.tupleArity}}(self.{{name}}, into: &container, forKey: .{{name}})
 {{/vendorExtensions.tupleArity}}
 {{^vendorExtensions.tupleArity}}
 {{#vendorExtensions.isDecimalString}}
 {{#required}}
 {{#isNullable}}
-        try container.encode({{name}}.map { $0.description }, forKey: .{{name}})
+        try container.encode(self.{{name}}.map { $0.description }, forKey: .{{name}})
 {{/isNullable}}
 {{^isNullable}}
-        try container.encode({{name}}.description, forKey: .{{name}})
+        try container.encode(self.{{name}}.description, forKey: .{{name}})
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}.map { $0.description }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(self.{{name}}.map { $0.description }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isDecimalString}}
 {{^vendorExtensions.isDecimalString}}
 {{#vendorExtensions.hasTextCodecItems}}
 {{#vendorExtensions.textCodecOptional}}
-        try container.encode{{^required}}IfPresent{{/required}}(try {{name}}.map { try $0.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) } }, forKey: .{{name}})
+        try container.encode{{^required}}IfPresent{{/required}}(try self.{{name}}.map { {{{vendorExtensions.textEncodeOuter}}} }, forKey: .{{name}})
 {{/vendorExtensions.textCodecOptional}}
 {{^vendorExtensions.textCodecOptional}}
-        try container.encode(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
+        try container.encode(try self.{{name}}.map { {{{vendorExtensions.textEncodeElem}}} }, forKey: .{{name}})
 {{/vendorExtensions.textCodecOptional}}
 {{/vendorExtensions.hasTextCodecItems}}
 {{^vendorExtensions.hasTextCodecItems}}
 {{#vendorExtensions.hasTextCodec}}
 {{#required}}
 {{#isNullable}}
-        try container.encode(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
+        try container.encode(try self.{{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
 {{/isNullable}}
 {{^isNullable}}
-        try container.encode(try ObjectSerializer.{{vendorExtensions.textEncoder}}({{name}}), forKey: .{{name}})
+        try container.encode(try ObjectSerializer.{{vendorExtensions.textEncoder}}(self.{{name}}), forKey: .{{name}})
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(try self.{{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.hasTextCodec}}
 {{^vendorExtensions.hasTextCodec}}
 {{#isUuid}}
 {{#required}}
-        try container.encode({{name}}{{#isNullable}}?{{/isNullable}}.uuidString.lowercased(), forKey: .{{name}})
+        try container.encode(self.{{name}}{{#isNullable}}?{{/isNullable}}.uuidString.lowercased(), forKey: .{{name}})
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}?.uuidString.lowercased(), forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(self.{{name}}?.uuidString.lowercased(), forKey: .{{name}})
 {{/required}}
 {{/isUuid}}
 {{^isUuid}}
 {{#vendorExtensions.isUuidCollection}}
 {{#required}}
 {{#isNullable}}
-        try container.encode({{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
+        try container.encode(self.{{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
 {{/isNullable}}
 {{^isNullable}}
-        try container.encode(ObjectSerializer.lowercaseUuids({{name}}), forKey: .{{name}})
+        try container.encode(ObjectSerializer.lowercaseUuids(self.{{name}}), forKey: .{{name}})
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(self.{{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isUuidCollection}}
 {{^vendorExtensions.isUuidCollection}}
 {{#required}}
-        try container.encode(ObjectSerializer.ordered({{name}}), forKey: .{{name}})
+        try container.encode(ObjectSerializer.ordered(self.{{name}}), forKey: .{{name}})
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(ObjectSerializer.ordered({{name}}), forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(ObjectSerializer.ordered(self.{{name}}), forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isUuidCollection}}
 {{/isUuid}}
@@ -485,7 +485,7 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#isAdditionalPropertiesTrue}}
     enum CodingKeys: String, CodingKey {
 {{#vars}}
-        case {{name}} = "{{baseName}}"
+        case {{name}} = "{{{vendorExtensions.wireLiteral}}}"
 {{/vars}}
     }
 
@@ -554,19 +554,19 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
 {{#defaultValue}}
         /* An absent key takes the schema default (D225); an explicit null stays nil. */
         self.{{name}} = container.contains(.{{name}})
-            ? try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+            ? try container.decodeIfPresent({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
             : {{{.}}}
 {{/defaultValue}}
 {{^defaultValue}}
-        self.{{name}} = try container.decodeIfPresent([String].self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+        self.{{name}} = try container.decodeIfPresent({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
 {{/defaultValue}}
 {{/required}}
 {{#required}}
-        self.{{name}} = try container.decode([String]?.self, forKey: .{{name}}).map { try $0.map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) } }
+        self.{{name}} = try container.decode({{{vendorExtensions.textWireType}}}?.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeOuter}}} }
 {{/required}}
 {{/vendorExtensions.textCodecOptional}}
 {{^vendorExtensions.textCodecOptional}}
-        self.{{name}} = try container.decode([String].self, forKey: .{{name}}).map { try ObjectSerializer.{{vendorExtensions.textDecoder}}($0) }
+        self.{{name}} = try container.decode({{{vendorExtensions.textWireType}}}.self, forKey: .{{name}}).map { {{{vendorExtensions.textDecodeElem}}} }
 {{/vendorExtensions.textCodecOptional}}
 {{/vendorExtensions.hasTextCodecItems}}
 {{^vendorExtensions.hasTextCodecItems}}
@@ -650,10 +650,10 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         self.additionalProperties = additionalProperties
 {{#vars}}
 {{#isUri}}
-        try ObjectSerializer.requireAbsoluteUri(self.{{name}}, property: "{{baseName}}")
+        try ObjectSerializer.requireAbsoluteUri(self.{{name}}, property: "{{{vendorExtensions.wireLiteral}}}")
 {{/isUri}}
 {{#vendorExtensions.isIpAddress}}
-        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "{{vendorExtensions.ipFormat}}", property: "{{baseName}}")
+        try ObjectSerializer.requireIpAddress(self.{{name}}, format: "{{vendorExtensions.ipFormat}}", property: "{{{vendorExtensions.wireLiteral}}}")
 {{/vendorExtensions.isIpAddress}}
 {{/vars}}
     }
@@ -662,74 +662,74 @@ public struct {{classname}}: Codable, Sendable, Equatable, Hashable {
         var container = encoder.container(keyedBy: CodingKeys.self)
 {{#vars}}
 {{#vendorExtensions.tupleArity}}
-        try ObjectSerializer.encodeTuple{{#vendorExtensions.tupleOptional}}IfPresent{{/vendorExtensions.tupleOptional}}{{vendorExtensions.tupleArity}}({{name}}, into: &container, forKey: .{{name}})
+        try ObjectSerializer.encodeTuple{{#vendorExtensions.tupleOptional}}IfPresent{{/vendorExtensions.tupleOptional}}{{vendorExtensions.tupleArity}}(self.{{name}}, into: &container, forKey: .{{name}})
 {{/vendorExtensions.tupleArity}}
 {{^vendorExtensions.tupleArity}}
 {{#vendorExtensions.isDecimalString}}
 {{#required}}
 {{#isNullable}}
-        try container.encode({{name}}.map { $0.description }, forKey: .{{name}})
+        try container.encode(self.{{name}}.map { $0.description }, forKey: .{{name}})
 {{/isNullable}}
 {{^isNullable}}
-        try container.encode({{name}}.description, forKey: .{{name}})
+        try container.encode(self.{{name}}.description, forKey: .{{name}})
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}.map { $0.description }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(self.{{name}}.map { $0.description }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isDecimalString}}
 {{^vendorExtensions.isDecimalString}}
 {{#vendorExtensions.hasTextCodecItems}}
 {{#vendorExtensions.textCodecOptional}}
-        try container.encode{{^required}}IfPresent{{/required}}(try {{name}}.map { try $0.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) } }, forKey: .{{name}})
+        try container.encode{{^required}}IfPresent{{/required}}(try self.{{name}}.map { {{{vendorExtensions.textEncodeOuter}}} }, forKey: .{{name}})
 {{/vendorExtensions.textCodecOptional}}
 {{^vendorExtensions.textCodecOptional}}
-        try container.encode(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
+        try container.encode(try self.{{name}}.map { {{{vendorExtensions.textEncodeElem}}} }, forKey: .{{name}})
 {{/vendorExtensions.textCodecOptional}}
 {{/vendorExtensions.hasTextCodecItems}}
 {{^vendorExtensions.hasTextCodecItems}}
 {{#vendorExtensions.hasTextCodec}}
 {{#required}}
 {{#isNullable}}
-        try container.encode(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
+        try container.encode(try self.{{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
 {{/isNullable}}
 {{^isNullable}}
-        try container.encode(try ObjectSerializer.{{vendorExtensions.textEncoder}}({{name}}), forKey: .{{name}})
+        try container.encode(try ObjectSerializer.{{vendorExtensions.textEncoder}}(self.{{name}}), forKey: .{{name}})
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(try {{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(try self.{{name}}.map { try ObjectSerializer.{{vendorExtensions.textEncoder}}($0) }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.hasTextCodec}}
 {{^vendorExtensions.hasTextCodec}}
 {{#isUuid}}
 {{#required}}
-        try container.encode({{name}}{{#isNullable}}?{{/isNullable}}.uuidString.lowercased(), forKey: .{{name}})
+        try container.encode(self.{{name}}{{#isNullable}}?{{/isNullable}}.uuidString.lowercased(), forKey: .{{name}})
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}?.uuidString.lowercased(), forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(self.{{name}}?.uuidString.lowercased(), forKey: .{{name}})
 {{/required}}
 {{/isUuid}}
 {{^isUuid}}
 {{#vendorExtensions.isUuidCollection}}
 {{#required}}
 {{#isNullable}}
-        try container.encode({{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
+        try container.encode(self.{{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
 {{/isNullable}}
 {{^isNullable}}
-        try container.encode(ObjectSerializer.lowercaseUuids({{name}}), forKey: .{{name}})
+        try container.encode(ObjectSerializer.lowercaseUuids(self.{{name}}), forKey: .{{name}})
 {{/isNullable}}
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}({{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(self.{{name}}.map { ObjectSerializer.lowercaseUuids($0) }, forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isUuidCollection}}
 {{^vendorExtensions.isUuidCollection}}
 {{#required}}
-        try container.encode(ObjectSerializer.ordered({{name}}), forKey: .{{name}})
+        try container.encode(ObjectSerializer.ordered(self.{{name}}), forKey: .{{name}})
 {{/required}}
 {{^required}}
-        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(ObjectSerializer.ordered({{name}}), forKey: .{{name}})
+        try container.{{#vendorExtensions.writesNull}}encode{{/vendorExtensions.writesNull}}{{^vendorExtensions.writesNull}}encodeIfPresent{{/vendorExtensions.writesNull}}(ObjectSerializer.ordered(self.{{name}}), forKey: .{{name}})
 {{/required}}
 {{/vendorExtensions.isUuidCollection}}
 {{/isUuid}}
@@ -1048,10 +1048,12 @@ public struct {{classname}}: Codable, @unchecked Sendable {
            variant produced a merge. */
         var merged: [String: {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}AnyCodable{{/vendorExtensions.additionalPropertiesValue}}] = [:]
         var scalarFallback: Any?
+        var sawObject = false
         for variant in _values {
             guard let encodable = variant as? Encodable else { continue }
             let variantData = try ObjectSerializer.encodeToData(AnyEncodableBox(encodable))
             if let object = try? ObjectSerializer.decodeFromData(variantData, as: [String: {{#vendorExtensions.additionalPropertiesValue}}{{{dataType}}}{{#isNullable}}?{{/isNullable}}{{/vendorExtensions.additionalPropertiesValue}}{{^vendorExtensions.additionalPropertiesValue}}AnyCodable{{/vendorExtensions.additionalPropertiesValue}}].self) {
+                sawObject = true
                 for (key, value) in object {
                     merged[key] = value
                 }
@@ -1061,7 +1063,8 @@ public struct {{classname}}: Codable, @unchecked Sendable {
         }
 
         var container = encoder.singleValueContainer()
-        if !merged.isEmpty {
+        /* An object variant with no fields (an empty map) is still written, as {}. */
+        if sawObject || !merged.isEmpty {
             try container.encode(merged)
         } else if let scalar = scalarFallback {
             try container.encode(AnyCodable(scalar))

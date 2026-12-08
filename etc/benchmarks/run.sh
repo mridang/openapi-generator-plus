@@ -32,14 +32,51 @@ case "$mode" in
     ;;
 esac
 
-spec_url="$(head -n 1 "$root/etc/benchmarks/$name/spec.url" | tr -d '[:space:]')"
+spec_url=""
+if [ -f "$root/etc/benchmarks/$name/spec.url" ]; then
+  spec_url="$(head -n 1 "$root/etc/benchmarks/$name/spec.url" | tr -d '[:space:]')"
+fi
+# A benchmark without a spec.url is generated locally by the test-scope class named after it; the
+# matrix is the only one, and its smoke mode needs a served spec, so it is refused.
+if [ -z "$spec_url" ]; then
+  [ "$name" = matrix ] || {
+    echo "$name has no spec.url and no local generator" >&2
+    exit 2
+  }
+  [ "$mode" != smoke ] || {
+    echo "smoke mode needs a spec.url; $name is generated locally" >&2
+    exit 2
+  }
+fi
 work="$(mktemp -d "${TMPDIR:-/tmp}/openapi-bench-$name.XXXXXX")"
 mkdir -p "$work/logs" "$work/sdk" "$work/mock"
 echo "work dir: $work"
 
-spec="$work/$(basename "${spec_url%%\?*}")"
-curl -fsSL "$spec_url" -o "$spec"
-echo "spec:     $spec_url"
+# The generator is the test-scope helper ClientGenerator, run through BenchmarkRunner, on the
+# classpath Maven resolves for the test scope. ci-local.sh supplies JDK 25 for both steps. It runs
+# before the spec is fetched or generated, because the local generators are on this classpath.
+"$root/etc/ci-local.sh" mvn -B -q test-compile dependency:build-classpath \
+  -Dmdep.outputFile=target/benchmark.classpath -Dmdep.includeScope=test \
+  > "$work/logs/maven.log" 2>&1 || {
+  echo "maven build failed: $work/logs/maven.log" >&2
+  exit 1
+}
+classpath="$root/target/test-classes:$root/target/classes:$(cat "$root/target/benchmark.classpath")"
+
+if [ -n "$spec_url" ]; then
+  spec="$work/$(basename "${spec_url%%\?*}")"
+  curl -fsSL "$spec_url" -o "$spec"
+  echo "spec:     $spec_url"
+else
+  # ShapeMatrixGenerator writes the matrix document; it needs no network.
+  spec="$work/$name.json"
+  "$root/etc/ci-local.sh" java -cp "$classpath" io.github.mridang.codegen.generators.ShapeMatrixGenerator \
+    "$spec" > "$work/logs/spec.log" 2>&1 || {
+    echo "spec generation failed: $work/logs/spec.log" >&2
+    exit 1
+  }
+  echo "spec:     generated locally by ShapeMatrixGenerator"
+fi
 echo "version:  $(grep -m1 -oE '"?openapi"?[[:space:]]*:[[:space:]]*"?[0-9.]+' "$spec" || echo unknown)"
 
 # The names the generator derives from the document title (see BenchmarkRunner): the package and
@@ -71,16 +108,6 @@ if [ "$mode" = smoke ]; then
     done < "$root/etc/benchmarks/$name/spec.files"
   fi
 fi
-
-# The generator is the test-scope helper ClientGenerator, run through BenchmarkRunner, on the
-# classpath Maven resolves for the test scope. ci-local.sh supplies JDK 25 for both steps.
-"$root/etc/ci-local.sh" mvn -B -q test-compile dependency:build-classpath \
-  -Dmdep.outputFile=target/benchmark.classpath -Dmdep.includeScope=test \
-  > "$work/logs/maven.log" 2>&1 || {
-  echo "maven build failed: $work/logs/maven.log" >&2
-  exit 1
-}
-classpath="$root/target/test-classes:$root/target/classes:$(cat "$root/target/benchmark.classpath")"
 
 # The image, setup and compile command of each language, copied from the Spec classes: the
 # runtime image is getRuntimeImage(), SETUP is the part of getSetupCommands() that installs the

@@ -55,7 +55,7 @@ guard let token = environment["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"] else {
 }
 let client = try Client.withToken(host: host, accessToken: token)
 defer { client.close() }
-let result = try await client.health.pingHealth()
+let result = try await client.documents.searchDocuments()
 print(result)
 ```
 
@@ -117,7 +117,7 @@ dropped from the supported set in a major release.
 
 ## Cancellation
 
-Cancel the Swift `Task` that made the call and the in-flight `URLSession` task
+Cancel the Swift `_Concurrency.Task` that made the call and the in-flight `URLSession` task
 is cancelled with it, the call throwing `CancellationError`. A
 `CancellationToken` set with `TransportOptions.builder().cancellationToken(token)`
 does the same for every call of the client: `token.cancel()` cancels the calls
@@ -132,8 +132,8 @@ is already fetching stops waiting at once; the fetch finishes for the others.
 ```swift file
 import PetstoreClient
 
-func pingHealthCancelled(client: Client) async {
-    let task = Task { _ = try await client.health.pingHealth() }
+func searchDocumentsCancelled(client: Client) async {
+    let task = _Concurrency.Task { _ = try await client.documents.searchDocuments() }
     task.cancel()
     _ = await task.result
 }
@@ -300,6 +300,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
@@ -341,6 +342,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
 | `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `schedulePetReminder` | `POST /pet/{petId}/reminder` | none |
+| `searchPetsByOwner` | `GET /pet/search` | none |
 | `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
@@ -391,6 +393,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watchNotices` | `GET /store/notices` | none |
 | `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
 | `watchOrders` | `GET /store/orders/events` | none |
+| `getCurrentTask` | `GET /tasks/current` | none |
 
 ### Security schemes
 

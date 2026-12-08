@@ -1,6 +1,8 @@
 package io.github.mridang.codegen.generators.csharp;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -17,18 +19,29 @@ import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openapitools.codegen.CodegenMediaType;
+import org.openapitools.codegen.CodegenProperty;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
+import io.github.mridang.codegen.generators.ProbeGenerator;
 
 class BetterCSharpCodegenTest {
+
+  @Test
+  @DisplayName("a property may not share the name of its model (#308)")
+  void memberMayNotShareItsTypeName() {
+    assertThat(new BetterCSharpCodegen().memberMayShareTypeName()).isFalse();
+  }
 
   @Test
   void escapesQuoteAndBackslashInAnApiKeyName() {
@@ -635,5 +648,83 @@ class BetterCSharpCodegenTest {
     assertEquals("Pet", codegen.clientPropertyName("Pet"));
     assertEquals(
         codegen.escapeReservedWord("Default"), codegen.clientPropertyName("Default"));
+  }
+
+  @Test
+  void shadowableBuiltinTypesAreQualifiedGlobally() {
+    assertEquals(
+        Map.of(
+            "Task", "global::System.Threading.Tasks.Task",
+            "Stream", "global::System.IO.Stream",
+            "Uri", "global::System.Uri",
+            "File", "global::System.IO.File",
+            "Type", "global::System.Type"),
+        new BetterCSharpCodegen().shadowableBuiltinTypes());
+  }
+
+  @Test
+  @DisplayName("a property named like a System.Object member or Clone takes a suffix")
+  void aPropertyNamedLikeAnObjectMemberIsRenamed() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("toString", new io.swagger.v3.oas.models.media.StringSchema());
+    schema.addProperty("clone", new io.swagger.v3.oas.models.media.StringSchema());
+    schema.addProperty("hashCode", new io.swagger.v3.oas.models.media.StringSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterCSharpCodegen().fromModel("Record", schema);
+    assertEquals("ToString2", model.vars.get(0).name);
+    assertEquals("Clone2", model.vars.get(1).name);
+    assertEquals("HashCode2", model.vars.get(2).name);
+  }
+
+  @Test
+  @DisplayName("a discriminator default on an enum property is the enum member, never a string")
+  void aDiscriminatorDefaultOnAnEnumIsTheMember() {
+    final CodegenProperty type = new CodegenProperty();
+    type.isEnum = true;
+    type.datatypeWithEnum = "TypeEnum";
+    type.allowableValues = new HashMap<>();
+    type.allowableValues.put("enumVars", List.of(Map.of("name", "Sqs", "value", "\"sqs\"")));
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+    assertEquals("TypeEnum.Sqs", codegen.discriminatorDefaultFor(type, "\"sqs\""));
+    assertNull(codegen.discriminatorDefaultFor(type, "\"other\""));
+  }
+
+  @Test
+  @DisplayName("the client reads the environment through System, because a group named Environment shadows it")
+  void theClientNamesSystemEnvironmentWhenAGroupIsNamedEnvironment(@TempDir Path dir)
+      throws IOException {
+    final Path spec = Files.writeString(
+        dir.resolve("spec.yaml"),
+        "openapi: 3.0.3\n"
+            + "info:\n  title: Environment Api\n  version: 1.0.0\n"
+            + "paths:\n  /things:\n    get:\n      tags: [Environment]\n"
+            + "      operationId: listThings\n      responses:\n        '200':\n"
+            + "          description: ok\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("csharp-plus", Map.of("skipFormatter", "true", "packageName", "EnvironmentApi"), out, spec.toString());
+    final String client =
+        Files.readString(out.resolve("src/EnvironmentApi/Client.cs"), StandardCharsets.UTF_8);
+    assertTrue(
+        client.contains("global::System.Environment.GetEnvironmentVariable(variable)"), client);
+  }
+
+  @Test
+  @DisplayName("a uri default is a System.Uri, and a null default is the null literal")
+  void aUriDefaultIsAUriAndANullDefaultIsNull() {
+    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+    final io.swagger.v3.oas.models.media.StringSchema uri =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    uri.setFormat("uri");
+    uri.setDefault("https://example.com/logo.png");
+    assertEquals(
+        "new global::System.Uri(\"https://example.com/logo.png\")", codegen.toDefaultValue(uri));
+    final io.swagger.v3.oas.models.media.Schema<Object> nullable =
+        new io.swagger.v3.oas.models.media.Schema<>();
+    nullable.setType("string");
+    nullable.setFormat("uri");
+    nullable.setDefault(com.fasterxml.jackson.databind.node.NullNode.getInstance());
+    assertEquals("null", codegen.toDefaultValue(nullable));
   }
 }

@@ -262,14 +262,14 @@ impl Validated for crate::models::{{classname}} {
                 },
 {{/checks}}
             ];
-            check(&self.{{name}}, &join(path, "{{#lambda.rustString}}{{{baseName}}}{{/lambda.rustString}}"), CHECKS)?;
+            check(&self.{{name}}, &join(path, "{{{vendorExtensions.wireLiteral}}}"), CHECKS)?;
         }
 {{/hasChecks}}
 {{#hasNestedModel}}
-        self.{{name}}.validate(&join(path, "{{#lambda.rustString}}{{{baseName}}}{{/lambda.rustString}}"))?;
+        self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;
 {{/hasNestedModel}}
 {{#hasNestedItemsModel}}
-        self.{{name}}.validate(&join(path, "{{#lambda.rustString}}{{{baseName}}}{{/lambda.rustString}}"))?;
+        self.{{name}}.validate(&join(path, "{{{vendorExtensions.wireLiteral}}}"))?;
 {{/hasNestedItemsModel}}
 {{/vendorExtensions.constraintProps}}
         Ok(())

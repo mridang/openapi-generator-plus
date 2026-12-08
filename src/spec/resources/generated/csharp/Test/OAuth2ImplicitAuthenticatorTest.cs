@@ -162,7 +162,7 @@ public class OAuth2ImplicitAuthenticatorTest
 
     [Fact(DisplayName = "an OAuth authenticator with no token refuses to produce headers")]
     [Trait("bhv", "auth052")]
-    public async Task AnOAuthAuthenticatorWithNoTokenRefusesToProduceHeaders()
+    public async global::System.Threading.Tasks.Task AnOAuthAuthenticatorWithNoTokenRefusesToProduceHeaders()
     {
         var auth = CreateAuthenticator();
 

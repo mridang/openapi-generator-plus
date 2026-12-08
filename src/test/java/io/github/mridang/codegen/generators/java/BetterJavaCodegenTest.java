@@ -8,10 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.OpenAPI;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 import org.openapitools.codegen.CodegenComposedSchemas;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
@@ -231,7 +234,8 @@ class BetterJavaCodegenTest {
         Pattern legal = Pattern.compile("^[a-z]([a-z0-9][a-zA-Z0-9]*)?$");
         assertEquals("defaultValue", codegen.toVarName("default"));
         assertEquals("defaultValue", codegen.toParamName("default"));
-        for (String word : List.of("default", "class", "return", "null", "true", "false", "_")) {
+        assertEquals("yieldValue", codegen.toVarName("yield"));
+        for (String word : List.of("default", "class", "return", "null", "true", "false", "yield", "_")) {
             String escaped = codegen.toVarName(word);
             assertTrue(legal.matcher(escaped).matches(), escaped);
             assertEquals(escaped, codegen.toParamName(word));
@@ -330,7 +334,7 @@ class BetterJavaCodegenTest {
         model.setComposedSchemas(
                 new CodegenComposedSchemas(List.of(), variants, List.of(), null));
 
-        BetterJavaCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
 
         assertEquals("Reservation", variants.get(0).vendorExtensions.get("variantName"));
         assertEquals("ListOfString", variants.get(1).vendorExtensions.get("variantName"));
@@ -351,7 +355,7 @@ class BetterJavaCodegenTest {
         model.setComposedSchemas(
                 new CodegenComposedSchemas(List.of(), List.of(object, reservation), List.of(), null));
 
-        BetterJavaCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
 
         assertEquals(true, object.vendorExtensions.get("isObjectVariant"));
         assertEquals(false, reservation.vendorExtensions.get("isObjectVariant"));
@@ -787,4 +791,193 @@ class BetterJavaCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+    /** Marks the variants as the model is built, then runs the shared pass that names them (#299). */
+    private static void nameUnionVariants(final CodegenModel model) {
+        BetterJavaCodegen.markUnionVariantFlags(model);
+        model.name = "Union";
+        model.classname = "Union";
+        final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
+        modelMap.setModel(model);
+        final org.openapitools.codegen.model.ModelsMap modelsMap = new org.openapitools.codegen.model.ModelsMap();
+        modelsMap.setModels(List.of(modelMap));
+        new BetterJavaCodegen().postProcessAllModels(java.util.Map.of("Union", modelsMap));
+    }
+
+    @Test
+    @DisplayName("a schema reference to a model named File is that model, not the InputStream of a binary format")
+    void aReferenceToAModelNamedFileIsTheModel() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("File", codegen.getSchemaType(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/File")));
+        assertEquals("InputStream", codegen.getSchemaType(new io.swagger.v3.oas.models.media.StringSchema().format("binary")));
+    }
+
+
+  @Test
+  @DisplayName("a model named Builder takes the Model suffix, because each model nests a Builder class")
+  void aModelNamedBuilderGetsTheSuffix() {
+    final BetterJavaCodegen codegen = new BetterJavaCodegen();
+    assertEquals("BuilderModel", codegen.toModelName("Builder"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
+
+  @Test
+  @DisplayName("an options class imports InputStream for a binary parameter, which its header does not")
+  void anOptionsClassImportsInputStreamForABinaryParameter() {
+    final org.openapitools.codegen.CodegenParameter binary =
+        new org.openapitools.codegen.CodegenParameter();
+    binary.dataType = "InputStream";
+    final java.util.Map<String, String> importMapping =
+        java.util.Map.of("InputStream", "java.io.InputStream", "List", "java.util.List");
+    assertEquals(
+        java.util.Set.of("java.io.InputStream"),
+        BetterJavaCodegen.optionsExtraImports(java.util.List.of(binary), importMapping));
+  }
+
+  @Test
+  void anOperationReturningAListOfMapsNeedsTheListImport() {
+    final CodegenOperation op = new CodegenOperation();
+    op.returnType = "List<Map<String, MatrixAnyOf>>";
+    assertTrue(BetterJavaCodegen.referencesList(op));
+  }
+
+  @Test
+  void anOperationWithoutAListTypeDoesNotNeedTheListImport() {
+    final CodegenOperation op = new CodegenOperation();
+    op.returnType = "Map<String, String>";
+    assertFalse(BetterJavaCodegen.referencesList(op));
+  }
+
+  @Test
+  void theOperationsFileImportsListWhenAnOperationNamesIt() {
+    final CodegenOperation op = new CodegenOperation();
+    op.returnType = "List<Map<String, MatrixAnyOf>>";
+    final org.openapitools.codegen.model.OperationsMap objs =
+        new org.openapitools.codegen.model.OperationsMap();
+    BetterJavaCodegen.putListImportWhenReferenced(objs, List.of(op));
+    final List<?> imports = Objects.requireNonNull((List<?>) objs.get("imports"));
+    assertTrue(
+        imports.stream()
+            .anyMatch(entry -> "java.util.List".equals(((Map<?, ?>) entry).get("import"))));
+  }
+
+  @Test
+  void aFreeFormObjectParameterIsNotCopiedAsAMap() {
+    final CodegenParameter freeForm = new CodegenParameter();
+    freeForm.dataType = "Object";
+    freeForm.isMap = true;
+    assertNull(BetterJavaCodegen.collectionCopyFactory(freeForm));
+  }
+
+  @Test
+  void aMapParameterIsCopiedAsAMap() {
+    final CodegenParameter map = new CodegenParameter();
+    map.dataType = "Map<String, String>";
+    map.isMap = true;
+    assertEquals("java.util.Map", BetterJavaCodegen.collectionCopyFactory(map));
+  }
+
+  /** A scheme whose name keeps an acronym gets a file named after its class, which the compiler requires. */
+  @Test
+  void aSchemeAuthenticatorFileIsNamedAfterItsClass() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  securitySchemes:",
+        "    HTTPBearer:",
+        "      type: http",
+        "      scheme: bearer",
+        "");
+    final Path out = Files.createTempDirectory("java-scheme-file-name").toAbsolutePath();
+    final Path file = Files.createTempFile("java-scheme-file-name", ".yaml");
+    Files.writeString(file, spec, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("java-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    try (Stream<Path> files = Files.walk(out)) {
+      assertTrue(files.anyMatch(p -> p.getFileName().toString().equals("HTTPBearerAuthenticator.java")));
+    }
+  }
+
+  /** A discriminator default on an enum-typed property is the enum member, not the string literal. */
+  @Test
+  void aDiscriminatorDefaultOnAnEnumIsTheMemberInJava() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Sink:",
+        "      oneOf:",
+        "        - $ref: '#/components/schemas/HttpSink'",
+        "        - $ref: '#/components/schemas/QueueSink'",
+        "      discriminator:",
+        "        propertyName: type",
+        "        mapping:",
+        "          http: HttpSink",
+        "          queue: QueueSink",
+        "    HttpSink:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [http]",
+        "    QueueSink:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [queue]",
+        "");
+    final Path out = Files.createTempDirectory("java-enum-discriminator").toAbsolutePath();
+    final Path file = Files.createTempFile("java-enum-discriminator", ".yaml");
+    Files.writeString(file, spec, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("java-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model;
+    try (Stream<Path> files = Files.walk(out)) {
+      model = Files.readString(
+          files.filter(p -> p.getFileName().toString().equals("HttpSink.java")).findFirst().orElseThrow(),
+          StandardCharsets.UTF_8);
+    }
+    assertTrue(model.contains("type = TypeEnum.HTTP;"));
+    assertFalse(model.contains("type = \"http\";"));
+  }
+
+  /** A null default on a nullable uri property is the null literal, not the string "null". */
+  @Test
+  void aNullDefaultOnANullableUriIsTheNullLiteralInJava() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.1.0",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Settings:",
+        "      type: object",
+        "      properties:",
+        "        logo:",
+        "          type: [string, \"null\"]",
+        "          format: uri",
+        "          default: null",
+        "");
+    final Path out = Files.createTempDirectory("java-null-uri-default").toAbsolutePath();
+    final Path file = Files.createTempFile("java-null-uri-default", ".yaml");
+    Files.writeString(file, spec, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("java-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model;
+    try (Stream<Path> files = Files.walk(out)) {
+      model = Files.readString(
+          files.filter(p -> p.getFileName().toString().equals("Settings.java")).findFirst().orElseThrow(),
+          StandardCharsets.UTF_8);
+    }
+    assertTrue(model.contains("URI logo = null;"));
+    assertFalse(model.contains("= \"null\";"));
+  }
 }
+

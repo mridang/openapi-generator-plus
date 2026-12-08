@@ -69,8 +69,8 @@ public struct ApprovedAdoption: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(outcome), forKey: .outcome)
-    try container.encode(adoptionId.uuidString.lowercased(), forKey: .adoptionId)
-    try container.encode(ObjectSerializer.ordered(approvedAt), forKey: .approvedAt)
+    try container.encode(ObjectSerializer.ordered(self.outcome), forKey: .outcome)
+    try container.encode(self.adoptionId.uuidString.lowercased(), forKey: .adoptionId)
+    try container.encode(ObjectSerializer.ordered(self.approvedAt), forKey: .approvedAt)
   }
 }

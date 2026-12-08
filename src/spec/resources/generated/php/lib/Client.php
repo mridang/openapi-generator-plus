@@ -23,10 +23,12 @@ use Psr\Http\Client\ClientInterface;
 use Psr\Http\Message\RequestFactoryInterface;
 use Psr\Http\Message\StreamFactoryInterface;
 use PetstoreClient\Api\AdoptionsApi;
+use PetstoreClient\Api\DocumentsApi;
 use PetstoreClient\Api\HealthApi;
 use PetstoreClient\Api\PetApi;
 use PetstoreClient\Api\ProblemsApi;
 use PetstoreClient\Api\StoreApi;
+use PetstoreClient\Api\TasksApi;
 
 /**
  * Unified entry point for all API services.
@@ -66,6 +68,9 @@ class Client implements \PetstoreClient\ClientInterface
     /** @var AdoptionsApi API operations for the AdoptionsApi group. */
     public readonly AdoptionsApi $adoptions;
 
+    /** @var DocumentsApi API operations for the DocumentsApi group. */
+    public readonly DocumentsApi $documents;
+
     /** @var HealthApi API operations for the HealthApi group. */
     public readonly HealthApi $health;
 
@@ -77,6 +82,9 @@ class Client implements \PetstoreClient\ClientInterface
 
     /** @var StoreApi API operations for the StoreApi group. */
     public readonly StoreApi $store;
+
+    /** @var TasksApi API operations for the TasksApi group. */
+    public readonly TasksApi $tasks;
 
     /**
      * Creates a new client with the given authenticator and transport options.
@@ -291,18 +299,28 @@ class Client implements \PetstoreClient\ClientInterface
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->adoptions = new AdoptionsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $this->documents = new DocumentsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->health = new HealthApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         $this->pet = new PetApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->problems = new ProblemsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->store = new StoreApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $this->tasks = new TasksApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
     }
 
     /** The API operations of the AdoptionsApi group, the interface form of `$adoptions`. */
     public function getAdoptions(): AdoptionsApi
     {
         return $this->adoptions;
+    }
+
+    /** The API operations of the DocumentsApi group, the interface form of `$documents`. */
+    public function getDocuments(): DocumentsApi
+    {
+        return $this->documents;
     }
 
     /** The API operations of the HealthApi group, the interface form of `$health`. */
@@ -327,6 +345,12 @@ class Client implements \PetstoreClient\ClientInterface
     public function getStore(): StoreApi
     {
         return $this->store;
+    }
+
+    /** The API operations of the TasksApi group, the interface form of `$tasks`. */
+    public function getTasks(): TasksApi
+    {
+        return $this->tasks;
     }
 
     /**

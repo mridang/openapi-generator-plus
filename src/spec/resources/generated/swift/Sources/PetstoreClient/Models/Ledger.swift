@@ -56,7 +56,7 @@ public struct Ledger: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(entryId), forKey: .entryId)
-    try container.encodeIfPresent(ObjectSerializer.ordered(entryIds), forKey: .entryIds)
+    try container.encode(ObjectSerializer.ordered(self.entryId), forKey: .entryId)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.entryIds), forKey: .entryIds)
   }
 }

@@ -58,12 +58,15 @@ public class HealthApi : BaseApi, IHealthApi
     /// </example>
     /// <returns><![CDATA[string]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<string> PingHealthAsync(
+    public async global::System.Threading.Tasks.Task<string> PingHealthAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<string>> task = PingHealthWithHttpInfoAsync(options, cancellationToken);
+        global::System.Threading.Tasks.Task<ApiResult<string>> task = PingHealthWithHttpInfoAsync(
+            options,
+            cancellationToken
+        );
         ApiResult<string> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -101,7 +104,7 @@ public class HealthApi : BaseApi, IHealthApi
     /// </example>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<string>> PingHealthWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<string>> PingHealthWithHttpInfoAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
     )

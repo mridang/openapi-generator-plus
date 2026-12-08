@@ -10,6 +10,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -41,6 +42,12 @@ class _FakeAdoptionsApi implements AdoptionsApiInterface {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
+class _FakeDocumentsApi implements DocumentsApiInterface {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
 class _FakeHealthApi implements HealthApiInterface {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -65,11 +72,20 @@ class _FakeStoreApi implements StoreApiInterface {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
+class _FakeTasksApi implements TasksApiInterface {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
 class _FakeClient implements ClientInterface {
   int closed = 0;
 
   @override
   final AdoptionsApiInterface adoptions = _FakeAdoptionsApi();
+
+  @override
+  final DocumentsApiInterface documents = _FakeDocumentsApi();
 
   @override
   final HealthApiInterface health = _FakeHealthApi();
@@ -82,6 +98,9 @@ class _FakeClient implements ClientInterface {
 
   @override
   final StoreApiInterface store = _FakeStoreApi();
+
+  @override
+  final TasksApiInterface tasks = _FakeTasksApi();
 
   @override
   void close() {
@@ -585,10 +604,12 @@ void main() {
       final client = Client(authenticator: authenticator);
 
       expect(client.adoptions, isNotNull);
+      expect(client.documents, isNotNull);
       expect(client.health, isNotNull);
       expect(client.pet, isNotNull);
       expect(client.problems, isNotNull);
       expect(client.store, isNotNull);
+      expect(client.tasks, isNotNull);
     });
 
     test(
@@ -916,7 +937,7 @@ void main() {
 
         final adoptionsGroup = client.adoptions as AdoptionsApiInterface;
         expect(adoptionsGroup, isA<AdoptionsApi>());
-        final adoptionsSource = File(
+        final adoptionsSource = io.File(
           'lib/src/api/adoptions_api.dart',
         ).readAsStringSync();
         final adoptionsInterface = adoptionsSource.substring(
@@ -934,9 +955,22 @@ void main() {
           adoptionsInterface,
           contains(' uploadAdoptionContractWithHttpInfo('),
         );
+        final documentsGroup = client.documents as DocumentsApiInterface;
+        expect(documentsGroup, isA<DocumentsApi>());
+        final documentsSource = io.File(
+          'lib/src/api/documents_api.dart',
+        ).readAsStringSync();
+        final documentsInterface = documentsSource.substring(
+          documentsSource.indexOf(
+            'abstract interface class DocumentsApiInterface {',
+          ),
+          documentsSource.indexOf('class DocumentsApi extends BaseApi'),
+        );
+        expect(documentsInterface, contains(' searchDocuments('));
+        expect(documentsInterface, contains(' searchDocumentsWithHttpInfo('));
         final healthGroup = client.health as HealthApiInterface;
         expect(healthGroup, isA<HealthApi>());
-        final healthSource = File(
+        final healthSource = io.File(
           'lib/src/api/health_api.dart',
         ).readAsStringSync();
         final healthInterface = healthSource.substring(
@@ -947,7 +981,9 @@ void main() {
         expect(healthInterface, contains(' pingHealthWithHttpInfo('));
         final petGroup = client.pet as PetApiInterface;
         expect(petGroup, isA<PetApi>());
-        final petSource = File('lib/src/api/pet_api.dart').readAsStringSync();
+        final petSource = io.File(
+          'lib/src/api/pet_api.dart',
+        ).readAsStringSync();
         final petInterface = petSource.substring(
           petSource.indexOf('abstract interface class PetApiInterface {'),
           petSource.indexOf('class PetApi extends BaseApi'),
@@ -1032,6 +1068,8 @@ void main() {
         expect(petInterface, contains(' registerPetWebhookWithHttpInfo('));
         expect(petInterface, contains(' schedulePetReminder('));
         expect(petInterface, contains(' schedulePetReminderWithHttpInfo('));
+        expect(petInterface, contains(' searchPetsByOwner('));
+        expect(petInterface, contains(' searchPetsByOwnerWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatar('));
         expect(petInterface, contains(' setPetAvatarWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatarJpeg('));
@@ -1054,7 +1092,7 @@ void main() {
         expect(petInterface, contains(' uploadPetScanWithHttpInfo('));
         final problemsGroup = client.problems as ProblemsApiInterface;
         expect(problemsGroup, isA<ProblemsApi>());
-        final problemsSource = File(
+        final problemsSource = io.File(
           'lib/src/api/problems_api.dart',
         ).readAsStringSync();
         final problemsInterface = problemsSource.substring(
@@ -1077,7 +1115,7 @@ void main() {
         expect(problemsInterface, contains(' takeLockWithHttpInfo('));
         final storeGroup = client.store as StoreApiInterface;
         expect(storeGroup, isA<StoreApi>());
-        final storeSource = File(
+        final storeSource = io.File(
           'lib/src/api/store_api.dart',
         ).readAsStringSync();
         final storeInterface = storeSource.substring(
@@ -1146,6 +1184,17 @@ void main() {
         expect(storeInterface, contains(' watchNoticesStream('));
         expect(storeInterface, contains(' watchOrderEnvelopesStream('));
         expect(storeInterface, contains(' watchOrdersStream('));
+        final tasksGroup = client.tasks as TasksApiInterface;
+        expect(tasksGroup, isA<TasksApi>());
+        final tasksSource = io.File(
+          'lib/src/api/tasks_api.dart',
+        ).readAsStringSync();
+        final tasksInterface = tasksSource.substring(
+          tasksSource.indexOf('abstract interface class TasksApiInterface {'),
+          tasksSource.indexOf('class TasksApi extends BaseApi'),
+        );
+        expect(tasksInterface, contains(' getCurrentTask('));
+        expect(tasksInterface, contains(' getCurrentTaskWithHttpInfo('));
       },
     );
 
@@ -1157,7 +1206,7 @@ void main() {
           r'^  Future<.*> ([a-zA-Z0-9]+)\(',
           multiLine: true,
         );
-        final adoptionsSource = File(
+        final adoptionsSource = io.File(
           'lib/src/api/adoptions_api.dart',
         ).readAsStringSync();
         final adoptionsSplit = adoptionsSource.indexOf(
@@ -1172,7 +1221,22 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(adoptionsDeclared, adoptionsListed);
-        final healthSource = File(
+        final documentsSource = io.File(
+          'lib/src/api/documents_api.dart',
+        ).readAsStringSync();
+        final documentsSplit = documentsSource.indexOf(
+          'class DocumentsApi extends BaseApi',
+        );
+        final documentsListed = method
+            .allMatches(documentsSource.substring(0, documentsSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        final documentsDeclared = method
+            .allMatches(documentsSource.substring(documentsSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        expect(documentsDeclared, documentsListed);
+        final healthSource = io.File(
           'lib/src/api/health_api.dart',
         ).readAsStringSync();
         final healthSplit = healthSource.indexOf(
@@ -1187,7 +1251,9 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(healthDeclared, healthListed);
-        final petSource = File('lib/src/api/pet_api.dart').readAsStringSync();
+        final petSource = io.File(
+          'lib/src/api/pet_api.dart',
+        ).readAsStringSync();
         final petSplit = petSource.indexOf('class PetApi extends BaseApi');
         final petListed = method
             .allMatches(petSource.substring(0, petSplit))
@@ -1198,7 +1264,7 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(petDeclared, petListed);
-        final problemsSource = File(
+        final problemsSource = io.File(
           'lib/src/api/problems_api.dart',
         ).readAsStringSync();
         final problemsSplit = problemsSource.indexOf(
@@ -1213,7 +1279,7 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(problemsDeclared, problemsListed);
-        final storeSource = File(
+        final storeSource = io.File(
           'lib/src/api/store_api.dart',
         ).readAsStringSync();
         final storeSplit = storeSource.indexOf(
@@ -1228,6 +1294,21 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(storeDeclared, storeListed);
+        final tasksSource = io.File(
+          'lib/src/api/tasks_api.dart',
+        ).readAsStringSync();
+        final tasksSplit = tasksSource.indexOf(
+          'class TasksApi extends BaseApi',
+        );
+        final tasksListed = method
+            .allMatches(tasksSource.substring(0, tasksSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        final tasksDeclared = method
+            .allMatches(tasksSource.substring(tasksSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        expect(tasksDeclared, tasksListed);
       },
     );
 
@@ -1240,6 +1321,8 @@ void main() {
 
         final adoptionsGroup = viaInterface.adoptions;
         expect(adoptionsGroup, same(client.adoptions));
+        final documentsGroup = viaInterface.documents;
+        expect(documentsGroup, same(client.documents));
         final healthGroup = viaInterface.health;
         expect(healthGroup, same(client.health));
         final petGroup = viaInterface.pet;
@@ -1248,6 +1331,8 @@ void main() {
         expect(problemsGroup, same(client.problems));
         final storeGroup = viaInterface.store;
         expect(storeGroup, same(client.store));
+        final tasksGroup = viaInterface.tasks;
+        expect(tasksGroup, same(client.tasks));
         expect(() {
           viaInterface.close();
           viaInterface.close();
@@ -1263,10 +1348,12 @@ void main() {
         final viaInterface = fake as ClientInterface;
 
         expect(viaInterface.adoptions, isNotNull);
+        expect(viaInterface.documents, isNotNull);
         expect(viaInterface.health, isNotNull);
         expect(viaInterface.pet, isNotNull);
         expect(viaInterface.problems, isNotNull);
         expect(viaInterface.store, isNotNull);
+        expect(viaInterface.tasks, isNotNull);
         viaInterface.close();
         viaInterface.close();
 
@@ -1320,10 +1407,12 @@ void main() {
         );
 
         expect(client.adoptions.config.callHook, same(hook));
+        expect(client.documents.config.callHook, same(hook));
         expect(client.health.config.callHook, same(hook));
         expect(client.pet.config.callHook, same(hook));
         expect(client.problems.config.callHook, same(hook));
         expect(client.store.config.callHook, same(hook));
+        expect(client.tasks.config.callHook, same(hook));
       },
     );
   });

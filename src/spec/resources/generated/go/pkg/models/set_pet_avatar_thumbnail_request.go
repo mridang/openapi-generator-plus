@@ -39,23 +39,6 @@ func NewSetPetAvatarThumbnailRequest(actualInstance any) SetPetAvatarThumbnailRe
 	return SetPetAvatarThumbnailRequest{value: actualInstance}
 }
 
-// NewByteSliceSliceSetPetAvatarThumbnailRequest builds the union from a [][]byte variant.
-func NewByteSliceSliceSetPetAvatarThumbnailRequest(value [][]byte) SetPetAvatarThumbnailRequest {
-	return SetPetAvatarThumbnailRequest{value: value}
-}
-
-// AsByteSliceSlice returns the [][]byte variant, and false when the union holds another one.
-func (o SetPetAvatarThumbnailRequest) AsByteSliceSlice() ([][]byte, bool) {
-	value, ok := o.value.([][]byte)
-	return value, ok
-}
-
-// IsByteSliceSlice reports whether the union holds a [][]byte variant.
-func (o SetPetAvatarThumbnailRequest) IsByteSliceSlice() bool {
-	_, ok := o.value.([][]byte)
-	return ok
-}
-
 // NewByteSliceSetPetAvatarThumbnailRequest builds the union from a []byte variant.
 func NewByteSliceSetPetAvatarThumbnailRequest(value []byte) SetPetAvatarThumbnailRequest {
 	return SetPetAvatarThumbnailRequest{value: value}
@@ -70,6 +53,23 @@ func (o SetPetAvatarThumbnailRequest) AsByteSlice() ([]byte, bool) {
 // IsByteSlice reports whether the union holds a []byte variant.
 func (o SetPetAvatarThumbnailRequest) IsByteSlice() bool {
 	_, ok := o.value.([]byte)
+	return ok
+}
+
+// NewByteSliceSliceSetPetAvatarThumbnailRequest builds the union from a [][]byte variant.
+func NewByteSliceSliceSetPetAvatarThumbnailRequest(value [][]byte) SetPetAvatarThumbnailRequest {
+	return SetPetAvatarThumbnailRequest{value: value}
+}
+
+// AsByteSliceSlice returns the [][]byte variant, and false when the union holds another one.
+func (o SetPetAvatarThumbnailRequest) AsByteSliceSlice() ([][]byte, bool) {
+	value, ok := o.value.([][]byte)
+	return value, ok
+}
+
+// IsByteSliceSlice reports whether the union holds a [][]byte variant.
+func (o SetPetAvatarThumbnailRequest) IsByteSliceSlice() bool {
+	_, ok := o.value.([][]byte)
 	return ok
 }
 

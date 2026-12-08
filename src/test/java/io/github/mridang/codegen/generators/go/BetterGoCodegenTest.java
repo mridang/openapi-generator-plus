@@ -494,4 +494,32 @@ class BetterGoCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+    /* A long run of pointer, slice and map wrappers is stripped in one pass, not by a recursive regex. */
+    @Test
+    void aLongRunOfContainerWrappersStillNamesTheModel() {
+        CodegenOperation op = new CodegenOperation();
+        op.returnType = "*".repeat(100_000) + "Pet";
+
+        assertTrue(BetterGoCodegen.namesModelType(op, java.util.Set.of("Pet")));
+    }
+
+  @Test
+  @DisplayName("a property named like a generated struct method takes a suffix, so Go accepts the struct")
+  void aPropertyNamedLikeAStructMethodGetsASuffix() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("string", new io.swagger.v3.oas.models.media.StringSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterGoCodegen().fromModel("Holder", schema);
+    assertEquals("String2", model.vars.get(0).name);
+    assertEquals("string", model.vars.get(0).baseName);
+  }
+
+  @Test
+  @DisplayName("a model named Credentials takes the model suffix, because the root package declares that type")
+  void aModelNamedCredentialsGetsTheSuffix() {
+    assertEquals("CredentialsModel", new BetterGoCodegen().toModelName("Credentials"));
+    assertEquals("Widget", new BetterGoCodegen().toModelName("Widget"));
+  }
 }

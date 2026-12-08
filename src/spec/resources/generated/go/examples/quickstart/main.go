@@ -25,7 +25,7 @@ func run() error {
 	}
 	defer func() { _ = client.Close() }()
 
-	result, err := client.Health.PingHealth(context.Background())
+	result, err := client.Documents.SearchDocuments(context.Background(), nil)
 	if err != nil {
 		return err
 	}

@@ -64,8 +64,8 @@ public struct Shipment: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(kind), forKey: .kind)
-    try container.encodeIfPresent(ObjectSerializer.ordered(customsCode), forKey: .customsCode)
-    try container.encodeIfPresent(ObjectSerializer.ordered(postcode), forKey: .postcode)
+    try container.encode(ObjectSerializer.ordered(self.kind), forKey: .kind)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.customsCode), forKey: .customsCode)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.postcode), forKey: .postcode)
   }
 }

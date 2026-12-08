@@ -42,7 +42,7 @@ var token =
     Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
     ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set");
 using var client = Client.WithToken(host, token);
-var result = await client.Health.PingHealthAsync();
+var result = await client.Documents.SearchDocumentsAsync();
 Console.WriteLine(result);
 ```
 
@@ -168,6 +168,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `CreateAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `GetAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `UploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `SearchDocuments` | `GET /search/documents` | none |
 | `PingHealth` | `GET /health/ping` | none |
 | `AddPet` | `POST /pet` | none |
 | `AddPetLabel` | `POST /pet/{petId}/label` | none |
@@ -209,6 +210,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `RecordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
 | `RegisterPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `SchedulePetReminder` | `POST /pet/{petId}/reminder` | none |
+| `SearchPetsByOwner` | `GET /pet/search` | none |
 | `SetPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `SetPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `SetPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
@@ -259,6 +261,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `WatchNotices` | `GET /store/notices` | none |
 | `WatchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
 | `WatchOrders` | `GET /store/orders/events` | none |
+| `GetCurrentTask` | `GET /tasks/current` | none |
 
 ### Security schemes
 
@@ -388,10 +391,10 @@ using PetstoreClient;
 
 public static class Cancellation
 {
-    public static async Task PingHealthWithinTwoSecondsAsync(Client client)
+    public static async global::System.Threading.Tasks.Task SearchDocumentsWithinTwoSecondsAsync(Client client)
     {
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-        await client.Health.PingHealthAsync(cancellationToken: cts.Token);
+        await client.Documents.SearchDocumentsAsync(cancellationToken: cts.Token);
     }
 }
 ```
@@ -406,11 +409,11 @@ using PetstoreClient.Api.Options;
 
 public static class Download
 {
-    public static async Task SaveToAsync(Client client, long petId, long documentId, DownloadPetDocumentOptions? options, string target)
+    public static async global::System.Threading.Tasks.Task SaveToAsync(Client client, long petId, long documentId, DownloadPetDocumentOptions? options, string target)
     {
         await using ByteStream stream = await client.Pet.DownloadPetDocumentAsync(petId, documentId, options);
         Console.WriteLine(stream.StatusCode);
-        await using FileStream file = File.Create(target);
+        await using FileStream file = global::System.IO.File.Create(target);
         await stream.CopyToAsync(file);
     }
 }
@@ -429,7 +432,7 @@ using PetstoreClient.Api.Options;
 
 public static class JsonLinesFeed
 {
-    public static async Task ReadAsync(Client client, ExportOrderLinesOptions? options)
+    public static async global::System.Threading.Tasks.Task ReadAsync(Client client, ExportOrderLinesOptions? options)
     {
         await using JsonLinesStream<Order> feed = await client.Store.ExportOrderLinesStreamAsync(options);
         await foreach (Order item in feed)
@@ -446,7 +449,7 @@ using PetstoreClient.Api.Options;
 
 public static class SseFeed
 {
-    public static async Task ReadAsync(Client client, WatchNoticesOptions? options)
+    public static async global::System.Threading.Tasks.Task ReadAsync(Client client, WatchNoticesOptions? options)
     {
         await using SseStream<string> feed = await client.Store.WatchNoticesStreamAsync(options);
         await foreach (ServerSentEvent<string> item in feed)
@@ -470,7 +473,7 @@ using PetstoreClient.Api.Options;
 
 public static class ListEverything
 {
-    public static async Task ReadAsync(Client client, ListPetCatalogOptions? options)
+    public static async global::System.Threading.Tasks.Task ReadAsync(Client client, ListPetCatalogOptions? options)
     {
         Paginator<Pet, string?> list = client.Pet.ListPetCatalogPagesAsync(options);
         await foreach (Pet item in list)

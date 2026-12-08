@@ -32,6 +32,10 @@ module Petstore::Client
     # @return [::Petstore::Client::Api::AdoptionsApi]
     attr_reader :adoptions
 
+    # API operations for the DocumentsApi group.
+    # @return [::Petstore::Client::Api::DocumentsApi]
+    attr_reader :documents
+
     # API operations for the HealthApi group.
     # @return [::Petstore::Client::Api::HealthApi]
     attr_reader :health
@@ -47,6 +51,10 @@ module Petstore::Client
     # API operations for the StoreApi group.
     # @return [::Petstore::Client::Api::StoreApi]
     attr_reader :store
+
+    # API operations for the TasksApi group.
+    # @return [::Petstore::Client::Api::TasksApi]
+    attr_reader :tasks
 
     # Creates a new client from its credentials and transport options.
     #
@@ -126,10 +134,12 @@ module Petstore::Client
         .call_hook(call_hook)
         .build
       @adoptions = Api::AdoptionsApi.new(api_client, config, authenticator, schemes)
+      @documents = Api::DocumentsApi.new(api_client, config, authenticator, schemes)
       @health = Api::HealthApi.new(api_client, config, authenticator, schemes)
       @pet = Api::PetApi.new(api_client, config, authenticator, schemes)
       @problems = Api::ProblemsApi.new(api_client, config, authenticator, schemes)
       @store = Api::StoreApi.new(api_client, config, authenticator, schemes)
+      @tasks = Api::TasksApi.new(api_client, config, authenticator, schemes)
     end
 
     # Releases the HTTP stack this client built (connection pool and sockets).

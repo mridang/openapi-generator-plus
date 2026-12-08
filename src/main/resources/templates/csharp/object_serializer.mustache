@@ -308,7 +308,7 @@ internal partial class ObjectSerializer
     /// </summary>
     public static bool IsScalar(object? value)
     {
-        return value is string or bool or char or byte[] or Uri or IFormattable;
+        return value is string or bool or char or byte[] or {{builtin.Uri}} or IFormattable;
     }
 
     /// <summary>
@@ -743,7 +743,7 @@ internal partial class ObjectSerializer
             @"^(?<seconds>[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt][0-9]{2}:[0-9]{2}:[0-9]{2})(?<fraction>\.[0-9]+)?(?<offset>[Zz]|[+-][0-9]{2}:[0-9]{2})$")]
         private static partial System.Text.RegularExpressions.Regex Rfc3339DateTimePattern();
 
-        public override DateTimeOffset Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override DateTimeOffset Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
         {
             /* A malformed date-time is a wire-shape failure: raise JsonException
                (wrapped as SerializationException by Deserialize) rather than
@@ -803,7 +803,7 @@ internal partial class ObjectSerializer
     {
         private static readonly string[] ReadFormats = ["HH:mm:ss", "HH:mm:ss.FFFFFFF"];
 
-        public override TimeOnly Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override TimeOnly Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
         {
             if (reader.TokenType != JsonTokenType.String)
             {
@@ -1119,7 +1119,7 @@ internal sealed partial class ProtobufDurationConverter : JsonConverter<TimeSpan
     /* protobuf bounds a Duration to +/-315576000000 seconds inclusive, even where TimeSpan could hold more. */
     private const long MaxProtobufSeconds = 315_576_000_000L;
 
-    public override TimeSpan Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override TimeSpan Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         string? s = reader.GetString();
         if (string.IsNullOrEmpty(s))
@@ -1231,7 +1231,7 @@ internal sealed partial class StrictBase64Converter : JsonConverter<byte[]>
         @"^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$")]
     private static partial System.Text.RegularExpressions.Regex Base64Pattern();
 
-    public override byte[] Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override byte[] Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.String)
         {
@@ -1268,12 +1268,12 @@ internal sealed partial class StrictBase64Converter : JsonConverter<byte[]>
 /// whitespace-containing strings are rejected. Encoding re-emits the decoded
 /// text verbatim.
 /// </summary>
-internal sealed partial class AbsoluteUriConverter : JsonConverter<Uri>
+internal sealed partial class AbsoluteUriConverter : JsonConverter<{{builtin.Uri}}>
 {
     [System.Text.RegularExpressions.GeneratedRegex(@"^[A-Za-z][A-Za-z0-9+.\-]*:[^\s\x00-\x1F\x7F]*$")]
     private static partial System.Text.RegularExpressions.Regex AbsoluteUriPattern();
 
-    public override Uri Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override {{builtin.Uri}} Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.String)
         {
@@ -1281,14 +1281,14 @@ internal sealed partial class AbsoluteUriConverter : JsonConverter<Uri>
         }
         string text = reader.GetString()!;
         if (!AbsoluteUriPattern().IsMatch(text)
-            || !Uri.TryCreate(text, UriKind.Absolute, out Uri? uri))
+            || !{{builtin.Uri}}.TryCreate(text, UriKind.Absolute, out {{builtin.Uri}}? uri))
         {
             throw new JsonException($"Invalid absolute URI: {text}");
         }
         return uri;
     }
 
-    public override void Write(Utf8JsonWriter writer, Uri value, JsonSerializerOptions options)
+    public override void Write(Utf8JsonWriter writer, {{builtin.Uri}} value, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(value);
@@ -1316,7 +1316,7 @@ internal partial class IPAddressConverter : JsonConverter<System.Net.IPAddress>
     /// <summary>The address family this converter accepts, or none for either.</summary>
     protected virtual System.Net.Sockets.AddressFamily? Family => null;
 
-    public override System.Net.IPAddress Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override System.Net.IPAddress Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.String)
         {
@@ -1433,7 +1433,7 @@ internal sealed class Ipv6AddressConverter : IPAddressConverter
 /// </summary>
 internal sealed class DecimalStringConverter : JsonConverter<decimal>
 {
-    public override decimal Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override decimal Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.String)
         {
@@ -1464,7 +1464,7 @@ internal sealed class DecimalStringConverter : JsonConverter<decimal>
 /// </summary>
 internal sealed class FiniteDoubleConverter : JsonConverter<double>
 {
-    public override double Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override double Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.Number)
         {
@@ -1492,13 +1492,13 @@ internal sealed class FiniteDoubleConverter : JsonConverter<double>
 /// </summary>
 internal sealed class HashSetJsonConverterFactory : JsonConverterFactory
 {
-    public override bool CanConvert(Type typeToConvert)
+    public override bool CanConvert({{builtin.Type}} typeToConvert)
     {
         return typeToConvert.IsGenericType
             && typeToConvert.GetGenericTypeDefinition() == typeof(HashSet<>);
     }
 
-    public override JsonConverter? CreateConverter(Type typeToConvert, JsonSerializerOptions options)
+    public override JsonConverter? CreateConverter({{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         Type element = typeToConvert.GetGenericArguments()[0];
         return (JsonConverter?)Activator.CreateInstance(
@@ -1508,7 +1508,7 @@ internal sealed class HashSetJsonConverterFactory : JsonConverterFactory
 
 internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
 {
-    public override HashSet<T>? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override HashSet<T>? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         List<T>? items = JsonSerializer.Deserialize<List<T>>(ref reader, options);
         return items is null ? null : new HashSet<T>(items);
@@ -1590,7 +1590,7 @@ internal sealed class HashSetJsonConverter<T> : JsonConverter<HashSet<T>>
 /// </summary>
 internal sealed class {{converterName}} : JsonConverter<{{{tupleType}}}>
 {
-    public override {{{tupleType}}} Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override {{{tupleType}}} Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         using JsonDocument document = JsonDocument.ParseValue(ref reader);
         JsonElement root = document.RootElement;
@@ -1636,7 +1636,7 @@ internal sealed class {{converterName}} : JsonConverter<{{{tupleType}}}>
 /// </summary>
 internal sealed class LiteralStringConverter : JsonConverter<string>
 {
-    public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override string? Read(ref Utf8JsonReader reader, {{builtin.Type}} typeToConvert, JsonSerializerOptions options)
     {
         return reader.GetString();
     }

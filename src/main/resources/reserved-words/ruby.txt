@@ -41,3 +41,5 @@ until
 when
 while
 yield
+# Kernel#raise: an attribute of this name would shadow it inside the model class.
+raise

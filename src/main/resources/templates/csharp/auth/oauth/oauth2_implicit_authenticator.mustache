@@ -21,7 +21,7 @@ public class OAuth2ImplicitAuthenticator : BaseAuthenticator, IHttpAwareAuthenti
 {
     private readonly string _host;
     private readonly string _clientId;
-    private readonly Uri _authorizationUrl;
+    private readonly {{builtin.Uri}} _authorizationUrl;
     private readonly string[] _scopes;
     /* Written by SetAccessToken (typically from a callback thread) and read
      * by request threads, so volatile gives the reader a happens-before. */
@@ -34,7 +34,7 @@ public class OAuth2ImplicitAuthenticator : BaseAuthenticator, IHttpAwareAuthenti
     /// <param name="clientId">OAuth2 client identifier.</param>
     /// <param name="authorizationUrl">Authorization endpoint URL.</param>
     /// <param name="scopes">Requested scopes.</param>
-    public OAuth2ImplicitAuthenticator(string host, string clientId, Uri authorizationUrl, string[] scopes)
+    public OAuth2ImplicitAuthenticator(string host, string clientId, {{builtin.Uri}} authorizationUrl, string[] scopes)
     {
         _host = host;
         _clientId = clientId;
@@ -50,7 +50,7 @@ public class OAuth2ImplicitAuthenticator : BaseAuthenticator, IHttpAwareAuthenti
     /// </summary>
     /// <param name="state">Optional CSRF state parameter.</param>
     /// <returns>The authorization URL.</returns>
-    public Uri BuildAuthorizationUrl(string? state = null)
+    public {{builtin.Uri}} BuildAuthorizationUrl(string? state = null)
     {
         Dictionary<string, string> parameters = new() { ["response_type"] = "token" };
         parameters["client_id"] = _clientId;
@@ -67,7 +67,7 @@ public class OAuth2ImplicitAuthenticator : BaseAuthenticator, IHttpAwareAuthenti
         string query = string.Join(
             "&",
             parameters.Select(p =>
-                Uri.EscapeDataString(p.Key) + "=" + Uri.EscapeDataString(p.Value)
+                {{builtin.Uri}}.EscapeDataString(p.Key) + "=" + {{builtin.Uri}}.EscapeDataString(p.Value)
             )
         );
         /* RFC 6749 §3.1: the authorization endpoint URI MAY already include
@@ -77,7 +77,7 @@ public class OAuth2ImplicitAuthenticator : BaseAuthenticator, IHttpAwareAuthenti
          * port and lower-case the host. */
         string authUrl = _authorizationUrl.OriginalString;
         string separator = authUrl.Contains('?', StringComparison.Ordinal) ? "&" : "?";
-        return new Uri(authUrl + separator + query);
+        return new {{builtin.Uri}}(authUrl + separator + query);
     }
 
     /// <summary>

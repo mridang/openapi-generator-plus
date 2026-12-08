@@ -613,3 +613,24 @@ extension PriceBounds: ConstraintValidated {
       checks: Self.constraintChecks.first { $0.name == "amount" }?.checks ?? [])
   }
 }
+
+extension WireNameShapes: ConstraintValidated {
+  /// The checks of each property with a keyword, by wire name, compiled once.
+  private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
+    (
+      "code",
+      [
+        ConstraintCheck(
+          .pattern,
+          pattern: "^[a-zA-Z-._%+-]+$",
+          rule: "must match the pattern ^[a-zA-Z-._%+-]+$")
+      ]
+    )
+  ]
+
+  func validateConstraints(path: String) throws {
+    try ConstraintValidator.check(
+      self.code, path: ConstraintValidator.join(path, "code"),
+      checks: Self.constraintChecks.first { $0.name == "code" }?.checks ?? [])
+  }
+}

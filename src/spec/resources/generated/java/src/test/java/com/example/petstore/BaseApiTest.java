@@ -6011,7 +6011,8 @@ public class BaseApiTest {
               "listPetOffsetsPages",
               "listPetPageNumbersPages",
               "listPetsAfterPages",
-              "listPetNextUrlPages"),
+              "listPetNextUrlPages",
+              "searchPetsByOwnerPages"),
           paged);
       assertTrue(
           java.util.Arrays.stream(PetApi.class.getMethods())

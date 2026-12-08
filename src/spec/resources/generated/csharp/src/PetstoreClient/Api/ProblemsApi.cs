@@ -65,13 +65,13 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="UnexpectedFailureException">Thrown on HTTP default with a <see cref="UnexpectedFailure"/> body.</exception>
-    public async Task<Result> GetFallbackAsync(
+    public async global::System.Threading.Tasks.Task<Result> GetFallbackAsync(
         string fallbackId,
         GetFallbackOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Result>> task = GetFallbackWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Result>> task = GetFallbackWithHttpInfoAsync(
             fallbackId,
             options,
             cancellationToken
@@ -110,7 +110,9 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="UnexpectedFailureException">Thrown on HTTP default with a <see cref="UnexpectedFailure"/> body.</exception>
-    public async Task<ApiResult<Result>> GetFallbackWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Result>
+    > GetFallbackWithHttpInfoAsync(
         string fallbackId,
         GetFallbackOptions? options = null,
         CancellationToken cancellationToken = default
@@ -177,13 +179,13 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="MemberNotFoundException">Thrown on HTTP 404 with a <see cref="MemberNotFound"/> body.</exception>
-    public async Task<Result> GetMemberAsync(
+    public async global::System.Threading.Tasks.Task<Result> GetMemberAsync(
         string memberId,
         GetMemberOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Result>> task = GetMemberWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Result>> task = GetMemberWithHttpInfoAsync(
             memberId,
             options,
             cancellationToken
@@ -222,7 +224,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="MemberNotFoundException">Thrown on HTTP 404 with a <see cref="MemberNotFound"/> body.</exception>
-    public async Task<ApiResult<Result>> GetMemberWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Result>> GetMemberWithHttpInfoAsync(
         string memberId,
         GetMemberOptions? options = null,
         CancellationToken cancellationToken = default
@@ -289,13 +291,13 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="ProjectNotFoundException">Thrown on HTTP 404 with a <see cref="ProjectNotFound"/> body.</exception>
-    public async Task<Result> GetProjectAsync(
+    public async global::System.Threading.Tasks.Task<Result> GetProjectAsync(
         string projectId,
         GetProjectOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Result>> task = GetProjectWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Result>> task = GetProjectWithHttpInfoAsync(
             projectId,
             options,
             cancellationToken
@@ -334,7 +336,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="ProjectNotFoundException">Thrown on HTTP 404 with a <see cref="ProjectNotFound"/> body.</exception>
-    public async Task<ApiResult<Result>> GetProjectWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Result>> GetProjectWithHttpInfoAsync(
         string projectId,
         GetProjectOptions? options = null,
         CancellationToken cancellationToken = default
@@ -401,13 +403,13 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="RejectedRequestException">Thrown on HTTP 4XX with a <see cref="RejectedRequest"/> body.</exception>
-    public async Task<Result> GetRangeAsync(
+    public async global::System.Threading.Tasks.Task<Result> GetRangeAsync(
         string rangeId,
         GetRangeOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Result>> task = GetRangeWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Result>> task = GetRangeWithHttpInfoAsync(
             rangeId,
             options,
             cancellationToken
@@ -446,7 +448,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="RejectedRequestException">Thrown on HTTP 4XX with a <see cref="RejectedRequest"/> body.</exception>
-    public async Task<ApiResult<Result>> GetRangeWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Result>> GetRangeWithHttpInfoAsync(
         string rangeId,
         GetRangeOptions? options = null,
         CancellationToken cancellationToken = default
@@ -513,13 +515,13 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns><![CDATA[Result]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="UpstreamFailureException">Thrown on HTTP 5XX with a <see cref="UpstreamFailure"/> body.</exception>
-    public async Task<Result> GetUpstreamAsync(
+    public async global::System.Threading.Tasks.Task<Result> GetUpstreamAsync(
         string upstreamId,
         GetUpstreamOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Result>> task = GetUpstreamWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Result>> task = GetUpstreamWithHttpInfoAsync(
             upstreamId,
             options,
             cancellationToken
@@ -558,7 +560,9 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="UpstreamFailureException">Thrown on HTTP 5XX with a <see cref="UpstreamFailure"/> body.</exception>
-    public async Task<ApiResult<Result>> GetUpstreamWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Result>
+    > GetUpstreamWithHttpInfoAsync(
         string upstreamId,
         GetUpstreamOptions? options = null,
         CancellationToken cancellationToken = default
@@ -626,13 +630,13 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="StateConflictException">Thrown on HTTP 409 with a <see cref="StateConflict"/> body.</exception>
     /// <exception cref="StateConflictException">Thrown on HTTP 423 with a <see cref="StateConflict"/> body.</exception>
-    public async Task<Result> TakeLockAsync(
+    public async global::System.Threading.Tasks.Task<Result> TakeLockAsync(
         string lockId,
         TakeLockOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Result>> task = TakeLockWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Result>> task = TakeLockWithHttpInfoAsync(
             lockId,
             options,
             cancellationToken
@@ -672,7 +676,7 @@ public class ProblemsApi : BaseApi, IProblemsApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="StateConflictException">Thrown on HTTP 409 with a <see cref="StateConflict"/> body.</exception>
     /// <exception cref="StateConflictException">Thrown on HTTP 423 with a <see cref="StateConflict"/> body.</exception>
-    public async Task<ApiResult<Result>> TakeLockWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Result>> TakeLockWithHttpInfoAsync(
         string lockId,
         TakeLockOptions? options = null,
         CancellationToken cancellationToken = default

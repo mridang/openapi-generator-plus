@@ -256,7 +256,7 @@ public sealed class TransportOptions
     /// </summary>
     internal static string? RedactProxy(string? proxy)
     {
-        if (proxy is null || !Uri.TryCreate(proxy, UriKind.Absolute, out Uri? uri))
+        if (proxy is null || !{{builtin.Uri}}.TryCreate(proxy, UriKind.Absolute, out {{builtin.Uri}}? uri))
         {
             return proxy;
         }
@@ -648,7 +648,7 @@ public sealed class TransportOptionsBuilder
         }
         if (_proxy != null)
         {
-            if (!Uri.TryCreate(_proxy, UriKind.Absolute, out Uri? uri))
+            if (!{{builtin.Uri}}.TryCreate(_proxy, UriKind.Absolute, out {{builtin.Uri}}? uri))
             {
                 throw new ArgumentException($"Invalid proxy URL: {RedactProxyUserInfo(_proxy)}", nameof(_proxy));
             }

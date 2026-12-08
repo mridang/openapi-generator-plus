@@ -94,6 +94,9 @@ defmodule PetstoreClient.ConstraintValidator do
   defp validate_value(%PetstoreClient.Models.PriceBounds{} = value, prefix),
     do: check_price_bounds(value, prefix)
 
+  defp validate_value(%PetstoreClient.Models.WireNameShapes{} = value, prefix),
+    do: check_wire_name_shapes(value, prefix)
+
   defp validate_value(_value, _prefix), do: :ok
 
   # Checks the properties of the model in declaration order.
@@ -376,6 +379,18 @@ defmodule PetstoreClient.ConstraintValidator do
   defp check_price_bounds(value, prefix) do
     check_field(value.amount, prefix <> "amount", fn field, path ->
       if field <= 0, do: fail(path, "must be greater than 0")
+      :ok
+    end)
+
+    :ok
+  end
+
+  # Checks the properties of the model in declaration order.
+  defp check_wire_name_shapes(value, prefix) do
+    check_field(value.code, prefix <> "code", fn field, path ->
+      if mismatch?("^[a-zA-Z-._%+-]+$", field),
+        do: fail(path, "must match the pattern ^[a-zA-Z-._%+-]+$")
+
       :ok
     end)
 

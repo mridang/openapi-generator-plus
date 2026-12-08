@@ -740,4 +740,118 @@ class BetterRustCodegenTest {
     assertThat(model).contains("impl serde::Serialize for AllowanceWeightEnum");
     assertThat(model).doesNotContain("serde(rename = 1.0)");
   }
+
+  // Hardening (#311): a HashSet needs Hash and Eq on its item, and a model derives them only when every field does.
+  @Test
+  void aModelOfStringsIsHashableAndAModelHoldingAFloatIsNot() {
+    final Set<String> hashable =
+        BetterRustCodegen.hashableModelNames(
+            List.of(
+                modelOf("Label", typed("text", "String")),
+                modelOf("Measurement", typed("value", "f64"))));
+
+    assertThat(hashable).containsExactly("Label");
+  }
+
+  @Test
+  void aUniqueItemsArrayOfAModelWithAFloatBecomesAVecAndOneOfStringsStaysASet() {
+    final List<org.openapitools.codegen.CodegenModel> models =
+        List.of(
+            modelOf("Label", typed("text", "String")),
+            modelOf("Measurement", typed("value", "f64")));
+    final Set<String> hashable = BetterRustCodegen.hashableModelNames(models);
+    final CodegenProperty measurements =
+        uniqueArrayOf("measurements", "Measurement", "std::collections::HashSet<Measurement>");
+    final CodegenProperty labels =
+        uniqueArrayOf("labels", "Label", "std::collections::HashSet<Label>");
+
+    BetterRustCodegen.keepUniqueSetOnlyIfHashable(measurements, hashable);
+    BetterRustCodegen.keepUniqueSetOnlyIfHashable(labels, hashable);
+
+    assertThat(measurements.dataType).isEqualTo("Vec<Measurement>");
+    assertThat(labels.dataType).isEqualTo("std::collections::HashSet<Label>");
+  }
+
+  @Test
+  void aModelHoldingAUniqueItemsArrayDerivesNeitherHashNorEq() {
+    final List<org.openapitools.codegen.CodegenModel> models =
+        List.of(
+            modelOf("Label", typed("text", "String")),
+            modelOf(
+                "Ranking",
+                uniqueArrayOf("labels", "Label", "std::collections::HashSet<Label>")));
+
+    assertThat(BetterRustCodegen.hashableModelNames(models)).containsExactly("Label");
+  }
+
+  @Test
+  void aUnionOfHashableMembersIsHashableEvenWhenItsSchemaAllowsOtherProperties() {
+    final org.openapitools.codegen.CodegenModel union = modelOf("AdoptionResult");
+    union.oneOf = Set.of("Label");
+    union.isAdditionalPropertiesTrue = true;
+    final List<org.openapitools.codegen.CodegenModel> models =
+        List.of(modelOf("Label", typed("text", "String")), union);
+
+    assertThat(BetterRustCodegen.hashableModelNames(models))
+        .containsExactlyInAnyOrder("Label", "AdoptionResult");
+  }
+
+  private static org.openapitools.codegen.CodegenModel modelOf(
+      final String name, final CodegenProperty... vars) {
+    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+    model.classname = name;
+    model.vars.addAll(List.of(vars));
+    return model;
+  }
+
+  private static CodegenProperty typed(final String name, final String dataType) {
+    final CodegenProperty property = new CodegenProperty();
+    property.name = name;
+    property.dataType = dataType;
+    return property;
+  }
+
+  private static CodegenProperty uniqueArrayOf(
+      final String name, final String item, final String dataType) {
+    final CodegenProperty property = typed(name, dataType);
+    property.isArray = true;
+    property.setUniqueItems(true);
+    property.items = typed(name + "Item", item);
+    return property;
+  }
+
+  @Test
+  @DisplayName("a model named String takes the Model prefix, so it never shadows the std type")
+  void aModelNamedLikeAPrimitiveGetsThePrefix() {
+    final BetterRustCodegen codegen = new BetterRustCodegen();
+    assertEquals("ModelString", codegen.toModelName("String"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
+
+  /** A uri property with a default names the default once in its serde attribute, so the struct compiles. */
+  @Test
+  void aUriPropertyWithADefaultNamesTheDefaultOnce() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Settings:",
+        "      type: object",
+        "      properties:",
+        "        logo:",
+        "          type: string",
+        "          format: uri",
+        "          default: https://example.com/logo.png",
+        "");
+    final Path out = Path.of("target", "rust-uri-default").toAbsolutePath();
+    final Path file = Files.createTempFile("rust-uri-default", ".yaml");
+    Files.writeString(file, spec, StandardCharsets.UTF_8);
+    ProbeGenerator.generate("rust-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model = Files.readString(out.resolve("src/models/settings.rs"), StandardCharsets.UTF_8);
+    final String attribute = model.substring(model.lastIndexOf("#[serde(", model.indexOf("pub logo:")), model.indexOf("pub logo:"));
+    assertThat(Pattern.compile("\\bdefault\\b(?!\\s*=)").matcher(attribute).results().count()).isZero();
+  }
 }

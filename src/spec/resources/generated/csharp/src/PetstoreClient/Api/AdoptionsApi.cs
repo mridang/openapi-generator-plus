@@ -57,17 +57,14 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Adoption]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Adoption> CreateAdoptionAsync(
+    public async global::System.Threading.Tasks.Task<Adoption> CreateAdoptionAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Adoption>> task = CreateAdoptionWithHttpInfoAsync(
-            adoption,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Adoption>> task =
+            CreateAdoptionWithHttpInfoAsync(adoption, options, cancellationToken);
         ApiResult<Adoption> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -102,7 +99,9 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Adoption>> CreateAdoptionWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Adoption>
+    > CreateAdoptionWithHttpInfoAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
@@ -144,17 +143,14 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <returns><![CDATA[AdoptionResult]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<AdoptionResult> GetAdoptionAsync(
+    public async global::System.Threading.Tasks.Task<AdoptionResult> GetAdoptionAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<AdoptionResult>> task = GetAdoptionWithHttpInfoAsync(
-            adoptionId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<AdoptionResult>> task =
+            GetAdoptionWithHttpInfoAsync(adoptionId, options, cancellationToken);
         ApiResult<AdoptionResult> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -190,7 +186,9 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<AdoptionResult>> GetAdoptionWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<AdoptionResult>
+    > GetAdoptionWithHttpInfoAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
@@ -275,19 +273,15 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task UploadAdoptionContractAsync(
+    public async global::System.Threading.Tasks.Task UploadAdoptionContractAsync(
         Guid adoptionId,
         BodySource body,
         UploadAdoptionContractOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = UploadAdoptionContractWithHttpInfoAsync(
-            adoptionId,
-            body,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            UploadAdoptionContractWithHttpInfoAsync(adoptionId, body, options, cancellationToken);
         _ = await task.ConfigureAwait(false);
     }
 
@@ -301,7 +295,9 @@ public class AdoptionsApi : BaseApi, IAdoptionsApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<object?>> UploadAdoptionContractWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > UploadAdoptionContractWithHttpInfoAsync(
         Guid adoptionId,
         BodySource body,
         UploadAdoptionContractOptions? options = null,

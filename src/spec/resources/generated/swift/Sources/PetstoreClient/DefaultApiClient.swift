@@ -222,7 +222,7 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
   /// The request target in the message is reduced to its path (see
   /// ``transportMessage(_:requestURL:)``).
   static func transportError(_ urlError: URLError, requestURL: URL? = nil) -> Error {
-    if urlError.code == .cancelled && Task.isCancelled {
+    if urlError.code == .cancelled && _Concurrency.Task.isCancelled {
       return CancellationError()
     }
     let message = transportMessage(urlError, requestURL: requestURL)
@@ -576,10 +576,10 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     /* The call timeout covers the wait for the headers and stops there. The
        watchdog waits on the client's clock, so a test clock can end the call. */
     let watchdogClock: any SDKClock = clock
-    let timer: Task<Void, Never>? = budget.map { seconds in
-      Task {
+    let timer: _Concurrency.Task<Void, Never>? = budget.map { seconds in
+      _Concurrency.Task {
         await watchdogClock.awaitTransportDeadline(seconds)
-        if !Task.isCancelled { transfer.expire() }
+        if !_Concurrency.Task.isCancelled { transfer.expire() }
       }
     }
     defer { timer?.cancel() }
@@ -649,10 +649,10 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
     guard let token = transportOptions.cancellationToken else {
       return try await operation()
     }
-    if token.isCancelled || Task.isCancelled {
+    if token.isCancelled || _Concurrency.Task.isCancelled {
       throw CancellationError()
     }
-    let work = Task { try await operation() }
+    let work = _Concurrency.Task { try await operation() }
     let detach = token.onCancel { work.cancel() }
     defer { detach() }
     do {
@@ -1810,10 +1810,10 @@ public final class DefaultApiClient: ApiClient, @unchecked Sendable {
        Darwin's `timeoutIntervalForResource` already behaves that way, but
        Foundation on Linux restarts its timers on every redirect hop, so
        the SDK enforces the budget itself and reports it as a timeout. */
-    let timer: Task<Void, Never>? = deadline.map { seconds in
-      Task {
+    let timer: _Concurrency.Task<Void, Never>? = deadline.map { seconds in
+      _Concurrency.Task {
         await clock.awaitTransportDeadline(seconds)
-        if !Task.isCancelled { box.expire() }
+        if !_Concurrency.Task.isCancelled { box.expire() }
       }
     }
     defer { timer?.cancel() }

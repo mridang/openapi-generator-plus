@@ -1,0 +1,13 @@
+module Petstore::Client
+  module Api
+    interface _TasksApiInterface
+      def get_current_task: (?Options::GetCurrentTaskOptions? options) -> Models::Task
+      def get_current_task_with_http_info: (?Options::GetCurrentTaskOptions? options) -> ::Petstore::Client::ApiResult[Models::Task]
+    end
+    class TasksApi < BaseApi
+      def initialize: (?::Petstore::Client::ApiClient? api_client, ?::Petstore::Client::Configuration config, ?::Petstore::Client::Auth::Authenticator? authenticator, ?Hash[String, ::Petstore::Client::Auth::Authenticator] scheme_authenticators) -> void
+      def get_current_task: (?Options::GetCurrentTaskOptions? options) -> Models::Task
+      def get_current_task_with_http_info: (?Options::GetCurrentTaskOptions? options) -> ::Petstore::Client::ApiResult[Models::Task]
+    end
+  end
+end

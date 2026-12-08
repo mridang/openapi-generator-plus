@@ -64,6 +64,9 @@ type Client struct {
 	/* Adoptions holds the API operations for the AdoptionsApi group, typed as
 	 * AdoptionsApiInterface so that a fake can stand in for the real group. */
 	Adoptions AdoptionsApiInterface
+	/* Documents holds the API operations for the DocumentsApi group, typed as
+	 * DocumentsApiInterface so that a fake can stand in for the real group. */
+	Documents DocumentsApiInterface
 	/* Health holds the API operations for the HealthApi group, typed as
 	 * HealthApiInterface so that a fake can stand in for the real group. */
 	Health HealthApiInterface
@@ -76,6 +79,9 @@ type Client struct {
 	/* Store holds the API operations for the StoreApi group, typed as
 	 * StoreApiInterface so that a fake can stand in for the real group. */
 	Store StoreApiInterface
+	/* Tasks holds the API operations for the TasksApi group, typed as
+	 * TasksApiInterface so that a fake can stand in for the real group. */
+	Tasks TasksApiInterface
 
 	apiClient     ApiClient
 	config        *Configuration
@@ -131,6 +137,8 @@ func (c *Client) Close() error {
 type ClientInterface interface {
 	// AdoptionsApi returns the API operations for the AdoptionsApi group.
 	AdoptionsApi() AdoptionsApiInterface
+	// DocumentsApi returns the API operations for the DocumentsApi group.
+	DocumentsApi() DocumentsApiInterface
 	// HealthApi returns the API operations for the HealthApi group.
 	HealthApi() HealthApiInterface
 	// PetApi returns the API operations for the PetApi group.
@@ -139,6 +147,8 @@ type ClientInterface interface {
 	ProblemsApi() ProblemsApiInterface
 	// StoreApi returns the API operations for the StoreApi group.
 	StoreApi() StoreApiInterface
+	// TasksApi returns the API operations for the TasksApi group.
+	TasksApi() TasksApiInterface
 	// Close releases the transport the client built.
 	Close() error
 }
@@ -149,6 +159,12 @@ var _ ClientInterface = (*Client)(nil)
 // Adoptions field.
 func (c *Client) AdoptionsApi() AdoptionsApiInterface {
 	return c.Adoptions
+}
+
+// DocumentsApi returns the API operations for the DocumentsApi group, the
+// Documents field.
+func (c *Client) DocumentsApi() DocumentsApiInterface {
+	return c.Documents
 }
 
 // HealthApi returns the API operations for the HealthApi group, the
@@ -173,6 +189,12 @@ func (c *Client) ProblemsApi() ProblemsApiInterface {
 // Store field.
 func (c *Client) StoreApi() StoreApiInterface {
 	return c.Store
+}
+
+// TasksApi returns the API operations for the TasksApi group, the
+// Tasks field.
+func (c *Client) TasksApi() TasksApiInterface {
+	return c.Tasks
 }
 
 // NewClient creates a new client with the given authenticator and transport options.
@@ -237,6 +259,8 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 
 	apiAdoptions := NewAdoptionsApi(apiClient, config, authenticator, Credentials{})
 	apiAdoptions.credentials = credentials
+	apiDocuments := NewDocumentsApi(apiClient, config, authenticator, Credentials{})
+	apiDocuments.credentials = credentials
 	apiHealth := NewHealthApi(apiClient, config, authenticator, Credentials{})
 	apiHealth.credentials = credentials
 	apiPet := NewPetApi(apiClient, config, authenticator, Credentials{})
@@ -245,15 +269,19 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 	apiProblems.credentials = credentials
 	apiStore := NewStoreApi(apiClient, config, authenticator, Credentials{})
 	apiStore.credentials = credentials
+	apiTasks := NewTasksApi(apiClient, config, authenticator, Credentials{})
+	apiTasks.credentials = credentials
 	return &Client{
 		apiClient:     apiClient,
 		config:        config,
 		authenticator: authenticator,
 		Adoptions:     apiAdoptions,
+		Documents:     apiDocuments,
 		Health:        apiHealth,
 		Pet:           apiPet,
 		Problems:      apiProblems,
 		Store:         apiStore,
+		Tasks:         apiTasks,
 	}
 }
 

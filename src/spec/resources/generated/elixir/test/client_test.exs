@@ -129,10 +129,13 @@ defmodule PetstoreClient.ClientTest do
   defmodule FakeClient do
     @behaviour PetstoreClient.ClientBehaviour
 
-    defstruct [:notify, :adoptions, :health, :pet, :problems, :store]
+    defstruct [:notify, :adoptions, :documents, :health, :pet, :problems, :store, :tasks]
 
     @impl true
     def adoptions(%__MODULE__{} = client), do: client.adoptions
+
+    @impl true
+    def documents(%__MODULE__{} = client), do: client.documents
 
     @impl true
     def health(%__MODULE__{} = client), do: client.health
@@ -147,6 +150,9 @@ defmodule PetstoreClient.ClientTest do
     def store(%__MODULE__{} = client), do: client.store
 
     @impl true
+    def tasks(%__MODULE__{} = client), do: client.tasks
+
+    @impl true
     def close(%__MODULE__{notify: notify}) do
       send(notify, :fake_client_closed)
       :ok
@@ -159,17 +165,21 @@ defmodule PetstoreClient.ClientTest do
       struct!(FakeClient,
         notify: self(),
         adoptions: :fake_adoptions,
+        documents: :fake_documents,
         health: :fake_health,
         pet: :fake_pet,
         problems: :fake_problems,
-        store: :fake_store
+        store: :fake_store,
+        tasks: :fake_tasks
       )
 
     assert FakeClient.adoptions(fake) == :fake_adoptions
+    assert FakeClient.documents(fake) == :fake_documents
     assert FakeClient.health(fake) == :fake_health
     assert FakeClient.pet(fake) == :fake_pet
     assert FakeClient.problems(fake) == :fake_problems
     assert FakeClient.store(fake) == :fake_store
+    assert FakeClient.tasks(fake) == :fake_tasks
 
     assert FakeClient.close(fake) == :ok
     assert FakeClient.close(fake) == :ok
@@ -708,10 +718,12 @@ defmodule PetstoreClient.ClientTest do
     client = PetstoreClient.Client.new(authenticator)
 
     assert client.adoptions != nil
+    assert client.documents != nil
     assert client.health != nil
     assert client.pet != nil
     assert client.problems != nil
     assert client.store != nil
+    assert client.tasks != nil
   end
 
   @tag bhv: "auth025"
@@ -895,6 +907,21 @@ defmodule PetstoreClient.ClientTest do
     assert :upload_adoption_contract! in adoptions_listed
     assert :upload_adoption_contract_with_http_info in adoptions_listed
 
+    documents_behaviours =
+      PetstoreClient.Api.DocumentsApi.module_info(:attributes)
+      |> Keyword.get_values(:behaviour)
+      |> List.flatten()
+
+    assert PetstoreClient.Api.DocumentsApiBehaviour in documents_behaviours
+
+    documents_listed =
+      PetstoreClient.Api.DocumentsApiBehaviour.behaviour_info(:callbacks)
+      |> Enum.map(&elem(&1, 0))
+
+    assert :search_documents in documents_listed
+    assert :search_documents! in documents_listed
+    assert :search_documents_with_http_info in documents_listed
+
     health_behaviours =
       PetstoreClient.Api.HealthApi.module_info(:attributes)
       |> Keyword.get_values(:behaviour)
@@ -1039,6 +1066,9 @@ defmodule PetstoreClient.ClientTest do
     assert :schedule_pet_reminder in pet_listed
     assert :schedule_pet_reminder! in pet_listed
     assert :schedule_pet_reminder_with_http_info in pet_listed
+    assert :search_pets_by_owner in pet_listed
+    assert :search_pets_by_owner! in pet_listed
+    assert :search_pets_by_owner_with_http_info in pet_listed
     assert :set_pet_avatar in pet_listed
     assert :set_pet_avatar! in pet_listed
     assert :set_pet_avatar_with_http_info in pet_listed
@@ -1205,6 +1235,20 @@ defmodule PetstoreClient.ClientTest do
     assert :watch_order_envelopes_stream! in store_listed
     assert :watch_orders_stream in store_listed
     assert :watch_orders_stream! in store_listed
+
+    tasks_behaviours =
+      PetstoreClient.Api.TasksApi.module_info(:attributes)
+      |> Keyword.get_values(:behaviour)
+      |> List.flatten()
+
+    assert PetstoreClient.Api.TasksApiBehaviour in tasks_behaviours
+
+    tasks_listed =
+      PetstoreClient.Api.TasksApiBehaviour.behaviour_info(:callbacks) |> Enum.map(&elem(&1, 0))
+
+    assert :get_current_task in tasks_listed
+    assert :get_current_task! in tasks_listed
+    assert :get_current_task_with_http_info in tasks_listed
   end
 
   @tag bhv: "mocking002"
@@ -1217,6 +1261,21 @@ defmodule PetstoreClient.ClientTest do
 
     declared =
       PetstoreClient.Api.AdoptionsApi.__info__(:functions)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.reject(&(&1 == :new or String.starts_with?(Atom.to_string(&1), "__")))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    assert listed == declared
+
+    listed =
+      PetstoreClient.Api.DocumentsApiBehaviour.behaviour_info(:callbacks)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    declared =
+      PetstoreClient.Api.DocumentsApi.__info__(:functions)
       |> Enum.map(&elem(&1, 0))
       |> Enum.reject(&(&1 == :new or String.starts_with?(Atom.to_string(&1), "__")))
       |> Enum.uniq()
@@ -1283,6 +1342,21 @@ defmodule PetstoreClient.ClientTest do
       |> Enum.sort()
 
     assert listed == declared
+
+    listed =
+      PetstoreClient.Api.TasksApiBehaviour.behaviour_info(:callbacks)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    declared =
+      PetstoreClient.Api.TasksApi.__info__(:functions)
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.reject(&(&1 == :new or String.starts_with?(Atom.to_string(&1), "__")))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    assert listed == declared
   end
 
   @tag bhv: "mocking007"
@@ -1293,10 +1367,12 @@ defmodule PetstoreClient.ClientTest do
     assert PetstoreClient.ClientBehaviour in List.flatten(behaviours)
 
     assert :adoptions in keys
+    assert :documents in keys
     assert :health in keys
     assert :pet in keys
     assert :problems in keys
     assert :store in keys
+    assert :tasks in keys
     assert function_exported?(PetstoreClient.Client, :close, 1)
   end
 
@@ -1308,10 +1384,12 @@ defmodule PetstoreClient.ClientTest do
     client = PetstoreClient.Client.new(authenticator, nil, [], call_hook: hook)
 
     assert client.adoptions.config.call_hook == hook
+    assert client.documents.config.call_hook == hook
     assert client.health.config.call_hook == hook
     assert client.pet.config.call_hook == hook
     assert client.problems.config.call_hook == hook
     assert client.store.config.call_hook == hook
+    assert client.tasks.config.call_hook == hook
 
     assert_raise ArgumentError, fn ->
       PetstoreClient.Client.new(authenticator, nil, [], unknown: 1)

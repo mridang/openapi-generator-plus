@@ -54,13 +54,13 @@ module {{moduleName}}
         # @param changes [Hash{Symbol => Object}] the members to replace
         # @return [{{className}}] the copy
         def copy_with(**changes)
-          members = {
+          self.class.new(
 {{#params}}
             {{paramName}}: @{{paramName}},
 {{/params}}
-            timeout: @timeout, headers: @headers, max_retries: @max_retries, raw_query: @raw_query
-          }
-          self.class.new(**members, **changes)
+            timeout: @timeout, headers: @headers, max_retries: @max_retries, raw_query: @raw_query,
+            **changes
+          )
         end
 {{/hasCopy}}
       end

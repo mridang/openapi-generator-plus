@@ -69,6 +69,31 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** Generic names an options annotation may use, imported from typing. */
     private static final Set<String> TYPING_NAMES = Set.of("List", "Dict", "Set", "Optional", "Any", "Union");
 
+    /**
+     * The typing names the generated modules import. A model of the same name would be defined
+     * beside that import (set.py: class Set next to from typing import Set), so it takes the
+     * Model suffix like the other SDK-owned names.
+     */
+    @Override
+    protected Set<String> sdkOwnTypeNames() {
+        // Decimal is the stdlib class the models import (decimal.py would define a class beside it).
+        final Set<String> names = new HashSet<>(TYPING_NAMES);
+        names.add("Decimal");
+        return names;
+    }
+
+    /**
+     * The names a model's class body would shadow: a field named like one of these, such as
+     * {@code int} or {@code date}, binds the name in the class scope, so the annotation that comes
+     * after it ({@code Optional[int]}) fails to type-check. Such a field takes a numeric suffix.
+     */
+    @Override
+    protected Set<String> reservedMemberNames() {
+        return Set.of(
+                "int", "float", "str", "bool", "bytes", "list", "dict", "date", "datetime",
+                "Decimal", "UUID", "Any", "Optional", "List", "Dict", "Union", "Set");
+    }
+
     /** Maps Python built-in datatype names to their required import statement. */
     private static final Map<String, String> TYPE_IMPORTS;
 
@@ -1839,7 +1864,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * elements are an inline enum is typed as a list of that enum, {@code List[<Model><Name>Enum]},
      * the class the model declares, and is no enum itself, so its field is the container one.
      */
-    private static void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
+    private void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
         if (!property.isEnum) {
             return;
         }
@@ -1857,7 +1882,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         property.isEnum = false;
         items.isEnum = false;
         final boolean unique = property.dataType != null && property.dataType.startsWith("Set[");
-        property.dataType = (unique ? "Set[" : "List[") + model.classname + property.enumName + "]";
+        property.dataType = inlineEnumArrayType(
+                property,
+                model.classname + property.enumName,
+                t -> (unique ? "Set[" : "List[") + t + "]",
+                t -> "List[" + t + "]");
     }
 
     /**

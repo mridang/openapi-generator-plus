@@ -59,7 +59,7 @@ $host = getenv('SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL') ?: throw new \RuntimeEx
 $token = getenv('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN') ?: throw new \RuntimeException('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set');
 $client = Client::withToken($host, $token);
 try {
-    $result = $client->health->pingHealth();
+    $result = $client->documents->searchDocuments();
     print_r($result);
 } finally {
     $client->close();
@@ -102,11 +102,11 @@ Every operation takes an options object as its last argument, even one with no q
 
 ```php file
 use PetstoreClient\Client;
-use PetstoreClient\Api\Options\PingHealthOptions;
+use PetstoreClient\Api\Options\SearchDocumentsOptions;
 
-function pingHealthWithinTwoSeconds(Client $client): void
+function searchDocumentsWithinTwoSeconds(Client $client): void
 {
-    $client->health->pingHealth(new PingHealthOptions(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
+    $client->documents->searchDocuments(new SearchDocumentsOptions(timeout: 2000, headers: ['X-Tenant' => 'acme'], maxRetries: 0));
 }
 ```
 
@@ -121,6 +121,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
@@ -162,6 +163,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
 | `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `schedulePetReminder` | `POST /pet/{petId}/reminder` | none |
+| `searchPetsByOwner` | `GET /pet/search` | none |
 | `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
@@ -212,6 +214,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watchNotices` | `GET /store/notices` | none |
 | `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
 | `watchOrders` | `GET /store/orders/events` | none |
+| `getCurrentTask` | `GET /tasks/current` | none |
 
 ### Security schemes
 
@@ -342,14 +345,14 @@ Every operation's options object takes a `cancellationToken` (a `CancellationTok
 use PetstoreClient\Client;
 use PetstoreClient\CancellationToken;
 use PetstoreClient\CancelledException;
-use PetstoreClient\Api\Options\PingHealthOptions;
+use PetstoreClient\Api\Options\SearchDocumentsOptions;
 
-function pingHealthCancelled(Client $client): bool
+function searchDocumentsCancelled(Client $client): bool
 {
     $token = new CancellationToken();
     $token->cancel();
     try {
-        $client->health->pingHealth(new PingHealthOptions(cancellationToken: $token));
+        $client->documents->searchDocuments(new SearchDocumentsOptions(cancellationToken: $token));
     } catch (CancelledException) {
         return false;
     }

@@ -21,13 +21,13 @@ namespace PetstoreClient.Api;
 public interface IHealthApi
 {
     /// <summary>The <c>PingHealth</c> operation.</summary>
-    Task<string> PingHealthAsync(
+    global::System.Threading.Tasks.Task<string> PingHealthAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>PingHealth</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<string>> PingHealthWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<string>> PingHealthWithHttpInfoAsync(
         PingHealthOptions? options = null,
         CancellationToken cancellationToken = default
     );

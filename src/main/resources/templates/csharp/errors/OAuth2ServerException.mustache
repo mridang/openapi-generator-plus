@@ -28,7 +28,7 @@ public sealed class OAuth2ServerException : {{errorPrefix}}Exception
     /// <summary>Optional human-readable error description.</summary>
     public string? Description { get; }
     /// <summary>Optional URL to a page describing the error.</summary>
-    public string? Uri { get; }
+    public string? {{builtin.Uri}} { get; }
     /// <summary>Raw response body for diagnostics.</summary>
     public string RawBody { get; }
 
@@ -45,7 +45,7 @@ public sealed class OAuth2ServerException : {{errorPrefix}}Exception
         StatusCode = statusCode;
         Code = code;
         Description = description;
-        Uri = uri;
+        {{builtin.Uri}} = uri;
         RawBody = rawBody;
     }
 

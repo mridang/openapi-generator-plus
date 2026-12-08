@@ -34,28 +34,6 @@ func NewDefaultsMeasure(matchedInstances ...any) DefaultsMeasure {
 	return DefaultsMeasure{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-// NewInt64DefaultsMeasure builds the union from a int64 variant.
-func NewInt64DefaultsMeasure(value int64) DefaultsMeasure {
-	return DefaultsMeasure{matchedInstances: []any{value}}
-}
-
-// AsInt64 returns the first retained int64 variant, and false when the union holds none.
-func (o DefaultsMeasure) AsInt64() (int64, bool) {
-	for _, instance := range o.matchedInstances {
-		if value, ok := instance.(int64); ok {
-			return value, true
-		}
-	}
-	var none int64
-	return none, false
-}
-
-// IsInt64 reports whether the union holds a int64 variant.
-func (o DefaultsMeasure) IsInt64() bool {
-	_, ok := o.AsInt64()
-	return ok
-}
-
 // NewStringDefaultsMeasure builds the union from a string variant.
 func NewStringDefaultsMeasure(value string) DefaultsMeasure {
 	return DefaultsMeasure{matchedInstances: []any{value}}
@@ -75,6 +53,28 @@ func (o DefaultsMeasure) AsString() (string, bool) {
 // IsString reports whether the union holds a string variant.
 func (o DefaultsMeasure) IsString() bool {
 	_, ok := o.AsString()
+	return ok
+}
+
+// NewInt64DefaultsMeasure builds the union from a int64 variant.
+func NewInt64DefaultsMeasure(value int64) DefaultsMeasure {
+	return DefaultsMeasure{matchedInstances: []any{value}}
+}
+
+// AsInt64 returns the first retained int64 variant, and false when the union holds none.
+func (o DefaultsMeasure) AsInt64() (int64, bool) {
+	for _, instance := range o.matchedInstances {
+		if value, ok := instance.(int64); ok {
+			return value, true
+		}
+	}
+	var none int64
+	return none, false
+}
+
+// IsInt64 reports whether the union holds a int64 variant.
+func (o DefaultsMeasure) IsInt64() bool {
+	_, ok := o.AsInt64()
 	return ok
 }
 

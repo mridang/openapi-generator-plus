@@ -58,7 +58,7 @@ public struct SetPetAvatarRequest: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(data), forKey: .data)
-    try container.encode(ObjectSerializer.ordered(mimeType), forKey: .mimeType)
+    try container.encode(ObjectSerializer.ordered(self.data), forKey: .data)
+    try container.encode(ObjectSerializer.ordered(self.mimeType), forKey: .mimeType)
   }
 }

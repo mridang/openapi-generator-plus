@@ -11,10 +11,12 @@
 package com.example.petstore;
 
 import com.example.petstore.api.AdoptionsApi;
+import com.example.petstore.api.DocumentsApi;
 import com.example.petstore.api.HealthApi;
 import com.example.petstore.api.PetApi;
 import com.example.petstore.api.ProblemsApi;
 import com.example.petstore.api.StoreApi;
+import com.example.petstore.api.TasksApi;
 import com.example.petstore.auth.AdminBasicAuthenticator;
 import com.example.petstore.auth.ApiKeyHeaderAuthenticator;
 import com.example.petstore.auth.ApiKeyQueryAuthenticator;
@@ -111,6 +113,9 @@ public final class Client implements ClientInterface {
   /** API operations for the AdoptionsApi group. */
   public final AdoptionsApi adoptions;
 
+  /** API operations for the DocumentsApi group. */
+  public final DocumentsApi documents;
+
   /** API operations for the HealthApi group. */
   public final HealthApi health;
 
@@ -122,6 +127,9 @@ public final class Client implements ClientInterface {
 
   /** API operations for the StoreApi group. */
   public final StoreApi store;
+
+  /** API operations for the TasksApi group. */
+  public final TasksApi tasks;
 
   /**
    * Creates a new client with the given authenticator and default transport settings.
@@ -169,10 +177,12 @@ public final class Client implements ClientInterface {
 
     Configuration config = Configuration.builder().baseUrl(host).callHook(callHook).build();
     this.adoptions = new AdoptionsApi(apiClient, config, authenticator, schemeAuthenticators);
+    this.documents = new DocumentsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.health = new HealthApi(apiClient, config, authenticator, schemeAuthenticators);
     this.pet = new PetApi(apiClient, config, authenticator, schemeAuthenticators);
     this.problems = new ProblemsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.store = new StoreApi(apiClient, config, authenticator, schemeAuthenticators);
+    this.tasks = new TasksApi(apiClient, config, authenticator, schemeAuthenticators);
   }
 
   private static String hostOf(Authenticator authenticator) {
@@ -453,6 +463,17 @@ public final class Client implements ClientInterface {
   }
 
   /**
+   * Returns the API operations of the DocumentsApi group, the interface form of the {@link
+   * #documents} field.
+   *
+   * @return the group
+   */
+  @Override
+  public DocumentsApi getDocuments() {
+    return documents;
+  }
+
+  /**
    * Returns the API operations of the HealthApi group, the interface form of the {@link #health}
    * field.
    *
@@ -493,6 +514,17 @@ public final class Client implements ClientInterface {
   @Override
   public StoreApi getStore() {
     return store;
+  }
+
+  /**
+   * Returns the API operations of the TasksApi group, the interface form of the {@link #tasks}
+   * field.
+   *
+   * @return the group
+   */
+  @Override
+  public TasksApi getTasks() {
+    return tasks;
   }
 
   /**

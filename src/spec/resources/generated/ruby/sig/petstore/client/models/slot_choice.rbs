@@ -1,0 +1,13 @@
+module Petstore::Client::Models
+  module SlotChoice
+    def self.openapi_one_of: () -> Array[Symbol]
+    def self.serialize_oneof: (untyped) -> untyped
+    def self.as_text_choice: (untyped) -> TextChoice?
+    def self.text_choice_variant?: (untyped) -> bool
+    def self.from_text_choice: (TextChoice) -> TextChoice
+    def self.as_number_choice: (untyped) -> NumberChoice?
+    def self.number_choice_variant?: (untyped) -> bool
+    def self.from_number_choice: (NumberChoice) -> NumberChoice
+    def self.build: (untyped) -> untyped
+  end
+end

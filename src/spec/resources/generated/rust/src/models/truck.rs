@@ -16,7 +16,7 @@ fn default_vehicle_type() -> String {
 }
 
 /// Truck is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct Truck {
     /* Discriminator field — always present on the wire so the parent
      * untagged enum can dispatch. Initialised by `new()` to the

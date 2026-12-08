@@ -93,7 +93,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
   private var waiting = false
   private var lastActivity: UInt64 = 0
   private var abortError: Error?
-  private var watchdog: Task<Void, Never>?
+  private var watchdog: _Concurrency.Task<Void, Never>?
   private var cleanup: (@Sendable () -> Void)?
 
   /// - Parameters:
@@ -289,7 +289,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
   }
 
   private func terminate() {
-    let (idle, action): (Task<Void, Never>?, (@Sendable () -> Void)?) = lock.withLock {
+    let (idle, action): (_Concurrency.Task<Void, Never>?, (@Sendable () -> Void)?) = lock.withLock {
       let timer = watchdog
       watchdog = nil
       let run = cleanup
@@ -330,8 +330,8 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
   /// moves on its own is never advanced while nothing is waiting.
   private func startWatchdog(_ idle: TimeInterval) {
     let clock = self.clock
-    let timer = Task.detached { [weak self, clock] in
-      while !Task.isCancelled {
+    let timer = _Concurrency.Task.detached { [weak self, clock] in
+      while !_Concurrency.Task.isCancelled {
         guard let wait = self?.idleRemaining(idle) else { return }
         if wait <= 0 {
           self?.idleExpired(idle)
@@ -382,7 +382,7 @@ final class StreamTransfer: NSObject, URLSessionDataDelegate, StreamFlowControl,
   }
 
   func didRead(bytes: Int) {
-    let timer: Task<Void, Never>? = lock.withLock {
+    let timer: _Concurrency.Task<Void, Never>? = lock.withLock {
       waiting = false
       lastActivity = now()
       pending = max(pending - bytes, 0)

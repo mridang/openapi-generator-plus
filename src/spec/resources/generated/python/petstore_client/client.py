@@ -19,10 +19,12 @@ from petstore_client.default_api_client import DefaultApiClient
 from petstore_client.clock import Clock
 from petstore_client.transport_options import TransportOptions
 from petstore_client.api.adoptions_api import AdoptionsApi, AdoptionsApiProtocol
+from petstore_client.api.documents_api import DocumentsApi, DocumentsApiProtocol
 from petstore_client.api.health_api import HealthApi, HealthApiProtocol
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi, StoreApiProtocol
+from petstore_client.api.tasks_api import TasksApi, TasksApiProtocol
 
 
 def _from_environment(variable: str) -> Optional[str]:
@@ -43,6 +45,11 @@ class ClientProtocol(Protocol):
         ...
 
     @property
+    def documents(self) -> DocumentsApiProtocol:
+        """API operations for the DocumentsApi group."""
+        ...
+
+    @property
     def health(self) -> HealthApiProtocol:
         """API operations for the HealthApi group."""
         ...
@@ -60,6 +67,11 @@ class ClientProtocol(Protocol):
     @property
     def store(self) -> StoreApiProtocol:
         """API operations for the StoreApi group."""
+        ...
+
+    @property
+    def tasks(self) -> TasksApiProtocol:
+        """API operations for the TasksApi group."""
         ...
 
     def close(self) -> None:
@@ -248,6 +260,10 @@ class Client:
         self.adoptions: AdoptionsApi = AdoptionsApi(
             api_client, config, authenticator, schemes
         )
+        # API operations for the DocumentsApi group.
+        self.documents: DocumentsApi = DocumentsApi(
+            api_client, config, authenticator, schemes
+        )
         # API operations for the HealthApi group.
         self.health: HealthApi = HealthApi(api_client, config, authenticator, schemes)
         # API operations for the PetApi group.
@@ -258,6 +274,8 @@ class Client:
         )
         # API operations for the StoreApi group.
         self.store: StoreApi = StoreApi(api_client, config, authenticator, schemes)
+        # API operations for the TasksApi group.
+        self.tasks: TasksApi = TasksApi(api_client, config, authenticator, schemes)
 
     @classmethod
     def with_token(

@@ -38,7 +38,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "getting the inventory returns the counts by status")]
     [Trait("bhv", "operations102")]
-    public async Task GettingTheInventoryReturnsTheCountsByStatus()
+    public async global::System.Threading.Tasks.Task GettingTheInventoryReturnsTheCountsByStatus()
     {
         var result = await _api.GetInventoryAsync();
 
@@ -47,7 +47,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "placing an order returns the placed order")]
     [Trait("bhv", "operations117")]
-    public async Task PlacingAnOrderReturnsThePlacedOrder()
+    public async global::System.Threading.Tasks.Task PlacingAnOrderReturnsThePlacedOrder()
     {
         var order = new Order
         {
@@ -67,7 +67,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "place order without an argument sends no body")]
     [Trait("bhv", "operations126")]
-    public async Task PlaceOrderWithoutAnArgumentSendsNoBody()
+    public async global::System.Threading.Tasks.Task PlaceOrderWithoutAnArgumentSendsNoBody()
     {
         var client = new CapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -84,7 +84,7 @@ public class StoreApiTest
         public string? Method { get; private set; }
         public object? Body { get; private set; }
 
-        public Task<ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -93,7 +93,7 @@ public class StoreApiTest
         {
             Method = method;
             Body = body;
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new ApiHttpResponse(
                     200,
                     "{\"id\":1}",
@@ -107,7 +107,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "get inventory with http info")]
     [Trait("bhv", "operations103")]
-    public async Task GetInventoryWithHttpInfo()
+    public async global::System.Threading.Tasks.Task GetInventoryWithHttpInfo()
     {
         var result = await _api.GetInventoryWithHttpInfoAsync();
 
@@ -118,7 +118,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "place order with http info")]
     [Trait("bhv", "operations119")]
-    public async Task PlaceOrderWithHttpInfo()
+    public async global::System.Threading.Tasks.Task PlaceOrderWithHttpInfo()
     {
         var order = new Order
         {
@@ -139,7 +139,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "getting an order by id returns that order")]
     [Trait("bhv", "operations104")]
-    public async Task GettingAnOrderByIdReturnsThatOrder()
+    public async global::System.Threading.Tasks.Task GettingAnOrderByIdReturnsThatOrder()
     {
         var result = await _api.GetOrderByIdAsync(1L);
 
@@ -149,7 +149,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "get order by id with http info")]
     [Trait("bhv", "operations105")]
-    public async Task GetOrderByIdWithHttpInfo()
+    public async global::System.Threading.Tasks.Task GetOrderByIdWithHttpInfo()
     {
         var result = await _api.GetOrderByIdWithHttpInfoAsync(1L);
 
@@ -160,7 +160,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "deleting an order sends the delete request")]
     [Trait("bhv", "operations099")]
-    public async Task DeletingAnOrderSendsTheDeleteRequest()
+    public async global::System.Threading.Tasks.Task DeletingAnOrderSendsTheDeleteRequest()
     {
         await _api.DeleteOrderAsync(1L);
         Assert.True(true);
@@ -179,14 +179,14 @@ public class StoreApiTest
             _body = body;
         }
 
-        public Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
             object? body
         )
         {
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new PetstoreClient.ApiHttpResponse(
                     _statusCode,
                     _body,
@@ -208,7 +208,7 @@ public class StoreApiTest
         DisplayName = "get order by id picks the status specific error class for each typed status route"
     )]
     [Trait("bhv", "operations110")]
-    public async Task GetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatusRoute()
+    public async global::System.Threading.Tasks.Task GetOrderByIdPicksTheStatusSpecificErrorClassForEachTypedStatusRoute()
     {
         var mockApi = NewStoreApiForMock(400, "application/json", "{\"message\":\"Bad request\"}");
 
@@ -219,7 +219,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "getting an order that is not found raises the not found error")]
     [Trait("bhv", "operations106")]
-    public async Task GettingAnOrderThatIsNotFoundRaisesTheNotFoundError()
+    public async global::System.Threading.Tasks.Task GettingAnOrderThatIsNotFoundRaisesTheNotFoundError()
     {
         var mockApi = NewStoreApiForMock(
             404,
@@ -234,7 +234,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "placing an order that fails with a server error raises the server error")]
     [Trait("bhv", "operations118")]
-    public async Task PlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError()
+    public async global::System.Threading.Tasks.Task PlacingAnOrderThatFailsWithAServerErrorRaisesTheServerError()
     {
         var mockApi = NewStoreApiForMock(
             500,
@@ -258,7 +258,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "deleting an order that is not found raises the not found error")]
     [Trait("bhv", "operations100")]
-    public async Task DeletingAnOrderThatIsNotFoundRaisesTheNotFoundError()
+    public async global::System.Threading.Tasks.Task DeletingAnOrderThatIsNotFoundRaisesTheNotFoundError()
     {
         var mockApi = NewStoreApiForMock(
             404,
@@ -273,7 +273,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "get grouped categories deserializes nested leaves to typed models")]
     [Trait("bhv", "operations101")]
-    public async Task GetGroupedCategoriesDeserializesNestedLeavesToTypedModels()
+    public async global::System.Threading.Tasks.Task GetGroupedCategoriesDeserializesNestedLeavesToTypedModels()
     {
         // getGroupedCategories returns a nested container: an array of maps of
         // Category (List<Dictionary<string, Category>>). The deserialized
@@ -303,7 +303,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "get swatch decodes a bare enum")]
     [Trait("bhv", "operations113")]
-    public async Task GetSwatchDecodesABareEnum()
+    public async global::System.Threading.Tasks.Task GetSwatchDecodesABareEnum()
     {
         // getSwatch returns a bare enum (a value type). The convenience wrapper
         // must compile and decode the wire value into the enum — the empty-body
@@ -318,7 +318,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "test get by swatch sends the enum wire value in path query and header")]
     [Trait("bhv", "operations122")]
-    public async Task TestGetBySwatchSendsTheEnumWireValueInPathQueryAndHeader()
+    public async global::System.Threading.Tasks.Task TestGetBySwatchSendsTheEnumWireValueInPathQueryAndHeader()
     {
         // A named-enum ($ref) parameter must go out as its wire value in each
         // location, not as the language name of the enum member.
@@ -339,7 +339,7 @@ public class StoreApiTest
         DisplayName = "get by swatch omits the optional query parameter and header when they are not set"
     )]
     [Trait("bhv", "operations107")]
-    public async Task GetBySwatchOmitsTheOptionalQueryParameterAndHeaderWhenTheyAreNotSet()
+    public async global::System.Threading.Tasks.Task GetBySwatchOmitsTheOptionalQueryParameterAndHeaderWhenTheyAreNotSet()
     {
         var client = new RequestCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -357,7 +357,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "get matrix decodes an array of integer arrays")]
     [Trait("bhv", "operations109")]
-    public async Task GetMatrixDecodesAnArrayOfIntegerArrays()
+    public async global::System.Threading.Tasks.Task GetMatrixDecodesAnArrayOfIntegerArrays()
     {
         var mockApi = NewStoreApiForMock(200, "application/json", "[[1,2],[3]]");
 
@@ -370,7 +370,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "get swatch groups decodes enum leaves into swatch")]
     [Trait("bhv", "operations114")]
-    public async Task GetSwatchGroupsDecodesEnumLeavesIntoSwatch()
+    public async global::System.Threading.Tasks.Task GetSwatchGroupsDecodesEnumLeavesIntoSwatch()
     {
         var mockApi = NewStoreApiForMock(
             200,
@@ -386,7 +386,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "get timestamp groups decodes date time leaves into date")]
     [Trait("bhv", "operations115")]
-    public async Task GetTimestampGroupsDecodesDateTimeLeavesIntoDate()
+    public async global::System.Threading.Tasks.Task GetTimestampGroupsDecodesDateTimeLeavesIntoDate()
     {
         var mockApi = NewStoreApiForMock(
             200,
@@ -401,7 +401,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "get tree decodes the self recursive model")]
     [Trait("bhv", "operations116")]
-    public async Task GetTreeDecodesTheSelfRecursiveModel()
+    public async global::System.Threading.Tasks.Task GetTreeDecodesTheSelfRecursiveModel()
     {
         var mockApi = NewStoreApiForMock(
             200,
@@ -418,7 +418,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "test get defaults applies the schema defaults to missing fields")]
     [Trait("bhv", "operations123")]
-    public async Task TestGetDefaultsAppliesTheSchemaDefaultsToMissingFields()
+    public async global::System.Threading.Tasks.Task TestGetDefaultsAppliesTheSchemaDefaultsToMissingFields()
     {
         var mockApi = NewStoreApiForMock(200, "application/json", "{}");
 
@@ -433,7 +433,7 @@ public class StoreApiTest
         DisplayName = "an operation sends its query parameters in the order the specification declares them"
     )]
     [Trait("bhv", "operations155")]
-    public async Task AnOperationSendsItsQueryParametersInTheOrderTheSpecificationDeclaresThem()
+    public async global::System.Threading.Tasks.Task AnOperationSendsItsQueryParametersInTheOrderTheSpecificationDeclaresThem()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -455,7 +455,7 @@ public class StoreApiTest
         DisplayName = "query names and values percent encode reserved and space characters so a value cannot add a parameter"
     )]
     [Trait("bhv", "serialization006")]
-    public async Task QueryNamesAndValuesPercentEncodeReservedAndSpaceCharactersSoAValueCannotAddAParameter()
+    public async global::System.Threading.Tasks.Task QueryNamesAndValuesPercentEncodeReservedAndSpaceCharactersSoAValueCannotAddAParameter()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -472,7 +472,7 @@ public class StoreApiTest
         DisplayName = "a literal plus sign is sent as 2 b and non ASCII text as percent encoded UTF 8 bytes"
     )]
     [Trait("bhv", "serialization007")]
-    public async Task ALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes()
+    public async global::System.Threading.Tasks.Task ALiteralPlusSignIsSentAs2BAndNonASCIITextAsPercentEncodedUTF8Bytes()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -487,7 +487,7 @@ public class StoreApiTest
         DisplayName = "a query parameter whose value is empty or unset produces no query entry at all"
     )]
     [Trait("bhv", "serialization014")]
-    public async Task AQueryParameterWhoseValueIsEmptyOrUnsetProducesNoQueryEntryAtAll()
+    public async global::System.Threading.Tasks.Task AQueryParameterWhoseValueIsEmptyOrUnsetProducesNoQueryEntryAtAll()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -504,7 +504,7 @@ public class StoreApiTest
         public object? SentBody { get; private set; }
         public string ResponseBody { get; set; } = "{\"id\":1}";
 
-        public Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -514,7 +514,7 @@ public class StoreApiTest
             Url = url;
             Headers = new Dictionary<string, string>(headers);
             SentBody = body;
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     ResponseBody,
@@ -530,14 +530,14 @@ public class StoreApiTest
     {
         public CancellationToken Token { get; private set; }
 
-        public Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
             object? body
         )
         {
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "{}",
@@ -548,7 +548,7 @@ public class StoreApiTest
             );
         }
 
-        public Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -568,7 +568,7 @@ public class StoreApiTest
         public Dictionary<string, string> Headers { get; private set; } = new();
         public int CallCount { get; private set; }
 
-        public Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -578,7 +578,7 @@ public class StoreApiTest
             CallCount++;
             Url = url;
             Headers = new Dictionary<string, string>(headers);
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "[]",
@@ -594,7 +594,7 @@ public class StoreApiTest
         DisplayName = "cancellation and context values given to a call reach the transport and cancelling cancels it"
     )]
     [Trait("bhv", "transport069")]
-    public async Task CancellationAndContextValuesGivenToACallReachTheTransportAndCancellingCancelsIt()
+    public async global::System.Threading.Tasks.Task CancellationAndContextValuesGivenToACallReachTheTransportAndCancellingCancelsIt()
     {
         var client = new TokenCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -609,7 +609,7 @@ public class StoreApiTest
         DisplayName = "a call whose signal is already aborted is rejected with an abort error not a timeout"
     )]
     [Trait("bhv", "misc035")]
-    public async Task ACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout()
+    public async global::System.Threading.Tasks.Task ACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -625,7 +625,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "a time query parameter keeps its fractional seconds when non zero")]
     [Trait("bhv", "operations139")]
-    public async Task ATimeQueryParameterKeepsItsFractionalSecondsWhenNonZero()
+    public async global::System.Threading.Tasks.Task ATimeQueryParameterKeepsItsFractionalSecondsWhenNonZero()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -661,7 +661,7 @@ public class StoreApiTest
         DisplayName = "per call headers are a read only copy that later changes to the callers map do not reach"
     )]
     [Trait("bhv", "misc054")]
-    public async Task PerCallHeadersAreAReadOnlyCopyThatLaterChangesToTheCallersMapDoNotReach()
+    public async global::System.Threading.Tasks.Task PerCallHeadersAreAReadOnlyCopyThatLaterChangesToTheCallersMapDoNotReach()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -685,7 +685,7 @@ public class StoreApiTest
         DisplayName = "search store sends the content header x filter as the object serializer JSON"
     )]
     [Trait("bhv", "operations121")]
-    public async Task SearchStoreSendsTheContentHeaderXFilterAsTheObjectSerializerJSON()
+    public async global::System.Threading.Tasks.Task SearchStoreSendsTheContentHeaderXFilterAsTheObjectSerializerJSON()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -699,7 +699,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "content json query param is the object serializer output")]
     [Trait("bhv", "operations097")]
-    public async Task ContentJsonQueryParamIsTheObjectSerializerOutput()
+    public async global::System.Threading.Tasks.Task ContentJsonQueryParamIsTheObjectSerializerOutput()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -713,7 +713,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "a date time inside AJSON query parameter keeps its wire date time form")]
     [Trait("bhv", "misc211")]
-    public async Task ADateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm()
+    public async global::System.Threading.Tasks.Task ADateTimeInsideAJSONQueryParameterKeepsItsWireDateTimeForm()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -738,7 +738,7 @@ public class StoreApiTest
         DisplayName = "a content query parameter that cannot be serialized raises a serialization error sending nothing"
     )]
     [Trait("bhv", "operations128")]
-    public async Task AContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing()
+    public async global::System.Threading.Tasks.Task AContentQueryParameterThatCannotBeSerializedRaisesASerializationErrorSendingNothing()
     {
         var client = new ListCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -760,7 +760,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "test get order by tracking id puts the lowercase uuid in the path")]
     [Trait("bhv", "operations124")]
-    public async Task TestGetOrderByTrackingIdPutsTheLowercaseUuidInThePath()
+    public async global::System.Threading.Tasks.Task TestGetOrderByTrackingIdPutsTheLowercaseUuidInThePath()
     {
         var client = new RequestCapturingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -788,7 +788,7 @@ public class StoreApiTest
         DisplayName = "create account sends the write only password and decodes the read only id"
     )]
     [Trait("bhv", "operations098")]
-    public async Task CreateAccountSendsTheWriteOnlyPasswordAndDecodesTheReadOnlyId()
+    public async global::System.Threading.Tasks.Task CreateAccountSendsTheWriteOnlyPasswordAndDecodesTheReadOnlyId()
     {
         var client = new RequestCapturingApiClient
         {
@@ -813,7 +813,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "get department decodes the mutually recursive models")]
     [Trait("bhv", "operations108")]
-    public async Task GetDepartmentDecodesTheMutuallyRecursiveModels()
+    public async global::System.Threading.Tasks.Task GetDepartmentDecodesTheMutuallyRecursiveModels()
     {
         var api = NewStoreApiForMock(
             200,
@@ -829,7 +829,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "get stock item decodes the int enum and the nested arrays")]
     [Trait("bhv", "operations112")]
-    public async Task GetStockItemDecodesTheIntEnumAndTheNestedArrays()
+    public async global::System.Threading.Tasks.Task GetStockItemDecodesTheIntEnumAndTheNestedArrays()
     {
         var api = NewStoreApiForMock(
             200,
@@ -847,7 +847,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "a 200 response from reserve stock decodes as the existing reservation")]
     [Trait("bhv", "operations129")]
-    public async Task A200ResponseFromReserveStockDecodesAsTheExistingReservation()
+    public async global::System.Threading.Tasks.Task A200ResponseFromReserveStockDecodesAsTheExistingReservation()
     {
         var api = NewStoreApiForMock(
             200,
@@ -865,7 +865,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "reserve stock decodes a 201 body as the new receipt")]
     [Trait("bhv", "operations120")]
-    public async Task ReserveStockDecodesA201BodyAsTheNewReceipt()
+    public async global::System.Threading.Tasks.Task ReserveStockDecodesA201BodyAsTheNewReceipt()
     {
         var api = NewStoreApiForMock(
             201,
@@ -883,7 +883,7 @@ public class StoreApiTest
         DisplayName = "the response status selects which declared variant decodes a response and a misfit is refused"
     )]
     [Trait("bhv", "unions036")]
-    public async Task TheResponseStatusSelectsWhichDeclaredVariantDecodesAResponseAndAMisfitIsRefused()
+    public async global::System.Threading.Tasks.Task TheResponseStatusSelectsWhichDeclaredVariantDecodesAResponseAndAMisfitIsRefused()
     {
         var api = NewStoreApiForMock(
             201,
@@ -900,7 +900,7 @@ public class StoreApiTest
         DisplayName = "a response body is checked only against the schema of its own status code"
     )]
     [Trait("bhv", "operations154")]
-    public async Task AResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode()
+    public async global::System.Threading.Tasks.Task AResponseBodyIsCheckedOnlyAgainstTheSchemaOfItsOwnStatusCode()
     {
         // The 200 response is checked against Reservation only; a receipt-shaped body fits 201, not 200.
         var api = NewStoreApiForMock(
@@ -931,7 +931,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "a per call timeout below one millisecond is refused")]
     [Trait("bhv", "options057")]
-    public async Task APerCallTimeoutBelowOneMillisecondIsRefused()
+    public async global::System.Threading.Tasks.Task APerCallTimeoutBelowOneMillisecondIsRefused()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -949,7 +949,7 @@ public class StoreApiTest
         public Dictionary<string, string> Headers { get; private set; } = [];
         public string Body { get; init; } = "[]";
 
-        public Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -957,7 +957,7 @@ public class StoreApiTest
         )
         {
             Headers = new Dictionary<string, string>(headers);
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     Body,
@@ -968,13 +968,13 @@ public class StoreApiTest
             );
         }
 
-        public Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
             object? body,
             bool noRedirect,
-            Func<Task<Dictionary<string, string>>>? refreshHeaders,
+            Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
             int? timeout,
             int? maxRetries,
             CancellationToken cancellationToken
@@ -990,7 +990,7 @@ public class StoreApiTest
         DisplayName = "per call options such as timeout retry limit and headers take effect on that one call only"
     )]
     [Trait("bhv", "options053")]
-    public async Task PerCallOptionsSuchAsTimeoutRetryLimitAndHeadersTakeEffectOnThatOneCallOnly()
+    public async global::System.Threading.Tasks.Task PerCallOptionsSuchAsTimeoutRetryLimitAndHeadersTakeEffectOnThatOneCallOnly()
     {
         var client = new CallOptionsApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1013,7 +1013,7 @@ public class StoreApiTest
         DisplayName = "a call made without per call options keeps the client timeout retry limit and headers"
     )]
     [Trait("bhv", "options055")]
-    public async Task ACallMadeWithoutPerCallOptionsKeepsTheClientTimeoutRetryLimitAndHeaders()
+    public async global::System.Threading.Tasks.Task ACallMadeWithoutPerCallOptionsKeepsTheClientTimeoutRetryLimitAndHeaders()
     {
         var client = new CallOptionsApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1026,7 +1026,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "an operation without parameters or security takes per call headers")]
     [Trait("bhv", "operations096")]
-    public async Task AnOperationWithoutParametersOrSecurityTakesPerCallHeaders()
+    public async global::System.Threading.Tasks.Task AnOperationWithoutParametersOrSecurityTakesPerCallHeaders()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1049,7 +1049,7 @@ public class StoreApiTest
         DisplayName = "every null required nullable query parameter is sent as an empty value in declaration order"
     )]
     [Trait("bhv", "operations158")]
-    public async Task EveryNullRequiredNullableQueryParameterIsSentAsAnEmptyValueInDeclarationOrder()
+    public async global::System.Threading.Tasks.Task EveryNullRequiredNullableQueryParameterIsSentAsAnEmptyValueInDeclarationOrder()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1138,7 +1138,7 @@ public class StoreApiTest
         DisplayName = "an operation with no parameters or security leaves transport settings unchanged"
     )]
     [Trait("bhv", "langcsharp045")]
-    public async Task AnOperationWithNoParametersOrSecurityLeavesTransportSettingsUnchanged()
+    public async global::System.Threading.Tasks.Task AnOperationWithNoParametersOrSecurityLeavesTransportSettingsUnchanged()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1165,7 +1165,7 @@ public class StoreApiTest
         DisplayName = "a per call timeout of zero or less or a negative retry count is refused before sending"
     )]
     [Trait("bhv", "options056")]
-    public async Task APerCallTimeoutOfZeroOrLessOrANegativeRetryCountIsRefusedBeforeSending()
+    public async global::System.Threading.Tasks.Task APerCallTimeoutOfZeroOrLessOrANegativeRetryCountIsRefusedBeforeSending()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1177,7 +1177,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "a per call timeout of zero is refused when the call is built")]
     [Trait("bhv", "langcsharp047")]
-    public async Task APerCallTimeoutOfZeroIsRefusedWhenTheCallIsBuilt()
+    public async global::System.Threading.Tasks.Task APerCallTimeoutOfZeroIsRefusedWhenTheCallIsBuilt()
     {
         var client = new CallOptionsApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1191,7 +1191,7 @@ public class StoreApiTest
         DisplayName = "an operation with no parameters can be called with no argument and returns its result"
     )]
     [Trait("bhv", "misc013")]
-    public async Task AnOperationWithNoParametersCanBeCalledWithNoArgumentAndReturnsItsResult()
+    public async global::System.Threading.Tasks.Task AnOperationWithNoParametersCanBeCalledWithNoArgumentAndReturnsItsResult()
     {
         var mockApi = NewStoreApiForMock(200, "application/json", "{\"sold\":1}");
 
@@ -1204,7 +1204,7 @@ public class StoreApiTest
         DisplayName = "a success response with a literal null body for an operation that must return one raises an error"
     )]
     [Trait("bhv", "misc014")]
-    public async Task ASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError()
+    public async global::System.Threading.Tasks.Task ASuccessResponseWithALiteralNullBodyForAnOperationThatMustReturnOneRaisesAnError()
     {
         var mockApi = NewStoreApiForMock(200, "application/json", "null");
 
@@ -1217,7 +1217,7 @@ public class StoreApiTest
         DisplayName = "a success status no declared response names decodes as the operations union return type"
     )]
     [Trait("bhv", "misc048")]
-    public async Task ASuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType()
+    public async global::System.Threading.Tasks.Task ASuccessStatusNoDeclaredResponseNamesDecodesAsTheOperationsUnionReturnType()
     {
         var api = NewStoreApiForMock(
             202,
@@ -1234,7 +1234,7 @@ public class StoreApiTest
         DisplayName = "per call options override the options object and unset ones fall through to its value"
     )]
     [Trait("bhv", "misc050")]
-    public async Task PerCallOptionsOverrideTheOptionsObjectAndUnsetOnesFallThroughToItsValue()
+    public async global::System.Threading.Tasks.Task PerCallOptionsOverrideTheOptionsObjectAndUnsetOnesFallThroughToItsValue()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1249,7 +1249,7 @@ public class StoreApiTest
         DisplayName = "a per call retry budget of zero is accepted and a negative or fractional budget is refused"
     )]
     [Trait("bhv", "misc053")]
-    public async Task APerCallRetryBudgetOfZeroIsAcceptedAndANegativeOrFractionalBudgetIsRefused()
+    public async global::System.Threading.Tasks.Task APerCallRetryBudgetOfZeroIsAcceptedAndANegativeOrFractionalBudgetIsRefused()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1263,7 +1263,7 @@ public class StoreApiTest
         DisplayName = "an invalid per call timeout retry count or header set is refused with an argument error"
     )]
     [Trait("bhv", "misc055")]
-    public async Task AnInvalidPerCallTimeoutRetryCountOrHeaderSetIsRefusedWithAnArgumentError()
+    public async global::System.Threading.Tasks.Task AnInvalidPerCallTimeoutRetryCountOrHeaderSetIsRefusedWithAnArgumentError()
     {
         var client = new CallOptionsApiClient { Body = "{}" };
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1278,7 +1278,7 @@ public class StoreApiTest
         DisplayName = "a response body is decoded with the schema of its own status code so other bodies are refused"
     )]
     [Trait("bhv", "misc080")]
-    public async Task AResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused()
+    public async global::System.Threading.Tasks.Task AResponseBodyIsDecodedWithTheSchemaOfItsOwnStatusCodeSoOtherBodiesAreRefused()
     {
         var api = NewStoreApiForMock(
             200,
@@ -1295,7 +1295,7 @@ public class StoreApiTest
         DisplayName = "an operation under a path item with its own servers is sent to a server chosen from them"
     )]
     [Trait("bhv", "servers031")]
-    public async Task AnOperationUnderAPathItemWithItsOwnServersIsSentToAServerChosenFromThem()
+    public async global::System.Threading.Tasks.Task AnOperationUnderAPathItemWithItsOwnServersIsSentToAServerChosenFromThem()
     {
         var client = new MethodRecordingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1314,7 +1314,7 @@ public class StoreApiTest
 
     [Fact(DisplayName = "APATCHHEADOPTIONS or TRACE operation is sent with its own HTTP method")]
     [Trait("bhv", "operations166")]
-    public async Task APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod()
+    public async global::System.Threading.Tasks.Task APATCHHEADOPTIONSOrTRACEOperationIsSentWithItsOwnHTTPMethod()
     {
         var client = new MethodRecordingApiClient();
         var api = new StoreApi(client, Configuration.Builder().BaseUrl("http://localhost").Build());
@@ -1332,7 +1332,7 @@ public class StoreApiTest
         public List<string> Methods { get; } = new();
         public List<Uri> Urls { get; } = new();
 
-        public Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -1343,7 +1343,7 @@ public class StoreApiTest
             Urls.Add(url);
             if (method == "PATCH" || method == "GET")
             {
-                return Task.FromResult(
+                return global::System.Threading.Tasks.Task.FromResult(
                     new PetstoreClient.ApiHttpResponse(
                         200,
                         "{\"memoId\":\"m1\"}",
@@ -1357,7 +1357,7 @@ public class StoreApiTest
                 );
             }
 
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new PetstoreClient.ApiHttpResponse(204, "", ResponseHeaders.Empty)
             );
         }

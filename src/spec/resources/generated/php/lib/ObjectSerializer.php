@@ -503,7 +503,7 @@ class ObjectSerializer
                      * keys survive the union. */
                     $merged = array_replace($merged, $sanitized);
                 }
-                return $keyed ? self::asJsonObject($merged) : $merged;
+                return $keyed ? new \ArrayObject($merged) : $merged;
             }
 
             if (method_exists($data, 'getActualInstance')) {
@@ -1255,7 +1255,7 @@ class ObjectSerializer
          * any nested `<...>` payload intact. */
         if (preg_match('/^Ds\\\\(Vector|Set|Map)<(.+)>$/', $class, $containerMatch)) {
             $container = $containerMatch[1];
-            $inner = self::qualifySchemaName(trim($containerMatch[2]));
+            $inner = self::qualifySchemaName(self::containerElementType($container, $containerMatch[2]));
             $data = $decoded ? $data : self::decodeJson($data);
             if (!is_array($data)) {
                 throw new \InvalidArgumentException("Invalid container '$class'");
@@ -3015,6 +3015,39 @@ class ObjectSerializer
         }
         $fqcn = 'PetstoreClient\Models\\' . $schema;
         return class_exists($fqcn) ? $fqcn : $schema;
+    }
+
+    /**
+     * The element type named by the argument list of a `Ds\Vector`, `Ds\Set` or
+     * `Ds\Map` type (the text between its outer angle brackets).
+     *
+     * A vector or a set has one argument, so the whole list is the element type.
+     * A map has two, `KeyType, ValueType`, and its element type is what follows
+     * the first comma that sits outside every nested `<...>`: in
+     * `string, \Ds\Map<string, Tag>` the comma after `string` splits the list and
+     * the comma inside the nested map does not.
+     *
+     * @internal
+     */
+    public static function containerElementType(string $container, string $arguments): string
+    {
+        $arguments = trim($arguments);
+        if ($container !== 'Map') {
+            return $arguments;
+        }
+        $depth = 0;
+        $length = strlen($arguments);
+        for ($i = 0; $i < $length; $i++) {
+            $char = $arguments[$i];
+            if ($char === '<') {
+                $depth++;
+            } elseif ($char === '>') {
+                $depth--;
+            } elseif ($char === ',' && $depth === 0) {
+                return trim(substr($arguments, $i + 1));
+            }
+        }
+        return $arguments;
     }
 
     /**

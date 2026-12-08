@@ -60,6 +60,44 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
 
+    /**
+     * The names a model's own body refers to that a member of the same spelling would hide. Members
+     * are camel-cased, so only the lowercase built-in types can collide with one: a member {@code int}
+     * hides the type in the next {@code int? int;} reference. {@code override} is the annotation
+     * name, which a member of that name would hide too. Such a property takes a numeric suffix.
+     */
+    @Override
+    protected Set<String> reservedMemberNames() {
+        return Set.of("int", "double", "num", "bool", "dynamic", "override");
+    }
+
+    /**
+     * The built-in type the SDK's own templates name that a model of the same name would shadow
+     * (issue #300). Dart's {@code File} is always written as {@code io.File}: the SDK imports
+     * {@code dart:io} with the prefix {@code io} in every file that uses it, so a prefixed name is
+     * the only spelling that cannot be shadowed, and it is used in every SDK file alike.
+     */
+    @Override
+    protected Map<String, String> shadowableBuiltinTypes() {
+        return Map.of("File", "io.File");
+    }
+
+    /** Dart always prints {@code io.File}: the prefixed {@code dart:io} import is the only spelling. */
+    @Override
+    protected boolean alwaysQualifyBuiltinTypes() {
+        return true;
+    }
+
+    /**
+     * The Dart analyzer rejects a member named like its enclosing class (MEMBER_WITH_CLASS_NAME, issue
+     * #308), so a property {@code AccessToken} in the class {@code AccessToken} is renamed
+     * {@code AccessTokenValue} and keeps its wire name.
+     */
+    @Override
+    protected boolean memberMayShareTypeName() {
+        return false;
+    }
+
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterDartCodegen.class);
 
     /** D168: the ResponseHeaders classes written so far, exported from the package barrel. */
@@ -288,6 +326,16 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
+     * An untyped map variant ({@code Map<String, Object>}) has no type to decode into, so it takes the
+     * raw payload like any other free-form variant.
+     */
+    @Override
+    protected boolean isFreeFormUnionVariant(final org.openapitools.codegen.CodegenProperty variant) {
+        return super.isFreeFormUnionVariant(variant)
+                || (variant.isMap && "Map<String, Object>".equals(variant.dataType));
+    }
+
+    /**
      * Escapes a reserved word by appending an underscore suffix
      * instead of prepending one. In Dart, names starting with
      * underscore are library-private, so we avoid the prefix.
@@ -368,8 +416,16 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (isNumericEnumDatatype(datatype) && name.startsWith("NUMBER_")) {
             return "number" + name.substring("NUMBER_".length()).toLowerCase(Locale.ROOT);
         }
+        /* A constant named like an inherited member is a duplicate member (the analyzer rejects index). */
+        if (DART_ENUM_MEMBERS.contains(name)) {
+            return name + "2";
+        }
         return name;
     }
+
+    /** The members every Dart enum inherits from Enum and Object (Dart analyzer: a duplicate member). */
+    private static final Set<String> DART_ENUM_MEMBERS =
+            Set.of("index", "name", "values", "hashCode", "runtimeType", "toString");
 
     /** {@inheritDoc} */
     @Override
@@ -990,28 +1046,33 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
      * its items are enum references; the model still declares the enum class, which the
      * template keys on {@code dartEnumClass}.
      */
-    private static void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
+    private void typeInlineEnumArray(final CodegenModel model, final CodegenProperty property) {
         if (!property.isEnum) {
             return;
         }
         property.vendorExtensions.put("dartEnumClass", true);
         final CodegenProperty items = property.items;
-        if (!property.isContainer || items == null || items.allowableValues == null
+        final CodegenProperty element = innermostArrayItem(property);
+        if (!property.isContainer || items == null || element == null || element.allowableValues == null
                 || property.enumName == null) {
             return;
         }
         final String enumType = model.classname + property.enumName;
         if (property.allowableValues == null) {
-            property.allowableValues = items.allowableValues;
+            property.allowableValues = element.allowableValues;
         }
         property.isEnum = false;
         /* Written as a reference to a declared enum, as an array of a referenced enum is. */
-        items.isEnumRef = true;
-        items.isEnum = false;
-        items.isPrimitiveType = false;
-        items.dataType = enumType;
+        element.isEnumRef = true;
+        element.isEnum = false;
+        element.isPrimitiveType = false;
+        element.dataType = enumType;
         final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
-        property.dataType = (unique ? "Set<" : "List<") + enumType + ">";
+        property.dataType = inlineEnumArrayType(
+                property,
+                enumType,
+                t -> (unique ? "Set<" : "List<") + t + ">",
+                t -> "List<" + t + ">");
     }
 
     /** {@inheritDoc} */
@@ -1335,6 +1396,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 }
                 for (final CodegenProperty variant : model.getComposedSchemas().getOneOf()) {
                     variant.vendorExtensions.put("dartVariantDecode", variantDecode(variant));
+                    variant.vendorExtensions.put("dartScalarVariant", isScalarVariant(variant));
                 }
             }
         }
@@ -1342,14 +1404,39 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /**
      * The expression that decodes a oneOf variant from {@code json}. A map variant decodes through
-     * {@code deserializeMap} with the element decoder of its values; any other variant through its
-     * own {@code fromJson}.
+     * {@code deserializeMap} with the element decoder of its values. A scalar or array variant
+     * (a string, an enum, a date, an array) is decoded from its JSON value through the shared
+     * element decoder, so {@code String} is never asked for a {@code fromJson}. Any other variant
+     * is a model, decoded through its own {@code fromJson}.
      */
     static String variantDecode(final CodegenProperty variant) {
-        if (!variant.isMap) {
-            return variant.dataType + ".fromJson(json)";
+        if (variant.isMap) {
+            return "deserializeMap(json, " + elementDecoder(variant.items) + ")";
         }
-        return "deserializeMap(json, " + elementDecoder(variant.items) + ")";
+        if (isScalarVariant(variant)) {
+            return "(" + elementDecoder(variant) + ")(json)";
+        }
+        return variant.dataType + ".fromJson(json)";
+    }
+
+    /**
+     * Whether a oneOf variant is decoded from its JSON value rather than from a JSON object, so the
+     * union tries it before it requires a {@code Map} (the union's {@code fromJson} guard). A map
+     * is decoded from a map and is not one of these.
+     */
+    static boolean isScalarVariant(final CodegenProperty variant) {
+        if (variant.isMap) {
+            return false;
+        }
+        return variant.isArray
+                || variant.isByteArray
+                || variant.isEnum
+                || variant.isEnumRef
+                || variant.isDateTime
+                || variant.isDate
+                || variant.isUuid
+                || variant.isPrimitiveType
+                || Boolean.TRUE.equals(variant.vendorExtensions.get("isDuration"));
     }
 
     /**
@@ -2794,6 +2881,36 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected String docCommentPrefix() {
         return "/// ";
+    }
+
+    /**
+     * Escapes square brackets in dartdoc prose: dartdoc reads {@code [name]} as a reference to a
+     * Dart symbol, so a description holding a regex such as {@code ^[a-z]+$} fails the docs build
+     * with "unresolved doc reference". A Markdown link {@code [text](url)} keeps its brackets.
+     */
+    @Override
+    protected String escapeDocCommentLine(final String line) {
+        final StringBuilder out = new StringBuilder(line.length());
+        for (int i = 0; i < line.length(); i++) {
+            final char c = line.charAt(i);
+            if (c == '[') {
+                final int close = line.indexOf(']', i + 1);
+                final boolean link = close > 0 && close + 1 < line.length() && line.charAt(close + 1) == '(';
+                if (!link) {
+                    out.append('\\');
+                }
+                out.append(c);
+            } else if (c == ']') {
+                final boolean link = i + 1 < line.length() && line.charAt(i + 1) == '(';
+                if (!link) {
+                    out.append('\\');
+                }
+                out.append(c);
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
     }
 
     /**

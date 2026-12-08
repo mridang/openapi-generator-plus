@@ -51,6 +51,31 @@ import org.slf4j.LoggerFactory;
 public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /**
+     * The built-in types the SDK's own templates name that a model of the same name would shadow
+     * (issue #300). Each prints as {@code {{builtin.<Name>}}}: the plain name unless a model is
+     * named the same, then the qualified spelling.
+     */
+    @Override
+    protected Map<String, String> shadowableBuiltinTypes() {
+        return Map.of(
+                "Task", "global::System.Threading.Tasks.Task",
+                "Stream", "global::System.IO.Stream",
+                "Uri", "global::System.Uri",
+                "File", "global::System.IO.File",
+                "Type", "global::System.Type");
+    }
+
+    /**
+     * A reference to a model named like a built-in ({@code Task}, {@code Stream}, {@code Uri},
+     * {@code File}) is written through the models namespace, so {@code using System.Threading.Tasks}
+     * in the same file cannot make it ambiguous (CS0104). The declaration keeps the plain name.
+     */
+    @Override
+    protected String qualifiedModelReference(final String modelName) {
+        return "global::" + packageName + "." + modelPackage + "." + modelName;
+    }
+
+    /**
      * The 501 type is not named {@code NotImplementedException}: that name is
      * {@code System.NotImplementedException}, which every file importing both
      * namespaces would see as ambiguous.
@@ -230,6 +255,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
      */
     @Override
     protected boolean shouldEscapeReservedVarName(String name) {
+        return false;
+    }
+
+    /**
+     * C# forbids a member with the name of its enclosing type (CS0542), so a property {@code AccessToken}
+     * in the class {@code AccessToken} is renamed {@code AccessTokenValue} (issue #308). The wire name
+     * stays on {@code [JsonPropertyName]}.
+     */
+    @Override
+    protected boolean memberMayShareTypeName() {
         return false;
     }
 
@@ -842,6 +877,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (resolved.getDefault() == null) {
             return null;
         }
+        /* `default: null` on a nullable property is the null literal, not the text "null". */
+        if (hasJsonNullDefault(resolved)) {
+            return "null";
+        }
         final String dateDefault = toDateDefaultValue(resolved);
         if (dateDefault != null) {
             return dateDefault;
@@ -853,6 +892,11 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         if (ModelUtils.isStringSchema(resolved)) {
             if (isEnum) {
                 return resolved.getDefault().toString();
+            }
+            /* A uri property is a System.Uri, so its default is one, not a string (CS0029). */
+            if ("uri".equals(resolved.getFormat())) {
+                return "new global::System.Uri(\""
+                        + escapeStringLiteralBody(String.valueOf(resolved.getDefault())) + "\")";
             }
             return "\"" + escapeStringLiteralBody(String.valueOf(resolved.getDefault())) + "\"";
         }
@@ -934,6 +978,52 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     protected String inlineEnumType(final CodegenProperty items) {
         /* The enum is nested in its model, so a default names it through the model. */
         return currentModelClassname() + "." + items.datatypeWithEnum;
+    }
+
+    /**
+     * A discriminator default is rendered as a quoted string (the mapping name). On an enum-typed
+     * discriminator that string is not a member of the enum, so the compile fails with CS0029. The
+     * default is the enum member whose wire value matches; a value no member carries gives none.
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
+        if ((!prop.isEnum && !prop.isEnumRef) || !isQuotedDefault(literal)) {
+            return literal;
+        }
+        final String member = enumMemberNameForWire(prop, literal.substring(1, literal.length() - 1));
+        if (member == null) {
+            return null;
+        }
+        /* A referenced enum is named through its model namespace by the template, so the default names the bare type. */
+        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
+        return enumType + "." + member;
+    }
+
+    /** Whether a rendered default is a double-quoted string literal. */
+    private static boolean isQuotedDefault(final String value) {
+        return value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"");
+    }
+
+    /** The name of the enum member whose wire value is {@code wire}, or null when none carries it. */
+    @Nullable
+    private static String enumMemberNameForWire(final CodegenProperty prop, final String wire) {
+        final Object vars = prop.allowableValues == null ? null : prop.allowableValues.get("enumVars");
+        if (!(vars instanceof List)) {
+            return null;
+        }
+        for (final Object entry : (List<?>) vars) {
+            if (!(entry instanceof Map)) {
+                continue;
+            }
+            final Map<?, ?> member = (Map<?, ?>) entry;
+            final String value = String.valueOf(member.get("value"));
+            final String unquoted = isQuotedDefault(value) ? value.substring(1, value.length() - 1) : value;
+            if (wire.equals(unquoted)) {
+                return String.valueOf(member.get("name"));
+            }
+        }
+        return null;
     }
 
     /** {@inheritDoc} */
@@ -1547,6 +1637,25 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize");
     }
 
+    /**
+     * The members a generated model may not declare as a property: the ones System.Object declares
+     * (a property of the same name hides them, CS0108), and {@code Clone}, which a record may not
+     * declare (CS8859), and {@code HashCode}, which reads as a property of {@code GetHashCode}
+     * (CA1721). A model property of such a name takes a numeric suffix.
+     */
+    @Override
+    protected Set<String> reservedMemberNames() {
+        return Set.of(
+                "ToString",
+                "Equals",
+                "GetHashCode",
+                "GetType",
+                "MemberwiseClone",
+                "Finalize",
+                "Clone",
+                "HashCode");
+    }
+
     /** {@inheritDoc} */
     @Override
     protected String generateOptionsFileContent(
@@ -2120,7 +2229,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 if (referencesDeprecatedMember(model, deprecatedModels)) {
                     modelMap.put("referencesDeprecated", true);
                 }
-                nameUnionVariants(model);
                 markValueTypeReferences(model, tupleTypes);
                 markGuardedRequiredProperties(model);
                 markObsoleteAttribute(model);
@@ -2216,46 +2324,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         }
         if (any) {
             model.vendorExtensions.put("hasGuardedRequired", true);
-        }
-    }
-
-    /**
-     * Gives every oneOf and anyOf variant a PascalCase name for the typed
-     * {@code From<Variant>}, {@code Is<Variant>} and {@code As<Variant>}
-     * members of the union wrapper: the variant type with every non-letter
-     * and non-digit dropped and each word capitalised, so {@code Reservation}
-     * stays {@code Reservation} and {@code List<string>} becomes
-     * {@code ListString}.
-     */
-    private static void nameUnionVariants(CodegenModel model) {
-        if (model.getComposedSchemas() == null) {
-            return;
-        }
-        nameVariants(model.getComposedSchemas().getOneOf());
-        nameVariants(model.getComposedSchemas().getAnyOf());
-    }
-
-    private static void nameVariants(List<CodegenProperty> variants) {
-        if (variants == null) {
-            return;
-        }
-        for (final CodegenProperty variant : variants) {
-            final StringBuilder name = new StringBuilder();
-            boolean startOfWord = true;
-            final String type = String.valueOf(variant.dataType);
-            for (int i = 0; i < type.length(); i++) {
-                final char c = type.charAt(i);
-                if (Character.isLetterOrDigit(c)) {
-                    name.append(startOfWord ? Character.toUpperCase(c) : c);
-                    startOfWord = false;
-                } else {
-                    startOfWord = true;
-                }
-            }
-            if (variant.vendorExtensions == null) {
-                variant.vendorExtensions = new HashMap<>();
-            }
-            variant.vendorExtensions.put("variantName", name.toString());
         }
     }
 

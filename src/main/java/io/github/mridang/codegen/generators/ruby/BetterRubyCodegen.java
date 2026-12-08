@@ -1253,9 +1253,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                 final String literal = resolved.getDefault().toString();
                 // Ruby style groups five or more integer digits with '_'
                 // (9_000_000_000); the value is unchanged.
-                return literal.matches("-?\\d{5,}")
-                        ? literal.replaceAll("(\\d)(?=(\\d{3})+$)", "$1_")
-                        : literal;
+                return literal.matches("-?\\d{5,}") ? groupThousands(literal) : literal;
             }
         } else if (ModelUtils.isStringSchema(resolved)) {
             if (resolved.getDefault() != null) {
@@ -1287,11 +1285,46 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
         if (markInlineEnumArray(model, property) != null) {
-            /* The enum's members keep the scalar type; the property is the array. */
-            property.vendorExtensions.put("enumMemberType", property.items.dataType);
-            property.dataType = (property.dataType != null && property.dataType.startsWith("Set<")
-                    ? "Set<" : "Array<") + model.classname + "::" + property.enumName + ">";
+            /* The enum is the innermost item, so an array of arrays of the enum names it at that
+             * depth. Its members keep the scalar type; the property is the nested array. */
+            CodegenProperty leaf = property.items;
+            while (leaf.items != null && (leaf.isArray || leaf.isMap)) {
+                leaf = leaf.items;
+            }
+            final String enumClass = model.classname + "::" + property.enumName;
+            property.vendorExtensions.put("enumMemberType", leaf.dataType);
+            leaf.vendorExtensions.put("docEnumClass", enumClass);
+            final boolean unique = property.dataType != null && property.dataType.startsWith("Set<");
+            property.dataType = inlineEnumArrayType(
+                    property,
+                    enumClass,
+                    t -> (unique ? "Set<" : "Array<") + t + ">",
+                    t -> "Array<" + t + ">");
         }
+    }
+
+    /** An RBS generic is written with square brackets: an array is {@code Array[T]}, a set {@code Set[T]}. */
+    @Override
+    protected String docArrayType(String item, @Nullable String container, boolean parameter) {
+        return (container != null && container.startsWith("Set") ? "Set[" : "Array[") + item + "]";
+    }
+
+    @Override
+    protected String docMapType(String value, boolean parameter) {
+        return "Hash[String, " + value + "]";
+    }
+
+    /** RBS spells "any value" as {@code untyped}; {@code mixed} is not an RBS type. */
+    @Override
+    protected String docUntypedValueType() {
+        return "untyped";
+    }
+
+    /** A leaf is its RBS type, or the enum class the model declares for an inline enum array. */
+    @Override
+    protected String docLeafType(@Nullable String dataType, Map<String, Object> vendorExtensions) {
+        final Object enumClass = vendorExtensions.get("docEnumClass");
+        return enumClass != null ? String.valueOf(enumClass) : toRbsType(dataType);
     }
 
     /** {@inheritDoc} */
@@ -1781,6 +1814,17 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return false;
     }
 
+
+    /**
+     * A double-quoted Ruby literal interpolates {@code #{}}, {@code #@} and {@code #$}; the
+     * shared quote-escape helper only handles the quote itself, so the hash is escaped here
+     * when a wire name is written in double quotes.
+     */
+    @Override
+    protected List<String[]> getAlternateQuoteEscapes() {
+        return List.<String[]>of(new String[] {"#(?=[{@$])", "\\\\#"});
+    }
+
     private void fixEnumRefDefault(CodegenProperty prop, CodegenModel model) {
         if (prop.defaultValue != null
                 && !prop.isEnum
@@ -2062,14 +2106,30 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
+     * Puts an underscore after every third digit counted from the right, of a whole number such as
+     * {@code -9000000000} (which gives {@code -9_000_000_000}). A regular expression for the groups
+     * recursed once per group, so a long literal overflowed the stack; this is one pass.
+     */
+    static String groupThousands(String number) {
+        final StringBuilder grouped = new StringBuilder(number.length() + number.length() / 3);
+        for (int i = 0; i < number.length(); i++) {
+            final char c = number.charAt(i);
+            grouped.append(c);
+            final int digitsAfter = number.length() - 1 - i;
+            if (c >= '0' && c <= '9' && digitsAfter > 0 && digitsAfter % 3 == 0) {
+                grouped.append('_');
+            }
+        }
+        return grouped.toString();
+    }
+
+    /**
      * Groups the digits of a whole-number literal of five or more digits with {@code _}, the
      * form Style/NumericLiterals asks for (9_000_000_000); the value is unchanged.
      */
     static String rubyNumberLiteral(String literal) {
         final String text = literal.trim();
-        return text.matches("-?\\d{5,}")
-                ? text.replaceAll("(\\d)(?=(\\d{3})+$)", "$1_")
-                : text;
+        return text.matches("-?\\d{5,}") ? groupThousands(text) : text;
     }
 
     /**
@@ -2339,7 +2399,7 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             /* A multipart file part (D234) is the SDK's BodySource, not a model. */
             return toRbsType(p.dataType).replaceAll("\\bBodySource\\b", qualifySingleType("BodySource"));
         }
-        final String rbsType = qualifyRbsModelType(toRbsType(p.dataType), p);
+        final String rbsType = qualifyRbsModelType(String.valueOf(p.vendorExtensions.get("docType")), p);
         final boolean upload = p.isFile || p.isBinary
                 || (p.items != null && (p.items.isFile || p.items.isBinary));
         final String type =
@@ -2714,5 +2774,17 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
      */
     private static boolean isSetCookie(final String name) {
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+    }
+
+    /**
+     * A model named like a Ruby class the Steep signatures use takes the Model suffix: in the models
+     * module the constant shadowed the built-in, so Array[String] resolved to the non-generic model
+     * and the type check failed. File is not listed; it is a plain model name in the petstore.
+     */
+    @Override
+    protected Set<String> sdkOwnTypeNames() {
+        return Set.of(
+                "Array", "Hash", "Set", "Object", "String", "Integer", "Float", "Boolean",
+                "BigDecimal", "Date", "Time", "IPAddr");
     }
 }

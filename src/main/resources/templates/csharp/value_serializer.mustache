@@ -95,7 +95,7 @@ internal static class ValueSerializer
         {
             return value;
         }
-        string encoded = Uri.EscapeDataString(value);
+        string encoded = {{builtin.Uri}}.EscapeDataString(value);
         return encoded
             .Replace("%21", "!", StringComparison.Ordinal)
             .Replace("%24", "$", StringComparison.Ordinal)
@@ -209,7 +209,7 @@ internal static class ValueSerializer
 
     private static string EncodeQueryText(string text)
     {
-        string encoded = Uri.EscapeDataString(text);
+        string encoded = {{builtin.Uri}}.EscapeDataString(text);
         return encoded
             .Replace("%3A", ":", StringComparison.Ordinal)
             .Replace("%2F", "/", StringComparison.Ordinal)

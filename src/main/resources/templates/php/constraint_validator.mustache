@@ -39,10 +39,19 @@ final class ConstraintValidator
      *
      * @param mixed  $value  the value
      * @param string $prefix the path of the value in the body, empty at the root
+{{#hasConstraintModels}}
      * @throws \InvalidArgumentException naming the path and the rule of the first violation
+{{/hasConstraintModels}}
      */
     public static function checkModel(mixed $value, string $prefix): void
     {
+{{^phpConstraintModels}}
+        /* The SDK declares no model with a check. The guard reads both parameters, so the
+         * formatter keeps them and the call from validate() still matches the signature. */
+        if ($value === null || $prefix === '') {
+            return;
+        }
+{{/phpConstraintModels}}
 {{#phpConstraintModels}}
         if ($value instanceof \{{modelPackage}}\{{{classname}}}) {
             self::check{{{classname}}}($value, $prefix);
@@ -116,7 +125,7 @@ final class ConstraintValidator
 {{#phpNullable}}
         if ($property !== null) {
 {{/phpNullable}}
-            $path = self::join($prefix, '{{#lambda.phpSingleQuoted}}{{{baseName}}}{{/lambda.phpSingleQuoted}}');
+            $path = self::join($prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
 {{#isMinLength}}
             if (mb_strlen($property, 'UTF-8') < {{{limit}}}) {

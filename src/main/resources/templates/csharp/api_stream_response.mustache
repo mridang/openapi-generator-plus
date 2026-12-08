@@ -18,7 +18,7 @@ public sealed class ApiStreamResponse : IDisposable, IAsyncDisposable
     /// <param name="statusCode">The HTTP status code.</param>
     /// <param name="headers">The response headers, lower-cased, with every repeated line kept.</param>
     /// <param name="body">The open response body, decoded when the server compressed it.</param>
-    public ApiStreamResponse(int statusCode, ResponseHeaders headers, Stream body)
+    public ApiStreamResponse(int statusCode, ResponseHeaders headers, {{builtin.Stream}} body)
     {
         ArgumentNullException.ThrowIfNull(headers);
         ArgumentNullException.ThrowIfNull(body);
@@ -34,7 +34,7 @@ public sealed class ApiStreamResponse : IDisposable, IAsyncDisposable
     public ResponseHeaders Headers { get; }
 
     /// <summary>The open response body. The caller owns it and must dispose it.</summary>
-    public Stream Body { get; }
+    public {{builtin.Stream}} Body { get; }
 
     /// <summary>
     /// Reads at most <paramref name="maxBytes"/> of the body, disposes it and
@@ -45,7 +45,7 @@ public sealed class ApiStreamResponse : IDisposable, IAsyncDisposable
     /// <param name="maxBytes">The most bytes to read.</param>
     /// <param name="cancellationToken">Token that cancels the read.</param>
     /// <returns>The buffered response.</returns>
-    public async Task<ApiHttpResponse> ReadBoundedAsync(
+    public async {{builtin.Task}}<ApiHttpResponse> ReadBoundedAsync(
         int maxBytes,
         CancellationToken cancellationToken = default
     )

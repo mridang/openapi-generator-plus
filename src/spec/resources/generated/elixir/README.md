@@ -76,7 +76,7 @@ client = PetstoreClient.Client.with_token(host, token)
 
 try do
   {:ok, result} =
-    PetstoreClient.Api.HealthApi.ping_health(client.health)
+    PetstoreClient.Api.DocumentsApi.search_documents(client.documents)
 
   IO.inspect(result)
 after
@@ -219,9 +219,9 @@ Every operation takes an optional options struct, even one with no query, header
 ```elixir file
 defmodule PerCall do
   def call(api) do
-    options = %PetstoreClient.Api.Options.PingHealthOptions{timeout: 5_000, headers: %{"X-Trace" => "1"}, max_retries: 0}
-    PetstoreClient.Api.HealthApi.ping_health(api, options)
-    PetstoreClient.Api.HealthApi.ping_health(api, nil, timeout: 5_000)
+    options = %PetstoreClient.Api.Options.SearchDocumentsOptions{timeout: 5_000, headers: %{"X-Trace" => "1"}, max_retries: 0}
+    PetstoreClient.Api.DocumentsApi.search_documents(api, options)
+    PetstoreClient.Api.DocumentsApi.search_documents(api, nil, timeout: 5_000)
   end
 end
 ```
@@ -235,6 +235,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `create_adoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `get_adoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `upload_adoption_contract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `search_documents` | `GET /search/documents` | none |
 | `ping_health` | `GET /health/ping` | none |
 | `add_pet` | `POST /pet` | none |
 | `add_pet_label` | `POST /pet/{petId}/label` | none |
@@ -276,6 +277,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `record_pet_catalog_entry` | `POST /pet/{petId}/catalog-entries` | none |
 | `register_pet_webhook` | `POST /pet/{petId}/webhooks` | none |
 | `schedule_pet_reminder` | `POST /pet/{petId}/reminder` | none |
+| `search_pets_by_owner` | `GET /pet/search` | none |
 | `set_pet_avatar` | `PUT /pet/{petId}/avatar` | none |
 | `set_pet_avatar_jpeg` | `PUT /pet/{petId}/avatar` | none |
 | `set_pet_avatar_png` | `PUT /pet/{petId}/avatar` | none |
@@ -326,6 +328,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watch_notices` | `GET /store/notices` | none |
 | `watch_order_envelopes` | `GET /store/orders/envelopes` | none |
 | `watch_orders` | `GET /store/orders/events` | none |
+| `get_current_task` | `GET /tasks/current` | none |
 
 ### Security schemes
 
@@ -400,7 +403,7 @@ defmodule Cancelling do
   def call(api) do
     token = PetstoreClient.CancellationToken.new()
     {:ok, _timer} = :timer.apply_after(2_000, PetstoreClient.CancellationToken, :cancel, [token])
-    PetstoreClient.Api.HealthApi.ping_health(api, nil, cancellation_token: token)
+    PetstoreClient.Api.DocumentsApi.search_documents(api, nil, cancellation_token: token)
   end
 end
 ```

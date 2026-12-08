@@ -5,7 +5,7 @@
     /// </summary>
     private sealed class {{classname}}Converter : JsonConverter<{{classname}}>
     {
-        public override {{classname}}? Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+        public override {{classname}}? Read(ref System.Text.Json.Utf8JsonReader reader, {{builtin.Type}} typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
             using System.Text.Json.JsonDocument doc = System.Text.Json.JsonDocument.ParseValue(ref reader);
             string raw = doc.RootElement.GetRawText();

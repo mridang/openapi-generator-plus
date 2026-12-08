@@ -29,34 +29,48 @@ from petstore_client.models.bucket import Bucket as Bucket
 from petstore_client.models.car import Car as Car
 from petstore_client.models.category import Category as Category
 from petstore_client.models.circle import Circle as Circle
+from petstore_client.models.client_error_model import (
+    ClientErrorModel as ClientErrorModel,
+)
 from petstore_client.models.color import Color as Color
+from petstore_client.models.conflict_error_model import (
+    ConflictErrorModel as ConflictErrorModel,
+)
 from petstore_client.models.counters import Counters as Counters
 from petstore_client.models.coverage import Coverage as Coverage
 from petstore_client.models.defaults import Defaults as Defaults
 from petstore_client.models.defaults_measure import DefaultsMeasure as DefaultsMeasure
 from petstore_client.models.department import Department as Department
+from petstore_client.models.document_shapes import DocumentShapes as DocumentShapes
 from petstore_client.models.dry_food import DryFood as DryFood
 from petstore_client.models.edge_cases import EdgeCases as EdgeCases
 from petstore_client.models.employee import Employee as Employee
 from petstore_client.models.error import Error as Error
+from petstore_client.models.file import File as File
 from petstore_client.models.freeform import Freeform as Freeform
 from petstore_client.models.fulfilment_state import FulfilmentState as FulfilmentState
 from petstore_client.models.geo_point import GeoPoint as GeoPoint
+from petstore_client.models.label import Label as Label
 from petstore_client.models.label_filter import LabelFilter as LabelFilter
 from petstore_client.models.label_match import LabelMatch as LabelMatch
 from petstore_client.models.label_not import LabelNot as LabelNot
+from petstore_client.models.label_or_note import LabelOrNote as LabelOrNote
 from petstore_client.models.ledger import Ledger as Ledger
 from petstore_client.models.letter import Letter as Letter
 from petstore_client.models.letter_route import LetterRoute as LetterRoute
+from petstore_client.models.measurement import Measurement as Measurement
 from petstore_client.models.medication import Medication as Medication
 from petstore_client.models.member_not_found import MemberNotFound as MemberNotFound
 from petstore_client.models.memo import Memo as Memo
 from petstore_client.models.metadata import Metadata as Metadata
 from petstore_client.models.moments import Moments as Moments
 from petstore_client.models.native_values import NativeValues as NativeValues
+from petstore_client.models.nested_map_holder import NestedMapHolder as NestedMapHolder
+from petstore_client.models.note import Note as Note
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,
 )
+from petstore_client.models.number_choice import NumberChoice as NumberChoice
 from petstore_client.models.order import Order as Order
 from petstore_client.models.packet import Packet as Packet
 from petstore_client.models.parcel import Parcel as Parcel
@@ -122,6 +136,7 @@ from petstore_client.models.reserved_word_required import (
     ReservedWordRequired as ReservedWordRequired,
 )
 from petstore_client.models.result import Result as Result
+from petstore_client.models.retention_length import RetentionLength as RetentionLength
 from petstore_client.models.roster import Roster as Roster
 from petstore_client.models.sensors import Sensors as Sensors
 from petstore_client.models.separator import Separator as Separator
@@ -133,6 +148,9 @@ from petstore_client.models.set_pet_avatar_thumbnail_request import (
 )
 from petstore_client.models.shape import Shape as Shape
 from petstore_client.models.shipment import Shipment as Shipment
+from petstore_client.models.slot import Slot as Slot
+from petstore_client.models.slot_choice import SlotChoice as SlotChoice
+from petstore_client.models.slot_choice2 import SlotChoice2 as SlotChoice2
 from petstore_client.models.sparse import Sparse as Sparse
 from petstore_client.models.square import Square as Square
 from petstore_client.models.stage import Stage as Stage
@@ -143,8 +161,12 @@ from petstore_client.models.subscription import Subscription as Subscription
 from petstore_client.models.surgery import Surgery as Surgery
 from petstore_client.models.swatch import Swatch as Swatch
 from petstore_client.models.tag import Tag as Tag
+from petstore_client.models.tagged import Tagged as Tagged
 from petstore_client.models.tally import Tally as Tally
+from petstore_client.models.task import Task as Task
+from petstore_client.models.text_choice import TextChoice as TextChoice
 from petstore_client.models.tier import Tier as Tier
+from petstore_client.models.token import Token as Token
 from petstore_client.models.treatment_choice import TreatmentChoice as TreatmentChoice
 from petstore_client.models.treatment_record import TreatmentRecord as TreatmentRecord
 from petstore_client.models.tree_node import TreeNode as TreeNode
@@ -152,6 +174,10 @@ from petstore_client.models.truck import Truck as Truck
 from petstore_client.models.unexpected_failure import (
     UnexpectedFailure as UnexpectedFailure,
 )
+from petstore_client.models.unique_ranking import UniqueRanking as UniqueRanking
 from petstore_client.models.upstream_failure import UpstreamFailure as UpstreamFailure
 from petstore_client.models.vehicle import Vehicle as Vehicle
 from petstore_client.models.wet_food import WetFood as WetFood
+from petstore_client.models.wire_name_shapes import WireNameShapes as WireNameShapes
+from petstore_client.models.wrapper import Wrapper as Wrapper
+from petstore_client.models.wrapper_inner import WrapperInner as WrapperInner

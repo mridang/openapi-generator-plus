@@ -464,24 +464,71 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     private static final String KTLINT_MAX_LINE_LENGTH_SUPPRESS =
             "@Suppress(\"ktlint:standard:max-line-length\")";
 
-    private static final Pattern KOTLIN_DECLARATION =
-            Pattern.compile(
-                    "^\\s*(?:(?:public|private|internal|protected|override|open|final|data|sealed"
-                            + "|abstract|const|lateinit|inline|suspend|operator|infix|tailrec"
-                            + "|external|actual|expect|value|enum|annotation|companion)\\s+)*"
-                            + "(?:val|var|fun|class|object|interface|typealias|constructor)\\b");
+    private static final Set<String> DECLARATION_MODIFIERS =
+            Set.of(
+                    "public", "private", "internal", "protected", "override", "open", "final", "data",
+                    "sealed", "abstract", "const", "lateinit", "inline", "suspend", "operator", "infix",
+                    "tailrec", "external", "actual", "expect", "value", "enum", "annotation", "companion");
+
+    private static final Set<String> DECLARATION_KEYWORDS =
+            Set.of("val", "var", "fun", "class", "object", "interface", "typealias", "constructor");
 
     private static int declarationContaining(final List<String> lines, final int index) {
         final String text = lines.get(index).trim();
         final boolean comment = text.startsWith("*") || text.startsWith("/*") || text.startsWith("//");
         final int step = comment ? 1 : -1;
         for (int line = index; line >= 0 && line < lines.size(); line += step) {
-            if (KOTLIN_DECLARATION.matcher(lines.get(line)).find()) {
+            if (startsDeclaration(lines.get(line))) {
                 return line;
             }
         }
         throw new IllegalStateException(
                 "No declaration contains line " + (index + 1) + " of a generated Kotlin file");
+    }
+
+    /**
+     * Whether a line opens a declaration: leading white space, any number of modifiers each followed by
+     * white space, then a declaration keyword on a word of its own. The words are read in one scan; a
+     * regular expression for the repeated modifiers recursed once per modifier and overflowed the stack.
+     */
+    static boolean startsDeclaration(final String line) {
+        int start = skipWhitespace(line, 0);
+        while (true) {
+            int end = start;
+            while (end < line.length() && isWordChar(line.charAt(end))) {
+                end++;
+            }
+            if (end == start) {
+                return false;
+            }
+            final String word = line.substring(start, end);
+            if (DECLARATION_KEYWORDS.contains(word)) {
+                return true;
+            }
+            if (!DECLARATION_MODIFIERS.contains(word) || end == line.length()
+                    || !isWhitespace(line.charAt(end))) {
+                return false;
+            }
+            start = skipWhitespace(line, end);
+        }
+    }
+
+    private static int skipWhitespace(final String line, final int from) {
+        int i = from;
+        while (i < line.length() && isWhitespace(line.charAt(i))) {
+            i++;
+        }
+        return i;
+    }
+
+    /** The characters {@code \s} matches in Java. */
+    private static boolean isWhitespace(final char c) {
+        return c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\f' || c == '\r';
+    }
+
+    /** The characters {@code \w} matches in Java. */
+    private static boolean isWordChar(final char c) {
+        return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
     }
 
     private static int leadingBlanks(final String line) {
@@ -990,6 +1037,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
+        if (hasJsonNullDefault(unaliased)) {
+            return "null";
+        }
         final String dateDefault = toDateDefaultValue(unaliased);
         if (dateDefault != null) {
             return dateDefault;
@@ -1152,6 +1202,24 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".kt");
+    }
+
+    /**
+     * An enum-typed discriminator default is the enum entry with the mapping's wire value, because a
+     * string does not satisfy the enum type (initializer type mismatch in Kotlin).
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
+        if (!prop.isEnum && !prop.isEnumRef) {
+            return literal;
+        }
+        final String member = enumMemberForQuotedLiteral(prop, literal);
+        if (member == null) {
+            return null;
+        }
+        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
+        return enumType + "." + member;
     }
 
     /** Kotlin hard keywords, which a client argument named after a scheme must back-quote. */
@@ -1718,7 +1786,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final ModelsMap result = super.postProcessModels(objs);
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
-            nameUnionVariants(model);
             /* A declared type longer than a line allows (a List of a long model name) is written on its own
              * line after the colon, so the declaration never runs past the 140-column limit. */
             for (final List<CodegenProperty> props : List.of(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
@@ -1753,51 +1820,80 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Names the variants of a oneOf or anyOf union for the typed factories and accessors (F878):
-     * {@code variantName} is the Kotlin type as an identifier part ({@code Reservation},
-     * {@code ListOfByteArray}) and {@code isPlainVariant} is true when the variant is a bare
-     * class name, so an {@code is} test is legal for it (a generic type is erased). Two
-     * variants that would share a name get a numeric suffix, in declaration order.
-     *
-     * @param model the model whose composed variants to name
+     * The Kotlin spelling of a union variant's base name (F878, #299): the simple class name of
+     * the type, with {@code <} written as {@code Of} ({@code ListOfByteArray}). The shared walker
+     * numbers two variants that would share a name ({@code String}, {@code String2}).
      */
-    static void nameUnionVariants(final CodegenModel model) {
+    @Override
+    protected String unionVariantBaseName(final CodegenProperty variant) {
+        final String simple = simpleVariantType(variant);
+        final StringBuilder name = new StringBuilder();
+        for (final String word : simple.replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
+            if (!word.isEmpty()) {
+                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            }
+        }
+        return name.toString();
+    }
+
+    private static String simpleVariantType(final CodegenProperty variant) {
+        final String type = variant.dataType == null ? "Any" : variant.dataType;
+        return type.indexOf('<') < 0 && type.indexOf('.') > 0
+                ? type.substring(type.lastIndexOf('.') + 1)
+                : type;
+    }
+
+    /**
+     * Marks each variant of a oneOf or anyOf union with {@code isPlainVariant}, true when the
+     * variant is a bare class name, so an {@code is} test is legal for it (a generic type is
+     * erased). The names come from the shared walker.
+     *
+     * @param model the model whose composed variants to mark
+     */
+    static void markUnionVariantFlags(final CodegenModel model) {
         if (model.getComposedSchemas() == null) {
             return;
         }
-        final Set<String> taken = new HashSet<>();
-        nameVariants(model.getComposedSchemas().getOneOf(), taken);
-        nameVariants(model.getComposedSchemas().getAnyOf(), taken);
+        markPlainVariants(model.getComposedSchemas().getOneOf());
+        markPlainVariants(model.getComposedSchemas().getAnyOf());
     }
 
-    private static void nameVariants(
-            @Nullable final List<CodegenProperty> variants, final Set<String> taken) {
+    private static void markPlainVariants(@Nullable final List<CodegenProperty> variants) {
         if (variants == null) {
             return;
         }
         for (final CodegenProperty variant : variants) {
-            final String type = variant.dataType == null ? "Any" : variant.dataType;
-            final String simple = type.indexOf('<') < 0 && type.indexOf('.') > 0
-                    ? type.substring(type.lastIndexOf('.') + 1)
-                    : type;
-            final StringBuilder name = new StringBuilder();
-            for (final String word :
-                    simple.replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
-                if (!word.isEmpty()) {
-                    name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
-                }
-            }
-            String unique = name.length() == 0 ? "Value" : name.toString();
-            for (int n = 2; !taken.add(unique); n++) {
-                unique = name + String.valueOf(n);
-            }
-            variant.vendorExtensions.put("variantName", unique);
+            final String simple = simpleVariantType(variant);
             variant.vendorExtensions.put(
                     "isPlainVariant",
                     simple.matches("[A-Za-z_][A-Za-z0-9_]*") && !"Any".equals(simple));
-            variant.vendorExtensions.put(
-                    "accessorWraps",
-                    oneLineAccessorLength(unique, type) > KTLINT_MAX_LINE_LENGTH);
+        }
+    }
+
+    /**
+     * Marks each variant whose one-line {@code as<Variant>} accessor would pass the line limit
+     * ({@code accessorWraps}), from the name the shared walker gave it. ktlint cannot wrap a
+     * signature, so such an accessor is written with its return type on its own line.
+     */
+    private static void markAccessorWraps(final CodegenModel model) {
+        if (model.getComposedSchemas() == null) {
+            return;
+        }
+        for (final List<CodegenProperty> variants :
+                List.of(
+                        model.getComposedSchemas().getOneOf() == null
+                                ? List.<CodegenProperty>of()
+                                : model.getComposedSchemas().getOneOf(),
+                        model.getComposedSchemas().getAnyOf() == null
+                                ? List.<CodegenProperty>of()
+                                : model.getComposedSchemas().getAnyOf())) {
+            for (final CodegenProperty variant : variants) {
+                final String unique = String.valueOf(variant.vendorExtensions.get("variantName"));
+                final String type = variant.dataType == null ? "Any" : variant.dataType;
+                variant.vendorExtensions.put(
+                        "accessorWraps",
+                        oneLineAccessorLength(unique, type) > KTLINT_MAX_LINE_LENGTH);
+            }
         }
     }
 
@@ -2100,6 +2196,76 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     "ZonedDateTime");
 
     /**
+     * The Kotlin expression that compares two values of a nested byte-array type, such as
+     * {@code Map<String, List<ByteArray>>}, level by level: lists by size and element, maps by keys
+     * and value, byte arrays by content. {@code d} numbers the lambda variables of each level.
+     */
+    static String deepByteArrayEquals(final String type, final String a, final String b, final int d) {
+        final String t = type.trim();
+        if (t.equals("ByteArray")) {
+            return a + ".contentEquals(" + b + ")";
+        }
+        if (t.startsWith("List<") && t.endsWith(">")) {
+            final String x = "x" + d;
+            final String y = "y" + d;
+            return a + ".size == " + b + ".size && " + a + ".zip(" + b + ").all { (" + x + ", " + y
+                    + ") -> " + deepByteArrayEquals(t.substring(5, t.length() - 1), x, y, d + 1) + " }";
+        }
+        if (t.startsWith("Map<") && t.endsWith(">")) {
+            final String inner = t.substring(4, t.length() - 1);
+            final String value = inner.substring(topLevelComma(inner) + 1).trim();
+            final String k = "k" + d;
+            final String v = "v" + d;
+            return a + ".keys == " + b + ".keys && " + a + ".all { (" + k + ", " + v + ") -> "
+                    + deepByteArrayEquals(value, v, b + "[" + k + "]!!", d + 1) + " }";
+        }
+        return a + " == " + b;
+    }
+
+    /**
+     * The Kotlin expression that hashes one value of a nested byte-array type in the order
+     * {@link #deepByteArrayEquals} compares it. A map contributes an order-independent sum of its
+     * entries, which matches its key-based equality.
+     */
+    static String deepByteArrayHash(final String type, final String v, final int d) {
+        final String t = type.trim();
+        if (t.equals("ByteArray")) {
+            return v + ".contentHashCode()";
+        }
+        if (t.startsWith("List<") && t.endsWith(">")) {
+            final String acc = "acc" + d;
+            final String e = "e" + d;
+            return v + ".fold(0) { " + acc + ", " + e + " -> 31 * " + acc + " + "
+                    + deepByteArrayHash(t.substring(5, t.length() - 1), e, d + 1) + " }";
+        }
+        if (t.startsWith("Map<") && t.endsWith(">")) {
+            final String inner = t.substring(4, t.length() - 1);
+            final String value = inner.substring(topLevelComma(inner) + 1).trim();
+            final String k = "k" + d;
+            final String vv = "v" + d;
+            return v + ".entries.fold(0) { acc" + d + ", (" + k + ", " + vv + ") -> acc" + d
+                    + " + (31 * " + k + ".hashCode() + " + deepByteArrayHash(value, vv, d + 1) + ") }";
+        }
+        return v + ".hashCode()";
+    }
+
+    /** The index of the comma that separates a map's key type from its value type, outside brackets. */
+    private static int topLevelComma(final String inner) {
+        int depth = 0;
+        for (int i = 0; i < inner.length(); i++) {
+            final char c = inner.charAt(i);
+            if (c == '<') {
+                depth++;
+            } else if (c == '>') {
+                depth--;
+            } else if (c == ',' && depth == 0) {
+                return i;
+            }
+        }
+        return inner.length();
+    }
+
+    /**
      * Records the per-property equality strategy on {@code prop} and reports
      * whether the property forces hand-written {@code equals}/{@code hashCode}.
      *
@@ -2110,15 +2276,25 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final String dataType = prop.dataType == null ? "" : prop.dataType;
         final boolean byteArray = "ByteArray".equals(dataType);
         final boolean array = dataType.startsWith("Array<");
-        final boolean listByteArray =
-                dataType.startsWith("List<") && dataType.contains("ByteArray");
+        final boolean listByteArray = dataType.matches("List<ByteArray>");
         // A MAP whose values are byte arrays needs the same treatment as a
         // list of them. Kotlin's Map.equals compares values with ==, which
         // for ByteArray is identity, so two maps holding equal bytes under
         // equal keys would compare unequal. Compare per key instead.
-        final boolean mapByteArray = dataType.startsWith("Map<") && dataType.contains("ByteArray");
+        final boolean mapByteArray = dataType.matches("Map<[^,<>]+, ByteArray>");
+        // Any other shape that holds byte arrays (a list of maps, a map of lists, a list of
+        // lists) is compared and hashed by a recursive expression built from its type.
+        final boolean deepByteArray =
+                !byteArray && !array && !listByteArray && !mapByteArray && dataType.contains("ByteArray");
         prop.vendorExtensions.put("eqByteArray", byteArray || array);
         prop.vendorExtensions.put("eqListByteArray", listByteArray);
+        prop.vendorExtensions.put("eqDeepByteArray", deepByteArray);
+        if (deepByteArray) {
+            prop.vendorExtensions.put(
+                    "eqDeepEquals", deepByteArrayEquals(dataType, prop.name, "other." + prop.name, 1));
+            prop.vendorExtensions.put("eqDeepHash", deepByteArrayHash(dataType, prop.name, 1));
+            prop.vendorExtensions.put("eqDeepHashIt", deepByteArrayHash(dataType, "it", 1));
+        }
         prop.vendorExtensions.put("eqMapByteArray", mapByteArray);
         // BigDecimal.equals/hashCode depend on the scale (1.5 != 1.50), unlike
         // the decimal types of the other SDKs: compare by numeric value. A numeric
@@ -2152,6 +2328,7 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                 || array
                 || listByteArray
                 || mapByteArray
+                || deepByteArray
                 || decimal
                 || decimalList
                 || decimalSet
@@ -2177,6 +2354,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                markUnionVariantFlags(modelMap.getModel());
+                markAccessorWraps(modelMap.getModel());
+            }
+        }
         final Map<String, CodegenModel> bases = new HashMap<>();
         for (final ModelsMap models : result.values()) {
             for (final ModelMap modelMap : models.getModels()) {

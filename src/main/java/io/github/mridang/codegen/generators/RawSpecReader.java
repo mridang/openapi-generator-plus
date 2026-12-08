@@ -19,11 +19,13 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URI;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -249,6 +251,25 @@ public final class RawSpecReader {
             tuples.put(entry.getKey(), Json.mapper().convertValue(copy, Schema.class));
         }
         return tuples;
+    }
+
+    /**
+     * Returns the keys of the component schemas as the document written them, before the inliner
+     * adds any (#305). A key the document wrote is never renamed to make room for a generated one.
+     *
+     * @param location the path of the specification file, or null
+     * @return the component schema keys, empty when the document cannot be read
+     */
+    public static Set<String> componentNames(@Nullable final String location) {
+        final Set<String> names = new LinkedHashSet<>();
+        final JsonNode root = read(location);
+        final JsonNode schemas = root == null ? null : root.path("components").path("schemas");
+        if (schemas != null && schemas.isObject()) {
+            for (final Map.Entry<String, JsonNode> entry : schemas.properties()) {
+                names.add(entry.getKey());
+            }
+        }
+        return names;
     }
 
     /**

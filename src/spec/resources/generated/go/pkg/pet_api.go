@@ -296,6 +296,9 @@ type PetApiInterface interface {
 	RegisterPetWebhookWithHTTPInfo(ctx context.Context, petId int64, options *opts.RegisterPetWebhookOptions, callOptions ...RequestOption) (*ApiResult[any], error)
 	SchedulePetReminder(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) error
 	SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int64, options *opts.SchedulePetReminderOptions, petLabel *PetLabel, callOptions ...RequestOption) (*ApiResult[any], error)
+	SearchPetsByOwner(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*PetNotePage, error)
+	SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*ApiResult[PetNotePage], error)
+	SearchPetsByOwnerPages(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) *Paginator[string, string]
 	SetPetAvatar(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) error
 	SetPetAvatarWithHTTPInfo(ctx context.Context, petId int64, setPetAvatarRequest SetPetAvatarRequest, callOptions ...RequestOption) (*ApiResult[any], error)
 	SetPetAvatarJpeg(ctx context.Context, petId int64, body *BodySource, callOptions ...RequestOption) error
@@ -6052,6 +6055,224 @@ func (a *PetApi) SchedulePetReminderWithHTTPInfo(ctx context.Context, petId int6
 		RawBody:    response.Body,
 		Headers:    response.Headers,
 	}, nil
+}
+
+// SearchPetsByOwner Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the request.
+// param options: Options for query, header, form, and cookie parameters.
+// param callOptions: Per-call options: WithTimeout, WithHeaders, WithMaxRetries.
+// Example for `owner` — Example: Ada
+// Example for `tags` — Example: ["red","blue"]
+// Example for `ids` — Example: [1,2,3]
+//
+// GET /pet/search
+func (a *PetApi) SearchPetsByOwner(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (*PetNotePage, error) {
+	result, err := a.SearchPetsByOwnerWithHTTPInfo(ctx, options, callOptions...)
+	if err != nil {
+		return nil, err
+	}
+	/* A body-returning operation that receives no decodable body must surface
+	 * a typed ApiError rather than hand back a silent nil / zero-value,
+	 * matching the throw-on-empty canonical of the other SDKs. */
+	if result.Data == nil {
+		return nil, newEmptyBodyError("SearchPetsByOwner", result.StatusCode, result.RawBody, result.Headers)
+	}
+	return result.Data, nil
+}
+
+// SearchPetsByOwnerWithHTTPInfo performs the SearchPetsByOwner operation and returns the full API result.
+func (a *PetApi) SearchPetsByOwnerWithHTTPInfo(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) (_ *ApiResult[PetNotePage], callErr error) {
+	/* The call hook follows the call to its end, the decoding of the response
+	 * included: it is told how the call ended when this method returns. */
+	call := &callState{}
+	defer call.end(&callErr)
+	settings, err := newCallSettings(callOptions)
+	if err != nil {
+		return nil, err
+	}
+	if options == nil {
+		return nil, fmt.Errorf("%w: options are required when calling PetApi.SearchPetsByOwner", ErrMissingRequiredParameter)
+	}
+
+	if options.Owner == "" {
+		return nil, fmt.Errorf("%w '%s' when calling PetApi.SearchPetsByOwner", ErrMissingRequiredParameter, "owner")
+	}
+
+	path := "/pet/search"
+
+	queryParams := make(map[string]any)
+	/* Required query param: the Options field is a non-pointer value, so it is
+	 * always present (validated above) and serialized directly. */
+	{
+		styledValue, styledErr := serializeStyledChecked("owner", options.Owner, "query", "string", "", "form", true)
+		if styledErr != nil {
+			return nil, styledErr
+		}
+		queryParams["owner"] = maybeAllowReserved(styledValue, false)
+	}
+	if options != nil && options.Tags != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("tags", options.Tags, "query", "[]string", "multi", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["tags"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+	if options != nil && options.Ids != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("ids", options.Ids, "query", "[]int64", "multi", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["ids"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+	if options != nil && options.Owners != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("owners", options.Owners, "query", "[]Tag", "multi", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["owners"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+	if options != nil && options.Cursor != nil {
+		{
+			styledValue, styledErr := serializeStyledChecked("cursor", options.Cursor, "query", "string", "", "form", true)
+			if styledErr != nil {
+				return nil, styledErr
+			}
+			queryParams["cursor"] = maybeAllowReserved(styledValue, false)
+		}
+	}
+
+	headerParams := make(map[string]string)
+
+	var requestBody any
+
+	response, err := a.invokeApi(invokeApiParams{
+		ctx:          ctx,
+		settings:     settings,
+		operationID:  "searchPetsByOwner",
+		urlTemplate:  "/pet/search",
+		call:         call,
+		order:        []string{"owner", "tags", "ids", "owners", "cursor"},
+		method:       "GET",
+		path:         path,
+		queryParams:  queryParams,
+		headerParams: headerParams,
+		body:         requestBody,
+		accepts:      []string{"application/json"},
+		contentType:  "application/json",
+		returnType:   "PetNotePage",
+		auth:         nil,
+		schemes:      []string{"petStoreBearer"},
+		schemeGroups: [][]string{{"petStoreBearer"}},
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	var data PetNotePage
+	/* dataPtr stays nil when the response carried no body, so the convenience
+	 * method can distinguish "no content" from a zero-valued struct and raise
+	 * the typed empty-body ApiError (convenience-empty-body-handling). */
+	var dataPtr *PetNotePage
+	if response.Body != "" {
+		respContentType := response.Headers.Get("content-type")
+		isJSON := respContentType == "" || newHeaderSelector().isJSONMIME(respContentType)
+		if isJSON {
+			/* A bare JSON null is an absent body, not a value to decode: decoding
+			 * it would fabricate a default-valued model (or trip the model's
+			 * required-field check). Leave dataPtr nil so the convenience method
+			 * raises the empty-body ApiError like the other SDKs. */
+			if isJSONNull([]byte(response.Body)) {
+				return &ApiResult[PetNotePage]{
+					StatusCode: response.StatusCode,
+					Data:       nil,
+					RawBody:    response.Body,
+					Headers:    response.Headers,
+				}, nil
+			}
+			if bytesPtr, isBytes := any(&data).(*[]byte); isBytes && looksLikeJSONDocument(response.Body) {
+				/* A binary operation answered with a JSON document (content
+				 * negotiation): the caller gets its raw bytes. */
+				*bytesPtr = []byte(response.Body)
+			} else if err := deserialize([]byte(response.Body), &data); err != nil {
+				return nil, attachResponseContext(err, response, "GET", path)
+			}
+		} else if bytesPtr, ok := any(&data).(*[]byte); ok {
+			/* Binary return type: the transport base64-encoded the body so it
+			 * could be carried in ApiHttpResponse.Body (a string); decode it back
+			 * to the original raw bytes for the caller. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*bytesPtr = decoded
+		} else if strPtr, ok := any(&data).(*string); ok && newHeaderSelector().isTextMIME(respContentType) {
+			/* A string return type with a text-class Content-Type (for example
+			 * text/plain): the transport kept the text as-is, so hand it back
+			 * verbatim. */
+			*strPtr = response.Body
+		} else if strPtr, ok := any(&data).(*string); ok && !isTextContentType(respContentType) && respContentType != "" {
+			/* A string return type under a binary Content-Type: the transport
+			 * carried the body as base64 text, which is an internal detail (D107);
+			 * the caller gets the decoded body. */
+			decoded, decErr := decodeBinaryResponse(response.Body)
+			if decErr != nil {
+				return nil, attachResponseContext(decErr, response, "GET", path)
+			}
+			*strPtr = string(decoded)
+		} else {
+			/* Any other non-JSON Content-Type on a non-binary return type is a
+			 * contract violation: never a zero-valued model with a nil error. */
+			return nil, attachResponseContext(newSerializationError(fmt.Sprintf("unexpected response Content-Type '%s' for PetApi.SearchPetsByOwner: expected a JSON body", newHeaderSelector().mediaType(respContentType)), nil), response, "GET", path)
+		}
+		dataPtr = &data
+	}
+
+	return &ApiResult[PetNotePage]{
+		StatusCode: response.StatusCode,
+		Data:       dataPtr,
+		RawBody:    response.Body,
+		Headers:    response.Headers,
+	}, nil
+}
+
+// SearchPetsByOwnerPages Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+//
+// It returns the items as a lazy *Paginator: no request is sent until you first
+// range over its items or pages, and each next page is requested only when you
+// ask for more. Every page is an ordinary call of SearchPetsByOwnerWithHTTPInfo, with
+// the same options on each page.
+// The value of the Cursor option is where the list starts, and the page after
+// each one is requested with the Following it returned.
+//
+// param ctx: Context for cancellation and deadlines; cancelling it aborts the page request in flight.
+// param options: Options for query, header, form, and cookie parameters; they are repeated on every page.
+// param callOptions: Per-call options, applied to every page request.
+//
+// GET /pet/search
+func (a *PetApi) SearchPetsByOwnerPages(ctx context.Context, options *opts.SearchPetsByOwnerOptions, callOptions ...RequestOption) *Paginator[string, string] {
+	var base opts.SearchPetsByOwnerOptions
+	if options != nil {
+		base = *options
+	}
+	return newCursorPaginator(base.Cursor, "/pet/search",
+		func(cursor *string) (*ApiResult[PetNotePage], error) {
+			page := base
+			page.Cursor = cursor
+			return a.SearchPetsByOwnerWithHTTPInfo(ctx, &page, callOptions...)
+		},
+		func(body PetNotePage) []string {
+			return pageItems[string](body.Rows)
+		},
+		func(_ *string, body PetNotePage) *string {
+			return pageCursor[string](body.Following)
+		})
 }
 
 // SetPetAvatar Set the pet's profile photo

@@ -1,6 +1,8 @@
 package io.github.mridang.codegen.generators.dart;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,6 +39,12 @@ import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
 
 class BetterDartCodegenTest {
+
+  @Test
+  @DisplayName("a property may not share the name of its model (#308)")
+  void memberMayNotShareItsTypeName() {
+    assertThat(new BetterDartCodegen().memberMayShareTypeName()).isFalse();
+  }
 
   @Test
   void escapesQuoteDollarAndBackslashInAnApiKeyName() {
@@ -628,6 +636,76 @@ class BetterDartCodegenTest {
   }
 
   @Test
+  void anInlineEnumArrayCopiedIntoAnAllOfModelKeepsTheNameOfItsOwnModel(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.0.0\n"
+            + "info:\n  title: Modes\n  version: '1'\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n"
+            + "    Tagged:\n      type: object\n      properties:\n        modes:\n"
+            + "          type: array\n          items:\n            type: string\n"
+            + "            enum: [low, high]\n"
+            + "    Wrapper:\n      type: object\n      properties:\n        inner:\n"
+            + "          allOf:\n            - $ref: '#/components/schemas/Tagged'\n"
+            + "            - type: object\n              properties:\n"
+            + "                extra: {type: string}\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "modes", "skipFormatter", "true"), out, spec.toString());
+    final String tagged = Files.readString(out.resolve("lib/src/models/tagged.dart"));
+    assertThat(tagged).contains("TaggedModesEnum.fromJson(e as String)");
+    assertThat(tagged).doesNotContain("WrapperInner");
+  }
+
+  @Test
+  void aOneOfWithAStringVariantDecodesItBeforeTheMapGuard(@TempDir final Path dir)
+      throws IOException {
+    final Path spec = dir.resolve("openapi.yaml");
+    Files.writeString(
+        spec,
+        "openapi: 3.0.0\n"
+            + "info:\n  title: Labels\n  version: '1'\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n"
+            + "    LabelOrNote:\n      oneOf:\n"
+            + "        - type: string\n"
+            + "        - $ref: '#/components/schemas/Note'\n"
+            + "    Note:\n      type: object\n      properties:\n        text: {type: string}\n");
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate(
+        "dart-plus", Map.of("packageName", "labels", "skipFormatter", "true"), out, spec.toString());
+    final String union = Files.readString(out.resolve("lib/src/models/label_or_note.dart"));
+    assertThat(union).doesNotContain("String.fromJson");
+    assertThat(union).contains("LabelOrNote(((Object? e) => e as String)(json))");
+    assertThat(union.indexOf("e as String)(json)"))
+        .isLessThan(union.indexOf("json is! Map<String, dynamic>"));
+  }
+
+  @Test
+  void aScalarVariantIsDecodedFromItsJsonValueNotThroughFromJson() {
+    final CodegenProperty text = new CodegenProperty();
+    text.dataType = "String";
+    text.isPrimitiveType = true;
+
+    assertThat(BetterDartCodegen.isScalarVariant(text)).isTrue();
+    assertThat(BetterDartCodegen.variantDecode(text)).isEqualTo("((Object? e) => e as String)(json)");
+  }
+
+  @Test
+  void aReferencedEnumVariantIsDecodedThroughItsOwnFromJsonWithAStringValue() {
+    final CodegenProperty status = new CodegenProperty();
+    status.dataType = "Status";
+    status.isEnumRef = true;
+
+    assertThat(BetterDartCodegen.isScalarVariant(status)).isTrue();
+    assertThat(BetterDartCodegen.variantDecode(status))
+        .isEqualTo("((Object? e) => Status.fromJson(e as String))(json)");
+  }
+
+  @Test
   void aOneOfWithADiscriminatorButNoMappingDeclaresNoPrivateConstructor(@TempDir final Path dir)
       throws IOException {
     final Path spec = dir.resolve("openapi.yaml");
@@ -664,7 +742,7 @@ class BetterDartCodegenTest {
             + "components:\n  schemas:\n"
             + "    Cell:\n      type: object\n      required: [v]\n"
             + "      properties:\n        v: {type: string}\n"
-            + "    Page:\n      type: object\n      required: [data]\n"
+            + "    Listing:\n      type: object\n      required: [data]\n"
             + "      properties:\n"
             + "        data:\n          type: array\n          items:\n"
             + "            type: object\n            additionalProperties:\n"
@@ -675,11 +753,11 @@ class BetterDartCodegenTest {
     final Path out = dir.resolve("out");
     ProbeGenerator.generate(
         "dart-plus", Map.of("packageName", "rows", "skipFormatter", "true"), out, spec.toString());
-    final String page = Files.readString(out.resolve("lib/src/models/page.dart"));
-    assertThat(page).doesNotContain("data.map((e) => e.toJson())");
-    assertThat(page).doesNotContain("extra?.map((e) => e.toJson())");
-    assertThat(page).contains("wireJson(data)");
-    assertThat(page).contains("wireJson(extra)");
+    final String listing = Files.readString(out.resolve("lib/src/models/listing.dart"));
+    assertThat(listing).doesNotContain("data.map((e) => e.toJson())");
+    assertThat(listing).doesNotContain("extra?.map((e) => e.toJson())");
+    assertThat(listing).contains("wireJson(data)");
+    assertThat(listing).contains("wireJson(extra)");
   }
 
   @Test
@@ -1043,5 +1121,75 @@ class BetterDartCodegenTest {
         Files.readString(Path.of("src/spec/resources/generated/dart/lib/src/models/stock_item.dart"));
     assertThat(model).contains("as String)");
     assertThat(model).doesNotContain("as )");
+  }
+
+  @Test
+  void fileIsAlwaysThePrefixedDartIoFile() {
+    BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals(Map.of("File", "io.File"), codegen.shadowableBuiltinTypes());
+    assertTrue(codegen.alwaysQualifyBuiltinTypes());
+  }
+
+    @Test
+    @DisplayName("square brackets in dartdoc prose are escaped, a Markdown link is kept")
+    void dartdocBracketsAreEscapedButLinksAreKept() {
+        final BetterDartCodegen codegen = new BetterDartCodegen();
+        assertEquals("holds ^\\[a-z\\]+$", codegen.escapeDocCommentLine("holds ^[a-z]+$"));
+        assertEquals("see [the docs](https://example.com)",
+                codegen.escapeDocCommentLine("see [the docs](https://example.com)"));
+    }
+
+  @Test
+  @DisplayName("a model named Page takes the model suffix, because the SDK's pagination Page is a type")
+  void aModelNamedPageGetsTheSuffix() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals("PageModel", codegen.toModelName("Page"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
+
+  @Test
+  @DisplayName("a property named like a Dart built-in type takes the escape, so the type still resolves")
+  void aPropertyNamedLikeABuiltInTypeIsEscaped() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals("double_", codegen.toVarName("double"));
+    assertEquals("bool_", codegen.toVarName("bool"));
+    assertEquals("num_", codegen.toVarName("num"));
+    assertEquals("widget", codegen.toVarName("widget"));
+  }
+
+  @Test
+  @DisplayName("an untyped map variant of a union is free-form, so it takes the raw payload")
+  void anUntypedMapVariantIsFreeForm() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    final org.openapitools.codegen.CodegenProperty untyped =
+        new org.openapitools.codegen.CodegenProperty();
+    untyped.isMap = true;
+    untyped.dataType = "Map<String, Object>";
+    assertTrue(codegen.isFreeFormUnionVariant(untyped));
+    final org.openapitools.codegen.CodegenProperty typed =
+        new org.openapitools.codegen.CodegenProperty();
+    typed.isMap = true;
+    typed.dataType = "Map<String, String>";
+    assertFalse(codegen.isFreeFormUnionVariant(typed));
+  }
+
+  @Test
+  @DisplayName("a property named like a type the model body uses takes a suffix")
+  void aPropertyNamedLikeATypeIsRenamed() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("int", new io.swagger.v3.oas.models.media.IntegerSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterDartCodegen().fromModel("Counter", schema);
+    assertEquals("int2", model.vars.get(0).name);
+    assertEquals("int", model.vars.get(0).baseName);
+  }
+
+  @Test
+  @DisplayName("an enum constant named like a member every Dart enum inherits takes a suffix")
+  void anEnumConstantNamedLikeAnInheritedMemberGetsASuffix() {
+    final BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals("index2", codegen.toEnumVarName("index", "string"));
+    assertEquals("create", codegen.toEnumVarName("create", "string"));
   }
 }

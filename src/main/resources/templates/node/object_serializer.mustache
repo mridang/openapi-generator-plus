@@ -1163,6 +1163,7 @@ export class ObjectSerializer {
           value !== null &&
           typeof value === 'object' &&
           !Array.isArray(value) &&
+          Object.getPrototypeOf(value) !== Object.prototype &&
           'actualInstance' in (value as Record<string, unknown>) &&
           !('__isAnyOfComposite' in (value as Record<string, unknown>))
         ) {

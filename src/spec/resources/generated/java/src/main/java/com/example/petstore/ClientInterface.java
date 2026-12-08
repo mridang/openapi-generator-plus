@@ -11,10 +11,12 @@
 package com.example.petstore;
 
 import com.example.petstore.api.AdoptionsApiInterface;
+import com.example.petstore.api.DocumentsApiInterface;
 import com.example.petstore.api.HealthApiInterface;
 import com.example.petstore.api.PetApiInterface;
 import com.example.petstore.api.ProblemsApiInterface;
 import com.example.petstore.api.StoreApiInterface;
+import com.example.petstore.api.TasksApiInterface;
 
 /**
  * ClientInterface is the contract of {@link Client}: every API group typed as its group interface,
@@ -30,6 +32,13 @@ public interface ClientInterface extends AutoCloseable {
    * @return the group
    */
   AdoptionsApiInterface getAdoptions();
+
+  /**
+   * Returns the API operations of the DocumentsApi group.
+   *
+   * @return the group
+   */
+  DocumentsApiInterface getDocuments();
 
   /**
    * Returns the API operations of the HealthApi group.
@@ -58,6 +67,13 @@ public interface ClientInterface extends AutoCloseable {
    * @return the group
    */
   StoreApiInterface getStore();
+
+  /**
+   * Returns the API operations of the TasksApi group.
+   *
+   * @return the group
+   */
+  TasksApiInterface getTasks();
 
   /** Closes the client; a fake client has nothing to release. */
   @Override

@@ -203,6 +203,14 @@ internal static class ConstraintValidator
             ValidatePriceBounds(priceBoundsModel, prefix);
             return;
         }
+        if (
+            value is global::PetstoreClient.Models.WireNameShapes wireNameShapesModel
+            && value.GetType() == typeof(global::PetstoreClient.Models.WireNameShapes)
+        )
+        {
+            ValidateWireNameShapes(wireNameShapesModel, prefix);
+            return;
+        }
     }
 
     internal static void ValidateItems<T>(IEnumerable<T>? items, string prefix, string name)
@@ -407,6 +415,20 @@ internal static class ConstraintValidator
     )
     {
         ExclusiveMinimum((double?)model.Amount, 0.0, prefix, "amount", "must be greater than 0");
+    }
+
+    private static void ValidateWireNameShapes(
+        global::PetstoreClient.Models.WireNameShapes model,
+        string prefix
+    )
+    {
+        Pattern(
+            model.Code,
+            "^[a-zA-Z-._%+-]+$",
+            prefix,
+            "code",
+            "must match the pattern ^[a-zA-Z-._%+-]+$"
+        );
     }
 
     private static ArgumentException Refused(string prefix, string name, string message)

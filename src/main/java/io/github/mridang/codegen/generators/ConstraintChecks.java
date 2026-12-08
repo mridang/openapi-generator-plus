@@ -103,6 +103,9 @@ public final class ConstraintChecks {
                 }
                 final Map<String, Object> view = new HashMap<>();
                 view.put("prop", prop);
+                // The escaped wire name (vendorExtensions.wireLiteral) lives on the property; the view must expose
+                // it, or a template reading it resolves up to the enclosing model and prints nothing.
+                view.put("vendorExtensions", prop.vendorExtensions);
                 view.put("name", prop.name);
                 view.put("baseName", prop.baseName);
                 view.put("getter", prop.getter);

@@ -55,6 +55,7 @@ import com.example.petstore.api.options.ReadPetAsMachineOptions
 import com.example.petstore.api.options.RecordPetCatalogEntryOptions
 import com.example.petstore.api.options.RegisterPetWebhookOptions
 import com.example.petstore.api.options.SchedulePetReminderOptions
+import com.example.petstore.api.options.SearchPetsByOwnerOptions
 import com.example.petstore.api.options.SetPetAvatarJpegOptions
 import com.example.petstore.api.options.SetPetAvatarOptions
 import com.example.petstore.api.options.SetPetAvatarPngOptions
@@ -630,6 +631,18 @@ interface PetApiInterface {
         options: SchedulePetReminderOptions,
         petLabel: PetLabel? = null,
     ): ApiResult<Unit>
+
+    /** The `searchPetsByOwner` operation. */
+    suspend fun searchPetsByOwner(options: SearchPetsByOwnerOptions): PetNotePage
+
+    /** The `searchPetsByOwner` operation with its status code, headers and body. */
+    suspend fun searchPetsByOwnerWithHttpInfo(options: SearchPetsByOwnerOptions): ApiResult<PetNotePage>
+
+    /**
+     * The `searchPetsByOwner` operation as a lazy [Paginator]: nothing is sent until you collect its
+     * items or its pages, and each page is an ordinary call of [searchPetsByOwnerWithHttpInfo].
+     */
+    fun searchPetsByOwnerPages(options: SearchPetsByOwnerOptions): Paginator<String, String>
 
     /** The `setPetAvatar` operation. */
     suspend fun setPetAvatar(

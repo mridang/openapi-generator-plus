@@ -32,7 +32,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         public Uri? LastUrl { get; private set; }
         public int CallCount { get; private set; }
 
-        public Task<ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -42,13 +42,13 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
             CallCount++;
             LastUrl = url;
             LastBody = body?.ToString();
-            return Task.FromResult(_responses.Dequeue());
+            return global::System.Threading.Tasks.Task.FromResult(_responses.Dequeue());
         }
     }
 
     private sealed class FailingApiClient(Exception failure) : IApiClient
     {
-        public Task<ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -165,7 +165,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         DisplayName = "APKCE code verifier is sent only with the first code exchange never with a refresh"
     )]
     [Trait("bhv", "auth020")]
-    public async Task APKCECodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh()
+    public async global::System.Threading.Tasks.Task APKCECodeVerifierIsSentOnlyWithTheFirstCodeExchangeNeverWithARefresh()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -204,7 +204,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         DisplayName = "the authorization url carries APKCES 256 challenge that the code exchange proves"
     )]
     [Trait("bhv", "authoauthtwoauthcode023")]
-    public async Task TheAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves()
+    public async global::System.Threading.Tasks.Task TheAuthorizationUrlCarriesAPKCES256ChallengeThatTheCodeExchangeProves()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -227,7 +227,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "a code exchange without a built authorization url sends no code verifier")]
     [Trait("bhv", "authoauthtwoauthcode001")]
-    public async Task ACodeExchangeWithoutABuiltAuthorizationUrlSendsNoCodeVerifier()
+    public async global::System.Threading.Tasks.Task ACodeExchangeWithoutABuiltAuthorizationUrlSendsNoCodeVerifier()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -241,7 +241,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "every authorization URL starts a new verifier")]
     [Trait("bhv", "authoauthtwoauthcode009")]
-    public async Task EveryAuthorizationURLStartsANewVerifier()
+    public async global::System.Threading.Tasks.Task EveryAuthorizationURLStartsANewVerifier()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -271,7 +271,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         DisplayName = "invalidate access token drops the access token and keeps the refresh token"
     )]
     [Trait("bhv", "authoauthtwoauthcode016")]
-    public async Task InvalidateAccessTokenDropsTheAccessTokenAndKeepsTheRefreshToken()
+    public async global::System.Threading.Tasks.Task InvalidateAccessTokenDropsTheAccessTokenAndKeepsTheRefreshToken()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -297,7 +297,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "exchanging a code discards any refresh token previously held")]
     [Trait("bhv", "auth053")]
-    public async Task ExchangingACodeDiscardsAnyRefreshTokenPreviouslyHeld()
+    public async global::System.Threading.Tasks.Task ExchangingACodeDiscardsAnyRefreshTokenPreviouslyHeld()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -325,7 +325,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "exchanges code with correct grant type")]
     [Trait("bhv", "authoauthtwoauthcode012")]
-    public async Task ExchangesCodeWithCorrectGrantType()
+    public async global::System.Threading.Tasks.Task ExchangesCodeWithCorrectGrantType()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -354,7 +354,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "exchange code rejects empty code")]
     [Trait("bhv", "authoauthtwoauthcode010")]
-    public async Task ExchangeCodeRejectsEmptyCode()
+    public async global::System.Threading.Tasks.Task ExchangeCodeRejectsEmptyCode()
     {
         // oauth-exchangecode-no-empty-code-guard: an empty/whitespace
         // authorization code is a precondition error and must be rejected
@@ -377,7 +377,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "exchange code rejects whitespace only code")]
     [Trait("bhv", "authoauthtwoauthcode011")]
-    public async Task ExchangeCodeRejectsWhitespaceOnlyCode()
+    public async global::System.Threading.Tasks.Task ExchangeCodeRejectsWhitespaceOnlyCode()
     {
         // oauth-exchangecode-no-empty-code-guard: a whitespace-only code is
         // distinct from the empty-string case and must also be rejected before
@@ -393,7 +393,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "includes refresh token on refresh")]
     [Trait("bhv", "authoauthtwoauthcode015")]
-    public async Task IncludesRefreshTokenOnRefresh()
+    public async global::System.Threading.Tasks.Task IncludesRefreshTokenOnRefresh()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -416,7 +416,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "when the first code exchange fails no session is recorded")]
     [Trait("bhv", "auth028")]
-    public async Task WhenTheFirstCodeExchangeFailsNoSessionIsRecorded()
+    public async global::System.Threading.Tasks.Task WhenTheFirstCodeExchangeFailsNoSessionIsRecorded()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"invalid_grant\"}", statusCode: 400);
@@ -438,7 +438,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         DisplayName = "a transport failure during the code exchange reaches the caller as the same error"
     )]
     [Trait("bhv", "misc028")]
-    public async Task ATransportFailureDuringTheCodeExchangeReachesTheCallerAsTheSameError()
+    public async global::System.Threading.Tasks.Task ATransportFailureDuringTheCodeExchangeReachesTheCallerAsTheSameError()
     {
         var failure = new NetworkException("connection reset");
         var auth = CreateAuthenticator();
@@ -452,7 +452,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "throws before exchange code called")]
     [Trait("bhv", "authoauthtwoauthcode027")]
-    public async Task ThrowsBeforeExchangeCodeCalled()
+    public async global::System.Threading.Tasks.Task ThrowsBeforeExchangeCodeCalled()
     {
         var auth = CreateAuthenticator();
 
@@ -473,7 +473,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "auth headers before exchange returns recoverable error")]
     [Trait("bhv", "authoauthtwoauthcode003")]
-    public async Task AuthHeadersBeforeExchangeReturnsRecoverableError()
+    public async global::System.Threading.Tasks.Task AuthHeadersBeforeExchangeReturnsRecoverableError()
     {
         var auth = CreateAuthenticator();
 
@@ -591,7 +591,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         "https://App.Example.com:443/cb",
         "redirect_uri=https%3A%2F%2FApp.Example.com%3A443%2Fcb"
     )]
-    public async Task CodeExchangeProvesTheChallengeOfTheAuthorizationUrl(
+    public async global::System.Threading.Tasks.Task CodeExchangeProvesTheChallengeOfTheAuthorizationUrl(
         string redirect,
         string expected
     )
@@ -664,7 +664,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         DisplayName = "the code exchange body keeps tilde literal and percent encodes reserved punctuation"
     )]
     [Trait("bhv", "authoauthtwoauthcode017")]
-    public async Task TheCodeExchangeBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
+    public async global::System.Threading.Tasks.Task TheCodeExchangeBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -692,7 +692,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "the code exchange goes to token url and the refresh grant to refresh url")]
     [Trait("bhv", "authoauthtwoauthcode024")]
-    public async Task TheCodeExchangeGoesToTokenUrlAndTheRefreshGrantToRefreshUrl()
+    public async global::System.Threading.Tasks.Task TheCodeExchangeGoesToTokenUrlAndTheRefreshGrantToRefreshUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -719,7 +719,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "without a refresh url the refresh grant also goes to token url")]
     [Trait("bhv", "authoauthtwopassword020")]
-    public async Task WithoutARefreshUrlTheRefreshGrantAlsoGoesToTokenUrl()
+    public async global::System.Threading.Tasks.Task WithoutARefreshUrlTheRefreshGrantAlsoGoesToTokenUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -736,7 +736,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "the refresh grant carries the client credentials")]
     [Trait("bhv", "authoauthtwoauthcode026")]
-    public async Task TheRefreshGrantCarriesTheClientCredentials()
+    public async global::System.Threading.Tasks.Task TheRefreshGrantCarriesTheClientCredentials()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -755,7 +755,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "a rejected refresh surfaces OAuth2 server exception after one POST")]
     [Trait("bhv", "authoauthtwoauthcode002")]
-    public async Task ARejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST()
+    public async global::System.Threading.Tasks.Task ARejectedRefreshSurfacesOAuth2ServerExceptionAfterOnePOST()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -774,7 +774,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "second exchange code sends the new code")]
     [Trait("bhv", "authoauthtwoauthcode021")]
-    public async Task SecondExchangeCodeSendsTheNewCode()
+    public async global::System.Threading.Tasks.Task SecondExchangeCodeSendsTheNewCode()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -804,7 +804,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "second exchange without refresh token drops the old refresh token")]
     [Trait("bhv", "authoauthtwoauthcode022")]
-    public async Task SecondExchangeWithoutRefreshTokenDropsTheOldRefreshToken()
+    public async global::System.Threading.Tasks.Task SecondExchangeWithoutRefreshTokenDropsTheOldRefreshToken()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -825,7 +825,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "failed exchange keeps the previous session")]
     [Trait("bhv", "authoauthtwoauthcode013")]
-    public async Task FailedExchangeKeepsThePreviousSession()
+    public async global::System.Threading.Tasks.Task FailedExchangeKeepsThePreviousSession()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -849,7 +849,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         DisplayName = "auth headers before the code exchange fail naming the exchange call to make first"
     )]
     [Trait("bhv", "authoauthtwoauthcode030")]
-    public async Task AuthHeadersBeforeTheCodeExchangeFailNamingTheExchangeCallToMakeFirst()
+    public async global::System.Threading.Tasks.Task AuthHeadersBeforeTheCodeExchangeFailNamingTheExchangeCallToMakeFirst()
     {
         var auth = CreateAuthenticator();
 
@@ -862,7 +862,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
 
     [Fact(DisplayName = "the authorization code exchange body uses a fixed parameter order")]
     [Trait("bhv", "authoauthtwoauthcode032")]
-    public async Task TheAuthorizationCodeExchangeBodyUsesAFixedParameterOrder()
+    public async global::System.Threading.Tasks.Task TheAuthorizationCodeExchangeBodyUsesAFixedParameterOrder()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -890,7 +890,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         Assert.Contains("scope=read%20write", url, StringComparison.Ordinal);
     }
 
-    private static async Task<string> ExchangedVerifierAsync()
+    private static async global::System.Threading.Tasks.Task<string> ExchangedVerifierAsync()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -907,7 +907,7 @@ public class OAuth2AuthorizationCodeAuthenticatorTest
         DisplayName = "a generated PKCE verifier is 43 unreserved characters and differs on every call"
     )]
     [Trait("bhv", "misc077")]
-    public async Task AGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEveryCall()
+    public async global::System.Threading.Tasks.Task AGeneratedPKCEVerifierIs43UnreservedCharactersAndDiffersOnEveryCall()
     {
         string first = await ExchangedVerifierAsync();
         string second = await ExchangedVerifierAsync();

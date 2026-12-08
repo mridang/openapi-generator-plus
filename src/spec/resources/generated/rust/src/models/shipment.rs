@@ -10,7 +10,7 @@
  */
 
 /// Shipment is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 pub struct Shipment {
     #[serde(rename = "kind")]
     pub kind: String,

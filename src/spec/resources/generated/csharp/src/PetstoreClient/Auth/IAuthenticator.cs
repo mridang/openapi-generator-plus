@@ -34,9 +34,9 @@ public interface IAuthenticator
     /// The default implementation wraps the synchronous
     /// <see cref="GetAuthHeaders"/> for back-compat with non-OAuth schemes.
     /// </summary>
-    Task<Dictionary<string, string>> GetAuthHeadersAsync()
+    global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync()
     {
-        return Task.FromResult(GetAuthHeaders());
+        return global::System.Threading.Tasks.Task.FromResult(GetAuthHeaders());
     }
 
     /// <summary>
@@ -46,7 +46,9 @@ public interface IAuthenticator
     /// cancelled call stops that request.
     /// </summary>
     /// <param name="cancellationToken">Cancels the work done to obtain the headers.</param>
-    Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
+    global::System.Threading.Tasks.Task<Dictionary<string, string>> GetAuthHeadersAsync(
+        CancellationToken cancellationToken
+    )
     {
         return GetAuthHeadersAsync();
     }

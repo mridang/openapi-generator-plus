@@ -58,7 +58,7 @@ public final class ByteStream: AsyncSequence, @unchecked Sendable {
                 throw error
             }
             guard let chunk = chunk else {
-                if Task.isCancelled {
+                if {{builtin.Task}}.isCancelled {
                     owner.close()
                     throw CancellationError()
                 }

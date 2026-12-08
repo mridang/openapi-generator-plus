@@ -109,12 +109,12 @@ public struct Order: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(id), forKey: .id)
-    try container.encodeIfPresent(ObjectSerializer.ordered(petId), forKey: .petId)
-    try container.encodeIfPresent(ObjectSerializer.ordered(quantity), forKey: .quantity)
-    try container.encodeIfPresent(trackingId?.uuidString.lowercased(), forKey: .trackingId)
-    try container.encodeIfPresent(ObjectSerializer.ordered(shipDate), forKey: .shipDate)
-    try container.encodeIfPresent(ObjectSerializer.ordered(status), forKey: .status)
-    try container.encodeIfPresent(ObjectSerializer.ordered(complete), forKey: .complete)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.id), forKey: .id)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.petId), forKey: .petId)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.quantity), forKey: .quantity)
+    try container.encodeIfPresent(self.trackingId?.uuidString.lowercased(), forKey: .trackingId)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.shipDate), forKey: .shipDate)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.status), forKey: .status)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.complete), forKey: .complete)
   }
 }

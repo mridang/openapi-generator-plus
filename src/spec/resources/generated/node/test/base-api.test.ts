@@ -5952,6 +5952,7 @@ describe("BaseApi paged lists", () => {
       "listPetOffsetsPages",
       "listPetPageNumbersPages",
       "listPetsAfterPages",
+      "searchPetsByOwnerPages",
     ]);
     expect(typeof api.listPetMatches).toBe("function");
   });

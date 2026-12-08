@@ -571,7 +571,7 @@ import Testing
     let quickstart = try rootFile("examples/quickstart.swift")
     #expect(quickstart.contains("import PetstoreClient"))
     #expect(quickstart.contains("Client.withToken(host: host, accessToken: token)"))
-    #expect(quickstart.contains("client.health.pingHealth("))
+    #expect(quickstart.contains("client.documents.searchDocuments("))
     #expect(quickstart.contains("client.close()"))
   }
 
@@ -624,24 +624,28 @@ import Testing
     let models: [String] = [
       "Account", "Adoption", "AdoptionOutcome", "AdoptionResult", "Allowance", "AllowanceTier",
       "ApiResponse", "ApprovedAdoption", "AttachPetFilesRequest", "Audit", "Availability",
-      "BinaryVault", "Blobs", "Bucket", "Car", "Category", "Circle", "Color", "Counters",
-      "Coverage", "Defaults", "DefaultsMeasure", "Department", "DryFood", "EdgeCases", "Employee",
-      "Freeform", "FulfilmentState", "GeoPoint", "LabelFilter", "LabelMatch", "LabelNot", "Ledger",
-      "Letter", "LetterRoute", "Medication", "MemberNotFound", "Memo", "Metadata", "ModelError",
-      "ModelResult", "Moments", "NativeValues", "NullableContainers", "Order", "Packet", "Parcel",
-      "Pet", "PetAfterPage", "PetArchivePage", "PetCatalogPage", "PetCriteria", "PetEventPage",
-      "PetFood", "PetLabel", "PetMatchPage", "PetNextUrlPage", "PetNotePage", "PetOffsetPage",
-      "PetPageNumberPage", "PetPassport", "PetStoreCatalogEntryBatchOfRevisionHistoryEntries",
+      "BinaryVault", "Blobs", "Bucket", "Car", "Category", "Circle", "ClientErrorModel", "Color",
+      "ConflictErrorModel", "Counters", "Coverage", "Defaults", "DefaultsMeasure", "Department",
+      "DocumentShapes", "DryFood", "EdgeCases", "Employee", "File", "Freeform", "FulfilmentState",
+      "GeoPoint", "Label", "LabelFilter", "LabelMatch", "LabelNot", "LabelOrNote", "Ledger",
+      "Letter", "LetterRoute", "Measurement", "Medication", "MemberNotFound", "Memo", "Metadata",
+      "ModelError", "ModelResult", "Moments", "NativeValues", "NestedMapHolder", "Note",
+      "NullableContainers", "NumberChoice", "Order", "Packet", "Parcel", "Pet", "PetAfterPage",
+      "PetArchivePage", "PetCatalogPage", "PetCriteria", "PetEventPage", "PetFood", "PetLabel",
+      "PetMatchPage", "PetNextUrlPage", "PetNotePage", "PetOffsetPage", "PetPageNumberPage",
+      "PetPassport", "PetStoreCatalogEntryBatchOfRevisionHistoryEntries",
       "PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields",
       "PetTreatment", "PetWithOwner", "Photo", "PhotoMetadata", "PhotoMetadataLocation",
       "PostNoteRequest", "PriceBounds", "Priority", "ProjectNotFound", "Rank", "Reading",
       "ReadingInlineLevel", "ReadingLevel", "ReadingShape", "Reference", "RejectedAdoption",
       "RejectedRequest", "RequiredNullable", "Reservation", "ReservationReceipt",
-      "ReserveStockResponse", "ReservedWordFields", "ReservedWordRequired", "Roster", "Sensors",
-      "Separator", "SetPetAvatarRequest", "SetPetAvatarThumbnailRequest", "Shape", "Shipment",
-      "Sparse", "Square", "Stage", "StateConflict", "StockItem", "StrictTag", "Subscription",
-      "Surgery", "Swatch", "Tag", "Tally", "Tier", "TreatmentChoice", "TreatmentRecord", "TreeNode",
-      "Truck", "UnexpectedFailure", "UpstreamFailure", "Vehicle", "WetFood",
+      "ReserveStockResponse", "ReservedWordFields", "ReservedWordRequired", "RetentionLength",
+      "Roster", "Sensors", "Separator", "SetPetAvatarRequest", "SetPetAvatarThumbnailRequest",
+      "Shape", "Shipment", "Slot", "SlotChoice", "SlotChoice2", "Sparse", "Square", "Stage",
+      "StateConflict", "StockItem", "StrictTag", "Subscription", "Surgery", "Swatch", "Tag",
+      "Tagged", "Tally", "Task", "TextChoice", "Tier", "Token", "TreatmentChoice",
+      "TreatmentRecord", "TreeNode", "Truck", "UnexpectedFailure", "UniqueRanking",
+      "UpstreamFailure", "Vehicle", "WetFood", "WireNameShapes", "Wrapper", "WrapperInner",
     ]
     for name in ["README.md", "SKILLS.md"] {
       for fence in swiftFences(try rootFile(name)) {

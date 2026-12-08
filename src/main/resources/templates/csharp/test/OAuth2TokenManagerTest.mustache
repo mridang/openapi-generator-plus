@@ -22,19 +22,19 @@ public class OAuth2TokenManagerTest
         }
 
         public string? LastBody { get; private set; }
-        public Uri? LastUrl { get; private set; }
+        public {{builtin.Uri}}? LastUrl { get; private set; }
         public bool LastNoRedirect { get; private set; }
         public Dictionary<string, string> LastHeaders { get; private set; } = new();
         public int CallCount { get; private set; }
-        public List<Uri> Urls { get; } = [];
+        public List<{{builtin.Uri}}> Urls { get; } = [];
         public List<string?> Bodies { get; } = [];
 
-        public Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body) =>
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body) =>
             SendRequestAsync(method, url, headers, body, noRedirect: false);
 
-        public Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body, bool noRedirect)
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body, bool noRedirect)
         {
             CallCount++;
             LastUrl = url;
@@ -43,7 +43,7 @@ public class OAuth2TokenManagerTest
             Urls.Add(url);
             Bodies.Add(LastBody);
             LastNoRedirect = noRedirect;
-            return Task.FromResult(_responses.Dequeue());
+            return {{builtin.Task}}.FromResult(_responses.Dequeue());
         }
     }
 
@@ -56,18 +56,18 @@ public class OAuth2TokenManagerTest
             _failure = failure;
         }
 
-        public Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body) =>
-            Task.FromException<ApiHttpResponse>(_failure);
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body) =>
+            {{builtin.Task}}.FromException<ApiHttpResponse>(_failure);
 
-        public Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body, bool noRedirect) =>
-            Task.FromException<ApiHttpResponse>(_failure);
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body, bool noRedirect) =>
+            {{builtin.Task}}.FromException<ApiHttpResponse>(_failure);
     }
 
     [Fact(DisplayName = "a network failure during a token request reaches the caller unchanged")]
     [Trait("bhv", "auth055")]
-    public async Task ANetworkFailureDuringATokenRequestReachesTheCallerUnchanged()
+    public async {{builtin.Task}} ANetworkFailureDuringATokenRequestReachesTheCallerUnchanged()
     {
         var failure = new HttpRequestException("network down");
         var manager = new OAuth2TokenManager();
@@ -81,7 +81,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "stopping a token manager twice is a no op and a later token request fails with a typed error")]
     [Trait("bhv", "misc185")]
-    public async Task StoppingATokenManagerTwiceIsANoOpAndALaterTokenRequestFailsWithATypedError()
+    public async {{builtin.Task}} StoppingATokenManagerTwiceIsANoOpAndALaterTokenRequestFailsWithATypedError()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok\",\"expires_in\":3600}");
@@ -99,7 +99,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "extracts access token from response")]
     [Trait("bhv", "authoauthtwotokenmgr014")]
-    public async Task ExtractsAccessTokenFromResponse()
+    public async {{builtin.Task}} ExtractsAccessTokenFromResponse()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok123\",\"expires_in\":3600}");
@@ -108,7 +108,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         string token = await manager.GetAccessTokenAsync(
-            new Uri("https://auth.example.com/token"),
+            new {{builtin.Uri}}("https://auth.example.com/token"),
             new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("tok123", token);
@@ -116,7 +116,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "an injected clock decides when a cached token expires")]
     [Trait("bhv", "authoauthtwotokenmgr800")]
-    public async Task AnInjectedClockDecidesWhenACachedTokenExpires()
+    public async {{builtin.Task}} AnInjectedClockDecidesWhenACachedTokenExpires()
     {
         var client = new FakeApiClient();
         var time = new FakeTimeProvider();
@@ -125,7 +125,7 @@ public class OAuth2TokenManagerTest
         client.Enqueue("{\"access_token\":\"fresh\",\"expires_in\":60}");
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(client);
-        var url = new Uri("https://auth.example.com/token");
+        var url = new {{builtin.Uri}}("https://auth.example.com/token");
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
 
         Assert.Equal("fresh", await manager.GetAccessTokenAsync(url, parameters, cancellationToken: TestContext.Current.CancellationToken));
@@ -142,7 +142,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "token request is a form post accepting json")]
     [Trait("bhv", "authoauthtwotokenmgr035")]
-    public async Task TokenRequestIsAFormPostAcceptingJson()
+    public async {{builtin.Task}} TokenRequestIsAFormPostAcceptingJson()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok123\",\"expires_in\":3600}");
@@ -151,7 +151,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         await manager.GetAccessTokenAsync(
-            new Uri("https://auth.example.com/token"),
+            new {{builtin.Uri}}("https://auth.example.com/token"),
             new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("application/x-www-form-urlencoded", client.LastHeaders["Content-Type"]);
@@ -160,7 +160,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "stores refresh token")]
     [Trait("bhv", "authoauthtwotokenmgr028")]
-    public async Task StoresRefreshToken()
+    public async {{builtin.Task}} StoresRefreshToken()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":3600}");
@@ -169,7 +169,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         await manager.GetAccessTokenAsync(
-            new Uri("https://auth.example.com/token"),
+            new {{builtin.Uri}}("https://auth.example.com/token"),
             new Dictionary<string, string> { ["grant_type"] = "authorization_code" }, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("ref1", manager.RefreshToken);
@@ -177,7 +177,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "returns cached token when not expired")]
     [Trait("bhv", "authoauthtwotokenmgr025")]
-    public async Task ReturnsCachedTokenWhenNotExpired()
+    public async {{builtin.Task}} ReturnsCachedTokenWhenNotExpired()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -186,7 +186,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -197,7 +197,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "refetches token when expired")]
     [Trait("bhv", "authoauthtwotokenmgr021")]
-    public async Task RefetchesTokenWhenExpired()
+    public async {{builtin.Task}} RefetchesTokenWhenExpired()
     {
         var client = new FakeApiClient();
         // First token with a zero lifetime: stale the moment it arrives
@@ -208,7 +208,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         // First call fetches tok1, but it expires immediately (expires_in=0)
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -221,14 +221,14 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "set access token bypasses endpoint")]
     [Trait("bhv", "authoauthtwotokenmgr026")]
-    public async Task SetAccessTokenBypassesEndpoint()
+    public async {{builtin.Task}} SetAccessTokenBypassesEndpoint()
     {
         var manager = new OAuth2TokenManager();
         manager.SetAccessToken("manual-token");
 
         // No API client needed since token is set manually
         string token = await manager.GetAccessTokenAsync(
-            new Uri("https://auth.example.com/token"),
+            new {{builtin.Uri}}("https://auth.example.com/token"),
             new Dictionary<string, string>(), cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("manual-token", token);
@@ -236,7 +236,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "invalidate access token forces refetch")]
     [Trait("bhv", "authoauthtwotokenmgr018")]
-    public async Task InvalidateAccessTokenForcesRefetch()
+    public async {{builtin.Task}} InvalidateAccessTokenForcesRefetch()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -246,7 +246,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         manager.InvalidateAccessToken();
@@ -258,19 +258,19 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "throws when no api client injected")]
     [Trait("bhv", "authoauthtwotokenmgr030")]
-    public async Task ThrowsWhenNoApiClientInjected()
+    public async {{builtin.Task}} ThrowsWhenNoApiClientInjected()
     {
         var manager = new OAuth2TokenManager();
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
     }
 
     [Fact(DisplayName = "single flight refresh coalesces concurrent callers")]
     [Trait("bhv", "authoauthtwotokenmgr027")]
-    public async Task SingleFlightRefreshCoalescesConcurrentCallers()
+    public async {{builtin.Task}} SingleFlightRefreshCoalescesConcurrentCallers()
     {
         // Gap G: single-flight refresh. 10 concurrent callers immediately after
         // invalidation must result in exactly ONE HTTP call to the token endpoint.
@@ -281,15 +281,15 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
-        Task<string>[] tasks = new Task<string>[10];
+        {{builtin.Task}}<string>[] tasks = new {{builtin.Task}}<string>[10];
         for (int i = 0; i < tasks.Length; i++)
         {
             tasks[i] = manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         }
 
-        string[] tokens = await Task.WhenAll(tasks);
+        string[] tokens = await {{builtin.Task}}.WhenAll(tasks);
 
         Assert.Equal(1, client.CallCount);
         foreach (string t in tokens)
@@ -310,20 +310,20 @@ public class OAuth2TokenManagerTest
 
         public int CallCount => _callCount;
 
-        public async Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body)
+        public async {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body)
         {
             System.Threading.Interlocked.Increment(ref _callCount);
             // Hold the "in flight" request long enough that all concurrent
             // callers pile up behind the single-flight lock.
-            await Task.Delay(50).ConfigureAwait(false);
+            await {{builtin.Task}}.Delay(50).ConfigureAwait(false);
             return new ApiHttpResponse(200, _body, ResponseHeaders.Empty);
         }
     }
 
     [Fact(DisplayName = "expires in short lived token does not storm")]
     [Trait("bhv", "authoauthtwotokenmgr013")]
-    public async Task ExpiresInShortLivedTokenDoesNotStorm()
+    public async {{builtin.Task}} ExpiresInShortLivedTokenDoesNotStorm()
     {
         // Gap CM: short-lived token (expires_in < 30s buffer) — a single
         // GetAccessTokenAsync call must produce exactly ONE network call.
@@ -334,7 +334,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         string token = await manager.GetAccessTokenAsync(
-            new Uri("https://auth.example.com/token"),
+            new {{builtin.Uri}}("https://auth.example.com/token"),
             new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("short", token);
@@ -342,7 +342,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "expires in long lived token applies full buffer")]
     [Trait("bhv", "authoauthtwotokenmgr010")]
-    public async Task ExpiresInLongLivedTokenAppliesFullBuffer()
+    public async {{builtin.Task}} ExpiresInLongLivedTokenAppliesFullBuffer()
     {
         // Gap CM: long-lived token — full 30s buffer applied; second call within
         // the same instant must serve from cache.
@@ -353,7 +353,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -368,7 +368,7 @@ public class OAuth2TokenManagerTest
     [InlineData(60)]
     [InlineData(90)]
     [InlineData(120)]
-    public async Task ATokenWithA60SecondLifetimeIsReusedAndNotFetchedOnEveryCall(int expiresIn)
+    public async {{builtin.Task}} ATokenWithA60SecondLifetimeIsReusedAndNotFetchedOnEveryCall(int expiresIn)
     {
         // F854/F895: one margin, capped at half the lifetime, so a token with
         // an expires_in of 90 seconds or less is still served from cache and
@@ -381,7 +381,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -393,7 +393,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "refresh token empty string preserves existing")]
     [Trait("bhv", "authoauthtwotokenmgr024")]
-    public async Task RefreshTokenEmptyStringPreservesExisting()
+    public async {{builtin.Task}} RefreshTokenEmptyStringPreservesExisting()
     {
         // Gap A3 (RFC 6749 §6): an empty refresh_token in a refresh response
         // MUST NOT clobber the cached refresh_token.
@@ -405,7 +405,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "authorization_code" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("old_refresh", manager.RefreshToken);
@@ -418,7 +418,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "when refresh and the fallback grant both fail the caller gets the fallback grants error")]
     [Trait("bhv", "auth026")]
-    public async Task WhenRefreshAndTheFallbackGrantBothFailTheCallerGetsTheFallbackGrantsError()
+    public async {{builtin.Task}} WhenRefreshAndTheFallbackGrantBothFailTheCallerGetsTheFallbackGrantsError()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -434,7 +434,7 @@ public class OAuth2TokenManagerTest
             ["client_id"] = "cid",
             ["client_secret"] = "secret",
         };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         _ = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
 
@@ -445,7 +445,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "failed refresh falls back to the original grant")]
     [Trait("bhv", "authoauthtwotokenmgr016")]
-    public async Task FailedRefreshFallsBackToTheOriginalGrant()
+    public async {{builtin.Task}} FailedRefreshFallsBackToTheOriginalGrant()
     {
         // The refresh attempt fails with a non-allowlisted exception: a 2xx
         // response whose body is not valid JSON throws JsonException inside
@@ -470,7 +470,7 @@ public class OAuth2TokenManagerTest
             ["client_id"] = "cid",
             ["client_secret"] = "secret",
         };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("tok1", first);
@@ -486,7 +486,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "expires in as json string is accepted")]
     [Trait("bhv", "authoauthtwotokenmgr009")]
-    public async Task ExpiresInAsJsonStringIsAccepted()
+    public async {{builtin.Task}} ExpiresInAsJsonStringIsAccepted()
     {
         // D1: RFC 6749 §5.1 — providers like Salesforce send expires_in as a
         // quoted string. The manager must accept it and cache the token; a
@@ -498,7 +498,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -509,7 +509,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "expires in as float is floored")]
     [Trait("bhv", "authoauthtwotokenmgr008")]
-    public async Task ExpiresInAsFloatIsFloored()
+    public async {{builtin.Task}} ExpiresInAsFloatIsFloored()
     {
         // D1: some providers send expires_in as a JSON float (e.g. 3600.5).
         // The manager must floor it and cache the token.
@@ -520,7 +520,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -534,7 +534,7 @@ public class OAuth2TokenManagerTest
     [InlineData("1e20")]
     [InlineData("9000000000000000000")]
     [InlineData("\"99999999999999999999\"")]
-    public async Task AnExpiresInBeyondOneYearIsClampedToOneYear(string expiresIn)
+    public async {{builtin.Task}} AnExpiresInBeyondOneYearIsClampedToOneYear(string expiresIn)
     {
         // A server-supplied lifetime past what DateTimeOffset can add must be
         // clamped to one year, not throw; the token is then served from cache.
@@ -545,7 +545,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -560,7 +560,7 @@ public class OAuth2TokenManagerTest
     [InlineData("\"NaN\"")]
     [InlineData("\"1e400\"")]
     [InlineData("1e400")]
-    public async Task ANonFiniteExpiresInValueSkipsCachingOfTheToken(string expiresIn)
+    public async {{builtin.Task}} ANonFiniteExpiresInValueSkipsCachingOfTheToken(string expiresIn)
     {
         // A non-finite lifetime, or one that overflows a double, carries no
         // expiry: the token is stale and the next call refetches. It never
@@ -573,7 +573,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -584,7 +584,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "expires in negative skips caching")]
     [Trait("bhv", "authoauthtwotokenmgr011")]
-    public async Task ExpiresInNegativeSkipsCaching()
+    public async {{builtin.Task}} ExpiresInNegativeSkipsCaching()
     {
         // D1: a negative expires_in (e.g. -1) must mark the token as
         // immediately stale so the very next call refetches.
@@ -596,7 +596,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -607,7 +607,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "expires in applies one margin capped at half the lifetime")]
     [Trait("bhv", "authoauthtwotokenmgr007")]
-    public async Task ExpiresInAppliesOneMarginCappedAtHalfTheLifetime()
+    public async {{builtin.Task}} ExpiresInAppliesOneMarginCappedAtHalfTheLifetime()
     {
         // One margin is applied and capped at half the lifetime, so a
         // 60 second token is served from cache for the second call.
@@ -619,7 +619,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -631,7 +631,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "expires in of zero is stale at once")]
     [Trait("bhv", "authoauthtwotokenmgr012")]
-    public async Task ExpiresInOfZeroIsStaleAtOnce()
+    public async {{builtin.Task}} ExpiresInOfZeroIsStaleAtOnce()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"zero1\",\"expires_in\":0}");
@@ -641,7 +641,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -653,7 +653,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "refresh grant carries the refresh token and the client credentials only")]
     [Trait("bhv", "authoauthtwotokenmgr022")]
-    public async Task RefreshGrantCarriesTheRefreshTokenAndTheClientCredentialsOnly()
+    public async {{builtin.Task}} RefreshGrantCarriesTheRefreshTokenAndTheClientCredentialsOnly()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -669,8 +669,8 @@ public class OAuth2TokenManagerTest
             ["client_id"] = "cid",
             ["client_secret"] = "secret",
         };
-        var tokenUrl = new Uri("https://auth.example.com/token");
-        var refreshUrl = new Uri("https://auth.example.com/refresh");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
+        var refreshUrl = new {{builtin.Uri}}("https://auth.example.com/refresh");
 
         await manager.GetAccessTokenAsync(tokenUrl, parameters, null, refreshUrl, cancellationToken: TestContext.Current.CancellationToken);
         await manager.GetAccessTokenAsync(tokenUrl, parameters, null, refreshUrl, cancellationToken: TestContext.Current.CancellationToken);
@@ -682,7 +682,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "throws when token request fails")]
     [Trait("bhv", "authoauthtwotokenmgr031")]
-    public async Task ThrowsWhenTokenRequestFails()
+    public async {{builtin.Task}} ThrowsWhenTokenRequestFails()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"invalid_client\"}", statusCode: 401);
@@ -692,14 +692,14 @@ public class OAuth2TokenManagerTest
 
         var ex = await Assert.ThrowsAsync<OAuth2ServerException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(401, ex.StatusCode);
     }
 
     [Fact(DisplayName = "a 2 xx token response that is not JSON raises OAuth2 token error")]
     [Trait("bhv", "authoauthtwotokenmgr001")]
-    public async Task A2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError()
+    public async {{builtin.Task}} A2xxTokenResponseThatIsNotJSONRaisesOAuth2TokenError()
     {
         // A 2xx answer whose body is not JSON is unusable: OAuth2TokenException,
         // never a raw JsonException.
@@ -711,14 +711,14 @@ public class OAuth2TokenManagerTest
 
         var ex = await Assert.ThrowsAsync<OAuth2TokenException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
         Assert.IsAssignableFrom<{{errorPrefix}}Exception>(ex);
     }
 
     [Fact(DisplayName = "a 2 xx token response that is not AJSON object is refused and its body is not echoed")]
     [Trait("bhv", "authoauthtwotokenmgr041")]
-    public async Task A2xxTokenResponseThatIsNotAJSONObjectIsRefusedAndItsBodyIsNotEchoed()
+    public async {{builtin.Task}} A2xxTokenResponseThatIsNotAJSONObjectIsRefusedAndItsBodyIsNotEchoed()
     {
         // A form-encoded 2xx answer carries the token itself; the error must not repeat it.
         string secret = "gho_" + "SECRET123";
@@ -730,7 +730,7 @@ public class OAuth2TokenManagerTest
 
         var ex = await Assert.ThrowsAsync<OAuth2TokenException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal("Token response is not valid JSON", ex.Message);
         Assert.Null(ex.InnerException);
@@ -743,7 +743,7 @@ public class OAuth2TokenManagerTest
     [InlineData("\"tok\"", "Token response is not a JSON object")]
     [InlineData("{}", "Token response missing or empty access_token field")]
     [InlineData("{\"access_token\":\"\"}", "Token response missing or empty access_token field")]
-    public async Task UnusableTokenResponseHasTheCanonicalMessageAndNoCause(string body, string expected)
+    public async {{builtin.Task}} UnusableTokenResponseHasTheCanonicalMessageAndNoCause(string body, string expected)
     {
         // D07: the message is byte-identical across the SDKs, with no parser
         // detail appended and no cause that could quote the response body.
@@ -755,7 +755,7 @@ public class OAuth2TokenManagerTest
 
         var ex = await Assert.ThrowsAsync<OAuth2TokenException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(expected, ex.Message);
         Assert.Null(ex.InnerException);
@@ -766,7 +766,7 @@ public class OAuth2TokenManagerTest
     [InlineData("Bearer")]
     [InlineData("bearer")]
     [InlineData("BEARER")]
-    public async Task ABearerOrAbsentTokenTypeIsAccepted(string tokenType)
+    public async {{builtin.Task}} ABearerOrAbsentTokenTypeIsAccepted(string tokenType)
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"at\",\"token_type\":\"" + tokenType + "\"}");
@@ -774,7 +774,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         string token = await manager.GetAccessTokenAsync(
-            new Uri("https://auth.example.com/token"),
+            new {{builtin.Uri}}("https://auth.example.com/token"),
             new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("at", token);
@@ -786,7 +786,7 @@ public class OAuth2TokenManagerTest
     [InlineData("mac")]
     [InlineData("N_A")]
     [InlineData("")]
-    public async Task TokenTypeOtherThanBearerIsRefusedWithoutEchoingIt(string tokenType)
+    public async {{builtin.Task}} TokenTypeOtherThanBearerIsRefusedWithoutEchoingIt(string tokenType)
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"at\",\"token_type\":\"" + tokenType + "\"}");
@@ -795,7 +795,7 @@ public class OAuth2TokenManagerTest
 
         var ex = await Assert.ThrowsAsync<OAuth2TokenException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal("Unsupported token_type in token response", ex.Message);
@@ -803,7 +803,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "replacing the access token while others read headers is race free and each read sees one token")]
     [Trait("bhv", "misc001")]
-    public async Task ReplacingTheAccessTokenWhileOthersReadHeadersIsRaceFreeAndEachReadSeesOneToken()
+    public async {{builtin.Task}} ReplacingTheAccessTokenWhileOthersReadHeadersIsRaceFreeAndEachReadSeesOneToken()
     {
         // F909: the token and its expiry are published as one snapshot, so a
         // reader racing a writer sees one complete token or the other.
@@ -811,10 +811,10 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(new FakeApiClient());
         manager.SetAccessToken("alpha");
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         using var stop = new CancellationTokenSource();
-        Task writer = Task.Run(() =>
+        {{builtin.Task}} writer = {{builtin.Task}}.Run(() =>
         {
             for (int i = 0; !stop.IsCancellationRequested; i++)
             {
@@ -835,17 +835,17 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "token state set and read from several threads never shows a value that was not set")]
     [Trait("bhv", "auth030")]
-    public async Task TokenStateSetAndReadFromSeveralThreadsNeverShowsAValueThatWasNotSet()
+    public async {{builtin.Task}} TokenStateSetAndReadFromSeveralThreadsNeverShowsAValueThatWasNotSet()
     {
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(new FakeApiClient());
         manager.SetAccessToken("alpha");
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
         string[] values = ["alpha", "beta", "gamma"];
 
         using var stop = new CancellationTokenSource();
-        var writers = Enumerable.Range(0, 3).Select(writer => Task.Run(() =>
+        var writers = Enumerable.Range(0, 3).Select(writer => {{builtin.Task}}.Run(() =>
         {
             for (int i = 0; !stop.IsCancellationRequested; i++)
             {
@@ -859,14 +859,14 @@ public class OAuth2TokenManagerTest
             _ = seen.Add(await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken));
         }
         await stop.CancelAsync();
-        await Task.WhenAll(writers);
+        await {{builtin.Task}}.WhenAll(writers);
 
         Assert.All(seen, token => Assert.Contains(token, values));
     }
 
     [Fact(DisplayName = "a cancelled token refresh is rethrown and the original grant is not run as a fallback")]
     [Trait("bhv", "auth027")]
-    public async Task ACancelledTokenRefreshIsRethrownAndTheOriginalGrantIsNotRunAsAFallback()
+    public async {{builtin.Task}} ACancelledTokenRefreshIsRethrownAndTheOriginalGrantIsNotRunAsAFallback()
     {
         // A cancelled refresh is the caller's cancellation, not a refresh
         // failure: it must reach the caller and the original grant must not
@@ -877,7 +877,7 @@ public class OAuth2TokenManagerTest
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(client);
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         Assert.Equal("tok1", await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken));
 
@@ -897,21 +897,21 @@ public class OAuth2TokenManagerTest
             _responses.Enqueue(new ApiHttpResponse(200, body, ResponseHeaders.Empty));
         }
 
-        public Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body)
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body)
         {
             CallCount++;
             if (_responses.Count == 0)
             {
-                return Task.FromException<ApiHttpResponse>(new OperationCanceledException("cancelled"));
+                return {{builtin.Task}}.FromException<ApiHttpResponse>(new OperationCanceledException("cancelled"));
             }
-            return Task.FromResult(_responses.Dequeue());
+            return {{builtin.Task}}.FromResult(_responses.Dequeue());
         }
     }
 
     [Fact(DisplayName = "cancelling a call stops the token request it started")]
     [Trait("bhv", "auth013")]
-    public async Task CancellingACallStopsTheTokenRequestItStarted()
+    public async {{builtin.Task}} CancellingACallStopsTheTokenRequestItStarted()
     {
         // A token endpoint that never answers. The call's cancellation must reach the
         // token POST and stop it, so the call reports the cancellation at once.
@@ -919,10 +919,10 @@ public class OAuth2TokenManagerTest
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(client);
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
         using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(100));
 
-        Task<string> call = manager.GetAccessTokenAsync(tokenUrl, parameters, null, null, cts.Token);
+        {{builtin.Task}}<string> call = manager.GetAccessTokenAsync(tokenUrl, parameters, null, null, cts.Token);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => call.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
         Assert.True(client.TokenRequestCancelled);
@@ -932,21 +932,21 @@ public class OAuth2TokenManagerTest
     {
         public bool TokenRequestCancelled { get; private set; }
 
-        public Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body) =>
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body) =>
             SendRequestAsync(method, url, headers, body, noRedirect: false, CancellationToken.None);
 
-        public Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body, bool noRedirect) =>
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body, bool noRedirect) =>
             SendRequestAsync(method, url, headers, body, noRedirect, CancellationToken.None);
 
-        public async Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body, bool noRedirect,
+        public async {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body, bool noRedirect,
             CancellationToken cancellationToken)
         {
             try
             {
-                await Task.Delay(Timeout.Infinite, cancellationToken);
+                await {{builtin.Task}}.Delay(Timeout.Infinite, cancellationToken);
             }
             catch (OperationCanceledException)
             {
@@ -959,7 +959,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "token transport failure propagates network exception")]
     [Trait("bhv", "authoauthtwotokenmgr037")]
-    public async Task TokenTransportFailurePropagatesNetworkException()
+    public async {{builtin.Task}} TokenTransportFailurePropagatesNetworkException()
     {
         // A transport failure on the token POST reaches the caller unchanged.
         var failure = new {{packageName}}.Errors.NetworkException(
@@ -969,17 +969,17 @@ public class OAuth2TokenManagerTest
 
         var ex = await Assert.ThrowsAsync<{{packageName}}.Errors.NetworkException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Same(failure, ex);
     }
 
     private sealed class ThrowingApiClient(Exception failure) : IApiClient
     {
-        public Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body)
+        public {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body)
         {
-            return Task.FromException<ApiHttpResponse>(failure);
+            return {{builtin.Task}}.FromException<ApiHttpResponse>(failure);
         }
     }
 
@@ -1005,7 +1005,7 @@ public class OAuth2TokenManagerTest
     {{! OAuth2TokenException, not silently cache an empty token. }}
     [Fact(DisplayName = "token response missing access token throws typed error")]
     [Trait("bhv", "authoauthtwotokenmgr036")]
-    public async Task TokenResponseMissingAccessTokenThrowsTypedError()
+    public async {{builtin.Task}} TokenResponseMissingAccessTokenThrowsTypedError()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"refresh_token\":\"x\"}");
@@ -1015,7 +1015,7 @@ public class OAuth2TokenManagerTest
 
         await Assert.ThrowsAsync<OAuth2TokenException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
     }
 
@@ -1023,7 +1023,7 @@ public class OAuth2TokenManagerTest
     {{! typed OAuth2ServerException carrying code/description/uri. }}
     [Fact(DisplayName = "token endpoint error response parsed to typed error")]
     [Trait("bhv", "authoauthtwotokenmgr032")]
-    public async Task TokenEndpointErrorResponseParsedToTypedError()
+    public async {{builtin.Task}} TokenEndpointErrorResponseParsedToTypedError()
     {
         var client = new FakeApiClient();
         client.Enqueue(
@@ -1036,7 +1036,7 @@ public class OAuth2TokenManagerTest
 
         var ex = await Assert.ThrowsAsync<OAuth2ServerException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(400, ex.StatusCode);
         Assert.Equal("invalid_grant", ex.Code);
@@ -1044,14 +1044,14 @@ public class OAuth2TokenManagerTest
         Assert.Equal("https://docs.example.com/errors/invalid_grant", ex.Uri);
     }
 
-    private static readonly Uri TokenUrl = new("https://auth.example.com/token");
+    private static readonly {{builtin.Uri}} TokenUrl = new("https://auth.example.com/token");
 
     private static Dictionary<string, string> ClientCredentialsGrant() =>
         new() { ["grant_type"] = "client_credentials" };
 
     [Fact(DisplayName = "a token error keeps a valid error code when its optional fields are malformed")]
     [Trait("bhv", "errors082")]
-    public async Task ATokenErrorKeepsAValidErrorCodeWhenItsOptionalFieldsAreMalformed()
+    public async {{builtin.Task}} ATokenErrorKeepsAValidErrorCodeWhenItsOptionalFieldsAreMalformed()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"invalid_grant\",\"error_description\":42,\"error_uri\":[\"x\"]}", statusCode: 400);
@@ -1072,7 +1072,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "token without expires in is cached indefinitely")]
     [Trait("bhv", "authoauthtwotokenmgr039")]
-    public async Task TokenWithoutExpiresInIsCachedIndefinitely()
+    public async {{builtin.Task}} TokenWithoutExpiresInIsCachedIndefinitely()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\"}");
@@ -1089,7 +1089,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "a refresh response without expires in clears the stale expiry")]
     [Trait("bhv", "authoauthtwotokenmgr003")]
-    public async Task ARefreshResponseWithoutExpiresInClearsTheStaleExpiry()
+    public async {{builtin.Task}} ARefreshResponseWithoutExpiresInClearsTheStaleExpiry()
     {
         /* F896: the first token is stale at once (expires_in of zero). A
            refresh response that omits expires_in carries no expiry, so the new
@@ -1112,7 +1112,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "non string refresh token is ignored")]
     [Trait("bhv", "authoauthtwotokenmgr020")]
-    public async Task NonStringRefreshTokenIsIgnored()
+    public async {{builtin.Task}} NonStringRefreshTokenIsIgnored()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":12345,\"expires_in\":3600}");
@@ -1127,7 +1127,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "ignores non string refresh token")]
     [Trait("bhv", "authoauthtwotokenmgr017")]
-    public async Task IgnoresNonStringRefreshToken()
+    public async {{builtin.Task}} IgnoresNonStringRefreshToken()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -1183,7 +1183,7 @@ public class OAuth2TokenManagerTest
     [InlineData("{\"error\":\"invalid_grant\"}", "Token request failed with status 400: invalid_grant")]
     [InlineData("not json", "Token request failed with status 400: not json")]
     [InlineData("{\"error\":\"\"}", "Token request failed with status 400: {\"error\":\"\"}")]
-    public async Task ANonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody(string body, string expected)
+    public async {{builtin.Task}} ANonSuccessTokenResponseSurfacesAsAnOAuth2ServerErrorWithStatusAndBody(string body, string expected)
     {
         var client = new FakeApiClient();
         client.Enqueue(body, statusCode: 400);
@@ -1200,7 +1200,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "token post requests no redirect from transport")]
     [Trait("bhv", "authoauthtwotokenmgr034")]
-    public async Task TokenPostRequestsNoRedirectFromTransport()
+    public async {{builtin.Task}} TokenPostRequestsNoRedirectFromTransport()
     {
         // The token manager must pass noRedirect=true so the transport
         // does not silently follow a malicious 307 from the token URL.
@@ -1211,7 +1211,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         await manager.GetAccessTokenAsync(
-            new Uri("https://auth.example.com/token"),
+            new {{builtin.Uri}}("https://auth.example.com/token"),
             new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.True(client.LastNoRedirect);
@@ -1228,7 +1228,7 @@ public class OAuth2TokenManagerTest
     [InlineData(303)]
     [InlineData(307)]
     [InlineData(308)]
-    public async Task TokenEndpointRedirectIsRejected(int statusCode)
+    public async {{builtin.Task}} TokenEndpointRedirectIsRejected(int statusCode)
     {
         var client = new FakeApiClient();
         client.Enqueue("", statusCode: statusCode);
@@ -1238,14 +1238,14 @@ public class OAuth2TokenManagerTest
 
         var ex = await Assert.ThrowsAsync<OAuth2ServerException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(statusCode, ex.StatusCode);
     }
 
     [Fact(DisplayName = "invalidate access token triggers single refetch under concurrency")]
     [Trait("bhv", "authoauthtwotokenmgr019")]
-    public async Task InvalidateAccessTokenTriggersSingleRefetchUnderConcurrency()
+    public async {{builtin.Task}} InvalidateAccessTokenTriggersSingleRefetchUnderConcurrency()
     {
         // After invalidation, 10 concurrent callers must coalesce into exactly
         // ONE additional HTTP call (single-flight), all observing the same
@@ -1256,7 +1256,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         string first = await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         Assert.Equal("tok1", first);
@@ -1264,12 +1264,12 @@ public class OAuth2TokenManagerTest
 
         manager.InvalidateAccessToken();
 
-        Task<string>[] tasks = new Task<string>[10];
+        {{builtin.Task}}<string>[] tasks = new {{builtin.Task}}<string>[10];
         for (int i = 0; i < tasks.Length; i++)
         {
             tasks[i] = manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         }
-        string[] tokens = await Task.WhenAll(tasks);
+        string[] tokens = await {{builtin.Task}}.WhenAll(tasks);
 
         // Exactly one additional network call (CallCount went 1 -> 2).
         Assert.Equal(2, client.CallCount);
@@ -1285,13 +1285,13 @@ public class OAuth2TokenManagerTest
 
         public int CallCount => _callCount;
 
-        public async Task<ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body)
+        public async {{builtin.Task}}<ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body)
         {
             int n = System.Threading.Interlocked.Increment(ref _callCount);
             // Hold the request in flight so concurrent callers pile up behind
             // the single-flight lock.
-            await Task.Delay(50).ConfigureAwait(false);
+            await {{builtin.Task}}.Delay(50).ConfigureAwait(false);
             return new ApiHttpResponse(
                 200, "{\"access_token\":\"tok" + n + "\",\"expires_in\":3600}", ResponseHeaders.Empty);
         }
@@ -1299,13 +1299,13 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "an expires in value is honoured only as a decimal number otherwise the token is stale")]
     [Trait("bhv", "auth056")]
-    public async Task AnExpiresInValueIsHonouredOnlyAsADecimalNumberOtherwiseTheTokenIsStale()
+    public async {{builtin.Task}} AnExpiresInValueIsHonouredOnlyAsADecimalNumberOtherwiseTheTokenIsStale()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"padded\",\"expires_in\":\"  3600  \"}");
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(client);
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
 
         Assert.Equal("padded", await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken));
@@ -1315,7 +1315,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "a rejected unreachable or malformed refresh falls back to the original grant")]
     [Trait("bhv", "auth057")]
-    public async Task ARejectedUnreachableOrMalformedRefreshFallsBackToTheOriginalGrant()
+    public async {{builtin.Task}} ARejectedUnreachableOrMalformedRefreshFallsBackToTheOriginalGrant()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -1329,8 +1329,8 @@ public class OAuth2TokenManagerTest
             ["client_id"] = "cid",
             ["client_secret"] = "secret",
         };
-        var tokenUrl = new Uri("https://auth.example.com/token");
-        var refreshUrl = new Uri("https://auth.example.com/refresh");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
+        var refreshUrl = new {{builtin.Uri}}("https://auth.example.com/refresh");
 
         await manager.GetAccessTokenAsync(tokenUrl, parameters, null, refreshUrl, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, null, refreshUrl, cancellationToken: TestContext.Current.CancellationToken);
@@ -1341,7 +1341,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "a request that needs a new token uses the refresh grant first when a refresh token is held")]
     [Trait("bhv", "auth058")]
-    public async Task ARequestThatNeedsANewTokenUsesTheRefreshGrantFirstWhenARefreshTokenIsHeld()
+    public async {{builtin.Task}} ARequestThatNeedsANewTokenUsesTheRefreshGrantFirstWhenARefreshTokenIsHeld()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -1354,8 +1354,8 @@ public class OAuth2TokenManagerTest
             ["client_id"] = "cid",
             ["client_secret"] = "secret",
         };
-        var tokenUrl = new Uri("https://auth.example.com/token");
-        var refreshUrl = new Uri("https://auth.example.com/refresh");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
+        var refreshUrl = new {{builtin.Uri}}("https://auth.example.com/refresh");
 
         await manager.GetAccessTokenAsync(tokenUrl, parameters, null, refreshUrl, cancellationToken: TestContext.Current.CancellationToken);
         await manager.GetAccessTokenAsync(tokenUrl, parameters, null, refreshUrl, cancellationToken: TestContext.Current.CancellationToken);
@@ -1366,7 +1366,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "the refresh grant goes to the refresh url")]
     [Trait("bhv", "authoauthtwotokenmgr029")]
-    public async Task TheRefreshGrantGoesToTheRefreshUrl()
+    public async {{builtin.Task}} TheRefreshGrantGoesToTheRefreshUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
@@ -1379,8 +1379,8 @@ public class OAuth2TokenManagerTest
             ["client_id"] = "cid",
             ["client_secret"] = "secret",
         };
-        var tokenUrl = new Uri("https://auth.example.com/token");
-        var refreshUrl = new Uri("https://auth.example.com/refresh");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
+        var refreshUrl = new {{builtin.Uri}}("https://auth.example.com/refresh");
 
         await manager.GetAccessTokenAsync(tokenUrl, parameters, null, refreshUrl, cancellationToken: TestContext.Current.CancellationToken);
         string second = await manager.GetAccessTokenAsync(tokenUrl, parameters, null, refreshUrl, cancellationToken: TestContext.Current.CancellationToken);
@@ -1394,14 +1394,14 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "refresh grant in the params is posted exactly once")]
     [Trait("bhv", "authoauthtwotokenmgr023")]
-    public async Task RefreshGrantInTheParamsIsPostedExactlyOnce()
+    public async {{builtin.Task}} RefreshGrantInTheParamsIsPostedExactlyOnce()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":0}");
         client.Enqueue("{\"error\":\"invalid_grant\"}", statusCode: 400);
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(client);
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         await manager.GetAccessTokenAsync(
             tokenUrl, new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken);
@@ -1414,14 +1414,14 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "exchange bypasses the cached token and the refresh token")]
     [Trait("bhv", "authoauthtwotokenmgr006")]
-    public async Task ExchangeBypassesTheCachedTokenAndTheRefreshToken()
+    public async {{builtin.Task}} ExchangeBypassesTheCachedTokenAndTheRefreshToken()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":3600}");
         client.Enqueue("{\"access_token\":\"tok2\"}");
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(client);
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         await manager.ExchangeAsync(
             tokenUrl, new Dictionary<string, string> { ["grant_type"] = "authorization_code", ["code"] = "a" }, cancellationToken: TestContext.Current.CancellationToken);
@@ -1436,14 +1436,14 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "failed exchange restores the previous session")]
     [Trait("bhv", "authoauthtwotokenmgr015")]
-    public async Task FailedExchangeRestoresThePreviousSession()
+    public async {{builtin.Task}} FailedExchangeRestoresThePreviousSession()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"refresh_token\":\"ref1\",\"expires_in\":3600}");
         client.Enqueue("{\"error\":\"invalid_grant\"}", statusCode: 400);
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(client);
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
 
         await manager.ExchangeAsync(
             tokenUrl, new Dictionary<string, string> { ["grant_type"] = "authorization_code", ["code"] = "a" }, cancellationToken: TestContext.Current.CancellationToken);
@@ -1462,7 +1462,7 @@ public class OAuth2TokenManagerTest
     [InlineData("{\"error\":\"invalid_grant\",\"error_description\":\"refresh token expired\"}", "Token request failed with status 400: invalid_grant -- refresh token expired")]
     [InlineData("{\"error\":\"invalid_grant\"}", "Token request failed with status 400: invalid_grant")]
     [InlineData("upstream exploded", "Token request failed with status 400: upstream exploded")]
-    public async Task ATokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription(string body, string expected)
+    public async {{builtin.Task}} ATokenServerErrorNamesTheStatusAndAnyErrorCodeAndDescription(string body, string expected)
     {
         var client = new FakeApiClient();
         client.Enqueue(body, statusCode: 400);
@@ -1471,7 +1471,7 @@ public class OAuth2TokenManagerTest
 
         var ex = await Assert.ThrowsAsync<OAuth2ServerException>(() =>
             manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
 
         Assert.Equal(expected, ex.Message);
@@ -1479,7 +1479,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "the token request body is serialised with its parameters in one fixed key order")]
     [Trait("bhv", "authoauthtwotokenmgr043")]
-    public async Task TheTokenRequestBodyIsSerialisedWithItsParametersInOneFixedKeyOrder()
+    public async {{builtin.Task}} TheTokenRequestBodyIsSerialisedWithItsParametersInOneFixedKeyOrder()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -1487,7 +1487,7 @@ public class OAuth2TokenManagerTest
         manager.SetApiClient(client);
 
         await manager.GetAccessTokenAsync(
-            new Uri("https://auth.example.com/token"),
+            new {{builtin.Uri}}("https://auth.example.com/token"),
             new Dictionary<string, string>
             {
                 ["zeta"] = "z",
@@ -1510,14 +1510,14 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "a padded decimal expires in string is accepted as a lifetime")]
     [Trait("bhv", "authoauthtwotokenmgr045")]
-    public async Task APaddedDecimalExpiresInStringIsAcceptedAsALifetime()
+    public async {{builtin.Task}} APaddedDecimalExpiresInStringIsAcceptedAsALifetime()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"pad-tok\",\"expires_in\":\" 3600.5\\n\"}");
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(client);
 
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
         await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
         await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken);
@@ -1535,7 +1535,7 @@ public class OAuth2TokenManagerTest
     [InlineData("-5")]
     [InlineData("abc")]
     [InlineData("")]
-    public async Task AnExpiresInStringOutsideThePlainDecimalGrammarLeavesTheTokenStale(string expiresIn)
+    public async {{builtin.Task}} AnExpiresInStringOutsideThePlainDecimalGrammarLeavesTheTokenStale(string expiresIn)
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"odd1\",\"expires_in\":\"" + expiresIn + "\"}");
@@ -1543,7 +1543,7 @@ public class OAuth2TokenManagerTest
         var manager = new OAuth2TokenManager();
         manager.SetApiClient(client);
 
-        var tokenUrl = new Uri("https://auth.example.com/token");
+        var tokenUrl = new {{builtin.Uri}}("https://auth.example.com/token");
         var parameters = new Dictionary<string, string> { ["grant_type"] = "client_credentials" };
         Assert.Equal("odd1", await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal("odd2", await manager.GetAccessTokenAsync(tokenUrl, parameters, cancellationToken: TestContext.Current.CancellationToken));
@@ -1567,7 +1567,7 @@ public class OAuth2TokenManagerTest
     [InlineData("\"NaN\"")]
     [InlineData("\"Infinity\"")]
     [InlineData("1e400")]
-    public async Task ATokenWhoseLifetimeIsNotAFiniteNumberIsNotCachedSoTheNextCallFetchesOne(string expiresIn)
+    public async {{builtin.Task}} ATokenWhoseLifetimeIsNotAFiniteNumberIsNotCachedSoTheNextCallFetchesOne(string expiresIn)
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":" + expiresIn + "}");
@@ -1588,7 +1588,7 @@ public class OAuth2TokenManagerTest
     [InlineData("{\"access_token\":true}")]
     [InlineData("{\"access_token\":[\"tok\"]}")]
     [InlineData("{\"access_token\":{\"value\":\"tok\"}}")]
-    public async Task ATokenResponseWithAnEmptyOrNonStringAccessTokenOrANonObjectBodyIsRefused(string body)
+    public async {{builtin.Task}} ATokenResponseWithAnEmptyOrNonStringAccessTokenOrANonObjectBodyIsRefused(string body)
     {
         var client = new FakeApiClient();
         client.Enqueue(body);
@@ -1597,13 +1597,13 @@ public class OAuth2TokenManagerTest
 
         var ex = await Assert.ThrowsAsync<OAuth2TokenException>(
             () => manager.GetAccessTokenAsync(
-                new Uri("https://auth.example.com/token"),
+                new {{builtin.Uri}}("https://auth.example.com/token"),
                 new Dictionary<string, string> { ["grant_type"] = "client_credentials" }, cancellationToken: TestContext.Current.CancellationToken));
         Assert.Contains("access_token", ex.Message, StringComparison.Ordinal);
     }
     [Fact(DisplayName = "a token endpoint request is sent once and not retried even when the server answers 503")]
     [Trait("bhv", "misc172")]
-    public async Task ATokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503()
+    public async {{builtin.Task}} ATokenEndpointRequestIsSentOnceAndNotRetriedEvenWhenTheServerAnswers503()
     {
         var handler = new UnavailableTokenHandler();
         var manager = new OAuth2TokenManager();
@@ -1619,12 +1619,12 @@ public class OAuth2TokenManagerTest
     {
         public int Requests { get; private set; }
 
-        protected override Task<System.Net.Http.HttpResponseMessage> SendAsync(
+        protected override {{builtin.Task}}<System.Net.Http.HttpResponseMessage> SendAsync(
             System.Net.Http.HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
             Requests++;
-            return Task.FromResult(new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable)
+            return {{builtin.Task}}.FromResult(new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable)
             {
                 Content = new System.Net.Http.StringContent("down"),
             });
@@ -1633,7 +1633,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "a new client credentials grant without expires in clears the expiry of the previous token")]
     [Trait("bhv", "misc198")]
-    public async Task ANewClientCredentialsGrantWithoutExpiresInClearsTheExpiryOfThePreviousToken()
+    public async {{builtin.Task}} ANewClientCredentialsGrantWithoutExpiresInClearsTheExpiryOfThePreviousToken()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -1649,7 +1649,7 @@ public class OAuth2TokenManagerTest
     }
 {{#hasOAuth2DeviceAuthorization}}
 
-    private static readonly Uri DeviceUrl = new("https://auth.example.com/device");
+    private static readonly {{builtin.Uri}} DeviceUrl = new("https://auth.example.com/device");
     private static readonly string[] DeviceScopes = ["read", "write"];
     private static readonly long[] SlowDownDelays = [5L, 10L, 10L];
     private const string DeviceGrantBody =
@@ -1669,12 +1669,12 @@ public class OAuth2TokenManagerTest
         new("dev-code", "USER-CODE", "https://auth.example.com/activate", null, expiresIn, interval);
 
     /// <summary>Polls to its end on <paramref name="time"/>: the clock moves to each wait the poll arms.</summary>
-    private static Task PollAsync(OAuth2DeviceAuthorizationAuthenticator auth, FakeTimeProvider time, DeviceAuthorization authorization) =>
+    private static {{builtin.Task}} PollAsync(OAuth2DeviceAuthorizationAuthenticator auth, FakeTimeProvider time, DeviceAuthorization authorization) =>
         time.DriveAsync(auth.PollForTokenAsync(authorization, TestContext.Current.CancellationToken));
 
     [Fact(DisplayName = "the device authorization request posts the client id and space separated scopes")]
     [Trait("bhv", "authoauthtwodevice700")]
-    public async Task TheDeviceAuthorizationRequestPostsTheClientIdAndSpaceSeparatedScopes()
+    public async {{builtin.Task}} TheDeviceAuthorizationRequestPostsTheClientIdAndSpaceSeparatedScopes()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"device_code\":\"dc\",\"user_code\":\"UC-1\",\"verification_uri\":\"https://auth.example.com/activate\","
@@ -1705,7 +1705,7 @@ public class OAuth2TokenManagerTest
     [InlineData("{\"device_code\":\"\",\"user_code\":\"u\",\"verification_uri\":\"v\"}", "Device authorization response missing or empty device_code field")]
     [InlineData("{\"device_code\":\"d\",\"user_code\":7,\"verification_uri\":\"v\"}", "Device authorization response missing or empty user_code field")]
     [InlineData("{\"device_code\":\"d\",\"user_code\":\"u\"}", "Device authorization response missing or empty verification_uri field")]
-    public async Task AnUnusableDeviceAuthorizationResponseIsATokenError(string body, string expected)
+    public async {{builtin.Task}} AnUnusableDeviceAuthorizationResponseIsATokenError(string body, string expected)
     {
         var client = new FakeApiClient();
         client.Enqueue(body);
@@ -1719,7 +1719,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "a non success device authorization answer is a server error")]
     [Trait("bhv", "authoauthtwodevice701")]
-    public async Task ANonSuccessDeviceAuthorizationAnswerIsAServerError()
+    public async {{builtin.Task}} ANonSuccessDeviceAuthorizationAnswerIsAServerError()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"invalid_client\"}", 400);
@@ -1734,7 +1734,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "polling posts the device code grant and keeps polling while authorization is pending")]
     [Trait("bhv", "authoauthtwodevice702")]
-    public async Task PollingPostsTheDeviceCodeGrantAndKeepsPollingWhileAuthorizationIsPending()
+    public async {{builtin.Task}} PollingPostsTheDeviceCodeGrantAndKeepsPollingWhileAuthorizationIsPending()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
@@ -1751,7 +1751,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "a slow down answer adds five seconds to the polling interval")]
     [Trait("bhv", "authoauthtwodevice703")]
-    public async Task ASlowDownAnswerAddsFiveSecondsToThePollingInterval()
+    public async {{builtin.Task}} ASlowDownAnswerAddsFiveSecondsToThePollingInterval()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"slow_down\"}", 400);
@@ -1770,7 +1770,7 @@ public class OAuth2TokenManagerTest
     [InlineData("access_denied")]
     [InlineData("expired_token")]
     [InlineData("invalid_grant")]
-    public async Task AnyOtherTokenErrorEndsPollingWithTheServerError(string code)
+    public async {{builtin.Task}} AnyOtherTokenErrorEndsPollingWithTheServerError(string code)
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
@@ -1787,7 +1787,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "polling past expires in is a token error")]
     [Trait("bhv", "authoauthtwodevice704")]
-    public async Task PollingPastExpiresInIsATokenError()
+    public async {{builtin.Task}} PollingPastExpiresInIsATokenError()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"error\":\"authorization_pending\"}", 400);
@@ -1804,7 +1804,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "before polling completes the authenticator refuses and afterwards sends the token")]
     [Trait("bhv", "authoauthtwodevice705")]
-    public async Task BeforePollingCompletesTheAuthenticatorRefusesAndAfterwardsSendsTheToken()
+    public async {{builtin.Task}} BeforePollingCompletesTheAuthenticatorRefusesAndAfterwardsSendsTheToken()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"device-token\",\"expires_in\":3600}");
@@ -1822,7 +1822,7 @@ public class OAuth2TokenManagerTest
 
     [Fact(DisplayName = "the generated device scheme wrapper passes the spec UR ls and scopes in declared order")]
     [Trait("bhv", "authoauthtwodevice706")]
-    public async Task TheGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndScopesInDeclaredOrder()
+    public async {{builtin.Task}} TheGeneratedDeviceSchemeWrapperPassesTheSpecURLsAndScopesInDeclaredOrder()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"device_code\":\"dc\",\"user_code\":\"uc\",\"verification_uri\":\"https://auth.example.com/activate\",\"expires_in\":600}");
@@ -1836,7 +1836,7 @@ public class OAuth2TokenManagerTest
         await PollAsync(auth, time, authorization);
 
         Assert.Equal(
-            new[] { new Uri("https://auth.example.com/oauth/device"), new Uri("https://auth.example.com/oauth/token") },
+            new[] { new {{builtin.Uri}}("https://auth.example.com/oauth/device"), new {{builtin.Uri}}("https://auth.example.com/oauth/token") },
             client.Urls);
         Assert.Equal("client_id=my-client&scope=pets%3Aread+pets%3Awrite", client.Bodies[0]);
     }

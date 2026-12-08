@@ -7704,7 +7704,8 @@ defmodule PetstoreClient.Api.BaseApiTest do
              :list_pet_notes_pages,
              :list_pet_offsets_pages,
              :list_pet_page_numbers_pages,
-             :list_pets_after_pages
+             :list_pets_after_pages,
+             :search_pets_by_owner_pages
            ]
 
     assert Keyword.has_key?(functions, :list_pet_matches),

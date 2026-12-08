@@ -22,6 +22,9 @@ defmodule PetstoreClient.ClientBehaviour do
   @doc "The `adoptions` group of the client."
   @callback adoptions(client :: term()) :: term()
 
+  @doc "The `documents` group of the client."
+  @callback documents(client :: term()) :: term()
+
   @doc "The `health` group of the client."
   @callback health(client :: term()) :: term()
 
@@ -33,6 +36,9 @@ defmodule PetstoreClient.ClientBehaviour do
 
   @doc "The `store` group of the client."
   @callback store(client :: term()) :: term()
+
+  @doc "The `tasks` group of the client."
+  @callback tasks(client :: term()) :: term()
 
   @doc "Closes the client. Idempotent."
   @callback close(client :: term()) :: :ok
@@ -78,20 +84,24 @@ defmodule PetstoreClient.Client do
           authenticator: term() | nil,
           schemes: %{optional(String.t()) => term()},
           adoptions: PetstoreClient.Api.AdoptionsApi.t(),
+          documents: PetstoreClient.Api.DocumentsApi.t(),
           health: PetstoreClient.Api.HealthApi.t(),
           pet: PetstoreClient.Api.PetApi.t(),
           problems: PetstoreClient.Api.ProblemsApi.t(),
-          store: PetstoreClient.Api.StoreApi.t()
+          store: PetstoreClient.Api.StoreApi.t(),
+          tasks: PetstoreClient.Api.TasksApi.t()
         }
 
   defstruct [
     :api_client,
     :authenticator,
     :adoptions,
+    :documents,
     :health,
     :pet,
     :problems,
     :store,
+    :tasks,
     schemes: %{}
   ]
 
@@ -195,11 +205,14 @@ defmodule PetstoreClient.Client do
       schemes: credentials,
       adoptions:
         PetstoreClient.Api.AdoptionsApi.new(api_client, config, authenticator, credentials),
+      documents:
+        PetstoreClient.Api.DocumentsApi.new(api_client, config, authenticator, credentials),
       health: PetstoreClient.Api.HealthApi.new(api_client, config, authenticator, credentials),
       pet: PetstoreClient.Api.PetApi.new(api_client, config, authenticator, credentials),
       problems:
         PetstoreClient.Api.ProblemsApi.new(api_client, config, authenticator, credentials),
-      store: PetstoreClient.Api.StoreApi.new(api_client, config, authenticator, credentials)
+      store: PetstoreClient.Api.StoreApi.new(api_client, config, authenticator, credentials),
+      tasks: PetstoreClient.Api.TasksApi.new(api_client, config, authenticator, credentials)
     }
   end
 
@@ -270,6 +283,11 @@ defmodule PetstoreClient.Client do
   @spec adoptions(t()) :: PetstoreClient.Api.AdoptionsApi.t()
   def adoptions(%__MODULE__{} = client), do: client.adoptions
 
+  @doc "The `documents` group of the client."
+  @impl true
+  @spec documents(t()) :: PetstoreClient.Api.DocumentsApi.t()
+  def documents(%__MODULE__{} = client), do: client.documents
+
   @doc "The `health` group of the client."
   @impl true
   @spec health(t()) :: PetstoreClient.Api.HealthApi.t()
@@ -289,6 +307,11 @@ defmodule PetstoreClient.Client do
   @impl true
   @spec store(t()) :: PetstoreClient.Api.StoreApi.t()
   def store(%__MODULE__{} = client), do: client.store
+
+  @doc "The `tasks` group of the client."
+  @impl true
+  @spec tasks(t()) :: PetstoreClient.Api.TasksApi.t()
+  def tasks(%__MODULE__{} = client), do: client.tasks
 
   @doc """
   Closes the client. Idempotent.

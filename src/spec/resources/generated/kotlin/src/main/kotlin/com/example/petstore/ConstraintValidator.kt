@@ -28,6 +28,7 @@ import com.example.petstore.models.PetStoreCatalogEntryBatchOfRevisionHistoryEnt
 import com.example.petstore.models.PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
 import com.example.petstore.models.PetWithOwner
 import com.example.petstore.models.PriceBounds
+import com.example.petstore.models.WireNameShapes
 
 /**
  * Checks a request body against the validation keywords of its schema before it is sent, when
@@ -120,6 +121,10 @@ internal object ConstraintValidator {
             PriceBounds::class to
                 checked(
                     ::validatePriceBounds,
+                ),
+            WireNameShapes::class to
+                checked(
+                    ::validateWireNameShapes,
                 ),
         )
 
@@ -292,6 +297,13 @@ internal object ConstraintValidator {
         prefix: String,
     ) {
         exclusiveMinimum(model.amount, 0.0, prefix, "amount", "must be greater than 0")
+    }
+
+    private fun validateWireNameShapes(
+        model: WireNameShapes,
+        prefix: String,
+    ) {
+        pattern(model.code, "^[a-zA-Z-._%+-]+\$", prefix, "code", "must match the pattern ^[a-zA-Z-._%+-]+\$")
     }
 
     private fun refused(

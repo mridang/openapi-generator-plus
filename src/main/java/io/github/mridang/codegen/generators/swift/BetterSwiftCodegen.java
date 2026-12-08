@@ -55,6 +55,17 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
+    /**
+     * The built-in type the SDK's own templates name that a model of the same name would shadow
+     * (issue #300). Swift's concurrency {@code Task} is qualified by its module, which is always
+     * visible, so {@code Task { ... }} and {@code Task<T, E>} keep working when a model is named
+     * {@code Task}.
+     */
+    @Override
+    protected Map<String, String> shadowableBuiltinTypes() {
+        return Map.of("Task", "_Concurrency.Task");
+    }
+
     @Override
     protected String errorSuffix() {
         return "Error";
@@ -234,6 +245,45 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 "timeout",
                 "headers",
                 "maxRetries");
+    }
+
+    /**
+     * The Swift standard library and Foundation type names the generated files use by their bare
+     * name. A model of one of these names would shadow the built-in in every file of the module
+     * (a model named {@code String} made {@code enum CodingKeys: String} fail to compile), so it
+     * takes the model suffix instead. {@code Error} and {@code Result} keep the {@code Model} prefix
+     * that {@link #toModelName} already gives them.
+     */
+    @Override
+    protected Set<String> sdkOwnTypeNames() {
+        return Set.of(
+                "String",
+                "Int",
+                "Bool",
+                "Double",
+                "Float",
+                "Data",
+                "Date",
+                "URL",
+                "UUID",
+                "Decimal",
+                "Array",
+                "Dictionary",
+                "Set",
+                "Optional",
+                "Any",
+                "Void",
+                "Never",
+                "Codable",
+                "Encodable",
+                "Decodable",
+                "Hashable",
+                "Equatable",
+                "Sendable",
+                /* The SDK maps duration and time to Duration and DateComponents, and extends Duration. */
+                "Duration",
+                "DateComponents",
+                "TimeInterval");
     }
 
     /**
@@ -739,6 +789,51 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * The containers from the property down to its leaf, outermost first: {@code true} for an
+     * array, {@code false} for a map. A scalar property has none.
+     */
+    private static List<Boolean> textContainerLevels(final CodegenProperty property) {
+        final List<Boolean> levels = new ArrayList<>();
+        CodegenProperty current = property;
+        while ((current.isArray || current.isMap) && current.items != null) {
+            levels.add(current.isArray);
+            current = current.items;
+        }
+        return levels;
+    }
+
+    /** The scalar at the bottom of the property's containers, or the property when it is a scalar. */
+    private static CodegenProperty textLeaf(final CodegenProperty property) {
+        CodegenProperty current = property;
+        while ((current.isArray || current.isMap) && current.items != null) {
+            current = current.items;
+        }
+        return current;
+    }
+
+    /** The wire type of a container of text: each leaf is a {@code String}, the shape is kept. */
+    static String textWireType(final List<Boolean> levels) {
+        String wire = "String";
+        for (int i = levels.size() - 1; i >= 0; i--) {
+            wire = levels.get(i) ? "[" + wire + "]" : "[String: " + wire + "]";
+        }
+        return wire;
+    }
+
+    /**
+     * The Swift expression that applies {@code fn} to the value {@code $0}, walking the containers
+     * from {@code from} inwards. Starting at 0 it converts a whole wire value, and starting at 1
+     * it converts one element of the outermost container.
+     */
+    static String textTransform(final List<Boolean> levels, final int from, final String fn) {
+        if (from >= levels.size()) {
+            return "try ObjectSerializer." + fn + "($0)";
+        }
+        final String step = levels.get(from) ? "map" : "mapValues";
+        return "try $0." + step + " { " + textTransform(levels, from + 1, fn) + " }";
+    }
+
+    /**
      * Keeps a property named {@code type} unescaped. The reserved-word list is
      * lowercased on load, so its {@code Type} entry (the metatype member, which
      * only exists with a capital T) would otherwise rename the legal property
@@ -747,6 +842,16 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     @Override
     protected boolean shouldEscapeReservedVarName(String name) {
         return !"type".equals(name) && super.shouldEscapeReservedVarName(name);
+    }
+
+    /**
+     * A Swift property named like its struct or class compiles as a declaration, but a reference to the
+     * type inside its own body then resolves to the property (issue #308), so the property is renamed
+     * with the {@code Value} suffix and keeps its wire name.
+     */
+    @Override
+    protected boolean memberMayShareTypeName() {
+        return false;
     }
 
     /**
@@ -828,7 +933,7 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         forEachPropertyCopy(model, property, copy -> {
             final String enumType = markInlineEnumArray(model, copy);
             if (enumType != null) {
-                copy.dataType = "[" + enumType + "]";
+                copy.dataType = inlineEnumArrayType(copy, enumType, t -> "[" + t + "]", t -> "[" + t + "]");
             }
         });
         property.vendorExtensions.put("isDuration", "duration".equals(property.dataFormat));
@@ -837,9 +942,9 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
          * so the model reads and writes them through ObjectSerializer. */
         final String textCodec = textCodecFor(property.dataFormat);
         final boolean scalarText = !textCodec.isEmpty() && !property.isContainer;
-        final String itemFormat =
-                property.isArray && property.items != null ? property.items.dataFormat : null;
-        final String itemCodec = textCodecFor(itemFormat);
+        final List<Boolean> textLevels = textContainerLevels(property);
+        final String itemCodec =
+                textLevels.isEmpty() ? "" : textCodecFor(textLeaf(property).dataFormat);
         final boolean listText = !itemCodec.isEmpty() && !property.getUniqueItems();
         property.vendorExtensions.put("hasTextCodec", scalarText);
         property.vendorExtensions.put("hasTextCodecItems", listText);
@@ -850,6 +955,17 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             final String codec = scalarText ? textCodec : itemCodec;
             property.vendorExtensions.put("textDecoder", "decode" + codec);
             property.vendorExtensions.put("textEncoder", "encode" + codec);
+        }
+        if (listText) {
+            /* A container of dates is converted level by level, so each array or map of the
+             * property maps its own elements (a two-level array is an array of arrays). */
+            final String decodeFn = "decode" + itemCodec;
+            final String encodeFn = "encode" + itemCodec;
+            property.vendorExtensions.put("textWireType", textWireType(textLevels));
+            property.vendorExtensions.put("textDecodeOuter", textTransform(textLevels, 0, decodeFn));
+            property.vendorExtensions.put("textDecodeElem", textTransform(textLevels, 1, decodeFn));
+            property.vendorExtensions.put("textEncodeOuter", textTransform(textLevels, 0, encodeFn));
+            property.vendorExtensions.put("textEncodeElem", textTransform(textLevels, 1, encodeFn));
         }
         property.vendorExtensions.put(
                 "isDecimalString",
@@ -1789,9 +1905,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
             }
             modelMap.put("hasPasswordVars", model.vars.stream().anyMatch(v -> v.isPassword));
         }
-        for (final ModelMap modelMap : result.getModels()) {
-            nameUnionVariants(modelMap.getModel());
-        }
         return result;
     }
 
@@ -1874,69 +1987,32 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
     }
 
-    private static void realiseClassicBaseAsUnion(final CodegenModel base) {
-        final Set<String> variants = new LinkedHashSet<>();
-        final List<CodegenProperty> typed = new ArrayList<>();
-        for (final CodegenDiscriminator.MappedModel mapped : base.discriminator.getMappedModels()) {
-            if (variants.add(mapped.getModelName())) {
-                final CodegenProperty variant = new CodegenProperty();
-                variant.dataType = mapped.getModelName();
-                typed.add(variant);
-            }
-        }
-        base.oneOf = variants;
-        base.setComposedSchemas(new CodegenComposedSchemas(List.of(), typed, List.of(), null));
-        nameUnionVariants(base);
-    }
-
     /**
-     * Gives every oneOf and anyOf variant a camelCase-ready name for the typed
-     * {@code from<Variant>}, {@code is<Variant>} and {@code as<Variant>}
-     * members of the union wrapper: the variant type with every non-letter and
-     * non-digit dropped and each word capitalised, so {@code Reservation}
-     * stays {@code Reservation} and {@code [String]} becomes {@code String}
-     * and {@code [Data]} {@code Data}.
+     * The Swift spelling of a union variant's base name (#299): the variant type with every
+     * non-letter and non-digit dropped and each word capitalised, so {@code Reservation} stays
+     * {@code Reservation}, {@code [Data]} becomes {@code DataList} and {@code [String: Int]}
+     * ends in {@code Map}. The shared walker numbers a name that a second variant would share.
      */
-    static void nameUnionVariants(@Nullable CodegenModel model) {
-        if (model == null || model.getComposedSchemas() == null) {
-            return;
+    @Override
+    protected String unionVariantBaseName(final CodegenProperty variant) {
+        final StringBuilder name = new StringBuilder();
+        boolean startOfWord = true;
+        final String type = String.valueOf(variant.dataType);
+        for (int i = 0; i < type.length(); i++) {
+            final char c = type.charAt(i);
+            if (Character.isLetterOrDigit(c)) {
+                name.append(startOfWord ? Character.toUpperCase(c) : c);
+                startOfWord = false;
+            } else {
+                startOfWord = true;
+            }
         }
-        nameVariants(model.getComposedSchemas().getOneOf());
-        nameVariants(model.getComposedSchemas().getAnyOf());
-    }
-
-    private static void nameVariants(@Nullable List<org.openapitools.codegen.CodegenProperty> variants) {
-        if (variants == null) {
-            return;
+        if (type.startsWith("[") && type.contains(":")) {
+            name.append("Map");
+        } else if (type.startsWith("[")) {
+            name.append("List");
         }
-        final Set<String> seen = new HashSet<>();
-        for (final org.openapitools.codegen.CodegenProperty variant : variants) {
-            final StringBuilder name = new StringBuilder();
-            boolean startOfWord = true;
-            final String type = String.valueOf(variant.dataType);
-            for (int i = 0; i < type.length(); i++) {
-                final char c = type.charAt(i);
-                if (Character.isLetterOrDigit(c)) {
-                    name.append(startOfWord ? Character.toUpperCase(c) : c);
-                    startOfWord = false;
-                } else {
-                    startOfWord = true;
-                }
-            }
-            if (type.startsWith("[") && type.contains(":")) {
-                name.append("Map");
-            } else if (type.startsWith("[")) {
-                name.append("List");
-            }
-            String unique = name.toString();
-            for (int n = 2; !seen.add(unique); n++) {
-                unique = name.toString() + n;
-            }
-            if (variant.vendorExtensions == null) {
-                variant.vendorExtensions = new HashMap<>();
-            }
-            variant.vendorExtensions.put("variantName", unique);
-        }
+        return name.toString();
     }
 
     private static String formatSwiftScopes(@Nullable Map<String, String> scopes) {

@@ -253,7 +253,9 @@ public class MetadataTest
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (
             root is not null
-            && !File.Exists(Path.Combine(root.FullName, ".openapi-generator", "DEV-DEPENDENCIES"))
+            && !global::System.IO.File.Exists(
+                Path.Combine(root.FullName, ".openapi-generator", "DEV-DEPENDENCIES")
+            )
         )
         {
             root = root.Parent;
@@ -263,8 +265,10 @@ public class MetadataTest
             ".openapi-generator/DEV-DEPENDENCIES must exist at the project root"
         );
         var declared = Path.Combine(root!.FullName, ".openapi-generator", "DEV-DEPENDENCIES");
-        var manifest = File.ReadAllText(Path.Combine(root.FullName, "PetstoreClient.Test.csproj"));
-        foreach (var line in File.ReadAllLines(declared))
+        var manifest = global::System.IO.File.ReadAllText(
+            Path.Combine(root.FullName, "PetstoreClient.Test.csproj")
+        );
+        foreach (var line in global::System.IO.File.ReadAllLines(declared))
         {
             var entry = line.Trim();
             if (entry.Length == 0)
@@ -287,7 +291,9 @@ public class MetadataTest
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (
             root is not null
-            && !File.Exists(Path.Combine(root.FullName, "PetstoreClient.Test.csproj"))
+            && !global::System.IO.File.Exists(
+                Path.Combine(root.FullName, "PetstoreClient.Test.csproj")
+            )
         )
         {
             root = root.Parent;
@@ -310,7 +316,7 @@ public class MetadataTest
             "Metadata.cs"
         );
 
-        var header = string.Join("\n", File.ReadLines(model).Take(2));
+        var header = string.Join("\n", global::System.IO.File.ReadLines(model).Take(2));
 
         Assert.StartsWith("//", header, StringComparison.Ordinal);
         Assert.DoesNotContain("\\\"", header, StringComparison.Ordinal);
@@ -322,7 +328,7 @@ public class MetadataTest
     {
         /* The package manifest must carry a description, wired from the spec's
            description with a generated fallback, so the NuGet listing is never blank. */
-        var manifest = File.ReadAllText(
+        var manifest = global::System.IO.File.ReadAllText(
             Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient", "PetstoreClient.csproj")
         );
 
@@ -345,7 +351,9 @@ public class MetadataTest
     [Trait("bhv", "metadata001")]
     public void TheREADMECarriesAnAPIInformationSectionWithTheSpecMetadata()
     {
-        var readme = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
+        var readme = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "README.md")
+        );
 
         Assert.Contains("## API information", readme, StringComparison.Ordinal);
     }
@@ -354,7 +362,9 @@ public class MetadataTest
     [Trait("bhv", "options044")]
     public void READMENamesTheBuilderSetterThatRejectsASOCKSProxy()
     {
-        var readme = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
+        var readme = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "README.md")
+        );
 
         Assert.Contains(
             "`TransportOptionsBuilder.Proxy(...)` accepts only `http://` and `https://` URLs.",
@@ -370,7 +380,7 @@ public class MetadataTest
     [Trait("bhv", "serializationobject227")]
     public void AModelExternalDocsDescriptionIsDocumentedVerbatimWithoutHTMLEntities()
     {
-        var account = File.ReadAllText(
+        var account = global::System.IO.File.ReadAllText(
             Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient", "Models", "Account.cs")
         );
 
@@ -388,7 +398,9 @@ public class MetadataTest
     public void TheProjectFileWritesTheDocumentationFileAndPacksTheReadmeAndSymbols()
     {
         var projectFolder = Path.Combine(ProjectRoot().FullName, "src", "PetstoreClient");
-        var manifest = File.ReadAllText(Path.Combine(projectFolder, "PetstoreClient.csproj"));
+        var manifest = global::System.IO.File.ReadAllText(
+            Path.Combine(projectFolder, "PetstoreClient.csproj")
+        );
 
         Assert.Contains(
             "<GenerateDocumentationFile>true</GenerateDocumentationFile>",
@@ -413,7 +425,9 @@ public class MetadataTest
         );
         Assert.Contains("ContinuousIntegrationBuild", manifest, StringComparison.Ordinal);
         Assert.True(
-            File.Exists(Path.GetFullPath(Path.Combine(projectFolder, "../../README.md"))),
+            global::System.IO.File.Exists(
+                Path.GetFullPath(Path.Combine(projectFolder, "../../README.md"))
+            ),
             "the packed README must exist at ../../README.md"
         );
     }
@@ -434,7 +448,9 @@ public class MetadataTest
     [InlineData("### Configuration and transport options")]
     public void TheReadmeDocumentsTheBehaviourThatMostSurprisesCallers(string heading)
     {
-        var readme = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
+        var readme = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "README.md")
+        );
 
         Assert.Contains(heading, readme, StringComparison.Ordinal);
     }
@@ -445,7 +461,9 @@ public class MetadataTest
     [Trait("bhv", "mocking009")]
     public void TheREADMEHasATestingYourCodeSectionThatNamesTheInterfacesAndShowsAFake()
     {
-        var readme = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
+        var readme = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "README.md")
+        );
         int start = readme.IndexOf("\n### Testing your code\n", StringComparison.Ordinal);
         Assert.True(start >= 0);
         int end = readme.IndexOf("\n### ", start + 4, StringComparison.Ordinal);
@@ -459,7 +477,9 @@ public class MetadataTest
     [Trait("bhv", "langcsharp034")]
     public void TheReadmeNamesTheVersioningPolicyThePackageFollows()
     {
-        var readme = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "README.md"));
+        var readme = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "README.md")
+        );
 
         Assert.Contains("follows semantic versioning", readme, StringComparison.Ordinal);
     }
@@ -472,7 +492,9 @@ public class MetadataTest
     {
         /* The first model has a required property, so a bare constructor call would
            not compile; the sample copies a model it is given with a with expression. */
-        var skills = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "SKILLS.md"));
+        var skills = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "SKILLS.md")
+        );
 
         Assert.Contains("model with {", skills, StringComparison.Ordinal);
         Assert.DoesNotContain("new Account(", skills, StringComparison.Ordinal);
@@ -482,7 +504,9 @@ public class MetadataTest
     [Trait("bhv", "langcsharp036")]
     public void TheMakefileCarriesADependencyAuditTarget()
     {
-        var makefile = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "Makefile"));
+        var makefile = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "Makefile")
+        );
 
         Assert.Contains("\naudit:\n", makefile, StringComparison.Ordinal);
         Assert.Contains(
@@ -507,7 +531,7 @@ public class MetadataTest
             "Tag.cs"
         );
 
-        var source = File.ReadAllText(model);
+        var source = global::System.IO.File.ReadAllText(model);
 
         Assert.DoesNotContain("<example>null</example>", source, StringComparison.Ordinal);
     }
@@ -518,7 +542,9 @@ public class MetadataTest
     [Trait("bhv", "skills001")]
     public void TheSkillsGuideNamesTheRootErrorAndTheErrorTypesThatAreSiblingsOfTheAPIError()
     {
-        var skills = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "SKILLS.md"));
+        var skills = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "SKILLS.md")
+        );
 
         Assert.Contains("OpenAPIException", skills, StringComparison.Ordinal);
         Assert.Contains("SerializationException", skills, StringComparison.Ordinal);
@@ -530,7 +556,9 @@ public class MetadataTest
     [Trait("bhv", "skills002")]
     public void TheSkillsGuideDocumentsTheRetriesInItsConfigurationSection()
     {
-        var skills = File.ReadAllText(Path.Combine(ProjectRoot().FullName, "SKILLS.md"));
+        var skills = global::System.IO.File.ReadAllText(
+            Path.Combine(ProjectRoot().FullName, "SKILLS.md")
+        );
 
         var start = skills.IndexOf("\n## Configuration\n", StringComparison.Ordinal);
         Assert.True(start >= 0, "SKILLS.md has no Configuration section");
@@ -765,12 +793,12 @@ public class MetadataTest
     }
 
     private static string Quickstart() =>
-        File.ReadAllText(
+        global::System.IO.File.ReadAllText(
             Path.Combine(ProjectRoot().FullName, "examples", "Quickstart", "Program.cs")
         );
 
     private static string ReadRootFile(string name) =>
-        File.ReadAllText(Path.Combine(ProjectRoot().FullName, name));
+        global::System.IO.File.ReadAllText(Path.Combine(ProjectRoot().FullName, name));
 
     /* The info string and the body of every fence tagged csharp, in file order. */
     private static List<(string Info, string Body)> CSharpFences(string text) =>
@@ -801,7 +829,7 @@ public class MetadataTest
             StringComparison.Ordinal
         );
         Assert.Contains(
-            "await client.Health.PingHealthAsync()",
+            "await client.Documents.SearchDocumentsAsync()",
             quickstart,
             StringComparison.Ordinal
         );

@@ -292,10 +292,10 @@ type {{classname}} struct {
 {{#isNullable}}
 	{{! Required AND nullable: the key must be present, null is a legal value and
 	    is written back as null. A pointer holds null; no omitempty keeps the key. }}
-	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}}"`
+	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{{vendorExtensions.wireLiteral}}}"`
 {{/isNullable}}
 {{^isNullable}}
-	{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}}"`
+	{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{{vendorExtensions.wireLiteral}}}"`
 {{/isNullable}}
 {{/required}}
 {{^required}}
@@ -304,17 +304,17 @@ type {{classname}} struct {
 	{{! D222: a nullable optional with a schema default holds that default when
 	    built with New or decoded without the key, so a nil here was set by the
 	    caller and is written as null, which reads back as null. }}
-	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}}"`
+	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{{vendorExtensions.wireLiteral}}}"`
 {{/vendorExtensions.writesNull}}
 {{^vendorExtensions.writesNull}}
 	{{! An unset (nil) nullable optional must be OMITTED from the JSON body, not
 	    emitted as "field": null. The other SDKs omit the unset key; omitempty
 	    drops the nil pointer to match. }}
-	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}},omitempty"`
+	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{{vendorExtensions.wireLiteral}}},omitempty"`
 {{/vendorExtensions.writesNull}}
 {{/isNullable}}
 {{^isNullable}}
-	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{baseName}},omitempty"`
+	{{name}} *{{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} `json:"{{{vendorExtensions.wireLiteral}}},omitempty"`
 {{/isNullable}}
 {{/required}}
 {{/vars}}
@@ -490,17 +490,17 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	}
 {{#vendorExtensions.hasDurationFields}}
 	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
-	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{baseName}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
+	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{{vendorExtensions.wireLiteral}}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDurationFields}}
 {{#vendorExtensions.hasDecimalFields}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{baseName}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{{vendorExtensions.wireLiteral}}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDecimalFields}}
-	extras := withoutDeclaredKeys(o.AdditionalProperties{{#vars}}, "{{baseName}}"{{/vars}})
+	extras := withoutDeclaredKeys(o.AdditionalProperties{{#vars}}, "{{{vendorExtensions.wireLiteral}}}"{{/vars}})
 	if len(extras) == 0 {
 		return b, nil
 	}
@@ -537,13 +537,13 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	}
 {{#vendorExtensions.hasDurationFields}}
 	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
-	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{baseName}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
+	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{{vendorExtensions.wireLiteral}}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDurationFields}}
 {{#vendorExtensions.hasDecimalFields}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{baseName}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{{vendorExtensions.wireLiteral}}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDecimalFields}}
@@ -568,13 +568,13 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 	}
 {{#vendorExtensions.hasDurationFields}}
 	/* encoding/json writes a time.Duration as nanoseconds; the wire form is the protobuf-JSON string. */
-	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{baseName}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
+	if b, err = protoduration.EncodeFields(b{{#vars}}{{#vendorExtensions.isDurationField}}, "{{{vendorExtensions.wireLiteral}}}"{{/vendorExtensions.isDurationField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDurationFields}}
 {{#vendorExtensions.hasDecimalFields}}
 	/* shopspring writes a decimal as a quoted string without its trailing zeros; the wire form keeps every digit. */
-	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{baseName}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
+	if b, err = exactdecimal.EncodeFields(b{{#vars}}{{#vendorExtensions.isDecimalField}}, exactdecimal.Field{Key: "{{{vendorExtensions.wireLiteral}}}", Value: o.{{name}}{{#vendorExtensions.isDecimalString}}, Quoted: true{{/vendorExtensions.isDecimalString}}}{{/vendorExtensions.isDecimalField}}{{/vars}}); err != nil {
 		return nil, err
 	}
 {{/vendorExtensions.hasDecimalFields}}
@@ -622,25 +622,25 @@ func New{{classname}}(actualInstance any) {{classname}} {
 	return {{classname}}{value: actualInstance}
 }
 
-{{#oneOf}}
-// New{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}}{{classname}} builds the union from a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
-func New{{#goVariantName}}{{{.}}}{{/goVariantName}}{{classname}}(value {{{.}}}) {{classname}} {
+{{#composedSchemas.oneOf}}
+// New{{vendorExtensions.variantName}}{{classname}} builds the union from a {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant.
+func New{{vendorExtensions.variantName}}{{classname}}(value {{{dataType}}}) {{classname}} {
 	return {{classname}}{value: value}
 }
 
-// As{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} returns the {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant, and false when the union holds another one.
-func (o {{classname}}) As{{#goVariantName}}{{{.}}}{{/goVariantName}}() ({{{.}}}, bool) {
-	value, ok := o.value.({{{.}}})
+// As{{vendorExtensions.variantName}} returns the {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant, and false when the union holds another one.
+func (o {{classname}}) As{{vendorExtensions.variantName}}() ({{{dataType}}}, bool) {
+	value, ok := o.value.({{{dataType}}})
 	return value, ok
 }
 
-// Is{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} reports whether the union holds a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
-func (o {{classname}}) Is{{#goVariantName}}{{{.}}}{{/goVariantName}}() bool {
-	_, ok := o.value.({{{.}}})
+// Is{{vendorExtensions.variantName}} reports whether the union holds a {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant.
+func (o {{classname}}) Is{{vendorExtensions.variantName}}() bool {
+	_, ok := o.value.({{{dataType}}})
 	return ok
 }
 
-{{/oneOf}}
+{{/composedSchemas.oneOf}}
 // MarshalJSON implements the json.Marshaler interface. A value that is not one
 // of the declared variants is rejected rather than sent.
 func (o {{classname}}) MarshalJSON() ([]byte, error) {
@@ -695,9 +695,9 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
 	 * whereas the bare oneOf set is alphabetical. */
 {{#composedSchemas.oneOf}}
-	var {{#goVarName}}{{{dataType}}}{{/goVarName}} {{{dataType}}}
-	if err := unmarshalValue(data, &{{#goVarName}}{{{dataType}}}{{/goVarName}}); err == nil {
-		o.value = {{#goVarName}}{{{dataType}}}{{/goVarName}}
+	var {{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}} {{{dataType}}}
+	if err := unmarshalValue(data, &{{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}}); err == nil {
+		o.value = {{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}}
 		return nil
 	}
 {{/composedSchemas.oneOf}}
@@ -755,30 +755,30 @@ func New{{classname}}(matchedInstances ...any) {{classname}} {
 	return {{classname}}{matchedInstances: append([]any(nil), matchedInstances...)}
 }
 
-{{#anyOf}}
-// New{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}}{{classname}} builds the union from a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
-func New{{#goVariantName}}{{{.}}}{{/goVariantName}}{{classname}}(value {{{.}}}) {{classname}} {
+{{#composedSchemas.anyOf}}
+// New{{vendorExtensions.variantName}}{{classname}} builds the union from a {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant.
+func New{{vendorExtensions.variantName}}{{classname}}(value {{{dataType}}}) {{classname}} {
 	return {{classname}}{matchedInstances: []any{value}}
 }
 
-// As{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} returns the first retained {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant, and false when the union holds none.
-func (o {{classname}}) As{{#goVariantName}}{{{.}}}{{/goVariantName}}() ({{{.}}}, bool) {
+// As{{vendorExtensions.variantName}} returns the first retained {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant, and false when the union holds none.
+func (o {{classname}}) As{{vendorExtensions.variantName}}() ({{{dataType}}}, bool) {
 	for _, instance := range o.matchedInstances {
-		if value, ok := instance.({{{.}}}); ok {
+		if value, ok := instance.({{{dataType}}}); ok {
 			return value, true
 		}
 	}
-	var none {{{.}}}
+	var none {{{dataType}}}
 	return none, false
 }
 
-// Is{{#goVariantName}}{{#lambda.docComment}}{{{.}}}{{/lambda.docComment}}{{/goVariantName}} reports whether the union holds a {{#lambda.docComment}}{{{.}}}{{/lambda.docComment}} variant.
-func (o {{classname}}) Is{{#goVariantName}}{{{.}}}{{/goVariantName}}() bool {
-	_, ok := o.As{{#goVariantName}}{{{.}}}{{/goVariantName}}()
+// Is{{vendorExtensions.variantName}} reports whether the union holds a {{#lambda.docComment}}{{{dataType}}}{{/lambda.docComment}} variant.
+func (o {{classname}}) Is{{vendorExtensions.variantName}}() bool {
+	_, ok := o.As{{vendorExtensions.variantName}}()
 	return ok
 }
 
-{{/anyOf}}
+{{/composedSchemas.anyOf}}
 // MarshalJSON implements the json.Marshaler interface. A single retained
 // variant is marshalled directly; several are merged into one JSON object so
 // that co-satisfied data round-trips losslessly. Earlier variants are merged
@@ -819,9 +819,9 @@ func (o {{classname}}) MarshalJSON() ([]byte, error) {
 func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	var matched []any
 {{#composedSchemas.anyOf}}
-	var {{#goVarName}}{{{dataType}}}{{/goVarName}} {{{dataType}}}
-	if err := unmarshalValue(data, &{{#goVarName}}{{{dataType}}}{{/goVarName}}); err == nil {
-		matched = append(matched, {{#goVarName}}{{{dataType}}}{{/goVarName}})
+	var {{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}} {{{dataType}}}
+	if err := unmarshalValue(data, &{{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}}); err == nil {
+		matched = append(matched, {{#goVarName}}{{vendorExtensions.variantName}}{{/goVarName}})
 	}
 {{/composedSchemas.anyOf}}
 	if len(matched) == 0 {

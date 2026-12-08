@@ -30,7 +30,7 @@ defmodule PetstoreClient.ReadmeTest do
     quickstart = File.read!("examples/quickstart.ex")
 
     assert quickstart =~ "PetstoreClient.Client.with_token(host, token)"
-    assert quickstart =~ "PetstoreClient.Api.HealthApi.ping_health(client.health)"
+    assert quickstart =~ "PetstoreClient.Api.DocumentsApi.search_documents(client.documents)"
     assert quickstart =~ "PetstoreClient.Client.close(client)"
   end
 

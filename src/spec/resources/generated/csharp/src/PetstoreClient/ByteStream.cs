@@ -113,7 +113,9 @@ public sealed class ByteStream : Stream
     /// <param name="cancellationToken">Token that cancels the read.</param>
     /// <returns>The remaining bytes, in order.</returns>
     /// <exception cref="ObjectDisposedException">The stream was disposed before.</exception>
-    public async Task<byte[]> ReadAllAsync(CancellationToken cancellationToken = default)
+    public async global::System.Threading.Tasks.Task<byte[]> ReadAllAsync(
+        CancellationToken cancellationToken = default
+    )
     {
         try
         {

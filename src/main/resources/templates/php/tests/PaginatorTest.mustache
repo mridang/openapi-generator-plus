@@ -580,6 +580,7 @@ test('an operation with ambiguous cursors several arrays or a non GET method get
         'listPetOffsetsPages',
         'listPetPageNumbersPages',
         'listPetsAfterPages',
+        'searchPetsByOwnerPages',
     ]);
     expect(methodsOf(PetApi::class))->toContain('listPetMatches');
 })->group('pagination024');

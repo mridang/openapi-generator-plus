@@ -24,7 +24,7 @@ use PetstoreClient\Models\PhotoMetadata;
 class SearchStoreOptions
 {
     /**
-     * @param string[]|null $labels
+     * @param list<string>|null $labels
      * @param array<string, string>|null $xFilter
      * @param int|null $timeout Request timeout in milliseconds for this call; replaces the transport timeout
      * @param array<string, string>|null $headers Request headers for this call; they win over a header of the same name

@@ -37,7 +37,7 @@ import kotlinx.coroutines.runBlocking
 val host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")
 val token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
 Client.withToken(host, token).use { client ->
-    val result = runBlocking { client.health.pingHealth() }
+    val result = runBlocking { client.documents.searchDocuments() }
     println(result)
 }
 ```
@@ -97,8 +97,8 @@ connection, and the next read raises the same error.
 import com.example.petstore.Client
 import kotlinx.coroutines.withTimeout
 
-suspend fun pingHealthWithinTwoSeconds(client: Client) {
-    withTimeout(2_000) { client.health.pingHealth() }
+suspend fun searchDocumentsWithinTwoSeconds(client: Client) {
+    withTimeout(2_000) { client.documents.searchDocuments() }
 }
 ```
 
@@ -198,10 +198,12 @@ Every API group has an interface (`AdoptionsApiInterface`) and the client has on
 
 ```kotlin file
 import com.example.petstore.api.AdoptionsApiInterface
+import com.example.petstore.api.DocumentsApiInterface
 import com.example.petstore.api.HealthApiInterface
 import com.example.petstore.api.PetApiInterface
 import com.example.petstore.api.ProblemsApiInterface
 import com.example.petstore.api.StoreApiInterface
+import com.example.petstore.api.TasksApiInterface
 import com.example.petstore.ClientInterface
 import java.lang.reflect.Proxy
 
@@ -222,10 +224,12 @@ fun main() {
     val client =
         object : ClientInterface {
             override val adoptions: AdoptionsApiInterface = fake(calls)
+            override val documents: DocumentsApiInterface = fake(calls)
             override val health: HealthApiInterface = fake(calls)
             override val pet: PetApiInterface = fake(calls)
             override val problems: ProblemsApiInterface = fake(calls)
             override val store: StoreApiInterface = fake(calls)
+            override val tasks: TasksApiInterface = fake(calls)
 
             override fun close() {}
         }
@@ -282,6 +286,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
@@ -323,6 +328,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
 | `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `schedulePetReminder` | `POST /pet/{petId}/reminder` | none |
+| `searchPetsByOwner` | `GET /pet/search` | none |
 | `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
@@ -373,6 +379,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watchNotices` | `GET /store/notices` | none |
 | `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
 | `watchOrders` | `GET /store/orders/events` | none |
+| `getCurrentTask` | `GET /tasks/current` | none |
 
 ### Security schemes
 
@@ -479,10 +486,10 @@ for that call and leaves it as it was for every other.
 
 ```kotlin file
 import com.example.petstore.Client
-import com.example.petstore.api.options.PingHealthOptions
+import com.example.petstore.api.options.SearchDocumentsOptions
 
-suspend fun pingHealthWithOptions(client: Client) {
-    client.health.pingHealth(options = PingHealthOptions(timeout = 2_000, maxRetries = 0))
+suspend fun searchDocumentsWithOptions(client: Client) {
+    client.documents.searchDocuments(options = SearchDocumentsOptions(timeout = 2_000, maxRetries = 0))
 }
 ```
 

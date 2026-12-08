@@ -69,8 +69,8 @@ public struct Circle: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(shapeType), forKey: .shapeType)
-    try container.encodeIfPresent(ObjectSerializer.ordered(label), forKey: .label)
-    try container.encode(ObjectSerializer.ordered(radius), forKey: .radius)
+    try container.encode(ObjectSerializer.ordered(self.shapeType), forKey: .shapeType)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.label), forKey: .label)
+    try container.encode(ObjectSerializer.ordered(self.radius), forKey: .radius)
   }
 }

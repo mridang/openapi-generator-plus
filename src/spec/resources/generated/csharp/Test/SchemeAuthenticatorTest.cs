@@ -98,7 +98,7 @@ public sealed class SchemeAuthenticatorTest
 
         public string? LastBody { get; private set; }
 
-        public Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<PetstoreClient.ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -107,7 +107,7 @@ public sealed class SchemeAuthenticatorTest
         {
             LastUrl = url;
             LastBody = body?.ToString();
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new PetstoreClient.ApiHttpResponse(
                     200,
                     "{\"access_token\":\"tok1\",\"expires_in\":3600}",
@@ -1705,7 +1705,7 @@ public sealed class SchemeAuthenticatorTest
                 {
                     var auth = new PetstoreClient.Auth.PetStoreBearerAuthenticator(
                         Host,
-                        _ => Task.FromResult("provided-token")
+                        _ => global::System.Threading.Tasks.Task.FromResult("provided-token")
                     );
                     Assert.NotNull(auth);
                 }
@@ -1723,7 +1723,7 @@ public sealed class SchemeAuthenticatorTest
                 {
                     var auth = new PetstoreClient.Auth.ServiceTokenAuthenticator(
                         Host,
-                        _ => Task.FromResult("provided-token")
+                        _ => global::System.Threading.Tasks.Task.FromResult("provided-token")
                     );
                     Assert.NotNull(auth);
                 }
@@ -3206,7 +3206,7 @@ public sealed class SchemeAuthenticatorTest
         DisplayName = "a scheme authenticator given a token provider uses it over the environment variable"
     )]
     [Trait("bhv", "langcsharp064")]
-    public async Task ASchemeAuthenticatorGivenATokenProviderUsesItOverTheEnvironmentVariable()
+    public async global::System.Threading.Tasks.Task ASchemeAuthenticatorGivenATokenProviderUsesItOverTheEnvironmentVariable()
     {
         {
             PetstoreClient.Auth.IAuthenticator? auth = null;
@@ -3215,7 +3215,7 @@ public sealed class SchemeAuthenticatorTest
                 () =>
                     auth = new PetstoreClient.Auth.PetStoreBearerAuthenticator(
                         Host,
-                        _ => Task.FromResult("provided-token")
+                        _ => global::System.Threading.Tasks.Task.FromResult("provided-token")
                     )
             );
 
@@ -3232,7 +3232,7 @@ public sealed class SchemeAuthenticatorTest
                 () =>
                     auth = new PetstoreClient.Auth.ServiceTokenAuthenticator(
                         Host,
-                        _ => Task.FromResult("provided-token")
+                        _ => global::System.Threading.Tasks.Task.FromResult("provided-token")
                     )
             );
 
@@ -3423,7 +3423,7 @@ public sealed class SchemeAuthenticatorTest
         DisplayName = "MachineAuthClientCredentialsAuthenticator scheme wrapper sends the spec scopes to the spec token url"
     )]
     [Trait("bhv", "authoauthtwoclientcred009")]
-    public async Task MachineAuthClientCredentialsAuthenticatorSchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
+    public async global::System.Threading.Tasks.Task MachineAuthClientCredentialsAuthenticatorSchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
     {
         var client = new CapturingTokenClient();
         var auth = new PetstoreClient.Auth.OAuth.MachineAuthClientCredentialsAuthenticator(
@@ -3451,7 +3451,7 @@ public sealed class SchemeAuthenticatorTest
         DisplayName = "LegacyAuthPasswordAuthenticator scheme wrapper sends the spec scopes and urls"
     )]
     [Trait("bhv", "authoauthtwoauthcode020")]
-    public async Task LegacyAuthPasswordAuthenticatorSchemeWrapperSendsTheSpecScopesAndUrls()
+    public async global::System.Threading.Tasks.Task LegacyAuthPasswordAuthenticatorSchemeWrapperSendsTheSpecScopesAndUrls()
     {
         var client = new CapturingTokenClient();
         var auth = new PetstoreClient.Auth.OAuth.LegacyAuthPasswordAuthenticator(
@@ -3571,7 +3571,7 @@ public sealed class SchemeAuthenticatorTest
         DisplayName = "AdoptionClientAuthClientCredentialsAuthenticator scheme wrapper sends the spec scopes to the spec token url"
     )]
     [Trait("bhv", "authoauthtwoclientcred009")]
-    public async Task AdoptionClientAuthClientCredentialsAuthenticatorSchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
+    public async global::System.Threading.Tasks.Task AdoptionClientAuthClientCredentialsAuthenticatorSchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
     {
         var client = new CapturingTokenClient();
         var auth = new PetstoreClient.Auth.OAuth.AdoptionClientAuthClientCredentialsAuthenticator(

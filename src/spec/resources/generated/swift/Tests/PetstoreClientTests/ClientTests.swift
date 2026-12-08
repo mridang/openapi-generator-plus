@@ -182,7 +182,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     let transport = try TransportOptionsBuilder().session(session).build()
     let client = try Client(authenticator: authenticator, transportOptions: transport)
     client.close()
-    try await Task.sleep(nanoseconds: 200_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 200_000_000)
     #expect(!probe.invalidated)
     session.invalidateAndCancel()
   }
@@ -1639,10 +1639,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(hook.starts == 1)
     #expect(hook.finishes == 1)
     #expect(client.adoptions.config.callHook != nil)
+    #expect(client.documents.config.callHook != nil)
     #expect(client.health.config.callHook != nil)
     #expect(client.pet.config.callHook != nil)
     #expect(client.problems.config.callHook != nil)
     #expect(client.store.config.callHook != nil)
+    #expect(client.tasks.config.callHook != nil)
   }
 
   // bhv: langswift077
@@ -1651,10 +1653,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     let client = try Client(authenticator: authenticator)
     defer { client.close() }
     #expect(client.adoptions.config.callHook == nil)
+    #expect(client.documents.config.callHook == nil)
     #expect(client.health.config.callHook == nil)
     #expect(client.pet.config.callHook == nil)
     #expect(client.problems.config.callHook == nil)
     #expect(client.store.config.callHook == nil)
+    #expect(client.tasks.config.callHook == nil)
   }
 
   // bhv: langswift023
@@ -1678,10 +1682,12 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     let client = try Client(authenticator: authenticator)
 
     _ = client.adoptions
+    _ = client.documents
     _ = client.health
     _ = client.pet
     _ = client.problems
     _ = client.store
+    _ = client.tasks
   }
 }
 
@@ -1817,6 +1823,43 @@ private final class FakeAdoptionsApi: AdoptionsApiProtocol, @unchecked Sendable 
       String(describing: adoptionId)
     ]
     var call = "uploadAdoptionContractWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+}
+
+/* A hand-written fake of the DocumentsApi group: it implements every operation, records each
+ * call as "operation(path arguments)" and fails with the typed not-found error. */
+private final class FakeDocumentsApi: DocumentsApiProtocol, @unchecked Sendable {
+  private let lock = NSLock()
+  private var recorded: [String] = []
+
+  var calls: [String] {
+    lock.lock()
+    defer { lock.unlock() }
+    return recorded
+  }
+
+  private func record(_ call: String) {
+    lock.lock()
+    recorded.append(call)
+    lock.unlock()
+  }
+
+  public func searchDocuments(options: SearchDocumentsOptions?) async throws -> DocumentShapes {
+    let parts: [String] = []
+    var call = "searchDocuments(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func searchDocumentsWithHTTPInfo(options: SearchDocumentsOptions?) async throws
+    -> ApiResult<DocumentShapes>
+  {
+    let parts: [String] = []
+    var call = "searchDocumentsWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundError(message: "missing")
@@ -2824,6 +2867,35 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     call += " options=set"
     record(call)
     throw NotFoundError(message: "missing")
+  }
+
+  public func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage {
+    let parts: [String] = []
+    var call = "searchPetsByOwner(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws
+    -> ApiResult<PetNotePage>
+  {
+    let parts: [String] = []
+    var call = "searchPetsByOwnerWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
+  {
+    record("searchPetsByOwnerPages")
+    return Paginator<String, String>.ofCursor(
+      start: nil, requestPath: "",
+      fetch: { (_: String?) async throws -> ApiResult<PetNotePage> in
+        throw NotFoundError(message: "missing")
+      },
+      items: { _ in nil }, next: { _ in nil })
   }
 
   public func setPetAvatar(
@@ -3848,14 +3920,53 @@ private final class FakeStoreApi: StoreApiProtocol, @unchecked Sendable {
   }
 }
 
+/* A hand-written fake of the TasksApi group: it implements every operation, records each
+ * call as "operation(path arguments)" and fails with the typed not-found error. */
+private final class FakeTasksApi: TasksApiProtocol, @unchecked Sendable {
+  private let lock = NSLock()
+  private var recorded: [String] = []
+
+  var calls: [String] {
+    lock.lock()
+    defer { lock.unlock() }
+    return recorded
+  }
+
+  private func record(_ call: String) {
+    lock.lock()
+    recorded.append(call)
+    lock.unlock()
+  }
+
+  public func getCurrentTask(options: GetCurrentTaskOptions?) async throws -> Task {
+    let parts: [String] = []
+    var call = "getCurrentTask(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func getCurrentTaskWithHTTPInfo(options: GetCurrentTaskOptions?) async throws -> ApiResult<
+    Task
+  > {
+    let parts: [String] = []
+    var call = "getCurrentTaskWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+}
+
 private final class FakeClient: ClientProtocol, @unchecked Sendable {
   private let lock = NSLock()
   private var count = 0
   let adoptions = FakeAdoptionsApi()
+  let documents = FakeDocumentsApi()
   let health = FakeHealthApi()
   let pet = FakePetApi()
   let problems = FakeProblemsApi()
   let store = FakeStoreApi()
+  let tasks = FakeTasksApi()
 
   var closed: Int {
     lock.lock()
@@ -3872,10 +3983,12 @@ private final class FakeClient: ClientProtocol, @unchecked Sendable {
 
 private func exposesEveryGroupAndCloses<C: ClientProtocol>(_ client: C) {
   _ = client.adoptions
+  _ = client.documents
   _ = client.health
   _ = client.pet
   _ = client.problems
   _ = client.store
+  _ = client.tasks
   client.close()
 }
 
@@ -3937,6 +4050,13 @@ private func environmentClient(
     #expect(adoptionsListed.contains("getAdoptionWithHTTPInfo"))
     #expect(adoptionsListed.contains("uploadAdoptionContract"))
     #expect(adoptionsListed.contains("uploadAdoptionContractWithHTTPInfo"))
+    func isDocumentsApi<T: DocumentsApiProtocol>(_ group: T) {}
+    isDocumentsApi(client.documents)
+    let documentsListed = try operationNames(
+      file: "DocumentsApiProtocol.swift", from: "public protocol DocumentsApiProtocol",
+      to: "extension DocumentsApiProtocol", prefix: "func ")
+    #expect(documentsListed.contains("searchDocuments"))
+    #expect(documentsListed.contains("searchDocumentsWithHTTPInfo"))
     func isHealthApi<T: HealthApiProtocol>(_ group: T) {}
     isHealthApi(client.health)
     let healthListed = try operationNames(
@@ -4037,6 +4157,9 @@ private func environmentClient(
     #expect(petListed.contains("registerPetWebhookWithHTTPInfo"))
     #expect(petListed.contains("schedulePetReminder"))
     #expect(petListed.contains("schedulePetReminderWithHTTPInfo"))
+    #expect(petListed.contains("searchPetsByOwner"))
+    #expect(petListed.contains("searchPetsByOwnerWithHTTPInfo"))
+    #expect(petListed.contains("searchPetsByOwnerPages"))
     #expect(petListed.contains("setPetAvatar"))
     #expect(petListed.contains("setPetAvatarWithHTTPInfo"))
     #expect(petListed.contains("setPetAvatarJpeg"))
@@ -4141,6 +4264,13 @@ private func environmentClient(
     #expect(storeListed.contains("watchNoticesStream"))
     #expect(storeListed.contains("watchOrderEnvelopesStream"))
     #expect(storeListed.contains("watchOrdersStream"))
+    func isTasksApi<T: TasksApiProtocol>(_ group: T) {}
+    isTasksApi(client.tasks)
+    let tasksListed = try operationNames(
+      file: "TasksApiProtocol.swift", from: "public protocol TasksApiProtocol",
+      to: "extension TasksApiProtocol", prefix: "func ")
+    #expect(tasksListed.contains("getCurrentTask"))
+    #expect(tasksListed.contains("getCurrentTaskWithHTTPInfo"))
   }
 
   // bhv: mocking002
@@ -4153,6 +4283,13 @@ private func environmentClient(
       file: "AdoptionsApi.swift", from: "public final class AdoptionsApi", to: nil,
       prefix: "public func ")
     #expect(Set(adoptionsListed) == Set(adoptionsDeclared))
+    let documentsListed = try operationNames(
+      file: "DocumentsApiProtocol.swift", from: "public protocol DocumentsApiProtocol",
+      to: "extension DocumentsApiProtocol", prefix: "func ")
+    let documentsDeclared = try operationNames(
+      file: "DocumentsApi.swift", from: "public final class DocumentsApi", to: nil,
+      prefix: "public func ")
+    #expect(Set(documentsListed) == Set(documentsDeclared))
     let healthListed = try operationNames(
       file: "HealthApiProtocol.swift", from: "public protocol HealthApiProtocol",
       to: "extension HealthApiProtocol", prefix: "func ")
@@ -4179,6 +4316,12 @@ private func environmentClient(
     let storeDeclared = try operationNames(
       file: "StoreApi.swift", from: "public final class StoreApi", to: nil, prefix: "public func ")
     #expect(Set(storeListed) == Set(storeDeclared))
+    let tasksListed = try operationNames(
+      file: "TasksApiProtocol.swift", from: "public protocol TasksApiProtocol",
+      to: "extension TasksApiProtocol", prefix: "func ")
+    let tasksDeclared = try operationNames(
+      file: "TasksApi.swift", from: "public final class TasksApi", to: nil, prefix: "public func ")
+    #expect(Set(tasksListed) == Set(tasksDeclared))
   }
 
   // bhv: mocking007

@@ -248,7 +248,7 @@ class BetterKotlinCodegenTest {
     void namesTheVariantsOfAUnion() {
         CodegenModel model = unionOf("Reservation", "List<String>", "ByteArray", "Map<String, Any>");
 
-        BetterKotlinCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
 
         List<CodegenProperty> variants = model.getComposedSchemas().getOneOf();
         assertEquals("Reservation", variants.get(0).vendorExtensions.get("variantName"));
@@ -262,7 +262,7 @@ class BetterKotlinCodegenTest {
     void onlyABareClassNameVariantGetsAnIsAndAsAccessor() {
         CodegenModel model = unionOf("Reservation", "ByteArray", "List<String>", "Any");
 
-        BetterKotlinCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
 
         List<CodegenProperty> variants = model.getComposedSchemas().getOneOf();
         assertEquals(true, variants.get(0).vendorExtensions.get("isPlainVariant"));
@@ -277,7 +277,7 @@ class BetterKotlinCodegenTest {
         String longType = "Audit" + "X".repeat(70);
         CodegenModel model = unionOf("Reservation", longType);
 
-        BetterKotlinCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
 
         List<CodegenProperty> variants = model.getComposedSchemas().getOneOf();
         assertEquals(false, variants.get(0).vendorExtensions.get("accessorWraps"));
@@ -288,7 +288,7 @@ class BetterKotlinCodegenTest {
     void variantsThatWouldShareANameAreNumbered() {
         CodegenModel model = unionOf("String", "kotlin.String", "Int");
 
-        BetterKotlinCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
 
         List<CodegenProperty> variants = model.getComposedSchemas().getOneOf();
         assertEquals("String", variants.get(0).vendorExtensions.get("variantName"));
@@ -307,7 +307,7 @@ class BetterKotlinCodegenTest {
         model.setComposedSchemas(
                 new CodegenComposedSchemas(List.of(), List.of(), List.of(first, second), null));
 
-        BetterKotlinCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
 
         assertEquals("Medication", first.vendorExtensions.get("variantName"));
         assertEquals(true, first.vendorExtensions.get("isPlainVariant"));
@@ -317,7 +317,7 @@ class BetterKotlinCodegenTest {
 
     @Test
     void aModelWithoutAUnionIsLeftAlone() {
-        BetterKotlinCodegen.nameUnionVariants(new CodegenModel());
+        nameUnionVariants(new CodegenModel());
     }
 
     /* F862: an authenticator reads the variable the shared generator named for each credential. */
@@ -497,6 +497,15 @@ class BetterKotlinCodegenTest {
         assertTrue(template.contains("import {{modelPackage}}.{{classname}}"));
     }
 
+    /* A wrapper that retained several variants is written whole by its own serializer; unwrapping it keeps one variant and drops the rest. */
+    @Test
+    void aWrapperThatRetainedSeveralVariantsIsNotUnwrappedBeforeItIsWritten() throws IOException {
+        final String template = Files.readString(Path.of("src/main/resources/templates/kotlin/object_serializer.mustache"));
+        assertTrue(template.contains("getMatchedInstances"));
+        assertTrue(template.contains("val unwrapped = if (retainsSeveralVariants(obj)) obj else try {"));
+        assertTrue(template.contains("if (retainsSeveralVariants(value)) value else try {"));
+    }
+
     /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
     private static final class MultiFlowRenderer extends BetterKotlinCodegen {
         java.util.List<String> renderEachFlow(String schemeId, io.swagger.v3.oas.models.security.SecurityScheme scheme) {
@@ -597,6 +606,18 @@ class BetterKotlinCodegenTest {
 
         assertEquals(lines, codegen.markLongLine("src/test/kotlin/ObjectSerializerTest.kt", lines, 0));
         assertEquals(lines, codegen.markLongLine("src/test/kotlin/ObjectSerializerTest.kt", lines, 2));
+    }
+
+    /* A declaration with a very long run of modifiers is found by a scan, not a regex that recurses per modifier. */
+    @Test
+    void aDeclarationWithAVeryLongRunOfModifiersIsFound() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        String declaration = "public ".repeat(100_000) + "val x: Int = 1";
+        List<String> lines = List.of(declaration, "    " + "x".repeat(200));
+
+        assertEquals(
+                List.of("@Suppress(\"ktlint:standard:max-line-length\")", declaration, lines.get(1)),
+                codegen.markLongLine("src/main/kotlin/Api.kt", lines, 1));
     }
 
     /* ktlint wants an empty line between a declaration and an annotated one that follows it. */
@@ -810,4 +831,146 @@ class BetterKotlinCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+    /** Runs the model through the shared post-processing, which names its union variants (#299). */
+    private static void nameUnionVariants(final CodegenModel model) {
+        model.name = "Union";
+        model.classname = "Union";
+        final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
+        modelMap.setModel(model);
+        final org.openapitools.codegen.model.ModelsMap modelsMap = new org.openapitools.codegen.model.ModelsMap();
+        modelsMap.setModels(List.of(modelMap));
+        new BetterKotlinCodegen().postProcessAllModels(Map.of("Union", modelsMap));
+    }
+
+  @Test
+  void aListOfListsOfByteArraysComparesEachLevelByContent() {
+    assertEquals(
+        "a.size == b.size && a.zip(b).all { (x1, y1) -> x1.size == y1.size"
+            + " && x1.zip(y1).all { (x2, y2) -> x2.contentEquals(y2) } }",
+        BetterKotlinCodegen.deepByteArrayEquals("List<List<ByteArray>>", "a", "b", 1));
+    assertEquals(
+        "e.fold(0) { acc1, e1 -> 31 * acc1 + e1.contentHashCode() }",
+        BetterKotlinCodegen.deepByteArrayHash("List<ByteArray>", "e", 1));
+  }
+
+  @Test
+  void aMapOfListsOfByteArraysComparesByKeyThenLevel() {
+    assertEquals(
+        "m.keys == n.keys && m.all { (k1, v1) -> v1.size == n[k1]!!.size"
+            + " && v1.zip(n[k1]!!).all { (x2, y2) -> x2.contentEquals(y2) } }",
+        BetterKotlinCodegen.deepByteArrayEquals("Map<String, List<ByteArray>>", "m", "n", 1));
+  }
+
+  @Test
+  void aListOfByteArraysKeepsTheOneLevelComparison() {
+    assertEquals(
+        "a.size == b.size && a.zip(b).all { (x1, y1) -> x1.contentEquals(y1) }",
+        BetterKotlinCodegen.deepByteArrayEquals("List<ByteArray>", "a", "b", 1));
+    assertEquals("e.contentHashCode()", BetterKotlinCodegen.deepByteArrayHash("ByteArray", "e", 1));
+  }
+
+  /** A scheme whose name keeps an acronym gets a file named after its class, which ktlint requires. */
+  @Test
+  void aSchemeAuthenticatorFileIsNamedAfterItsClass() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  securitySchemes:",
+        "    HTTPBearer:",
+        "      type: http",
+        "      scheme: bearer",
+        "");
+    final Path out = Files.createTempDirectory("kotlin-scheme-file-name").toAbsolutePath();
+    final Path file = Files.createTempFile("kotlin-scheme-file-name", ".yaml");
+    Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
+    ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    try (Stream<Path> files = Files.walk(out)) {
+      assertTrue(files.anyMatch(p -> p.getFileName().toString().equals("HTTPBearerAuthenticator.kt")));
+    }
+  }
+
+  /** A discriminator default on an enum-typed property is the enum entry, not the string literal. */
+  @Test
+  void aDiscriminatorDefaultOnAnEnumIsTheEntryInKotlin() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Sink:",
+        "      oneOf:",
+        "        - $ref: '#/components/schemas/HttpSink'",
+        "        - $ref: '#/components/schemas/QueueSink'",
+        "      discriminator:",
+        "        propertyName: type",
+        "        mapping:",
+        "          http: HttpSink",
+        "          queue: QueueSink",
+        "    HttpSink:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [http]",
+        "    QueueSink:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [queue]",
+        "");
+    final Path out = Files.createTempDirectory("kotlin-enum-discriminator").toAbsolutePath();
+    final Path file = Files.createTempFile("kotlin-enum-discriminator", ".yaml");
+    Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
+    ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model;
+    try (Stream<Path> files = Files.walk(out)) {
+      model = Files.readString(
+          files.filter(p -> p.getFileName().toString().equals("HttpSink.kt")).findFirst().orElseThrow(),
+          java.nio.charset.StandardCharsets.UTF_8);
+    }
+    assertTrue(model.contains("TypeEnum.HTTP"));
+    assertFalse(model.contains("= \"http\""));
+  }
+
+  /** A null default on a nullable uri property is the null literal, not the string "null". */
+  @Test
+  void aNullDefaultOnANullableUriIsTheNullLiteralInKotlin() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.1.0",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Settings:",
+        "      type: object",
+        "      properties:",
+        "        logo:",
+        "          type: [string, \"null\"]",
+        "          format: uri",
+        "          default: null",
+        "");
+    final Path out = Files.createTempDirectory("kotlin-null-uri-default").toAbsolutePath();
+    final Path file = Files.createTempFile("kotlin-null-uri-default", ".yaml");
+    Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
+    ProbeGenerator.generate("kotlin-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model;
+    try (Stream<Path> files = Files.walk(out)) {
+      model = Files.readString(
+          files.filter(p -> p.getFileName().toString().equals("Settings.kt")).findFirst().orElseThrow(),
+          java.nio.charset.StandardCharsets.UTF_8);
+    }
+    assertTrue(model.contains("= null"));
+    assertFalse(model.contains("= \"null\""));
+  }
 }
+

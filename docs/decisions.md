@@ -397,6 +397,20 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 **Consequences.** The official Swagger Petstore 3 document, whose header key scheme is called `api_key`, generates in every language; before, Rust declared one module twice, PHP refused a duplicate class and Java overwrote the built-in class. The petstore fixture declares an `api_key` scheme so every golden builds this case.
 
+## D253: A model named like an SDK type takes the `Model` suffix
+
+**Decision.** A schema whose name is the name of a type the SDK itself generates takes the suffix `Model`, so a schema `ClientError` is the model `ClientErrorModel`. The SDK's own types are its status error classes (`ClientError`, `ConflictError`, `NotFoundError` and the rest, in the `Error` or `Exception` spelling of each language), its root error type (`OpenAPIError`, or the `errorPrefix` you set), the client class and the two OAuth error types. The rule is the same in all twelve SDKs, even in a language where the name would not clash, so a model has one name everywhere. The wire form is unchanged: the schema name is still what the JSON carries and what a discriminator maps to.
+
+**Consequences.** A clash used to break the build in Node, Swift, Go and Rust (#301). Now every reference, file name and import of such a model uses the suffixed name. A schema named like a type a language adds for its own support (such as a configuration class) is not yet renamed; only the shared set is reserved in all twelve SDKs.
+
+## D254: A built-in type a model would shadow is written in a form no model can take
+
+**Decision.** A model keeps its schema name in all twelve SDKs. Where the language has a type of the same name that the SDK itself uses (`Task` in C# and Swift, `File` in Dart), the SDK's own code writes the built-in in a spelling a model cannot shadow: C# writes `global::System.Threading.Tasks.Task` (and `global::System.IO.Stream`, `global::System.Uri`), Swift writes `_Concurrency.Task`, and Dart writes `io.File`. A built-in is written plain when no model has its name, so a spec without a clash generates the same code as before. Dart always writes `io.File`, because its `dart:io` import is prefixed `io` in every file that uses it.
+
+Java is decided separately. A schema named `File` is a model and is referenced as `File`, not as the stream a binary format maps to, and the SDK's own code writes `java.io.File` in full.
+
+**Consequences.** A model named `Task` made about 1,300 C# compile errors and broke Swift's concurrency code; a model named `File` clashed with `dart:io` in Dart, and in Java it was silently replaced by a stream (#300). Now the models keep their names and the SDKs build. Swift's `Data`, `URL` and `Date` and Dart's `Directory` and `Platform` are not in the list yet; no petstore model has those names.
+
 ## D169: Parameter, body, response and header examples are documented
 
 **Decision.** Every SDK documents, on the operation, the examples of its request body and of each 2xx response (the first media type of each: its `examples`, or else its single `example`) as `<Request body | Response NNN> example: <summary>`, the example's description and its value; a parameter's single `example` is documented like a named one; an example kept elsewhere (`externalValue`) is shown by its URL; a declared response header's example is documented on its field of the D168 headers type. node, dart and rust now document a parameter's examples on the Options field as the other nine do. The lines sit with the operation's other trailing documentation (before the tags in javadoc, KDoc, JSDoc and PHPDoc, where prose after a tag joins it); the `WithHttpInfo` variants that carry no parameter documentation carry none of it either. Values are written as compact JSON through each language's existing doc-comment escaping (#64).
@@ -834,6 +848,12 @@ A success response is typed from the same primary type: its schema comes from th
 
 **Consequences.** The generator carries each requirement's scopes on `securityAlternatives` (`requirementScopes`), so the same listing is produced in all twelve SDKs. The petstore fixture gains `readPetAsMachine`, which requires `pets:read` of `machineAuth`, so the listing is tested in every SDK. Issue [#271](https://github.com/mridang/openapi-generator-plus/issues/271).
 
+## D263: Documentation types are computed once, in the shared layer
+
+**Decision.** Every property and parameter carries its documentation type as `vendorExtensions.docType`, computed once by the shared pass from its item tree. A language spells the containers in its own syntax through a hook: PHP writes `list<T>` for an Options field and `\Ds\Vector<T>` or `\Ds\Set<T>` for a property, `array<string, T>` and `\Ds\Map<string, T>` for maps; RBS writes `Array[T]`, `Set[T]` and `Hash[String, T]`. A doc tag value such as `@example` goes through the shared tag renderer, and PHP quotes a value that begins with a parenthesis, which PHPStan reads as a type and rejects, and writes every other value as it is.
+
+**Consequences.** A template prints the value and builds no generic of its own, so a spelling the language does not use (`Enum<string>` in PHPDoc, `Array<String>` in an RBS member) cannot come from a template. The petstore fixture gains `searchDocuments`, an array query parameter of an inline enum, and `DocumentShapes`, an array of arrays of an inline enum, an enum-typed property and a regular expression as an example. Issues [#303](https://github.com/mridang/openapi-generator-plus/issues/303) and [#304](https://github.com/mridang/openapi-generator-plus/issues/304).
+
 ## Models are not validated when you build them
 
 Building a model does not check anything: the wrong values are caught where the data crosses the wire. A response with an enum value that the SDK does not know, a missing required property or a `format: uri` that is not absolute fails when it is decoded. The SDK does not enforce schema constraints such as `pattern`, length or range, because the server is the authority. Java also checks that the required properties are set when you call `build()` on a builder.
@@ -901,6 +921,12 @@ Each item below was weighed and left out on purpose, or deferred to an open issu
 ## The petstore test tree is opt-in
 
 Decision D251: the generated test suite that checks the generator against the petstore fixture is off by default. A client generated from any other specification gets no petstore test, test template or test-only support file. The option is `generateTests`; set it to `true` only to regenerate the golden. The spec-independent unit tests are a separate option, `generateUnitTests`.
+
+## D268: A property named like its model takes the `Value` suffix where the language forbids it
+
+**Decision.** A property whose generated name equals the name of the model that holds it takes the suffix `Value` in the languages that forbid a member named like its enclosing type. So the Box property `access_token` in the model `AccessToken` is the C# property `AccessTokenValue`, not `AccessToken.AccessToken`, which C# rejects (CS0542). The same rule holds in Swift (a reference to the type inside its own body resolves to the property) and in Dart (the analyzer's MEMBER_WITH_CLASS_NAME). Java, Kotlin, PHP, Python, Ruby, Node, Go, Rust and Elixir allow the name and keep it. The wire name is unchanged in every SDK: the property still reads and writes the schema's own name.
+
+**Consequences.** A schema with a property named like its model compiles in C#, Swift and Dart (#308). The renamed property is documented under its new name, and its JSON key is the schema's name.
 
 ## Under review
 

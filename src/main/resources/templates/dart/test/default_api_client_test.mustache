@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
@@ -53,10 +54,10 @@ void main() {
     test('a CA bundle file trusts every certificate it contains', tags: ['transport066'], () async {
       final dir = await Directory.systemTemp.createTemp('ca_bundle_test');
       try {
-        final bundle = File('${dir.path}/bundle.pem');
+        final bundle = {{builtin.File}}('${dir.path}/bundle.pem');
         await bundle.writeAsBytes([
-          ...await File('test/fixtures/certs/server.pem').readAsBytes(),
-          ...await File(caCertPath).readAsBytes(),
+          ...await {{builtin.File}}('test/fixtures/certs/server.pem').readAsBytes(),
+          ...await {{builtin.File}}(caCertPath).readAsBytes(),
         ]);
         final transport = TransportOptionsBuilder()
             .verifySsl(true)
@@ -93,9 +94,9 @@ void main() {
     });
 
     test('a pinned CA file holding only a root accepts a server that also sends the intermediate', tags: ['misc033'], () async {
-      final ca = await File(caCertPath).readAsString();
+      final ca = await {{builtin.File}}(caCertPath).readAsString();
       expect('-----BEGIN CERTIFICATE-----'.allMatches(ca), hasLength(1));
-      final served = await File('test/fixtures/certs/server.pem').readAsString();
+      final served = await {{builtin.File}}('test/fixtures/certs/server.pem').readAsString();
       expect('-----BEGIN CERTIFICATE-----'.allMatches(served), hasLength(2));
 
       final transport = TransportOptionsBuilder()
@@ -112,7 +113,7 @@ void main() {
        * certificates, so the other CA is the first root of the system store. */
       String? other;
       for (final path in ['/etc/ssl/certs/ca-certificates.crt', '/etc/ssl/cert.pem']) {
-        final file = File(path);
+        final file = {{builtin.File}}(path);
         if (await file.exists()) {
           final text = await file.readAsString();
           final match = RegExp(
@@ -127,7 +128,7 @@ void main() {
       expect(other, isNotNull);
       final dir = await Directory.systemTemp.createTemp('other_ca_test');
       try {
-        final bundle = File('${dir.path}/other.pem');
+        final bundle = {{builtin.File}}('${dir.path}/other.pem');
         await bundle.writeAsString(other!);
         final transport = TransportOptionsBuilder()
             .verifySsl(true)
@@ -482,7 +483,7 @@ void main() {
     test('ignores ambient proxy environment variables when no proxy is configured', tags: ['transport009'], () async {
       final dir = await Directory.systemTemp.createTemp('ambient-proxy');
       try {
-        final script = File('${dir.path}/probe.dart');
+        final script = {{builtin.File}}('${dir.path}/probe.dart');
         await script.writeAsString('''
 import 'package:{{packageName}}/{{packageName}}.dart';
 
@@ -493,7 +494,7 @@ Future<void> main(List<String> args) async {
 }
 ''');
         final packages =
-            File('${Directory.current.path}/.dart_tool/package_config.json');
+            {{builtin.File}}('${Directory.current.path}/.dart_tool/package_config.json');
         const deadProxy = 'http://127.0.0.1:1';
         final result = await Process.run(
           Platform.resolvedExecutable,

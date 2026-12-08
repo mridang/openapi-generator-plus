@@ -97,7 +97,7 @@ export class {{classname}} {
 {{/vendorExtensions.discriminatorDefault}}
   static readonly DISCRIMINATOR_MAPPING: Record<string, string> = {
 {{#mappedModels}}
-    {{mappingName}}: '{{modelName}}'{{^-last}},{{/-last}}
+    '{{mappingName}}': '{{modelName}}'{{^-last}},{{/-last}}
 {{/mappedModels}}
   };
 {{/discriminator}}
@@ -237,7 +237,7 @@ export type {{classname}}Type = {{#anyOf}}{{{.}}}{{^-last}} | {{/-last}}{{/anyOf
  * compatibility with callers that expect a single instance.
  */
 export class {{classname}} {
-  static readonly ANY_OF_SCHEMAS: string[] = [{{#composedSchemas.anyOf}}'{{{dataType}}}'{{^-last}}, {{/-last}}{{/composedSchemas.anyOf}}];
+  static readonly ANY_OF_SCHEMAS: string[] = [{{#composedSchemas.anyOf}}{{#vendorExtensions.isFreeFormVariant}}'unknown'{{/vendorExtensions.isFreeFormVariant}}{{^vendorExtensions.isFreeFormVariant}}'{{{dataType}}}'{{/vendorExtensions.isFreeFormVariant}}{{^-last}}, {{/-last}}{{/composedSchemas.anyOf}}];
 
   /**
    * Marks this wrapper as a lossless `anyOf` composite. The serializer checks
@@ -282,12 +282,12 @@ export class {{classname}} {
 {{#isModel}}
 
   /** Whether one of the matched variants is a {@link {{{dataType}}}}. */
-  is{{{dataType}}}(): boolean {
+  is{{vendorExtensions.variantName}}(): boolean {
     return this.matchedInstances.some((instance) => instance instanceof {{{dataType}}});
   }
 
   /** The first matched {@link {{{dataType}}}}, or null when no matched variant is one. */
-  as{{{dataType}}}(): {{{dataType}}} | null {
+  as{{vendorExtensions.variantName}}(): {{{dataType}}} | null {
     return this.matchedInstances.find((instance): instance is {{{dataType}}} => instance instanceof {{{dataType}}}) ?? null;
   }
 {{/isModel}}
@@ -363,7 +363,19 @@ export class {{classname}} {
    */
   toJSON(): unknown {
     const merged: Record<string, unknown> = {};
-    for (const inst of this.matchedInstances) {
+    for (const held of this.matchedInstances) {
+      /* A oneOf wrapper (a typed union variant) holds its value in actualInstance;
+       * that value is merged, not the wrapper's own field. A plain object is a
+       * free-form value and is merged as it is, even when it has such a key. */
+      const isWrapper =
+        held !== null &&
+        typeof held === 'object' &&
+        Object.getPrototypeOf(held) !== Object.prototype &&
+        'actualInstance' in held &&
+        !('__isAnyOfComposite' in held);
+      const inst = isWrapper
+        ? (held as unknown as { actualInstance: unknown }).actualInstance
+        : held;
       /* A scalar or array variant (an OAS 3.1 type array) cannot be merged
        * field by field; it is the whole value, as in the other SDKs. */
       if (inst === null || typeof inst !== 'object' || Array.isArray(inst)) {
@@ -574,7 +586,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   static readonly __wireNames: Readonly<Record<string, string>> = {
 {{#vars}}
 {{#vendorExtensions.isRenamedWire}}
-    '{{name}}': '{{baseName}}',
+    '{{name}}': '{{{vendorExtensions.wireLiteral}}}',
 {{/vendorExtensions.isRenamedWire}}
 {{/vars}}
   };
@@ -669,30 +681,30 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{/isWriteOnly}}
 {{/deprecated}}
 {{/description}}
-  @Expose({ name: '{{baseName}}' })
+  @Expose({ name: '{{{vendorExtensions.wireLiteral}}}' })
 {{#vendorExtensions.isPlainNumberDecimal}}
   /* A bare `type: number` is a JSON number: decode keeps its exact text (no
    * float coercion) and rejects a quoted string. */
-  @Transform(({ obj }) => decodePlainNumber(obj, '{{baseName}}'), { toClassOnly: true })
+  @Transform(({ obj }) => decodePlainNumber(obj, '{{{vendorExtensions.wireLiteral}}}'), { toClassOnly: true })
 {{/vendorExtensions.isPlainNumberDecimal}}
 {{#vendorExtensions.isPlainNumberDecimalArray}}
   /* Each element of an array of decimals is a JSON number: decode keeps its
    * exact text (no float coercion) and rejects a quoted string. */
-  @Transform(({ obj }) => decodePlainNumberArray(obj, '{{baseName}}'{{#items.isNullable}}, true{{/items.isNullable}}), { toClassOnly: true })
+  @Transform(({ obj }) => decodePlainNumberArray(obj, '{{{vendorExtensions.wireLiteral}}}'{{#items.isNullable}}, true{{/items.isNullable}}), { toClassOnly: true })
 {{/vendorExtensions.isPlainNumberDecimalArray}}
 {{#vendorExtensions.isStringDecimal}}
   /* A `type: string` decimal is a JSON string: decode keeps its text and
    * rejects a bare number. */
-  @Transform(({ obj }) => decodeStringDecimal(obj, '{{baseName}}'), { toClassOnly: true })
+  @Transform(({ obj }) => decodeStringDecimal(obj, '{{{vendorExtensions.wireLiteral}}}'), { toClassOnly: true })
 {{/vendorExtensions.isStringDecimal}}
 {{#vendorExtensions.isBigint}}
   /* An int64 is a bigint: decode reads its exact digits from the JSON source text, never a rounded double. */
-  @Transform(({ obj }) => decodeInt64Field(obj, '{{baseName}}'), { toClassOnly: true })
+  @Transform(({ obj }) => decodeInt64Field(obj, '{{{vendorExtensions.wireLiteral}}}'), { toClassOnly: true })
 {{/vendorExtensions.isBigint}}
 {{#vendorExtensions.hasBigint}}
 {{^vendorExtensions.isBigint}}
   /* An array, set or map of int64 values: each element is read from its exact digits. */
-  @Transform(({ obj }) => decodeWithSource(obj, '{{baseName}}', {{>deserialize_arg}}), { toClassOnly: true })
+  @Transform(({ obj }) => decodeWithSource(obj, '{{{vendorExtensions.wireLiteral}}}', {{>deserialize_arg}}), { toClassOnly: true })
 {{/vendorExtensions.isBigint}}
 {{/vendorExtensions.hasBigint}}
 {{#vendorExtensions.isTimeFormat}}
@@ -724,7 +736,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * host time zone or the current date. */
   @Transform(
     ({ value, obj }) => {
-      const raw = (obj as Record<string, unknown>)['{{baseName}}'];
+      const raw = (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}'];
       if (typeof raw === 'string') {
         return /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$/.test(raw) ? value : raw;
       }
@@ -748,22 +760,24 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * the union rules of the serializer rather than as a nested object. */
   @Transform(
     ({ obj }) => {
-      const wire = (obj as Record<string, unknown>)['{{baseName}}'];
+      const wire = (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}'];
       return wire === undefined || wire === null
         ? wire
-        : {{#vendorExtensions.prop.complexTypeIsUnionAlias}}ObjectSerializer.deserializeUnionField(obj, '{{baseName}}', [{{#vendorExtensions.prop.unionSchemas}}'{{{.}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.prop.unionSchemas}}]){{/vendorExtensions.prop.complexTypeIsUnionAlias}}{{^vendorExtensions.prop.complexTypeIsUnionAlias}}ObjectSerializer.deserialize(wire, {{complexType}}){{/vendorExtensions.prop.complexTypeIsUnionAlias}};
+        : {{#vendorExtensions.prop.complexTypeIsUnionAlias}}ObjectSerializer.deserializeUnionField(obj, '{{{vendorExtensions.wireLiteral}}}', [{{#vendorExtensions.prop.unionSchemas}}'{{{.}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.prop.unionSchemas}}]){{/vendorExtensions.prop.complexTypeIsUnionAlias}}{{^vendorExtensions.prop.complexTypeIsUnionAlias}}ObjectSerializer.deserialize(wire, {{complexType}}){{/vendorExtensions.prop.complexTypeIsUnionAlias}};
     },
     { toClassOnly: true }
   )
 {{/vendorExtensions.prop.complexTypeIsUnion}}
 {{^vendorExtensions.prop.complexTypeIsUnion}}
 {{^vendorExtensions.prop.complexTypeIsTuple}}
+{{^vendorExtensions.prop.complexTypeIsInline}}
   @Type(() => {{complexType}})
+{{/vendorExtensions.prop.complexTypeIsInline}}
 {{#isModel}}
   /* A nested model that declares additionalProperties keeps its free-form
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
-    ({ value, obj }) => reattachAdditionalProperties(value, (obj as Record<string, unknown>)['{{baseName}}']),
+    ({ value, obj }) => reattachAdditionalProperties(value, (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}']),
     { toClassOnly: true }
   )
 {{/isModel}}
@@ -813,7 +827,9 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{^isFreeFormObject}}
 {{^vendorExtensions.isUnionItem}}
 {{^vendorExtensions.prop.complexTypeIsTuple}}
+{{^vendorExtensions.prop.complexTypeIsInline}}
   @Type(() => {{complexType}})
+{{/vendorExtensions.prop.complexTypeIsInline}}
 {{/vendorExtensions.prop.complexTypeIsTuple}}
 {{/vendorExtensions.isUnionItem}}
 {{/isFreeFormObject}}
@@ -829,7 +845,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * as a single union value does: class-transformer would leave a scalar element undecoded. */
   @Transform(
     ({ obj }) => {
-      const wire = (obj as Record<string, unknown>)['{{baseName}}'];
+      const wire = (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}'];
       return Array.isArray(wire)
         ? wire.map((item: unknown) => (item === null || item === undefined ? item : ObjectSerializer.deserialize(item, {{items.complexType}})))
         : wire;
@@ -843,7 +859,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   /* A nested model that declares additionalProperties keeps its free-form
    * wire keys: class-transformer drops every key without an @Expose. */
   @Transform(
-    ({ value, obj }) => reattachAdditionalProperties(value, (obj as Record<string, unknown>)['{{baseName}}']),
+    ({ value, obj }) => reattachAdditionalProperties(value, (obj as Record<string, unknown>)['{{{vendorExtensions.wireLiteral}}}']),
     { toClassOnly: true }
   )
 {{/items.vendorExtensions.prop.complexTypeIsTuple}}
@@ -904,7 +920,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * Models without this static intentionally discard extras.
    */
   static readonly __additionalPropertiesDeclaredKeys: ReadonlySet<string> =
-    new Set([{{#vars}}'{{baseName}}'{{^-last}}, {{/-last}}{{/vars}}]);
+    new Set([{{#vars}}'{{{vendorExtensions.wireLiteral}}}'{{^-last}}, {{/-last}}{{/vars}}]);
 
   [key: string]: unknown;
 
@@ -972,7 +988,7 @@ export class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
    * (and drop them).
    */
   static readonly __strictDeclaredKeys: ReadonlySet<string> =
-    new Set([{{#vars}}'{{baseName}}'{{^-last}}, {{/-last}}{{/vars}}]);
+    new Set([{{#vars}}'{{{vendorExtensions.wireLiteral}}}'{{^-last}}, {{/-last}}{{/vars}}]);
 {{/isUnevaluatedPropertiesFalse}}
 
   constructor(data?: Partial<{{classname}}>) {

@@ -49,7 +49,7 @@ import com.example.petstore.Client;
 String host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
 String token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
 try (Client client = Client.withToken(host, token)) {
-    var result = client.health.pingHealth();
+    var result = client.documents.searchDocuments();
     System.out.println(result);
 }
 ```
@@ -236,10 +236,12 @@ Every API group has an interface (`AdoptionsApiInterface`) and the client has on
 
 ```java file
 import com.example.petstore.api.AdoptionsApiInterface;
+import com.example.petstore.api.DocumentsApiInterface;
 import com.example.petstore.api.HealthApiInterface;
 import com.example.petstore.api.PetApiInterface;
 import com.example.petstore.api.ProblemsApiInterface;
 import com.example.petstore.api.StoreApiInterface;
+import com.example.petstore.api.TasksApiInterface;
 import com.example.petstore.ClientInterface;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
@@ -271,6 +273,11 @@ final class FakeExample {
             }
 
             @Override
+            public DocumentsApiInterface getDocuments() {
+                return fake(DocumentsApiInterface.class, calls);
+            }
+
+            @Override
             public HealthApiInterface getHealth() {
                 return fake(HealthApiInterface.class, calls);
             }
@@ -288,6 +295,11 @@ final class FakeExample {
             @Override
             public StoreApiInterface getStore() {
                 return fake(StoreApiInterface.class, calls);
+            }
+
+            @Override
+            public TasksApiInterface getTasks() {
+                return fake(TasksApiInterface.class, calls);
             }
 
             @Override
@@ -359,6 +371,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
@@ -400,6 +413,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
 | `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `schedulePetReminder` | `POST /pet/{petId}/reminder` | none |
+| `searchPetsByOwner` | `GET /pet/search` | none |
 | `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
@@ -450,6 +464,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watchNotices` | `GET /store/notices` | none |
 | `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
 | `watchOrders` | `GET /store/orders/events` | none |
+| `getCurrentTask` | `GET /tasks/current` | none |
 
 ### Security schemes
 

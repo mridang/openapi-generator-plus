@@ -37,6 +37,10 @@ import {
   AdoptionsApi,
   type AdoptionsApiInterface,
 } from "../src/api/adoptions-api.js";
+import {
+  DocumentsApi,
+  type DocumentsApiInterface,
+} from "../src/api/documents-api.js";
 import { HealthApi, type HealthApiInterface } from "../src/api/health-api.js";
 import { PetApi, type PetApiInterface } from "../src/api/pet-api.js";
 import {
@@ -44,6 +48,7 @@ import {
   type ProblemsApiInterface,
 } from "../src/api/problems-api.js";
 import { StoreApi, type StoreApiInterface } from "../src/api/store-api.js";
+import { TasksApi, type TasksApiInterface } from "../src/api/tasks-api.js";
 import {
   Client,
   type ClientInterface,
@@ -858,10 +863,12 @@ describe("Client", () => {
     const client = new Client(authenticator);
 
     expect(client.adoptions).toBeDefined();
+    expect(client.documents).toBeDefined();
     expect(client.health).toBeDefined();
     expect(client.pet).toBeDefined();
     expect(client.problems).toBeDefined();
     expect(client.store).toBeDefined();
+    expect(client.tasks).toBeDefined();
   });
 });
 
@@ -1301,7 +1308,9 @@ describe("generated documentation", () => {
     );
     expect(readme).not.toContain("someOperation");
     expect(skills).not.toContain("someOperation");
-    expect(readme).toContain("{ signal: controller.signal }");
+    // The README example is formatted by Prettier, which wraps the options object once the call
+    // no longer fits on one line, so the claim is matched on its tokens rather than its layout.
+    expect(readme).toMatch(/\{\s*signal: controller\.signal,?\s*\}/);
   });
 
   // bhv: langnode048
@@ -1340,7 +1349,7 @@ describe("generated documentation", () => {
   test("a generated SDK ships a quickstart example that builds a client and calls one operation", () => {
     expect(quickstart).toContain("petstore-client");
     expect(quickstart).toContain("Client.withToken(host, token)");
-    expect(quickstart).toContain("client.health.pingHealth(");
+    expect(quickstart).toContain("client.documents.searchDocuments(");
     expect(quickstart).toContain("await client.close();");
   });
 
@@ -1446,6 +1455,13 @@ describe("mockable client", () => {
         typeof (adoptionsGroup as unknown as Record<string, unknown>)[name],
       ).toBe("function");
     }
+    const documentsGroup: DocumentsApiInterface = client.documents;
+    const documentsListed = ["searchDocuments", "searchDocumentsWithHttpInfo"];
+    for (const name of documentsListed) {
+      expect(
+        typeof (documentsGroup as unknown as Record<string, unknown>)[name],
+      ).toBe("function");
+    }
     const healthGroup: HealthApiInterface = client.health;
     const healthListed = ["pingHealth", "pingHealthWithHttpInfo"];
     for (const name of healthListed) {
@@ -1543,6 +1559,9 @@ describe("mockable client", () => {
       "registerPetWebhookWithHttpInfo",
       "schedulePetReminder",
       "schedulePetReminderWithHttpInfo",
+      "searchPetsByOwner",
+      "searchPetsByOwnerWithHttpInfo",
+      "searchPetsByOwnerPages",
       "setPetAvatar",
       "setPetAvatarWithHttpInfo",
       "setPetAvatarJpeg",
@@ -1659,6 +1678,13 @@ describe("mockable client", () => {
         typeof (storeGroup as unknown as Record<string, unknown>)[name],
       ).toBe("function");
     }
+    const tasksGroup: TasksApiInterface = client.tasks;
+    const tasksListed = ["getCurrentTask", "getCurrentTaskWithHttpInfo"];
+    for (const name of tasksListed) {
+      expect(
+        typeof (tasksGroup as unknown as Record<string, unknown>)[name],
+      ).toBe("function");
+    }
   });
 
   // bhv: mocking002
@@ -1675,6 +1701,12 @@ describe("mockable client", () => {
         "uploadAdoptionContract",
         "uploadAdoptionContractWithHttpInfo",
       ].sort(),
+    );
+    const documentsClass = Object.getOwnPropertyNames(DocumentsApi.prototype)
+      .filter((name) => name !== "constructor")
+      .sort();
+    expect(documentsClass).toEqual(
+      ["searchDocuments", "searchDocumentsWithHttpInfo"].sort(),
     );
     const healthClass = Object.getOwnPropertyNames(HealthApi.prototype)
       .filter((name) => name !== "constructor")
@@ -1777,6 +1809,9 @@ describe("mockable client", () => {
         "registerPetWebhookWithHttpInfo",
         "schedulePetReminder",
         "schedulePetReminderWithHttpInfo",
+        "searchPetsByOwner",
+        "searchPetsByOwnerWithHttpInfo",
+        "searchPetsByOwnerPages",
         "setPetAvatar",
         "setPetAvatarWithHttpInfo",
         "setPetAvatarJpeg",
@@ -1887,6 +1922,12 @@ describe("mockable client", () => {
         "watchOrdersStream",
       ].sort(),
     );
+    const tasksClass = Object.getOwnPropertyNames(TasksApi.prototype)
+      .filter((name) => name !== "constructor")
+      .sort();
+    expect(tasksClass).toEqual(
+      ["getCurrentTask", "getCurrentTaskWithHttpInfo"].sort(),
+    );
   });
 
   // bhv: mocking007
@@ -1896,6 +1937,8 @@ describe("mockable client", () => {
 
     const adoptionsGroup: AdoptionsApiInterface = viaInterface.adoptions;
     expect(adoptionsGroup).toBe(client.adoptions);
+    const documentsGroup: DocumentsApiInterface = viaInterface.documents;
+    expect(documentsGroup).toBe(client.documents);
     const healthGroup: HealthApiInterface = viaInterface.health;
     expect(healthGroup).toBe(client.health);
     const petGroup: PetApiInterface = viaInterface.pet;
@@ -1904,6 +1947,8 @@ describe("mockable client", () => {
     expect(problemsGroup).toBe(client.problems);
     const storeGroup: StoreApiInterface = viaInterface.store;
     expect(storeGroup).toBe(client.store);
+    const tasksGroup: TasksApiInterface = viaInterface.tasks;
+    expect(tasksGroup).toBe(client.tasks);
     await viaInterface.close();
 
     const api = client as unknown as { ownedClient: ApiClient };
@@ -1919,10 +1964,12 @@ describe("mockable client", () => {
     let closed = 0;
     const fake: ClientInterface = {
       adoptions: {} as AdoptionsApiInterface,
+      documents: {} as DocumentsApiInterface,
       health: {} as HealthApiInterface,
       pet: {} as PetApiInterface,
       problems: {} as ProblemsApiInterface,
       store: {} as StoreApiInterface,
+      tasks: {} as TasksApiInterface,
       close: async () => {
         closed += 1;
       },

@@ -52,7 +52,7 @@ public sealed class OAuth2TokenManager
     ];
 
     private readonly object _stateLock = new();
-    private Task<string>? _inflightRefresh;
+    private global::System.Threading.Tasks.Task<string>? _inflightRefresh;
     private IApiClient? _apiClient;
     private System.TimeProvider _timeProvider = System.TimeProvider.System;
 
@@ -93,8 +93,10 @@ public sealed class OAuth2TokenManager
         _stopped = true;
     }
 
-    private static Task<string> StoppedTask() =>
-        Task.FromException<string>(new OAuth2TokenException("The token manager has been stopped."));
+    private static global::System.Threading.Tasks.Task<string> StoppedTask() =>
+        global::System.Threading.Tasks.Task.FromException<string>(
+            new OAuth2TokenException("The token manager has been stopped.")
+        );
 
     /// <summary>
     /// Returns a valid access token, fetching or refreshing as necessary.
@@ -124,7 +126,7 @@ public sealed class OAuth2TokenManager
     /// refresh_token grant exactly one POST is made.
     /// </remarks>
     /// <exception cref="InvalidOperationException">If no API client has been injected or token fetch fails.</exception>
-    public Task<string> GetAccessTokenAsync(
+    public global::System.Threading.Tasks.Task<string> GetAccessTokenAsync(
         Uri tokenUrl,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders = null,
@@ -141,16 +143,16 @@ public sealed class OAuth2TokenManager
         TokenSnapshot? cached = _snapshot;
         if (cached is not null && cached.IsFresh(_timeProvider))
         {
-            return Task.FromResult(cached.AccessToken);
+            return global::System.Threading.Tasks.Task.FromResult(cached.AccessToken);
         }
 
-        Task<string> task;
+        global::System.Threading.Tasks.Task<string> task;
         lock (_stateLock)
         {
             cached = _snapshot;
             if (cached is not null && cached.IsFresh(_timeProvider))
             {
-                return Task.FromResult(cached.AccessToken);
+                return global::System.Threading.Tasks.Task.FromResult(cached.AccessToken);
             }
 
             task = _inflightRefresh ??= RefreshOrFetchAsync(
@@ -185,7 +187,7 @@ public sealed class OAuth2TokenManager
     /// </param>
     /// <param name="cancellationToken">Cancels the token request this call starts.</param>
     /// <returns>The new access token.</returns>
-    public Task<string> ExchangeAsync(
+    public global::System.Threading.Tasks.Task<string> ExchangeAsync(
         Uri tokenUrl,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders = null,
@@ -199,7 +201,7 @@ public sealed class OAuth2TokenManager
             return StoppedTask();
         }
 
-        Task<string> task;
+        global::System.Threading.Tasks.Task<string> task;
         lock (_stateLock)
         {
             task = ExchangeAfterAsync(
@@ -216,8 +218,8 @@ public sealed class OAuth2TokenManager
         return AwaitAndClearAsync(task);
     }
 
-    private async Task<string> ExchangeAfterAsync(
-        Task<string>? previous,
+    private async global::System.Threading.Tasks.Task<string> ExchangeAfterAsync(
+        global::System.Threading.Tasks.Task<string>? previous,
         Uri tokenUrl,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders,
@@ -264,7 +266,9 @@ public sealed class OAuth2TokenManager
         }
     }
 
-    private async Task<string> AwaitAndClearAsync(Task<string> task)
+    private async global::System.Threading.Tasks.Task<string> AwaitAndClearAsync(
+        global::System.Threading.Tasks.Task<string> task
+    )
     {
         try
         {
@@ -282,7 +286,7 @@ public sealed class OAuth2TokenManager
         }
     }
 
-    private async Task<string> RefreshOrFetchAsync(
+    private async global::System.Threading.Tasks.Task<string> RefreshOrFetchAsync(
         Uri tokenUrl,
         Uri refreshUrl,
         Dictionary<string, string> parameters,
@@ -376,7 +380,7 @@ public sealed class OAuth2TokenManager
     /// <param name="parameters">The request parameters (client_id, scope).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The body of the 2xx answer.</returns>
-    internal Task<string> PostDeviceAuthorizationAsync(
+    internal global::System.Threading.Tasks.Task<string> PostDeviceAuthorizationAsync(
         Uri url,
         Dictionary<string, string> parameters,
         CancellationToken cancellationToken
@@ -391,7 +395,7 @@ public sealed class OAuth2TokenManager
     }
 
     /* POSTs a form-encoded OAuth2 request; a non-2xx answer is an OAuth2ServerException. */
-    private async Task<string> PostFormAsync(
+    private async global::System.Threading.Tasks.Task<string> PostFormAsync(
         Uri url,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders,
@@ -468,7 +472,7 @@ public sealed class OAuth2TokenManager
         return response.Body;
     }
 
-    private async Task<string> FetchTokenAsync(
+    private async global::System.Threading.Tasks.Task<string> FetchTokenAsync(
         Uri tokenUrl,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders,

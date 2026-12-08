@@ -670,14 +670,14 @@ import Testing
     let silent = try RawServer { connection, _, _ in connection.awaitClientClose() }
     defer { silent.stop() }
     let stalled = FetchingAuth(client: client, tokenURL: silent.url("/token"))
-    let call = Task {
+    let call = _Concurrency.Task {
       try await CallerContext.$value.withValue("cancelled-caller") {
         try await PetApi(apiClient: client, config: config, authenticator: stalled).getPetById(
           petId: 1)
       }
     }
     for _ in 0..<500 where silent.hits == 0 {
-      try await Task.sleep(nanoseconds: 10_000_000)
+      try await _Concurrency.Task.sleep(nanoseconds: 10_000_000)
     }
     #expect(silent.hits == 1, "the authenticator's request reached its server")
     #expect(stalled.seen == "cancelled-caller")
@@ -3021,7 +3021,7 @@ import Testing
   private final class DeadlineSpendingAuth: BaseAuthenticator, @unchecked Sendable {
     override func host() -> String { return "" }
     override func authHeaders() async -> [String: String] {
-      try? await Task.sleep(nanoseconds: 80_000_000)
+      try? await _Concurrency.Task.sleep(nanoseconds: 80_000_000)
       return ["Authorization": "Bearer t"]
     }
   }
@@ -3857,7 +3857,7 @@ extension TraceContextUtilTests {
   private final class SlowAuth: BaseAuthenticator, @unchecked Sendable {
     override func host() -> String { return "" }
     override func authHeaders() async -> [String: String] {
-      try? await Task.sleep(nanoseconds: 20_000_000)
+      try? await _Concurrency.Task.sleep(nanoseconds: 20_000_000)
       return [:]
     }
   }
@@ -4163,7 +4163,7 @@ extension TraceContextUtilTests {
     var items = try pagedPetApi(server).listPetCatalogPages().items().makeAsyncIterator()
     #expect(try await items.next() != nil)
     #expect(try await items.next() != nil)
-    try await Task.sleep(nanoseconds: 100_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 100_000_000)
     #expect(server.hits == 1, "both items of the first page came from one request")
     #expect(try await items.next() != nil)
     #expect(server.hits == 2, "the third item needed the second page")
@@ -4450,7 +4450,7 @@ extension TraceContextUtilTests {
     var taken: [String] = []
     for try await pet in api.listPetCatalogPages().items().prefix(2) { taken.append(pet.name) }
     #expect(taken == ["p0-0", "p0-1"])
-    try await Task.sleep(nanoseconds: 100_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 100_000_000)
     #expect(server.hits == 2, "prefix(2) read exactly one more page")
   }
 
@@ -4472,7 +4472,7 @@ extension TraceContextUtilTests {
     defer { server.stop() }
     let paginator = try pagedPetApi(server).listPetCatalogPages(
       options: ListPetCatalogOptions(timeout: 20_000))
-    let call = Task { () -> Error? in
+    let call = _Concurrency.Task { () -> Error? in
       do {
         for try await _ in paginator {}
         return nil
@@ -4481,7 +4481,9 @@ extension TraceContextUtilTests {
       }
     }
     let deadline = Date().addingTimeInterval(10)
-    while server.hits < 2 && Date() < deadline { try await Task.sleep(nanoseconds: 20_000_000) }
+    while server.hits < 2 && Date() < deadline {
+      try await _Concurrency.Task.sleep(nanoseconds: 20_000_000)
+    }
     #expect(server.hits == 2, "the second page request is in flight")
     let started = Date()
     call.cancel()
@@ -4571,7 +4573,7 @@ extension TraceContextUtilTests {
       Set(found) == [
         "listPetCatalogPages", "listPetEventsPages", "listPetFeedPages", "listPetNotesPages",
         "listPetOffsetsPages", "listPetPageNumbersPages", "listPetsAfterPages",
-        "listPetNextUrlPages",
+        "listPetNextUrlPages", "searchPetsByOwnerPages",
       ])
     #expect(
       source.contains("public func listPetMatches("),

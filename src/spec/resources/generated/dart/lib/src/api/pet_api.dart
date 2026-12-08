@@ -78,6 +78,7 @@ import 'options/read_pet_as_machine_options.dart';
 import 'options/record_pet_catalog_entry_options.dart';
 import 'options/register_pet_webhook_options.dart';
 import 'options/schedule_pet_reminder_options.dart';
+import 'options/search_pets_by_owner_options.dart';
 import 'options/set_pet_avatar_options.dart';
 import 'options/set_pet_avatar_jpeg_options.dart';
 import 'options/set_pet_avatar_png_options.dart';
@@ -662,6 +663,23 @@ abstract interface class PetApiInterface {
     int petId,
     PetLabel? petLabel,
     SchedulePetReminderOptions options,
+  );
+  Future<PetNotePage> searchPetsByOwner(SearchPetsByOwnerOptions options);
+
+  Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(
+    SearchPetsByOwnerOptions options,
+  );
+
+  /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [searchPetsByOwnerWithHttpInfo], with the same options on each page.
+  /// The value of the `cursor` option is where the list starts, and the
+  /// page after each one is requested with the `following` it returned.
+  /// `options` options for query, header, form, and cookie parameters
+  Paginator<String, String> searchPetsByOwnerPages(
+    SearchPetsByOwnerOptions options,
   );
   Future<void> setPetAvatar(
     int petId,
@@ -4779,6 +4797,193 @@ class PetApi extends BaseApi implements PetApiInterface {
       maxRetries: options.maxRetries,
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
+    );
+  }
+
+  /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+  /// `owner` The owner of the pets to search for; a manager is written `"the boss"` in the records.
+  /// `tags` Tags the pets must carry.
+  /// `ids` Pet ids to match.
+  /// `owners` Tag objects the pets must match.
+  /// `options` options for query, header, form, and cookie parameters
+  /// ### `owner` — Example
+  ///
+  /// ```json
+  /// Ada
+  /// ```
+  /// ### `tags` — Example
+  ///
+  /// ```json
+  /// ["red","blue"]
+  /// ```
+  /// ### `ids` — Example
+  ///
+  /// ```json
+  /// [1,2,3]
+  /// ```
+  @override
+  Future<PetNotePage> searchPetsByOwner(
+    SearchPetsByOwnerOptions options,
+  ) async {
+    final result = await searchPetsByOwnerWithHttpInfo(options);
+    final data = result.data;
+    if (data == null) {
+      /* Cross-cutting `convenience-empty-body-handling`: a body-returning
+       * operation received an empty/undecodable body. Surface the uniform
+       * typed ApiException (matching C#/Swift) instead of the Dart runtime
+       * TypeError that `null as PetNotePage` would otherwise throw, so
+       * callers can catch the empty-body condition the same way across SDKs. */
+      throw ApiException(
+        statusCode: result.statusCode,
+        message:
+            'Expected a response body for searchPetsByOwner but received none',
+        responseBody: result.rawBody,
+        responseHeaders: result.headers,
+      );
+    }
+    return data;
+  }
+
+  /// Performs the searchPetsByOwner operation and returns the full API result.
+  @override
+  Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(
+    SearchPetsByOwnerOptions options,
+  ) async {
+    final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
+
+    ArgumentError.checkNotNull(options.owner, 'owner');
+
+    if (options.owner == '') {
+      throw ArgumentError(
+        "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner",
+      );
+    }
+
+    var path = '/pet/search';
+
+    final queryParams = <String, Object?>{};
+
+    queryParams['owner'] = maybeAllowReserved(
+      serializeStyled(
+        'owner',
+        options.owner,
+        'query',
+        'String',
+        '',
+        'form',
+        true,
+      ),
+      false,
+    );
+
+    if (options.tags != null) {
+      queryParams['tags'] = maybeAllowReserved(
+        serializeStyled(
+          'tags',
+          options.tags,
+          'query',
+          'List<String>',
+          'multi',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+    if (options.ids != null) {
+      queryParams['ids'] = maybeAllowReserved(
+        serializeStyled(
+          'ids',
+          options.ids,
+          'query',
+          'List<int>',
+          'multi',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+    if (options.owners != null) {
+      queryParams['owners'] = maybeAllowReserved(
+        serializeStyled(
+          'owners',
+          options.owners,
+          'query',
+          'List<Tag>',
+          'multi',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+    if (options.cursor != null) {
+      queryParams['cursor'] = maybeAllowReserved(
+        serializeStyled(
+          'cursor',
+          options.cursor,
+          'query',
+          'String',
+          '',
+          'form',
+          true,
+        ),
+        false,
+      );
+    }
+
+    final headerParams = <String, String>{};
+
+    final Object? requestBody = null;
+
+    return invokeApiForResult<PetNotePage>(
+      method: 'GET',
+      operation: 'PetApi.searchPetsByOwner',
+      operationId: 'searchPetsByOwner',
+      urlTemplate: '/pet/search',
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ['application/json'],
+      contentType: 'application/json',
+      returnType: 'PetNotePage',
+      auth: auth,
+      timeout: options.timeout,
+      callHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery,
+      cancellationToken: options.cancellationToken,
+
+      deserialize: (body) =>
+          deserialize(body, PetNotePage.fromJson) as PetNotePage,
+    );
+  }
+
+  /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+  ///
+  /// Returns the items as a lazy [Paginator]: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of [searchPetsByOwnerWithHttpInfo], with the same options on each page.
+  /// The value of the `cursor` option is where the list starts, and the
+  /// page after each one is requested with the `following` it returned.
+  /// `options` options for query, header, form, and cookie parameters
+  @override
+  Paginator<String, String> searchPetsByOwnerPages(
+    SearchPetsByOwnerOptions options,
+  ) {
+    final pageOptions = options;
+    return Paginator.ofCursor<String, String, PetNotePage>(
+      start: pageOptions.cursor,
+      fetch: (cursor) => searchPetsByOwnerWithHttpInfo(
+        cursor == pageOptions.cursor
+            ? pageOptions
+            : pageOptions.withCursor(cursor!),
+      ),
+      items: (page) => page.rows,
+      next: (page) => page.following,
+      requestPath: '/pet/search',
     );
   }
 

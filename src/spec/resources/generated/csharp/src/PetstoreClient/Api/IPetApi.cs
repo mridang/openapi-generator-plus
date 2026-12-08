@@ -21,21 +21,21 @@ namespace PetstoreClient.Api;
 public interface IPetApi
 {
     /// <summary>The <c>AddPet</c> operation.</summary>
-    Task<Pet> AddPetAsync(
+    global::System.Threading.Tasks.Task<Pet> AddPetAsync(
         Pet pet,
         AddPetOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>AddPet</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Pet>> AddPetWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Pet>> AddPetWithHttpInfoAsync(
         Pet pet,
         AddPetOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>AddPetLabel</c> operation.</summary>
-    Task AddPetLabelAsync(
+    global::System.Threading.Tasks.Task AddPetLabelAsync(
         long petId,
         PetLabel petLabel,
         AddPetLabelOptions? options = null,
@@ -43,7 +43,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>AddPetLabel</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> AddPetLabelWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> AddPetLabelWithHttpInfoAsync(
         long petId,
         PetLabel petLabel,
         AddPetLabelOptions? options = null,
@@ -51,35 +51,35 @@ public interface IPetApi
     );
 
     /// <summary>The <c>AddPetLabelForm</c> operation.</summary>
-    Task AddPetLabelFormAsync(
+    global::System.Threading.Tasks.Task AddPetLabelFormAsync(
         long petId,
         AddPetLabelFormOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>AddPetLabelForm</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> AddPetLabelFormWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> AddPetLabelFormWithHttpInfoAsync(
         long petId,
         AddPetLabelFormOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>AddPetPhotos</c> operation.</summary>
-    Task<List<Photo>> AddPetPhotosAsync(
+    global::System.Threading.Tasks.Task<List<Photo>> AddPetPhotosAsync(
         long petId,
         AddPetPhotosOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>AddPetPhotos</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<List<Photo>>> AddPetPhotosWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<List<Photo>>> AddPetPhotosWithHttpInfoAsync(
         long petId,
         AddPetPhotosOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>AddPetTreatment</c> operation.</summary>
-    Task<PetTreatment> AddPetTreatmentAsync(
+    global::System.Threading.Tasks.Task<PetTreatment> AddPetTreatmentAsync(
         long petId,
         PetTreatment petTreatment,
         AddPetTreatmentOptions? options = null,
@@ -87,7 +87,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>AddPetTreatment</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetTreatment>> AddPetTreatmentWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<PetTreatment>> AddPetTreatmentWithHttpInfoAsync(
         long petId,
         PetTreatment petTreatment,
         AddPetTreatmentOptions? options = null,
@@ -95,63 +95,63 @@ public interface IPetApi
     );
 
     /// <summary>The <c>AppendPetNote</c> operation.</summary>
-    Task AppendPetNoteAsync(
+    global::System.Threading.Tasks.Task AppendPetNoteAsync(
         long petId,
         AppendPetNoteOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>AppendPetNote</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> AppendPetNoteWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> AppendPetNoteWithHttpInfoAsync(
         long petId,
         AppendPetNoteOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>AttachPetFiles</c> operation.</summary>
-    Task<ApiResponse> AttachPetFilesAsync(
+    global::System.Threading.Tasks.Task<ApiResponse> AttachPetFilesAsync(
         long petId,
         AttachPetFilesOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>AttachPetFiles</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ApiResponse>> AttachPetFilesWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> AttachPetFilesWithHttpInfoAsync(
         long petId,
         AttachPetFilesOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>CreateAdoption</c> operation.</summary>
-    Task<Adoption> CreateAdoptionAsync(
+    global::System.Threading.Tasks.Task<Adoption> CreateAdoptionAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>CreateAdoption</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Adoption>> CreateAdoptionWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Adoption>> CreateAdoptionWithHttpInfoAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>DeletePet</c> operation.</summary>
-    Task DeletePetAsync(
+    global::System.Threading.Tasks.Task DeletePetAsync(
         long petId,
         DeletePetOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>DeletePet</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> DeletePetWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> DeletePetWithHttpInfoAsync(
         long petId,
         DeletePetOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>DownloadPetDocument</c> operation.</summary>
-    Task<ByteStream> DownloadPetDocumentAsync(
+    global::System.Threading.Tasks.Task<ByteStream> DownloadPetDocumentAsync(
         long petId,
         long documentId,
         DownloadPetDocumentOptions? options = null,
@@ -159,7 +159,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>DownloadPetDocument</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ByteStream>> DownloadPetDocumentWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<ByteStream>> DownloadPetDocumentWithHttpInfoAsync(
         long petId,
         long documentId,
         DownloadPetDocumentOptions? options = null,
@@ -167,14 +167,14 @@ public interface IPetApi
     );
 
     /// <summary>The <c>FindPetsBornOn</c> operation.</summary>
-    Task<List<Pet>> FindPetsBornOnAsync(
+    global::System.Threading.Tasks.Task<List<Pet>> FindPetsBornOnAsync(
         DateOnly bornOn,
         FindPetsBornOnOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>FindPetsBornOn</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<List<Pet>>> FindPetsBornOnWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> FindPetsBornOnWithHttpInfoAsync(
         DateOnly bornOn,
         FindPetsBornOnOptions? options = null,
         CancellationToken cancellationToken = default
@@ -182,20 +182,20 @@ public interface IPetApi
 
     /// <summary>The <c>FindPetsByStatus</c> operation.</summary>
     [Obsolete("This operation is deprecated.")]
-    Task<List<Pet>> FindPetsByStatusAsync(
+    global::System.Threading.Tasks.Task<List<Pet>> FindPetsByStatusAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>FindPetsByStatus</c> operation with its status code, headers and body.</summary>
     [Obsolete("This operation is deprecated.")]
-    Task<ApiResult<List<Pet>>> FindPetsByStatusWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> FindPetsByStatusWithHttpInfoAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetExternalPetInfo</c> operation.</summary>
-    Task<Pet> GetExternalPetInfoAsync(
+    global::System.Threading.Tasks.Task<Pet> GetExternalPetInfoAsync(
         long petId,
         GetExternalPetInfoServer? server = null,
         GetExternalPetInfoOptions? options = null,
@@ -203,7 +203,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetExternalPetInfo</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Pet>> GetExternalPetInfoWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Pet>> GetExternalPetInfoWithHttpInfoAsync(
         long petId,
         GetExternalPetInfoServer? server = null,
         GetExternalPetInfoOptions? options = null,
@@ -211,7 +211,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetMultiServerPetInfo</c> operation.</summary>
-    Task<Pet> GetMultiServerPetInfoAsync(
+    global::System.Threading.Tasks.Task<Pet> GetMultiServerPetInfoAsync(
         long petId,
         GetMultiServerPetInfoServer? server = null,
         GetMultiServerPetInfoOptions? options = null,
@@ -219,7 +219,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetMultiServerPetInfo</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Pet>> GetMultiServerPetInfoWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Pet>> GetMultiServerPetInfoWithHttpInfoAsync(
         long petId,
         GetMultiServerPetInfoServer? server = null,
         GetMultiServerPetInfoOptions? options = null,
@@ -227,28 +227,28 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetPetAvatar</c> operation.</summary>
-    Task<ByteStream> GetPetAvatarAsync(
+    global::System.Threading.Tasks.Task<ByteStream> GetPetAvatarAsync(
         long petId,
         GetPetAvatarOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetPetAvatar</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ByteStream>> GetPetAvatarWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<ByteStream>> GetPetAvatarWithHttpInfoAsync(
         long petId,
         GetPetAvatarOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetPetAvatarThumbnail</c> operation.</summary>
-    Task<byte[]> GetPetAvatarThumbnailAsync(
+    global::System.Threading.Tasks.Task<byte[]> GetPetAvatarThumbnailAsync(
         long petId,
         GetPetAvatarThumbnailOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetPetAvatarThumbnail</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<byte[]>> GetPetAvatarThumbnailWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<byte[]>> GetPetAvatarThumbnailWithHttpInfoAsync(
         long petId,
         GetPetAvatarThumbnailOptions? options = null,
         CancellationToken cancellationToken = default
@@ -256,7 +256,7 @@ public interface IPetApi
 
     /// <summary>The <c>GetPetById</c> operation.</summary>
     [Obsolete("This operation is deprecated.")]
-    Task<Pet> GetPetByIdAsync(
+    global::System.Threading.Tasks.Task<Pet> GetPetByIdAsync(
         long petId,
         GetPetByIdServer? server = null,
         GetPetByIdOptions? options = null,
@@ -265,7 +265,7 @@ public interface IPetApi
 
     /// <summary>The <c>GetPetById</c> operation with its status code, headers and body.</summary>
     [Obsolete("This operation is deprecated.")]
-    Task<ApiResult<Pet>> GetPetByIdWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetByIdWithHttpInfoAsync(
         long petId,
         GetPetByIdServer? server = null,
         GetPetByIdOptions? options = null,
@@ -273,47 +273,47 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetPetByName</c> operation.</summary>
-    Task<Pet> GetPetByNameAsync(
+    global::System.Threading.Tasks.Task<Pet> GetPetByNameAsync(
         string name,
         GetPetByNameOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetPetByName</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Pet>> GetPetByNameWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetByNameWithHttpInfoAsync(
         string name,
         GetPetByNameOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetPetByNote</c> operation.</summary>
-    Task<Pet> GetPetByNoteAsync(
+    global::System.Threading.Tasks.Task<Pet> GetPetByNoteAsync(
         GetPetByNoteOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetPetByNote</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Pet>> GetPetByNoteWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetByNoteWithHttpInfoAsync(
         GetPetByNoteOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetPetPassport</c> operation.</summary>
-    Task<PetPassport> GetPetPassportAsync(
+    global::System.Threading.Tasks.Task<PetPassport> GetPetPassportAsync(
         long petId,
         GetPetPassportOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetPetPassport</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetPassport>> GetPetPassportWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<PetPassport>> GetPetPassportWithHttpInfoAsync(
         long petId,
         GetPetPassportOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetPetPhoto</c> operation.</summary>
-    Task<ByteStream> GetPetPhotoAsync(
+    global::System.Threading.Tasks.Task<ByteStream> GetPetPhotoAsync(
         long petId,
         long photoId,
         GetPetPhotoOptions? options = null,
@@ -321,7 +321,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetPetPhoto</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ByteStream>> GetPetPhotoWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<ByteStream>> GetPetPhotoWithHttpInfoAsync(
         long petId,
         long photoId,
         GetPetPhotoOptions? options = null,
@@ -329,7 +329,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetPetSummary</c> operation.</summary>
-    Task<string> GetPetSummaryAsync(
+    global::System.Threading.Tasks.Task<string> GetPetSummaryAsync(
         long petId,
         DateOnly asOf,
         GetPetSummaryOptions options,
@@ -337,7 +337,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetPetSummary</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<string>> GetPetSummaryWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<string>> GetPetSummaryWithHttpInfoAsync(
         long petId,
         DateOnly asOf,
         GetPetSummaryOptions options,
@@ -345,7 +345,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetPetTag</c> operation.</summary>
-    Task<Pet> GetPetTagAsync(
+    global::System.Threading.Tasks.Task<Pet> GetPetTagAsync(
         long petId,
         string tagName,
         GetPetTagOptions? options = null,
@@ -353,7 +353,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetPetTag</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Pet>> GetPetTagWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetTagWithHttpInfoAsync(
         long petId,
         string tagName,
         GetPetTagOptions? options = null,
@@ -361,7 +361,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetStagingPetInfo</c> operation.</summary>
-    Task<Pet> GetStagingPetInfoAsync(
+    global::System.Threading.Tasks.Task<Pet> GetStagingPetInfoAsync(
         long petId,
         GetStagingPetInfoServer? server = null,
         GetStagingPetInfoOptions? options = null,
@@ -369,7 +369,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>GetStagingPetInfo</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Pet>> GetStagingPetInfoWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Pet>> GetStagingPetInfoWithHttpInfoAsync(
         long petId,
         GetStagingPetInfoServer? server = null,
         GetStagingPetInfoOptions? options = null,
@@ -377,25 +377,25 @@ public interface IPetApi
     );
 
     /// <summary>The <c>ListPetArchive</c> operation.</summary>
-    Task<PetArchivePage> ListPetArchiveAsync(
+    global::System.Threading.Tasks.Task<PetArchivePage> ListPetArchiveAsync(
         ListPetArchiveOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetArchive</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetArchivePage>> ListPetArchiveWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<PetArchivePage>> ListPetArchiveWithHttpInfoAsync(
         ListPetArchiveOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetCatalog</c> operation.</summary>
-    Task<PetCatalogPage> ListPetCatalogAsync(
+    global::System.Threading.Tasks.Task<PetCatalogPage> ListPetCatalogAsync(
         ListPetCatalogOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetCatalog</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetCatalogPage>> ListPetCatalogWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<PetCatalogPage>> ListPetCatalogWithHttpInfoAsync(
         ListPetCatalogOptions? options = null,
         CancellationToken cancellationToken = default
     );
@@ -407,13 +407,13 @@ public interface IPetApi
     );
 
     /// <summary>The <c>ListPetEvents</c> operation.</summary>
-    Task<PetEventPage> ListPetEventsAsync(
+    global::System.Threading.Tasks.Task<PetEventPage> ListPetEventsAsync(
         ListPetEventsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetEvents</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetEventPage>> ListPetEventsWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<PetEventPage>> ListPetEventsWithHttpInfoAsync(
         ListPetEventsOptions? options = null,
         CancellationToken cancellationToken = default
     );
@@ -425,13 +425,13 @@ public interface IPetApi
     );
 
     /// <summary>The <c>ListPetFeed</c> operation.</summary>
-    Task<List<Pet>> ListPetFeedAsync(
+    global::System.Threading.Tasks.Task<List<Pet>> ListPetFeedAsync(
         ListPetFeedOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetFeed</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<List<Pet>>> ListPetFeedWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> ListPetFeedWithHttpInfoAsync(
         ListPetFeedOptions? options = null,
         CancellationToken cancellationToken = default
     );
@@ -443,25 +443,25 @@ public interface IPetApi
     );
 
     /// <summary>The <c>ListPetMatches</c> operation.</summary>
-    Task<PetMatchPage> ListPetMatchesAsync(
+    global::System.Threading.Tasks.Task<PetMatchPage> ListPetMatchesAsync(
         ListPetMatchesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetMatches</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetMatchPage>> ListPetMatchesWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<PetMatchPage>> ListPetMatchesWithHttpInfoAsync(
         ListPetMatchesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetNextUrl</c> operation.</summary>
-    Task<PetNextUrlPage> ListPetNextUrlAsync(
+    global::System.Threading.Tasks.Task<PetNextUrlPage> ListPetNextUrlAsync(
         ListPetNextUrlOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetNextUrl</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetNextUrlPage>> ListPetNextUrlWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<PetNextUrlPage>> ListPetNextUrlWithHttpInfoAsync(
         ListPetNextUrlOptions? options = null,
         CancellationToken cancellationToken = default
     );
@@ -473,13 +473,13 @@ public interface IPetApi
     );
 
     /// <summary>The <c>ListPetNotes</c> operation.</summary>
-    Task<PetNotePage> ListPetNotesAsync(
+    global::System.Threading.Tasks.Task<PetNotePage> ListPetNotesAsync(
         ListPetNotesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetNotes</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetNotePage>> ListPetNotesWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<PetNotePage>> ListPetNotesWithHttpInfoAsync(
         ListPetNotesOptions? options = null,
         CancellationToken cancellationToken = default
     );
@@ -491,13 +491,13 @@ public interface IPetApi
     );
 
     /// <summary>The <c>ListPetOffsets</c> operation.</summary>
-    Task<PetOffsetPage> ListPetOffsetsAsync(
+    global::System.Threading.Tasks.Task<PetOffsetPage> ListPetOffsetsAsync(
         ListPetOffsetsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetOffsets</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetOffsetPage>> ListPetOffsetsWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<PetOffsetPage>> ListPetOffsetsWithHttpInfoAsync(
         ListPetOffsetsOptions? options = null,
         CancellationToken cancellationToken = default
     );
@@ -509,13 +509,15 @@ public interface IPetApi
     );
 
     /// <summary>The <c>ListPetPageNumbers</c> operation.</summary>
-    Task<PetPageNumberPage> ListPetPageNumbersAsync(
+    global::System.Threading.Tasks.Task<PetPageNumberPage> ListPetPageNumbersAsync(
         ListPetPageNumbersOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetPageNumbers</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetPageNumberPage>> ListPetPageNumbersWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<
+        ApiResult<PetPageNumberPage>
+    > ListPetPageNumbersWithHttpInfoAsync(
         ListPetPageNumbersOptions? options = null,
         CancellationToken cancellationToken = default
     );
@@ -527,13 +529,13 @@ public interface IPetApi
     );
 
     /// <summary>The <c>ListPetsAfter</c> operation.</summary>
-    Task<PetAfterPage> ListPetsAfterAsync(
+    global::System.Threading.Tasks.Task<PetAfterPage> ListPetsAfterAsync(
         ListPetsAfterOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListPetsAfter</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<PetAfterPage>> ListPetsAfterWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<PetAfterPage>> ListPetsAfterWithHttpInfoAsync(
         ListPetsAfterOptions? options = null,
         CancellationToken cancellationToken = default
     );
@@ -545,49 +547,49 @@ public interface IPetApi
     );
 
     /// <summary>The <c>PostNote</c> operation.</summary>
-    Task PostNoteAsync(
+    global::System.Threading.Tasks.Task PostNoteAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>PostNote</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> PostNoteWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> PostNoteWithHttpInfoAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>PostNoteXml</c> operation.</summary>
-    Task PostNoteXmlAsync(
+    global::System.Threading.Tasks.Task PostNoteXmlAsync(
         PostNoteRequest postNoteRequest,
         PostNoteXmlOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>PostNoteXml</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> PostNoteXmlWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> PostNoteXmlWithHttpInfoAsync(
         PostNoteRequest postNoteRequest,
         PostNoteXmlOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ReadPetAsMachine</c> operation.</summary>
-    Task<Pet> ReadPetAsMachineAsync(
+    global::System.Threading.Tasks.Task<Pet> ReadPetAsMachineAsync(
         long petId,
         ReadPetAsMachineOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ReadPetAsMachine</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Pet>> ReadPetAsMachineWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Pet>> ReadPetAsMachineWithHttpInfoAsync(
         long petId,
         ReadPetAsMachineOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>RecordPetCatalogEntry</c> operation.</summary>
-    Task RecordPetCatalogEntryAsync(
+    global::System.Threading.Tasks.Task RecordPetCatalogEntryAsync(
         long petId,
         PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         RecordPetCatalogEntryOptions? options = null,
@@ -595,7 +597,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>RecordPetCatalogEntry</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> RecordPetCatalogEntryWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> RecordPetCatalogEntryWithHttpInfoAsync(
         long petId,
         PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         RecordPetCatalogEntryOptions? options = null,
@@ -603,21 +605,21 @@ public interface IPetApi
     );
 
     /// <summary>The <c>RegisterPetWebhook</c> operation.</summary>
-    Task RegisterPetWebhookAsync(
+    global::System.Threading.Tasks.Task RegisterPetWebhookAsync(
         long petId,
         RegisterPetWebhookOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>RegisterPetWebhook</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> RegisterPetWebhookWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> RegisterPetWebhookWithHttpInfoAsync(
         long petId,
         RegisterPetWebhookOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>SchedulePetReminder</c> operation.</summary>
-    Task SchedulePetReminderAsync(
+    global::System.Threading.Tasks.Task SchedulePetReminderAsync(
         long petId,
         SchedulePetReminderOptions options,
         PetLabel? petLabel,
@@ -625,15 +627,33 @@ public interface IPetApi
     );
 
     /// <summary>The <c>SchedulePetReminder</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> SchedulePetReminderWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> SchedulePetReminderWithHttpInfoAsync(
         long petId,
         SchedulePetReminderOptions options,
         PetLabel? petLabel,
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>SearchPetsByOwner</c> operation.</summary>
+    global::System.Threading.Tasks.Task<PetNotePage> SearchPetsByOwnerAsync(
+        SearchPetsByOwnerOptions options,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SearchPetsByOwner</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<PetNotePage>> SearchPetsByOwnerWithHttpInfoAsync(
+        SearchPetsByOwnerOptions options,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SearchPetsByOwner</c> operation as a lazy paginator over its items.</summary>
+    Paginator<string, string?> SearchPetsByOwnerPagesAsync(
+        SearchPetsByOwnerOptions options,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>SetPetAvatar</c> operation.</summary>
-    Task SetPetAvatarAsync(
+    global::System.Threading.Tasks.Task SetPetAvatarAsync(
         long petId,
         SetPetAvatarRequest setPetAvatarRequest,
         SetPetAvatarOptions? options = null,
@@ -641,7 +661,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>SetPetAvatar</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> SetPetAvatarWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> SetPetAvatarWithHttpInfoAsync(
         long petId,
         SetPetAvatarRequest setPetAvatarRequest,
         SetPetAvatarOptions? options = null,
@@ -649,7 +669,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>SetPetAvatarJpeg</c> operation.</summary>
-    Task SetPetAvatarJpegAsync(
+    global::System.Threading.Tasks.Task SetPetAvatarJpegAsync(
         long petId,
         BodySource body,
         SetPetAvatarJpegOptions? options = null,
@@ -657,7 +677,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>SetPetAvatarJpeg</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> SetPetAvatarJpegWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> SetPetAvatarJpegWithHttpInfoAsync(
         long petId,
         BodySource body,
         SetPetAvatarJpegOptions? options = null,
@@ -665,7 +685,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>SetPetAvatarPng</c> operation.</summary>
-    Task SetPetAvatarPngAsync(
+    global::System.Threading.Tasks.Task SetPetAvatarPngAsync(
         long petId,
         BodySource body,
         SetPetAvatarPngOptions? options = null,
@@ -673,7 +693,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>SetPetAvatarPng</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> SetPetAvatarPngWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> SetPetAvatarPngWithHttpInfoAsync(
         long petId,
         BodySource body,
         SetPetAvatarPngOptions? options = null,
@@ -681,7 +701,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>SetPetAvatarThumbnail</c> operation.</summary>
-    Task SetPetAvatarThumbnailAsync(
+    global::System.Threading.Tasks.Task SetPetAvatarThumbnailAsync(
         long petId,
         SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
         SetPetAvatarThumbnailOptions? options = null,
@@ -689,7 +709,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>SetPetAvatarThumbnail</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> SetPetAvatarThumbnailWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> SetPetAvatarThumbnailWithHttpInfoAsync(
         long petId,
         SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
         SetPetAvatarThumbnailOptions? options = null,
@@ -697,21 +717,21 @@ public interface IPetApi
     );
 
     /// <summary>The <c>SetPetPreferences</c> operation.</summary>
-    Task<ApiResponse> SetPetPreferencesAsync(
+    global::System.Threading.Tasks.Task<ApiResponse> SetPetPreferencesAsync(
         long petId,
         SetPetPreferencesOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>SetPetPreferences</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ApiResponse>> SetPetPreferencesWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> SetPetPreferencesWithHttpInfoAsync(
         long petId,
         SetPetPreferencesOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>UpdatePet</c> operation.</summary>
-    Task<Pet> UpdatePetAsync(
+    global::System.Threading.Tasks.Task<Pet> UpdatePetAsync(
         long petId,
         Pet pet,
         UpdatePetOptions? options = null,
@@ -719,7 +739,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>UpdatePet</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Pet>> UpdatePetWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Pet>> UpdatePetWithHttpInfoAsync(
         long petId,
         Pet pet,
         UpdatePetOptions? options = null,
@@ -727,35 +747,37 @@ public interface IPetApi
     );
 
     /// <summary>The <c>UploadPetCertificate</c> operation.</summary>
-    Task<ApiResponse> UploadPetCertificateAsync(
+    global::System.Threading.Tasks.Task<ApiResponse> UploadPetCertificateAsync(
         long petId,
         UploadPetCertificateOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>UploadPetCertificate</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ApiResponse>> UploadPetCertificateWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<
+        ApiResult<ApiResponse>
+    > UploadPetCertificateWithHttpInfoAsync(
         long petId,
         UploadPetCertificateOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>UploadPetDocument</c> operation.</summary>
-    Task<ApiResponse> UploadPetDocumentAsync(
+    global::System.Threading.Tasks.Task<ApiResponse> UploadPetDocumentAsync(
         long petId,
         UploadPetDocumentOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>UploadPetDocument</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ApiResponse>> UploadPetDocumentWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> UploadPetDocumentWithHttpInfoAsync(
         long petId,
         UploadPetDocumentOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>UploadPetDocumentOctet</c> operation.</summary>
-    Task<ApiResponse> UploadPetDocumentOctetAsync(
+    global::System.Threading.Tasks.Task<ApiResponse> UploadPetDocumentOctetAsync(
         long petId,
         BodySource body,
         UploadPetDocumentOctetOptions? options = null,
@@ -763,7 +785,9 @@ public interface IPetApi
     );
 
     /// <summary>The <c>UploadPetDocumentOctet</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ApiResponse>> UploadPetDocumentOctetWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<
+        ApiResult<ApiResponse>
+    > UploadPetDocumentOctetWithHttpInfoAsync(
         long petId,
         BodySource body,
         UploadPetDocumentOctetOptions? options = null,
@@ -771,7 +795,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>UploadPetScan</c> operation.</summary>
-    Task<ByteStream> UploadPetScanAsync(
+    global::System.Threading.Tasks.Task<ByteStream> UploadPetScanAsync(
         long petId,
         BodySource body,
         UploadPetScanOptions? options = null,
@@ -780,7 +804,7 @@ public interface IPetApi
     );
 
     /// <summary>The <c>UploadPetScan</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ByteStream>> UploadPetScanWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<ByteStream>> UploadPetScanWithHttpInfoAsync(
         long petId,
         BodySource body,
         UploadPetScanOptions? options = null,

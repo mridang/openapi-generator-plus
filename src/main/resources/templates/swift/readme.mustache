@@ -137,7 +137,7 @@ dropped from the supported set in a major release.
 
 ## Cancellation
 
-Cancel the Swift `Task` that made the call and the in-flight `URLSession` task
+Cancel the Swift `{{builtin.Task}}` that made the call and the in-flight `URLSession` task
 is cancelled with it, the call throwing `CancellationError`. A
 `CancellationToken` set with `TransportOptions.builder().cancellationToken(token)`
 does the same for every call of the client: `token.cancel()` cancels the calls
@@ -154,7 +154,7 @@ is already fetching stops waiting at once; the fetch finishes for the others.
 import {{packageName}}
 
 func {{#exampleOperation}}{{operationId}}{{/exampleOperation}}Cancelled(client: {{clientClassName}}) async {
-    let task = Task { {{#exampleOperation}}{{#returnType}}_ = {{/returnType}}{{/exampleOperation}}try await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}() }
+    let task = {{builtin.Task}} { {{#exampleOperation}}{{#returnType}}_ = {{/returnType}}{{/exampleOperation}}try await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{#exampleOperation}}{{operationId}}{{/exampleOperation}}() }
     task.cancel()
     _ = await task.result
 }

@@ -252,6 +252,8 @@ Why: a literal must keep the spec value and compile.
 Where: `BetterDartCodegen.java` (`toDefaultValue`, `toEnumVarName`, `escapeReservedWord`, `dartString`), `api/api.mustache`, `servers.mustache`, `pubspec.mustache`, `reserved-words/dart.txt`.
 Test: `BetterDartCodegenTest`, `DartReservedWordsSpec`, `DartFormattingSpec`.
 
+Rule: a property or parameter wire name (`baseName`) is printed only as `{{{vendorExtensions.wireLiteral}}}` (or `wireLiteralDouble` for a double-quoted literal), never raw, so `$parent` is `\$parent` inside `'...'`, not an interpolation (D263, issue #302). The value is computed once in `AbstractBetterCodegen`; this file adds no escape of its own.
+
 ### Per-operation servers (D42)
 Rule: one type per variable per operation, emitted once; unique variant names.
 Why: two operations sharing a variable name must not collide.
@@ -305,6 +307,18 @@ Rule: the central helper throws `No oneOf/anyOf variant matched the JSON`; do no
 Why: harmonising would unify unrelated code paths.
 Where: `object_serializer.mustache`.
 Test: `composed_schema_test.mustache`.
+
+### A oneOf scalar variant is decoded from its JSON value (#309)
+Rule: a oneOf variant that is a string, number, boolean, enum, date, byte, array or other scalar is decoded by `variantDecode` through the shared `deserialize_arg` partial, as `((Object? e) => ...)(json)`, and is tried before the union's `json is! Map` guard. Only a model variant is decoded through `fromJson(json)`, after the guard, and a map variant through `deserializeMap`. Never write `<dataType>.fromJson` for a variant that is not a model.
+Why: a `String` or an enum has no `fromJson(json)`, and the guard rejected every non-map value before a scalar variant could match.
+Where: `models/model.mustache` (the union `fromJson`), `BetterDartCodegen.variantDecode` and `isScalarVariant`.
+Test: `BetterDartCodegenTest.aOneOfWithAStringVariantDecodesItBeforeTheMapGuard`, `aScalarVariantIsDecodedFromItsJsonValueNotThroughFromJson`, `aReferencedEnumVariantIsDecodedThroughItsOwnFromJsonWithAStringValue`.
+
+### Inline enum items are named per model (#309)
+Rule: the enum of an array of an inline enum is named by the model that declares the property, `<Model><Property>Enum`, and the items are a reference to that enum. The shared layer gives each property its own items before this language post-processes it (`AbstractBetterCodegen.postProcessModelProperty`, D269), so a model that an allOf `$ref` flattens keeps its own name for the copy.
+Why: the copy shares the original's items object; without the shared clone the last model visited named the items for both.
+Where: `BetterDartCodegen.typeInlineEnumArray`, `models/model.mustache` (`dartEnumClass`).
+Test: `BetterDartCodegenTest.anInlineEnumArrayCopiedIntoAnAllOfModelKeepsTheNameOfItsOwnModel`, `AbstractBetterCodegenTest.copyOfAContainerPropertyKeepsItsOwnItems`.
 
 ### Multi-consumes selector rejects unknown values (Resolved cross-language fixes)
 Rule: an unrecognised request content type throws `ArgumentError`; null defaults to the first declared type.
@@ -542,3 +556,12 @@ Recorded, not implemented here:
 - D190 (#91): `auth/scheme_authenticator.mustache` adds the deprecated-scheme sentence to the class comment when `schemeDeprecated` (never `@Deprecated`), and `static const String metadataUrl` (an `escapeDartString` literal) when `hasOAuth2MetadataUrl`. Test: `bhv authscheme 700` in the `per-scheme metadata url` group of `bearer_authenticator_test`, rendered over `metadataUrlSchemes` (the first scheme with a metadata URL).
 - D191 (#92): `auth/oauth/oauth2_device_authorization_authenticator.mustache` holds both `DeviceAuthorization` and the authenticator (exported from the barrel under `hasOAuth2DeviceAuthorization`); the device request goes through `OAuth2TokenManager.postForm` and the static `lifetimeSeconds`, the poll through `exchange`; `sleepBeforePoll` and `monotonicMilliseconds` are the overridable test seams. Test: `bhv authoauthtwodevice 700`-`706` in `oauth2_token_manager_test` (706 rendered over `deviceSchemes`, the first device wrapper).
 - D192 (#89): `auth/digest_authenticator.mustache` (`DigestAuthenticator` with plain-Dart MD5 and SHA-256, no `package:crypto`; `cnonceSource` the documented internal test seam; no lock, one isolate) exported from the barrel under `hasDigestAuth`; `BaseApi._send` checks `effectiveAuth is DigestAuthenticator` (import and code under `{{#hasDigestAuth}}`): `sendOnce` adds the answer for the method and request target, and a 401 with a challenge it accepts is replayed once through the same loop, buffered and streamed. The scheme wrapper takes the Basic constructor without `credentialsProvider`. Test: `bhv authdigest 700`, `701`, `704`-`706` in `basic_authenticator_test`, `702`, `703` in `base_api_test` (`_DigestStreamingClient`).
+
+- **D254 (built-in names).** Every SDK file that uses `dart:io`'s `File` writes `{{builtin.File}}`, which is always `io.File`, and imports `dart:io` a second time as `io` (`import 'dart:io' as io;`). The plain `dart:io` import stays where other `dart:io` names are used, and is dropped where `File` was the only one (`body_source_files_io`, the readme and skills examples, `object_serializer_test`, `readme_test`). `Directory`, `Platform` and `Cookie` are not in the list yet.
+- **D268 (member named like its model).** A Dart property named like its class is renamed with the suffix `Value`, because the analyzer rejects a member named like its enclosing class (MEMBER_WITH_CLASS_NAME, D268, #308). `BetterDartCodegen.memberMayShareTypeName()` returns `false`. The JSON name is unchanged.
+
+### Enum constants named like an inherited member (svix benchmark)
+Rule: an enum constant named `index`, `name`, `values`, `hashCode`, `runtimeType` or `toString` takes a `2` suffix (`index2`), because every Dart enum inherits that member and the analyzer rejects a duplicate.
+Why: the Svix spec has an enum with the value `index`; the Dart analyzer reported a static and instance member clash.
+Where: `BetterDartCodegen.toEnumVarName`.
+Test: `BetterDartCodegenTest.anEnumConstantNamedLikeAnInheritedMemberGetsASuffix`.

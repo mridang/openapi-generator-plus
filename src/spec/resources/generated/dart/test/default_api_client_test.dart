@@ -10,6 +10,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
@@ -67,10 +68,10 @@ void main() {
       () async {
         final dir = await Directory.systemTemp.createTemp('ca_bundle_test');
         try {
-          final bundle = File('${dir.path}/bundle.pem');
+          final bundle = io.File('${dir.path}/bundle.pem');
           await bundle.writeAsBytes([
-            ...await File('test/fixtures/certs/server.pem').readAsBytes(),
-            ...await File(caCertPath).readAsBytes(),
+            ...await io.File('test/fixtures/certs/server.pem').readAsBytes(),
+            ...await io.File(caCertPath).readAsBytes(),
           ]);
           final transport = TransportOptionsBuilder()
               .verifySsl(true)
@@ -115,9 +116,9 @@ void main() {
       'a pinned CA file holding only a root accepts a server that also sends the intermediate',
       tags: ['misc033'],
       () async {
-        final ca = await File(caCertPath).readAsString();
+        final ca = await io.File(caCertPath).readAsString();
         expect('-----BEGIN CERTIFICATE-----'.allMatches(ca), hasLength(1));
-        final served = await File(
+        final served = await io.File(
           'test/fixtures/certs/server.pem',
         ).readAsString();
         expect('-----BEGIN CERTIFICATE-----'.allMatches(served), hasLength(2));
@@ -148,7 +149,7 @@ void main() {
           '/etc/ssl/certs/ca-certificates.crt',
           '/etc/ssl/cert.pem',
         ]) {
-          final file = File(path);
+          final file = io.File(path);
           if (await file.exists()) {
             final text = await file.readAsString();
             final match = RegExp(
@@ -163,7 +164,7 @@ void main() {
         expect(other, isNotNull);
         final dir = await Directory.systemTemp.createTemp('other_ca_test');
         try {
-          final bundle = File('${dir.path}/other.pem');
+          final bundle = io.File('${dir.path}/other.pem');
           await bundle.writeAsString(other!);
           final transport = TransportOptionsBuilder()
               .verifySsl(true)
@@ -587,7 +588,7 @@ void main() {
       () async {
         final dir = await Directory.systemTemp.createTemp('ambient-proxy');
         try {
-          final script = File('${dir.path}/probe.dart');
+          final script = io.File('${dir.path}/probe.dart');
           await script.writeAsString('''
 import 'package:petstore_client/petstore_client.dart';
 
@@ -597,7 +598,7 @@ Future<void> main(List<String> args) async {
   print(resp.statusCode);
 }
 ''');
-          final packages = File(
+          final packages = io.File(
             '${Directory.current.path}/.dart_tool/package_config.json',
           );
           const deadProxy = 'http://127.0.0.1:1';

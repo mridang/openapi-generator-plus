@@ -147,7 +147,7 @@ function check{{{classname}}}(value: Record<string, unknown>, prefix: string): v
   {
     const property = value[{{#lambda.tsString}}{{{name}}}{{/lambda.tsString}}];
     if (property != null) {
-      const path = ConstraintValidator.join(prefix, {{#lambda.tsString}}{{{baseName}}}{{/lambda.tsString}});
+      const path = ConstraintValidator.join(prefix, '{{{vendorExtensions.wireLiteral}}}');
 {{#checks}}
 {{#isMinLength}}
       if (ConstraintValidator.codePoints(property) < {{{limit}}}) {

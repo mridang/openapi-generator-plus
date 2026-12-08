@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
@@ -27,6 +28,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
+import org.openapitools.codegen.CodegenModel;
+import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
 
@@ -560,6 +563,39 @@ class BetterPHPCodegenTest {
   }
 
   @Test
+  @DisplayName("an optional and a required copy of an inline enum array name the same enum and document it the same")
+  void everyCopyOfAnInlineEnumArrayNamesTheSameEnum() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    final io.swagger.v3.oas.models.media.ObjectSchema tagged =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    tagged.addProperty("modes", modes);
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Tagged", tagged);
+    final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
+    modelMap.setModel(model);
+    final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
+    models.setModels(new ArrayList<>(List.of(modelMap)));
+
+    codegen.postProcessAllModels(Map.of("Tagged", models));
+
+    final CodegenProperty inVars = model.vars.get(0);
+    final CodegenProperty inOptional = model.optionalVars.get(0);
+    assertTrue(inVars.items.dataType.endsWith("\\TaggedModesEnum"), inVars.items.dataType);
+    assertEquals(inVars.items.dataType, inOptional.items.dataType);
+    assertEquals(inVars.vendorExtensions.get("docType"), inOptional.vendorExtensions.get("docType"));
+    assertTrue(
+        String.valueOf(inOptional.vendorExtensions.get("docType")).contains("\\TaggedModesEnum>"),
+        String.valueOf(inOptional.vendorExtensions.get("docType")));
+  }
+
+  @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterPHPCodegen codegen = new BetterPHPCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(
@@ -688,22 +724,85 @@ class BetterPHPCodegenTest {
         assertNull(codegen.lineLengthDirectives("README.md"));
     }
   @Test
-  void aListParameterIsDocumentedWithItsItemTypeAsTheDsGeneric() {
-    final CodegenProperty item = new CodegenProperty();
-    item.dataType = "\\DiscordHttpApiPreview\\Models\\Thing";
-    final CodegenParameter list = new CodegenParameter();
-    list.isArray = true;
-    list.dataType = "\\Ds\\Vector";
-    list.items = item;
+  void aPropertyListIsDocumentedWithItsItemTypeAsTheDsGeneric() {
     assertEquals("\\Ds\\Vector<\\DiscordHttpApiPreview\\Models\\Thing>",
-        BetterPHPCodegen.phpDocParamType(list));
+        new BetterPHPCodegen().docArrayType("\\DiscordHttpApiPreview\\Models\\Thing", "\\Ds\\Vector", false));
   }
 
   @Test
-  void aBareDsParameterGetsTheDefaultGenerics() {
-    final CodegenParameter map = new CodegenParameter();
-    map.dataType = "\\Ds\\Map";
-    assertEquals("\\Ds\\Map<array-key, mixed>", BetterPHPCodegen.phpDocParamType(map));
+  void aBareDsLeafGetsTheDefaultGenerics() {
+    assertEquals("\\Ds\\Map<array-key, mixed>",
+        new BetterPHPCodegen().docLeafType("\\Ds\\Map", new HashMap<>()));
+  }
+
+  @Test
+  void anOptionsFieldListIsDocumentedAsAPlainList() {
+    assertEquals("list<string>", new BetterPHPCodegen().docArrayType("string", "array", true));
+  }
+
+  @Test
+  void anOptionsFieldMapIsDocumentedAsAPlainArray() {
+    assertEquals("array<string, string>", new BetterPHPCodegen().docMapType("string", true));
+  }
+
+  @Test
+  void aPlainTagValueIsWrittenAsItIs() {
+    assertEquals("email", BetterPHPCodegen.phpDocTagValue("email"));
+  }
+
+  @Test
+  void aRegularExpressionTagValueIsQuotedSoPhpstanReadsText() {
+    assertEquals("\"(^[a-zA-Z0-9._%+-]+)\"", BetterPHPCodegen.phpDocTagValue("(^[a-zA-Z0-9._%+-]+)"));
+  }
+
+  @Test
+  void aSpacedTagValueIsWrittenAsItIs() {
+    assertEquals("sold Sold pets", BetterPHPCodegen.phpDocTagValue("sold Sold pets"));
+  }
+
+  @Test
+  void aCodeSpanInDocblockProseIsWrittenWithoutItsBackticks() {
+    assertEquals(
+        "a manager is written \"the boss\" in the records",
+        new BetterPHPCodegen()
+            .escapeDocCommentLine("a manager is written `\"the boss\"` in the records"));
+  }
+
+  @Test
+  void aQuoteInAParenthesisedTagValueIsEscapedInsideTheQuotes() {
+    assertEquals("\"(\\\"a\\\") b\"", BetterPHPCodegen.phpDocTagValue("(\"a\") b"));
+  }
+
+  @Test
+  void anArrayOfArraysOfAnInlineEnumNamesTheEnumAtTheInnermostItem() {
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    codegen.setModelPackage("Models");
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Document";
+    final Map<String, Object> values = Map.of("values", List.of("email"));
+    final CodegenProperty leaf = new CodegenProperty();
+    leaf.dataType = "string";
+    leaf.allowableValues = values;
+    final CodegenProperty inner = new CodegenProperty();
+    inner.isArray = true;
+    inner.isContainer = true;
+    inner.dataType = "\\Ds\\Vector";
+    inner.items = leaf;
+    inner.allowableValues = values;
+    final CodegenProperty outer = new CodegenProperty();
+    outer.isArray = true;
+    outer.isContainer = true;
+    outer.isEnum = true;
+    outer.enumName = "Signers";
+    outer.dataType = "\\Ds\\Vector";
+    outer.items = inner;
+    codegen.postProcessModelProperty(model, outer);
+    /* The property gets its own items chain (#309), so the named leaf is the one on the chain. */
+    final CodegenProperty chainInner = outer.items;
+    final CodegenProperty chainLeaf = chainInner.items;
+    assertEquals("\\Models\\DocumentSigners", chainLeaf.dataType);
+    assertTrue(chainLeaf.isEnumRef);
+    assertEquals("\\Ds\\Vector", chainInner.dataType);
   }
 
     /* Import derivation (issue #297): the model and enum source files of the SDK. */
@@ -944,4 +1043,77 @@ class BetterPHPCodegenTest {
             model.contains("Unknown discriminator value '$discValue' for "),
             "an unmapped discriminator value is refused");
   }
+
+  @Test
+  @DisplayName("a path parameter of a model type is imported, so its short name resolves in the API namespace")
+  @SuppressWarnings("unchecked")
+  void aModelTypedPathParameterIsImported() {
+    final CodegenParameter id = new CodegenParameter();
+    id.paramName = "id";
+    id.dataType = "MatrixModel";
+    id.isModel = true;
+    final CodegenOperation op = new CodegenOperation();
+    op.operationId = "getModelRefLeaf";
+    op.pathParams = new ArrayList<>(List.of(id));
+    op.allParams = new ArrayList<>(List.of(id));
+    final org.openapitools.codegen.model.OperationsMap objs =
+        new org.openapitools.codegen.model.OperationsMap();
+    final org.openapitools.codegen.model.OperationMap operations =
+        new org.openapitools.codegen.model.OperationMap();
+    operations.setOperation(new ArrayList<>(List.of(op)));
+    objs.setOperation(operations);
+    new BetterPHPCodegen().postProcessOperationsWithModels(objs, List.of());
+    final java.util.Collection<?> imports =
+        Objects.requireNonNull((java.util.Collection<?>) objs.get("enumParamImports"));
+    assertTrue(imports.contains("MatrixModel"));
+  }
+
+  /** A discriminator default on an enum-typed property is the enum case, not the string literal. */
+  @Test
+  void aDiscriminatorDefaultOnAnEnumIsTheCaseInPhp() throws IOException {
+    final String spec = String.join(
+        "\n",
+        "openapi: 3.0.3",
+        "info: {title: t, version: '1'}",
+        "paths: {}",
+        "components:",
+        "  schemas:",
+        "    Sink:",
+        "      oneOf:",
+        "        - $ref: '#/components/schemas/HttpSink'",
+        "        - $ref: '#/components/schemas/QueueSink'",
+        "      discriminator:",
+        "        propertyName: type",
+        "        mapping:",
+        "          http: HttpSink",
+        "          queue: QueueSink",
+        "    HttpSink:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [http]",
+        "    QueueSink:",
+        "      type: object",
+        "      required: [type]",
+        "      properties:",
+        "        type:",
+        "          type: string",
+        "          enum: [queue]",
+        "");
+    final Path out = Files.createTempDirectory("php-enum-discriminator").toAbsolutePath();
+    final Path file = Files.createTempFile("php-enum-discriminator", ".yaml");
+    Files.writeString(file, spec, java.nio.charset.StandardCharsets.UTF_8);
+    ProbeGenerator.generate("php-plus", Map.of("skipFormatter", "true"), out, file.toString());
+    final String model;
+    try (Stream<Path> files = Files.walk(out)) {
+      model = Files.readString(
+          files.filter(p -> p.getFileName().toString().equals("HttpSink.php")).findFirst().orElseThrow(),
+          java.nio.charset.StandardCharsets.UTF_8);
+    }
+    assertTrue(model.contains("HttpSinkTypeEnum::HTTP"));
+    assertFalse(model.contains("= 'http'"));
+  }
 }
+

@@ -120,12 +120,14 @@ public struct PetTreatment: Codable, @unchecked Sendable {
        variant produced a merge. */
     var merged: [String: AnyCodable] = [:]
     var scalarFallback: Any?
+    var sawObject = false
     for variant in _values {
       guard let encodable = variant as? Encodable else { continue }
       let variantData = try ObjectSerializer.encodeToData(AnyEncodableBox(encodable))
       if let object = try? ObjectSerializer.decodeFromData(
         variantData, as: [String: AnyCodable].self)
       {
+        sawObject = true
         for (key, value) in object {
           merged[key] = value
         }
@@ -136,7 +138,8 @@ public struct PetTreatment: Codable, @unchecked Sendable {
     }
 
     var container = encoder.singleValueContainer()
-    if !merged.isEmpty {
+    /* An object variant with no fields (an empty map) is still written, as {}. */
+    if sawObject || !merged.isEmpty {
       try container.encode(merged)
     } else if let scalar = scalarFallback {
       try container.encode(AnyCodable(scalar))

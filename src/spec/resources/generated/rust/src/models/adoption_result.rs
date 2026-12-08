@@ -26,7 +26,7 @@ use super::RejectedAdoption;
  * discriminator as a plain `String` (so any value parses). Instead
  * we read the discriminator field, match against the spec's
  * declared mapping, and return an `Err` on unknown values. */
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum AdoptionResult {
     ApprovedAdoption(ApprovedAdoption),

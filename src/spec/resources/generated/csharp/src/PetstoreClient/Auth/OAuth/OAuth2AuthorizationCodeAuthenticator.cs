@@ -197,7 +197,7 @@ public class OAuth2AuthorizationCodeAuthenticator
     /// Exchanges an authorization code for an access token.
     /// </summary>
     /// <param name="code">The authorization code from the callback.</param>
-    public Task ExchangeCodeAsync(string code)
+    public global::System.Threading.Tasks.Task ExchangeCodeAsync(string code)
     {
         return ExchangeCodeAsync(code, null);
     }
@@ -208,7 +208,10 @@ public class OAuth2AuthorizationCodeAuthenticator
     /// </summary>
     /// <param name="code">The authorization code from the callback.</param>
     /// <param name="idTokenCheck">A check of the id_token, or null for none.</param>
-    internal async Task ExchangeCodeAsync(string code, Action<string?>? idTokenCheck)
+    internal async global::System.Threading.Tasks.Task ExchangeCodeAsync(
+        string code,
+        Action<string?>? idTokenCheck
+    )
     {
         /* Reject an empty/whitespace authorization code before issuing the
          * token POST: an empty code is a programmer/precondition error that
@@ -276,9 +279,9 @@ public class OAuth2AuthorizationCodeAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async Task<Dictionary<string, string>> GetAuthHeadersAsync(
-        CancellationToken cancellationToken
-    )
+    public override async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         if (!_tokenExchanged)
         {

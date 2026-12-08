@@ -12,10 +12,12 @@
 use std::sync::Arc;
 
 use crate::api::AdoptionsApi;
+use crate::api::DocumentsApi;
 use crate::api::HealthApi;
 use crate::api::PetApi;
 use crate::api::ProblemsApi;
 use crate::api::StoreApi;
+use crate::api::TasksApi;
 use crate::api_client::ApiClient;
 use crate::auth::Authenticator;
 use crate::auth::{BearerAuthenticator, TokenProvider};
@@ -70,6 +72,8 @@ fn resolve_host(host: Option<&str>) -> Result<String, ConfigurationError> {
 pub struct Client {
     /// API operations for the AdoptionsApi group.
     pub adoptions: AdoptionsApi,
+    /// API operations for the DocumentsApi group.
+    pub documents: DocumentsApi,
     /// API operations for the HealthApi group.
     pub health: HealthApi,
     /// API operations for the PetApi group.
@@ -78,6 +82,8 @@ pub struct Client {
     pub problems: ProblemsApi,
     /// API operations for the StoreApi group.
     pub store: StoreApi,
+    /// API operations for the TasksApi group.
+    pub tasks: TasksApi,
     /* The transport the facade was built around. Closing the facade closes
      * the SDK-built HTTP stack; a caller-supplied reqwest::Client is never
      * shut down (the wrapper only stops sending through it). */
@@ -119,6 +125,8 @@ impl Client {
             api_client: api_client.clone(),
             adoptions: AdoptionsApi::new(api_client.clone(), config.clone(), None)
                 .with_scheme_authenticators(by_scheme.clone()),
+            documents: DocumentsApi::new(api_client.clone(), config.clone(), None)
+                .with_scheme_authenticators(by_scheme.clone()),
             health: HealthApi::new(api_client.clone(), config.clone(), None)
                 .with_scheme_authenticators(by_scheme.clone()),
             pet: PetApi::new(api_client.clone(), config.clone(), None)
@@ -126,6 +134,8 @@ impl Client {
             problems: ProblemsApi::new(api_client.clone(), config.clone(), None)
                 .with_scheme_authenticators(by_scheme.clone()),
             store: StoreApi::new(api_client.clone(), config.clone(), None)
+                .with_scheme_authenticators(by_scheme.clone()),
+            tasks: TasksApi::new(api_client.clone(), config.clone(), None)
                 .with_scheme_authenticators(by_scheme.clone()),
         }
     }
@@ -152,6 +162,11 @@ impl Client {
                 config.clone(),
                 Some(authenticator.clone()),
             ),
+            documents: DocumentsApi::new(
+                api_client.clone(),
+                config.clone(),
+                Some(authenticator.clone()),
+            ),
             health: HealthApi::new(
                 api_client.clone(),
                 config.clone(),
@@ -168,6 +183,11 @@ impl Client {
                 Some(authenticator.clone()),
             ),
             store: StoreApi::new(
+                api_client.clone(),
+                config.clone(),
+                Some(authenticator.clone()),
+            ),
+            tasks: TasksApi::new(
                 api_client.clone(),
                 config.clone(),
                 Some(authenticator.clone()),
@@ -207,10 +227,12 @@ impl Client {
     /// supplied with [`Self::with_http_client`].
     pub fn with_call_hook(mut self, hook: Arc<dyn CallHook>) -> Self {
         self.adoptions = self.adoptions.with_call_hook(hook.clone());
+        self.documents = self.documents.with_call_hook(hook.clone());
         self.health = self.health.with_call_hook(hook.clone());
         self.pet = self.pet.with_call_hook(hook.clone());
         self.problems = self.problems.with_call_hook(hook.clone());
         self.store = self.store.with_call_hook(hook.clone());
+        self.tasks = self.tasks.with_call_hook(hook.clone());
         self
     }
 
@@ -309,6 +331,8 @@ impl Client {
 pub trait ClientTrait {
     /// The type of the AdoptionsApi group.
     type Adoptions: crate::api::AdoptionsApiTrait;
+    /// The type of the DocumentsApi group.
+    type Documents: crate::api::DocumentsApiTrait;
     /// The type of the HealthApi group.
     type Health: crate::api::HealthApiTrait;
     /// The type of the PetApi group.
@@ -317,9 +341,14 @@ pub trait ClientTrait {
     type Problems: crate::api::ProblemsApiTrait;
     /// The type of the StoreApi group.
     type Store: crate::api::StoreApiTrait;
+    /// The type of the TasksApi group.
+    type Tasks: crate::api::TasksApiTrait;
 
     /// API operations for the AdoptionsApi group.
     fn adoptions(&self) -> &Self::Adoptions;
+
+    /// API operations for the DocumentsApi group.
+    fn documents(&self) -> &Self::Documents;
 
     /// API operations for the HealthApi group.
     fn health(&self) -> &Self::Health;
@@ -333,6 +362,9 @@ pub trait ClientTrait {
     /// API operations for the StoreApi group.
     fn store(&self) -> &Self::Store;
 
+    /// API operations for the TasksApi group.
+    fn tasks(&self) -> &Self::Tasks;
+
     /// Closes the client; a fake client has nothing to release.
     fn close(&self);
 
@@ -342,13 +374,19 @@ pub trait ClientTrait {
 
 impl ClientTrait for Client {
     type Adoptions = AdoptionsApi;
+    type Documents = DocumentsApi;
     type Health = HealthApi;
     type Pet = PetApi;
     type Problems = ProblemsApi;
     type Store = StoreApi;
+    type Tasks = TasksApi;
 
     fn adoptions(&self) -> &Self::Adoptions {
         &self.adoptions
+    }
+
+    fn documents(&self) -> &Self::Documents {
+        &self.documents
     }
 
     fn health(&self) -> &Self::Health {
@@ -365,6 +403,10 @@ impl ClientTrait for Client {
 
     fn store(&self) -> &Self::Store {
         &self.store
+    }
+
+    fn tasks(&self) -> &Self::Tasks {
+        &self.tasks
     }
 
     fn close(&self) {

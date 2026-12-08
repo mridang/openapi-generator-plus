@@ -705,9 +705,12 @@ defmodule {{moduleName}}.ObjectSerializer do
     str = to_string(value)
 
     # A boolean or number member is matched by its wire value, whether the value arrives typed or as
-    # its text; a string member by its wire text or its name.
+    # its text. An atom is a member name (`:asc` is the member `asc`, whose wire value is `ASC`), so it
+    # is matched by name before any wire text: a wire text can equal another member's name (`asc2=asc`).
+    # A string member is matched by its wire text, then its name.
     found =
       Enum.find(members, fn {_name, wire} -> wire == value end) ||
+        if(is_atom(value), do: Enum.find(members, fn {name, _wire} -> name == str end)) ||
         Enum.find(members, fn {_name, wire} -> to_string(wire) == str end) ||
         Enum.find(members, fn {name, _wire} -> name == str end)
 

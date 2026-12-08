@@ -15,15 +15,15 @@ public abstract class BaseAuthenticator : IAuthenticator
     public abstract Dictionary<string, string> GetAuthHeaders();
 
     /// <inheritdoc/>
-    public virtual Task<Dictionary<string, string>> GetAuthHeadersAsync()
+    public virtual {{builtin.Task}}<Dictionary<string, string>> GetAuthHeadersAsync()
     {
         return GetAuthHeadersAsync(CancellationToken.None);
     }
 
     /// <inheritdoc/>
-    public virtual Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
+    public virtual {{builtin.Task}}<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
-        return Task.FromResult(GetAuthHeaders());
+        return {{builtin.Task}}.FromResult(GetAuthHeaders());
     }
 
     /// <inheritdoc/>
@@ -74,14 +74,14 @@ public abstract class BaseAuthenticator : IAuthenticator
     /// <exception cref="InvalidOperationException">
     /// Thrown when the argument is null and the variable is unset, empty or not an absolute URI.
     /// </exception>
-    protected static Uri ResolveUri(Uri? explicitValue, string environmentVariable)
+    protected static {{builtin.Uri}} ResolveUri({{builtin.Uri}}? explicitValue, string environmentVariable)
     {
         if (explicitValue is not null)
         {
             return explicitValue;
         }
         string text = ResolveCredential(null, environmentVariable);
-        if (!Uri.TryCreate(text, UriKind.Absolute, out Uri? parsed))
+        if (!{{builtin.Uri}}.TryCreate(text, UriKind.Absolute, out {{builtin.Uri}}? parsed))
         {
             throw new InvalidOperationException(
                 $"The {environmentVariable} environment variable is not an absolute URI");

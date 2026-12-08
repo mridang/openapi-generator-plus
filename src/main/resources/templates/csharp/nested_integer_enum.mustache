@@ -26,7 +26,7 @@
     /// </summary>
     private sealed class {{enumName}}Converter : JsonConverter<{{enumName}}>
     {
-        public override {{enumName}} Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
+        public override {{enumName}} Read(ref System.Text.Json.Utf8JsonReader reader, {{builtin.Type}} typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
             if (reader.TokenType != System.Text.Json.JsonTokenType.Number)
             {

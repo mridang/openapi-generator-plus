@@ -264,6 +264,17 @@ class BetterElixirCodegenTest {
     assertThat(codegen.markLongLine("test/sdk_test.exs", sigil, 0)).isEqualTo(sigil);
   }
 
+  /* A long description or example is one literal; it is scanned in one pass, without overflowing the stack. */
+  @Test
+  void aLongStringOrSigilLiteralIsNotMarkedAndDoesNotOverflow() {
+    BetterElixirCodegen codegen = new BetterElixirCodegen();
+    List<String> string = List.of("    description: \"" + "a".repeat(100_000) + "\"");
+    List<String> sigil = List.of("    ~s(" + "a".repeat(100_000) + ")");
+
+    assertThat(codegen.markLongLine("lib/sdk/api.ex", string, 0)).isEqualTo(string);
+    assertThat(codegen.markLongLine("lib/sdk/api.ex", sigil, 0)).isEqualTo(sigil);
+  }
+
   /* mix format moves a comment out from between do: and its value, so the mark covers both lines. */
   @Test
   void aLongValueAfterAKeywordIsMarkedAboveTheKeyword() {
@@ -416,5 +427,76 @@ class BetterElixirCodegenTest {
     assertEquals("+0.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "0.0", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("0", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "0", false));
+  }
+
+  @Test
+  @DisplayName("an array of arrays of an inline enum is written with one bracket pair per array level")
+  void anArrayOfArraysOfAnInlineEnumGetsOneBracketPairPerLevel() {
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Document";
+    final Map<String, Object> values = Map.of("values", List.of("email"));
+    final CodegenProperty leaf = new CodegenProperty();
+    leaf.dataType = "String";
+    leaf.allowableValues = values;
+    final CodegenProperty inner = new CodegenProperty();
+    inner.isArray = true;
+    inner.isContainer = true;
+    inner.dataType = "Array<String>";
+    inner.items = leaf;
+    final CodegenProperty outer = new CodegenProperty();
+    outer.isArray = true;
+    outer.isContainer = true;
+    outer.isEnum = true;
+    outer.enumName = "Signers";
+    outer.dataType = "Array<String>";
+    outer.allowableValues = values;
+    outer.items = inner;
+    model.vars = List.of(outer);
+    codegen.postProcessModelProperty(model, outer);
+    assertEquals("[[", outer.vendorExtensions.get("enumArrayOpen"));
+    assertEquals("]]", outer.vendorExtensions.get("enumArrayClose"));
+  }
+
+  @Test
+  @DisplayName("an array of an inline enum is written with one bracket pair")
+  void anArrayOfAnInlineEnumGetsOneBracketPair() {
+    final BetterElixirCodegen codegen = new BetterElixirCodegen();
+    final CodegenModel model = new CodegenModel();
+    model.classname = "Document";
+    final Map<String, Object> values = Map.of("values", List.of("email"));
+    final CodegenProperty leaf = new CodegenProperty();
+    leaf.dataType = "String";
+    leaf.allowableValues = values;
+    final CodegenProperty outer = new CodegenProperty();
+    outer.isArray = true;
+    outer.isContainer = true;
+    outer.isEnum = true;
+    outer.enumName = "Signers";
+    outer.dataType = "Array<String>";
+    outer.allowableValues = values;
+    outer.items = leaf;
+    model.vars = List.of(outer);
+    codegen.postProcessModelProperty(model, outer);
+    assertEquals("[", outer.vendorExtensions.get("enumArrayOpen"));
+  }
+
+  @Test
+  @DisplayName("an enum of a property with a leading underscore is named as an Elixir alias")
+  void anEnumOfAnUnderscorePropertyIsAnAlias() {
+    final org.openapitools.codegen.CodegenProperty property =
+        new org.openapitools.codegen.CodegenProperty();
+    property.name = "__refvalue";
+    property.nameInPascalCase = "Refvalue";
+    assertEquals("RefvalueEnum", new BetterElixirCodegen().toEnumName(property));
+  }
+
+  /* An atom is a member name, so an inline enum matches it by name before its wire text: the wire text asc is the member asc2. */
+  @Test
+  @DisplayName("an inline enum atom is matched by its member name before its wire text")
+  void anInlineEnumAtomIsMatchedByMemberNameBeforeItsWireText() throws IOException {
+    final String template = Files.readString(Path.of("src/main/resources/templates/elixir/object_serializer.mustache"));
+    assertThat(template).contains(
+        "if(is_atom(value), do: Enum.find(members, fn {name, _wire} -> name == str end)) ||");
   }
 }

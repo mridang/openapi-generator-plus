@@ -22,7 +22,7 @@ fn default_availability() -> Option<Availability> {
 }
 
 /// StockItem is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
 pub struct StockItem {
     #[serde(rename = "priority")]
     pub priority: Priority,

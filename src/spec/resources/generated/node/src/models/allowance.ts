@@ -277,32 +277,6 @@ export class Allowance {
     }
     /**
      * 4.6 — Map-of-Model deep deserialise. When a field is typed
-     * `Record<string, AllowanceTier>`, the wire
-     * payload arrives as a plain JSON object whose values are bag-of-keys, not
-     * `AllowanceTier` instances. Walk each entry
-     * and build each as a model instance (the nested decode check then
-     * validates it) so the resulting record actually contains typed model
-     * instances.
-     */
-    if (
-      this.byGroup != null &&
-      typeof this.byGroup === "object" &&
-      !Array.isArray(this.byGroup)
-    ) {
-      const __raw_byGroup = this.byGroup as unknown as Record<string, unknown>;
-      const __out_byGroup: Record<string, AllowanceTier> = {};
-      for (const __k of Object.keys(__raw_byGroup)) {
-        const __v = __raw_byGroup[__k];
-        if (__v instanceof AllowanceTier) {
-          __out_byGroup[__k] = __v;
-        } else if (__v != null && typeof __v === "object") {
-          __out_byGroup[__k] = new AllowanceTier(__v as Partial<AllowanceTier>);
-        }
-      }
-      Object.assign(this, { byGroup: __out_byGroup });
-    }
-    /**
-     * 4.6 — Map-of-Model deep deserialise. When a field is typed
      * `Record<string, Reference>`, the wire
      * payload arrives as a plain JSON object whose values are bag-of-keys, not
      * `Reference` instances. Walk each entry

@@ -17,7 +17,7 @@ host = ENV.fetch('SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL')
 token = ENV.fetch('SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN')
 client = Petstore::Client::Petstore.with_token(host, token)
 begin
-  result = client.health.ping_health
+  result = client.documents.search_documents
   pp result
 ensure
   client.close
@@ -423,9 +423,9 @@ Every operation takes an optional Options object whose `timeout` (milliseconds),
 ```ruby file
 require 'petstore_client'
 
-def ping_health_within_two_seconds(client)
-  options = Petstore::Client::Api::Options::PingHealthOptions.new(timeout: 2_000, max_retries: 0)
-  client.health.ping_health(options)
+def search_documents_within_two_seconds(client)
+  options = Petstore::Client::Api::Options::SearchDocumentsOptions.new(timeout: 2_000, max_retries: 0)
+  client.documents.search_documents(options)
 end
 ```
 

@@ -76,7 +76,7 @@ internal sealed class FakeTimeProvider : TimeProvider
     /// Waits, without real time, until the SDK has armed a timer for exactly <paramref name="wait"/>
     /// and that timer is still held. Fails after a bounded number of polls.
     /// </summary>
-    public async Task AwaitArmedAsync(TimeSpan wait)
+    public async global::System.Threading.Tasks.Task AwaitArmedAsync(TimeSpan wait)
     {
         for (int poll = 0; poll < MaxPolls; poll++)
         {
@@ -87,7 +87,7 @@ internal sealed class FakeTimeProvider : TimeProvider
                     return;
                 }
             }
-            await Task.Yield();
+            await global::System.Threading.Tasks.Task.Yield();
         }
         throw new InvalidOperationException($"No timer was armed for {wait}");
     }
@@ -97,7 +97,9 @@ internal sealed class FakeTimeProvider : TimeProvider
     /// to that wait's due instant. Use it only where the waits are not the subject of the test.
     /// Fails after a bounded number of polls if the operation neither finishes nor arms a wait.
     /// </summary>
-    public async Task DriveAsync(Task operation)
+    public async global::System.Threading.Tasks.Task DriveAsync(
+        global::System.Threading.Tasks.Task operation
+    )
     {
         for (int poll = 0; poll < MaxPolls; poll++)
         {
@@ -121,7 +123,7 @@ internal sealed class FakeTimeProvider : TimeProvider
             }
             else
             {
-                await Task.Yield();
+                await global::System.Threading.Tasks.Task.Yield();
             }
         }
         throw new InvalidOperationException("The operation neither finished nor armed a wait");

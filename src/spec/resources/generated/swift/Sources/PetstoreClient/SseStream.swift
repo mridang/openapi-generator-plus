@@ -60,7 +60,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
   private var closed = false
   private var finished = false
   private var waiter: CheckedContinuation<Void, Never>?
-  private var timer: Task<Void, Never>?
+  private var timer: _Concurrency.Task<Void, Never>?
 
   private init(
     opener: @escaping Opener, decode: (@Sendable (String) throws -> T)?, terminator: String?,
@@ -287,7 +287,7 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
           attempt: number, base: reconnectDelay, serverRetry: retry,
           retryAfter: SseStream.retryAfterMillis(of: cause, now: clock.now()),
           jitter: jitter ? Double.random(in: 0..<1) : 0))
-      try Task.checkCancellation()
+      try _Concurrency.Task.checkCancellation()
       if isClosed {
         return false
       }
@@ -354,9 +354,9 @@ public final class SseStream<T: Sendable>: AsyncSequence, @unchecked Sendable {
     await withTaskCancellationHandler {
       await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
         let immediate: Bool = lock.withLock {
-          if closed || Task.isCancelled { return true }
+          if closed || _Concurrency.Task.isCancelled { return true }
           waiter = continuation
-          timer = Task { [weak self] in
+          timer = _Concurrency.Task { [weak self] in
             try? await clock.sleep(for: .milliseconds(millis))
             self?.wake()
           }

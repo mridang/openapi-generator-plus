@@ -29,7 +29,7 @@ public final class Quickstart {
     String host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
     String token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
     try (Client client = Client.withToken(host, token)) {
-      var result = client.health.pingHealth();
+      var result = client.documents.searchDocuments();
       System.out.println(result);
     }
   }

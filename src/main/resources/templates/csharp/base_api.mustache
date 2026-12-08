@@ -186,7 +186,7 @@ public abstract class BaseApi
     /// back to <paramref name="path"/>.
     /// </param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
-    protected Task<ApiResult<T>> InvokeApiForResultAsync<T>(
+    protected {{builtin.Task}}<ApiResult<T>> InvokeApiForResultAsync<T>(
         string method,
         string path,
         Dictionary<string, object?> queryParams,
@@ -243,7 +243,7 @@ public abstract class BaseApi
     /// <param name="urlTemplate">The spec path template of the operation, handed to the call hook.</param>
     /// <param name="cancellationToken">Token that cancels the request and, later, the open stream.</param>
     /// <returns>The result whose data is the open <see cref="ByteStream"/>; its raw body is empty.</returns>
-    protected Task<ApiResult<ByteStream>> InvokeApiForStreamAsync(
+    protected {{builtin.Task}}<ApiResult<ByteStream>> InvokeApiForStreamAsync(
         string method,
         string path,
         Dictionary<string, object?> queryParams,
@@ -300,7 +300,7 @@ public abstract class BaseApi
     /// <param name="cancellationToken">Token that cancels the request and, later, the open stream.</param>
     /// <param name="recordSeparated">True when the body is a JSON text sequence (RFC 7464), not JSON Lines.</param>
     /// <returns>The open stream of items.</returns>
-    protected async Task<JsonLinesStream<T>> InvokeApiForJsonLinesAsync<T>(
+    protected async {{builtin.Task}}<JsonLinesStream<T>> InvokeApiForJsonLinesAsync<T>(
         string method,
         string path,
         Dictionary<string, object?> queryParams,
@@ -368,7 +368,7 @@ public abstract class BaseApi
     /// <param name="streamOptions">The stream settings, or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the first request and, later, the open stream.</param>
     /// <returns>The open stream of events.</returns>
-    protected Task<SseStream<T>> InvokeApiForSseAsync<T>(
+    protected {{builtin.Task}}<SseStream<T>> InvokeApiForSseAsync<T>(
         string method,
         string path,
         Dictionary<string, object?> queryParams,
@@ -404,7 +404,7 @@ public abstract class BaseApi
                 sseHeaders[name] = name == "Cache-Control" ? "no-cache" : "identity";
             }
         }
-        async Task<ByteStream> OpenAsync(string lastEventId, CancellationToken token)
+        async {{builtin.Task}}<ByteStream> OpenAsync(string lastEventId, CancellationToken token)
         {
             Dictionary<string, string> headers = new(sseHeaders, StringComparer.OrdinalIgnoreCase);
             if (lastEventId.Length > 0)
@@ -463,7 +463,7 @@ public abstract class BaseApi
     /// <summary>The request target of a URL for a Digest answer: its path and query.</summary>
     private static string RequestTargetOf(string url)
     {
-        return Uri.TryCreate(url, UriKind.Absolute, out Uri? parsed) ? parsed.PathAndQuery : url;
+        return {{builtin.Uri}}.TryCreate(url, UriKind.Absolute, out {{builtin.Uri}}? parsed) ? parsed.PathAndQuery : url;
     }
 
     /// <summary>
@@ -484,7 +484,7 @@ public abstract class BaseApi
     /// <summary>The most of an error body a stream call reads before it raises the error.</summary>
     private const int StreamErrorBodyLimit = 64 * 1024;
 
-    private async Task<ApiResult<T>> InvokeCallAsync<T>(
+    private async {{builtin.Task}}<ApiResult<T>> InvokeCallAsync<T>(
         bool stream,
         string method,
         string path,
@@ -600,7 +600,7 @@ public abstract class BaseApi
            reapplied on every rebuild so a header it set is on every send of the
            call. A null value is a header it removed. */
         Dictionary<string, string?>? hookDelta = null;
-        async Task<Dictionary<string, string>> BuildHeadersAsync(bool freshAuthWins)
+        async {{builtin.Task}}<Dictionary<string, string>> BuildHeadersAsync(bool freshAuthWins)
         {
             HashSet<string> authKeys = new(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, string> built = HeaderSelector.SelectHeaders(
@@ -878,7 +878,7 @@ public abstract class BaseApi
 
         /* The path and query are sent exactly as the SDK encoded them: System.Uri would
            otherwise decode a percent-encoded unreserved character such as %7E in a raw query. */
-        if (!Uri.TryCreate(url, new UriCreationOptions { DangerousDisablePathAndQueryCanonicalization = true }, out Uri? requestUri))
+        if (!{{builtin.Uri}}.TryCreate(url, new UriCreationOptions { DangerousDisablePathAndQueryCanonicalization = true }, out {{builtin.Uri}}? requestUri))
         {
             /* A malformed base URL or path is a caller mistake: the built-in argument error,
                never the native UriFormatException. */
@@ -1183,7 +1183,7 @@ public abstract class BaseApi
     /// </summary>
     private static string ServerAddressOf(string url)
     {
-        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? parsed))
+        if (!{{builtin.Uri}}.TryCreate(url, UriKind.Absolute, out {{builtin.Uri}}? parsed))
         {
             return string.Empty;
         }
@@ -1266,13 +1266,13 @@ public abstract class BaseApi
     /// Sends one request through the transport. A transport failure is raised without the
     /// request it came from, so the method and path that failed are recorded on it here.
     /// </summary>
-    private static async Task<ApiHttpResponse> SendRecordingRequestAsync(
+    private static async {{builtin.Task}}<ApiHttpResponse> SendRecordingRequestAsync(
         IApiClient apiClient,
         string method,
-        Uri requestUri,
+        {{builtin.Uri}} requestUri,
         Dictionary<string, string> headers,
         object? requestBody,
-        Func<Task<Dictionary<string, string>>> refreshHeaders,
+        Func<{{builtin.Task}}<Dictionary<string, string>>> refreshHeaders,
         int? timeout,
         int? maxRetries,
         CancellationToken cancellationToken)
@@ -1304,13 +1304,13 @@ public abstract class BaseApi
     /// raised without the request it came from, so the method and path that failed
     /// are recorded on it here.
     /// </summary>
-    private static async Task<ApiStreamResponse> SendRecordingStreamAsync(
+    private static async {{builtin.Task}}<ApiStreamResponse> SendRecordingStreamAsync(
         IApiClient apiClient,
         string method,
-        Uri requestUri,
+        {{builtin.Uri}} requestUri,
         Dictionary<string, string> headers,
         object? requestBody,
-        Func<Task<Dictionary<string, string>>> refreshHeaders,
+        Func<{{builtin.Task}}<Dictionary<string, string>>> refreshHeaders,
         int? timeout,
         int? maxRetries,
         int? idleTimeout,
@@ -1374,7 +1374,7 @@ public abstract class BaseApi
             case "path":
                 return ValueSerializer.EncodePathSegment(json);
             case "cookie":
-                return Uri.EscapeDataString(json).Replace(".", "%2E", StringComparison.Ordinal);
+                return {{builtin.Uri}}.EscapeDataString(json).Replace(".", "%2E", StringComparison.Ordinal);
             default:
                 if (json.Contains('\r', StringComparison.Ordinal) || json.Contains('\n', StringComparison.Ordinal))
                 {
@@ -1387,7 +1387,7 @@ public abstract class BaseApi
     /// <summary>
     /// Invoke an API operation.
     /// </summary>
-    protected async Task<T?> InvokeApiAsync<T>(
+    protected async {{builtin.Task}}<T?> InvokeApiAsync<T>(
         string method,
         string path,
         Dictionary<string, object?> queryParams,
@@ -1528,7 +1528,7 @@ public abstract class BaseApi
     /// </summary>
     private static string FormUrlEncode(string value)
     {
-        return Uri.EscapeDataString(value).Replace("%20", "+", StringComparison.Ordinal);
+        return {{builtin.Uri}}.EscapeDataString(value).Replace("%20", "+", StringComparison.Ordinal);
     }
 
     /* Encodes a form field value: the allowReserved query encoder when the
@@ -1591,7 +1591,7 @@ public abstract class BaseApi
                 foreach (KeyValuePair<string, string> field in exploded.Fields)
                 {
                     parts.Add(
-                        Uri.EscapeDataString(field.Key)
+                        {{builtin.Uri}}.EscapeDataString(field.Key)
                             + "="
                             + EncodeQueryValue(field.Value, allowReserved)
                     );
@@ -1604,7 +1604,7 @@ public abstract class BaseApi
                     foreach (object? item in enumerable)
                     {
                         parts.Add(
-                            Uri.EscapeDataString(entry.Key)
+                            {{builtin.Uri}}.EscapeDataString(entry.Key)
                                 + "="
                                 + EncodeQueryValue(item?.ToString() ?? "", allowReserved)
                         );
@@ -1616,7 +1616,7 @@ public abstract class BaseApi
                         ? (b ? "true" : "false")
                         : value.ToString()!;
                     parts.Add(
-                        Uri.EscapeDataString(entry.Key)
+                        {{builtin.Uri}}.EscapeDataString(entry.Key)
                             + "="
                             + EncodeQueryValue(str, allowReserved)
                     );
@@ -1634,7 +1634,7 @@ public abstract class BaseApi
     {
         return allowReserved
             ? ValueSerializer.EncodeQueryAllowingReserved(value)
-            : Uri.EscapeDataString(value);
+            : {{builtin.Uri}}.EscapeDataString(value);
     }
 
     /// <summary>
@@ -1748,12 +1748,12 @@ internal class AllOfAuthenticator : IAuthenticator
         return merged;
     }
 
-    public async Task<Dictionary<string, string>> GetAuthHeadersAsync()
+    public async {{builtin.Task}}<Dictionary<string, string>> GetAuthHeadersAsync()
     {
         return await GetAuthHeadersAsync(CancellationToken.None).ConfigureAwait(false);
     }
 
-    public async Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
+    public async {{builtin.Task}}<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         var merged = new Dictionary<string, string>();
         foreach (IAuthenticator part in Parts)

@@ -127,18 +127,18 @@ public struct NativeValues: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(address4), forKey: .address4)
-    try container.encodeIfPresent(ObjectSerializer.ordered(address6), forKey: .address6)
-    try container.encodeIfPresent(ObjectSerializer.ordered(addresses), forKey: .addresses)
-    try container.encodeIfPresent(ObjectSerializer.ordered(homepage), forKey: .homepage)
-    try container.encodeIfPresent(ObjectSerializer.ordered(amount), forKey: .amount)
-    try container.encodeIfPresent(ObjectSerializer.ordered(amounts), forKey: .amounts)
-    try container.encodeIfPresent(ledger.map { $0.description }, forKey: .ledger)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.address4), forKey: .address4)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.address6), forKey: .address6)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.addresses), forKey: .addresses)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.homepage), forKey: .homepage)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.amount), forKey: .amount)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.amounts), forKey: .amounts)
+    try container.encodeIfPresent(self.ledger.map { $0.description }, forKey: .ledger)
     try container.encodeIfPresent(
-      try wait.map { try ObjectSerializer.encodeDuration($0) }, forKey: .wait)
+      try self.wait.map { try ObjectSerializer.encodeDuration($0) }, forKey: .wait)
     try container.encodeIfPresent(
-      try since.map { try ObjectSerializer.encodeDate($0) }, forKey: .since)
-    try container.encodeIfPresent(ObjectSerializer.ordered(host), forKey: .host)
-    try container.encodeIfPresent(ObjectSerializer.ordered(contact), forKey: .contact)
+      try self.since.map { try ObjectSerializer.encodeDate($0) }, forKey: .since)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.host), forKey: .host)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.contact), forKey: .contact)
   }
 }

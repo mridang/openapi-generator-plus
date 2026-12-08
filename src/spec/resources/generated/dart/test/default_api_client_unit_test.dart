@@ -10,6 +10,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -4112,7 +4113,7 @@ void main() {
       'a configured CA bundle replaces the system trust store instead of adding to it',
       tags: ['transport065'],
       () {
-        final source = File(
+        final source = io.File(
           '${Directory.current.path}/lib/src/default_api_client_io.dart',
         ).readAsStringSync();
         expect(source, contains('SecurityContext(withTrustedRoots: !pinned)'));
@@ -4124,7 +4125,7 @@ void main() {
       tags: ['errors039'],
       () async {
         final dir = await Directory.systemTemp.createTemp('ca_cert_test');
-        final badPem = File('${dir.path}/garbage.pem');
+        final badPem = io.File('${dir.path}/garbage.pem');
         await badPem.writeAsString(
           '-----BEGIN CERTIFICATE-----\n'
           'this is not valid base64 PEM content\n'
@@ -7850,7 +7851,7 @@ void main() {
       () async {
         final data = patterned(100000);
         final directory = await Directory.systemTemp.createTemp('upload');
-        final file = File('${directory.path}/body.bin');
+        final file = io.File('${directory.path}/body.bin');
         await file.writeAsBytes(data);
         final seen = <RawUpload>[];
         final server = await RawServer.serve((self, socket, hit, head) async {

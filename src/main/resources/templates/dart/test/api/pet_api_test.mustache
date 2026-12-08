@@ -2,6 +2,7 @@
 {{#generateTests}}
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
@@ -2657,7 +2658,7 @@ void main() {
 
   group('operation doc comments', () {
     final source =
-        File('${Directory.current.path}/lib/src/api/pet_api.dart').readAsStringSync();
+        {{builtin.File}}('${Directory.current.path}/lib/src/api/pet_api.dart').readAsStringSync();
 
     /* A deprecated operation carries @Deprecated on every public variant, a
      * deprecated model carries it on the class and a deprecated parameter on
@@ -2690,10 +2691,10 @@ void main() {
     });
 
     test('deprecated operations parameters and models carry the deprecation marker', tags: ['operations032'], () {
-      final tag = File('${Directory.current.path}/lib/src/models/tag.dart')
+      final tag = {{builtin.File}}('${Directory.current.path}/lib/src/models/tag.dart')
           .readAsStringSync();
       expect(tag, contains("@Deprecated('This schema is deprecated.')\nclass Tag {"));
-      final options = File(
+      final options = {{builtin.File}}(
               '${Directory.current.path}/lib/src/api/options/find_pets_by_status_options.dart')
           .readAsStringSync();
       expect(

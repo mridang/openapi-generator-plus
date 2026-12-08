@@ -8,14 +8,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.ProbeGenerator;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -148,6 +153,48 @@ class BetterRubyCodegenTest {
     @Test
     void everyOperationGetsAnOptionsObject() {
         assertTrue(new BetterRubyCodegen().mintsOptionsForEveryOperation());
+    }
+
+    private static final String PAGED_REQUIRED_SPEC =
+            String.join(
+                    "\n",
+                    "openapi: 3.0.3",
+                    "info: {title: Paged, version: '1'}",
+                    "paths:",
+                    "  /items:",
+                    "    get:",
+                    "      operationId: listItems",
+                    "      x-fern-pagination: {cursor: $request.cursor, next_cursor: $response.next, results: $response.rows}",
+                    "      parameters:",
+                    "        - {name: owner, in: query, required: true, schema: {type: string}}",
+                    "        - {name: cursor, in: query, required: false, schema: {type: string}}",
+                    "      responses:",
+                    "        '200': {description: ok, content: {application/json: {schema: {type: object, properties: {rows: {type: array, items: {type: string}}, next: {type: string}}}}}}",
+                    "");
+
+    /** The copy of a paged options object names each required keyword at its call, so Steep sees it. */
+    @Test
+    void aPagedOptionsCopyNamesEveryRequiredKeywordAtTheCall(@TempDir Path tmp) throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(spec, PAGED_REQUIRED_SPEC);
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate("ruby-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        assertTrue(anyLineIs(out, "owner: @owner,"), "copy_with names the required owner keyword");
+        assertFalse(anyLineIs(out, "members = {"), "copy_with no longer splats a members hash");
+    }
+
+    private static boolean anyLineIs(Path out, String text) throws IOException {
+        try (Stream<Path> files = Files.walk(out)) {
+            for (final Path file : files.filter(Files::isRegularFile).collect(Collectors.toList())) {
+                for (final String line : Files.readAllLines(file)) {
+                    if (line.trim().equals(text)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private static String renderScheme(SchemeAuthSpec spec, OpenAPI openApi, Path outputDir) {
@@ -598,5 +645,75 @@ class BetterRubyCodegenTest {
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
+  }
+
+    /* Ruby style puts an underscore after every third digit of a whole number of five or more digits. */
+    @Test
+    void aWholeNumberIsGroupedByThrees() {
+        assertEquals("9_000_000_000", BetterRubyCodegen.rubyNumberLiteral("9000000000"));
+    }
+
+    /* A long literal is grouped in one pass; a regex per group recursed and overflowed the stack. */
+    @Test
+    void aLongWholeNumberIsGroupedWithoutOverflowing() {
+        String digits = "7".repeat(100_000);
+
+        assertEquals(100_000 + 33_333, BetterRubyCodegen.rubyNumberLiteral(digits).length());
+    }
+  @Test
+
+  void anArrayOfArraysOfAnInlineEnumKeepsTheScalarMemberTypeAndNamesTheClassAtTheLeaf() {
+    final BetterRubyCodegen codegen = new BetterRubyCodegen();
+    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+    model.classname = "Document";
+    final Map<String, Object> values = Map.of("values", List.of("email"));
+    final org.openapitools.codegen.CodegenProperty leaf = new org.openapitools.codegen.CodegenProperty();
+    leaf.dataType = "String";
+    leaf.allowableValues = values;
+    final org.openapitools.codegen.CodegenProperty inner = new org.openapitools.codegen.CodegenProperty();
+    inner.isArray = true;
+    inner.isContainer = true;
+    inner.dataType = "Array<String>";
+    inner.items = leaf;
+    inner.allowableValues = values;
+    final org.openapitools.codegen.CodegenProperty outer = new org.openapitools.codegen.CodegenProperty();
+    outer.isArray = true;
+    outer.isContainer = true;
+    outer.isEnum = true;
+    outer.enumName = "Signers";
+    outer.dataType = "Array<String>";
+    outer.items = inner;
+    codegen.postProcessModelProperty(model, outer);
+    assertEquals("String", outer.vendorExtensions.get("enumMemberType"));
+    assertEquals(
+        "Document::Signers", outer.items.items.vendorExtensions.get("docEnumClass"));
+    assertEquals("Array<Array<Document::Signers>>", outer.dataType);
+  }
+
+  @Test
+  @DisplayName("a model named like a Ruby class the signatures use takes the Model suffix")
+  void aModelNamedLikeARubyClassGetsThePrefix() {
+    final BetterRubyCodegen codegen = new BetterRubyCodegen();
+    assertEquals("ArrayModel", codegen.toModelName("Array"));
+    assertEquals("HashModel", codegen.toModelName("Hash"));
+    assertEquals("File", codegen.toModelName("File"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
+
+  @Test
+  @DisplayName("a free-form map value is untyped in the RBS signature")
+  void aFreeFormMapValueIsUntyped() {
+    assertEquals("untyped", new BetterRubyCodegen().docUntypedValueType());
+  }
+
+  @Test
+  @DisplayName("a property named raise is escaped so it does not shadow Kernel#raise")
+  void aPropertyNamedRaiseIsEscaped() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("raise", new io.swagger.v3.oas.models.media.StringSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterRubyCodegen().fromModel("Guard", schema);
+    assertEquals("_raise", model.vars.get(0).name);
   }
 }

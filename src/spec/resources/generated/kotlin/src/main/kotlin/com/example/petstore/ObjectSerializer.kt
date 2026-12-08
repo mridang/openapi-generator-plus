@@ -532,10 +532,14 @@ internal class ObjectSerializer(
     fun serialize(obj: Any?): String {
         if (obj == null) return "null"
         val unwrapped =
-            try {
-                obj::class.java.getMethod("getActualInstance").invoke(obj)
-            } catch (_: NoSuchMethodException) {
+            if (retainsSeveralVariants(obj)) {
                 obj
+            } else {
+                try {
+                    obj::class.java.getMethod("getActualInstance").invoke(obj)
+                } catch (_: NoSuchMethodException) {
+                    obj
+                }
             }
         if (unwrapped == null) return "null"
         // A decimal is written as its exact digits, never through a Double.
@@ -698,10 +702,26 @@ internal class ObjectSerializer(
 
     /** The variant behind a oneOf/anyOf wrapper, or [value] itself. */
     private fun unwrapInstance(value: Any): Any =
-        try {
-            value::class.java.getMethod("getActualInstance").invoke(value) ?: value
-        } catch (_: NoSuchMethodException) {
+        if (retainsSeveralVariants(value)) {
             value
+        } else {
+            try {
+                value::class.java.getMethod("getActualInstance").invoke(value) ?: value
+            } catch (_: NoSuchMethodException) {
+                value
+            }
+        }
+
+    /**
+     * True for a non-discriminated anyOf wrapper that retained several variants. Such a wrapper is
+     * written whole by its own serializer, which merges every retained variant; unwrapping it would
+     * keep only the first variant and drop the rest.
+     */
+    private fun retainsSeveralVariants(value: Any): Boolean =
+        try {
+            (value::class.java.getMethod("getMatchedInstances").invoke(value) as? List<*>)?.size?.let { it > 1 } ?: false
+        } catch (_: NoSuchMethodException) {
+            false
         }
 
     /** The descriptor of a generated model class, or null for anything else. */

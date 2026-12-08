@@ -22,8 +22,8 @@ namespace PetstoreClient\Api\Options;
 class SetPetPreferencesOptions
 {
     /**
-     * @param string[]|null $tags
-     * @param string[]|null $aliases
+     * @param list<string>|null $tags
+     * @param list<string>|null $aliases
      * @param int|null $timeout Request timeout in milliseconds for this call; replaces the transport timeout
      * @param array<string, string>|null $headers Request headers for this call; they win over a header of the same name
      * @param int|null $maxRetries Retries after a transient failure for this call; replaces the transport retry count

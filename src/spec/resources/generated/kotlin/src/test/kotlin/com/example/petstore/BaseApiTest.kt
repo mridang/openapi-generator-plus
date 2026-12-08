@@ -5352,6 +5352,7 @@ class BaseApiTest {
                     "listPetPageNumbersPages",
                     "listPetsAfterPages",
                     "listPetNextUrlPages",
+                    "searchPetsByOwnerPages",
                 ),
                 pagesMethodsOf(PetApi::class.java),
             )

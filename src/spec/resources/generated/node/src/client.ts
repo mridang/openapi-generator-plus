@@ -18,6 +18,8 @@ import { TransportOptions } from "./transport-options.js";
 import { systemClock, type Clock } from "./clock.js";
 import { AdoptionsApi } from "./api/adoptions-api.js";
 import type { AdoptionsApiInterface } from "./api/adoptions-api.js";
+import { DocumentsApi } from "./api/documents-api.js";
+import type { DocumentsApiInterface } from "./api/documents-api.js";
 import { HealthApi } from "./api/health-api.js";
 import type { HealthApiInterface } from "./api/health-api.js";
 import { PetApi } from "./api/pet-api.js";
@@ -26,6 +28,8 @@ import { ProblemsApi } from "./api/problems-api.js";
 import type { ProblemsApiInterface } from "./api/problems-api.js";
 import { StoreApi } from "./api/store-api.js";
 import type { StoreApiInterface } from "./api/store-api.js";
+import { TasksApi } from "./api/tasks-api.js";
+import type { TasksApiInterface } from "./api/tasks-api.js";
 
 /**
  * Client-level options for Client.
@@ -146,6 +150,8 @@ function isAuthenticator(
 export interface ClientInterface {
   /** API operations for the AdoptionsApi group. */
   readonly adoptions: AdoptionsApiInterface;
+  /** API operations for the DocumentsApi group. */
+  readonly documents: DocumentsApiInterface;
   /** API operations for the HealthApi group. */
   readonly health: HealthApiInterface;
   /** API operations for the PetApi group. */
@@ -154,6 +160,8 @@ export interface ClientInterface {
   readonly problems: ProblemsApiInterface;
   /** API operations for the StoreApi group. */
   readonly store: StoreApiInterface;
+  /** API operations for the TasksApi group. */
+  readonly tasks: TasksApiInterface;
   /** Closes the client; a fake client has nothing to release. */
   close(): Promise<void>;
 }
@@ -200,6 +208,8 @@ export class Client implements ClientInterface {
 
   /** API operations for the AdoptionsApi group. */
   public readonly adoptions: AdoptionsApi;
+  /** API operations for the DocumentsApi group. */
+  public readonly documents: DocumentsApi;
   /** API operations for the HealthApi group. */
   public readonly health: HealthApi;
   /** API operations for the PetApi group. */
@@ -208,6 +218,8 @@ export class Client implements ClientInterface {
   public readonly problems: ProblemsApi;
   /** API operations for the StoreApi group. */
   public readonly store: StoreApi;
+  /** API operations for the TasksApi group. */
+  public readonly tasks: TasksApi;
 
   /**
    * Creates a new client with the given authenticator and default transport settings.
@@ -337,10 +349,17 @@ export class Client implements ClientInterface {
       authenticator,
       schemes,
     );
+    this.documents = new DocumentsApi(
+      apiClient,
+      config,
+      authenticator,
+      schemes,
+    );
     this.health = new HealthApi(apiClient, config, authenticator, schemes);
     this.pet = new PetApi(apiClient, config, authenticator, schemes);
     this.problems = new ProblemsApi(apiClient, config, authenticator, schemes);
     this.store = new StoreApi(apiClient, config, authenticator, schemes);
+    this.tasks = new TasksApi(apiClient, config, authenticator, schemes);
   }
 
   /**

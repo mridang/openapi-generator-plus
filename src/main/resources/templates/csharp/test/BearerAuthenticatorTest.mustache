@@ -135,11 +135,11 @@ public class BearerAuthenticatorTest
 
     [Fact(DisplayName = "token provider is called for every request")]
     [Trait("bhv", "authbearer014")]
-    public async Task TokenProviderIsCalledForEveryRequest()
+    public async {{builtin.Task}} TokenProviderIsCalledForEveryRequest()
     {
         int calls = 0;
         var auth = new BearerAuthenticator(
-            "https://api.example.com", _ => Task.FromResult("t" + (++calls)));
+            "https://api.example.com", _ => {{builtin.Task}}.FromResult("t" + (++calls)));
 
         var first = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
         var second = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
@@ -150,9 +150,9 @@ public class BearerAuthenticatorTest
 
     [Fact(DisplayName = "with token takes a token provider instead of a token")]
     [Trait("bhv", "lifecycle017")]
-    public async Task WithTokenTakesATokenProviderInsteadOfAToken()
+    public async {{builtin.Task}} WithTokenTakesATokenProviderInsteadOfAToken()
     {
-        var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult("from-provider"));
+        var auth = new BearerAuthenticator("https://api.example.com", _ => {{builtin.Task}}.FromResult("from-provider"));
 
         var headers = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
 
@@ -208,16 +208,16 @@ public class BearerAuthenticatorTest
     [Trait("bhv", "langcsharp072")]
     public void ATokenProviderAlsoServesTheSynchronousHeaderGetter()
     {
-        var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult("sync"));
+        var auth = new BearerAuthenticator("https://api.example.com", _ => {{builtin.Task}}.FromResult("sync"));
 
         Assert.Equal("Bearer sync", auth.GetAuthHeaders()["Authorization"]);
     }
 
     [Fact(DisplayName = "a provider result is validated like a fixed token")]
     [Trait("bhv", "authbearer002")]
-    public async Task AProviderResultIsValidatedLikeAFixedToken()
+    public async {{builtin.Task}} AProviderResultIsValidatedLikeAFixedToken()
     {
-        var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult(" "));
+        var auth = new BearerAuthenticator("https://api.example.com", _ => {{builtin.Task}}.FromResult(" "));
 
         await Assert.ThrowsAsync<ArgumentException>(() => auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken));
     }
@@ -240,9 +240,9 @@ public class BearerAuthenticatorTest
 
     [Fact(DisplayName = "a token from a token provider is sent under the same bearer prefix rule as a static token")]
     [Trait("bhv", "misc194")]
-    public async Task ATokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken()
+    public async {{builtin.Task}} ATokenFromATokenProviderIsSentUnderTheSameBearerPrefixRuleAsAStaticToken()
     {
-        var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult("xyz"));
+        var auth = new BearerAuthenticator("https://api.example.com", _ => {{builtin.Task}}.FromResult("xyz"));
 
         var headers = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
 
@@ -251,9 +251,9 @@ public class BearerAuthenticatorTest
 
     [Fact(DisplayName = "a whitespace only token from a token provider is rejected when the request is made")]
     [Trait("bhv", "misc195")]
-    public async Task AWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade()
+    public async {{builtin.Task}} AWhitespaceOnlyTokenFromATokenProviderIsRejectedWhenTheRequestIsMade()
     {
-        var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult("   "));
+        var auth = new BearerAuthenticator("https://api.example.com", _ => {{builtin.Task}}.FromResult("   "));
 
         await Assert.ThrowsAnyAsync<ArgumentException>(() => auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken));
     }
@@ -263,7 +263,7 @@ public class BearerAuthenticatorTest
     public void ReadsTheTokenFromTheEnvironmentWhenNoneIsPassed()
     {
         Assert.Throws<ArgumentNullException>(
-            () => new BearerAuthenticator("https://api.example.com", (Func<CancellationToken, Task<string>>)null!));
+            () => new BearerAuthenticator("https://api.example.com", (Func<CancellationToken, {{builtin.Task}}<string>>)null!));
     }
 
     [Fact(DisplayName = "a construction error for rejected credentials never includes the rejected value")]
@@ -279,9 +279,9 @@ public class BearerAuthenticatorTest
 
     [Fact(DisplayName = "a token providers value is sent as the bearer credential on the authenticated request")]
     [Trait("bhv", "misc066")]
-    public async Task ATokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest()
+    public async {{builtin.Task}} ATokenProvidersValueIsSentAsTheBearerCredentialOnTheAuthenticatedRequest()
     {
-        var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromResult("live"));
+        var auth = new BearerAuthenticator("https://api.example.com", _ => {{builtin.Task}}.FromResult("live"));
 
         var headers = await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
 
@@ -290,10 +290,10 @@ public class BearerAuthenticatorTest
 
     [Fact(DisplayName = "when a token provider raises an error the request fails with that same error")]
     [Trait("bhv", "misc067")]
-    public async Task WhenATokenProviderRaisesAnErrorTheRequestFailsWithThatSameError()
+    public async {{builtin.Task}} WhenATokenProviderRaisesAnErrorTheRequestFailsWithThatSameError()
     {
         var failure = new InvalidOperationException("provider boom");
-        var auth = new BearerAuthenticator("https://api.example.com", _ => Task.FromException<string>(failure));
+        var auth = new BearerAuthenticator("https://api.example.com", _ => {{builtin.Task}}.FromException<string>(failure));
 
         var thrown = await Assert.ThrowsAsync<InvalidOperationException>(
             () => auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken));

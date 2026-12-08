@@ -63,7 +63,7 @@ if (token == null) {
 }
 final client = Client.withToken(host: host, accessToken: token);
 try {
-  final result = await client.health.pingHealth(null);
+  final result = await client.documents.searchDocuments(null);
   print(result);
 } finally {
   client.close();
@@ -156,10 +156,10 @@ raises `CancelledException`.
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> pingHealthCancelled(Client client) async {
+Future<void> searchDocumentsCancelled(Client client) async {
   final cancellation = CancellationToken();
-  final pending = client.health.pingHealth(
-    PingHealthOptions(cancellationToken: cancellation),
+  final pending = client.documents.searchDocuments(
+    SearchDocumentsOptions(cancellationToken: cancellation),
   );
   cancellation.cancel();
   try {
@@ -175,11 +175,11 @@ Future<void> pingHealthCancelled(Client client) async {
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (`try`/`finally`). `readAll()` reads the rest into memory and leaves the stream closed.
 
 ```dart file
-import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> saveTo(Client client, int petId, int documentId, DownloadPetDocumentOptions? options, File target) async {
+Future<void> saveTo(Client client, int petId, int documentId, DownloadPetDocumentOptions? options, io.File target) async {
   final stream = await client.pet.downloadPetDocument(petId, documentId, options);
   final sink = target.openWrite();
   try {
@@ -306,9 +306,9 @@ and anything else is refused before the request is sent.
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> pingHealthWithinTwoSeconds(Client client) async {
-  await client.health.pingHealth(
-    const PingHealthOptions(
+Future<void> searchDocumentsWithinTwoSeconds(Client client) async {
+  await client.documents.searchDocuments(
+    const SearchDocumentsOptions(
       timeout: 2000,
       headers: {'X-Trace': 'abc'},
       maxRetries: 0,
@@ -333,6 +333,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |
@@ -374,6 +375,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `recordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
 | `registerPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `schedulePetReminder` | `POST /pet/{petId}/reminder` | none |
+| `searchPetsByOwner` | `GET /pet/search` | none |
 | `setPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `setPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
@@ -424,6 +426,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watchNotices` | `GET /store/notices` | none |
 | `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
 | `watchOrders` | `GET /store/orders/events` | none |
+| `getCurrentTask` | `GET /tasks/current` | none |
 
 ### Security schemes
 

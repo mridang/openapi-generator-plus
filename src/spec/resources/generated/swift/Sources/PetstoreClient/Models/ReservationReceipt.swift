@@ -66,8 +66,8 @@ public struct ReservationReceipt: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(receiptCode), forKey: .receiptCode)
-    try container.encode(ObjectSerializer.ordered(expiresAt), forKey: .expiresAt)
-    try container.encodeIfPresent(ObjectSerializer.ordered(treatment), forKey: .treatment)
+    try container.encode(ObjectSerializer.ordered(self.receiptCode), forKey: .receiptCode)
+    try container.encode(ObjectSerializer.ordered(self.expiresAt), forKey: .expiresAt)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.treatment), forKey: .treatment)
   }
 }

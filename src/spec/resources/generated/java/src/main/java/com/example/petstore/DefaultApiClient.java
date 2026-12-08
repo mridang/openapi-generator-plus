@@ -17,7 +17,6 @@ import com.example.petstore.errors.ResponseTooLargeException;
 import com.example.petstore.errors.SerializationException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.ByteArrayInputStream;
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -1452,7 +1451,7 @@ public final class DefaultApiClient implements ApiClient {
         throw new IllegalArgumentException("Failed to read request body stream", e);
       }
       bodyPublisher = HttpRequest.BodyPublishers.ofByteArray(streamBytes);
-    } else if (body instanceof File file) {
+    } else if (body instanceof java.io.File file) {
       /* A raw File body (for example a binary octet-stream upload
        * selected via the per-call content-type selector) is sent as its
        * raw bytes. Buffering eagerly keeps the publisher repeatable for
@@ -2442,9 +2441,9 @@ public final class DefaultApiClient implements ApiClient {
   /**
    * Build a multipart/form-data request body from a map of form fields.
    *
-   * <p>Each entry value may be a {@link BodySource} (a file part, streamed), a {@link File}, {@code
-   * byte[]}, {@link java.util.List}, or any other object (model objects are JSON-serialized,
-   * primitives are converted to string text parts).
+   * <p>Each entry value may be a {@link BodySource} (a file part, streamed), a {@link
+   * java.io.File}, {@code byte[]}, {@link java.util.List}, or any other object (model objects are
+   * JSON-serialized, primitives are converted to string text parts).
    *
    * <p>A body with no {@link BodySource} is built whole in memory. A body with one is streamed: see
    * {@link #streamedMultipart}.
@@ -2630,7 +2629,7 @@ public final class DefaultApiClient implements ApiClient {
     @Nullable String contentType;
     byte[] content = null;
     BodySource source = null;
-    if (value instanceof File file) {
+    if (value instanceof java.io.File file) {
       String fileName = file.getName();
       validateMultipartFilename(fileName);
       String mimeType;

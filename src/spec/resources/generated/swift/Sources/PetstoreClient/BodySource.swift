@@ -444,7 +444,7 @@ final class StreamChunks: BodyChunks, @unchecked Sendable {
 final class SequenceChunks: BodyChunks, @unchecked Sendable {
   private let lock = NSLock()
   private let advance: @Sendable () async throws -> Data?
-  private var current: Task<Void, Never>?
+  private var current: _Concurrency.Task<Void, Never>?
   private var cancelled = false
 
   init<S: AsyncSequence>(_ make: @escaping @Sendable () -> S) where S.Element == Data {
@@ -456,7 +456,7 @@ final class SequenceChunks: BodyChunks, @unchecked Sendable {
     let done = DispatchSemaphore(value: 0)
     let outcome = ChunkOutcome()
     let advance = self.advance
-    let task = Task {
+    let task = _Concurrency.Task {
       do {
         outcome.set(.success(try await advance()))
       } catch {
@@ -475,7 +475,7 @@ final class SequenceChunks: BodyChunks, @unchecked Sendable {
   }
 
   func cancel() {
-    let task: Task<Void, Never>? = lock.withLock {
+    let task: _Concurrency.Task<Void, Never>? = lock.withLock {
       cancelled = true
       return current
     }

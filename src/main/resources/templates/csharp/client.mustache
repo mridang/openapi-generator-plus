@@ -188,7 +188,7 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
     public static {{clientClassName}} FromEnvironment(
         string? host = null,
         string? token = null,
-        Func<CancellationToken, Task<string>>? tokenProvider = null,
+        Func<CancellationToken, {{builtin.Task}}<string>>? tokenProvider = null,
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null)
     {
@@ -229,7 +229,7 @@ public sealed class {{clientClassName}} : I{{clientClassName}}
         {
             return explicitValue;
         }
-        string? fromEnvironment = Environment.GetEnvironmentVariable(variable);
+        string? fromEnvironment = global::System.Environment.GetEnvironmentVariable(variable);
         return string.IsNullOrEmpty(fromEnvironment) ? null : fromEnvironment;
     }
 

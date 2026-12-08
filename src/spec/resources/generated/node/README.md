@@ -60,7 +60,7 @@ if (token === undefined) {
 }
 const client = Client.withToken(host, token);
 try {
-  const result = await client.health.pingHealth();
+  const result = await client.documents.searchDocuments();
   console.log(result);
 } finally {
   await client.close();
@@ -159,8 +159,8 @@ request is sent. A value that is not valid throws a `TypeError` before anything 
 ```typescript file
 import { Client } from "petstore-client";
 
-async function pingHealthWithinTwoSeconds(client: Client): Promise<void> {
-  await client.health.pingHealth({
+async function searchDocumentsWithinTwoSeconds(client: Client): Promise<void> {
+  await client.documents.searchDocuments(undefined, {
     timeout: 2000,
     maxRetries: 0,
     headers: { "X-Trace-Id": "abc" },
@@ -177,6 +177,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption`         | `POST /adoptions`                           | `adoptions:write` of `adoptionAuth`      |
 | `getAdoption`            | `GET /adoptions/{adoptionId}`               | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract`      | none                                     |
+| `searchDocuments`        | `GET /search/documents`                     | none                                     |
 | `pingHealth`             | `GET /health/ping`                          | none                                     |
 | `addPet`                 | `POST /pet`                                 | none                                     |
 | `addPetLabel`            | `POST /pet/{petId}/label`                   | none                                     |
@@ -218,6 +219,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `recordPetCatalogEntry`  | `POST /pet/{petId}/catalog-entries`         | none                                     |
 | `registerPetWebhook`     | `POST /pet/{petId}/webhooks`                | none                                     |
 | `schedulePetReminder`    | `POST /pet/{petId}/reminder`                | none                                     |
+| `searchPetsByOwner`      | `GET /pet/search`                           | none                                     |
 | `setPetAvatar`           | `PUT /pet/{petId}/avatar`                   | none                                     |
 | `setPetAvatarJpeg`       | `PUT /pet/{petId}/avatar`                   | none                                     |
 | `setPetAvatarPng`        | `PUT /pet/{petId}/avatar`                   | none                                     |
@@ -268,6 +270,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watchNotices`           | `GET /store/notices`                        | none                                     |
 | `watchOrderEnvelopes`    | `GET /store/orders/envelopes`               | none                                     |
 | `watchOrders`            | `GET /store/orders/events`                  | none                                     |
+| `getCurrentTask`         | `GET /tasks/current`                        | none                                     |
 
 ### Security schemes
 
@@ -380,9 +383,11 @@ them. The cancelled call rejects with the signal's reason (an `AbortError` by de
 ```typescript file
 import { Client } from "petstore-client";
 
-async function pingHealthCancelled(client: Client): Promise<void> {
+async function searchDocumentsCancelled(client: Client): Promise<void> {
   const controller = new AbortController();
-  const pending = client.health.pingHealth({ signal: controller.signal });
+  const pending = client.documents.searchDocuments(undefined, {
+    signal: controller.signal,
+  });
   controller.abort();
   await pending;
 }
@@ -510,10 +515,12 @@ Every API group has an interface (`AdoptionsApiInterface`) and the client has on
 ```typescript file
 import type {
   AdoptionsApiInterface,
+  DocumentsApiInterface,
   HealthApiInterface,
   PetApiInterface,
   ProblemsApiInterface,
   StoreApiInterface,
+  TasksApiInterface,
   ClientInterface,
 } from "petstore-client";
 
@@ -527,10 +534,12 @@ use(fake);
 
 const client: ClientInterface = {
   adoptions: fake as unknown as AdoptionsApiInterface,
+  documents: fake as unknown as DocumentsApiInterface,
   health: fake as unknown as HealthApiInterface,
   pet: fake as unknown as PetApiInterface,
   problems: fake as unknown as ProblemsApiInterface,
   store: fake as unknown as StoreApiInterface,
+  tasks: fake as unknown as TasksApiInterface,
   close: async () => {
     calls.push("close");
   },

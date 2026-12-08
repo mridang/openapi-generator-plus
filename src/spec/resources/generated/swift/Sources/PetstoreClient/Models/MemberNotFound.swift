@@ -57,7 +57,7 @@ public struct MemberNotFound: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(code), forKey: .code)
-    try container.encodeIfPresent(ObjectSerializer.ordered(detail), forKey: .detail)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.code), forKey: .code)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.detail), forKey: .detail)
   }
 }

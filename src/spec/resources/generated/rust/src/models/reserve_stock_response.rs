@@ -13,7 +13,7 @@ use super::Reservation;
 use super::ReservationReceipt;
 
 /// ReserveStockResponse One of the success responses of reserveStock.
-#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, serde::Serialize)]
 #[serde(untagged)]
 pub enum ReserveStockResponse {
     Reservation(Reservation),

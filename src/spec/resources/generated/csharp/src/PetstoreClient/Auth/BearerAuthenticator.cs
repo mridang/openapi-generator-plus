@@ -17,7 +17,10 @@ public class BearerAuthenticator : BaseAuthenticator
 {
     private readonly string _host;
     private readonly string _token;
-    private readonly Func<CancellationToken, Task<string>>? _tokenProvider;
+    private readonly Func<
+        CancellationToken,
+        global::System.Threading.Tasks.Task<string>
+    >? _tokenProvider;
 
     /// <summary>
     /// Create a Bearer authenticator. The token is validated eagerly at
@@ -41,7 +44,10 @@ public class BearerAuthenticator : BaseAuthenticator
     /// </summary>
     /// <param name="host">API base URL.</param>
     /// <param name="tokenProvider">Returns the current bearer token.</param>
-    public BearerAuthenticator(string host, Func<CancellationToken, Task<string>> tokenProvider)
+    public BearerAuthenticator(
+        string host,
+        Func<CancellationToken, global::System.Threading.Tasks.Task<string>> tokenProvider
+    )
     {
         ArgumentNullException.ThrowIfNull(tokenProvider);
         _host = host;
@@ -85,7 +91,8 @@ public class BearerAuthenticator : BaseAuthenticator
         {
             /* The callback is asynchronous; run it off the caller's
              * synchronization context so waiting for it cannot deadlock. */
-            return Task.Run(() => GetAuthHeadersAsync(CancellationToken.None))
+            return global::System
+                .Threading.Tasks.Task.Run(() => GetAuthHeadersAsync(CancellationToken.None))
                 .GetAwaiter()
                 .GetResult();
         }
@@ -93,9 +100,9 @@ public class BearerAuthenticator : BaseAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async Task<Dictionary<string, string>> GetAuthHeadersAsync(
-        CancellationToken cancellationToken
-    )
+    public override async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         if (_tokenProvider is null)
         {

@@ -89,7 +89,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         typeMapping.put("ByteArray", "byte[]");
         typeMapping.put("byte", "byte[]");
         typeMapping.put("file", "InputStream");
-        typeMapping.put("File", "InputStream");
         typeMapping.put("date", "LocalDate");
         typeMapping.put("DateTime", "OffsetDateTime");
         typeMapping.put("date-time", "OffsetDateTime");
@@ -113,7 +112,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         importMapping.put("BigDecimal", "java.math.BigDecimal");
         importMapping.put("UUID", "java.util.UUID");
         importMapping.put("URI", "java.net.URI");
-        importMapping.put("File", "java.io.File");
         importMapping.put("InputStream", "java.io.InputStream");
         importMapping.put("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty");
         importMapping.put("JsonValue", "com.fasterxml.jackson.annotation.JsonValue");
@@ -238,6 +236,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     markBinaryStream(op);
                     writeResponseHeadersFile(op);
                 }
+                putListImportWhenReferenced(processed, ops);
             }
         }
         return processed;
@@ -672,10 +671,18 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Enum";
     }
 
-    /** Applies the {@link #toModelName} prefix to $ref property and parameter types. */
+    /**
+     * Applies the {@link #toModelName} prefix to $ref property and parameter types. A schema reference
+     * names a component model, so it is resolved before the type mapping (issue #300): a model named
+     * {@code File} is referenced as {@code File}, not as the {@code InputStream} a binary format maps to.
+     */
     @Override
     @SuppressWarnings("rawtypes")
     public String getSchemaType(Schema schema) {
+        if (schema != null && schema.get$ref() != null) {
+            final String model = toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
+            return "Error".equals(model) ? "Model" + model : model;
+        }
         final String type = super.getSchemaType(schema);
         if ("Error".equals(type)) {
             return "Model" + type;
@@ -1379,6 +1386,9 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     public String toDefaultValue(Schema schema) {
         final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
+        if (hasJsonNullDefault(unaliased)) {
+            return "null";
+        }
         final String dateDefault = toDateDefaultValue(unaliased);
         if (dateDefault != null) {
             return dateDefault;
@@ -1694,7 +1704,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 }
             }
         }
-        nameUnionVariants(model);
+        markUnionVariantFlags(model);
         /* requiredVars are copies of the properties the hook above decorated, so they are
          * decorated here for the required-argument constructor. */
         for (final CodegenProperty required : model.requiredVars) {
@@ -1733,12 +1743,29 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Names the variants of a oneOf or anyOf union for the typed factories and accessors
-     * (F878): {@code variantName} is the Java type name as an identifier part
-     * ({@code Reservation}, {@code ListOfString}), and {@code isPlainVariant} is true when
-     * the variant is a bare class name, so an {@code instanceof} test is legal for it.
+     * The Java spelling of a union variant's base name (F878, #299): {@code List<String>} is
+     * {@code ListOfString} and {@code byte[]} is {@code ByteArray}, so the shared walker numbers
+     * {@code String} and {@code String2}. An absent type is {@code Object}.
      */
-    static void nameUnionVariants(CodegenModel model) {
+    @Override
+    protected String unionVariantBaseName(final CodegenProperty variant) {
+        final String type = variant.dataType == null ? "Object" : variant.dataType;
+        final StringBuilder name = new StringBuilder();
+        for (final String word :
+                type.replace("[]", " Array ").replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
+            if (!word.isEmpty()) {
+                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            }
+        }
+        return name.toString();
+    }
+
+    /**
+     * Marks the variants of a oneOf or anyOf union for the typed factories and accessors (F878):
+     * {@code isPlainVariant} is true when the variant is a bare class name, so an
+     * {@code instanceof} test is legal for it. The names come from the shared walker.
+     */
+    static void markUnionVariantFlags(CodegenModel model) {
         if (model.getComposedSchemas() == null) {
             return;
         }
@@ -1752,14 +1779,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         for (final List<CodegenProperty> variants : unions) {
             for (final CodegenProperty variant : variants) {
                 final String type = variant.dataType == null ? "Object" : variant.dataType;
-                final StringBuilder name = new StringBuilder();
-                for (final String word :
-                        type.replace("[]", " Array ").replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
-                    if (!word.isEmpty()) {
-                        name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
-                    }
-                }
-                variant.vendorExtensions.put("variantName", name.length() == 0 ? "Value" : name.toString());
                 variant.vendorExtensions.put("isPlainVariant", type.matches("[A-Za-z_][A-Za-z0-9_.]*"));
                 /* Object accepts every non-null value, so its test is a null check: Error Prone
                  * (BadInstanceof) rejects instanceof Object as equivalent to a null check. */
@@ -1896,6 +1915,24 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".java");
+    }
+
+    /**
+     * An enum-typed discriminator default is the enum member with the mapping's wire value, because
+     * a string literal does not convert to the enum type (incompatible types in Java).
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
+        if (!prop.isEnum && !prop.isEnumRef) {
+            return literal;
+        }
+        final String member = enumMemberForQuotedLiteral(prop, literal);
+        if (member == null) {
+            return null;
+        }
+        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
+        return enumType + "." + member;
     }
 
     /**
@@ -2158,27 +2195,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             }
         }
 
-        // Parameters typed as java.time / java.math / java.util.UUID / java.net.URI
-        // surfaces (e.g. an OffsetDateTime date-time query param) need their
-        // fully-qualified import in the Options class. The List/Map/Set/File/
-        // InputStream types are already imported by the template header, so they
-        // are skipped to avoid duplicate-import errors.
-        final Set<String> headerImported =
-                Set.of("List", "Map", "Set", "File", "InputStream");
-        final Set<String> extraImports = new LinkedHashSet<>();
-        for (final CodegenParameter p : optionsParams) {
-            for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
-                if (headerImported.contains(mapping.getKey())
-                        || !mapping.getValue().startsWith("java.")) {
-                    continue;
-                }
-                if (typeReferencesName(p.dataType, mapping.getKey())
-                        || (p.items != null
-                                && typeReferencesName(p.items.dataType, mapping.getKey()))) {
-                    extraImports.add(mapping.getValue());
-                }
-            }
-        }
+        final Set<String> extraImports = optionsExtraImports(optionsParams, importMapping);
 
         final String apiPkg = apiPackage();
         final Map<String, Object> context = new HashMap<>();
@@ -2203,6 +2220,31 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 optionsParams.stream()
                         .anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource")));
         return renderOptionsTemplate("api/options.mustache", context);
+    }
+
+    /**
+     * The java.* imports an options class needs for its parameters' types, excluding the types its
+     * template header already imports (List, Map, Set). InputStream is not in that header, so a
+     * binary parameter gets its import here; without it the class does not compile.
+     */
+    static Set<String> optionsExtraImports(
+            List<CodegenParameter> params, Map<String, String> importMapping) {
+        final Set<String> headerImported = Set.of("List", "Map", "Set");
+        final Set<String> extraImports = new LinkedHashSet<>();
+        for (final CodegenParameter p : params) {
+            for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
+                if (headerImported.contains(mapping.getKey())
+                        || !mapping.getValue().startsWith("java.")) {
+                    continue;
+                }
+                if (typeReferencesName(p.dataType, mapping.getKey())
+                        || (p.items != null
+                                && typeReferencesName(p.items.dataType, mapping.getKey()))) {
+                    extraImports.add(mapping.getValue());
+                }
+            }
+        }
+        return extraImports;
     }
 
     /**
@@ -2245,16 +2287,46 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
      * under the default (no custom exclude filter) analysis.
      */
     @Nullable
-    private static String collectionCopyFactory(CodegenParameter p) {
+    static String collectionCopyFactory(CodegenParameter p) {
         if (p.isMap) {
-            return "java.util.Map";
+            return p.dataType == null || p.dataType.startsWith("Map<") ? "java.util.Map" : null;
         }
         if (p.isArray) {
-            return (p.dataType != null && p.dataType.startsWith("Set"))
-                    ? "java.util.Set"
-                    : "java.util.List";
+            if (p.dataType != null && p.dataType.startsWith("Set<")) {
+                return "java.util.Set";
+            }
+            return p.dataType == null || p.dataType.startsWith("List<") ? "java.util.List" : null;
         }
         return null;
+    }
+
+    /**
+     * Adds the {@code java.util.List} import to an operations file when an operation's return or
+     * parameter type names it, such as {@code List<Map<String, X>>}. The shared pass does not
+     * import a list nested inside a map, so the API interface would not compile without it.
+     */
+    @SuppressWarnings("unchecked")
+    static void putListImportWhenReferenced(OperationsMap objs, List<CodegenOperation> ops) {
+        if (ops.stream().noneMatch(BetterJavaCodegen::referencesList)) {
+            return;
+        }
+        final List<Map<String, String>> imports =
+                (List<Map<String, String>>) objs.getOrDefault("imports", new ArrayList<>());
+        final boolean present =
+                imports.stream().anyMatch(entry -> "List".equals(entry.get("classname")));
+        if (!present) {
+            final Map<String, String> entry = new HashMap<>();
+            entry.put("import", "java.util.List");
+            entry.put("classname", "List");
+            imports.add(entry);
+        }
+        objs.put("imports", imports);
+    }
+
+    /** Whether an operation's return or parameter type names {@code List}. */
+    static boolean referencesList(CodegenOperation op) {
+        return typeReferencesName(op.returnType, "List")
+                || op.allParams.stream().anyMatch(p -> typeReferencesName(p.dataType, "List"));
     }
 
     /** {@inheritDoc} */
@@ -2310,7 +2382,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     Map.entry("OffsetDateTime", "java.time.OffsetDateTime"),
                     Map.entry("Duration", "java.time.Duration"),
                     Map.entry("BigDecimal", "java.math.BigDecimal"),
-                    Map.entry("File", "java.io.File"),
                     Map.entry("InputStream", "java.io.InputStream"),
                     Map.entry("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty"),
                     Map.entry("JsonValue", "com.fasterxml.jackson.annotation.JsonValue"),
@@ -2469,5 +2540,14 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
      */
     private static boolean isSetCookie(final String name) {
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
+    }
+
+    /**
+     * Each model declares a nested static class Builder, and Java rejects a nested class with the
+     * name of its enclosing class, so a model named Builder takes the Model suffix.
+     */
+    @Override
+    protected Set<String> sdkOwnTypeNames() {
+        return Set.of("Builder");
     }
 }

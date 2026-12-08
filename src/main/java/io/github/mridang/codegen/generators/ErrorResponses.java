@@ -63,6 +63,21 @@ public final class ErrorResponses {
 
     private ErrorResponses() {}
 
+    /**
+     * Every status class stem the SDK generates, the status-specific ones and the three families
+     * ({@code Api}, {@code Client}, {@code Server}), in a stable order. The shared generator names
+     * each one per language to reserve the names of the SDK's own error types (issue #301).
+     *
+     * @return the stems, each once
+     */
+    static Set<String> allStems() {
+        final Set<String> stems = new LinkedHashSet<>(STATUS_STEMS.values());
+        stems.add(API);
+        stems.add(CLIENT);
+        stems.add(SERVER);
+        return stems;
+    }
+
     /** One declared error response: a status key and the model it carries, if any. */
     public static final class Declared {
         private final String status;

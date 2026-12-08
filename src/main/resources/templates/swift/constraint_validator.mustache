@@ -216,7 +216,7 @@ extension {{classname}}: ConstraintValidated {
     private static let constraintChecks: [(name: String, checks: [ConstraintCheck])] = [
 {{#vendorExtensions.constraintProps}}
 {{#hasChecks}}
-        ("{{#lambda.swiftString}}{{{baseName}}}{{/lambda.swiftString}}", [
+        ("{{{vendorExtensions.wireLiteral}}}", [
 {{#checks}}
             ConstraintCheck(
                 .{{#isMinLength}}minLength{{/isMinLength}}{{#isMaxLength}}maxLength{{/isMaxLength}}{{#isPattern}}pattern{{/isPattern}}{{#isMinimum}}minimum{{/isMinimum}}{{#isMaximum}}maximum{{/isMaximum}}{{#isExclusiveMinimum}}exclusiveMinimum{{/isExclusiveMinimum}}{{#isExclusiveMaximum}}exclusiveMaximum{{/isExclusiveMaximum}}{{#isMultipleOf}}multipleOf{{/isMultipleOf}}{{#isMinItems}}minItems{{/isMinItems}}{{#isMaxItems}}maxItems{{/isMaxItems}}{{#isMinProperties}}minProperties{{/isMinProperties}}{{#isMaxProperties}}maxProperties{{/isMaxProperties}},
@@ -232,14 +232,14 @@ extension {{classname}}: ConstraintValidated {
 {{#vendorExtensions.constraintProps}}
 {{#hasChecks}}
         try ConstraintValidator.check(
-            self.{{name}}, path: ConstraintValidator.join(path, "{{#lambda.swiftString}}{{{baseName}}}{{/lambda.swiftString}}"),
-            checks: Self.constraintChecks.first { $0.name == "{{#lambda.swiftString}}{{{baseName}}}{{/lambda.swiftString}}" }?.checks ?? [])
+            self.{{name}}, path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"),
+            checks: Self.constraintChecks.first { $0.name == "{{{vendorExtensions.wireLiteral}}}" }?.checks ?? [])
 {{/hasChecks}}
 {{#hasNestedModel}}
-        try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{#lambda.swiftString}}{{{baseName}}}{{/lambda.swiftString}}"))
+        try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"))
 {{/hasNestedModel}}
 {{#hasNestedItemsModel}}
-        try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{#lambda.swiftString}}{{{baseName}}}{{/lambda.swiftString}}"))
+        try self.{{name}}.validateConstraints(path: ConstraintValidator.join(path, "{{{vendorExtensions.wireLiteral}}}"))
 {{/hasNestedItemsModel}}
 {{/vendorExtensions.constraintProps}}
     }

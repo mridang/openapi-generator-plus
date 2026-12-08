@@ -21,84 +21,84 @@ namespace PetstoreClient.Api;
 public interface IProblemsApi
 {
     /// <summary>The <c>GetFallback</c> operation.</summary>
-    Task<Result> GetFallbackAsync(
+    global::System.Threading.Tasks.Task<Result> GetFallbackAsync(
         string fallbackId,
         GetFallbackOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetFallback</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Result>> GetFallbackWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Result>> GetFallbackWithHttpInfoAsync(
         string fallbackId,
         GetFallbackOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetMember</c> operation.</summary>
-    Task<Result> GetMemberAsync(
+    global::System.Threading.Tasks.Task<Result> GetMemberAsync(
         string memberId,
         GetMemberOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetMember</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Result>> GetMemberWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Result>> GetMemberWithHttpInfoAsync(
         string memberId,
         GetMemberOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetProject</c> operation.</summary>
-    Task<Result> GetProjectAsync(
+    global::System.Threading.Tasks.Task<Result> GetProjectAsync(
         string projectId,
         GetProjectOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetProject</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Result>> GetProjectWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Result>> GetProjectWithHttpInfoAsync(
         string projectId,
         GetProjectOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetRange</c> operation.</summary>
-    Task<Result> GetRangeAsync(
+    global::System.Threading.Tasks.Task<Result> GetRangeAsync(
         string rangeId,
         GetRangeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetRange</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Result>> GetRangeWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Result>> GetRangeWithHttpInfoAsync(
         string rangeId,
         GetRangeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetUpstream</c> operation.</summary>
-    Task<Result> GetUpstreamAsync(
+    global::System.Threading.Tasks.Task<Result> GetUpstreamAsync(
         string upstreamId,
         GetUpstreamOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetUpstream</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Result>> GetUpstreamWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Result>> GetUpstreamWithHttpInfoAsync(
         string upstreamId,
         GetUpstreamOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>TakeLock</c> operation.</summary>
-    Task<Result> TakeLockAsync(
+    global::System.Threading.Tasks.Task<Result> TakeLockAsync(
         string lockId,
         TakeLockOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>TakeLock</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Result>> TakeLockWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Result>> TakeLockWithHttpInfoAsync(
         string lockId,
         TakeLockOptions? options = null,
         CancellationToken cancellationToken = default

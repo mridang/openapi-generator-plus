@@ -9,6 +9,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -117,7 +118,7 @@ class DefaultApiClient extends AbstractApiClient {
       final path = options.caCertPath!;
       final List<int> bytes;
       try {
-        bytes = File(path).readAsBytesSync();
+        bytes = io.File(path).readAsBytesSync();
       } on FileSystemException catch (e) {
         throw ArgumentError(
           'failed to read CA certificate from "$path": '

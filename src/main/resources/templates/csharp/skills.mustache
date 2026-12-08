@@ -66,7 +66,7 @@ using {{packageName}}.Auth.OAuth;
 
 var authenticator = new OAuth2ClientCredentialsAuthenticator(
     "https://api.example.com", "client-id", "client-secret",
-    new Uri("https://auth.example.com/token"), []);
+    new {{builtin.Uri}}("https://auth.example.com/token"), []);
 var client = new global::{{packageName}}.{{clientClassName}}(authenticator);
 ```
 
@@ -79,8 +79,8 @@ using {{packageName}}.Auth.OAuth;
 
 var authenticator = new OAuth2AuthorizationCodeAuthenticator(
     "https://api.example.com", "client-id", "client-secret",
-    new Uri("https://auth.example.com/authorize"), new Uri("https://auth.example.com/token"),
-    new Uri("https://app.example.com/callback"), []);
+    new {{builtin.Uri}}("https://auth.example.com/authorize"), new {{builtin.Uri}}("https://auth.example.com/token"),
+    new {{builtin.Uri}}("https://app.example.com/callback"), []);
 var client = new global::{{packageName}}.{{clientClassName}}(authenticator);
 await authenticator.ExchangeCodeAsync("authorization-code");
 ```
@@ -94,7 +94,7 @@ using {{packageName}}.Auth.OAuth;
 
 var authenticator = new OAuth2PasswordAuthenticator(
     "https://api.example.com", "client-id", "client-secret",
-    new Uri("https://auth.example.com/token"), "username", "password", []);
+    new {{builtin.Uri}}("https://auth.example.com/token"), "username", "password", []);
 var client = new global::{{packageName}}.{{clientClassName}}(authenticator);
 ```
 
@@ -108,7 +108,7 @@ The implicit flow obtains the access token out of band (typically in the browser
 using {{packageName}}.Auth.OAuth;
 
 var authenticator = new OAuth2ImplicitAuthenticator(
-    "https://api.example.com", "client-id", new Uri("https://auth.example.com/authorize"), []);
+    "https://api.example.com", "client-id", new {{builtin.Uri}}("https://auth.example.com/authorize"), []);
 authenticator.SetAccessToken("your-access-token");
 var client = new global::{{packageName}}.{{clientClassName}}(authenticator);
 ```
@@ -121,8 +121,8 @@ var client = new global::{{packageName}}.{{clientClassName}}(authenticator);
 using {{packageName}}.Auth.OAuth;
 
 var authenticator = new OpenIdConnectAuthenticator(
-    "https://api.example.com", new Uri("https://auth.example.com/.well-known/openid-configuration"),
-    "client-id", "client-secret", new Uri("https://app.example.com/callback"), []);
+    "https://api.example.com", new {{builtin.Uri}}("https://auth.example.com/.well-known/openid-configuration"),
+    "client-id", "client-secret", new {{builtin.Uri}}("https://app.example.com/callback"), []);
 var client = new global::{{packageName}}.{{clientClassName}}(authenticator);
 await authenticator.ExchangeCodeAsync("authorization-code");
 ```
@@ -157,7 +157,7 @@ using {{packageName}}.Auth.OAuth;
 
 var authenticator = new OAuth2ClientCredentialsAuthenticator(
     "https://api.example.com", "client-id", "client-secret",
-    new Uri("https://auth.example.com/token"), [], clientAuthMethod: ClientAuthMethod.Basic);
+    new {{builtin.Uri}}("https://auth.example.com/token"), [], clientAuthMethod: ClientAuthMethod.Basic);
 ```
 
 {{/hasAnyOAuth2}}
@@ -243,7 +243,7 @@ using {{packageName}}.Api.Options;
 
 public static class ErrorHandling
 {
-    public static async Task {{operationId}}OrReportAsync(global::{{packageName}}.{{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+    public static async {{builtin.Task}} {{operationId}}OrReportAsync(global::{{packageName}}.{{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     {
         try
         {
@@ -352,11 +352,11 @@ using {{packageName}}.Api.Options;
 
 public static class Download
 {
-    public static async Task SaveToAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, string target)
+    public static async {{builtin.Task}} SaveToAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, string target)
     {
         await using ByteStream stream = await client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}Async({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
         Console.WriteLine(stream.StatusCode);
-        await using FileStream file = File.Create(target);
+        await using FileStream file = {{builtin.File}}.Create(target);
         await stream.CopyToAsync(file);
     }
 }
@@ -392,7 +392,7 @@ using {{packageName}}.Api.Options;
 
 public static class JsonLinesFeed
 {
-    public static async Task ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     {
         await using JsonLinesStream<{{{vendorExtensions.op.streamItemCs}}}> feed = await client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
         await foreach ({{{vendorExtensions.op.streamItemCs}}} item in feed)
@@ -427,7 +427,7 @@ using {{packageName}}.Api.Options;
 
 public static class SseFeed
 {
-    public static async Task ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     {
         await using SseStream<{{{vendorExtensions.op.streamItemCs}}}> feed = await client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
         await foreach (ServerSentEvent<{{{vendorExtensions.op.streamItemCs}}}> item in feed)
@@ -463,7 +463,7 @@ using {{packageName}}.Api.Options;
 
 public static class ListEverything
 {
-    public static async Task ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     {
         {{{vendorExtensions.op.pagination.csPaginatorType}}} list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{operationId}}PagesAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
         await foreach ({{{vendorExtensions.op.pagination.itemType}}} item in list)
@@ -516,7 +516,7 @@ public static class Copies
 
 ## Binary / File Uploads
 
-A raw binary request body is a `BodySource` (see Streaming). Multipart file parameters are typed as `BodySource` (`List<BodySource>` for a multi-file field), the same type as a raw binary body, and are streamed (see Streaming). A binary response body is returned as a `ByteStream`, which is a `Stream` (see Streaming).
+A raw binary request body is a `BodySource` (see Streaming). Multipart file parameters are typed as `BodySource` (`List<BodySource>` for a multi-file field), the same type as a raw binary body, and are streamed (see Streaming). A binary response body is returned as a `ByteStream`, which is a `{{builtin.Stream}}` (see Streaming).
 
 ## Comment Style
 

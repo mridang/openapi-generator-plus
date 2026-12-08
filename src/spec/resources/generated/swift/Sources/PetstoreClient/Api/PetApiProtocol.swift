@@ -181,6 +181,11 @@ public protocol PetApiProtocol: Sendable {
   func schedulePetReminderWithHTTPInfo(
     petId: Int64, options: SchedulePetReminderOptions, petLabel: PetLabel?
   ) async throws -> ApiResult<Void>
+  func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage
+  func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws -> ApiResult<
+    PetNotePage
+  >
+  func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
   func setPetAvatar(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?)
     async throws
@@ -723,6 +728,24 @@ extension PetApiProtocol {
     async throws -> ApiResult<Void>
   {
     try await schedulePetReminderWithHTTPInfo(petId: petId, options: options, petLabel: nil)
+  }
+
+  /// The `searchPetsByOwner` operation with every optional parameter left out.
+  public func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage {
+    try await searchPetsByOwner(options: options)
+  }
+
+  /// The `searchPetsByOwnerWithHTTPInfo` operation with every optional parameter left out.
+  public func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws
+    -> ApiResult<PetNotePage>
+  {
+    try await searchPetsByOwnerWithHTTPInfo(options: options)
+  }
+
+  /// The `searchPetsByOwnerPages` operation with every optional parameter left out.
+  public func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
+  {
+    searchPetsByOwnerPages(options: options)
   }
 
   /// The `setPetAvatar` operation with every optional parameter left out.

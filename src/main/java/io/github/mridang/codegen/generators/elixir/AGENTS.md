@@ -145,6 +145,7 @@ Rule: query and form encoding keeps only `A-Za-z0-9-._~` literal; a path value o
 ### Models: decode, defaults, equality
 
 Rule: `readOnly` and `writeOnly` have no wire effect and appear as a `Read-only` or `Write-only` note in `@moduledoc`; an inline enum atom outside the declared values raises `SerializationError` on encode; required properties are checked on decode; a required property with a default is filled when absent; the declared value wins over a colliding `additionalProperties` key. Untyped struct fields and wrong-typed scalars are still not validated on construction. Why: shared model contract. Where: `models/model.mustache`, `object_serializer.mustache`. Test: `test/object_serializer_test.mustache`, `test/composed_schema_test.mustache`.
+Rule: an inline enum atom is matched by its member name before its wire text when it is encoded, so `:asc` of `Enum<asc=ASC,desc=DESC,asc2=asc,desc2=desc>` writes `ASC` and not `asc` (the wire text of `asc2`). A string value is matched by wire text first. Why: a member name and another member's wire text can be equal when values differ only by case. Where: `object_serializer.mustache` (`sanitize_field_value`). Test: `BetterElixirCodegenTest` and the round-trip in `test/object_serializer_test.mustache`.
 
 ### Per-operation servers
 

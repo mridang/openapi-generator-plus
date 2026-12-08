@@ -3959,6 +3959,42 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn search_pets_by_owner(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<PetNotePage, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "search_pets_by_owner( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn search_pets_by_owner_with_http_info(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetNotePage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "search_pets_by_owner_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn search_pets_by_owner_pages(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> Paginator<String, String, PetNotePage> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "search_pets_by_owner_pages( options={})",
+            options.is_some()
+        ));
+        Paginator::from_pages(|| {
+            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
+        })
+    }
     fn set_pet_avatar(
         &self,
         pet_id: i64,

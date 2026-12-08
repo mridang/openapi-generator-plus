@@ -71,8 +71,8 @@
         var path = "{{{path}}}"
 {{#pathParams}}
         path = path.replacingOccurrences(
-            of: "{" + "{{baseName}}" + "}",
-            with: {{#vendorExtensions.param.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/vendorExtensions.param.pathAllowReserved}}{{#vendorExtensions.swiftContent}}ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize({{paramName}})){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{baseName}}", value: {{paramName}}, location: "path", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}{{#vendorExtensions.param.pathAllowReserved}}){{/vendorExtensions.param.pathAllowReserved}})
+            of: "{" + "{{{vendorExtensions.wireLiteral}}}" + "}",
+            with: {{#vendorExtensions.param.pathAllowReserved}}ValueSerializer.allowReservedInPath({{/vendorExtensions.param.pathAllowReserved}}{{#vendorExtensions.swiftContent}}ValueSerializer.encodeStyledPathValue(try ObjectSerializer.serialize({{paramName}})){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: {{paramName}}, location: "path", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}{{#vendorExtensions.param.pathAllowReserved}}){{/vendorExtensions.param.pathAllowReserved}})
 {{/pathParams}}
 {{#servers.0}}
         if let server = server {
@@ -102,9 +102,9 @@
 {{#queryParams}}
 {{#vendorExtensions.param.queryRequiredNullable}}
         if let val = options.{{paramName}} {
-            queryParams["{{baseName}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "query", schemaType: "{{{dataType}}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{{dataType}}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
         } else {
-            queryParams["{{baseName}}"] = ValueSerializer.allowEmptyQuery("")
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery("")
         }
 {{/vendorExtensions.param.queryRequiredNullable}}
 {{^vendorExtensions.param.queryRequiredNullable}}
@@ -113,18 +113,18 @@
 {{#required}}
         do {
             let val = options.{{paramName}}
-            queryParams["{{baseName}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}))
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}))
         }
 {{/required}}
 {{^required}}
         if let val = options.{{paramName}} {
-            queryParams["{{baseName}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}))
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}))
         }
 {{/required}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
         if let options = options, let val = options.{{paramName}} {
-            queryParams["{{baseName}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}))
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.allowEmptyQuery(ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}}))
         }
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/isAllowEmptyValue}}
@@ -134,7 +134,7 @@
         do {
             let val = options.{{paramName}}
 {{#vendorExtensions.param.queryDeepObject}}
-            for (k, v) in try ValueSerializer.serializeDeepObjectValue("{{baseName}}", value: val) {
+            for (k, v) in try ValueSerializer.serializeDeepObjectValue("{{{vendorExtensions.wireLiteral}}}", value: val) {
                 queryParams[k] = v
             }
 {{/vendorExtensions.param.queryDeepObject}}
@@ -143,11 +143,11 @@
              * emits RFC 3339 via the shared date-strategy encoder, matching every
              * other serialization path (a bare JSONEncoder would default to
              * .deferredToDate and emit epoch-seconds doubles instead). */
-            queryParams["{{baseName}}"] = try ObjectSerializer.serialize(val)
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = try ObjectSerializer.serialize(val)
 {{/vendorExtensions.param.queryContent}}
 {{^vendorExtensions.param.queryDeepObject}}
 {{^vendorExtensions.param.queryContent}}
-            queryParams["{{baseName}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
 {{/vendorExtensions.param.queryContent}}
 {{/vendorExtensions.param.queryDeepObject}}
         }
@@ -155,7 +155,7 @@
 {{^required}}
         if let val = options.{{paramName}} {
 {{#vendorExtensions.param.queryDeepObject}}
-            for (k, v) in try ValueSerializer.serializeDeepObjectValue("{{baseName}}", value: val) {
+            for (k, v) in try ValueSerializer.serializeDeepObjectValue("{{{vendorExtensions.wireLiteral}}}", value: val) {
                 queryParams[k] = v
             }
 {{/vendorExtensions.param.queryDeepObject}}
@@ -164,11 +164,11 @@
              * emits RFC 3339 via the shared date-strategy encoder, matching every
              * other serialization path (a bare JSONEncoder would default to
              * .deferredToDate and emit epoch-seconds doubles instead). */
-            queryParams["{{baseName}}"] = try ObjectSerializer.serialize(val)
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = try ObjectSerializer.serialize(val)
 {{/vendorExtensions.param.queryContent}}
 {{^vendorExtensions.param.queryDeepObject}}
 {{^vendorExtensions.param.queryContent}}
-            queryParams["{{baseName}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
 {{/vendorExtensions.param.queryContent}}
 {{/vendorExtensions.param.queryDeepObject}}
         }
@@ -177,7 +177,7 @@
 {{^vendorExtensions.op.optionsParamRequired}}
         if let options = options, let val = options.{{paramName}} {
 {{#vendorExtensions.param.queryDeepObject}}
-            for (k, v) in try ValueSerializer.serializeDeepObjectValue("{{baseName}}", value: val) {
+            for (k, v) in try ValueSerializer.serializeDeepObjectValue("{{{vendorExtensions.wireLiteral}}}", value: val) {
                 queryParams[k] = v
             }
 {{/vendorExtensions.param.queryDeepObject}}
@@ -186,11 +186,11 @@
              * emits RFC 3339 via the shared date-strategy encoder, matching every
              * other serialization path (a bare JSONEncoder would default to
              * .deferredToDate and emit epoch-seconds doubles instead). */
-            queryParams["{{baseName}}"] = try ObjectSerializer.serialize(val)
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = try ObjectSerializer.serialize(val)
 {{/vendorExtensions.param.queryContent}}
 {{^vendorExtensions.param.queryDeepObject}}
 {{^vendorExtensions.param.queryContent}}
-            queryParams["{{baseName}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+            queryParams["{{{vendorExtensions.wireLiteral}}}"] = ValueSerializer.maybeAllowReserved(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", style: "{{style}}", explode: {{isExplode}}), allowReserved: {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
 {{/vendorExtensions.param.queryContent}}
 {{/vendorExtensions.param.queryDeepObject}}
         }
@@ -203,17 +203,17 @@
 {{#headerParams}}
 {{#vendorExtensions.op.optionsParamRequired}}
 {{#required}}
-        headerParams["{{baseName}}"] = {{#vendorExtensions.swiftContent}}try ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}try ValueSerializer.headerValue(ValueSerializer.serializeStyled("{{baseName}}", value: options.{{paramName}}, location: "header", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}})){{/vendorExtensions.swiftContent}}
+        headerParams["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.swiftContent}}try ObjectSerializer.serialize(options.{{paramName}}){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}try ValueSerializer.headerValue(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "header", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}})){{/vendorExtensions.swiftContent}}
 {{/required}}
 {{^required}}
         if let val = options.{{paramName}} {
-            headerParams["{{baseName}}"] = {{#vendorExtensions.swiftContent}}try ObjectSerializer.serialize(val){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}try ValueSerializer.headerValue(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "header", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}})){{/vendorExtensions.swiftContent}}
+            headerParams["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.swiftContent}}try ObjectSerializer.serialize(val){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}try ValueSerializer.headerValue(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "header", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}})){{/vendorExtensions.swiftContent}}
         }
 {{/required}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
         if let options = options, let val = options.{{paramName}} {
-            headerParams["{{baseName}}"] = {{#vendorExtensions.swiftContent}}try ObjectSerializer.serialize(val){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}try ValueSerializer.headerValue(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "header", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}})){{/vendorExtensions.swiftContent}}
+            headerParams["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.swiftContent}}try ObjectSerializer.serialize(val){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}try ValueSerializer.headerValue(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "header", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}})){{/vendorExtensions.swiftContent}}
         }
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/headerParams}}
@@ -231,37 +231,37 @@
 {{#vendorExtensions.op.optionsParamRequired}}
 {{#required}}
 {{#vendorExtensions.param.cookieStyle}}
-        let {{paramName}}CookiePairs = try ValueSerializer.cookiePairs("{{baseName}}", value: options.{{paramName}}, explode: {{isExplode}})
+        let {{paramName}}CookiePairs = try ValueSerializer.cookiePairs("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, explode: {{isExplode}})
         if !{{paramName}}CookiePairs.isEmpty {
             cookieParts.append({{paramName}}CookiePairs)
         }
 {{/vendorExtensions.param.cookieStyle}}
 {{^vendorExtensions.param.cookieStyle}}
-        let {{paramName}}CookieValue = {{#vendorExtensions.swiftContent}}ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize(options.{{paramName}})){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{baseName}}", value: options.{{paramName}}, location: "cookie", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}
+        let {{paramName}}CookieValue = {{#vendorExtensions.swiftContent}}ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize(options.{{paramName}})){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "cookie", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}
         if !BaseApi.isValidCookieValue({{paramName}}CookieValue) {
             throw ConfigurationError.invalidArgument(
-                "Cookie value for '{{baseName}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+                "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
             )
         }
-        cookieParts.append("{{baseName}}=\({{paramName}}CookieValue)")
+        cookieParts.append("{{{vendorExtensions.wireLiteral}}}=\({{paramName}}CookieValue)")
 {{/vendorExtensions.param.cookieStyle}}
 {{/required}}
 {{^required}}
         if let val = options.{{paramName}} {
 {{#vendorExtensions.param.cookieStyle}}
-            let {{paramName}}CookiePairs = try ValueSerializer.cookiePairs("{{baseName}}", value: val, explode: {{isExplode}})
+            let {{paramName}}CookiePairs = try ValueSerializer.cookiePairs("{{{vendorExtensions.wireLiteral}}}", value: val, explode: {{isExplode}})
             if !{{paramName}}CookiePairs.isEmpty {
                 cookieParts.append({{paramName}}CookiePairs)
             }
 {{/vendorExtensions.param.cookieStyle}}
 {{^vendorExtensions.param.cookieStyle}}
-            let {{paramName}}CookieValue = {{#vendorExtensions.swiftContent}}ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize(val)){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "cookie", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}
+            let {{paramName}}CookieValue = {{#vendorExtensions.swiftContent}}ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize(val)){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "cookie", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}
             if !BaseApi.isValidCookieValue({{paramName}}CookieValue) {
                 throw ConfigurationError.invalidArgument(
-                    "Cookie value for '{{baseName}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+                    "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
                 )
             }
-            cookieParts.append("{{baseName}}=\({{paramName}}CookieValue)")
+            cookieParts.append("{{{vendorExtensions.wireLiteral}}}=\({{paramName}}CookieValue)")
 {{/vendorExtensions.param.cookieStyle}}
         }
 {{/required}}
@@ -269,19 +269,19 @@
 {{^vendorExtensions.op.optionsParamRequired}}
         if let options = options, let val = options.{{paramName}} {
 {{#vendorExtensions.param.cookieStyle}}
-            let {{paramName}}CookiePairs = try ValueSerializer.cookiePairs("{{baseName}}", value: val, explode: {{isExplode}})
+            let {{paramName}}CookiePairs = try ValueSerializer.cookiePairs("{{{vendorExtensions.wireLiteral}}}", value: val, explode: {{isExplode}})
             if !{{paramName}}CookiePairs.isEmpty {
                 cookieParts.append({{paramName}}CookiePairs)
             }
 {{/vendorExtensions.param.cookieStyle}}
 {{^vendorExtensions.param.cookieStyle}}
-            let {{paramName}}CookieValue = {{#vendorExtensions.swiftContent}}ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize(val)){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "cookie", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}
+            let {{paramName}}CookieValue = {{#vendorExtensions.swiftContent}}ValueSerializer.encodeCookieValue(try ObjectSerializer.serialize(val)){{/vendorExtensions.swiftContent}}{{^vendorExtensions.swiftContent}}"\(ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "cookie", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}) ?? "")"{{/vendorExtensions.swiftContent}}
             if !BaseApi.isValidCookieValue({{paramName}}CookieValue) {
                 throw ConfigurationError.invalidArgument(
-                    "Cookie value for '{{baseName}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
+                    "Cookie value for '{{{vendorExtensions.wireLiteral}}}' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it"
                 )
             }
-            cookieParts.append("{{baseName}}=\({{paramName}}CookieValue)")
+            cookieParts.append("{{{vendorExtensions.wireLiteral}}}=\({{paramName}}CookieValue)")
 {{/vendorExtensions.param.cookieStyle}}
         }
 {{/vendorExtensions.op.optionsParamRequired}}
@@ -301,23 +301,23 @@
 {{#formParams}}
 {{#required}}
 {{#vendorExtensions.op.optionsParamRequired}}
-        formBody["{{baseName}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{baseName}}", value: options.{{paramName}}, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(options.{{paramName}}, schemaType: "date"){{/isDate}}{{^isDate}}options.{{paramName}}{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
+        formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(options.{{paramName}}, schemaType: "date"){{/isDate}}{{^isDate}}options.{{paramName}}{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
         if let options = options {
-            formBody["{{baseName}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{baseName}}", value: options.{{paramName}}, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(options.{{paramName}}, schemaType: "date"){{/isDate}}{{^isDate}}options.{{paramName}}{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(options.{{paramName}}, schemaType: "date"){{/isDate}}{{^isDate}}options.{{paramName}}{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
         }
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/required}}
 {{^required}}
 {{#vendorExtensions.op.optionsParamRequired}}
         if let val = options.{{paramName}} {
-            formBody["{{baseName}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(val, schemaType: "date"){{/isDate}}{{^isDate}}val{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(val, schemaType: "date"){{/isDate}}{{^isDate}}val{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
         }
 {{/vendorExtensions.op.optionsParamRequired}}
 {{^vendorExtensions.op.optionsParamRequired}}
         if let options = options, let val = options.{{paramName}} {
-            formBody["{{baseName}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{baseName}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(val, schemaType: "date"){{/isDate}}{{^isDate}}val{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(val, schemaType: "date"){{/isDate}}{{^isDate}}val{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
         }
 {{/vendorExtensions.op.optionsParamRequired}}
 {{/required}}

@@ -9,7 +9,7 @@ defmodule Quickstart do
 
     try do
       {:ok, result} =
-        PetstoreClient.Api.HealthApi.ping_health(client.health)
+        PetstoreClient.Api.DocumentsApi.search_documents(client.documents)
 
       IO.inspect(result)
     after

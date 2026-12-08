@@ -10,7 +10,7 @@
  */
 
 /// StrictTag is a model class generated from the OpenAPI schema.
-#[derive(Debug, Clone, PartialEq, Default, serde::Serialize, serde::Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, serde::Serialize, serde::Deserialize)]
 /* OAS 3.1 / JSON Schema 2020-12 unevaluatedProperties:false.
  * `deny_unknown_fields` makes serde return an error containing the unknown
  * field name when deserializing, surfacing strict-mode violations. */

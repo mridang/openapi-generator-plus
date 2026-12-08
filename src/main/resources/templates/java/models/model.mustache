@@ -485,7 +485,8 @@ public class {{classname}} {
    * @return the union holding {@code value}
    */
   public static {{classname}} of{{vendorExtensions.variantName}}({{{dataType}}} value) {
-    return new {{classname}}((Object) value);
+    Object variant = value;
+    return new {{classname}}(variant);
   }
 {{#vendorExtensions.isPlainVariant}}
 
@@ -547,8 +548,14 @@ public class {{classname}} {
    * carries each key exactly once. A single non-object variant (e.g. a
    * scalar or byte[]) is emitted as-is. */
   private Object mergedValue() {
+    /* Bean properties that are null are left out, as the SDK's own mapper leaves them out, so a
+     * variant's unset optional field is not written as "field": null. Map entries keep their nulls. */
     com.fasterxml.jackson.databind.ObjectMapper mapper =
-        new com.fasterxml.jackson.databind.ObjectMapper();
+        new com.fasterxml.jackson.databind.ObjectMapper()
+            .setDefaultPropertyInclusion(
+                com.fasterxml.jackson.annotation.JsonInclude.Value.construct(
+                    com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL,
+                    com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS));
     com.fasterxml.jackson.databind.node.ObjectNode merged =
         mapper.getNodeFactory().objectNode();
     for (Object instance : matchedInstances) {
@@ -813,7 +820,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   {{#deprecated}}
   @Deprecated
   {{/deprecated}}
-  @JsonProperty("{{baseName}}")
+  @JsonProperty("{{{vendorExtensions.wireLiteral}}}")
   {{#vendorExtensions.isDecimalString}}@com.fasterxml.jackson.databind.annotation.JsonSerialize(using = {{invokerPackage}}.ObjectSerializer.StringDecimalSerializer.class)
   {{/vendorExtensions.isDecimalString}}{{^required}}@Nullable{{#vendorExtensions.writesNull}}
   @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS){{/vendorExtensions.writesNull}}{{/required}}{{#required}}{{#isNullable}}@Nullable
@@ -866,7 +873,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
   /* Wire names of the declared properties; an additional property with one of
    * these keys is never serialised (the declared property wins). */
   private static final java.util.Set<String> DECLARED_PROPERTY_NAMES =
-      java.util.Set.of({{#allVars}}"{{baseName}}"{{^-last}}, {{/-last}}{{/allVars}});
+      java.util.Set.of({{#allVars}}"{{{vendorExtensions.wireLiteral}}}"{{^-last}}, {{/-last}}{{/allVars}});
 
   /* Not a property itself: the entries are written flat by the any-getter. */
   @com.fasterxml.jackson.annotation.JsonIgnore
@@ -1004,7 +1011,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#vars}}
 
     /**
-     * Sets the "{{baseName}}" property.
+     * Sets the "{{{vendorExtensions.wireLiteral}}}" property.
      *
      * @param {{vendorExtensions.builderName}} the new value
      * @return this builder
@@ -1015,7 +1022,7 @@ public class {{classname}}{{#parent}} extends {{{.}}}{{/parent}} {
 {{#deprecated}}
     @Deprecated
 {{/deprecated}}
-    @JsonProperty("{{baseName}}")
+    @JsonProperty("{{{vendorExtensions.wireLiteral}}}")
 {{#vendorExtensions.isDecimalString}}
     @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = {{invokerPackage}}.ObjectSerializer.StringDecimalDeserializer.class)
 {{/vendorExtensions.isDecimalString}}

@@ -153,17 +153,17 @@ func validate{{classname}}Constraints(o *models.{{classname}}, path string) erro
 	}
 {{#vendorExtensions.constraintProps}}
 {{#hasChecks}}
-	if err := checkConstraints(o.{{name}}, joinConstraintPath(path, "{{#goStringLiteral}}{{{baseName}}}{{/goStringLiteral}}"), constraints{{classname}}{{name}}); err != nil {
+	if err := checkConstraints(o.{{name}}, joinConstraintPath(path, "{{#goStringLiteral}}{{{vendorExtensions.wireLiteral}}}{{/goStringLiteral}}"), constraints{{classname}}{{name}}); err != nil {
 		return err
 	}
 {{/hasChecks}}
 {{#hasNestedModel}}
-	if err := validateConstraintValue(o.{{name}}, joinConstraintPath(path, "{{#goStringLiteral}}{{{baseName}}}{{/goStringLiteral}}")); err != nil {
+	if err := validateConstraintValue(o.{{name}}, joinConstraintPath(path, "{{#goStringLiteral}}{{{vendorExtensions.wireLiteral}}}{{/goStringLiteral}}")); err != nil {
 		return err
 	}
 {{/hasNestedModel}}
 {{#hasNestedItemsModel}}
-	if err := validateConstraintValue(o.{{name}}, joinConstraintPath(path, "{{#goStringLiteral}}{{{baseName}}}{{/goStringLiteral}}")); err != nil {
+	if err := validateConstraintValue(o.{{name}}, joinConstraintPath(path, "{{#goStringLiteral}}{{{vendorExtensions.wireLiteral}}}{{/goStringLiteral}}")); err != nil {
 		return err
 	}
 {{/hasNestedItemsModel}}

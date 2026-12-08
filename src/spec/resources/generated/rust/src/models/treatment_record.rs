@@ -13,7 +13,7 @@ use super::Medication;
 use super::Surgery;
 
 /// TreatmentRecord Same members as PetTreatment declared in non-alphabetical order
-#[derive(Debug, Clone, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Default)]
 pub struct TreatmentRecord {
     /// The `Surgery` view of this anyOf, present when the payload
     /// satisfied that member schema. Its fields are merged into the composite

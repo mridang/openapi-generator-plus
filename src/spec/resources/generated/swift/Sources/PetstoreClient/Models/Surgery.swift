@@ -65,9 +65,9 @@ public struct Surgery: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(procedureName), forKey: .procedureName)
+    try container.encode(ObjectSerializer.ordered(self.procedureName), forKey: .procedureName)
     try container.encodeIfPresent(
-      ObjectSerializer.ordered(durationMinutes), forKey: .durationMinutes)
-    try container.encodeIfPresent(ObjectSerializer.ordered(notes), forKey: .notes)
+      ObjectSerializer.ordered(self.durationMinutes), forKey: .durationMinutes)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.notes), forKey: .notes)
   }
 }

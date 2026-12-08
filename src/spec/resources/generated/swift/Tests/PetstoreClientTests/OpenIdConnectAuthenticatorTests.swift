@@ -72,7 +72,7 @@ import Testing
         getCount += 1
       }
       if delayNanoseconds > 0 {
-        try await Task.sleep(nanoseconds: delayNanoseconds)
+        try await _Concurrency.Task.sleep(nanoseconds: delayNanoseconds)
       }
       return try responses.removeFirst().get()
     }
@@ -837,7 +837,7 @@ import Testing
     _ = try await auth.buildAuthorizationURL()
 
     async let exchange: Void = auth.exchangeCode("oidc-code")
-    try await Task.sleep(nanoseconds: 50_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 50_000_000)
     let url = try await auth.buildAuthorizationURL()
     try await exchange
 

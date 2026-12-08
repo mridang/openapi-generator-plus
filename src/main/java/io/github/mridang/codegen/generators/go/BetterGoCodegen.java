@@ -512,11 +512,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 (Mustache.Lambda)
                         (fragment, writer) -> writer.write(goVarName(fragment.execute())));
 
-        additionalProperties.put(
-                "goVariantName",
-                (Mustache.Lambda)
-                        (fragment, writer) -> writer.write(variantName(fragment.execute())));
-
         setModelPackage("");
         setApiPackage("");
 
@@ -934,7 +929,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         forEachPropertyCopy(model, property, copy -> {
             final String enumType = markInlineEnumArray(model, copy);
             if (enumType != null) {
-                copy.dataType = "[]" + enumType;
+                copy.dataType = inlineEnumArrayType(copy, enumType, t -> "[]" + t, t -> "[]" + t);
             }
         });
     }
@@ -1141,6 +1136,16 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * The Go spelling of a union variant's base name (F878, #299): the shared walker numbers the
+     * names that clash, so {@code string} and {@code string} become {@code String} and
+     * {@code String2}.
+     */
+    @Override
+    protected String unionVariantBaseName(final CodegenProperty variant) {
+        return variantName(variant.dataType == null ? "" : variant.dataType);
+    }
+
+    /**
      * The name a oneOf or anyOf variant of the given Go type carries in the
      * typed constructor and accessors ({@code []Pet} becomes {@code PetSlice},
      * {@code map[string]int32} becomes {@code Int32Map}, {@code uuid.UUID}
@@ -1338,7 +1343,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 final String enumType = optionsBase + optionsFieldName(p.paramName);
                 final String enumBase = p.isInteger ? "int32" : p.isLong ? "int64" : "string";
                 final List<Map<String, String>> enumValues = new ArrayList<>();
-                final Set<String> usedNames = new HashSet<>();
+                final Set<String> usedNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
                 for (final String value : p._enum) {
                     final Map<String, Object> declared = declaredEnumVar(p.allowableValues, value);
                     final String memberName =
@@ -1863,14 +1868,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     modelsMap.put("hasDurationImport", true);
                 }
                 markDecimalFields(modelsMap, model);
-                if (Boolean.TRUE.equals(model.vendorExtensions.get("x-allof-base"))) {
-                    final Set<String> variants = new LinkedHashSet<>();
-                    for (final CodegenDiscriminator.MappedModel mapped :
-                            model.discriminator.getMappedModels()) {
-                        variants.add(mapped.getModelName());
-                    }
-                    model.oneOf = variants;
-                }
+                realiseClassicBaseAsUnion(model);
                 markDecodeFields(modelMap, model);
             }
         }
@@ -2268,6 +2266,25 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * The type under its leading pointer, slice and string-keyed map wrappers. A regular expression for the
+     * repeated wrapper recursed once per wrapper, so a long run of them overflowed the stack; this is one pass.
+     */
+    static String withoutContainerPrefixes(String type) {
+        int start = 0;
+        while (true) {
+            if (type.startsWith("*", start)) {
+                start += 1;
+            } else if (type.startsWith("[]", start)) {
+                start += 2;
+            } else if (type.startsWith("map[string]", start)) {
+                start += "map[string]".length();
+            } else {
+                return type.substring(start);
+            }
+        }
+    }
+
+    /**
      * Whether an operation names a model of the spec in its signature. A type is a
      * model when its bare name (under any pointer, slice or string-keyed map wrapper) is the name of a
      * model: a per-operation server type or an options type is a bare name too, but not a model.
@@ -2283,7 +2300,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
             }
         }
         for (final String type : types) {
-            if (type != null && modelNames.contains(type.replaceAll("^(\\*|\\[\\]|map\\[string\\])+", ""))) {
+            if (type != null && modelNames.contains(withoutContainerPrefixes(type))) {
                 return true;
             }
         }
@@ -3005,5 +3022,28 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         final int slash = path.indexOf('/');
         final String first = slash < 0 ? path : path.substring(0, slash);
         return !first.contains(".");
+    }
+
+    /**
+     * {@code Credentials} is the root package's own type (the one-credential-per-scheme struct), and the
+     * models package is dot-imported beside it, so a model of that name would be declared twice.
+     */
+    @Override
+    protected Set<String> sdkOwnTypeNames() {
+        return Set.of("Credentials");
+    }
+
+    /**
+     * The methods a generated struct carries: a property of the same name is a field and a method
+     * with the same name, which Go rejects, so it takes a suffix (String, MarshalJSON, ...).
+     */
+    @Override
+    protected Set<String> reservedMemberNames() {
+        return Set.of(
+                "String",
+                "MarshalJSON",
+                "UnmarshalJSON",
+                "GetAdditionalProperties",
+                "WithAdditionalProperties");
     }
 }

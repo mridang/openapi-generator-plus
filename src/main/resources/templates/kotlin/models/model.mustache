@@ -402,6 +402,21 @@ class {{classname}}(
       // it; a value matching no variant fails loud. encodeSerializableValue is
       // an Encoder member, so no extra import is needed.
       {{#composedSchemas.oneOf}}
+      {{#vendorExtensions.isFreeFormVariant}}
+      if (instance is kotlinx.serialization.json.JsonElement) {
+        jsonEncoder.encodeJsonElement(instance)
+        return
+      }
+      jsonEncoder.json.serializersModule.getContextual(Any::class)?.let { anySerializer ->
+        try {
+          jsonEncoder.encodeSerializableValue(anySerializer, instance as Any)
+          return
+        } catch (_: Exception) {
+          // wrapped value is not a JSON value; try the next
+        }
+      }
+      {{/vendorExtensions.isFreeFormVariant}}
+      {{^vendorExtensions.isFreeFormVariant}}
       try {
         jsonEncoder.encodeSerializableValue(
           kotlinx.serialization.serializer<{{{dataType}}}>(), instance as {{{dataType}}})
@@ -409,6 +424,7 @@ class {{classname}}(
       } catch (_: Exception) {
         // wrapped value is not this variant; try the next
       }
+      {{/vendorExtensions.isFreeFormVariant}}
       {{/composedSchemas.oneOf}}
       throw kotlinx.serialization.SerializationException(
         "Unsupported {{classname}} variant: ${instance::class.simpleName}")
@@ -436,6 +452,10 @@ class {{classname}}(
       // drift and fails loud rather than yielding an empty wrapper.
       {{#composedSchemas.oneOf}}
       {{^isByteArray}}
+      {{#vendorExtensions.isFreeFormVariant}}
+      return {{classname}}(element)
+      {{/vendorExtensions.isFreeFormVariant}}
+      {{^vendorExtensions.isFreeFormVariant}}
       try {
         return {{classname}}(
           strictJson.decodeFromJsonElement(
@@ -443,6 +463,7 @@ class {{classname}}(
       } catch (_: Exception) {
         // variant did not match; fall through to the next
       }
+      {{/vendorExtensions.isFreeFormVariant}}
       {{/isByteArray}}
       {{/composedSchemas.oneOf}}
       // Base64 fallback for format:byte variants. A base64 scalar arrives as a
@@ -648,17 +669,46 @@ class {{classname}}(
       val merged = linkedMapOf<String, kotlinx.serialization.json.JsonElement>()
       var bare: kotlinx.serialization.json.JsonElement? = null
       var sawObject = false
+      // A retained free-form value carries every key the payload sent, so a typed variant must add
+      // none of its own. Its unset nullable fields are left out when a free-form value is retained,
+      // so the merged object equals the payload on the next decode.
+      val typedJson =
+        if (value.matchedInstances.any { it is kotlinx.serialization.json.JsonElement }) {
+          kotlinx.serialization.json.Json(jsonEncoder.json) { explicitNulls = false }
+        } else {
+          jsonEncoder.json
+        }
       for (instance in value.matchedInstances) {
         var element: kotlinx.serialization.json.JsonElement? = null
         {{#composedSchemas.anyOf}}
+        {{#vendorExtensions.isFreeFormVariant}}
+        if (element == null) {
+          // A free-form variant decoded from JSON holds its JsonElement, which encodes as it is. Any
+          // other value goes through the contextual Any serializer (the one a @Contextual Any field uses).
+          element = if (instance is kotlinx.serialization.json.JsonElement) {
+            instance
+          } else {
+            jsonEncoder.json.serializersModule.getContextual(Any::class)?.let { anySerializer ->
+              try {
+                jsonEncoder.json.encodeToJsonElement(anySerializer, instance as Any)
+              } catch (_: Exception) {
+                // wrapped value is not a JSON value; try the next
+                null
+              }
+            }
+          }
+        }
+        {{/vendorExtensions.isFreeFormVariant}}
+        {{^vendorExtensions.isFreeFormVariant}}
         if (element == null) {
           try {
-            element = jsonEncoder.json.encodeToJsonElement(
+            element = typedJson.encodeToJsonElement(
               kotlinx.serialization.serializer<{{{dataType}}}>(), instance as {{{dataType}}})
           } catch (_: Exception) {
             // wrapped value is not this variant; try the next
           }
         }
+        {{/vendorExtensions.isFreeFormVariant}}
         {{/composedSchemas.anyOf}}
         val obj = element as? kotlinx.serialization.json.JsonObject
         if (obj != null) {
@@ -701,6 +751,12 @@ class {{classname}}(
       // Retain EVERY declared variant that decodes against the raw payload.
       val retained = mutableListOf<Any?>()
       {{#composedSchemas.anyOf}}
+      {{#vendorExtensions.isFreeFormVariant}}
+      // A free-form variant takes any JSON value as its JsonElement: equal JSON compares equal, whatever
+      // the decoder would have made of it, and no serializer is looked up by the variant's type name.
+      retained.add(element)
+      {{/vendorExtensions.isFreeFormVariant}}
+      {{^vendorExtensions.isFreeFormVariant}}
       try {
         retained.add(
           lenientJson.decodeFromJsonElement(
@@ -708,6 +764,7 @@ class {{classname}}(
       } catch (_: Exception) {
         // variant did not match; try the next
       }
+      {{/vendorExtensions.isFreeFormVariant}}
       {{/composedSchemas.anyOf}}
       if (retained.isNotEmpty()) {
         return {{classname}}(matchedInstances = retained)
@@ -905,7 +962,7 @@ data class {{classname}}(
   {{#deprecated}}
   @Deprecated("This property is deprecated.")
   {{/deprecated}}
-  @SerialName("{{baseName}}")
+  @SerialName("{{{vendorExtensions.wireLiteral}}}")
 {{^isEnum}}{{!
     Strict per-field serializers, keyed off the property's Kotlin type. The
     OpenAPI integer flags overlap (an int32 sets both isInteger and isShort),
@@ -1226,9 +1283,31 @@ data class {{classname}}(
 {{#vendorExtensions.eqDecimalMap}}
     if ({{name}}{{#vendorExtensions.eqDecimalNullable}}?{{/vendorExtensions.eqDecimalNullable}}.mapValues { it.value.stripTrailingZeros() } != other.{{name}}{{#vendorExtensions.eqDecimalNullable}}?{{/vendorExtensions.eqDecimalNullable}}.mapValues { it.value.stripTrailingZeros() }) return false
 {{/vendorExtensions.eqDecimalMap}}
+{{#vendorExtensions.eqDeepByteArray}}
+{{#required}}
+{{^isNullable}}
+    if (!({{{vendorExtensions.eqDeepEquals}}})) return false
+{{/isNullable}}
+{{#isNullable}}
+    if ({{name}} == null) {
+      if (other.{{name}} != null) return false
+    } else if (other.{{name}} == null || !({{{vendorExtensions.eqDeepEquals}}})) {
+      return false
+    }
+{{/isNullable}}
+{{/required}}
+{{^required}}
+    if ({{name}} == null) {
+      if (other.{{name}} != null) return false
+    } else if (other.{{name}} == null || !({{{vendorExtensions.eqDeepEquals}}})) {
+      return false
+    }
+{{/required}}
+{{/vendorExtensions.eqDeepByteArray}}
 {{^vendorExtensions.eqByteArray}}
 {{^vendorExtensions.eqListByteArray}}
 {{^vendorExtensions.eqMapByteArray}}
+{{^vendorExtensions.eqDeepByteArray}}
 {{^vendorExtensions.eqDecimal}}
 {{^vendorExtensions.eqDecimalContainer}}
 {{#vendorExtensions.eqValueBased}}
@@ -1243,6 +1322,7 @@ data class {{classname}}(
 {{/vendorExtensions.eqValueBased}}
 {{/vendorExtensions.eqDecimalContainer}}
 {{/vendorExtensions.eqDecimal}}
+{{/vendorExtensions.eqDeepByteArray}}
 {{/vendorExtensions.eqMapByteArray}}
 {{/vendorExtensions.eqListByteArray}}
 {{/vendorExtensions.eqByteArray}}
@@ -1338,9 +1418,23 @@ data class {{classname}}(
 {{#vendorExtensions.eqDecimalMap}}
     result = 31 * result + ({{name}}{{#vendorExtensions.eqDecimalNullable}}?{{/vendorExtensions.eqDecimalNullable}}.mapValues { it.value.stripTrailingZeros() }{{#vendorExtensions.eqDecimalNullable}}?{{/vendorExtensions.eqDecimalNullable}}.hashCode(){{#vendorExtensions.eqDecimalNullable}} ?: 0{{/vendorExtensions.eqDecimalNullable}})
 {{/vendorExtensions.eqDecimalMap}}
+{{#vendorExtensions.eqDeepByteArray}}
+{{#required}}
+{{^isNullable}}
+    result = 31 * result + ({{{vendorExtensions.eqDeepHash}}})
+{{/isNullable}}
+{{#isNullable}}
+    result = 31 * result + ({{name}}?.let { {{{vendorExtensions.eqDeepHashIt}}} } ?: 0)
+{{/isNullable}}
+{{/required}}
+{{^required}}
+    result = 31 * result + ({{name}}?.let { {{{vendorExtensions.eqDeepHashIt}}} } ?: 0)
+{{/required}}
+{{/vendorExtensions.eqDeepByteArray}}
 {{^vendorExtensions.eqByteArray}}
 {{^vendorExtensions.eqListByteArray}}
 {{^vendorExtensions.eqMapByteArray}}
+{{^vendorExtensions.eqDeepByteArray}}
 {{^vendorExtensions.eqDecimal}}
 {{^vendorExtensions.eqDecimalContainer}}
 {{#required}}
@@ -1358,6 +1452,7 @@ data class {{classname}}(
 {{/required}}
 {{/vendorExtensions.eqDecimalContainer}}
 {{/vendorExtensions.eqDecimal}}
+{{/vendorExtensions.eqDeepByteArray}}
 {{/vendorExtensions.eqMapByteArray}}
 {{/vendorExtensions.eqListByteArray}}
 {{/vendorExtensions.eqByteArray}}

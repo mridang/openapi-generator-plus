@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -607,7 +608,7 @@ void main() {
 {{#operations}}
       final {{clientPropertyName}}Group = client.{{clientPropertyName}} as {{classname}}Interface;
       expect({{clientPropertyName}}Group, isA<{{classname}}>());
-      final {{clientPropertyName}}Source = File('lib/src/api/{{classFilename}}.dart').readAsStringSync();
+      final {{clientPropertyName}}Source = {{builtin.File}}('lib/src/api/{{classFilename}}.dart').readAsStringSync();
       final {{clientPropertyName}}Interface = {{clientPropertyName}}Source.substring(
           {{clientPropertyName}}Source.indexOf('abstract interface class {{classname}}Interface {'),
           {{clientPropertyName}}Source.indexOf('class {{classname}} extends BaseApi'));
@@ -630,7 +631,7 @@ void main() {
 {{#apiInfo}}
 {{#apis}}
 {{#operations}}
-      final {{clientPropertyName}}Source = File('lib/src/api/{{classFilename}}.dart').readAsStringSync();
+      final {{clientPropertyName}}Source = {{builtin.File}}('lib/src/api/{{classFilename}}.dart').readAsStringSync();
       final {{clientPropertyName}}Split = {{clientPropertyName}}Source.indexOf('class {{classname}} extends BaseApi');
       final {{clientPropertyName}}Listed = method
           .allMatches({{clientPropertyName}}Source.substring(0, {{clientPropertyName}}Split))

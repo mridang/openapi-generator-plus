@@ -77,47 +77,47 @@ internal object ConstraintValidator {
 {{#vendorExtensions.constraintProps}}
 {{#checks}}
 {{#isMinLength}}
-        minLength(model.{{name}}, {{limit}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        minLength(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isMinLength}}
 {{#isMaxLength}}
-        maxLength(model.{{name}}, {{limit}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        maxLength(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isMaxLength}}
 {{#isPattern}}
-        pattern(model.{{name}}, "{{#lambda.kotlinString}}{{{pattern}}}{{/lambda.kotlinString}}", prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        pattern(model.{{name}}, "{{#lambda.kotlinString}}{{{pattern}}}{{/lambda.kotlinString}}", prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isPattern}}
 {{#isMinimum}}
-        minimum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        minimum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isMinimum}}
 {{#isMaximum}}
-        maximum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        maximum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isMaximum}}
 {{#isExclusiveMinimum}}
-        exclusiveMinimum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        exclusiveMinimum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isExclusiveMinimum}}
 {{#isExclusiveMaximum}}
-        exclusiveMaximum(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        exclusiveMaximum(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isExclusiveMaximum}}
 {{#isMultipleOf}}
-        multipleOf(model.{{name}}, {{limitDouble}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        multipleOf(model.{{name}}, {{limitDouble}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isMultipleOf}}
 {{#isMinItems}}
-        minSize(model.{{name}}, {{limit}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        minSize(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isMinItems}}
 {{#isMaxItems}}
-        maxSize(model.{{name}}, {{limit}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        maxSize(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isMaxItems}}
 {{#isMinProperties}}
-        minEntries(model.{{name}}, {{limit}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        minEntries(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isMinProperties}}
 {{#isMaxProperties}}
-        maxEntries(model.{{name}}, {{limit}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
+        maxEntries(model.{{name}}, {{limit}}, prefix, "{{{vendorExtensions.wireLiteral}}}", "{{#lambda.kotlinString}}{{{message}}}{{/lambda.kotlinString}}")
 {{/isMaxProperties}}
 {{/checks}}
 {{#hasNestedModel}}
-        validateModel(model.{{name}}, prefix + "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}.")
+        validateModel(model.{{name}}, prefix + "{{{vendorExtensions.wireLiteral}}}.")
 {{/hasNestedModel}}
 {{#hasNestedItemsModel}}
-        validateItems(model.{{name}}, prefix, "{{#lambda.kotlinString}}{{{baseName}}}{{/lambda.kotlinString}}")
+        validateItems(model.{{name}}, prefix, "{{{vendorExtensions.wireLiteral}}}")
 {{/hasNestedItemsModel}}
 {{/vendorExtensions.constraintProps}}
     }

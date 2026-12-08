@@ -21,142 +21,148 @@ namespace PetstoreClient.Api;
 public interface IStoreApi
 {
     /// <summary>The <c>CreateAccount</c> operation.</summary>
-    Task<Account> CreateAccountAsync(
+    global::System.Threading.Tasks.Task<Account> CreateAccountAsync(
         Account account,
         CreateAccountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>CreateAccount</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Account>> CreateAccountWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Account>> CreateAccountWithHttpInfoAsync(
         Account account,
         CreateAccountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>DeleteOrder</c> operation.</summary>
-    Task DeleteOrderAsync(
+    global::System.Threading.Tasks.Task DeleteOrderAsync(
         long orderId,
         DeleteOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>DeleteOrder</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> DeleteOrderWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> DeleteOrderWithHttpInfoAsync(
         long orderId,
         DeleteOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ExportOrderLines</c> operation as a stream of JSON Lines items.</summary>
-    Task<JsonLinesStream<Order>> ExportOrderLinesStreamAsync(
+    global::System.Threading.Tasks.Task<JsonLinesStream<Order>> ExportOrderLinesStreamAsync(
         ExportOrderLinesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ExportOrders</c> operation as a stream of JSON Lines items.</summary>
-    Task<JsonLinesStream<Order>> ExportOrdersStreamAsync(
+    global::System.Threading.Tasks.Task<JsonLinesStream<Order>> ExportOrdersStreamAsync(
         ExportOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ExportOrdersSequence</c> operation as a stream of JSON Lines items.</summary>
-    Task<JsonLinesStream<Order>> ExportOrdersSequenceStreamAsync(
+    global::System.Threading.Tasks.Task<JsonLinesStream<Order>> ExportOrdersSequenceStreamAsync(
         ExportOrdersSequenceOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetAuditTrail</c> operation.</summary>
-    Task<ApiResponse> GetAuditTrailAsync(
+    global::System.Threading.Tasks.Task<ApiResponse> GetAuditTrailAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetAuditTrail</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ApiResponse>> GetAuditTrailWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> GetAuditTrailWithHttpInfoAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetBySwatch</c> operation.</summary>
-    Task<Category> GetBySwatchAsync(
+    global::System.Threading.Tasks.Task<Category> GetBySwatchAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetBySwatch</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Category>> GetBySwatchWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Category>> GetBySwatchWithHttpInfoAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetDefaults</c> operation.</summary>
-    Task<Defaults> GetDefaultsAsync(
+    global::System.Threading.Tasks.Task<Defaults> GetDefaultsAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetDefaults</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Defaults>> GetDefaultsWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Defaults>> GetDefaultsWithHttpInfoAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetDepartment</c> operation.</summary>
-    Task<Department> GetDepartmentAsync(
+    global::System.Threading.Tasks.Task<Department> GetDepartmentAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetDepartment</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Department>> GetDepartmentWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Department>> GetDepartmentWithHttpInfoAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetGroupedCategories</c> operation.</summary>
-    Task<List<Dictionary<string, Category>>> GetGroupedCategoriesAsync(
+    global::System.Threading.Tasks.Task<
+        List<Dictionary<string, Category>>
+    > GetGroupedCategoriesAsync(
         GetGroupedCategoriesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetGroupedCategories</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<List<Dictionary<string, Category>>>> GetGroupedCategoriesWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<
+        ApiResult<List<Dictionary<string, Category>>>
+    > GetGroupedCategoriesWithHttpInfoAsync(
         GetGroupedCategoriesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetInventory</c> operation.</summary>
-    Task<Dictionary<string, int>> GetInventoryAsync(
+    global::System.Threading.Tasks.Task<Dictionary<string, int>> GetInventoryAsync(
         GetInventoryOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetInventory</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Dictionary<string, int>>> GetInventoryWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<
+        ApiResult<Dictionary<string, int>>
+    > GetInventoryWithHttpInfoAsync(
         GetInventoryOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetMatrix</c> operation.</summary>
-    Task<List<List<int>>> GetMatrixAsync(
+    global::System.Threading.Tasks.Task<List<List<int>>> GetMatrixAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetMatrix</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<List<List<int>>>> GetMatrixWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<List<List<int>>>> GetMatrixWithHttpInfoAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetMemo</c> operation.</summary>
-    Task<Memo> GetMemoAsync(
+    global::System.Threading.Tasks.Task<Memo> GetMemoAsync(
         string memoId,
         GetMemoServer? server = null,
         GetMemoOptions? options = null,
@@ -164,7 +170,7 @@ public interface IStoreApi
     );
 
     /// <summary>The <c>GetMemo</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Memo>> GetMemoWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Memo>> GetMemoWithHttpInfoAsync(
         string memoId,
         GetMemoServer? server = null,
         GetMemoOptions? options = null,
@@ -172,159 +178,167 @@ public interface IStoreApi
     );
 
     /// <summary>The <c>GetNativeAmount</c> operation.</summary>
-    Task<decimal> GetNativeAmountAsync(
+    global::System.Threading.Tasks.Task<decimal> GetNativeAmountAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetNativeAmount</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<decimal>> GetNativeAmountWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<decimal>> GetNativeAmountWithHttpInfoAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetNativeValues</c> operation.</summary>
-    Task<NativeValues> GetNativeValuesAsync(
+    global::System.Threading.Tasks.Task<NativeValues> GetNativeValuesAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetNativeValues</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<NativeValues>> GetNativeValuesWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<NativeValues>> GetNativeValuesWithHttpInfoAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetOrderById</c> operation.</summary>
-    Task<Order> GetOrderByIdAsync(
+    global::System.Threading.Tasks.Task<Order> GetOrderByIdAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetOrderById</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Order>> GetOrderByIdWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Order>> GetOrderByIdWithHttpInfoAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetOrderByTrackingId</c> operation.</summary>
-    Task<Order> GetOrderByTrackingIdAsync(
+    global::System.Threading.Tasks.Task<Order> GetOrderByTrackingIdAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetOrderByTrackingId</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Order>> GetOrderByTrackingIdWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Order>> GetOrderByTrackingIdWithHttpInfoAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetStockItem</c> operation.</summary>
-    Task<StockItem> GetStockItemAsync(
+    global::System.Threading.Tasks.Task<StockItem> GetStockItemAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetStockItem</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<StockItem>> GetStockItemWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<StockItem>> GetStockItemWithHttpInfoAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetSwatch</c> operation.</summary>
-    Task<Swatch> GetSwatchAsync(
+    global::System.Threading.Tasks.Task<Swatch> GetSwatchAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetSwatch</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Swatch>> GetSwatchWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Swatch>> GetSwatchWithHttpInfoAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetSwatchGroups</c> operation.</summary>
-    Task<List<Dictionary<string, Swatch>>> GetSwatchGroupsAsync(
+    global::System.Threading.Tasks.Task<List<Dictionary<string, Swatch>>> GetSwatchGroupsAsync(
         GetSwatchGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetSwatchGroups</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<List<Dictionary<string, Swatch>>>> GetSwatchGroupsWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<
+        ApiResult<List<Dictionary<string, Swatch>>>
+    > GetSwatchGroupsWithHttpInfoAsync(
         GetSwatchGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetTimestampGroups</c> operation.</summary>
-    Task<List<Dictionary<string, DateTimeOffset>>> GetTimestampGroupsAsync(
+    global::System.Threading.Tasks.Task<
+        List<Dictionary<string, DateTimeOffset>>
+    > GetTimestampGroupsAsync(
         GetTimestampGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetTimestampGroups</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<List<Dictionary<string, DateTimeOffset>>>> GetTimestampGroupsWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<
+        ApiResult<List<Dictionary<string, DateTimeOffset>>>
+    > GetTimestampGroupsWithHttpInfoAsync(
         GetTimestampGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetTree</c> operation.</summary>
-    Task<TreeNode> GetTreeAsync(
+    global::System.Threading.Tasks.Task<TreeNode> GetTreeAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetTree</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<TreeNode>> GetTreeWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<TreeNode>> GetTreeWithHttpInfoAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>HeadMemo</c> operation.</summary>
-    Task HeadMemoAsync(
+    global::System.Threading.Tasks.Task HeadMemoAsync(
         string memoId,
         HeadMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>HeadMemo</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> HeadMemoWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> HeadMemoWithHttpInfoAsync(
         string memoId,
         HeadMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListNativeAmounts</c> operation.</summary>
-    Task<List<decimal>> ListNativeAmountsAsync(
+    global::System.Threading.Tasks.Task<List<decimal>> ListNativeAmountsAsync(
         ListNativeAmountsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ListNativeAmounts</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<List<decimal>>> ListNativeAmountsWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<
+        ApiResult<List<decimal>>
+    > ListNativeAmountsWithHttpInfoAsync(
         ListNativeAmountsOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>OptionsMemo</c> operation.</summary>
-    Task OptionsMemoAsync(
+    global::System.Threading.Tasks.Task OptionsMemoAsync(
         string memoId,
         OptionsMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>OptionsMemo</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> OptionsMemoWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> OptionsMemoWithHttpInfoAsync(
         string memoId,
         OptionsMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>PatchMemo</c> operation.</summary>
-    Task<Memo> PatchMemoAsync(
+    global::System.Threading.Tasks.Task<Memo> PatchMemoAsync(
         string memoId,
         Memo memo,
         PatchMemoOptions? options = null,
@@ -332,7 +346,7 @@ public interface IStoreApi
     );
 
     /// <summary>The <c>PatchMemo</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Memo>> PatchMemoWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Memo>> PatchMemoWithHttpInfoAsync(
         string memoId,
         Memo memo,
         PatchMemoOptions? options = null,
@@ -340,87 +354,89 @@ public interface IStoreApi
     );
 
     /// <summary>The <c>PlaceOrder</c> operation.</summary>
-    Task<Order> PlaceOrderAsync(
+    global::System.Threading.Tasks.Task<Order> PlaceOrderAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>PlaceOrder</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Order>> PlaceOrderWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Order>> PlaceOrderWithHttpInfoAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ReserveStock</c> operation.</summary>
-    Task<ReserveStockResponse> ReserveStockAsync(
+    global::System.Threading.Tasks.Task<ReserveStockResponse> ReserveStockAsync(
         ReserveStockOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>ReserveStock</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<ReserveStockResponse>> ReserveStockWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<
+        ApiResult<ReserveStockResponse>
+    > ReserveStockWithHttpInfoAsync(
         ReserveStockOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>SearchStore</c> operation.</summary>
-    Task<List<Order>> SearchStoreAsync(
+    global::System.Threading.Tasks.Task<List<Order>> SearchStoreAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>SearchStore</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<List<Order>>> SearchStoreWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<List<Order>>> SearchStoreWithHttpInfoAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>SubmitAllowance</c> operation.</summary>
-    Task SubmitAllowanceAsync(
+    global::System.Threading.Tasks.Task SubmitAllowanceAsync(
         Allowance allowance,
         SubmitAllowanceOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>SubmitAllowance</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> SubmitAllowanceWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> SubmitAllowanceWithHttpInfoAsync(
         Allowance allowance,
         SubmitAllowanceOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>TraceMemo</c> operation.</summary>
-    Task TraceMemoAsync(
+    global::System.Threading.Tasks.Task TraceMemoAsync(
         string memoId,
         TraceMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>TraceMemo</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> TraceMemoWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> TraceMemoWithHttpInfoAsync(
         string memoId,
         TraceMemoOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>WatchNotices</c> operation as a stream of server-sent events.</summary>
-    Task<SseStream<string>> WatchNoticesStreamAsync(
+    global::System.Threading.Tasks.Task<SseStream<string>> WatchNoticesStreamAsync(
         WatchNoticesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>WatchOrderEnvelopes</c> operation as a stream of server-sent events.</summary>
-    Task<SseStream<Order>> WatchOrderEnvelopesStreamAsync(
+    global::System.Threading.Tasks.Task<SseStream<Order>> WatchOrderEnvelopesStreamAsync(
         WatchOrderEnvelopesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>WatchOrders</c> operation as a stream of server-sent events.</summary>
-    Task<SseStream<Order>> WatchOrdersStreamAsync(
+    global::System.Threading.Tasks.Task<SseStream<Order>> WatchOrdersStreamAsync(
         WatchOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default

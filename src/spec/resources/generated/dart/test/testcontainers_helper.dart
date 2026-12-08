@@ -10,6 +10,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:testcontainers_core/testcontainers_core.dart';
 
@@ -50,7 +51,7 @@ Future<void> setUpContainers() async {
 
   caCertPath = '${fixtures.path}/certs/ca.pem';
 
-  final squidConfFile = File('${fixtures.path}/proxy/squid.conf');
+  final squidConfFile = io.File('${fixtures.path}/proxy/squid.conf');
 
   /* ubuntu/squid declares VOLUME /var/log/squid and VOLUME /var/spool/squid,
    * so every proxy container Docker creates leaves two anonymous volumes
@@ -80,9 +81,9 @@ Future<void> setUpContainers() async {
   final squidAuthPort = await _squidContainer.exposedPort(3129);
   proxyAuthHostPort = '$squidHost:$squidAuthPort';
 
-  final specFile = File('${fixtures.path}/openapi.yaml');
-  final chasmCertFile = File('${fixtures.path}/certs/server.pem');
-  final chasmKeyFile = File('${fixtures.path}/certs/server-key.pem');
+  final specFile = io.File('${fixtures.path}/openapi.yaml');
+  final chasmCertFile = io.File('${fixtures.path}/certs/server.pem');
+  final chasmKeyFile = io.File('${fixtures.path}/certs/server-key.pem');
 
   _chasmContainer = DockerContainer('mridang/chasm:1.3.0')
       .withExposedPorts([4010, 8443])

@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.swift;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Files;
 import java.io.IOException;
@@ -20,6 +21,8 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import io.github.mridang.codegen.generators.ProbeGenerator;
 import org.openapitools.codegen.CodegenComposedSchemas;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenProperty;
@@ -41,6 +44,12 @@ class BetterSwiftCodegenTest {
 
     /* Security mints an options argument, which must come after the server. */
     @Test
+  @DisplayName("a property may not share the name of its model (#308)")
+  void memberMayNotShareItsTypeName() {
+    assertFalse(new BetterSwiftCodegen().memberMayShareTypeName());
+  }
+
+  @Test
     void serverComesBeforeOptions() {
         final List<Map<String, Object>> in = List.of(arg("path"), arg("options"), arg("server"));
         assertEquals(
@@ -176,7 +185,7 @@ class BetterSwiftCodegenTest {
             variants.add(variant(dataType));
         }
         model.setComposedSchemas(new CodegenComposedSchemas(null, null, variants, null));
-        BetterSwiftCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
         return variants.stream()
                 .map(v -> (String) v.vendorExtensions.get("variantName"))
                 .collect(Collectors.toList());
@@ -189,7 +198,7 @@ class BetterSwiftCodegenTest {
             variants.add(variant(dataType));
         }
         model.setComposedSchemas(new CodegenComposedSchemas(null, variants, null, null));
-        BetterSwiftCodegen.nameUnionVariants(model);
+        nameUnionVariants(model);
         return variants.stream()
                 .map(v -> (String) v.vendorExtensions.get("variantName"))
                 .collect(Collectors.toList());
@@ -433,5 +442,111 @@ class BetterSwiftCodegenTest {
         Files.readString(Path.of("src/spec/resources/generated/swift/Sources/PetstoreClient/Models/Allowance.swift"));
     assertThat(model).contains("public enum AllowanceConfirmedEnum: Codable");
     assertThat(model).contains("init?(rawValue value: Bool)");
+  }
+
+    @Test
+    @DisplayName("a classic discriminated base realised as a union names its variants (#299)")
+    void aClassicBaseRealisedAsAUnionNamesItsVariants() {
+        final CodegenModel model = new CodegenModel();
+        model.vendorExtensions.put("x-allof-base", true);
+        model.discriminator = new org.openapitools.codegen.CodegenDiscriminator();
+        model.discriminator.setMappedModels(new java.util.TreeSet<>(List.of(
+                new org.openapitools.codegen.CodegenDiscriminator.MappedModel("car", "Car"),
+                new org.openapitools.codegen.CodegenDiscriminator.MappedModel("truck", "Truck"))));
+        nameUnionVariants(model);
+        assertEquals(
+                List.of("Car", "Truck"),
+                model.getComposedSchemas().getOneOf().stream()
+                        .map(v -> (String) v.vendorExtensions.get("variantName"))
+                        .collect(Collectors.toList()));
+    }
+
+    /** Runs the model through the shared post-processing, which names its union variants (#299). */
+    private static void nameUnionVariants(final CodegenModel model) {
+        model.name = "Union";
+        model.classname = "Union";
+        final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
+        modelMap.setModel(model);
+        final org.openapitools.codegen.model.ModelsMap modelsMap = new org.openapitools.codegen.model.ModelsMap();
+        modelsMap.setModels(List.of(modelMap));
+        new BetterSwiftCodegen().postProcessAllModels(Map.of("Union", modelsMap));
+    }
+
+    @Test
+    void taskIsQualifiedByItsConcurrencyModule() {
+        assertEquals(Map.of("Task", "_Concurrency.Task"), new BetterSwiftCodegen().shadowableBuiltinTypes());
+    }
+
+    @Test
+    @DisplayName("a model named like a Swift built-in type gets the model suffix")
+    void aModelNamedLikeABuiltInTypeGetsTheSuffix() {
+        assertEquals("StringModel", new BetterSwiftCodegen().toModelName("String"));
+        assertEquals("Widget", new BetterSwiftCodegen().toModelName("Widget"));
+    }
+
+    @Test
+    @DisplayName("an array of arrays of dates converts each level, not only the first")
+    void aNestedArrayOfDatesConvertsEveryLevel() {
+        final CodegenProperty leaf = new CodegenProperty();
+        leaf.dataFormat = "date";
+        final CodegenProperty inner = new CodegenProperty();
+        inner.isArray = true;
+        inner.items = leaf;
+        final CodegenProperty property = new CodegenProperty();
+        property.isArray = true;
+        property.isContainer = true;
+        property.items = inner;
+        new BetterSwiftCodegen().postProcessModelProperty(new CodegenModel(), property);
+        assertEquals("[[String]]", property.vendorExtensions.get("textWireType"));
+        assertEquals(
+                "try $0.map { try $0.map { try ObjectSerializer.decodeDate($0) } }",
+                property.vendorExtensions.get("textDecodeOuter"));
+        assertEquals(
+                "try $0.map { try ObjectSerializer.decodeDate($0) }",
+                property.vendorExtensions.get("textDecodeElem"));
+    }
+
+    @Test
+    @DisplayName("a map of dates converts each value")
+    void aMapOfDatesConvertsEachValue() {
+        final CodegenProperty leaf = new CodegenProperty();
+        leaf.dataFormat = "date";
+        final CodegenProperty property = new CodegenProperty();
+        property.isMap = true;
+        property.isContainer = true;
+        property.items = leaf;
+        new BetterSwiftCodegen().postProcessModelProperty(new CodegenModel(), property);
+        assertEquals("[String: String]", property.vendorExtensions.get("textWireType"));
+        assertEquals(
+                "try $0.mapValues { try ObjectSerializer.decodeDate($0) }",
+                property.vendorExtensions.get("textDecodeOuter"));
+    }
+
+  @Test
+  @DisplayName("a model named Duration takes the model suffix, so the standard Duration stays usable")
+  void aModelNamedDurationTakesTheSuffix() {
+    final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
+    assertEquals("DurationModel", codegen.toModelName("Duration"));
+    assertEquals("Widget", codegen.toModelName("Widget"));
+  }
+
+  @Test
+  @DisplayName("encode reads a property named container through self, not the local container")
+  void encodeReadsAPropertyNamedContainerThroughSelf(@TempDir Path dir) throws IOException {
+    final Path spec = Files.writeString(
+        dir.resolve("spec.yaml"),
+        "openapi: 3.0.3\n"
+            + "info:\n  title: Probe\n  version: 1.0.0\n"
+            + "paths: {}\n"
+            + "components:\n  schemas:\n    Out:\n      type: object\n"
+            + "      required: [container]\n      properties:\n"
+            + "        container:\n          type: string\n",
+        StandardCharsets.UTF_8);
+    final Path out = dir.resolve("out");
+    ProbeGenerator.generate("swift-plus", Map.of("skipFormatter", "true", "packageName", "Probe"),
+        out, spec.toString());
+    final String model = Files.readString(out.resolve("Sources/Probe/Models/Out.swift"),
+        StandardCharsets.UTF_8);
+    assertTrue(model.contains("ObjectSerializer.ordered(self.container)"), model);
   }
 }

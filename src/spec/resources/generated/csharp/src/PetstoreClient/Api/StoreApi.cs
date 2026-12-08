@@ -126,17 +126,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Account]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Account> CreateAccountAsync(
+    public async global::System.Threading.Tasks.Task<Account> CreateAccountAsync(
         Account account,
         CreateAccountOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Account>> task = CreateAccountWithHttpInfoAsync(
-            account,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Account>> task =
+            CreateAccountWithHttpInfoAsync(account, options, cancellationToken);
         ApiResult<Account> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -170,7 +167,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Account>> CreateAccountWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Account>
+    > CreateAccountWithHttpInfoAsync(
         Account account,
         CreateAccountOptions? options = null,
         CancellationToken cancellationToken = default
@@ -211,13 +210,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task DeleteOrderAsync(
+    public async global::System.Threading.Tasks.Task DeleteOrderAsync(
         long orderId,
         DeleteOrderOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = DeleteOrderWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task = DeleteOrderWithHttpInfoAsync(
             orderId,
             options,
             cancellationToken
@@ -235,7 +234,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<object?>> DeleteOrderWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > DeleteOrderWithHttpInfoAsync(
         long orderId,
         DeleteOrderOptions? options = null,
         CancellationToken cancellationToken = default
@@ -289,7 +290,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<JsonLinesStream<Order>> ExportOrderLinesStreamAsync(
+    public async global::System.Threading.Tasks.Task<
+        JsonLinesStream<Order>
+    > ExportOrderLinesStreamAsync(
         ExportOrderLinesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
@@ -329,7 +332,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<JsonLinesStream<Order>> ExportOrdersStreamAsync(
+    public async global::System.Threading.Tasks.Task<
+        JsonLinesStream<Order>
+    > ExportOrdersStreamAsync(
         ExportOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
@@ -369,7 +374,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<JsonLinesStream<Order>> ExportOrdersSequenceStreamAsync(
+    public async global::System.Threading.Tasks.Task<
+        JsonLinesStream<Order>
+    > ExportOrdersSequenceStreamAsync(
         ExportOrdersSequenceOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
@@ -410,15 +417,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResponse> GetAuditTrailAsync(
+    public async global::System.Threading.Tasks.Task<ApiResponse> GetAuditTrailAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ApiResponse>> task = GetAuditTrailWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> task =
+            GetAuditTrailWithHttpInfoAsync(options, cancellationToken);
         ApiResult<ApiResponse> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -452,7 +457,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<ApiResponse>> GetAuditTrailWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ApiResponse>
+    > GetAuditTrailWithHttpInfoAsync(
         GetAuditTrailOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -491,17 +498,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Category]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Category> GetBySwatchAsync(
+    public async global::System.Threading.Tasks.Task<Category> GetBySwatchAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Category>> task = GetBySwatchWithHttpInfoAsync(
-            pathSwatch,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Category>> task =
+            GetBySwatchWithHttpInfoAsync(pathSwatch, options, cancellationToken);
         ApiResult<Category> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -535,7 +539,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Category>> GetBySwatchWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Category>
+    > GetBySwatchWithHttpInfoAsync(
         Swatch pathSwatch,
         GetBySwatchOptions? options = null,
         CancellationToken cancellationToken = default
@@ -616,12 +622,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Defaults]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Defaults> GetDefaultsAsync(
+    public async global::System.Threading.Tasks.Task<Defaults> GetDefaultsAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Defaults>> task = GetDefaultsWithHttpInfoAsync(options, cancellationToken);
+        global::System.Threading.Tasks.Task<ApiResult<Defaults>> task =
+            GetDefaultsWithHttpInfoAsync(options, cancellationToken);
         ApiResult<Defaults> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -654,7 +661,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Defaults>> GetDefaultsWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Defaults>
+    > GetDefaultsWithHttpInfoAsync(
         GetDefaultsOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -692,15 +701,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Department]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Department> GetDepartmentAsync(
+    public async global::System.Threading.Tasks.Task<Department> GetDepartmentAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Department>> task = GetDepartmentWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Department>> task =
+            GetDepartmentWithHttpInfoAsync(options, cancellationToken);
         ApiResult<Department> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -733,7 +740,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Department>> GetDepartmentWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Department>
+    > GetDepartmentWithHttpInfoAsync(
         GetDepartmentOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -771,12 +780,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, Category>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<List<Dictionary<string, Category>>> GetGroupedCategoriesAsync(
+    public async global::System.Threading.Tasks.Task<
+        List<Dictionary<string, Category>>
+    > GetGroupedCategoriesAsync(
         GetGroupedCategoriesOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<List<Dictionary<string, Category>>>> task =
+        global::System.Threading.Tasks.Task<ApiResult<List<Dictionary<string, Category>>>> task =
             GetGroupedCategoriesWithHttpInfoAsync(options, cancellationToken);
         ApiResult<List<Dictionary<string, Category>>> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
@@ -810,7 +821,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<
+    public async global::System.Threading.Tasks.Task<
         ApiResult<List<Dictionary<string, Category>>>
     > GetGroupedCategoriesWithHttpInfoAsync(
         GetGroupedCategoriesOptions? options = null,
@@ -850,15 +861,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Dictionary<string, int>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Dictionary<string, int>> GetInventoryAsync(
+    public async global::System.Threading.Tasks.Task<Dictionary<string, int>> GetInventoryAsync(
         GetInventoryOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Dictionary<string, int>>> task = GetInventoryWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Dictionary<string, int>>> task =
+            GetInventoryWithHttpInfoAsync(options, cancellationToken);
         ApiResult<Dictionary<string, int>> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -891,7 +900,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Dictionary<string, int>>> GetInventoryWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Dictionary<string, int>>
+    > GetInventoryWithHttpInfoAsync(
         GetInventoryOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -929,15 +940,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<List<int>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<List<List<int>>> GetMatrixAsync(
+    public async global::System.Threading.Tasks.Task<List<List<int>>> GetMatrixAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<List<List<int>>>> task = GetMatrixWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<List<List<int>>>> task =
+            GetMatrixWithHttpInfoAsync(options, cancellationToken);
         ApiResult<List<List<int>>> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -970,7 +979,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<List<List<int>>>> GetMatrixWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<List<List<int>>>
+    > GetMatrixWithHttpInfoAsync(
         GetMatrixOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -1018,14 +1029,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <remarks>Extension x-audience: internal-tools</remarks>
     /// <returns><![CDATA[Memo]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Memo> GetMemoAsync(
+    public async global::System.Threading.Tasks.Task<Memo> GetMemoAsync(
         string memoId,
         GetMemoServer? server = null,
         GetMemoOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Memo>> task = GetMemoWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Memo>> task = GetMemoWithHttpInfoAsync(
             memoId,
             server,
             options,
@@ -1072,7 +1083,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <remarks>Extension x-audience: internal-tools</remarks>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Memo>> GetMemoWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Memo>> GetMemoWithHttpInfoAsync(
         string memoId,
         GetMemoServer? server = null,
         GetMemoOptions? options = null,
@@ -1145,15 +1156,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[decimal]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<decimal> GetNativeAmountAsync(
+    public async global::System.Threading.Tasks.Task<decimal> GetNativeAmountAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<decimal>> task = GetNativeAmountWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<decimal>> task =
+            GetNativeAmountWithHttpInfoAsync(options, cancellationToken);
         ApiResult<decimal> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1186,7 +1195,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<decimal>> GetNativeAmountWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<decimal>
+    > GetNativeAmountWithHttpInfoAsync(
         GetNativeAmountOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -1224,15 +1235,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[NativeValues]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<NativeValues> GetNativeValuesAsync(
+    public async global::System.Threading.Tasks.Task<NativeValues> GetNativeValuesAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<NativeValues>> task = GetNativeValuesWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<NativeValues>> task =
+            GetNativeValuesWithHttpInfoAsync(options, cancellationToken);
         ApiResult<NativeValues> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1265,7 +1274,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<NativeValues>> GetNativeValuesWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<NativeValues>
+    > GetNativeValuesWithHttpInfoAsync(
         GetNativeValuesOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -1394,13 +1405,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<Order> GetOrderByIdAsync(
+    public async global::System.Threading.Tasks.Task<Order> GetOrderByIdAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Order>> task = GetOrderByIdWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Order>> task = GetOrderByIdWithHttpInfoAsync(
             orderId,
             options,
             cancellationToken
@@ -1440,7 +1451,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<Order>> GetOrderByIdWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Order>
+    > GetOrderByIdWithHttpInfoAsync(
         long orderId,
         GetOrderByIdOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1494,17 +1507,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Order> GetOrderByTrackingIdAsync(
+    public async global::System.Threading.Tasks.Task<Order> GetOrderByTrackingIdAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Order>> task = GetOrderByTrackingIdWithHttpInfoAsync(
-            trackingId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Order>> task =
+            GetOrderByTrackingIdWithHttpInfoAsync(trackingId, options, cancellationToken);
         ApiResult<Order> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1538,7 +1548,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Order>> GetOrderByTrackingIdWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Order>
+    > GetOrderByTrackingIdWithHttpInfoAsync(
         Guid trackingId,
         GetOrderByTrackingIdOptions options,
         CancellationToken cancellationToken = default
@@ -1649,12 +1661,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[StockItem]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<StockItem> GetStockItemAsync(
+    public async global::System.Threading.Tasks.Task<StockItem> GetStockItemAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<StockItem>> task = GetStockItemWithHttpInfoAsync(options, cancellationToken);
+        global::System.Threading.Tasks.Task<ApiResult<StockItem>> task =
+            GetStockItemWithHttpInfoAsync(options, cancellationToken);
         ApiResult<StockItem> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1687,7 +1700,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<StockItem>> GetStockItemWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<StockItem>
+    > GetStockItemWithHttpInfoAsync(
         GetStockItemOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -1740,12 +1755,15 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Swatch]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Swatch> GetSwatchAsync(
+    public async global::System.Threading.Tasks.Task<Swatch> GetSwatchAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Swatch>> task = GetSwatchWithHttpInfoAsync(options, cancellationToken);
+        global::System.Threading.Tasks.Task<ApiResult<Swatch>> task = GetSwatchWithHttpInfoAsync(
+            options,
+            cancellationToken
+        );
         ApiResult<Swatch> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1778,7 +1796,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Swatch>> GetSwatchWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Swatch>> GetSwatchWithHttpInfoAsync(
         GetSwatchOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -1816,15 +1834,15 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, Swatch>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<List<Dictionary<string, Swatch>>> GetSwatchGroupsAsync(
+    public async global::System.Threading.Tasks.Task<
+        List<Dictionary<string, Swatch>>
+    > GetSwatchGroupsAsync(
         GetSwatchGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<List<Dictionary<string, Swatch>>>> task = GetSwatchGroupsWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<List<Dictionary<string, Swatch>>>> task =
+            GetSwatchGroupsWithHttpInfoAsync(options, cancellationToken);
         ApiResult<List<Dictionary<string, Swatch>>> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1857,7 +1875,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<List<Dictionary<string, Swatch>>>> GetSwatchGroupsWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<List<Dictionary<string, Swatch>>>
+    > GetSwatchGroupsWithHttpInfoAsync(
         GetSwatchGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -1895,13 +1915,16 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Dictionary<string, DateTimeOffset>>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<List<Dictionary<string, DateTimeOffset>>> GetTimestampGroupsAsync(
+    public async global::System.Threading.Tasks.Task<
+        List<Dictionary<string, DateTimeOffset>>
+    > GetTimestampGroupsAsync(
         GetTimestampGroupsOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<List<Dictionary<string, DateTimeOffset>>>> task =
-            GetTimestampGroupsWithHttpInfoAsync(options, cancellationToken);
+        global::System.Threading.Tasks.Task<
+            ApiResult<List<Dictionary<string, DateTimeOffset>>>
+        > task = GetTimestampGroupsWithHttpInfoAsync(options, cancellationToken);
         ApiResult<List<Dictionary<string, DateTimeOffset>>> result = await task.ConfigureAwait(
             false
         );
@@ -1936,7 +1959,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<
+    public async global::System.Threading.Tasks.Task<
         ApiResult<List<Dictionary<string, DateTimeOffset>>>
     > GetTimestampGroupsWithHttpInfoAsync(
         GetTimestampGroupsOptions? options = null,
@@ -1976,12 +1999,15 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[TreeNode]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<TreeNode> GetTreeAsync(
+    public async global::System.Threading.Tasks.Task<TreeNode> GetTreeAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<TreeNode>> task = GetTreeWithHttpInfoAsync(options, cancellationToken);
+        global::System.Threading.Tasks.Task<ApiResult<TreeNode>> task = GetTreeWithHttpInfoAsync(
+            options,
+            cancellationToken
+        );
         ApiResult<TreeNode> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -2014,7 +2040,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<TreeNode>> GetTreeWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<TreeNode>> GetTreeWithHttpInfoAsync(
         GetTreeOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -2054,13 +2080,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task HeadMemoAsync(
+    public async global::System.Threading.Tasks.Task HeadMemoAsync(
         string memoId,
         HeadMemoOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = HeadMemoWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task = HeadMemoWithHttpInfoAsync(
             memoId,
             options,
             cancellationToken
@@ -2077,7 +2103,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<object?>> HeadMemoWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<object?>> HeadMemoWithHttpInfoAsync(
         string memoId,
         HeadMemoOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2138,15 +2164,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<decimal>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<List<decimal>> ListNativeAmountsAsync(
+    public async global::System.Threading.Tasks.Task<List<decimal>> ListNativeAmountsAsync(
         ListNativeAmountsOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<List<decimal>>> task = ListNativeAmountsWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<List<decimal>>> task =
+            ListNativeAmountsWithHttpInfoAsync(options, cancellationToken);
         ApiResult<List<decimal>> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -2179,7 +2203,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<List<decimal>>> ListNativeAmountsWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<List<decimal>>
+    > ListNativeAmountsWithHttpInfoAsync(
         ListNativeAmountsOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -2219,13 +2245,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task OptionsMemoAsync(
+    public async global::System.Threading.Tasks.Task OptionsMemoAsync(
         string memoId,
         OptionsMemoOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = OptionsMemoWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task = OptionsMemoWithHttpInfoAsync(
             memoId,
             options,
             cancellationToken
@@ -2242,7 +2268,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<object?>> OptionsMemoWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > OptionsMemoWithHttpInfoAsync(
         string memoId,
         OptionsMemoOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2320,14 +2348,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// </example>
     /// <returns><![CDATA[Memo]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Memo> PatchMemoAsync(
+    public async global::System.Threading.Tasks.Task<Memo> PatchMemoAsync(
         string memoId,
         Memo memo,
         PatchMemoOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Memo>> task = PatchMemoWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Memo>> task = PatchMemoWithHttpInfoAsync(
             memoId,
             memo,
             options,
@@ -2381,7 +2409,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// </example>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Memo>> PatchMemoWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Memo>> PatchMemoWithHttpInfoAsync(
         string memoId,
         Memo memo,
         PatchMemoOptions? options = null,
@@ -2445,13 +2473,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <returns><![CDATA[Order]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
-    public async Task<Order> PlaceOrderAsync(
+    public async global::System.Threading.Tasks.Task<Order> PlaceOrderAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Order>> task = PlaceOrderWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Order>> task = PlaceOrderWithHttpInfoAsync(
             order,
             options,
             cancellationToken
@@ -2490,7 +2518,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
-    public async Task<ApiResult<Order>> PlaceOrderWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Order>> PlaceOrderWithHttpInfoAsync(
         Order? order = null,
         PlaceOrderOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2531,15 +2559,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <returns><![CDATA[ReserveStockResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
-    public async Task<ReserveStockResponse> ReserveStockAsync(
+    public async global::System.Threading.Tasks.Task<ReserveStockResponse> ReserveStockAsync(
         ReserveStockOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ReserveStockResponse>> task = ReserveStockWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ReserveStockResponse>> task =
+            ReserveStockWithHttpInfoAsync(options, cancellationToken);
         ApiResult<ReserveStockResponse> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -2574,7 +2600,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
-    public async Task<ApiResult<ReserveStockResponse>> ReserveStockWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ReserveStockResponse>
+    > ReserveStockWithHttpInfoAsync(
         ReserveStockOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -2643,15 +2671,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Order>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<List<Order>> SearchStoreAsync(
+    public async global::System.Threading.Tasks.Task<List<Order>> SearchStoreAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<List<Order>>> task = SearchStoreWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<List<Order>>> task =
+            SearchStoreWithHttpInfoAsync(options, cancellationToken);
         ApiResult<List<Order>> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -2684,7 +2710,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<List<Order>>> SearchStoreWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<List<Order>>
+    > SearchStoreWithHttpInfoAsync(
         SearchStoreOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -2763,17 +2791,14 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task SubmitAllowanceAsync(
+    public async global::System.Threading.Tasks.Task SubmitAllowanceAsync(
         Allowance allowance,
         SubmitAllowanceOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = SubmitAllowanceWithHttpInfoAsync(
-            allowance,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            SubmitAllowanceWithHttpInfoAsync(allowance, options, cancellationToken);
         _ = await task.ConfigureAwait(false);
     }
 
@@ -2785,7 +2810,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<object?>> SubmitAllowanceWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > SubmitAllowanceWithHttpInfoAsync(
         Allowance allowance,
         SubmitAllowanceOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2826,13 +2853,13 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task TraceMemoAsync(
+    public async global::System.Threading.Tasks.Task TraceMemoAsync(
         string memoId,
         TraceMemoOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = TraceMemoWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task = TraceMemoWithHttpInfoAsync(
             memoId,
             options,
             cancellationToken
@@ -2849,7 +2876,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<object?>> TraceMemoWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<object?>> TraceMemoWithHttpInfoAsync(
         string memoId,
         TraceMemoOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2911,7 +2938,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<SseStream<string>> WatchNoticesStreamAsync(
+    public async global::System.Threading.Tasks.Task<SseStream<string>> WatchNoticesStreamAsync(
         WatchNoticesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
@@ -2953,7 +2980,9 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<SseStream<Order>> WatchOrderEnvelopesStreamAsync(
+    public async global::System.Threading.Tasks.Task<
+        SseStream<Order>
+    > WatchOrderEnvelopesStreamAsync(
         WatchOrderEnvelopesOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default
@@ -2994,7 +3023,7 @@ public class StoreApi : BaseApi, IStoreApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>The open stream; dispose it (<c>await using</c>) when you stop early.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<SseStream<Order>> WatchOrdersStreamAsync(
+    public async global::System.Threading.Tasks.Task<SseStream<Order>> WatchOrdersStreamAsync(
         WatchOrdersOptions? options = null,
         StreamOptions? streamOptions = null,
         CancellationToken cancellationToken = default

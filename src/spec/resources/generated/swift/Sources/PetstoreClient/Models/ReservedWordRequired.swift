@@ -56,7 +56,7 @@ public struct ReservedWordRequired: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(type), forKey: .type)
-    try container.encode(ObjectSerializer.ordered(event), forKey: .event)
+    try container.encode(ObjectSerializer.ordered(self.type), forKey: .type)
+    try container.encode(ObjectSerializer.ordered(self.event), forKey: .event)
   }
 }

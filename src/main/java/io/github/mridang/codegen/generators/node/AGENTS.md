@@ -234,6 +234,12 @@ Why: it is how fetch accepts a URL.
 Where: `value_serializer.mustache`.
 Test: `test/value-serializer.test.mustache`.
 
+### A type expression is never a decorator target (D266)
+Rule: a property whose complexType is an inline type (a map of maps such as `{ [key: string]: unknown }`, or a generic) gets no `@Type(() => X)` and no map-of-model decode, because a type expression names no class. The shared flags are `complexTypeIsInline` (on the property, and mirrored on its items) and `isMapOfModel`, which is false for a map whose value is a container.
+Why: the decorator was printed as `@Type(() => { [key: string]: unknown })`, which prettier rejects, so the Node build failed with exit code 2 on the Box API (#306).
+Where: `models/model.mustache`, computed in `AbstractBetterCodegen.populatePropertyDecorators`.
+Test: `AbstractBetterCodegenTest` (`inlineTypeExpressionIsNotAClassName`, `mapOfArraysIsNotAMapOfModels`, `mapOfMapsHasAnInlineComplexType`) and the `NestedMapHolder` petstore model.
+
 ### Required fields are checked at decode, not at construction (D68)
 Rule: `new Pet()` and `new Pet({})` succeed: the constructor assigns the data and applies the declared defaults and checks nothing (superseding the earlier required-check gated on `data !== undefined`). Required fields are enforced by `__validate()`, which `ObjectSerializer.deserialize` runs on the model it built.
 Why: class-transformer builds every model with a no-argument constructor, and F316 says validation belongs at the wire boundary.
@@ -364,6 +370,9 @@ Where: `value_serializer.mustache`, `base_api.mustache`. Test: `test/value-seria
 - F173, F1131 (D45): a schema named `Error` or `Result` is generated as `ModelError` or `ModelResult` (`BetterNodeCodegen.toModelName`, not `languageSpecificPrimitives`: a primitive is never rewritten where a property refers to it); the global `Error` is never shadowed. Test: `BetterNodeCodegenTest`, `test/object-serializer.test.mustache`.
 - A property whose name differs from its wire name (`n2fa` for `2fa`) is written under the wire name: the model declares `__wireNames` and `ObjectSerializer.serialize` re-keys the instance, looking the field registries up by property name. Test: `test/object-serializer.test.mustache` (`keep their wire keys`).
 - F1055: a parameter named `options`, `requestOptions` or `server` becomes `optionsParam`, `requestOptionsParam`, `serverParam` (`BetterNodeCodegen.toParamName`). Test: `BetterNodeCodegenTest`.
+- A schema named `Date` or `Map` is generated as `ModelDate` or `ModelMap` (`GLOBAL_MODEL_NAMES`, the same prefix as `Error`), so a model file that imports it never shadows the global `Date` (`new Date`, `instanceof Date`, `getTime`) or `Map` (`instanceof Map`, `.size`). A date-time property stays the global `Date`, and only a `$ref` to a model named `Date` is renamed. Test: `BetterNodeCodegenTest` (`aModelNamedLikeAGlobalDateOrMapGetsThePrefix`, `aReferenceToAModelNamedDateNamesThePrefixedClass`).
+- A property named like a member every class declares takes a suffix (`reservedMemberNames`): `constructor`, `with`, `equals`, `__validate`, and the `Object.prototype` methods (`toString`, `valueOf`, `hasOwnProperty`, ...). A legacy decorator checks its class against `Object`, so a non-function `toString` fails every decorator on the class with TS1240, and a field named `with` duplicates the generated method (TS2300). Test: `BetterNodeCodegenTest` (`aPropertyNamedLikeAnObjectPrototypeMethodGetsASuffix`, `aPropertyNamedLikeAGeneratedModelMethodGetsASuffix`).
+- A map of date-times is not a map of models (`isMapOfModel` is false when the item is a date or date-time), so its values are not decoded with `new Date(object)`. Test: `AbstractBetterCodegenTest.mapOfDateTimesIsNotAMapOfModels`.
 - F867: a model with a `format: password` field gets a `util.inspect` hook that prints the field as `***`; the field and the wire value are real. Test: `test/object-serializer.test.mustache`.
 - F1156: the file header prints the info description through `lambda.unescapeDocComment`. Test: `test/metadata.test.mustache`.
 

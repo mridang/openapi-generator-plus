@@ -3362,6 +3362,37 @@ defmodule PetstoreClient.Api.PetApiTest do
     end
 
     @impl true
+    def search_pets_by_owner(_api, _options, _opts \\ []) do
+      send(self(), {:called, :search_pets_by_owner, []})
+      {:error, failure()}
+    end
+
+    @impl true
+    def search_pets_by_owner!(_api, _options, _opts \\ []) do
+      send(self(), {:called, :search_pets_by_owner!, []})
+      raise failure()
+    end
+
+    @impl true
+    def search_pets_by_owner_with_http_info(_api, _options, _opts \\ []) do
+      send(self(), {:called, :search_pets_by_owner_with_http_info, []})
+      {:error, failure()}
+    end
+
+    @impl true
+    def search_pets_by_owner_pages(_api, _options, _opts \\ []) do
+      send(self(), {:called, :search_pets_by_owner_pages, []})
+
+      PetstoreClient.Paginator.of_cursor(
+        nil,
+        fn _cursor -> {:error, failure()} end,
+        fn _page -> [] end,
+        fn _page -> nil end,
+        "/"
+      )
+    end
+
+    @impl true
     def set_pet_avatar(_api, pet_id, _set_pet_avatar_request, _options \\ nil, _opts \\ []) do
       send(self(), {:called, :set_pet_avatar, [pet_id]})
       {:error, failure()}

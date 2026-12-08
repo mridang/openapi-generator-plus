@@ -26,7 +26,7 @@ public interface IApiClient : IDisposable
     /// <param name="headers">HTTP headers</param>
     /// <param name="body">Request body (JSON string, byte[], Stream, a <see cref="BodySource"/> that is read as it is sent, Dictionary for multipart, or null)</param>
     /// <returns>ApiHttpResponse containing status code, body, and headers</returns>
-    Task<ApiHttpResponse> SendRequestAsync(
+    global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
@@ -56,7 +56,7 @@ public interface IApiClient : IDisposable
     /// <param name="body">Request body (may be null)</param>
     /// <param name="noRedirect">When <c>true</c>, do not follow 3xx responses.</param>
     /// <returns>ApiHttpResponse containing status code, body, and headers</returns>
-    Task<ApiHttpResponse> SendRequestAsync(
+    global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
@@ -81,7 +81,7 @@ public interface IApiClient : IDisposable
     /// <param name="noRedirect">When <c>true</c>, do not follow 3xx responses.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
     /// <returns>ApiHttpResponse containing status code, body, and headers</returns>
-    Task<ApiHttpResponse> SendRequestAsync(
+    global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
@@ -114,13 +114,13 @@ public interface IApiClient : IDisposable
     /// <param name="refreshHeaders">Rebuilds the request headers for a retry, or null to reuse them.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
     /// <returns>ApiHttpResponse containing status code, body, and headers</returns>
-    Task<ApiHttpResponse> SendRequestAsync(
+    global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
-        Func<Task<Dictionary<string, string>>>? refreshHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         CancellationToken cancellationToken
     ) => SendRequestAsync(method, url, headers, body, noRedirect, cancellationToken);
 
@@ -141,13 +141,13 @@ public interface IApiClient : IDisposable
     /// <param name="maxRetries">Maximum number of retries for this call, or null for the transport's.</param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
     /// <returns>ApiHttpResponse containing status code, body, and headers</returns>
-    Task<ApiHttpResponse> SendRequestAsync(
+    global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
-        Func<Task<Dictionary<string, string>>>? refreshHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
         CancellationToken cancellationToken
@@ -183,19 +183,19 @@ public interface IApiClient : IDisposable
     /// <param name="cancellationToken">Token that cancels the request and the open body.</param>
     /// <returns>The status, the lower-cased headers and the open body.</returns>
     /// <exception cref="NotSupportedException">This transport cannot stream.</exception>
-    Task<ApiStreamResponse> SendStreamingAsync(
+    global::System.Threading.Tasks.Task<ApiStreamResponse> SendStreamingAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
-        Func<Task<Dictionary<string, string>>>? refreshHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
         int? idleTimeout,
         CancellationToken cancellationToken
     )
     {
-        return Task.FromException<ApiStreamResponse>(
+        return global::System.Threading.Tasks.Task.FromException<ApiStreamResponse>(
             new NotSupportedException(
                 GetType().FullName
                     + " cannot stream: it does not implement SendStreamingAsync, so an operation"

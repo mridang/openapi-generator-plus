@@ -37,6 +37,7 @@ from petstore_client.models.pet_store_catalog_entry_revision_history_snapshot_au
 )
 from petstore_client.models.pet_with_owner import PetWithOwner
 from petstore_client.models.price_bounds import PriceBounds
+from petstore_client.models.wire_name_shapes import WireNameShapes
 
 _PATTERNS: Dict[str, Optional[Pattern[str]]] = {}
 
@@ -346,6 +347,17 @@ def _check_price_bounds(value: Any, prefix: str) -> None:
             _refuse(path, "must be greater than 0")
 
 
+def _check_wire_name_shapes(value: Any, prefix: str) -> None:
+    """Check a value of the WireNameShapes model."""
+    field_value = getattr(value, "code", None)
+    if field_value is not None:
+        path = _join(prefix, "code")
+        if isinstance(field_value, str) and not _matches(
+            field_value, "^[a-zA-Z-._%+-]+$"
+        ):
+            _refuse(path, "must match the pattern ^[a-zA-Z-._%+-]+$")
+
+
 _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     Allowance: _check_allowance,
     AllowanceTier: _check_allowance_tier,
@@ -364,4 +376,5 @@ _CHECKS: Dict[type, Callable[[Any, str], None]] = {
     PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: _check_pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields,
     PetWithOwner: _check_pet_with_owner,
     PriceBounds: _check_price_bounds,
+    WireNameShapes: _check_wire_name_shapes,
 }

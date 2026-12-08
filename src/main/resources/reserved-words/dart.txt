@@ -74,3 +74,6 @@ toString
 hashCode
 runtimeType
 noSuchMethod
+double
+bool
+num

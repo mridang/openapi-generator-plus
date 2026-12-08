@@ -228,7 +228,9 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     private sealed class OtelApi(IApiClient client, ICallHook hook)
         : BaseApi(client, new Configuration("http://example.com", null, hook))
     {
-        public Task<ApiResult<object>> CallAsync(IAuthenticator? auth = null)
+        public global::System.Threading.Tasks.Task<ApiResult<object>> CallAsync(
+            IAuthenticator? auth = null
+        )
         {
             return InvokeApiForResultAsync<object>(
                 "GET",
@@ -250,7 +252,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
     {
         public List<Dictionary<string, string>> Sent { get; } = [];
 
-        public Task<ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -260,13 +262,13 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
             throw new NotSupportedException();
         }
 
-        public async Task<ApiHttpResponse> SendRequestAsync(
+        public async global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
             object? body,
             bool noRedirect,
-            Func<Task<Dictionary<string, string>>>? refreshHeaders,
+            Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
             int? timeout,
             int? maxRetries,
             CancellationToken cancellationToken
@@ -288,7 +290,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         }
     }
 
-    private static async Task<ScriptedClient> CallThroughTheSdkAsync(
+    private static async global::System.Threading.Tasks.Task<ScriptedClient> CallThroughTheSdkAsync(
         OpenTelemetryCallHook hook,
         IAuthenticator? auth = null,
         params int[] statuses
@@ -310,7 +312,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         DisplayName = "the span is a child of the callers active span and the traceparent names it as parent"
     )]
     [Trait("bhv", "telemetry006")]
-    public async Task TheSpanIsAChildOfTheCallersActiveSpanAndTheTraceparentNamesItAsParent()
+    public async global::System.Threading.Tasks.Task TheSpanIsAChildOfTheCallersActiveSpanAndTheTraceparentNamesItAsParent()
     {
         using var hook = new OpenTelemetryCallHook();
         using Activity? outer = _parentSource.StartActivity("outer");
@@ -332,7 +334,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
 
     [Fact(DisplayName = "a call retried by the transport records one span and one count")]
     [Trait("bhv", "telemetry007")]
-    public async Task ACallRetriedByTheTransportRecordsOneSpanAndOneCount()
+    public async global::System.Threading.Tasks.Task ACallRetriedByTheTransportRecordsOneSpanAndOneCount()
     {
         using var hook = new OpenTelemetryCallHook();
 
@@ -450,7 +452,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
         DisplayName = "with no provider configured the adapter does nothing and the call is unchanged"
     )]
     [Trait("bhv", "telemetry012")]
-    public async Task WithNoProviderConfiguredTheAdapterDoesNothingAndTheCallIsUnchanged()
+    public async global::System.Threading.Tasks.Task WithNoProviderConfiguredTheAdapterDoesNothingAndTheCallIsUnchanged()
     {
         _activities.Dispose();
         _meters.Dispose();
@@ -470,7 +472,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
 
     [Fact(DisplayName = "the span ends exactly once also when the call throws")]
     [Trait("bhv", "telemetry013")]
-    public async Task TheSpanEndsExactlyOnceAlsoWhenTheCallThrows()
+    public async global::System.Threading.Tasks.Task TheSpanEndsExactlyOnceAlsoWhenTheCallThrows()
     {
         using var hook = new OpenTelemetryCallHook();
 
@@ -497,7 +499,7 @@ public sealed class OpenTelemetryCallHookTest : IDisposable
 
     [Fact(DisplayName = "no attribute carries a query string a header value or a credential")]
     [Trait("bhv", "telemetry014")]
-    public async Task NoAttributeCarriesAQueryStringAHeaderValueOrACredential()
+    public async global::System.Threading.Tasks.Task NoAttributeCarriesAQueryStringAHeaderValueOrACredential()
     {
         using var hook = new OpenTelemetryCallHook();
 

@@ -3,6 +3,7 @@ from .get_adoption_options import GetAdoptionOptions as GetAdoptionOptions
 from .upload_adoption_contract_options import (
     UploadAdoptionContractOptions as UploadAdoptionContractOptions,
 )
+from .search_documents_options import SearchDocumentsOptions as SearchDocumentsOptions
 from .ping_health_options import PingHealthOptions as PingHealthOptions
 from .add_pet_options import AddPetOptions as AddPetOptions
 from .add_pet_label_options import AddPetLabelOptions as AddPetLabelOptions
@@ -64,6 +65,9 @@ from .register_pet_webhook_options import (
 )
 from .schedule_pet_reminder_options import (
     SchedulePetReminderOptions as SchedulePetReminderOptions,
+)
+from .search_pets_by_owner_options import (
+    SearchPetsByOwnerOptions as SearchPetsByOwnerOptions,
 )
 from .set_pet_avatar_options import SetPetAvatarOptions as SetPetAvatarOptions
 from .set_pet_avatar_jpeg_options import (
@@ -141,6 +145,7 @@ from .watch_order_envelopes_options import (
     WatchOrderEnvelopesOptions as WatchOrderEnvelopesOptions,
 )
 from .watch_orders_options import WatchOrdersOptions as WatchOrdersOptions
+from .get_current_task_options import GetCurrentTaskOptions as GetCurrentTaskOptions
 from .get_memo_response_headers import GetMemoResponseHeaders as GetMemoResponseHeaders
 from .head_memo_response_headers import (
     HeadMemoResponseHeaders as HeadMemoResponseHeaders,

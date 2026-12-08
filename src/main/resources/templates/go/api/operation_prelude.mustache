@@ -93,7 +93,7 @@
 		if err != nil {
 			return nil, err
 		}
-		path = replacePathParam(path, "{{baseName}}", encodePathSegment(string(contentBytes)))
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", encodePathSegment(string(contentBytes)))
 	}
 {{/vendorExtensions.goContent}}
 {{^vendorExtensions.goContent}}
@@ -101,11 +101,11 @@
 	/* A date is formatted as YYYY-MM-DD first and then styled like any other
 	 * path value, so a matrix or label style on a date parameter applies too. */
 	{
-		styledValue, styledErr := serializeStyledChecked("{{baseName}}", stringifyDate({{paramName}}), "path", "string", "", "{{style}}", {{isExplode}})
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", stringifyDate({{paramName}}), "path", "string", "", "{{style}}", {{isExplode}})
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{baseName}}", {{#vendorExtensions.param.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.param.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.param.pathAllowReserved}}){{/vendorExtensions.param.pathAllowReserved}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.param.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.param.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.param.pathAllowReserved}}){{/vendorExtensions.param.pathAllowReserved}})
 	}
 {{/isDate}}
 {{^isDate}}
@@ -114,11 +114,11 @@
 	 * percent-encoded via encodePathSegment (escapes `/` to %2F,
 	 * preserves the OAS sub-delimiters). */
 	{
-		styledValue, styledErr := serializeStyledChecked("{{baseName}}", {{paramName}}, "path", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", {{paramName}}, "path", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		path = replacePathParam(path, "{{baseName}}", {{#vendorExtensions.param.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.param.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.param.pathAllowReserved}}){{/vendorExtensions.param.pathAllowReserved}})
+		path = replacePathParam(path, "{{{vendorExtensions.wireLiteral}}}", {{#vendorExtensions.param.pathAllowReserved}}allowReservedInPath({{/vendorExtensions.param.pathAllowReserved}}fmt.Sprintf("%v", styledValue){{#vendorExtensions.param.pathAllowReserved}}){{/vendorExtensions.param.pathAllowReserved}})
 	}
 {{/isDate}}
 {{/vendorExtensions.goContent}}
@@ -144,17 +144,17 @@
 	 * caller still flows through serializeStyled and emits the bare "key=". */
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{baseName}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			queryParams["{{baseName}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
 		}
 	}
 {{/vendorExtensions.param.queryStyledAllowEmpty}}
 {{#vendorExtensions.param.queryDeepObject}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
-		deepParams, err := serializeDeepObject("{{baseName}}", options.{{nameInPascalCase}})
+		deepParams, err := serializeDeepObject("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}})
 		if err != nil {
 			return nil, err
 		}
@@ -172,7 +172,7 @@
 		if err != nil {
 			return nil, err
 		}
-		queryParams["{{baseName}}"] = string(jsonBytes)
+		queryParams["{{{vendorExtensions.wireLiteral}}}"] = string(jsonBytes)
 	}
 {{/vendorExtensions.param.queryContent}}
 {{#vendorExtensions.param.queryRequiredNullable}}
@@ -180,14 +180,14 @@
 	 * pointer is sent as the key with an empty value; a typed nil pointer must
 	 * not reach serializeStyled inside an any, so it is tested here. */
 	if options.{{nameInPascalCase}} == nil {
-		queryParams["{{baseName}}"] = ""
+		queryParams["{{{vendorExtensions.wireLiteral}}}"] = ""
 	} else {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{baseName}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			queryParams["{{baseName}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
 		}
 	}
 {{/vendorExtensions.param.queryRequiredNullable}}
@@ -196,21 +196,21 @@
 	/* Required query param: the Options field is a non-pointer value, so it is
 	 * always present (validated above) and serialized directly. */
 	{
-		styledValue, styledErr := serializeStyledChecked("{{baseName}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", "{{style}}", {{isExplode}})
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", "{{style}}", {{isExplode}})
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		queryParams["{{baseName}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+		queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
 	}
 {{/required}}
 {{^required}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{baseName}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "{{#collectionFormat}}{{collectionFormat}}{{/collectionFormat}}", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			queryParams["{{baseName}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
+			queryParams["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.allowReserved}}true{{/vendorExtensions.param.allowReserved}}{{^vendorExtensions.param.allowReserved}}false{{/vendorExtensions.param.allowReserved}})
 		}
 	}
 {{/required}}
@@ -227,7 +227,7 @@
 		if err != nil {
 			return nil, err
 		}
-		headerParams["{{baseName}}"] = string(contentBytes)
+		headerParams["{{{vendorExtensions.wireLiteral}}}"] = string(contentBytes)
 	}
 {{/required}}
 {{^required}}
@@ -236,7 +236,7 @@
 		if err != nil {
 			return nil, err
 		}
-		headerParams["{{baseName}}"] = string(contentBytes)
+		headerParams["{{{vendorExtensions.wireLiteral}}}"] = string(contentBytes)
 	}
 {{/required}}
 {{/vendorExtensions.goContent}}
@@ -244,21 +244,21 @@
 {{#required}}
 	/* Required header param: non-pointer Options field, always present. */
 	{
-		styledValue, styledErr := serializeStyledChecked("{{baseName}}", options.{{nameInPascalCase}}, "header", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+		styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "header", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 		if styledErr != nil {
 			return nil, styledErr
 		}
-		headerParams["{{baseName}}"] = fmt.Sprintf("%v", styledValue)
+		headerParams["{{{vendorExtensions.wireLiteral}}}"] = fmt.Sprintf("%v", styledValue)
 	}
 {{/required}}
 {{^required}}
 	if options != nil && options.{{nameInPascalCase}} != nil {
 		{
-			styledValue, styledErr := serializeStyledChecked("{{baseName}}", options.{{nameInPascalCase}}, "header", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "header", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			headerParams["{{baseName}}"] = fmt.Sprintf("%v", styledValue)
+			headerParams["{{{vendorExtensions.wireLiteral}}}"] = fmt.Sprintf("%v", styledValue)
 		}
 	}
 {{/required}}
@@ -273,7 +273,7 @@
 	 * name=value pairs by cookiePairs, which applies the same RFC 6265
 	 * cookie-octet check to every item, key and value. */
 	{
-		pairs, pairsErr := cookiePairs("{{baseName}}", options.{{nameInPascalCase}}, {{isExplode}})
+		pairs, pairsErr := cookiePairs("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, {{isExplode}})
 		if pairsErr != nil {
 			return nil, pairsErr
 		}
@@ -303,7 +303,7 @@
 {{/vendorExtensions.goContent}}
 {{^vendorExtensions.goContent}}
 		{
-			styledValue, styledErr := serializeStyledChecked("{{baseName}}", options.{{nameInPascalCase}}, "cookie", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -311,9 +311,9 @@
 		}
 {{/vendorExtensions.goContent}}
 		if !isValidCookieValue(cookieValue) {
-			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{baseName}}")
+			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
 		}
-		cookieParts = append(cookieParts, fmt.Sprintf("{{baseName}}=%s", cookieValue))
+		cookieParts = append(cookieParts, fmt.Sprintf("{{{vendorExtensions.wireLiteral}}}=%s", cookieValue))
 	}
 {{/vendorExtensions.param.cookieStyle}}
 {{/required}}
@@ -324,7 +324,7 @@
 		 * name=value pairs by cookiePairs, which applies the same RFC 6265
 		 * cookie-octet check to every item, key and value. */
 		{
-			pairs, pairsErr := cookiePairs("{{baseName}}", options.{{nameInPascalCase}}, {{isExplode}})
+			pairs, pairsErr := cookiePairs("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, {{isExplode}})
 			if pairsErr != nil {
 				return nil, pairsErr
 			}
@@ -349,7 +349,7 @@
 {{/vendorExtensions.goContent}}
 {{^vendorExtensions.goContent}}
 		{
-			styledValue, styledErr := serializeStyledChecked("{{baseName}}", options.{{nameInPascalCase}}, "cookie", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "cookie", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
@@ -357,9 +357,9 @@
 		}
 {{/vendorExtensions.goContent}}
 		if !isValidCookieValue(cookieValue) {
-			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{baseName}}")
+			return nil, fmt.Errorf("%w: cookie value for '%s' contains characters forbidden by RFC 6265", ErrInvalidCookie, "{{{vendorExtensions.wireLiteral}}}")
 		}
-		cookieParts = append(cookieParts, fmt.Sprintf("{{baseName}}=%s", cookieValue))
+		cookieParts = append(cookieParts, fmt.Sprintf("{{{vendorExtensions.wireLiteral}}}=%s", cookieValue))
 {{/vendorExtensions.param.cookieStyle}}
 	}
 {{/required}}
@@ -379,21 +379,21 @@
 			/* The field's Encoding Object declares style or explode: the value is
 			 * styled exactly as a query parameter, and the form encoder writes the
 			 * result (a joined string, or a list that repeats the key). */
-			styledValue, styledErr := serializeStyledChecked("{{baseName}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+			styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 			if styledErr != nil {
 				return nil, styledErr
 			}
-			formBody["{{baseName}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}})
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}})
 		}
 {{/vendorExtensions.param.formStyled}}
 {{^vendorExtensions.param.formStyled}}
-		formBody["{{baseName}}"] = {{#vendorExtensions.param.partEncoded}}newEncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, "{{#vendorExtensions.param.partContentType}}{{{.}}}{{/vendorExtensions.param.partContentType}}"{{#vendorExtensions.param.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.param.partHeaders}}){{/vendorExtensions.param.partEncoded}}
+		formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}newEncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, "{{#vendorExtensions.param.partContentType}}{{{.}}}{{/vendorExtensions.param.partContentType}}"{{#vendorExtensions.param.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.param.partHeaders}}){{/vendorExtensions.param.partEncoded}}
 {{/vendorExtensions.param.formStyled}}
 {{/required}}
 {{^required}}
 {{#isFile}}
 		if options.{{nameInPascalCase}} != nil {
-			formBody["{{baseName}}"] = {{#vendorExtensions.param.partEncoded}}newEncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, "{{#vendorExtensions.param.partContentType}}{{{.}}}{{/vendorExtensions.param.partContentType}}"{{#vendorExtensions.param.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.param.partHeaders}}){{/vendorExtensions.param.partEncoded}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}newEncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}options.{{nameInPascalCase}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, "{{#vendorExtensions.param.partContentType}}{{{.}}}{{/vendorExtensions.param.partContentType}}"{{#vendorExtensions.param.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.param.partHeaders}}){{/vendorExtensions.param.partEncoded}}
 		}
 {{/isFile}}
 {{^isFile}}
@@ -403,15 +403,15 @@
 				/* The field's Encoding Object declares style or explode: the value is
 				 * styled exactly as a query parameter, and the form encoder writes the
 				 * result (a joined string, or a list that repeats the key). */
-				styledValue, styledErr := serializeStyledChecked("{{baseName}}", *options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
+				styledValue, styledErr := serializeStyledChecked("{{{vendorExtensions.wireLiteral}}}", *options.{{nameInPascalCase}}, "query", "{{{dataType}}}", "", "{{style}}", {{isExplode}})
 				if styledErr != nil {
 					return nil, styledErr
 				}
-				formBody["{{baseName}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}})
+				formBody["{{{vendorExtensions.wireLiteral}}}"] = maybeAllowReserved(styledValue, {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}})
 			}
 {{/vendorExtensions.param.formStyled}}
 {{^vendorExtensions.param.formStyled}}
-			formBody["{{baseName}}"] = {{#vendorExtensions.param.partEncoded}}newEncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}*options.{{nameInPascalCase}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, "{{#vendorExtensions.param.partContentType}}{{{.}}}{{/vendorExtensions.param.partContentType}}"{{#vendorExtensions.param.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.param.partHeaders}}){{/vendorExtensions.param.partEncoded}}
+			formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}newEncodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}*options.{{nameInPascalCase}}{{#vendorExtensions.param.formAllowReserved}}, true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, "{{#vendorExtensions.param.partContentType}}{{{.}}}{{/vendorExtensions.param.partContentType}}"{{#vendorExtensions.param.partHeaders}}, [2]string{"{{{name}}}", "{{{value}}}"}{{/vendorExtensions.param.partHeaders}}){{/vendorExtensions.param.partEncoded}}
 {{/vendorExtensions.param.formStyled}}
 		}
 {{/isFile}}

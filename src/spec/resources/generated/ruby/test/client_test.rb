@@ -161,10 +161,12 @@ describe 'Client' do
     client = Petstore::Client::Petstore.new(authenticator)
 
     _(client.adoptions).wont_be_nil
+    _(client.documents).wont_be_nil
     _(client.health).wont_be_nil
     _(client.pet).wont_be_nil
     _(client.problems).wont_be_nil
     _(client.store).wont_be_nil
+    _(client.tasks).wont_be_nil
   end
 
   # The layout Zeitwerk expects, checked without Zeitwerk: every file under
@@ -511,6 +513,13 @@ describe 'Client' do
     _(listed).must_include 'upload_adoption_contract_with_http_info'
     _(group).must_respond_to :upload_adoption_contract
     _(group).must_respond_to :upload_adoption_contract_with_http_info
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'documents_api.rbs')).fetch(0))
+    listed = interface_methods(source, '_DocumentsApiInterface')
+    group = Petstore::Client::Api::DocumentsApi.new(nil, TEST_CONFIGURATION)
+    _(listed).must_include 'search_documents'
+    _(listed).must_include 'search_documents_with_http_info'
+    _(group).must_respond_to :search_documents
+    _(group).must_respond_to :search_documents_with_http_info
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'health_api.rbs')).fetch(0))
     listed = interface_methods(source, '_HealthApiInterface')
     group = Petstore::Client::Api::HealthApi.new(nil, TEST_CONFIGURATION)
@@ -681,6 +690,10 @@ describe 'Client' do
     _(listed).must_include 'schedule_pet_reminder_with_http_info'
     _(group).must_respond_to :schedule_pet_reminder
     _(group).must_respond_to :schedule_pet_reminder_with_http_info
+    _(listed).must_include 'search_pets_by_owner'
+    _(listed).must_include 'search_pets_by_owner_with_http_info'
+    _(group).must_respond_to :search_pets_by_owner
+    _(group).must_respond_to :search_pets_by_owner_with_http_info
     _(listed).must_include 'set_pet_avatar'
     _(listed).must_include 'set_pet_avatar_with_http_info'
     _(group).must_respond_to :set_pet_avatar
@@ -875,6 +888,13 @@ describe 'Client' do
     _(group).must_respond_to :watch_order_envelopes_stream
     _(listed).must_include 'watch_orders_stream'
     _(group).must_respond_to :watch_orders_stream
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'tasks_api.rbs')).fetch(0))
+    listed = interface_methods(source, '_TasksApiInterface')
+    group = Petstore::Client::Api::TasksApi.new(nil, TEST_CONFIGURATION)
+    _(listed).must_include 'get_current_task'
+    _(listed).must_include 'get_current_task_with_http_info'
+    _(group).must_respond_to :get_current_task
+    _(group).must_respond_to :get_current_task_with_http_info
   end
 
   # bhv: mocking002
@@ -882,6 +902,9 @@ describe 'Client' do
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'adoptions_api.rbs')).fetch(0))
     _(interface_methods(source, '_AdoptionsApiInterface'))
       .must_equal Petstore::Client::Api::AdoptionsApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'documents_api.rbs')).fetch(0))
+    _(interface_methods(source, '_DocumentsApiInterface'))
+      .must_equal Petstore::Client::Api::DocumentsApi.public_instance_methods(false).map(&:to_s).sort
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'health_api.rbs')).fetch(0))
     _(interface_methods(source, '_HealthApiInterface'))
       .must_equal Petstore::Client::Api::HealthApi.public_instance_methods(false).map(&:to_s).sort
@@ -894,6 +917,9 @@ describe 'Client' do
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'store_api.rbs')).fetch(0))
     _(interface_methods(source, '_StoreApiInterface'))
       .must_equal Petstore::Client::Api::StoreApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'tasks_api.rbs')).fetch(0))
+    _(interface_methods(source, '_TasksApiInterface'))
+      .must_equal Petstore::Client::Api::TasksApi.public_instance_methods(false).map(&:to_s).sort
   end
 
   # bhv: mocking007
@@ -906,6 +932,9 @@ describe 'Client' do
     _(listed).must_include 'adoptions'
     _(source).must_include 'def adoptions: () -> Api::_AdoptionsApiInterface'
     _(client).must_respond_to :adoptions
+    _(listed).must_include 'documents'
+    _(source).must_include 'def documents: () -> Api::_DocumentsApiInterface'
+    _(client).must_respond_to :documents
     _(listed).must_include 'health'
     _(source).must_include 'def health: () -> Api::_HealthApiInterface'
     _(client).must_respond_to :health
@@ -918,6 +947,9 @@ describe 'Client' do
     _(listed).must_include 'store'
     _(source).must_include 'def store: () -> Api::_StoreApiInterface'
     _(client).must_respond_to :store
+    _(listed).must_include 'tasks'
+    _(source).must_include 'def tasks: () -> Api::_TasksApiInterface'
+    _(client).must_respond_to :tasks
     _(listed).must_include 'close'
     _(client).must_respond_to :close
   end
@@ -925,9 +957,9 @@ describe 'Client' do
   # bhv: mocking008
   it 'a fake client built from fake groups never opens a connection and closing it does not fail' do
     closed = 0
-    fake = Struct.new(:adoptions, :health, :pet, :problems, :store, :closer) do
+    fake = Struct.new(:adoptions, :documents, :health, :pet, :problems, :store, :tasks, :closer) do
       define_method(:close) { closer.call }
-    end.new(Object.new, Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
+    end.new(Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
 
     fake.close
     fake.close

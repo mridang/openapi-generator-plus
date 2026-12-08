@@ -8,6 +8,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.media.ArraySchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -37,6 +38,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Comparator;
+import com.fasterxml.jackson.databind.JsonNode;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -47,6 +49,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.net.URI;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -140,13 +143,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
-     * Raises the YAML code-point limit swagger-parser reads, unless the user set one already. The
-     * parser reads it when a document is loaded, and a generator is always constructed before its
-     * spec is loaded, so the class initialiser runs in time.
+     * Raises the YAML code-point limit swagger-parser reads, unless the user set one already.
+     * swagger-parser copies the property into a static options object once, when its
+     * DeserializationUtils class loads, so a spec parsed before this class loads would freeze the
+     * 3 MB default. The live options object is therefore raised too, not only the property.
      */
     static void raiseYamlCodePointLimit() {
         if (System.getProperty(MAX_YAML_CODE_POINTS) == null) {
             System.setProperty(MAX_YAML_CODE_POINTS, MAX_YAML_CODE_POINTS_VALUE);
+            io.swagger.v3.parser.util.DeserializationUtils.getOptions()
+                    .setMaxYamlCodePoints(Integer.valueOf(MAX_YAML_CODE_POINTS_VALUE));
         }
     }
 
@@ -612,8 +618,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
-    private static final Pattern PEP440_PATTERN =
-            Pattern.compile("\\d+(\\.\\d+)*((a|b|rc)\\d+)?(\\.post\\d+)?(\\.dev\\d+)?");
     private static final Pattern MAVEN_PATTERN = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._+-]*");
 
     /** Whether a version is a semantic version (semver.org), as npm, pub, Cargo, SwiftPM, Hex and NuGet read it. */
@@ -643,7 +647,47 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** Whether a version is a PEP 440 public version, as PyPI reads it. */
     public static boolean isPep440(final String version) {
-        return PEP440_PATTERN.matcher(version).matches();
+        int pos = digitsEnd(version, 0);
+        if (pos == 0) {
+            return false;
+        }
+        while (pos + 1 < version.length() && version.charAt(pos) == '.' && isAsciiDigit(version.charAt(pos + 1))) {
+            pos = digitsEnd(version, pos + 1);
+        }
+        if (version.startsWith("rc", pos) || version.startsWith("a", pos) || version.startsWith("b", pos)) {
+            final int letters = version.startsWith("rc", pos) ? 2 : 1;
+            final int end = digitsEnd(version, pos + letters);
+            if (end == pos + letters) {
+                return false;
+            }
+            pos = end;
+        }
+        for (final String segment : new String[] {".post", ".dev"}) {
+            if (version.startsWith(segment, pos)) {
+                final int end = digitsEnd(version, pos + segment.length());
+                if (end == pos + segment.length()) {
+                    return false;
+                }
+                pos = end;
+            }
+        }
+        return pos == version.length();
+    }
+
+    /**
+     * The index just past the run of ASCII digits that starts at {@code from}; {@code from} itself when
+     * there is none. A linear scan, so PEP 440 checks a long version without recursing per segment.
+     */
+    private static int digitsEnd(final String text, final int from) {
+        int i = from;
+        while (i < text.length() && isAsciiDigit(text.charAt(i))) {
+            i++;
+        }
+        return i;
+    }
+
+    private static boolean isAsciiDigit(final char c) {
+        return c >= '0' && c <= '9';
     }
 
     /** Whether a version is a Maven version string, as a Maven or Gradle artifact takes it. */
@@ -730,6 +774,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void processOpts() {
+        sdkOwnNameCache = null;
         final List<String> mappings = unsupportedMappings();
         if (!mappings.isEmpty()) {
             LOGGER.warn(UNSUPPORTED_MAPPINGS_WARNING, String.join(", ", mappings));
@@ -746,6 +791,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     Boolean.parseBoolean(additionalProperties.get("generateTests").toString());
         }
         additionalProperties.put("generateTests", generateTests);
+        additionalProperties.put("builtin", builtinSpellings(Set.of()));
 
         if (additionalProperties.containsKey("generateUnitTests")) {
             generateUnitTests =
@@ -1068,6 +1114,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // <Owner><Property> that the property refers to, as the components above do.
             RawSpecReader.hoistInlineTuples(openAPI.getComponents().getSchemas(), getInputSpec());
         }
+        // #305: an inline composed property the inliner named after its owner and property must not
+        // overwrite a component the document wrote whose model name it shares (after camel-casing).
+        new io.github.mridang.codegen.rules.DisambiguateCollidingModelNamesRule(
+                RawSpecReader.componentNames(getInputSpec()), this::toModelName)
+                .apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         new NormalizePrefixItemsRule().apply(openAPI, java.util.Collections.emptyMap(), LOGGER);
         // Normalize OAS 3.1 `contentEncoding`/`contentMediaType` onto the OAS
         // 3.0 `format: byte` / `format: binary` machinery the rest of the
@@ -1126,6 +1177,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         registerAuthSupportingFiles();
         generatePerSchemeAuthenticators(openAPI);
         processServers(openAPI);
+        putShadowableBuiltinTypes(openAPI);
         if (generateTests) {
             writeTestFixtures();
         }
@@ -1382,9 +1434,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Call this from {@link #toAuthFilename} in PascalCase languages.
      */
     protected final String pascalAuthFilename(String stem, String extension) {
+        final String recorded = schemePascalStems.get(stem);
+        if (recorded != null) {
+            return recorded + extension;
+        }
         return PASCAL_STEM_LOOKUP.getOrDefault(stem, NamingConvention.PASCAL_CASE.apply(stem))
                 + extension;
     }
+
+    /**
+     * The class name of each per-scheme authenticator, keyed by its snake_case stem. The stem
+     * loses the capitals of an acronym ({@code HTTPBearer} becomes {@code http_bearer}), so
+     * the file is named from the recorded class instead, which the class must match.
+     */
+    private final Map<String, String> schemePascalStems = new HashMap<>();
 
     /**
      * Returns {@code true} if this language should emit a
@@ -2063,6 +2126,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             // Split by directory so each mod.rs declares only its own files.
             (spec.isOAuth() ? perSchemeOAuthModules : perSchemeAuthModules)
                     .add(Map.of("module", stem));
+            schemePascalStems.put(stem, spec.schemeClass() + spec.oauthSuffix() + "Authenticator");
             final String filename = toAuthFilename(stem);
             final String filePath = Path.of(outputFolder, dir, filename).toString();
             writeFile(filePath, code);
@@ -2691,15 +2755,79 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         property.vendorExtensions.put("enumClass", true);
         model.hasEnums = true;
         final CodegenProperty items = property.items;
-        if (!property.isContainer || items == null || items.allowableValues == null
+        final CodegenProperty element = innermostArrayItem(property);
+        if (!property.isContainer || items == null || element == null || element.allowableValues == null
                 || property.enumName == null) {
             return null;
         }
         if (property.allowableValues == null) {
-            property.allowableValues = items.allowableValues;
+            property.allowableValues = element.allowableValues;
         }
         property.isEnum = false;
         return model.classname + property.enumName;
+    }
+
+    /**
+     * The element an array's items chain ends in: the inline enum of an array of arrays of it, or
+     * the items of a plain array. Null when the property has no items.
+     */
+    @Nullable
+    protected static CodegenProperty innermostArrayItem(final CodegenProperty property) {
+        CodegenProperty element = property.items;
+        while (element != null && element.isArray && element.items != null) {
+            element = element.items;
+        }
+        return element;
+    }
+
+    /**
+     * The number of array levels of a property: 1 for an array, 2 for an array of arrays, and so on
+     * down to the first item that is not an array.
+     *
+     * @param property an array property
+     * @return the number of array levels, at least 1
+     */
+    protected static int arrayLevels(final CodegenProperty property) {
+        int levels = 1;
+        CodegenProperty item = property.items;
+        while (item != null && item.isArray && item.items != null) {
+            levels++;
+            item = item.items;
+        }
+        return levels;
+    }
+
+    /**
+     * The type of an array of an inline enum, with one container for each array level. The
+     * enum class {@code enumType} is wrapped by {@code inner} once for every level below the
+     * outermost, and by {@code outer} for the outermost, so an array of arrays of the enum keeps
+     * both levels and no language flattens it into one. Each nested array item takes the type of
+     * its own level, so a codec that reads the items reads the same nesting. Call it with the enum
+     * class {@link #markInlineEnumArray} returned.
+     *
+     * @param property the array property, whose items chain holds the enum
+     * @param enumType the enum class the model declares
+     * @param outer wraps the outermost level, which may be a set or a list
+     * @param inner wraps every nested level
+     * @return the nested container type
+     */
+    protected final String inlineEnumArrayType(
+            final CodegenProperty property,
+            final String enumType,
+            final UnaryOperator<String> outer,
+            final UnaryOperator<String> inner) {
+        final List<CodegenProperty> nested = new ArrayList<>();
+        CodegenProperty item = property.items;
+        while (item != null && item.isArray && item.items != null) {
+            nested.add(item);
+            item = item.items;
+        }
+        String type = enumType;
+        for (int i = nested.size() - 1; i >= 0; i--) {
+            type = inner.apply(type);
+            nested.get(i).dataType = type;
+        }
+        return outer.apply(type);
     }
 
     /**
@@ -3211,7 +3339,28 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             .orElseGet(this::getMapDefaultValueType);
             return formatMapType(getSchemaType(schema), getMapKeyType(), valueType);
         }
+        if (schema.get$ref() != null) {
+            final String model = toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
+            if (shadowableBuiltinTypes().containsKey(model)) {
+                return qualifiedModelReference(model);
+            }
+        }
         return super.getTypeDeclaration(schema);
+    }
+
+    /**
+     * The spelling a model reference takes when the model's name is a built-in the SDK's own
+     * templates also use (see {@link #shadowableBuiltinTypes()}): a file that imports the built-in's
+     * namespace sees the bare name as ambiguous (C# CS0104 for a model {@code Task}). A language
+     * whose namespaces can clash overrides this to name the model through its package, for example
+     * {@code global::<package>.Models.Task}; the declaration keeps the plain name. The default is the
+     * plain model name.
+     *
+     * @param modelName the model's name, which equals a shadowable built-in
+     * @return the spelling a reference to the model takes in the SDK's code
+     */
+    protected String qualifiedModelReference(final String modelName) {
+        return modelName;
     }
 
     /**
@@ -3381,7 +3530,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 unevaluatedPropertiesFalseSchemas.add(name);
             }
         }
-        final CodegenModel built = super.fromModel(name, schema);
+        final PropertyVarNames enclosingVarNames = propertyVarNames;
+        propertyVarNames = new PropertyVarNames(reservedMemberNames());
+        final CodegenModel built;
+        try {
+            built = super.fromModel(name, schema);
+        } finally {
+            propertyVarNames = enclosingVarNames;
+        }
         if (built != null) {
             populateTypedAdditionalProperties(built, schema);
             markDiscriminatorDefault(name, built);
@@ -3409,6 +3565,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected final boolean isEnumModel(@Nullable String typeName) {
         return typeName != null && enumModelNames.contains(typeName);
+    }
+
+    /**
+     * Whether a complexType is a type expression rather than the name of one class: an inline literal such
+     * as a map of maps ({@code { [key: string]: unknown }}), or a generic. A template that needs a class to
+     * decorate a property with or construct a value from (class-transformer's {@code @Type(() => X)}, or
+     * {@code new X(...)}) must skip such a type, because the expression names no value at run time.
+     *
+     * @param complexType the codegen property's complexType, or null when it has none
+     * @return true when the complexType is set and is not a single identifier
+     */
+    protected static boolean isInlineTypeExpression(@Nullable final String complexType) {
+        return complexType != null && !complexType.matches("[A-Za-z_$][\\w$]*");
     }
 
     /**
@@ -3818,6 +3987,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         (fragment, writer) ->
                                 writer.write(escapeDocCommentLine(singleLineText(fragment.execute()))))
                 .put(
+                        "docTagValue",
+                        (fragment, writer) -> writer.write(docTagValue(fragment.execute())))
+                .put(
                         "doubleQuotedBody",
                         (fragment, writer) -> {
                             final String literal = toDoubleQuotedLiteral(fragment.execute());
@@ -3915,6 +4087,173 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         return out.toString();
+    }
+
+    /**
+     * Renders the text of a doc tag value such as {@code @example}. The text is folded onto one
+     * line and passed through {@link #docComment}, so a comment terminator cannot end the comment.
+     * A language whose tag parser reads a token of its own (a path, a type) overrides this to
+     * quote a value that is not one plain token.
+     *
+     * @param text the raw value, or {@code null}
+     * @return the value as it is written after the tag
+     */
+    protected String docTagValue(@Nullable String text) {
+        return docComment(text == null ? null : singleLineText(text));
+    }
+
+    /**
+     * The spelling of an array in a documentation type. The language writes its own generic or
+     * suffix here; a template never builds one.
+     *
+     * @param item the documentation type of the items
+     * @param container the native data type of the array, which names a set where the language
+     *     keeps one apart from a list
+     * @param parameter whether the type documents an Options-class field, whose native type is a plain
+     *     array; a property, or a path or body parameter, is documented with its collection class
+     * @return the documentation type of an array of {@code item}
+     */
+    protected String docArrayType(String item, @Nullable String container, boolean parameter) {
+        return "Array<" + item + ">";
+    }
+
+    /**
+     * The spelling of a map in a documentation type.
+     *
+     * @param value the documentation type of the values
+     * @param parameter whether the type documents an Options-class field (see
+     *     {@link #docArrayType(String, String, boolean)})
+     * @return the documentation type of a map of {@code value}
+     */
+    protected String docMapType(String value, boolean parameter) {
+        return "Map<string, " + value + ">";
+    }
+
+    /**
+     * The documentation type of a map value that no schema types, a free-form map's value. The
+     * default is {@code mixed}; a language whose documentation type language has another spelling
+     * for "any value" (Ruby's RBS writes {@code untyped}) overrides it.
+     *
+     * @return the documentation type of an untyped value
+     */
+    protected String docUntypedValueType() {
+        return "mixed";
+    }
+
+    /**
+     * The spelling of a scalar, model or enum leaf in a documentation type.
+     *
+     * @param dataType the leaf's data type, as the shared pass resolved it
+     * @param vendorExtensions the leaf's extensions; a language may read a spelling it recorded
+     * @return the documentation type of the leaf
+     */
+    protected String docLeafType(@Nullable String dataType, Map<String, Object> vendorExtensions) {
+        return dataType == null ? "mixed" : dataType;
+    }
+
+    /**
+     * Computes and records the documentation type of a property, recursing through its items. The
+     * result is stored once as {@code vendorExtensions.docType}; templates print that value and
+     * never build a container spelling of their own.
+     *
+     * @param property a property, or an item of one
+     * @param parameter whether the property documents an Options-class field (see
+     *     {@link #docArrayType(String, String, boolean)}); a model property passes {@code false}
+     * @return the documentation type
+     */
+    protected final String computeDocType(final CodegenProperty property, final boolean parameter) {
+        if (property.vendorExtensions == null) {
+            property.vendorExtensions = new HashMap<>();
+        }
+        final String doc;
+        if (property.isArray && property.items != null) {
+            doc = docArrayType(computeDocType(property.items, parameter), property.dataType, parameter);
+        } else if (property.isMap && property.items != null) {
+            final CodegenProperty value = mapValueOf(property);
+            doc = docMapType(value == null ? docUntypedValueType() : computeDocType(value, parameter), parameter);
+        } else {
+            doc = docLeafType(property.dataType, property.vendorExtensions);
+        }
+        property.vendorExtensions.put("docType", doc);
+        return doc;
+    }
+
+    /**
+     * Computes and records the documentation type of a parameter, recursing through its items.
+     *
+     * @param parameter the parameter
+     * @param parameterFieldType whether the parameter is an Options field (see {@link #computeDocType(CodegenProperty, boolean)})
+     */
+    protected final void computeDocType(final CodegenParameter parameter, final boolean parameterFieldType) {
+        if (parameter.vendorExtensions == null) {
+            parameter.vendorExtensions = new HashMap<>();
+        }
+        final String doc;
+        if (parameter.isArray && parameter.items != null) {
+            doc = docArrayType(
+                    computeDocType(parameter.items, parameterFieldType), parameter.dataType, parameterFieldType);
+        } else if (parameter.isMap) {
+            final CodegenProperty value = mapValueOf(parameter);
+            doc = docMapType(
+                    value == null ? docUntypedValueType() : computeDocType(value, parameterFieldType), parameterFieldType);
+        } else {
+            doc = docLeafType(parameter.dataType, parameter.vendorExtensions);
+        }
+        parameter.vendorExtensions.put("docType", doc);
+    }
+
+    /**
+     * The value schema of a map property. openapi-generator puts it on {@code items}, or, for a
+     * deepObject parameter, one level deeper on {@code items.additionalProperties}.
+     */
+    @Nullable
+    private static CodegenProperty mapValueOf(final CodegenProperty map) {
+        if (map.additionalProperties != null) {
+            return map.additionalProperties;
+        }
+        if (map.items != null && map.items.additionalProperties != null) {
+            return map.items.additionalProperties;
+        }
+        return map.items;
+    }
+
+    /**
+     * Computes the documentation type of every parameter of an operation. A path, body or all-
+     * parameters entry is documented as a property is; a parameter of the Options class (query,
+     * header, form and cookie) is documented with the plain array its native type is. The lists
+     * hold distinct copies, so the two spellings never meet on one object.
+     */
+    private void computeDocTypesOfParameters(final CodegenOperation op) {
+        for (final List<CodegenParameter> params : Arrays.asList(op.allParams, op.pathParams)) {
+            if (params != null) {
+                for (final CodegenParameter p : params) {
+                    computeDocType(p, false);
+                }
+            }
+        }
+        if (op.bodyParam != null) {
+            computeDocType(op.bodyParam, false);
+        }
+        for (final List<CodegenParameter> params :
+                Arrays.asList(op.queryParams, op.headerParams, op.formParams, op.cookieParams)) {
+            if (params != null) {
+                for (final CodegenParameter p : params) {
+                    computeDocType(p, true);
+                }
+            }
+        }
+    }
+
+    /** The value schema of a map parameter, located as {@link #mapValueOf(CodegenProperty)} does. */
+    @Nullable
+    private static CodegenProperty mapValueOf(final CodegenParameter map) {
+        if (map.additionalProperties != null) {
+            return map.additionalProperties;
+        }
+        if (map.items != null && map.items.additionalProperties != null) {
+            return map.items.additionalProperties;
+        }
+        return map.items;
     }
 
     /**
@@ -4125,9 +4464,63 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /**
+     * Gives a property its own items chain before any language post-processes it. A model that
+     * an allOf {@code $ref} flattens holds a copy of each property of the model it extends, and
+     * the copy shares the {@code items} object with the original. A language that writes the
+     * items' type (an inline enum's name, a decimal) would then write it for every model holding
+     * the copy, and the last model visited would name the items for all of them (#309).
+     */
+    private static void ownItems(final CodegenProperty property) {
+        if (property.items != null) {
+            property.items = property.items.clone();
+            ownItems(property.items);
+        }
+    }
+
+    /**
+     * Gives every copy of a property in one model the items chain of the copy a language post-processes:
+     * the {@code vars} copy, else the first copy in {@code allVars}, {@code requiredVars} or
+     * {@code optionalVars}. A language's {@code postProcessModelProperty} runs on that copy only, so a
+     * template that prints the constructor's copy ({@code optionalVars}, {@code requiredVars}) would
+     * otherwise read the items it had before the language named them (an inline enum's name, a PHP
+     * qualified name). Each copy takes its own clone, so no two lists share an items object (#309, D269).
+     *
+     * @param model the model whose property copies are aligned
+     */
+    @SuppressWarnings("ReferenceEquality")
+    private static void shareItemsWithinModel(final CodegenModel model) {
+        final List<List<CodegenProperty>> lists =
+                Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars);
+        final Map<String, CodegenProperty> source = new HashMap<>();
+        for (final List<CodegenProperty> list : lists) {
+            if (list != null) {
+                for (final CodegenProperty prop : list) {
+                    if (prop.baseName != null) {
+                        source.putIfAbsent(prop.baseName, prop);
+                    }
+                }
+            }
+        }
+        for (final List<CodegenProperty> list : lists) {
+            if (list == null) {
+                continue;
+            }
+            for (final CodegenProperty copy : list) {
+                final CodegenProperty origin = copy.baseName == null ? null : source.get(copy.baseName);
+                if (origin == null || origin == copy || origin.items == null || copy.items == origin.items) {
+                    continue;
+                }
+                copy.items = origin.items;
+                ownItems(copy);
+            }
+        }
+    }
+
     @Override
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
+        ownItems(property);
 
         // Unique-item array → set type replacement
         applyUniqueItemsSetType(property);
@@ -4267,6 +4660,87 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toModelName(String name) {
+        final String unique = uniqueModelNames.get(name);
+        return unique != null ? unique : baseModelName(name);
+    }
+
+    /**
+     * The class name of each schema key of the document, made unique without regard to case. Two
+     * schemas named Status and status are both the class Status, and openapi-generator only numbers
+     * the file ({@code Status0.java} holding class Status), so the class name itself is numbered
+     * here: Status, Status2. Filled once per document by preprocessOpenAPI.
+     */
+    private Map<String, String> uniqueModelNames = Map.of();
+
+    /**
+     * A component array or map whose items or values are an inline enum has no model of its own,
+     * so no enum class was declared where the container is used: Java wrote Map&lt;String, InnerEnum&gt;
+     * with no InnerEnum anywhere. Such an enum is moved to a component named after the container
+     * ({@code <Component>Item} for an array item, {@code <Component>Value} for a map value, one suffix
+     * per level), and the container refers to it, so every language generates one enum with a name.
+     *
+     * @param schemas the document's component schemas, changed in place
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void liftInlineEnumsOfComponentContainers(final Map<String, Schema> schemas) {
+        for (final String key : new ArrayList<>(schemas.keySet())) {
+            final Schema container = schemas.get(key);
+            if (container != null) {
+                liftChildren(schemas, key, container, "");
+            }
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void liftChildren(
+            final Map<String, Schema> schemas, final String owner, final Schema container, final String suffix) {
+        if (container instanceof ArraySchema && ((ArraySchema) container).getItems() != null) {
+            final Schema items = ((ArraySchema) container).getItems();
+            ((ArraySchema) container).setItems(liftChild(schemas, owner, items, suffix + "Item"));
+        } else if (container.getAdditionalProperties() instanceof Schema) {
+            final Schema values = (Schema) container.getAdditionalProperties();
+            container.setAdditionalProperties(liftChild(schemas, owner, values, suffix + "Value"));
+        }
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Schema liftChild(
+            final Map<String, Schema> schemas, final String owner, final Schema child, final String suffix) {
+        if (child.get$ref() == null && child.getEnum() != null && !child.getEnum().isEmpty()) {
+            String name = owner + suffix;
+            for (int n = 2; schemas.containsKey(name); n++) {
+                name = owner + suffix + n;
+            }
+            schemas.put(name, child);
+            return new Schema().$ref("#/components/schemas/" + name);
+        }
+        liftChildren(schemas, owner, child, suffix);
+        return child;
+    }
+
+    /**
+     * Assigns each schema key its class name, numbered when an earlier key already has it (case
+     * folded). A key that does not collide keeps its name.
+     *
+     * @param schemaKeys the document's schema keys, in document order
+     */
+    void assignUniqueModelNames(final Collection<String> schemaKeys) {
+        final Map<String, String> assigned = new HashMap<>();
+        final Set<String> taken = new HashSet<>();
+        for (final String key : schemaKeys) {
+            final String base = baseModelName(key);
+            String unique = base;
+            for (int n = 2; taken.contains(caseFolded(unique)); n++) {
+                unique = base + n;
+            }
+            taken.add(caseFolded(unique));
+            assigned.put(key, unique);
+        }
+        uniqueModelNames = Map.copyOf(assigned);
+    }
+
+    /** The class name of a schema name before any numbering for a clash with another schema. */
+    private String baseModelName(String name) {
         for (final String[] rule : getModelNameSanitizationRules()) {
             name = name.replaceAll(rule[0], rule[1]);
         }
@@ -4282,6 +4756,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (!collisionPrefix.isEmpty() && languageSpecificPrimitives.contains(cased)) {
             return collisionPrefix + cased;
         }
+        if (allSdkOwnTypeNames().contains(cased)) {
+            return cased + SDK_TYPE_CLASH_SUFFIX;
+        }
         return cased;
     }
 
@@ -4296,12 +4773,74 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toVarName(String name) {
-        name = digitLeadingFallback(sanitizeName(name));
-        name = applyVarNameCasing(name);
-        if (shouldEscapeReservedVarName(name)) {
-            name = escapeReservedWord(name);
+        final String cased = casedVarName(name);
+        if (propertyVarNames == null || !namingProperty) {
+            return cased;
         }
-        return name;
+        // One-shot: the first name a property asks for is the property's own name; any later
+        // name in the same build (an inline enum, a default) is not a property and is not registered.
+        namingProperty = false;
+        return propertyVarNames.assign(name, cased);
+    }
+
+    /** The variable name of {@code name} before any collision within its model is resolved. */
+    private String casedVarName(String name) {
+        String result = digitLeadingFallback(sanitizeName(name));
+        result = applyVarNameCasing(result);
+        if (shouldEscapeReservedVarName(result)) {
+            result = escapeReservedWord(result);
+        }
+        return result;
+    }
+
+    /**
+     * The variable names of the model whose properties are being built. Two wire names that
+     * become the same identifier (C# {@code Name} and {@code name}, PHP {@code End} and
+     * {@code end}, Rust {@code name} and {@code Name}) would declare one member twice, so the
+     * later one takes the next free suffix. The wire name is kept by the property's baseName, and
+     * a name that does not collide is unchanged.
+     */
+    @Nullable private PropertyVarNames propertyVarNames;
+
+    /** True only while a property's own name is being built (the first name it asks for). */
+    private boolean namingProperty;
+
+    /** How many {@code fromProperty} calls are open, so the outermost one is the model property. */
+    private int propertyDepth;
+
+    /**
+     * The member names a model already has from the language's own methods, so a property of the
+     * same name takes a suffix. The default is none; Go's model struct has a String method that a
+     * field of the same name would collide with.
+     */
+    protected Set<String> reservedMemberNames() {
+        return Set.of();
+    }
+
+    /** Resolves the identifiers of one model's properties, unique without regard to case. */
+    static final class PropertyVarNames {
+        private final Map<String, String> byWireName = new HashMap<>();
+        private final Set<String> taken = new HashSet<>();
+
+        PropertyVarNames(Set<String> reserved) {
+            for (final String name : reserved) {
+                taken.add(name.toLowerCase(Locale.ROOT));
+            }
+        }
+
+        String assign(String wireName, String cased) {
+            final String known = byWireName.get(wireName);
+            if (known != null) {
+                return known;
+            }
+            String unique = cased;
+            for (int n = 2; taken.contains(unique.toLowerCase(Locale.ROOT)); n++) {
+                unique = cased + n;
+            }
+            taken.add(unique.toLowerCase(Locale.ROOT));
+            byWireName.put(wireName, unique);
+            return unique;
+        }
     }
 
     /**
@@ -4397,6 +4936,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public String toModelFilename(String name) {
         final NamingConvention fc = getFilenameCasing();
         return fc != null ? fc.apply(toModelName(name)) : toModelName(name);
+    }
+
+    /**
+     * The model file of a schema: the file is named after the class the schema's name maps to. The
+     * openapi-generator default numbers the file name by its own case-insensitive count of the
+     * schema key, which need not agree with the class, so a file and the class it holds drifted
+     * apart (Status0.java holding class Status2). The class names are already unique without regard
+     * to case, so the file name needs no counter.
+     */
+    @Override
+    public String modelFilename(String templateName, String modelName) {
+        final String suffix = modelTemplateFiles().get(templateName);
+        return modelFileFolder() + File.separator + toModelFilename(modelName) + suffix;
+    }
+
+    @Override
+    public String modelFilename(String templateName, String modelName, String outputDir) {
+        final String suffix = modelTemplateFiles().get(templateName);
+        return outputDir + File.separator + toModelFilename(modelName) + suffix;
     }
 
     /**
@@ -4886,7 +5444,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Renames, in declaration order, every entry whose {@code key} value
      * repeats an earlier entry's, appending {@code _<n>} (or {@code <n>}
      * when the name has no underscore) with the smallest {@code n >= 2}
-     * that is still free.
+     * that is still free. The comparison ignores case: {@code ASC} and
+     * {@code Asc} are one name for the purpose of this check, because
+     * case-insensitive compilers and analysers (C# CA1708, Windows and
+     * macOS file systems) treat them as the same identifier. Wire values
+     * are untouched.
      *
      * @param entries the enum entries, mutated in place
      * @param key the map key holding the constant name
@@ -4897,7 +5459,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map<String, ?> entry : entries) {
             final Object current = entry.get(key);
             if (current != null) {
-                taken.add(String.valueOf(current));
+                taken.add(caseFolded(String.valueOf(current)));
             }
         }
         final Set<String> seen = new HashSet<>();
@@ -4907,18 +5469,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 continue;
             }
             final String name = String.valueOf(current);
-            if (seen.add(name)) {
+            if (seen.add(caseFolded(name))) {
                 continue;
             }
             final String separator = name.contains("_") ? "_" : "";
             String unique = name;
-            for (int n = 2; taken.contains(unique); n++) {
+            for (int n = 2; taken.contains(caseFolded(unique)); n++) {
                 unique = name + separator + n;
             }
-            taken.add(unique);
-            seen.add(unique);
+            taken.add(caseFolded(unique));
+            seen.add(caseFolded(unique));
             ((Map<String, Object>) entry).put(key, unique);
         }
+    }
+
+    private static String caseFolded(String name) {
+        return name.toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -5357,6 +5923,140 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return "";
     }
 
+    /**
+     * The suffix a model takes when its name equals a type the SDK generates itself (issue #301).
+     * The rule is the same in all twelve languages, so the wire name and the type name stay apart
+     * in every SDK: a schema {@code ClientError} is the model {@code ClientErrorModel}.
+     */
+    static final String SDK_TYPE_CLASH_SUFFIX = "Model";
+
+    /**
+     * The type names a language's SDK generates beyond the shared set, such as a configuration or a
+     * base API class that the language fixes. A language overrides this and adds to the result of
+     * {@code super}; a model whose PascalCase name is in the set gets {@link #SDK_TYPE_CLASH_SUFFIX}.
+     *
+     * @return the extra type names the language's SDK declares, empty by default
+     */
+    protected Set<String> sdkOwnTypeNames() {
+        return Set.of();
+    }
+
+    /**
+     * The built-in type names the SDK's own templates use that a model of the same name would
+     * shadow (issue #300), each mapped to the qualified spelling that always names the built-in,
+     * for example {@code Task} to {@code global::System.Threading.Tasks.Task}. A language overrides
+     * this; the default is empty. Templates print {@code {{builtin.<Name>}}}, which is computed once
+     * per run by {@link #putShadowableBuiltinTypes}: the plain name when no generated model has that
+     * name, the qualified spelling when one does. A template never decides between the two.
+     *
+     * @return the built-in simple name to its qualified spelling
+     */
+    protected Map<String, String> shadowableBuiltinTypes() {
+        return Map.of();
+    }
+
+    /**
+     * Whether {@code {{builtin.<Name>}}} always prints the qualified spelling, even when no model
+     * shadows the built-in. A language whose qualified form is a prefixed import (Dart's
+     * {@code import 'dart:io' as io}) cannot switch between the two spellings per file, so it
+     * overrides this to return {@code true}.
+     *
+     * @return {@code true} to print the qualified spelling unconditionally
+     */
+    protected boolean alwaysQualifyBuiltinTypes() {
+        return false;
+    }
+
+    /**
+     * Computes the {@code builtin} template map from {@link #shadowableBuiltinTypes()}: each built-in
+     * name maps to its plain name, or to its qualified spelling when a component schema's model name
+     * equals it (or always, see {@link #alwaysQualifyBuiltinTypes()}). Called once at the end of
+     * {@link #processOpenAPI}, when the component names are known.
+     */
+    private void putShadowableBuiltinTypes(OpenAPI openAPI) {
+        final Set<String> modelNames = new HashSet<>();
+        if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
+            for (final String schemaName : openAPI.getComponents().getSchemas().keySet()) {
+                modelNames.add(toModelName(schemaName));
+            }
+        }
+        additionalProperties.put("builtin", builtinSpellings(modelNames));
+    }
+
+    /**
+     * The spelling each built-in name prints, given the model names of the run: the qualified form
+     * when a model has the name (or always, see {@link #alwaysQualifyBuiltinTypes()}), else the
+     * plain name. {@link #processOpts()} puts it with no models, so every template finds the key.
+     */
+    private Map<String, String> builtinSpellings(Set<String> modelNames) {
+        final Map<String, String> spelled = new TreeMap<>();
+        for (final Map.Entry<String, String> builtin : shadowableBuiltinTypes().entrySet()) {
+            final boolean qualified =
+                    alwaysQualifyBuiltinTypes() || modelNames.contains(builtin.getKey());
+            spelled.put(builtin.getKey(), qualified ? builtin.getValue() : builtin.getKey());
+        }
+        return spelled;
+    }
+
+    /** The shared type names, built on first use after {@link #processOpts()} and then reused. */
+    @Nullable private Set<String> sdkOwnNameCache;
+
+    /**
+     * Every type name the SDK generates, the shared set plus {@link #sdkOwnTypeNames()}. Built once
+     * per generation run, so a schema name is compared against the same set everywhere it is named.
+     *
+     * @return the reserved type names, in PascalCase
+     */
+    private Set<String> allSdkOwnTypeNames() {
+        if (sdkOwnNameCache == null) {
+            final Set<String> names = new HashSet<>(coreSdkOwnTypeNames());
+            names.addAll(sdkOwnTypeNames());
+            sdkOwnNameCache = Set.copyOf(names);
+        }
+        return sdkOwnNameCache;
+    }
+
+    /**
+     * The error suffixes the SDKs use, {@code Error} (most languages) and {@code Exception}. The shared
+     * set takes both, so a model's name never depends on the language: the same schema is
+     * {@code ClientErrorModel} in every SDK, even where only one spelling is a type name there.
+     */
+    private static final List<String> ERROR_SUFFIXES = List.of("Error", "Exception");
+
+    /**
+     * The shared SDK type names, built the same way in every language so the model names agree. The
+     * status class of every stem in {@link ErrorResponses#allStems()} in both spellings, the root error
+     * type from {@code errorPrefix}, the client class and the two OAuth error types every SDK carries.
+     * The C# status class for 501 is named differently ({@code NotImplementedStatusException}, see
+     * {@code BetterCSharpCodegen#statusClassName}); it is listed here so the name is reserved everywhere.
+     * Built from the option values in force, so it is only read once {@link #processOpts()} has run.
+     *
+     * @return the shared type names, in PascalCase
+     */
+    private Set<String> coreSdkOwnTypeNames() {
+        final Set<String> names = new HashSet<>();
+        final String prefix =
+                (String) additionalProperties.getOrDefault("errorPrefix", errorPrefix(DEFAULT_ERROR_PREFIX));
+        for (final String suffix : ERROR_SUFFIXES) {
+            for (final String stem : ErrorResponses.allStems()) {
+                names.add(ErrorResponses.statusClassName(stem, suffix));
+            }
+            names.add(prefix + suffix);
+            names.add("OAuth2Server" + suffix);
+            names.add("OAuth2Token" + suffix);
+        }
+        names.add("NotImplementedStatusException");
+        // The client core classes: dart and swift write a file for each, so a model of the same
+        // name would share the file name and the library's exported name.
+        names.add("ApiClient");
+        names.add("Configuration");
+        // The pagination helpers: dart writes a Page and a Paginator file of its own.
+        names.add("Page");
+        names.add("Paginator");
+        names.add(Objects.toString(additionalProperties.get("clientClassName"), "Client"));
+        return names;
+    }
+
     // =========================================================================
     // Gap 4 — toVarName reserved-word hook
     // =========================================================================
@@ -5387,6 +6087,45 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected Set<String> inheritedMemberNames() {
         return Set.of();
+    }
+
+    /** The suffix a property takes when its name equals the name of the model that holds it (#308). */
+    static final String MEMBER_CLASH_SUFFIX = "Value";
+
+    /**
+     * Whether a property may carry the name of the model that holds it. A language that forbids a
+     * member named like its enclosing type returns {@code false}: C# (CS0542), Swift (a reference to
+     * the type inside its own body resolves to the member) and Dart (the analyzer's
+     * MEMBER_WITH_CLASS_NAME). For those, {@link #fromProperty} renames such a property with
+     * {@link #MEMBER_CLASH_SUFFIX}, so {@code AccessToken} in the model {@code AccessToken} becomes
+     * {@code AccessTokenValue}. The wire name is the property's {@code baseName} and does not change.
+     *
+     * @return {@code true} when a property may share the name of its model, the default
+     */
+    protected boolean memberMayShareTypeName() {
+        return true;
+    }
+
+    /**
+     * Renames a property whose language name equals the class name of the model being built, when
+     * {@link #memberMayShareTypeName()} is {@code false}. Every copy of the property (the {@code vars},
+     * {@code allVars}, {@code requiredVars} and {@code optionalVars} lists) is built from this object,
+     * so the rename reaches all of them.
+     *
+     * @param property the property just built for the model
+     */
+    private void renameMemberNamedLikeItsType(final CodegenProperty property) {
+        if (memberMayShareTypeName() || currentModel.isEmpty() || !currentModel.equals(property.name)) {
+            return;
+        }
+        property.name = property.name + MEMBER_CLASH_SUFFIX;
+        property.nameInCamelCase = withClashSuffix(property.nameInCamelCase);
+        property.nameInPascalCase = withClashSuffix(property.nameInPascalCase);
+    }
+
+    @Nullable
+    private static String withClashSuffix(@Nullable final String cased) {
+        return cased == null ? null : cased + MEMBER_CLASH_SUFFIX;
     }
 
     // =========================================================================
@@ -5443,6 +6182,58 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             value = value.replaceAll(escape[0], escape[1]);
         }
         return value;
+    }
+
+    /**
+     * Returns the escapes a language needs in a string literal that uses its
+     * <em>other</em> quote character (the one {@link #getQuoteChar()} does not
+     * return), as {@code [pattern, replacement]} pairs applied after
+     * {@link #escapeEnumStringValue}. Ruby's double-quoted and PHP's
+     * double-quoted literals interpolate, so they neutralise their sigils here;
+     * the default-quote table is not applied to the other quote. Defaults to none.
+     *
+     * @return ordered list of {@code [pattern, replacement]} pairs
+     */
+    protected List<String[]> getAlternateQuoteEscapes() {
+        return List.of();
+    }
+
+    /**
+     * Escapes the text for the inside of a string literal that uses the given quote
+     * character, so the literal evaluates to exactly the text. Backslashes, control
+     * characters and the language's sigils are escaped by
+     * {@link #escapeEnumStringValue}; the quote character is escaped last. The body is
+     * returned without the surrounding quotes. The default quote uses the language's
+     * own table; the other quote also applies {@link #getAlternateQuoteEscapes()}.
+     *
+     * @param text the unescaped text
+     * @param quote the quote character the literal is written with
+     * @return the escaped literal body
+     */
+    protected final String stringLiteralBody(String text, char quote) {
+        String body = escapeEnumStringValue(text);
+        if (quote != getQuoteChar()) {
+            for (final String[] escape : getAlternateQuoteEscapes()) {
+                body = body.replaceAll(escape[0], escape[1]);
+            }
+        }
+        return escapeQuoteChar(body, quote);
+    }
+
+    /**
+     * Escapes the text for the inside of a string literal written with the language's
+     * default quote character. See {@link #stringLiteralBody(String, char)}.
+     *
+     * @param text the unescaped text
+     * @return the escaped literal body, without quotes
+     */
+    protected final String stringLiteralBody(String text) {
+        return stringLiteralBody(text, getQuoteChar());
+    }
+
+    /** Backslash-escapes every occurrence of the quote character in an already escaped body. */
+    private static String escapeQuoteChar(String body, char quote) {
+        return body.replace(String.valueOf(quote), "\\" + quote);
     }
 
     // =========================================================================
@@ -6642,6 +7433,138 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The name a oneOf or anyOf variant carries in the typed members of its union (#299): the
+     * variant's type with every non-letter and non-digit dropped and each word capitalised, so
+     * {@code Reservation} stays {@code Reservation}, {@code List<string>} becomes
+     * {@code ListString} and {@code [Data]} becomes {@code Data}. A language overrides this for
+     * its own spelling of a composite type; the walker numbers the names that would clash.
+     *
+     * @param variant the variant, with its {@code dataType} set
+     * @return the base name, before any numeric suffix
+     */
+    protected String unionVariantBaseName(final CodegenProperty variant) {
+        final String type = variant.dataType == null ? "" : variant.dataType;
+        final StringBuilder name = new StringBuilder();
+        boolean startOfWord = true;
+        for (int i = 0; i < type.length(); i++) {
+            final char c = type.charAt(i);
+            if (Character.isLetterOrDigit(c)) {
+                name.append(startOfWord ? Character.toUpperCase(c) : c);
+                startOfWord = false;
+            } else {
+                startOfWord = true;
+            }
+        }
+        return name.toString();
+    }
+
+    /**
+     * Turns a classic discriminated base (an object with a discriminator mapping, marked {@code
+     * x-allof-base}) into a union of its mapped subtypes, for the languages whose structs cannot
+     * be subclassed (Go, Rust, Swift). The subtypes become both the {@code oneOf} set and the
+     * typed {@code composedSchemas.oneOf} variants, in mapping order, and the variants are named
+     * by the shared walker, so a union template sees the same shape it gets for a real oneOf.
+     *
+     * @param base the model to realise; any other model is left alone
+     */
+    protected void realiseClassicBaseAsUnion(final CodegenModel base) {
+        if (!Boolean.TRUE.equals(base.vendorExtensions.get("x-allof-base"))
+                || base.discriminator == null
+                || base.discriminator.getMappedModels() == null) {
+            return;
+        }
+        final Set<String> variants = new LinkedHashSet<>();
+        final List<CodegenProperty> typed = new ArrayList<>();
+        for (final CodegenDiscriminator.MappedModel mapped : base.discriminator.getMappedModels()) {
+            if (variants.add(mapped.getModelName())) {
+                final CodegenProperty variant = new CodegenProperty();
+                variant.dataType = mapped.getModelName();
+                typed.add(variant);
+            }
+        }
+        base.oneOf = variants;
+        base.setComposedSchemas(
+                new org.openapitools.codegen.CodegenComposedSchemas(List.of(), typed, List.of(), null));
+        nameUnionVariants(base);
+    }
+
+    /**
+     * Names the variants of one composed model (#299). Every oneOf variant and then every anyOf
+     * variant gets {@code variantName} in its {@code vendorExtensions}; two variants that would
+     * share a name get a numeric suffix from 2, in declaration order ({@code String}, {@code
+     * String2}). Each variant also gets {@code isFreeFormVariant} (see {@link #isFreeFormVariant}).
+     *
+     * @param model the model whose composed variants to name; a model without a union is left alone
+     */
+    protected void nameUnionVariants(@Nullable final CodegenModel model) {
+        if (model == null || model.getComposedSchemas() == null) {
+            return;
+        }
+        final List<CodegenProperty> variants = new ArrayList<>();
+        if (model.getComposedSchemas().getOneOf() != null) {
+            variants.addAll(model.getComposedSchemas().getOneOf());
+        }
+        if (model.getComposedSchemas().getAnyOf() != null) {
+            variants.addAll(model.getComposedSchemas().getAnyOf());
+        }
+        final List<String> names = variantNames(variants);
+        for (int i = 0; i < variants.size(); i++) {
+            variants.get(i).vendorExtensions.put("variantName", names.get(i));
+            variants.get(i).vendorExtensions.put("isFreeFormVariant", isFreeFormUnionVariant(variants.get(i)));
+        }
+    }
+
+    /**
+     * Whether a union variant is free-form for this language. The shared rule is
+     * {@link #isFreeFormVariant}; a language adds the map spelling its own type takes for an untyped map.
+     *
+     * @param variant the union variant
+     * @return true for a free-form variant
+     */
+    protected boolean isFreeFormUnionVariant(final CodegenProperty variant) {
+        return isFreeFormVariant(variant);
+    }
+
+    /**
+     * Tells whether a oneOf or anyOf variant is free-form: an any-type schema, or an object with no
+     * declared properties and no typed {@code additionalProperties} (so it holds whatever JSON object
+     * arrives). A typed map or array is not free-form, even where the schema flags it as a free-form
+     * object, because its element type is known and it decodes through that type. A free-form variant
+     * has no generated type to decode into, so a template reads the raw JSON value for it, and never
+     * calls a {@code fromJson}-style constructor on its type name, which the variant's type
+     * ({@code Object}, {@code Any}) does not have.
+     *
+     * @param variant the variant, with its schema flags set
+     * @return true for a free-form variant
+     */
+    protected static boolean isFreeFormVariant(final CodegenProperty variant) {
+        return (variant.isFreeFormObject || variant.isAnyType) && !variant.isMap && !variant.isArray;
+    }
+
+    /**
+     * The variant names of a union in declaration order: each base name from
+     * {@link #unionVariantBaseName}, with {@code Value} for an empty one, and a numeric suffix
+     * from 2 on every name that an earlier variant already holds.
+     *
+     * @param variants the variants, in declaration order
+     * @return one name per variant
+     */
+    protected final List<String> variantNames(final List<CodegenProperty> variants) {
+        final Set<String> taken = new HashSet<>();
+        final List<String> names = new ArrayList<>();
+        for (final CodegenProperty variant : variants) {
+            final String base = unionVariantBaseName(variant);
+            final String stem = base.isEmpty() ? "Value" : base;
+            String unique = stem;
+            for (int n = 2; !taken.add(unique); n++) {
+                unique = stem + n;
+            }
+            names.add(unique);
+        }
+        return names;
+    }
+
+    /**
      * Exposes the status-to-variant mapping recorded by
      * {@link MultipleSuccessResponsesRule}: {@code hasMultiple2xx},
      * {@code successUnionType}, {@code successResponses} (one row per 2xx
@@ -6684,7 +7607,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 rows.add(row);
             }
             variants.addAll(byType.values());
+            // The success union has one variant per distinct type, named as a union's variants
+            // are (#299), so each row carries the name of its type's variant.
+            final List<CodegenProperty> typed = new ArrayList<>();
+            for (final Map<String, Object> variant : variants) {
+                final CodegenProperty property = new CodegenProperty();
+                property.dataType = (String) variant.get("returnType");
+                typed.add(property);
+            }
+            final List<String> names = variantNames(typed);
+            final Map<String, String> nameByType = new HashMap<>();
+            for (int i = 0; i < variants.size(); i++) {
+                variants.get(i).put("variantName", names.get(i));
+                nameByType.put((String) variants.get(i).get("returnType"), names.get(i));
+            }
             for (int i = 0; i < rows.size(); i++) {
+                rows.get(i).put("variantName", nameByType.get((String) rows.get(i).get("returnType")));
                 rows.get(i).put("isFirst", i == 0);
                 rows.get(i).put("isLast", i == rows.size() - 1);
             }
@@ -7775,6 +8713,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // class-transformer's @Type(() => X), which needs a class constructor).
         // Surface enum-ness of the referenced type so templates can suppress it.
         d.put("complexTypeIsEnum", isEnumModel(property.complexType));
+        // An inline type expression (a map of maps, say) names no class, so a class-only decorator is skipped.
+        d.put("complexTypeIsInline", isInlineTypeExpression(property.complexType));
         // A property whose type is a oneOf or anyOf wrapper (a union component, or
         // the union an OAS 3.1 type array becomes) holds a wire value that need not
         // be an object, so a template decodes it through the union rules (#98).
@@ -7799,6 +8739,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     decoratorMap(property.items.vendorExtensions, PROP_DECORATOR_NS);
             itemDeco.put("itemsComplexTypeIsEnum", itemsComplexTypeIsEnum);
             itemDeco.put("complexTypeIsEnum", isEnumModel(property.items.complexType));
+            itemDeco.put("complexTypeIsInline", isInlineTypeExpression(property.items.complexType));
         }
 
         // For a map-of-model property (Record<string, Model>), surface the
@@ -7806,13 +8747,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // block can reference the OUTER property name ({{name}}) together with the
         // value type without descending into the {{#items}} scope (where {{name}}
         // would resolve to the synthetic item name, not the field name).
+        // A map of date-times is not a map of models: a model decode would build
+        // each Date value with `new Date(object)`, which does not type-check.
         final boolean isMapOfModel =
                 property.isMap
                         && property.items != null
                         && !property.items.isPrimitiveType
                         && property.items.complexType != null
                         && !property.items.isEnum
-                        && !isEnumModel(property.items.complexType);
+                        && !property.items.isContainer
+                        && !property.items.isDate
+                        && !property.items.isDateTime
+                        && !isEnumModel(property.items.complexType)
+                        && !isInlineTypeExpression(property.items.complexType);
         d.put("isMapOfModel", isMapOfModel);
         if (isMapOfModel) {
             d.put("mapValueComplexType", property.items.complexType);
@@ -8360,7 +9307,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // (o'clock would be sent as oclock). shouldEscapeQuotationMark only
         // governs escapeQuotationMark for other text.
         final char q = getQuoteChar();
-        return q + value.replace(String.valueOf(q), "\\" + q) + q;
+        return q + escapeQuoteChar(value, q) + q;
     }
 
     /**
@@ -8454,6 +9401,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public void preprocessOpenAPI(OpenAPI openAPI) {
+        if (openAPI != null && openAPI.getComponents() != null
+                && openAPI.getComponents().getSchemas() != null) {
+            liftInlineEnumsOfComponentContainers(openAPI.getComponents().getSchemas());
+            assignUniqueModelNames(openAPI.getComponents().getSchemas().keySet());
+        }
         if (openAPI != null) {
             inlineSecuritySchemeReferences(openAPI);
         }
@@ -8882,8 +9834,19 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     public CodegenProperty fromProperty(
             String name, Schema p, boolean required, boolean schemaIsFromAdditionalProperties) {
-        final CodegenProperty property =
-                super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
+        // Only the outermost call names the model's property; an array's item or a nested
+        // inline schema is built inside it and names something else.
+        final boolean outermost = propertyDepth == 0;
+        propertyDepth++;
+        namingProperty = outermost;
+        final CodegenProperty property;
+        try {
+            property = super.fromProperty(name, p, required, schemaIsFromAdditionalProperties);
+        } finally {
+            propertyDepth--;
+            namingProperty = false;
+        }
+        renameMemberNamedLikeItsType(property);
         capturePropertyPluralExamples(property, p);
         applyConstAsSingleValueEnum(property, p);
         resolveEnumOfProperty(property, p);
@@ -9154,6 +10117,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public OperationsMap postProcessOperationsWithModels(
             OperationsMap objs, List<ModelMap> allModels) {
         objs = super.postProcessOperationsWithModels(objs, allModels);
+        applyWireLiteralsToOperations(objs);
         copyMediaVariantFields();
         capturePaginationModels(allModels);
         final Map<String, Object> operations = (Map<String, Object>) objs.get("operations");
@@ -9539,6 +10503,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Map<String, Object> early = decoratorMap(op.vendorExtensions, OP_DECORATOR_NS);
             populateStreamDecorators(op, early);
             populatePaginationDecorators(op, early);
+            // The documentation type of every parameter is computed before the Options file is
+            // rendered, so the Options template prints vendorExtensions.docType (#303, #304).
+            computeDocTypesOfParameters(op);
             // The Options template of a language reads the parameter decorators
             // (a required nullable parameter is typed as nullable), so they are
             // attached to the location lists before the file is rendered.
@@ -11623,6 +12590,75 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Whether a schema's default is the JSON null. A language renders that as its null literal; quoting
+     * its text would store the string {@code "null"} in a property of a non-string type.
+     *
+     * @param schema the schema, or null
+     * @return true when the default is a JSON null
+     */
+    protected static boolean hasJsonNullDefault(@Nullable final Schema<?> schema) {
+        return schema != null
+                && schema.getDefault() instanceof JsonNode
+                && ((JsonNode) schema.getDefault()).isNull();
+    }
+
+    /**
+     * The discriminator default for a property of one child model. Defaults to
+     * {@link #discriminatorDefaultFor(CodegenProperty, String)}; a language that names an enum
+     * type through its owning model overrides this form.
+     *
+     * @param child the child model that owns the property
+     * @param prop the discriminator property on the child model
+     * @param literal the rendered default for the mapping name
+     * @return the default to set, or null for none
+     */
+    @Nullable
+    protected String discriminatorDefaultFor(CodegenModel child, CodegenProperty prop, String literal) {
+        return discriminatorDefaultFor(prop, literal);
+    }
+
+    /** Whether a rendered literal is a string in double or single quotes. */
+    private static boolean isQuotedLiteral(final String value) {
+        return value.length() >= 2
+                && ((value.startsWith("\"") && value.endsWith("\""))
+                        || (value.startsWith("'") && value.endsWith("'")));
+    }
+
+    /**
+     * The name of the enum member of {@code prop} whose wire value is the quoted {@code literal},
+     * or null when the literal is not a quoted string or no member carries that value. A language
+     * whose enum-typed discriminator default must name a member calls this from
+     * {@link #discriminatorDefaultFor}.
+     *
+     * @param prop the enum-typed discriminator property
+     * @param literal the rendered default, a double-quoted string
+     * @return the member name, or null
+     */
+    @Nullable
+    protected final String enumMemberForQuotedLiteral(CodegenProperty prop, String literal) {
+        if (!isQuotedLiteral(literal)) {
+            return null;
+        }
+        final String wire = literal.substring(1, literal.length() - 1);
+        final Object vars = prop.allowableValues == null ? null : prop.allowableValues.get("enumVars");
+        if (!(vars instanceof List)) {
+            return null;
+        }
+        for (final Object entry : (List<?>) vars) {
+            if (!(entry instanceof Map)) {
+                continue;
+            }
+            final Map<?, ?> member = (Map<?, ?>) entry;
+            final String value = String.valueOf(member.get("value"));
+            final String unquoted = isQuotedLiteral(value) ? value.substring(1, value.length() - 1) : value;
+            if (wire.equals(unquoted)) {
+                return String.valueOf(member.get("name"));
+            }
+        }
+        return null;
+    }
+
+    /**
      * Opt-in flag that also demotes the discriminator property
      * from {@code requiredVars} into {@code optionalVars} after
      * the default value is set. Useful for languages whose
@@ -11691,8 +12727,36 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        // Names every union variant before any template renders (#299), so the templates read
+        // vendorExtensions.variantName and no language names a variant on its own.
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                nameUnionVariants(modelMap.getModel());
+            }
+        }
         markWritesNull(result);
         recordByteArrayExample(result);
+        // Every copy of a property in one model takes the items the language set on the vars copy (#309).
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                shareItemsWithinModel(modelMap.getModel());
+            }
+        }
+        // Every property's documentation type is computed here, after each language has finished its
+        // own property post-processing, so a template only prints vendorExtensions.docType (#303, #304).
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                for (final List<CodegenProperty> props :
+                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                    if (props != null) {
+                        for (final CodegenProperty prop : props) {
+                            computeDocType(prop, false);
+                        }
+                    }
+                }
+            }
+        }
         final Map<String, String> typeImportMap = getPropertyTypeImportMap();
         // Decorator pass over model properties — runs BEFORE the
         // operation-level decorator pass (postProcessAllModels precedes
@@ -11727,6 +12791,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         markClassicDiscriminatorInheritance(result);
         // Every model import list is rebuilt from the walker before the per-model passes below.
         applyCentralModelImports(result);
+        applyWireLiteralsToModels(result);
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -12003,6 +13068,101 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         entry.put("classname", modelName);
         entry.put("filename", toModelFilename(modelName));
         return entry;
+    }
+
+    /** Key of the wire name escaped for the default quote character of the language. */
+    static final String WIRE_LITERAL = "wireLiteral";
+    /** Key of the wire name escaped for a double-quoted literal. */
+    static final String WIRE_LITERAL_DOUBLE = "wireLiteralDouble";
+    /** Key of the wire name escaped for a single-quoted literal. */
+    static final String WIRE_LITERAL_SINGLE = "wireLiteralSingle";
+
+    /**
+     * Computes the escaped wire name of one property or parameter, once, for every template that
+     * prints it inside a string literal. {@code wireLiteral} is the body for the language's default
+     * quote; {@code wireLiteralDouble} and {@code wireLiteralSingle} are the bodies for a literal
+     * written with the other quote. Templates print these triple-stashed, never the raw baseName.
+     */
+    protected void applyWireLiteral(final @Nullable Object carrier, final String baseName) {
+        final Map<String, Object> ext;
+        if (carrier instanceof CodegenProperty) {
+            final CodegenProperty property = (CodegenProperty) carrier;
+            if (property.vendorExtensions == null) {
+                property.vendorExtensions = new HashMap<>();
+            }
+            ext = property.vendorExtensions;
+        } else if (carrier instanceof CodegenParameter) {
+            final CodegenParameter parameter = (CodegenParameter) carrier;
+            if (parameter.vendorExtensions == null) {
+                parameter.vendorExtensions = new HashMap<>();
+            }
+            ext = parameter.vendorExtensions;
+        } else {
+            return;
+        }
+        final String text = Objects.toString(baseName, "");
+        ext.put(WIRE_LITERAL, stringLiteralBody(text));
+        ext.put(WIRE_LITERAL_DOUBLE, stringLiteralBody(text, '"'));
+        ext.put(WIRE_LITERAL_SINGLE, stringLiteralBody(text, '\''));
+    }
+
+    /** Computes the escaped wire names of every property of every model (see applyWireLiteral). */
+    protected void applyWireLiteralsToModels(final Map<String, ModelsMap> result) {
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                for (final List<CodegenProperty> props : List.of(
+                        nullToEmpty(model.vars), nullToEmpty(model.allVars),
+                        nullToEmpty(model.requiredVars), nullToEmpty(model.optionalVars),
+                        nullToEmpty(model.parentVars))) {
+                    for (final CodegenProperty prop : props) {
+                        applyWireLiteralTree(prop, "");
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Computes the wire names of a property and of the items a template opens with {@code {{#items}}}
+     * (the element of an array or the value of a map). An item has no baseName of its own, so, as a raw {@code {{baseName}}}
+     * resolved up the context stack, it takes the name of the property it belongs to.
+     */
+    private void applyWireLiteralTree(final CodegenProperty property, final String inherited) {
+        final String text = property.baseName != null ? property.baseName : inherited;
+        applyWireLiteral(property, text);
+        if (property.items != null) {
+            applyWireLiteralTree(property.items, text);
+        }
+    }
+
+    /** Computes the escaped wire names of every parameter of every operation (see applyWireLiteral). */
+    protected void applyWireLiteralsToOperations(final OperationsMap objs) {
+        for (final CodegenOperation op : objs.getOperations().getOperation()) {
+            for (final List<CodegenParameter> params : List.of(
+                    nullToEmpty(op.allParams), nullToEmpty(op.pathParams), nullToEmpty(op.queryParams),
+                    nullToEmpty(op.headerParams), nullToEmpty(op.cookieParams), nullToEmpty(op.formParams),
+                    nullToEmpty(op.bodyParams), nullToEmpty(op.requiredParams), nullToEmpty(op.optionalParams))) {
+                for (final CodegenParameter param : params) {
+                    applyWireLiteralToParameter(param);
+                }
+            }
+            if (op.bodyParam != null) {
+                applyWireLiteralToParameter(op.bodyParam);
+            }
+        }
+    }
+
+    /** Computes a parameter's wire names, and those of the items a template opens from it. */
+    private void applyWireLiteralToParameter(final CodegenParameter param) {
+        applyWireLiteral(param, param.baseName);
+        if (param.items != null) {
+            applyWireLiteralTree(param.items, Objects.toString(param.baseName, ""));
+        }
+    }
+
+    private static <T> List<T> nullToEmpty(@Nullable final List<T> list) {
+        return list == null ? List.of() : list;
     }
 
     /**
@@ -12418,15 +13578,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final ModelMap modelMap : childModels.getModels()) {
             final CodegenModel child = modelMap.getModel();
             CodegenProperty target = applyDiscriminatorDefault(
-                    child.vars, discPropName, defaultLiteral);
+                    child, child.vars, discPropName, defaultLiteral);
             final CodegenProperty fromAllVars = applyDiscriminatorDefault(
-                    child.allVars, discPropName, defaultLiteral);
+                    child, child.allVars, discPropName, defaultLiteral);
             if (target == null) {
                 target = fromAllVars;
             }
-            applyDiscriminatorDefault(child.readWriteVars, discPropName, defaultLiteral);
-            applyDiscriminatorDefault(child.requiredVars, discPropName, defaultLiteral);
-            applyDiscriminatorDefault(child.optionalVars, discPropName, defaultLiteral);
+            applyDiscriminatorDefault(child, child.readWriteVars, discPropName, defaultLiteral);
+            applyDiscriminatorDefault(child, child.requiredVars, discPropName, defaultLiteral);
+            applyDiscriminatorDefault(child, child.optionalVars, discPropName, defaultLiteral);
 
             if (demote) {
                 child.requiredVars.removeIf(p -> discPropName.equals(p.baseName));
@@ -12451,6 +13611,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     @Nullable
     private CodegenProperty applyDiscriminatorDefault(
+            CodegenModel child,
             @Nullable List<CodegenProperty> props,
             String discPropName,
             String defaultLiteral) {
@@ -12460,7 +13621,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         CodegenProperty found = null;
         for (final CodegenProperty prop : props) {
             if (discPropName.equals(prop.baseName)) {
-                prop.defaultValue = discriminatorDefaultFor(prop, defaultLiteral);
+                prop.defaultValue = discriminatorDefaultFor(child, prop, defaultLiteral);
                 prop.isDiscriminator = true;
                 if (found == null) {
                     found = prop;

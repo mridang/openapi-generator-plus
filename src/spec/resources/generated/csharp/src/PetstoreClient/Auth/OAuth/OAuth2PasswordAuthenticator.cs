@@ -107,9 +107,9 @@ public class OAuth2PasswordAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async Task<Dictionary<string, string>> GetAuthHeadersAsync(
-        CancellationToken cancellationToken
-    )
+    public override async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         /* Always hand the manager the password grant: when it holds a refresh
          * token it runs the refresh_token grant at the refresh URL itself,

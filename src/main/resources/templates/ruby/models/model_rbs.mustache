@@ -21,9 +21,9 @@ module {{moduleName}}::Models
     def self.serialize_oneof: (untyped) -> untyped
 {{#composedSchemas.oneOf}}
 {{#isModel}}
-    def self.as_{{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}: (untyped) -> {{{dataType}}}?
-    def self.{{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}_variant?: (untyped) -> bool
-    def self.from_{{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}: ({{{dataType}}}) -> {{{dataType}}}
+    def self.as_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}: (untyped) -> {{{dataType}}}?
+    def self.{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}_variant?: (untyped) -> bool
+    def self.from_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}: ({{{dataType}}}) -> {{{dataType}}}
 {{/isModel}}
 {{/composedSchemas.oneOf}}
 {{#discriminator}}
@@ -58,9 +58,9 @@ module {{moduleName}}::Models
     def self.matched_instances: (untyped) -> Array[untyped]
 {{#composedSchemas.anyOf}}
 {{#isModel}}
-    def self.as_{{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}: (untyped) -> {{{dataType}}}?
-    def self.{{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}_variant?: (untyped) -> bool
-    def self.from_{{#lambda.rubySnake}}{{{dataType}}}{{/lambda.rubySnake}}: ({{{dataType}}}) -> {{{dataType}}}
+    def self.as_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}: (untyped) -> {{{dataType}}}?
+    def self.{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}_variant?: (untyped) -> bool
+    def self.from_{{#lambda.rubySnake}}{{vendorExtensions.variantName}}{{/lambda.rubySnake}}: ({{{dataType}}}) -> {{{dataType}}}
 {{/isModel}}
 {{/composedSchemas.anyOf}}
     def self.build: (untyped) -> untyped
@@ -129,7 +129,7 @@ module {{moduleName}}::Models
     UNEVALUATED_PROPERTIES_FALSE: bool
 {{/isUnevaluatedPropertiesFalse}}
 {{#vars}}
-    attr_reader {{name}}: {{#lambda.rbsType}}{{{dataType}}}{{/lambda.rbsType}}{{^required}}?{{/required}}
+    attr_reader {{name}}: {{{vendorExtensions.docType}}}{{^required}}?{{/required}}
 {{/vars}}
   end
 {{/vendorExtensions.isTuple}}

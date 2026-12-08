@@ -66,9 +66,9 @@ public struct Account: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(id), forKey: .id)
-    try container.encode(ObjectSerializer.ordered(username), forKey: .username)
-    try container.encodeIfPresent(ObjectSerializer.ordered(password), forKey: .password)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.id), forKey: .id)
+    try container.encode(ObjectSerializer.ordered(self.username), forKey: .username)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.password), forKey: .password)
   }
 }
 

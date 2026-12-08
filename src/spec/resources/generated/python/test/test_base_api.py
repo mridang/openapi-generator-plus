@@ -7289,6 +7289,7 @@ class TestPagedLists:
             "list_pet_offsets_pages",
             "list_pet_page_numbers_pages",
             "list_pets_after_pages",
+            "search_pets_by_owner_pages",
         ]
         assert hasattr(PetApi, "list_pet_matches"), (
             "the ambiguous operation keeps its base method"

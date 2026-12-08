@@ -56,7 +56,7 @@ public struct Employee: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(name), forKey: .name)
-    try container.encodeIfPresent(ObjectSerializer.ordered(department), forKey: .department)
+    try container.encode(ObjectSerializer.ordered(self.name), forKey: .name)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.department), forKey: .department)
   }
 }

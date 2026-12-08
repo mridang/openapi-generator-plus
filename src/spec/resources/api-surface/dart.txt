@@ -456,22 +456,34 @@ Circle::int get hashCode
 Client::Client({Authenticator? authenticator, Authenticator? petStoreBasic, Authenticator? adminBasic, Authenticator? archiveDigest, Authenticator? petStoreBearer, Authenticator? serviceToken, Authenticator? apiKeyHeader, Authenticator? internalApiKey, Authenticator? apiKeyQuery, Authenticator? sessionCookie, Authenticator? apiKey, Authenticator? machineAuth, Authenticator? legacyAuth, Authenticator? userAuth, Authenticator? browserAuth, Authenticator? deviceAuth, Authenticator? adoptionAuth, Authenticator? pkceAuth, Authenticator? adoptionClientAuth, Authenticator? ssoAuth, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::Client.withToken({required String host, String? accessToken, FutureOr<String> Function()? tokenProvider, TransportOptions? transportOptions, CallHook? callHook, Clock? clock})
 Client::final AdoptionsApi adoptions
+Client::final DocumentsApi documents
 Client::final HealthApi health
 Client::final PetApi pet
 Client::final ProblemsApi problems
 Client::final StoreApi store
+Client::final TasksApi tasks
 Client::static Client withAuthenticator(Authenticator authenticator, [TransportOptions? transportOptions])
 Client::void close()
 ClientAuthMethod::ClientAuthMethod()
 ClientAuthMethod::enum value basic
 ClientAuthMethod::enum value body
+ClientErrorModel::ClientErrorModel copyWith({Object? reason = copyUnset})
+ClientErrorModel::ClientErrorModel({String? reason})
+ClientErrorModel::ClientErrorModel.fromJson(Map<String, dynamic> json)
+ClientErrorModel::Map<String, dynamic> toJson()
+ClientErrorModel::String toString()
+ClientErrorModel::bool ==(Object other)
+ClientErrorModel::final String? reason
+ClientErrorModel::int get hashCode
 ClientException::ClientException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 ClientInterface::AdoptionsApiInterface get adoptions
 ClientInterface::ClientInterface()
+ClientInterface::DocumentsApiInterface get documents
 ClientInterface::HealthApiInterface get health
 ClientInterface::PetApiInterface get pet
 ClientInterface::ProblemsApiInterface get problems
 ClientInterface::StoreApiInterface get store
+ClientInterface::TasksApiInterface get tasks
 ClientInterface::void close()
 Clock::Clock()
 Clock::DateTime now()
@@ -504,6 +516,14 @@ ConfigurationBuilder::ConfigurationBuilder defaultHeaders(Map<String, String> he
 ConfigurationBuilder::ConfigurationBuilder server(ServerConfiguration server, [Map<String, String>? variables])
 ConfigurationBuilder::ConfigurationBuilder validateConstraints(bool val)
 ConfigurationBuilder::ConfigurationBuilder()
+ConflictErrorModel::ConflictErrorModel copyWith({Object? reason = copyUnset})
+ConflictErrorModel::ConflictErrorModel({String? reason})
+ConflictErrorModel::ConflictErrorModel.fromJson(Map<String, dynamic> json)
+ConflictErrorModel::Map<String, dynamic> toJson()
+ConflictErrorModel::String toString()
+ConflictErrorModel::bool ==(Object other)
+ConflictErrorModel::final String? reason
+ConflictErrorModel::int get hashCode
 ConflictException::ConflictException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 Counters::Counters copyWith({Object? label = copyUnset, Map<String, int>? additionalProperties})
 Counters::Counters({String? label, Map<String, int> additionalProperties = const {}})
@@ -639,6 +659,45 @@ DigestAuthenticator::String? authorization(String method, String requestTarget)
 DigestAuthenticator::bool acceptChallenge(String wwwAuthenticate)
 DigestAuthenticator::static const String defaultPasswordVariable
 DigestAuthenticator::static const String defaultUsernameVariable
+DocumentShapes::DocumentShapes copyWith({Object? signers = copyUnset, Object? mode = copyUnset, Object? validation = copyUnset, Object? direction = copyUnset})
+DocumentShapes::DocumentShapes({List<List<DocumentShapesSignersEnum>>? signers, DocumentShapesModeEnum? mode, String? validation, DocumentShapesDirectionEnum? direction})
+DocumentShapes::DocumentShapes.fromJson(Map<String, dynamic> json)
+DocumentShapes::Map<String, dynamic> toJson()
+DocumentShapes::String toString()
+DocumentShapes::bool ==(Object other)
+DocumentShapes::final DocumentShapesDirectionEnum? direction
+DocumentShapes::final DocumentShapesModeEnum? mode
+DocumentShapes::final List<List<DocumentShapesSignersEnum>>? signers
+DocumentShapes::final String? validation
+DocumentShapes::int get hashCode
+DocumentShapesDirectionEnum::DocumentShapesDirectionEnum(String value)
+DocumentShapesDirectionEnum::String toJson()
+DocumentShapesDirectionEnum::String toString()
+DocumentShapesDirectionEnum::enum value asc
+DocumentShapesDirectionEnum::enum value asc2
+DocumentShapesDirectionEnum::enum value desc
+DocumentShapesDirectionEnum::enum value desc2
+DocumentShapesDirectionEnum::final String value
+DocumentShapesDirectionEnum::static DocumentShapesDirectionEnum fromJson(String value)
+DocumentShapesModeEnum::DocumentShapesModeEnum(String value)
+DocumentShapesModeEnum::String toJson()
+DocumentShapesModeEnum::String toString()
+DocumentShapesModeEnum::enum value off
+DocumentShapesModeEnum::enum value on_
+DocumentShapesModeEnum::final String value
+DocumentShapesModeEnum::static DocumentShapesModeEnum fromJson(String value)
+DocumentShapesSignersEnum::DocumentShapesSignersEnum(String value)
+DocumentShapesSignersEnum::String toJson()
+DocumentShapesSignersEnum::String toString()
+DocumentShapesSignersEnum::enum value email
+DocumentShapesSignersEnum::final String value
+DocumentShapesSignersEnum::static DocumentShapesSignersEnum fromJson(String value)
+DocumentsApi::DocumentsApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
+DocumentsApi::Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(SearchDocumentsOptions? options)
+DocumentsApi::Future<DocumentShapes> searchDocuments(SearchDocumentsOptions? options)
+DocumentsApiInterface::DocumentsApiInterface()
+DocumentsApiInterface::Future<ApiResult<DocumentShapes>> searchDocumentsWithHttpInfo(SearchDocumentsOptions? options)
+DocumentsApiInterface::Future<DocumentShapes> searchDocuments(SearchDocumentsOptions? options)
 DownloadPetDocumentOptions::DownloadPetDocumentOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 DownloadPetDocumentOptions::final CancellationToken? cancellationToken
 DownloadPetDocumentOptions::final Map<String, String>? headers
@@ -718,6 +777,14 @@ ExportOrdersSequenceOptions::final Map<String, String>? headers
 ExportOrdersSequenceOptions::final String? rawQuery
 ExportOrdersSequenceOptions::final int? maxRetries
 ExportOrdersSequenceOptions::final int? timeout
+File::File copyWith({Object? size = copyUnset})
+File::File({int? size})
+File::File.fromJson(Map<String, dynamic> json)
+File::Map<String, dynamic> toJson()
+File::String toString()
+File::bool ==(Object other)
+File::final int? size
+File::int get hashCode
 FindPetsBornOnOptions::FindPetsBornOnOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 FindPetsBornOnOptions::final CancellationToken? cancellationToken
 FindPetsBornOnOptions::final Map<String, String>? headers
@@ -775,6 +842,12 @@ GetBySwatchOptions::final Swatch? preferredSwatch
 GetBySwatchOptions::final Swatch? querySwatch
 GetBySwatchOptions::final int? maxRetries
 GetBySwatchOptions::final int? timeout
+GetCurrentTaskOptions::GetCurrentTaskOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+GetCurrentTaskOptions::final CancellationToken? cancellationToken
+GetCurrentTaskOptions::final Map<String, String>? headers
+GetCurrentTaskOptions::final String? rawQuery
+GetCurrentTaskOptions::final int? maxRetries
+GetCurrentTaskOptions::final int? timeout
 GetDefaultsOptions::GetDefaultsOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 GetDefaultsOptions::final CancellationToken? cancellationToken
 GetDefaultsOptions::final Map<String, String>? headers
@@ -1074,6 +1147,14 @@ JsonLinesStream::ResponseHeaders get headers
 JsonLinesStream::StreamSubscription<T> listen(void Function(T)? onData, {Function? onError, void Function()? onDone, bool? cancelOnError})
 JsonLinesStream::String toString()
 JsonLinesStream::int get statusCode
+Label::Label copyWith({Object? text = copyUnset})
+Label::Label({String? text})
+Label::Label.fromJson(Map<String, dynamic> json)
+Label::Map<String, dynamic> toJson()
+Label::String toString()
+Label::bool ==(Object other)
+Label::final String? text
+Label::int get hashCode
 LabelFilter::LabelFilter(Object? actualInstance)
 LabelFilter::LabelFilter.fromJson(Object? json)
 LabelFilter::LabelFilter.labelMatch(LabelMatch value)
@@ -1103,6 +1184,19 @@ LabelNot::String toString()
 LabelNot::bool ==(Object other)
 LabelNot::final LabelFilter not
 LabelNot::int get hashCode
+LabelOrNote::LabelOrNote(Object? actualInstance)
+LabelOrNote::LabelOrNote.fromJson(Object? json)
+LabelOrNote::LabelOrNote.note(Note value)
+LabelOrNote::LabelOrNote.string(String value)
+LabelOrNote::Note? get asNote
+LabelOrNote::Object? get actualInstance
+LabelOrNote::Object? toJson()
+LabelOrNote::String toString()
+LabelOrNote::String? get asString
+LabelOrNote::bool ==(Object other)
+LabelOrNote::bool get isNote
+LabelOrNote::bool get isString
+LabelOrNote::int get hashCode
 Ledger::Ledger copyWith({int? entryId, Object? entryIds = copyUnset})
 Ledger::Ledger({required int entryId, List<int>? entryIds})
 Ledger::Ledger.fromJson(Map<String, dynamic> json)
@@ -1216,6 +1310,14 @@ ListPetsAfterOptions::final int? timeout
 LockedException::LockedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 MachineAuthClientCredentialsAuthenticator::MachineAuthClientCredentialsAuthenticator({required String host, String? clientId, String? clientSecret, Map<String, String>? environment})
 MachineAuthClientCredentialsAuthenticator::static const String metadataUrl
+Measurement::Map<String, dynamic> toJson()
+Measurement::Measurement copyWith({Object? value = copyUnset})
+Measurement::Measurement({double? value})
+Measurement::Measurement.fromJson(Map<String, dynamic> json)
+Measurement::String toString()
+Measurement::bool ==(Object other)
+Measurement::final double? value
+Measurement::int get hashCode
 Medication::Map<String, dynamic> toJson()
 Medication::Medication copyWith({String? drugName, Object? dosage = copyUnset, Object? notes = copyUnset})
 Medication::Medication({required String drugName, String? dosage, String? notes})
@@ -1293,10 +1395,26 @@ NativeValues::final String? contact
 NativeValues::final String? homepage
 NativeValues::final String? host
 NativeValues::int get hashCode
+NestedMapHolder::Map<String, dynamic> toJson()
+NestedMapHolder::NestedMapHolder copyWith({Object? scopes = copyUnset})
+NestedMapHolder::NestedMapHolder({Map<String, Map<String, Tag>>? scopes})
+NestedMapHolder::NestedMapHolder.fromJson(Map<String, dynamic> json)
+NestedMapHolder::String toString()
+NestedMapHolder::bool ==(Object other)
+NestedMapHolder::final Map<String, Map<String, Tag>>? scopes
+NestedMapHolder::int get hashCode
 NetworkException::NetworkException({required String message, Object? cause, String? requestMethod, String? requestPath})
 NetworkTimeoutException::NetworkTimeoutException({required String message, Object? cause, String? requestMethod, String? requestPath})
 NotFoundException::NotFoundException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 NotImplementedException::NotImplementedException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
+Note::Map<String, dynamic> toJson()
+Note::Note copyWith({Object? text = copyUnset})
+Note::Note({String? text})
+Note::Note.fromJson(Map<String, dynamic> json)
+Note::String toString()
+Note::bool ==(Object other)
+Note::final String? text
+Note::int get hashCode
 NullableContainers::Map<String, dynamic> toJson()
 NullableContainers::NullableContainers copyWith({Object? labels = copyUnset, Object? tags = copyUnset, Object? aliases = copyUnset, Map<String, int>? counters})
 NullableContainers::NullableContainers({required Map<String, String>? labels, List<String>? tags, Map<String, String>? aliases, Map<String, int> counters = const <String, int>{}})
@@ -1308,6 +1426,14 @@ NullableContainers::final Map<String, String>? aliases
 NullableContainers::final Map<String, String>? labels
 NullableContainers::final Map<String, int> counters
 NullableContainers::int get hashCode
+NumberChoice::Map<String, dynamic> toJson()
+NumberChoice::NumberChoice copyWith({Object? number = copyUnset})
+NumberChoice::NumberChoice({int? number})
+NumberChoice::NumberChoice.fromJson(Map<String, dynamic> json)
+NumberChoice::String toString()
+NumberChoice::bool ==(Object other)
+NumberChoice::final int? number
+NumberChoice::int get hashCode
 OAuth2AuthorizationCodeAuthenticator::Future<Map<String, String>> authHeadersAsync({CancellationToken? cancellationToken})
 OAuth2AuthorizationCodeAuthenticator::Future<void> exchangeCode(String code, {void Function(String?)? idTokenCheck})
 OAuth2AuthorizationCodeAuthenticator::Map<String, String> authHeaders()
@@ -1538,6 +1664,7 @@ PetApi::Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(ListPetEventsO
 PetApi::Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(ListPetMatchesOptions? options)
 PetApi::Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(ListPetNextUrlOptions? options)
 PetApi::Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(ListPetNotesOptions? options)
+PetApi::Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options)
 PetApi::Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(ListPetOffsetsOptions? options)
 PetApi::Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(ListPetPageNumbersOptions? options)
 PetApi::Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(int petId, GetPetPassportOptions? options)
@@ -1582,6 +1709,7 @@ PetApi::Future<PetEventPage> listPetEvents(ListPetEventsOptions? options)
 PetApi::Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options)
 PetApi::Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options)
 PetApi::Future<PetNotePage> listPetNotes(ListPetNotesOptions? options)
+PetApi::Future<PetNotePage> searchPetsByOwner(SearchPetsByOwnerOptions options)
 PetApi::Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options)
 PetApi::Future<PetPageNumberPage> listPetPageNumbers(ListPetPageNumbersOptions? options)
 PetApi::Future<PetPassport> getPetPassport(int petId, GetPetPassportOptions? options)
@@ -1609,6 +1737,7 @@ PetApi::Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options)
 PetApi::Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options)
 PetApi::Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options)
 PetApi::Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options)
+PetApi::Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options)
 PetApi::PetApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
 PetApiInterface::Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options)
 PetApiInterface::Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options)
@@ -1647,6 +1776,7 @@ PetApiInterface::Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(ListP
 PetApiInterface::Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(ListPetMatchesOptions? options)
 PetApiInterface::Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(ListPetNextUrlOptions? options)
 PetApiInterface::Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(ListPetNotesOptions? options)
+PetApiInterface::Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options)
 PetApiInterface::Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(ListPetOffsetsOptions? options)
 PetApiInterface::Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(ListPetPageNumbersOptions? options)
 PetApiInterface::Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(int petId, GetPetPassportOptions? options)
@@ -1691,6 +1821,7 @@ PetApiInterface::Future<PetEventPage> listPetEvents(ListPetEventsOptions? option
 PetApiInterface::Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options)
 PetApiInterface::Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options)
 PetApiInterface::Future<PetNotePage> listPetNotes(ListPetNotesOptions? options)
+PetApiInterface::Future<PetNotePage> searchPetsByOwner(SearchPetsByOwnerOptions options)
 PetApiInterface::Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options)
 PetApiInterface::Future<PetPageNumberPage> listPetPageNumbers(ListPetPageNumbersOptions? options)
 PetApiInterface::Future<PetPassport> getPetPassport(int petId, GetPetPassportOptions? options)
@@ -1718,6 +1849,7 @@ PetApiInterface::Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? optio
 PetApiInterface::Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options)
 PetApiInterface::Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options)
 PetApiInterface::Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options)
+PetApiInterface::Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options)
 PetApiInterface::PetApiInterface()
 PetArchivePage::Map<String, dynamic> toJson()
 PetArchivePage::PetArchivePage copyWith({Object? items = copyUnset, Object? nextCursor = copyUnset})
@@ -2214,6 +2346,19 @@ Result::String toString()
 Result::bool ==(Object other)
 Result::final bool? ok
 Result::int get hashCode
+RetentionLength::Object? get actualInstance
+RetentionLength::Object? toJson()
+RetentionLength::RetentionLength(Object? actualInstance)
+RetentionLength::RetentionLength.fromJson(Object? json)
+RetentionLength::RetentionLength.string(String value)
+RetentionLength::RetentionLength.string2(String value)
+RetentionLength::String toString()
+RetentionLength::String? get asString
+RetentionLength::String? get asString2
+RetentionLength::bool ==(Object other)
+RetentionLength::bool get isString
+RetentionLength::bool get isString2
+RetentionLength::int get hashCode
 RetryingApiClient::RetryingApiClient()
 RetryingApiClient::int get maxRetries
 RetryingApiClient::int? get timeoutMillis
@@ -2234,6 +2379,25 @@ SchedulePetReminderOptions::final String? rawQuery
 SchedulePetReminderOptions::final int? maxRetries
 SchedulePetReminderOptions::final int? snoozeMinutes
 SchedulePetReminderOptions::final int? timeout
+SearchDocumentsOptions::SearchDocumentsOptions({List<String>? contentTypes, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SearchDocumentsOptions::final CancellationToken? cancellationToken
+SearchDocumentsOptions::final List<String>? contentTypes
+SearchDocumentsOptions::final Map<String, String>? headers
+SearchDocumentsOptions::final String? rawQuery
+SearchDocumentsOptions::final int? maxRetries
+SearchDocumentsOptions::final int? timeout
+SearchPetsByOwnerOptions::SearchPetsByOwnerOptions withCursor(String cursor)
+SearchPetsByOwnerOptions::SearchPetsByOwnerOptions({required String owner, List<String>? tags, List<int>? ids, List<Tag>? owners, String? cursor, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
+SearchPetsByOwnerOptions::final CancellationToken? cancellationToken
+SearchPetsByOwnerOptions::final List<String>? tags
+SearchPetsByOwnerOptions::final List<Tag>? owners
+SearchPetsByOwnerOptions::final List<int>? ids
+SearchPetsByOwnerOptions::final Map<String, String>? headers
+SearchPetsByOwnerOptions::final String owner
+SearchPetsByOwnerOptions::final String? cursor
+SearchPetsByOwnerOptions::final String? rawQuery
+SearchPetsByOwnerOptions::final int? maxRetries
+SearchPetsByOwnerOptions::final int? timeout
 SearchStoreOptions::SearchStoreOptions({PhotoMetadata? q, List<String>? labels, String? at, Map<String, String>? xFilter, int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 SearchStoreOptions::final CancellationToken? cancellationToken
 SearchStoreOptions::final List<String>? labels
@@ -2371,6 +2535,42 @@ Shipment::final String kind
 Shipment::final String? customsCode
 Shipment::final String? postcode
 Shipment::int get hashCode
+Slot::Map<String, dynamic> toJson()
+Slot::Slot copyWith({Object? choice = copyUnset})
+Slot::Slot({SlotChoice2? choice})
+Slot::Slot.fromJson(Map<String, dynamic> json)
+Slot::String toString()
+Slot::bool ==(Object other)
+Slot::final SlotChoice2? choice
+Slot::int get hashCode
+SlotChoice2::List<Object?> get matchedInstances
+SlotChoice2::Object? get actualInstance
+SlotChoice2::Object? get asObject
+SlotChoice2::Object? toJson()
+SlotChoice2::SlotChoice2.fromJson(Object? json)
+SlotChoice2::SlotChoice2.object(Object value)
+SlotChoice2::SlotChoice2.ofValues(List<Object?> values)
+SlotChoice2::SlotChoice2.slotChoice(SlotChoice value)
+SlotChoice2::SlotChoice? get asSlotChoice
+SlotChoice2::String toString()
+SlotChoice2::T? valueOf<T>()
+SlotChoice2::bool ==(Object other)
+SlotChoice2::bool get isObject
+SlotChoice2::bool get isSlotChoice
+SlotChoice2::int get hashCode
+SlotChoice::NumberChoice? get asNumberChoice
+SlotChoice::Object? get actualInstance
+SlotChoice::Object? toJson()
+SlotChoice::SlotChoice(Object? actualInstance)
+SlotChoice::SlotChoice.fromJson(Object? json)
+SlotChoice::SlotChoice.numberChoice(NumberChoice value)
+SlotChoice::SlotChoice.textChoice(TextChoice value)
+SlotChoice::String toString()
+SlotChoice::TextChoice? get asTextChoice
+SlotChoice::bool ==(Object other)
+SlotChoice::bool get isNumberChoice
+SlotChoice::bool get isTextChoice
+SlotChoice::int get hashCode
 Sparse::Map<String, String?> get additionalProperties
 Sparse::Map<String, dynamic> toJson()
 Sparse::Sparse copyWith({Object? label = copyUnset, Map<String, String?>? additionalProperties})
@@ -2634,6 +2834,21 @@ Tag::bool ==(Object other)
 Tag::final String? name
 Tag::final int? id
 Tag::int get hashCode
+Tagged::Map<String, dynamic> toJson()
+Tagged::String toString()
+Tagged::Tagged copyWith({Object? modes = copyUnset})
+Tagged::Tagged({List<TaggedModesEnum>? modes})
+Tagged::Tagged.fromJson(Map<String, dynamic> json)
+Tagged::bool ==(Object other)
+Tagged::final List<TaggedModesEnum>? modes
+Tagged::int get hashCode
+TaggedModesEnum::String toJson()
+TaggedModesEnum::String toString()
+TaggedModesEnum::TaggedModesEnum(String value)
+TaggedModesEnum::enum value high
+TaggedModesEnum::enum value low
+TaggedModesEnum::final String value
+TaggedModesEnum::static TaggedModesEnum fromJson(String value)
 TakeLockOptions::TakeLockOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
 TakeLockOptions::final CancellationToken? cancellationToken
 TakeLockOptions::final Map<String, String>? headers
@@ -2650,6 +2865,28 @@ Tally::Tally.medication(Medication value)
 Tally::bool ==(Object other)
 Tally::bool get isMedication
 Tally::int get hashCode
+Task::Map<String, dynamic> toJson()
+Task::String toString()
+Task::Task copyWith({Object? title = copyUnset})
+Task::Task({String? title})
+Task::Task.fromJson(Map<String, dynamic> json)
+Task::bool ==(Object other)
+Task::final String? title
+Task::int get hashCode
+TasksApi::Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(GetCurrentTaskOptions? options)
+TasksApi::Future<Task> getCurrentTask(GetCurrentTaskOptions? options)
+TasksApi::TasksApi({ApiClient? apiClient, Configuration? config, Authenticator? authenticator, Map<String, Authenticator>? schemeAuthenticators})
+TasksApiInterface::Future<ApiResult<Task>> getCurrentTaskWithHttpInfo(GetCurrentTaskOptions? options)
+TasksApiInterface::Future<Task> getCurrentTask(GetCurrentTaskOptions? options)
+TasksApiInterface::TasksApiInterface()
+TextChoice::Map<String, dynamic> toJson()
+TextChoice::String toString()
+TextChoice::TextChoice copyWith({Object? text = copyUnset})
+TextChoice::TextChoice({String? text})
+TextChoice::TextChoice.fromJson(Map<String, dynamic> json)
+TextChoice::bool ==(Object other)
+TextChoice::final String? text
+TextChoice::int get hashCode
 Tier::String toJson()
 Tier::String toString()
 Tier::Tier(String value)
@@ -2658,6 +2895,14 @@ Tier::enum value medium
 Tier::enum value small
 Tier::final String value
 Tier::static Tier fromJson(String value)
+Token::Map<String, dynamic> toJson()
+Token::String toString()
+Token::Token copyWith({Object? token = copyUnset})
+Token::Token({String? token})
+Token::Token.fromJson(Map<String, dynamic> json)
+Token::bool ==(Object other)
+Token::final String? token
+Token::int get hashCode
 TooManyRequestsException::TooManyRequestsException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 TraceContextUtil::TraceContextUtil()
 TraceContextUtil::static void Function(Map<String, String>)? propagator
@@ -2763,6 +3008,15 @@ UnexpectedFailure::int get hashCode
 UnexpectedFailureException::UnexpectedFailure? get errorBody
 UnexpectedFailureException::UnexpectedFailureException({required int statusCode, required String message, String? responseBody, ResponseHeaders? responseHeaders, UnexpectedFailure? errorBody, Object? cause, String? requestMethod, String? requestPath})
 UnexpectedFailureException::static ApiException fromErrorResponse({required int statusCode, ResponseHeaders? responseHeaders, String? responseBody, String? requestMethod, String? requestPath})
+UniqueRanking::Map<String, dynamic> toJson()
+UniqueRanking::String toString()
+UniqueRanking::UniqueRanking copyWith({Object? measurements = copyUnset, Object? labels = copyUnset})
+UniqueRanking::UniqueRanking({Set<Measurement>? measurements, Set<Label>? labels})
+UniqueRanking::UniqueRanking.fromJson(Map<String, dynamic> json)
+UniqueRanking::bool ==(Object other)
+UniqueRanking::final Set<Label>? labels
+UniqueRanking::final Set<Measurement>? measurements
+UniqueRanking::int get hashCode
 UnprocessableEntityException::UnprocessableEntityException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 UnsupportedMediaTypeException::UnsupportedMediaTypeException({String message = '', String? responseBody, ResponseHeaders? responseHeaders, Object? errorBody, Object? cause, String? requestMethod, String? requestPath})
 UpdatePetOptions::UpdatePetOptions({int? timeout, Map<String, String>? headers, int? maxRetries, String? rawQuery, CancellationToken? cancellationToken})
@@ -2863,6 +3117,41 @@ WetFood::bool ==(Object other)
 WetFood::final String foodType
 WetFood::final int volumeMl
 WetFood::int get hashCode
+WireNameShapes::Map<String, dynamic> toJson()
+WireNameShapes::String toString()
+WireNameShapes::WireNameShapes copyWith({Object? parent = copyUnset, Object? type = copyUnset, Object? ab = copyUnset, Object? code = copyUnset})
+WireNameShapes::WireNameShapes({String? parent, String? type, String? ab, String? code})
+WireNameShapes::WireNameShapes.fromJson(Map<String, dynamic> json)
+WireNameShapes::bool ==(Object other)
+WireNameShapes::final String? ab
+WireNameShapes::final String? code
+WireNameShapes::final String? parent
+WireNameShapes::final String? type
+WireNameShapes::int get hashCode
+Wrapper::Map<String, dynamic> toJson()
+Wrapper::String toString()
+Wrapper::Wrapper copyWith({Object? inner = copyUnset})
+Wrapper::Wrapper({WrapperInner? inner})
+Wrapper::Wrapper.fromJson(Map<String, dynamic> json)
+Wrapper::bool ==(Object other)
+Wrapper::final WrapperInner? inner
+Wrapper::int get hashCode
+WrapperInner::Map<String, dynamic> toJson()
+WrapperInner::String toString()
+WrapperInner::WrapperInner copyWith({Object? modes = copyUnset, Object? extra = copyUnset})
+WrapperInner::WrapperInner({List<WrapperInnerModesEnum>? modes, String? extra})
+WrapperInner::WrapperInner.fromJson(Map<String, dynamic> json)
+WrapperInner::bool ==(Object other)
+WrapperInner::final List<WrapperInnerModesEnum>? modes
+WrapperInner::final String? extra
+WrapperInner::int get hashCode
+WrapperInnerModesEnum::String toJson()
+WrapperInnerModesEnum::String toString()
+WrapperInnerModesEnum::WrapperInnerModesEnum(String value)
+WrapperInnerModesEnum::enum value high
+WrapperInnerModesEnum::enum value low
+WrapperInnerModesEnum::final String value
+WrapperInnerModesEnum::static WrapperInnerModesEnum fromJson(String value)
 abstract class AbstractApiClient implements RetryingApiClient, AdmittingStreamingApiClient, ClockedApiClient
 abstract class AccessTokenInvalidating
 abstract class AdmittingApiClient implements ApiClient
@@ -2887,10 +3176,12 @@ abstract interface class CallHook
 abstract interface class CallObserver
 abstract interface class ClientInterface
 abstract interface class ClockedApiClient
+abstract interface class DocumentsApiInterface
 abstract interface class HealthApiInterface
 abstract interface class PetApiInterface
 abstract interface class ProblemsApiInterface
 abstract interface class StoreApiInterface
+abstract interface class TasksApiInterface
 class Account
 class AddPetLabelFormOptions
 class AddPetLabelOptions
@@ -2934,9 +3225,11 @@ class Car extends Vehicle
 class Category
 class Circle extends Shape
 class Client implements ClientInterface
+class ClientErrorModel
 class ClientException extends ApiException
 class Configuration
 class ConfigurationBuilder
+class ConflictErrorModel
 class ConflictException extends ClientException
 class Counters
 class CreateAccountOptions
@@ -2950,6 +3243,8 @@ class Department
 class DeviceAuthDeviceAuthorizationAuthenticator extends OAuth2DeviceAuthorizationAuthenticator
 class DeviceAuthorization
 class DigestAuthenticator extends BaseAuthenticator
+class DocumentShapes
+class DocumentsApi extends BaseApi implements DocumentsApiInterface
 class DownloadPetDocumentOptions
 class DryFood
 class EdgeCases
@@ -2957,6 +3252,7 @@ class Employee
 class ExportOrderLinesOptions
 class ExportOrdersOptions
 class ExportOrdersSequenceOptions
+class File
 class FindPetsBornOnOptions
 class FindPetsByStatusOptions
 class ForbiddenException extends ClientException
@@ -2965,6 +3261,7 @@ class GatewayTimeoutException extends ServerException
 class GetAdoptionOptions
 class GetAuditTrailOptions
 class GetBySwatchOptions
+class GetCurrentTaskOptions
 class GetDefaultsOptions
 class GetDepartmentOptions
 class GetExternalPetInfoOptions
@@ -3011,9 +3308,11 @@ class HeadMemoResponseHeaders
 class HealthApi extends BaseApi implements HealthApiInterface
 class InternalApiKeyAuthenticator extends ApiKeyAuthenticator
 class InternalServerErrorException extends ServerException
+class Label
 class LabelFilter
 class LabelMatch
 class LabelNot
+class LabelOrNote
 class Ledger
 class LegacyAuthPasswordAuthenticator extends OAuth2PasswordAuthenticator
 class Letter
@@ -3031,6 +3330,7 @@ class ListPetPageNumbersOptions
 class ListPetsAfterOptions
 class LockedException extends ClientException
 class MachineAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator
+class Measurement
 class Medication
 class MemberNotFound
 class MemberNotFoundException extends NotFoundException
@@ -3040,11 +3340,14 @@ class MethodNotAllowedException extends ClientException
 class ModelError
 class Moments
 class NativeValues
+class NestedMapHolder
 class NetworkException extends ApiException
 class NetworkTimeoutException extends NetworkException
 class NotFoundException extends ClientException
 class NotImplementedException extends ServerException
+class Note
 class NullableContainers
+class NumberChoice
 class OAuth2AuthorizationCodeAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
 class OAuth2ClientCredentialsAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
 class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator implements HttpAwareAuthenticator, AccessTokenInvalidating
@@ -3120,8 +3423,11 @@ class ReservedWordFields
 class ReservedWordRequired
 class ResponseTooLargeException extends ApiException
 class Result
+class RetentionLength
 class Roster
 class SchedulePetReminderOptions
+class SearchDocumentsOptions
+class SearchPetsByOwnerOptions
 class SearchStoreOptions
 class Sensors
 class SerializationException extends OpenAPIException
@@ -3140,6 +3446,9 @@ class SetPetAvatarThumbnailOptions
 class SetPetAvatarThumbnailRequest
 class SetPetPreferencesOptions
 class Shipment
+class Slot
+class SlotChoice
+class SlotChoice2
 class Sparse
 class Square extends Shape
 class SsoAuthAuthenticator extends OpenIdConnectAuthenticator
@@ -3155,8 +3464,13 @@ class Subscription
 class Surgery
 class SystemClock extends Clock
 class Tag
+class Tagged
 class TakeLockOptions
 class Tally
+class Task
+class TasksApi extends BaseApi implements TasksApiInterface
+class TextChoice
+class Token
 class TooManyRequestsException extends ClientException
 class TraceContextUtil
 class TraceMemoOptions
@@ -3169,6 +3483,7 @@ class Truck extends Vehicle
 class UnauthorizedException extends ClientException
 class UnexpectedFailure
 class UnexpectedFailureException extends ApiException
+class UniqueRanking
 class UnprocessableEntityException extends ClientException
 class UnsupportedMediaTypeException extends ClientException
 class UpdatePetOptions
@@ -3185,6 +3500,9 @@ class WatchNoticesOptions
 class WatchOrderEnvelopesOptions
 class WatchOrdersOptions
 class WetFood
+class WireNameShapes
+class Wrapper
+class WrapperInner
 const List<ServerConfiguration> allServers
 const ServerConfiguration server0
 const ServerConfiguration server1
@@ -3203,6 +3521,9 @@ enum Color
 enum Coverage
 enum DefaultsModeEnum
 enum DefaultsModesEnum
+enum DocumentShapesDirectionEnum
+enum DocumentShapesModeEnum
+enum DocumentShapesSignersEnum
 enum EdgeCasesPhaseEnum
 enum FulfilmentState
 enum GetMultiServerPetInfoServerChannel
@@ -3219,7 +3540,9 @@ enum Separator
 enum Stage
 enum SubscriptionIntervalEnum
 enum Swatch
+enum TaggedModesEnum
 enum Tier
+enum WrapperInnerModesEnum
 export Decimal from package:decimal/decimal.dart
 final class BodySource
 final class ByteStream extends Stream<List<int>>

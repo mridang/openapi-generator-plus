@@ -92,6 +92,7 @@ from .options.read_pet_as_machine_options import ReadPetAsMachineOptions
 from .options.record_pet_catalog_entry_options import RecordPetCatalogEntryOptions
 from .options.register_pet_webhook_options import RegisterPetWebhookOptions
 from .options.schedule_pet_reminder_options import SchedulePetReminderOptions
+from .options.search_pets_by_owner_options import SearchPetsByOwnerOptions
 from .options.set_pet_avatar_options import SetPetAvatarOptions
 from .options.set_pet_avatar_jpeg_options import SetPetAvatarJpegOptions
 from .options.set_pet_avatar_png_options import SetPetAvatarPngOptions
@@ -945,6 +946,27 @@ class PetApiProtocol(Protocol):
         pet_label: Optional[PetLabel] = None,
     ) -> "ApiResult[None]":
         """The ``schedule_pet_reminder`` operation with its status code, headers and body."""
+        ...
+
+    async def search_pets_by_owner(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> PetNotePage:
+        """The ``search_pets_by_owner`` operation."""
+        ...
+
+    async def search_pets_by_owner_with_http_info(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> "ApiResult[PetNotePage]":
+        """The ``search_pets_by_owner`` operation with its status code, headers and body."""
+        ...
+
+    def search_pets_by_owner_pages(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> "Paginator[StrictStr, StrictStr]":
+        """The ``search_pets_by_owner_pages`` operation: the items of a paged list as a lazy paginator."""
         ...
 
     async def set_pet_avatar(
@@ -4999,6 +5021,186 @@ class PetApi(BaseApi):
             operation_id="schedulePetReminder",
             url_template="/pet/{petId}/reminder",
             request_options=options,
+        )
+
+    async def search_pets_by_owner(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> PetNotePage:
+        """Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: PetNotePage
+        :raises ApiException: if fails to make API call
+        """
+        result = await self.search_pets_by_owner_with_http_info(
+            options=options,
+        )
+
+        if result.data is None:
+            # This operation declares a non-void return type, so an empty /
+            # undecodable response body is a contract violation. Raise the
+            # SDK's typed ApiException (rather than an assert that vanishes
+            # under -O, or a silent None) so callers get one catchable error.
+            raise ApiException(
+                status_code=result.status_code,
+                message="Expected a response body for search_pets_by_owner but received none",
+                response_body=result.raw_body,
+                response_headers=result.headers,
+            )
+        return result.data
+
+    async def search_pets_by_owner_with_http_info(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> "ApiResult[PetNotePage]":
+        """Searches pets by owner; a required query sits beside optional array filters, and the list is paged (with HTTP info)
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
+        :return: ApiResult containing the response data, status code, raw body, and headers
+        :raises ApiException: if fails to make API call
+        """
+        if options is None or options.owner is None or options.owner == "":
+            raise ValueError(
+                "Missing the required parameter 'owner' when calling PetApi.search_pets_by_owner"
+            )
+
+        path = "/pet/search"
+        query_params: Dict[str, Any] = {}
+        if options is not None and options.owner is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "owner",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "owner",
+                            options.owner,
+                            "query",
+                            "StrictStr",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        if options is not None and options.tags is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "tags",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "tags",
+                            options.tags,
+                            "query",
+                            "List[StrictStr]",
+                            "multi",
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        if options is not None and options.ids is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "ids",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "ids",
+                            options.ids,
+                            "query",
+                            "List[StrictInt]",
+                            "multi",
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        if options is not None and options.owners is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "owners",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "owners",
+                            options.owners,
+                            "query",
+                            "List[Tag]",
+                            "multi",
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        if options is not None and options.cursor is not None:
+            query_params.update(
+                ValueSerializer.query_entries(
+                    "cursor",
+                    ValueSerializer.maybe_allow_reserved(
+                        ValueSerializer.serialize_styled(
+                            "cursor",
+                            options.cursor,
+                            "query",
+                            "StrictStr",
+                            None,
+                            "form",
+                            True,
+                        ),
+                        False,
+                    ),
+                )
+            )
+        header_params: Dict[str, str] = {}
+        body = None
+        return await self._invoke_api_for_result(
+            "GET",
+            path,
+            query_params,
+            header_params,
+            body,
+            ["application/json"],
+            "application/json",
+            "PetNotePage",
+            self._scheme_authenticator("petStoreBearer"),
+            operation_name="search_pets_by_owner",
+            operation_id="searchPetsByOwner",
+            url_template="/pet/search",
+            request_options=options,
+        )
+
+    def search_pets_by_owner_pages(
+        self,
+        options: SearchPetsByOwnerOptions,
+    ) -> "Paginator[StrictStr, StrictStr]":
+        """Searches pets by owner; a required query sits beside optional array filters, and the list is paged (as a paginator)
+
+        Returns the items as a lazy :class:`Paginator`: no request is sent until you first read an
+        item or a page, and each next page is requested only when you ask for more. Every page is
+        an ordinary call of :meth:`search_pets_by_owner_with_http_info`, with the same options on each page.
+        The value of the ``cursor`` option is where the
+        list starts, and the page after each one is requested with the ``following`` it returned.
+
+        :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget, repeated on every page
+        :return: the paginator over the items
+        """
+        page_options = options
+
+        async def fetch(cursor: Optional[StrictStr]) -> "ApiResult[PetNotePage]":
+            return await self.search_pets_by_owner_with_http_info(
+                options=_replace_options(page_options, cursor=cursor),
+            )
+
+        return Paginator.of_cursor(
+            page_options.cursor,
+            fetch,
+            lambda page: page.rows,
+            lambda page: page.following,
+            "/pet/search",
         )
 
     async def set_pet_avatar(

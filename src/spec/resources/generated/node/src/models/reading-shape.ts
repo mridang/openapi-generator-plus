@@ -146,7 +146,19 @@ export class ReadingShape {
    */
   toJSON(): unknown {
     const merged: Record<string, unknown> = {};
-    for (const inst of this.matchedInstances) {
+    for (const held of this.matchedInstances) {
+      /* A oneOf wrapper (a typed union variant) holds its value in actualInstance;
+       * that value is merged, not the wrapper's own field. A plain object is a
+       * free-form value and is merged as it is, even when it has such a key. */
+      const isWrapper =
+        held !== null &&
+        typeof held === "object" &&
+        Object.getPrototypeOf(held) !== Object.prototype &&
+        "actualInstance" in held &&
+        !("__isAnyOfComposite" in held);
+      const inst = isWrapper
+        ? (held as unknown as { actualInstance: unknown }).actualInstance
+        : held;
       /* A scalar or array variant (an OAS 3.1 type array) cannot be merged
        * field by field; it is the whole value, as in the other SDKs. */
       if (inst === null || typeof inst !== "object" || Array.isArray(inst)) {

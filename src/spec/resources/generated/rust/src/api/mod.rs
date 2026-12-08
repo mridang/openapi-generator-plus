@@ -1,6 +1,8 @@
 mod adoptions_api;
 pub use adoptions_api::*;
 pub(crate) mod base_api;
+mod documents_api;
+pub use documents_api::*;
 mod health_api;
 pub use health_api::*;
 mod pet_api;
@@ -9,4 +11,6 @@ mod problems_api;
 pub use problems_api::*;
 mod store_api;
 pub use store_api::*;
+mod tasks_api;
+pub use tasks_api::*;
 pub mod options;

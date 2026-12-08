@@ -46,6 +46,12 @@ public sealed class Client : IClient
     /// <inheritdoc/>
     IAdoptionsApi IClient.Adoptions => Adoptions;
 
+    /// <summary>API operations for the DocumentsApi group.</summary>
+    public DocumentsApi Documents { get; }
+
+    /// <inheritdoc/>
+    IDocumentsApi IClient.Documents => Documents;
+
     /// <summary>API operations for the HealthApi group.</summary>
     public HealthApi Health { get; }
 
@@ -69,6 +75,12 @@ public sealed class Client : IClient
 
     /// <inheritdoc/>
     IStoreApi IClient.Store => Store;
+
+    /// <summary>API operations for the TasksApi group.</summary>
+    public TasksApi Tasks { get; }
+
+    /// <inheritdoc/>
+    ITasksApi IClient.Tasks => Tasks;
 
     /// <summary>
     /// Creates a new client with the given authenticator and default transport settings.
@@ -209,10 +221,12 @@ public sealed class Client : IClient
 
         Configuration config = Configuration.Builder().BaseUrl(host).CallHook(callHook).Build();
         Adoptions = new AdoptionsApi(_apiClient, config, authenticator, schemeAuthenticators);
+        Documents = new DocumentsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Health = new HealthApi(_apiClient, config, authenticator, schemeAuthenticators);
         Pet = new PetApi(_apiClient, config, authenticator, schemeAuthenticators);
         Problems = new ProblemsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Store = new StoreApi(_apiClient, config, authenticator, schemeAuthenticators);
+        Tasks = new TasksApi(_apiClient, config, authenticator, schemeAuthenticators);
     }
 
     private static readonly IReadOnlyDictionary<string, IAuthenticator> NoSchemeAuthenticators =
@@ -280,7 +294,7 @@ public sealed class Client : IClient
     public static Client FromEnvironment(
         string? host = null,
         string? token = null,
-        Func<CancellationToken, Task<string>>? tokenProvider = null,
+        Func<CancellationToken, global::System.Threading.Tasks.Task<string>>? tokenProvider = null,
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null
     )
@@ -339,7 +353,7 @@ public sealed class Client : IClient
         {
             return explicitValue;
         }
-        string? fromEnvironment = Environment.GetEnvironmentVariable(variable);
+        string? fromEnvironment = global::System.Environment.GetEnvironmentVariable(variable);
         return string.IsNullOrEmpty(fromEnvironment) ? null : fromEnvironment;
     }
 

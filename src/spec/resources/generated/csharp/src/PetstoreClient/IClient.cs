@@ -23,6 +23,9 @@ public interface IClient : IDisposable
     /// <summary>API operations for the AdoptionsApi group.</summary>
     IAdoptionsApi Adoptions { get; }
 
+    /// <summary>API operations for the DocumentsApi group.</summary>
+    IDocumentsApi Documents { get; }
+
     /// <summary>API operations for the HealthApi group.</summary>
     IHealthApi Health { get; }
 
@@ -34,4 +37,7 @@ public interface IClient : IDisposable
 
     /// <summary>API operations for the StoreApi group.</summary>
     IStoreApi Store { get; }
+
+    /// <summary>API operations for the TasksApi group.</summary>
+    ITasksApi Tasks { get; }
 }

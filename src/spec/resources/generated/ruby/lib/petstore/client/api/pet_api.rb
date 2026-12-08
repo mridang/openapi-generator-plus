@@ -2784,6 +2784,121 @@ module Petstore::Client
         )
       end
 
+      # Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [PetNotePage]
+      # @raise [ApiError] if fails to make API call
+      def search_pets_by_owner(options)
+        result = search_pets_by_owner_with_http_info(options)
+        # This operation declares a non-void return type. When the server
+        # responds with an empty/undecodable body (204, empty 200), the
+        # unwrapped convenience method has no value to return. Surface this
+        # loudly as a typed ApiError instead of handing back a silent nil,
+        # so callers see the same catchable error across all SDKs.
+        if result.data.nil?
+          raise ::Petstore::Client::Errors::ApiError.new(
+            message: 'Expected a response body for search_pets_by_owner but received none',
+            status_code: result.status_code,
+            response_headers: result.headers,
+            response_body: result.raw_body
+          )
+        end
+        result.data
+      end
+
+      # @return [ApiResult]
+      # @raise [ApiError] if fails to make API call
+      def search_pets_by_owner_with_http_info(options)
+        if options.nil? || options.owner.nil?
+          raise ArgumentError,
+                "Missing the required parameter 'owner' when calling PetApi.search_pets_by_owner"
+        end
+
+        if options.owner == ''
+          raise ArgumentError,
+                "Missing the required parameter 'owner' when calling PetApi.search_pets_by_owner"
+        end
+
+        path = '/pet/search'
+        # @type var query_params: Hash[String, untyped]
+        query_params = {}
+        unless options.nil? || options.owner.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'owner', options.owner, 'String', nil, 'form', true,
+              false
+            )
+          )
+        end
+        unless options.nil? || options.tags.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'tags', options.tags, 'Array<String>', :multi, 'form', true,
+              false
+            )
+          )
+        end
+        unless options.nil? || options.ids.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'ids', options.ids, 'Array<Integer>', :multi, 'form', true,
+              false
+            )
+          )
+        end
+        unless options.nil? || options.owners.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'owners', options.owners, 'Array<Tag>', :multi, 'form', true,
+              false
+            )
+          )
+        end
+        unless options.nil? || options.cursor.nil?
+          query_params.merge!(
+            ::Petstore::Client::ValueSerializer.query_entries(
+              'cursor', options.cursor, 'String', nil, 'form', true,
+              false
+            )
+          )
+        end
+        # @type var header_params: Hash[String, String]
+        header_params = {}
+        request_body = nil
+        invoke_api_for_result(
+          :GET, path, query_params, header_params, request_body,
+          ['application/json'],
+          'application/json',
+          'PetNotePage',
+          scheme_authenticator('petStoreBearer'),
+          operation_id: 'PetApi.search_pets_by_owner',
+          spec_operation_id: 'searchPetsByOwner',
+          url_template: '/pet/search',
+          request_options: options
+        )
+      end
+
+      # Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+      #
+      # Returns the items as a lazy {Paginator}: no request is sent until you first read an
+      # item or a page, and each next page is requested only when you ask for more. Every page is an
+      # ordinary call of +search_pets_by_owner_with_http_info+, with the same options on each page.
+      # The value of the +cursor+ option is where the
+      # list starts, and the page after each one is requested with the +following+
+      # it returned.
+      # @param options [SearchPetsByOwnerOptions] per-call options: the optional timeout, headers and max_retries, plus the query, header, form and cookie parameters
+      # @return [Paginator] the paginator over the items
+      def search_pets_by_owner_pages(options)
+        paged_options = options
+        ::Petstore::Client::Paginator.of_cursor(
+          start: paged_options.cursor,
+          fetch: ->(page_cursor) { search_pets_by_owner_with_http_info(paged_options.copy_with(cursor: page_cursor)) },
+          items: :rows.to_proc,
+          next_cursor: :following.to_proc,
+          request_path: '/pet/search'
+        )
+      end
+
       # Set the pet's profile photo
       # Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes */ early, and one that holds """ triple quotes.
       # @param pet_id [Integer]

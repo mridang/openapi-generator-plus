@@ -13,10 +13,12 @@ from petstore_client.auth.api_key_location import ApiKeyLocation
 from petstore_client.auth.bearer_authenticator import BearerAuthenticator
 from petstore_client.auth.http_aware_authenticator import HttpAwareAuthenticator
 from petstore_client.api.adoptions_api import AdoptionsApi, AdoptionsApiProtocol
+from petstore_client.api.documents_api import DocumentsApi, DocumentsApiProtocol
 from petstore_client.api.health_api import HealthApi, HealthApiProtocol
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi, StoreApiProtocol
+from petstore_client.api.tasks_api import TasksApi, TasksApiProtocol
 from petstore_client.client import Client, ClientProtocol
 from petstore_client.byte_stream import ByteStream
 from petstore_client.default_api_client import DefaultApiClient
@@ -102,10 +104,12 @@ class TestClient:
         client = Client(authenticator)
 
         assert client.adoptions is not None
+        assert client.documents is not None
         assert client.health is not None
         assert client.pet is not None
         assert client.problems is not None
         assert client.store is not None
+        assert client.tasks is not None
 
 
 def _authorization(client: Client) -> str:
@@ -473,6 +477,8 @@ class TestClientSchemeCredentials:
 
         assert client.adoptions._authenticator is default
         assert list(client.adoptions._scheme_authenticators.values()) == [held]
+        assert client.documents._authenticator is default
+        assert list(client.documents._scheme_authenticators.values()) == [held]
         assert client.health._authenticator is default
         assert list(client.health._scheme_authenticators.values()) == [held]
         assert client.pet._authenticator is default
@@ -481,6 +487,8 @@ class TestClientSchemeCredentials:
         assert list(client.problems._scheme_authenticators.values()) == [held]
         assert client.store._authenticator is default
         assert list(client.store._scheme_authenticators.values()) == [held]
+        assert client.tasks._authenticator is default
+        assert list(client.tasks._scheme_authenticators.values()) == [held]
 
     @pytest.mark.bhv("misc071")
     def test_a_client_level_credential_that_needs_the_http_transport_receives_the_clients_own_transport(
@@ -524,10 +532,12 @@ class TestClientSchemeCredentials:
         )
 
         assert client.adoptions._config.call_hook is hook
+        assert client.documents._config.call_hook is hook
         assert client.health._config.call_hook is hook
         assert client.pet._config.call_hook is hook
         assert client.problems._config.call_hook is hook
         assert client.store._config.call_hook is hook
+        assert client.tasks._config.call_hook is hook
 
     @pytest.mark.bhv("auth025")
     def test_a_credential_that_sends_http_requests_uses_the_clients_transport(
@@ -828,14 +838,20 @@ class _FakeClient:
     def __init__(self) -> None:
         self.closed = 0
         self._adoptions = cast(AdoptionsApiProtocol, _FakeGroup())
+        self._documents = cast(DocumentsApiProtocol, _FakeGroup())
         self._health = cast(HealthApiProtocol, _FakeGroup())
         self._pet = cast(PetApiProtocol, _FakeGroup())
         self._problems = cast(ProblemsApiProtocol, _FakeGroup())
         self._store = cast(StoreApiProtocol, _FakeGroup())
+        self._tasks = cast(TasksApiProtocol, _FakeGroup())
 
     @property
     def adoptions(self) -> AdoptionsApiProtocol:
         return self._adoptions
+
+    @property
+    def documents(self) -> DocumentsApiProtocol:
+        return self._documents
 
     @property
     def health(self) -> HealthApiProtocol:
@@ -852,6 +868,10 @@ class _FakeClient:
     @property
     def store(self) -> StoreApiProtocol:
         return self._store
+
+    @property
+    def tasks(self) -> TasksApiProtocol:
+        return self._tasks
 
     def close(self) -> None:
         self.closed += 1
@@ -881,6 +901,11 @@ class TestMocking:
         assert "get_adoption_with_http_info" in adoptions_listed
         assert "upload_adoption_contract" in adoptions_listed
         assert "upload_adoption_contract_with_http_info" in adoptions_listed
+        documents_group: DocumentsApiProtocol = client.documents
+        documents_listed = _public_names(DocumentsApiProtocol)
+        assert documents_group is client.documents
+        assert "search_documents" in documents_listed
+        assert "search_documents_with_http_info" in documents_listed
         health_group: HealthApiProtocol = client.health
         health_listed = _public_names(HealthApiProtocol)
         assert health_group is client.health
@@ -969,6 +994,8 @@ class TestMocking:
         assert "register_pet_webhook_with_http_info" in pet_listed
         assert "schedule_pet_reminder" in pet_listed
         assert "schedule_pet_reminder_with_http_info" in pet_listed
+        assert "search_pets_by_owner" in pet_listed
+        assert "search_pets_by_owner_with_http_info" in pet_listed
         assert "set_pet_avatar" in pet_listed
         assert "set_pet_avatar_with_http_info" in pet_listed
         assert "set_pet_avatar_jpeg" in pet_listed
@@ -1069,6 +1096,11 @@ class TestMocking:
         assert "watch_notices_stream" in store_listed
         assert "watch_order_envelopes_stream" in store_listed
         assert "watch_orders_stream" in store_listed
+        tasks_group: TasksApiProtocol = client.tasks
+        tasks_listed = _public_names(TasksApiProtocol)
+        assert tasks_group is client.tasks
+        assert "get_current_task" in tasks_listed
+        assert "get_current_task_with_http_info" in tasks_listed
         client.close()
 
     @pytest.mark.bhv("mocking002")
@@ -1076,10 +1108,12 @@ class TestMocking:
         self,
     ) -> None:
         assert _public_names(AdoptionsApiProtocol) == _public_names(AdoptionsApi)
+        assert _public_names(DocumentsApiProtocol) == _public_names(DocumentsApi)
         assert _public_names(HealthApiProtocol) == _public_names(HealthApi)
         assert _public_names(PetApiProtocol) == _public_names(PetApi)
         assert _public_names(ProblemsApiProtocol) == _public_names(ProblemsApi)
         assert _public_names(StoreApiProtocol) == _public_names(StoreApi)
+        assert _public_names(TasksApiProtocol) == _public_names(TasksApi)
 
     @pytest.mark.bhv("mocking007")
     def test_the_top_level_client_interface_exposes_every_group_as_its_group_interface_plus_close(
@@ -1089,10 +1123,12 @@ class TestMocking:
         via_protocol: ClientProtocol = client
 
         assert via_protocol.adoptions is client.adoptions
+        assert via_protocol.documents is client.documents
         assert via_protocol.health is client.health
         assert via_protocol.pet is client.pet
         assert via_protocol.problems is client.problems
         assert via_protocol.store is client.store
+        assert via_protocol.tasks is client.tasks
         via_protocol.close()
 
         with pytest.raises(RuntimeError, match="closed"):
@@ -1106,10 +1142,12 @@ class TestMocking:
         via_protocol = cast(ClientProtocol, fake)
 
         assert via_protocol.adoptions is not None
+        assert via_protocol.documents is not None
         assert via_protocol.health is not None
         assert via_protocol.pet is not None
         assert via_protocol.problems is not None
         assert via_protocol.store is not None
+        assert via_protocol.tasks is not None
         via_protocol.close()
         via_protocol.close()
 
