@@ -4015,4 +4015,39 @@ class AbstractBetterCodegenTest {
                         .map(v -> (String) v.vendorExtensions.get("variantName"))
                         .collect(Collectors.toList()));
     }
+
+    @Test
+    @DisplayName("an array of arrays of an inline enum keeps both levels in every language that types the array")
+    void anArrayOfArraysOfAnInlineEnumKeepsBothLevelsInEveryLanguage() {
+        final Map<String, String> expected =
+                Map.of(
+                        "python", "List[List[HolderSignersEnum]]",
+                        "dart", "List<List<HolderSignersEnum>>",
+                        "node", "Array<Array<HolderSignersEnum>>",
+                        "rust", "Vec<Vec<HolderSignersEnum>>",
+                        "swift", "[[HolderSignersEnum]]",
+                        "go", "[][]HolderSignersEnum",
+                        "ruby", "Array<Array<Holder::SignersEnum>>");
+        final List<Executable> checks = new ArrayList<>();
+        for (final Map.Entry<String, String> row : expected.entrySet()) {
+            checks.add(() -> {
+                final io.swagger.v3.oas.models.media.ArraySchema inner =
+                        new io.swagger.v3.oas.models.media.ArraySchema();
+                inner.setItems(new io.swagger.v3.oas.models.media.StringSchema()._enum(List.of("email")));
+                final io.swagger.v3.oas.models.media.ArraySchema signers =
+                        new io.swagger.v3.oas.models.media.ArraySchema();
+                signers.setItems(inner);
+                final io.swagger.v3.oas.models.media.ObjectSchema holder =
+                        new io.swagger.v3.oas.models.media.ObjectSchema();
+                holder.addProperty("signers", signers);
+                final AbstractBetterCodegen codegen = codegen(row.getKey());
+                codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI().components(new io.swagger.v3.oas.models.Components()));
+                final CodegenModel model = codegen.fromModel("Holder", holder);
+                final CodegenProperty property = model.vars.get(0);
+                codegen.postProcessModelProperty(model, property);
+                assertEquals(row.getValue(), property.dataType, row.getKey());
+            });
+        }
+        assertAll(checks);
+    }
 }
