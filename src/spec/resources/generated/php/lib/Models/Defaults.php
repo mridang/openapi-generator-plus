@@ -140,7 +140,7 @@ class Defaults implements \Ds\Hashable, \Stringable
      * @param \Ds\Vector<\DateTime>|null $dates
      * @param \Ds\Vector<\DateTime>|null $stamps
      * @param \Ds\Vector<\PetstoreClient\Models\Category>|null $categories
-     * @param \Ds\Vector<string>|null $modes
+     * @param \Ds\Vector<\PetstoreClient\Models\DefaultsModesEnum>|null $modes
      * @param \Ds\Vector<\Brick\Math\BigDecimal>|null $amounts
      * @param \Ds\Vector<\PetstoreClient\Models\ReadingLevel>|null $readings
      */

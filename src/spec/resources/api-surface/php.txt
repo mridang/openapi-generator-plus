@@ -1816,7 +1816,7 @@ PetstoreClient\Models\Defaults::protected const DATE_PROPERTIES = [ 0 => 'since'
 PetstoreClient\Models\Defaults::protected const DATE_TIME_ITEM_PROPERTIES = [ 0 => 'stamps']
 PetstoreClient\Models\Defaults::protected const INT32_PROPERTIES = [ 0 => 'retries']
 PetstoreClient\Models\Defaults::protected const REQUIRED_NULLABLE_PROPERTIES = [ 0 => 'label']
-PetstoreClient\Models\Defaults::public function __construct(int $retries = 3, PetstoreClient\Models\DefaultsModeEnum $mode = PetstoreClient\Models\DefaultsModeEnum::MEDIUM, ?string $label = 'untitled', string $greeting = 'it\'s "quoted" \\ back slash next $USD #{x} a*/b', ?PetstoreClient\Models\Swatch $swatch = PetstoreClient\Models\Swatch::GREEN, float $ratio = 1.5, float $scale = 0.25, float $weight = 2.0, int $ceiling = 9000000000, bool $enabled = true, ?Ds\Vector $tags = NULL, ?Ds\Map $limits = NULL, DateTime $since = new DateTime, ?Ds\Vector $swatches = NULL, ?Ds\Vector $dates = NULL, ?Ds\Vector $stamps = NULL, ?Ds\Vector $categories = NULL, ?Ds\Vector $modes = NULL, ?Ds\Vector $amounts = NULL, PetstoreClient\Models\DefaultsMeasure $measure = new PetstoreClient\Models\DefaultsMeasure, ?Ds\Vector $readings = NULL) [doc $tags: Ds\Vector<string>|null; $limits: Ds\Map<string,int>|null; $swatches: Ds\Vector<PetstoreClient\Models\Swatch>|null; $dates: Ds\Vector<DateTime>|null; $stamps: Ds\Vector<DateTime>|null; $categories: Ds\Vector<PetstoreClient\Models\Category>|null; $modes: Ds\Vector<string>|null; $amounts: Ds\Vector<Brick\Math\BigDecimal>|null; $readings: Ds\Vector<PetstoreClient\Models\ReadingLevel>|null]
+PetstoreClient\Models\Defaults::public function __construct(int $retries = 3, PetstoreClient\Models\DefaultsModeEnum $mode = PetstoreClient\Models\DefaultsModeEnum::MEDIUM, ?string $label = 'untitled', string $greeting = 'it\'s "quoted" \\ back slash next $USD #{x} a*/b', ?PetstoreClient\Models\Swatch $swatch = PetstoreClient\Models\Swatch::GREEN, float $ratio = 1.5, float $scale = 0.25, float $weight = 2.0, int $ceiling = 9000000000, bool $enabled = true, ?Ds\Vector $tags = NULL, ?Ds\Map $limits = NULL, DateTime $since = new DateTime, ?Ds\Vector $swatches = NULL, ?Ds\Vector $dates = NULL, ?Ds\Vector $stamps = NULL, ?Ds\Vector $categories = NULL, ?Ds\Vector $modes = NULL, ?Ds\Vector $amounts = NULL, PetstoreClient\Models\DefaultsMeasure $measure = new PetstoreClient\Models\DefaultsMeasure, ?Ds\Vector $readings = NULL) [doc $tags: Ds\Vector<string>|null; $limits: Ds\Map<string,int>|null; $swatches: Ds\Vector<PetstoreClient\Models\Swatch>|null; $dates: Ds\Vector<DateTime>|null; $stamps: Ds\Vector<DateTime>|null; $categories: Ds\Vector<PetstoreClient\Models\Category>|null; $modes: Ds\Vector<PetstoreClient\Models\DefaultsModesEnum>|null; $amounts: Ds\Vector<Brick\Math\BigDecimal>|null; $readings: Ds\Vector<PetstoreClient\Models\ReadingLevel>|null]
 PetstoreClient\Models\Defaults::public function __toString(): string
 PetstoreClient\Models\Defaults::public function equals(mixed $other): bool
 PetstoreClient\Models\Defaults::public function hash(): mixed
@@ -1898,7 +1898,7 @@ PetstoreClient\Models\Department::public function withLead(?PetstoreClient\Model
 PetstoreClient\Models\Department::public function withName(string $name): PetstoreClient\Models\Department
 PetstoreClient\Models\Department::public readonly ?PetstoreClient\Models\Employee $lead
 PetstoreClient\Models\Department::public readonly string $name
-PetstoreClient\Models\DocumentShapes::public function __construct(?Ds\Vector $signers = NULL, ?PetstoreClient\Models\DocumentShapesModeEnum $mode = NULL, ?string $validation = NULL) [doc $signers: Ds\Vector<Ds\Vector<string>>|null]
+PetstoreClient\Models\DocumentShapes::public function __construct(?Ds\Vector $signers = NULL, ?PetstoreClient\Models\DocumentShapesModeEnum $mode = NULL, ?string $validation = NULL) [doc $signers: Ds\Vector<Ds\Vector<PetstoreClient\Models\DocumentShapesSignersEnum>>|null]
 PetstoreClient\Models\DocumentShapes::public function __toString(): string
 PetstoreClient\Models\DocumentShapes::public function equals(mixed $other): bool
 PetstoreClient\Models\DocumentShapes::public function hash(): mixed
@@ -2878,7 +2878,7 @@ PetstoreClient\Models\Tag::public function withId(?int $id): PetstoreClient\Mode
 PetstoreClient\Models\Tag::public function withName(?string $name): PetstoreClient\Models\Tag
 PetstoreClient\Models\Tag::public readonly ?int $id
 PetstoreClient\Models\Tag::public readonly ?string $name
-PetstoreClient\Models\Tagged::public function __construct(?Ds\Vector $modes = NULL) [doc $modes: Ds\Vector<string>|null]
+PetstoreClient\Models\Tagged::public function __construct(?Ds\Vector $modes = NULL) [doc $modes: Ds\Vector<PetstoreClient\Models\TaggedModesEnum>|null]
 PetstoreClient\Models\Tagged::public function __toString(): string
 PetstoreClient\Models\Tagged::public function equals(mixed $other): bool
 PetstoreClient\Models\Tagged::public function hash(): mixed
@@ -3029,7 +3029,7 @@ PetstoreClient\Models\Wrapper::public function equals(mixed $other): bool
 PetstoreClient\Models\Wrapper::public function hash(): mixed
 PetstoreClient\Models\Wrapper::public function withInner(?PetstoreClient\Models\WrapperInner $inner): PetstoreClient\Models\Wrapper
 PetstoreClient\Models\Wrapper::public readonly ?PetstoreClient\Models\WrapperInner $inner
-PetstoreClient\Models\WrapperInner::public function __construct(?Ds\Vector $modes = NULL, ?string $extra = NULL) [doc $modes: Ds\Vector<string>|null]
+PetstoreClient\Models\WrapperInner::public function __construct(?Ds\Vector $modes = NULL, ?string $extra = NULL) [doc $modes: Ds\Vector<PetstoreClient\Models\WrapperInnerModesEnum>|null]
 PetstoreClient\Models\WrapperInner::public function __toString(): string
 PetstoreClient\Models\WrapperInner::public function equals(mixed $other): bool
 PetstoreClient\Models\WrapperInner::public function hash(): mixed

@@ -25,7 +25,7 @@ class Tagged implements \Ds\Hashable, \Stringable
     public readonly ?\Ds\Vector $modes;
 
     /**
-     * @param \Ds\Vector<string>|null $modes
+     * @param \Ds\Vector<\PetstoreClient\Models\TaggedModesEnum>|null $modes
      */
     public function __construct(
         ?\Ds\Vector $modes = null,
