@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -126,7 +127,12 @@ class ShapeMatrixGeneratorTest {
         Placement placement = built.placements().get(i);
         assertEquals(i, placement.row().index(), version + " placed a row out of order");
         assertPlacement(version, placement, fixture);
-        observed.add(placement.row().values(built.slots()));
+        int[] decoded = decodeValues(placement, fixture, built.slots());
+        assertArrayEquals(
+            placement.row().values(built.slots()),
+            decoded,
+            version + " row " + i + " is read back as a different row");
+        observed.add(decoded);
       }
       long uncovered =
           CoveringArray.uncoveredPairs(
@@ -414,6 +420,7 @@ class ShapeMatrixGeneratorTest {
     assertFalse(
         parsedFeature.isMissingNode(), label + " feature is missing from the parsed model");
     assertNameInModel(placement, fixture, parsedRoot, label);
+    assertSlotLocation(placement, parsedRoot, label);
     Set<String> rootFacts = ShapeMatrixGenerator.facts(parsedRoot);
     assertTrue(
         rootFacts.containsAll(row.slot().rootFacts()),
@@ -471,6 +478,77 @@ class ShapeMatrixGeneratorTest {
             label + " has no component " + name);
         break;
     }
+  }
+
+  /**
+   * The place a parameter or property slot holds, as the parser wrote it. A parameter must say its
+   * location and its required flag, so a path row written as a header fails, and a property must
+   * be in the required list of its holder only when its slot says so.
+   */
+  private static void assertSlotLocation(Placement placement, JsonNode parsedRoot, String label) {
+    switch (placement.row().slot()) {
+      case QUERY_REQUIRED:
+        assertParameter(parsedRoot, "query", true, label);
+        break;
+      case QUERY_OPTIONAL:
+        assertParameter(parsedRoot, "query", false, label);
+        break;
+      case PATH_PARAMETER:
+        assertParameter(parsedRoot, "path", true, label);
+        break;
+      case HEADER_PARAMETER:
+        assertParameter(parsedRoot, "header", false, label);
+        break;
+      case COOKIE_PARAMETER:
+        assertParameter(parsedRoot, "cookie", false, label);
+        break;
+      case PROPERTY_REQUIRED:
+        assertTrue(
+            requiredNames(parsedRoot).contains(placement.name()), label + " is not required");
+        break;
+      case PROPERTY_OPTIONAL:
+        assertFalse(requiredNames(parsedRoot).contains(placement.name()), label + " is required");
+        break;
+      default:
+        // The other slots have no location or required flag to read back.
+        break;
+    }
+  }
+
+  private static void assertParameter(
+      JsonNode parsedRoot, String location, boolean required, String label) {
+    JsonNode parameter = parsedRoot.at("/parameters/0");
+    assertEquals(location, parameter.path("in").asText(), label + " location");
+    assertEquals(required, parameter.path("required").asBoolean(false), label + " required");
+  }
+
+  /** The names in the required list of a schema, empty when it has none. */
+  private static Set<String> requiredNames(JsonNode schema) {
+    Set<String> names = new TreeSet<>();
+    schema.path("required").forEach(name -> names.add(name.asText()));
+    return names;
+  }
+
+  /**
+   * The covering-array values of a placement as the parsed model shows them. The slot is read back
+   * by {@link #assertSlotLocation} and the feature by its facts, and the name by {@link
+   * #assertNameInModel}, so those three values are carried over from the row. The four modifiers
+   * are read back from the parsed feature: nullable is an anyOf wrapper with no description of its
+   * own, and the other three are keys of the described schema, which is the wrapped one when the
+   * feature is nullable.
+   */
+  private static int[] decodeValues(Placement placement, Fixture fixture, List<Slot> slots) {
+    int[] values = placement.row().values(slots);
+    JsonNode parsedFeature = fixture.parsed().at(parsedPointers(placement)[1]);
+    boolean nullable = parsedFeature.has("anyOf") && !parsedFeature.has("description");
+    JsonNode described = nullable ? parsedFeature.at("/anyOf/0") : parsedFeature;
+    values[ShapeMatrixDimensions.NULLABLE] = nullable ? 1 : 0;
+    values[ShapeMatrixDimensions.DEFAULTED] = described.has("default") ? 1 : 0;
+    values[ShapeMatrixDimensions.DEPRECATED] =
+        described.path("deprecated").asBoolean(false) ? 1 : 0;
+    values[ShapeMatrixDimensions.ESCAPED] =
+        ShapeMatrixDimensions.DOC.equals(described.path("description").asText()) ? 1 : 0;
+    return values;
   }
 
   /**
