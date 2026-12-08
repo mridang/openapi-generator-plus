@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -52,6 +53,9 @@ import io.swagger.v3.oas.models.media.BooleanSchema;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.parser.OpenAPIV3Parser;
+import io.swagger.v3.parser.core.models.ParseOptions;
+import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import org.openapitools.codegen.CodegenComposedSchemas;
 import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenModel;
@@ -148,6 +152,25 @@ class AbstractBetterCodegenTest {
             System.setProperty("maxYamlCodePoints", "123");
             AbstractBetterCodegen.raiseYamlCodePointLimit();
             assertEquals("123", System.getProperty("maxYamlCodePoints"));
+        } finally {
+            restoreProperty(before);
+        }
+    }
+
+    @Test
+    @DisplayName("a YAML document over 3 MB parses once the generator has raised the limit")
+    @org.junit.jupiter.api.parallel.ResourceLock(org.junit.jupiter.api.parallel.Resources.SYSTEM_PROPERTIES)
+    void yamlDocumentLargerThanSnakeYamlDefaultParses() {
+        final String before = System.getProperty("maxYamlCodePoints");
+        try {
+            System.clearProperty("maxYamlCodePoints");
+            AbstractBetterCodegen.raiseYamlCodePointLimit();
+            final String yaml = "openapi: 3.0.0\ninfo:\n  title: Large API\n  version: '1'\n"
+                    + "  description: '" + "x".repeat(3_200_000) + "'\npaths: {}\n";
+            final SwaggerParseResult result =
+                    new OpenAPIV3Parser().readContents(yaml, null, new ParseOptions());
+            assertNotNull(result.getOpenAPI(), String.valueOf(result.getMessages()));
+            assertEquals("Large API", result.getOpenAPI().getInfo().getTitle());
         } finally {
             restoreProperty(before);
         }
@@ -556,6 +579,22 @@ class AbstractBetterCodegenTest {
         shadowed.processOpenAPI(new OpenAPI().components(
                 new io.swagger.v3.oas.models.Components().addSchemas("Task", new Schema<>())));
         assertEquals("global::System.Threading.Tasks.Task", builtinSpelling(shadowed, "Task"));
+    }
+
+    @Test
+    @DisplayName("a reference to a model named like a built-in is package-qualified in C#, plain in Java")
+    void modelReferenceToShadowingNameIsQualifiedOnlyWhereALanguageNeedsIt() {
+        final OpenAPI spec = new OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().addSchemas("Task", new Schema<>()));
+        final Schema<?> reference = new Schema<>().$ref("#/components/schemas/Task");
+        final AbstractBetterCodegen csharp = codegen("csharp");
+        csharp.processOpts();
+        csharp.processOpenAPI(spec);
+        assertEquals("global::OpenApi.Models.Task", csharp.getTypeDeclaration(reference));
+        final AbstractBetterCodegen java = codegen("java");
+        java.processOpts();
+        java.processOpenAPI(spec);
+        assertEquals("Task", java.getTypeDeclaration(reference));
     }
 
     @Test

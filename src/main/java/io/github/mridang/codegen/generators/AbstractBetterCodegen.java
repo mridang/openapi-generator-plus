@@ -3322,7 +3322,28 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                             .orElseGet(this::getMapDefaultValueType);
             return formatMapType(getSchemaType(schema), getMapKeyType(), valueType);
         }
+        if (schema.get$ref() != null) {
+            final String model = toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
+            if (shadowableBuiltinTypes().containsKey(model)) {
+                return qualifiedModelReference(model);
+            }
+        }
         return super.getTypeDeclaration(schema);
+    }
+
+    /**
+     * The spelling a model reference takes when the model's name is a built-in the SDK's own
+     * templates also use (see {@link #shadowableBuiltinTypes()}): a file that imports the built-in's
+     * namespace sees the bare name as ambiguous (C# CS0104 for a model {@code Task}). A language
+     * whose namespaces can clash overrides this to name the model through its package, for example
+     * {@code global::<package>.Models.Task}; the declaration keeps the plain name. The default is the
+     * plain model name.
+     *
+     * @param modelName the model's name, which equals a shadowable built-in
+     * @return the spelling a reference to the model takes in the SDK's code
+     */
+    protected String qualifiedModelReference(final String modelName) {
+        return modelName;
     }
 
     /**

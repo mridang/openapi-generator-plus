@@ -919,6 +919,10 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("WatchNoticesStreamAsync", StoreListed);
         Assert.Contains("WatchOrderEnvelopesStreamAsync", StoreListed);
         Assert.Contains("WatchOrdersStreamAsync", StoreListed);
+        Assert.True(typeof(ITasksApi).IsAssignableFrom(typeof(TasksApi)));
+        var TasksListed = typeof(ITasksApi).GetMethods().Select(m => m.Name).ToHashSet();
+        Assert.Contains("GetCurrentTaskAsync", TasksListed);
+        Assert.Contains("GetCurrentTaskWithHttpInfoAsync", TasksListed);
     }
 
     private static SortedSet<string> PublicMethodNames(
@@ -991,6 +995,16 @@ public sealed class ClientTest : IDisposable
             ),
             PublicMethodNames(typeof(IStoreApi).GetMethods())
         );
+        Assert.Equal(
+            PublicMethodNames(
+                typeof(TasksApi).GetMethods(
+                    System.Reflection.BindingFlags.Public
+                        | System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.DeclaredOnly
+                )
+            ),
+            PublicMethodNames(typeof(ITasksApi).GetMethods())
+        );
     }
 
     [Fact(
@@ -1014,6 +1028,8 @@ public sealed class ClientTest : IDisposable
         Assert.Same(client.Problems, viaInterface.Problems);
         Assert.Equal(typeof(IStoreApi), typeof(IClient).GetProperty("Store")!.PropertyType);
         Assert.Same(client.Store, viaInterface.Store);
+        Assert.Equal(typeof(ITasksApi), typeof(IClient).GetProperty("Tasks")!.PropertyType);
+        Assert.Same(client.Tasks, viaInterface.Tasks);
         viaInterface.Dispose();
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => client.Store.GetInventoryAsync());
@@ -1039,6 +1055,9 @@ public sealed class ClientTest : IDisposable
 
         public IStoreApi Store { get; } =
             System.Reflection.DispatchProxy.Create<IStoreApi, NullProxy>();
+
+        public ITasksApi Tasks { get; } =
+            System.Reflection.DispatchProxy.Create<ITasksApi, NullProxy>();
 
         public void Dispose() => Disposed++;
     }
@@ -1066,6 +1085,7 @@ public sealed class ClientTest : IDisposable
         Assert.NotNull(viaInterface.Pet);
         Assert.NotNull(viaInterface.Problems);
         Assert.NotNull(viaInterface.Store);
+        Assert.NotNull(viaInterface.Tasks);
         viaInterface.Dispose();
         viaInterface.Dispose();
 
@@ -1309,6 +1329,7 @@ public sealed class ClientTest : IDisposable
         Assert.NotNull(client.Pet);
         Assert.NotNull(client.Problems);
         Assert.NotNull(client.Store);
+        Assert.NotNull(client.Tasks);
     }
 
     private const string Host = "https://api.example.com";

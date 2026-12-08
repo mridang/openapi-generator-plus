@@ -37,4 +37,7 @@ public interface IClient : IDisposable
 
     /// <summary>API operations for the StoreApi group.</summary>
     IStoreApi Store { get; }
+
+    /// <summary>API operations for the TasksApi group.</summary>
+    ITasksApi Tasks { get; }
 }

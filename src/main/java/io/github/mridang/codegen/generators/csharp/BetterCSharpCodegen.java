@@ -65,6 +65,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * A reference to a model named like a built-in ({@code Task}, {@code Stream}, {@code Uri},
+     * {@code File}) is written through the models namespace, so {@code using System.Threading.Tasks}
+     * in the same file cannot make it ambiguous (CS0104). The declaration keeps the plain name.
+     */
+    @Override
+    protected String qualifiedModelReference(final String modelName) {
+        return "global::" + packageName + "." + modelPackage + "." + modelName;
+    }
+
+    /**
      * The 501 type is not named {@code NotImplementedException}: that name is
      * {@code System.NotImplementedException}, which every file importing both
      * namespaces would see as ambiguous.

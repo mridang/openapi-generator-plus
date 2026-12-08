@@ -76,6 +76,12 @@ public sealed class Client : IClient
     /// <inheritdoc/>
     IStoreApi IClient.Store => Store;
 
+    /// <summary>API operations for the TasksApi group.</summary>
+    public TasksApi Tasks { get; }
+
+    /// <inheritdoc/>
+    ITasksApi IClient.Tasks => Tasks;
+
     /// <summary>
     /// Creates a new client with the given authenticator and default transport settings.
     /// </summary>
@@ -220,6 +226,7 @@ public sealed class Client : IClient
         Pet = new PetApi(_apiClient, config, authenticator, schemeAuthenticators);
         Problems = new ProblemsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Store = new StoreApi(_apiClient, config, authenticator, schemeAuthenticators);
+        Tasks = new TasksApi(_apiClient, config, authenticator, schemeAuthenticators);
     }
 
     private static readonly IReadOnlyDictionary<string, IAuthenticator> NoSchemeAuthenticators =
