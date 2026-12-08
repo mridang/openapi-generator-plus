@@ -17,7 +17,7 @@ class ShapeMatrixDimensionsTest {
 
   @Test
   void theCataloguesHaveTheSizesTheDocumentationStates() {
-    assertEquals(48, Feature.values().length);
+    assertEquals(61, Feature.values().length);
     assertEquals(26, ShapeMatrixDimensions.slots(false).size());
     assertEquals(30, ShapeMatrixDimensions.slots(true).size());
     assertEquals(14, NameStyle.values().length);
@@ -51,8 +51,9 @@ class ShapeMatrixDimensionsTest {
       int refused = 0;
       for (int s = 0; s < slots.size(); s++) {
         for (int n = 0; n < NameStyle.values().length; n++) {
-          boolean allowed = ShapeMatrixDimensions.allowed(slots, ShapeMatrixDimensions.NAME, n,
-              ShapeMatrixDimensions.SLOT, s);
+          boolean allowed =
+              ShapeMatrixDimensions.allowed(
+                  slots, ShapeMatrixDimensions.NAME, n, ShapeMatrixDimensions.SLOT, s);
           boolean unicode = NameStyle.values()[n] == NameStyle.UNICODE;
           assertEquals(
               !(unicode && slots.get(s).rejectsUnicodeNames()),
@@ -73,10 +74,10 @@ class ShapeMatrixDimensionsTest {
     int unicode = NameStyle.UNICODE.ordinal();
     int component = Slot.COMPONENT_ROOT.ordinal();
     assertEquals(
-        ShapeMatrixDimensions.allowed(slots, ShapeMatrixDimensions.NAME, unicode,
-            ShapeMatrixDimensions.SLOT, component),
-        ShapeMatrixDimensions.allowed(slots, ShapeMatrixDimensions.SLOT, component,
-            ShapeMatrixDimensions.NAME, unicode));
+        ShapeMatrixDimensions.allowed(
+            slots, ShapeMatrixDimensions.NAME, unicode, ShapeMatrixDimensions.SLOT, component),
+        ShapeMatrixDimensions.allowed(
+            slots, ShapeMatrixDimensions.SLOT, component, ShapeMatrixDimensions.NAME, unicode));
   }
 
   @Test
@@ -105,8 +106,42 @@ class ShapeMatrixDimensionsTest {
   @Test
   void aNullableRowExpectsItsWrapperAndItsFeatureFacts() {
     Row row =
-        new Row(0, Feature.ENUM_REF, Slot.PROPERTY_OPTIONAL, NameStyle.PLAIN, true, false, false, false);
-    assertTrue(row.expectedFacts().containsAll(List.of("ref:AnchorEnum", "anyOf:2", "type:null")));
-    assertFalse(row.expectedFacts().contains("default"));
+        new Row(
+            0,
+            Feature.ENUM_REF,
+            Slot.PROPERTY_OPTIONAL,
+            NameStyle.PLAIN,
+            true,
+            false,
+            false,
+            false);
+    assertTrue(
+        row.expectedFacts(false).containsAll(List.of("ref:AnchorEnum", "anyOf:2", "type:null")));
+    assertFalse(row.expectedFacts(false).contains("default"));
+  }
+
+  @Test
+  void aTupleIsExpectedAsAnArrayInA31DocumentAndAnObjectInA32Document() {
+    Row row =
+        new Row(
+            0,
+            Feature.TUPLE_PREFIX_ITEMS,
+            Slot.ARRAY_ITEM,
+            NameStyle.PLAIN,
+            false,
+            false,
+            false,
+            false);
+    assertTrue(row.expectedFacts(false).contains("type:array"));
+    assertFalse(row.expectedFacts(false).contains("type:object"));
+    assertTrue(row.expectedFacts(true).contains("type:object"));
+    assertFalse(row.expectedFacts(true).contains("type:array"));
+  }
+
+  @Test
+  void aNullTypeArrayAndAnOptionalMapHaveTheirOwnFacts() {
+    assertTrue(Feature.TYPE_ARRAY_NULL.facts(false).contains("type:null"));
+    assertTrue(Feature.NULLABLE_OBJECT_MAP.facts(false).contains("type:null"));
+    assertTrue(Feature.NULLABLE_OBJECT_MAP.facts(false).contains("map"));
   }
 }

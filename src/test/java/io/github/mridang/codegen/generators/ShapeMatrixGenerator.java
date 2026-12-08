@@ -34,11 +34,11 @@ import java.util.TreeSet;
  * CoveringArray}, so every required pair of two dimension values appears in one row, and the same
  * build always gives the same document. Each row is one feature in one slot. A 3.1 document
  * carries the rows of the 26 slots that exist in 3.1; a 3.2 document carries the 30 slots, so it
- * also exercises the 3.2 constructs the parser extension supports: {@code $self}, {@code
- * in: querystring}, {@code style: cookie}, {@code itemSchema}, the query method, an additional
- * operation, {@code components.mediaTypes}, tag kind and parent, server name, example {@code
- * dataValue} and {@code serializedValue}, response summary, and an OAuth scheme with {@code
- * oauth2MetadataUrl} and a device authorization flow.
+ * also exercises the 3.2 constructs the parser extension supports: {@code $self}, {@code in:
+ * querystring}, {@code style: cookie}, {@code itemSchema}, the query method, an additional
+ * operation, {@code components.mediaTypes}, {@code components.pathItems}, {@code
+ * components.parameters} references, tag kind and parent, server name, and example {@code
+ * dataValue} and {@code serializedValue}.
  *
  * <p>Besides the rows, both documents carry anchor components that the features reference, the
  * exact trigger shapes of the benchmark root causes (the fixed block: a union of a free-form
@@ -64,12 +64,28 @@ public final class ShapeMatrixGenerator {
   /** The component name of the long-name fixtures; 154 characters. */
   static final String LONG_NAME = "LongSegment".repeat(14);
 
-  /** The dotted key of the fixed block; it repeats the segment "Shapes" and runs past 113 columns. */
+  /**
+   * The dotted key of the fixed block; it repeats the segment "Shapes" and runs past 113 columns.
+   */
   static final String DOTTED_NAME = "Shapes.Shapes." + "LongSegment".repeat(10);
 
+  /** The media type of the 3.2 stream operation, a reference into components.mediaTypes. */
+  static final String MEDIA_TYPE_REF = "#/components/mediaTypes/MatrixStream";
+
   private static final String[] RESERVED_WORD_FILES = {
-    "csharp-ca1716.txt", "csharp.txt", "dart.txt", "elixir.txt", "go.txt", "java.txt",
-    "kotlin.txt", "node.txt", "php.txt", "python.txt", "ruby.txt", "rust.txt", "swift.txt"
+    "csharp-ca1716.txt",
+    "csharp.txt",
+    "dart.txt",
+    "elixir.txt",
+    "go.txt",
+    "java.txt",
+    "kotlin.txt",
+    "node.txt",
+    "php.txt",
+    "python.txt",
+    "ruby.txt",
+    "rust.txt",
+    "swift.txt"
   };
 
   private static final String[] BUILT_IN_TYPE_NAMES = {
@@ -90,8 +106,14 @@ public final class ShapeMatrixGenerator {
   };
 
   private static final String[] INLINE_LIKE_NAMES = {
-    "InlineObject", "inline_object", "InlineResponse200", "inline_response_200", "RequestBody",
-    "request_body", "ListStringsResponse", "list_strings_response"
+    "InlineObject",
+    "inline_object",
+    "InlineResponse200",
+    "inline_response_200",
+    "RequestBody",
+    "request_body",
+    "ListStringsResponse",
+    "list_strings_response"
   };
 
   private static final String[] CASE_FIELD_NAMES = {
@@ -135,16 +157,23 @@ public final class ShapeMatrixGenerator {
    */
   record Placement(Row row, String rootPointer, String featurePointer) {}
 
-  /** A built document with its rows, the slots they use and where each row landed. */
+  /**
+   * A built document with its rows, the slots they use, where each row landed and the pair counts
+   * of the covering array: the required pairs and the refused ones.
+   */
   record Built(
       Map<String, Object> document,
       List<int[]> rows,
       List<Slot> slots,
-      List<Placement> placements) {}
+      List<Placement> placements,
+      long requiredPairs,
+      long forbiddenPairs) {}
 
   /** The mutable state a build writes into. */
   private static final class Emitter {
     final Map<String, Object> schemas = new LinkedHashMap<>();
+    final Map<String, Object> pathItems = new LinkedHashMap<>();
+    final Map<String, Object> parameters = new LinkedHashMap<>();
     final Map<String, Map<String, Object>> paths = new LinkedHashMap<>();
     final Map<String, Map<String, Object>> webhooks = new LinkedHashMap<>();
     final Set<String> used = new HashSet<>();
@@ -174,7 +203,9 @@ public final class ShapeMatrixGenerator {
         .writeValue(out.toFile(), build(version).document());
   }
 
-  /** The constraint of the matrix for a list of slots: see {@link ShapeMatrixDimensions#allowed}. */
+  /**
+   * The constraint of the matrix for a list of slots. See {@link ShapeMatrixDimensions#allowed}.
+   */
   static CoveringArray.Constraint constraintFor(List<Slot> slots) {
     return (a, va, b, vb) -> ShapeMatrixDimensions.allowed(slots, a, va, b, vb);
   }
@@ -188,6 +219,9 @@ public final class ShapeMatrixGenerator {
     Emitter em = new Emitter(reservedIdentifiers(), document32);
     anchors(em);
     fixedBlock(em);
+    if (document32) {
+      referencedComponents(em);
+    }
     for (int i = 0; i < array.rows().size(); i++) {
       Row row = ShapeMatrixDimensions.rowOf(i, array.rows().get(i), slots);
       em.placements.add(place(em, row));
@@ -200,7 +234,12 @@ public final class ShapeMatrixGenerator {
     em.schemas.put(
         "CaseFields", obj("type", "object", "description", DOC, "properties", caseFields));
     return new Built(
-        document(version, em), array.rows(), slots, em.placements);
+        document(version, em),
+        array.rows(),
+        slots,
+        em.placements,
+        array.requiredPairs(),
+        array.forbiddenPairs());
   }
 
   /** The OpenAPI document as a map, in a fixed key order. */
@@ -230,42 +269,24 @@ public final class ShapeMatrixGenerator {
     }
     Map<String, Object> components = obj("schemas", em.schemas);
     if (document32) {
-      components.put(
-          "mediaTypes", obj("MatrixStream", obj("itemSchema", ref("AnchorModel"))));
-      components.put(
-          "securitySchemes",
-          obj(
-              "MatrixOAuth",
-              obj(
-                  "type",
-                  "oauth2",
-                  "oauth2MetadataUrl",
-                  SERVER + "/.well-known/oauth-authorization-server",
-                  "flows",
-                  obj(
-                      "deviceAuthorization",
-                      obj(
-                          "deviceAuthorizationUrl",
-                          SERVER + "/device",
-                          "tokenUrl",
-                          SERVER + "/token",
-                          "scopes",
-                          obj("read", "Read"))))));
+      components.put("mediaTypes", obj("MatrixStream", obj("itemSchema", ref("AnchorModel"))));
+      components.put("pathItems", em.pathItems);
+      components.put("parameters", em.parameters);
     }
     doc.put("components", components);
     return doc;
   }
 
-  /** The 3.2 operation that shows an example's dataValue and serializedValue and a summary. */
+  /** The 3.2 operation that shows an example's dataValue and serializedValue. */
   private static Map<String, Object> examplesOperation() {
     Map<String, Object> examples =
         obj(
-            "data", obj("dataValue", obj("id", "x")),
-            "serialized", obj("serializedValue", "{\"id\":\"x\"}"));
+            "data",
+            obj("dataValue", obj("id", "x")),
+            "serialized",
+            obj("serializedValue", "{\"id\":\"x\"}"));
     Map<String, Object> ok =
         obj(
-            "summary",
-            "Example values",
             "description",
             "ok",
             "content",
@@ -280,7 +301,7 @@ public final class ShapeMatrixGenerator {
             "description",
             "ok",
             "content",
-            obj("application/jsonl", ref("MatrixStream")));
+            obj("application/jsonl", obj("$ref", MEDIA_TYPE_REF)));
     return obj("get", obj("operationId", "mediaTypesStream", "responses", obj("200", ok)));
   }
 
@@ -350,6 +371,14 @@ public final class ShapeMatrixGenerator {
         em,
         "AnchorUnionLoopB",
         obj("oneOf", list(ref("AnchorUnionLoopA"), obj("type", "integer"))));
+    component(
+        em,
+        "AnchorMutualA",
+        obj("type", "object", "properties", obj("b", ref("AnchorMutualB"))));
+    component(
+        em,
+        "AnchorMutualB",
+        obj("type", "object", "properties", obj("a", ref("AnchorMutualA"))));
   }
 
   /**
@@ -395,10 +424,7 @@ public final class ShapeMatrixGenerator {
             list(
                 obj("$ref", SCHEMA_REF + "AnchorModel", "title", "Content"),
                 ref("AnchorPrimitive"))));
-    component(
-        em,
-        "FixedRc4Single",
-        obj("allOf", list(ref("AnchorDiscriminated"))));
+    component(em, "FixedRc4Single", obj("allOf", list(ref("AnchorDiscriminated"))));
     component(
         em,
         "FixedRc5Holder",
@@ -496,9 +522,17 @@ public final class ShapeMatrixGenerator {
                 "operationId",
                 "formsMixed",
                 "parameters",
-                list(obj("name", "trace", "in", "query", "required", false, "schema", obj("type", "string"))),
+                list(
+                    obj(
+                        "name", "trace",
+                        "in", "query",
+                        "required", false,
+                        "schema", obj("type", "string"))),
                 "requestBody",
-                obj("content", obj("application/x-www-form-urlencoded", obj("schema", ref("FixedForm")))),
+                obj(
+                    "content",
+                    obj(
+                        "application/x-www-form-urlencoded", obj("schema", ref("FixedForm")))),
                 "responses",
                 obj("200", obj("description", "ok")))));
     em.paths.put(
@@ -512,6 +546,29 @@ public final class ShapeMatrixGenerator {
                 obj("content", obj("multipart/form-data", obj("schema", ref("FixedForm")))),
                 "responses",
                 obj("200", obj("description", "ok")))));
+  }
+
+  /**
+   * The 3.2 references: a path item and a parameter that the parser extension reads from
+   * components.pathItems and components.parameters, each referenced from a path.
+   */
+  private static void referencedComponents(Emitter em) {
+    em.pathItems.put(
+        "MatrixPathItems", obj("get", obj("operationId", "fixedPathItemGet", "responses", ok())));
+    em.parameters.put(
+        "MatrixLimit", obj("name", "limit", "in", "query", "schema", obj("type", "integer")));
+    em.paths.put("/fixed/path-items", obj("$ref", "#/components/pathItems/MatrixPathItems"));
+    em.paths.put(
+        "/fixed/parameters",
+        obj(
+            "get",
+            obj(
+                "operationId",
+                "fixedParameters",
+                "parameters",
+                list(obj("$ref", "#/components/parameters/MatrixLimit")),
+                "responses",
+                ok())));
   }
 
   /** The media type object of a JSON response. */
@@ -540,7 +597,7 @@ public final class ShapeMatrixGenerator {
     int r = row.index();
     Map<String, Object> s = featureSchema(row);
     String base = styledName(em, row);
-    String opId = "row" + r + "_" + row.slot().name();
+    String opId = operationId(em, row, base);
     String path = ROW_PATH + r;
     return switch (row.slot()) {
       case COMPONENT_ROOT -> {
@@ -561,31 +618,24 @@ public final class ShapeMatrixGenerator {
       }
       case NESTED_ARRAY_ITEM -> {
         Map<String, Object> inner = obj("type", "array", "items", s);
-        String root =
-            component(em, unique(em, base, r), obj("type", "array", "items", inner));
+        String root = component(em, unique(em, base, r), obj("type", "array", "items", inner));
         yield new Placement(row, root, root + "/items/items");
       }
       case MAP_VALUE -> {
         String root =
-            component(
-                em, unique(em, base, r), obj("type", "object", "additionalProperties", s));
+            component(em, unique(em, base, r), obj("type", "object", "additionalProperties", s));
         yield new Placement(row, root, root + "/additionalProperties");
       }
       case NESTED_MAP_VALUE -> {
         Map<String, Object> inner = obj("type", "object", "additionalProperties", s);
         String root =
             component(
-                em,
-                unique(em, base, r),
-                obj("type", "object", "additionalProperties", inner));
+                em, unique(em, base, r), obj("type", "object", "additionalProperties", inner));
         yield new Placement(row, root, root + "/additionalProperties/additionalProperties");
       }
       case ONE_OF_INLINE -> {
         String root =
-            component(
-                em,
-                unique(em, base, r),
-                obj("oneOf", list(s, ref("AnchorModel"))));
+            component(em, unique(em, base, r), obj("oneOf", list(s, ref("AnchorModel"))));
         yield new Placement(row, root, root + "/oneOf/0");
       }
       case ONE_OF_REFERENCED -> {
@@ -599,10 +649,7 @@ public final class ShapeMatrixGenerator {
       }
       case ANY_OF_INLINE -> {
         String root =
-            component(
-                em,
-                unique(em, base, r),
-                obj("anyOf", list(s, ref("AnchorModel"))));
+            component(em, unique(em, base, r), obj("anyOf", list(s, ref("AnchorModel"))));
         yield new Placement(row, root, root + "/anyOf/0");
       }
       case ANY_OF_REFERENCED -> {
@@ -616,27 +663,18 @@ public final class ShapeMatrixGenerator {
       }
       case ALL_OF_INLINE -> {
         String root =
-            component(
-                em,
-                unique(em, base, r),
-                obj("allOf", list(s, ref("AnchorModel"))));
+            component(em, unique(em, base, r), obj("allOf", list(s, ref("AnchorModel"))));
         yield new Placement(row, root, root + "/allOf/0");
       }
       case ALL_OF_REFERENCED -> {
         String member = component(em, unique(em, "Member_r" + r, r), s);
         String root =
-            component(
-                em,
-                unique(em, base, r),
-                obj("allOf", list(ref(lastSegment(member)))));
+            component(em, unique(em, base, r), obj("allOf", list(ref(lastSegment(member)))));
         yield new Placement(row, root, member);
       }
       case DISCRIMINATOR_CHILD -> {
         String root =
-            component(
-                em,
-                unique(em, base, r),
-                obj("allOf", list(ref("AnchorCatA"), s)));
+            component(em, unique(em, base, r), obj("allOf", list(ref("AnchorCatA"), s)));
         yield new Placement(row, root, root + "/allOf/1");
       }
       case QUERY_REQUIRED, QUERY_OPTIONAL -> {
@@ -654,8 +692,7 @@ public final class ShapeMatrixGenerator {
       }
       case PATH_PARAMETER -> {
         String templated = path + "/{" + base + "}";
-        Map<String, Object> param =
-            obj("name", base, "in", "path", "required", true, "schema", s);
+        Map<String, Object> param = obj("name", base, "in", "path", "required", true, "schema", s);
         yield operation(em, row, templated, "get", opId, base, list(param), null);
       }
       case HEADER_PARAMETER -> {
@@ -670,8 +707,7 @@ public final class ShapeMatrixGenerator {
         yield operation(em, row, path, "get", opId, base, list(param), null);
       }
       case REQUEST_BODY_JSON ->
-          operation(
-              em, row, path, "post", opId, base, null, requestBody("application/json", s));
+          operation(em, row, path, "post", opId, base, null, requestBody("application/json", s));
       case REQUEST_BODY_FORM ->
           operation(
               em,
@@ -697,7 +733,6 @@ public final class ShapeMatrixGenerator {
               null,
               obj("200", obj("description", "ok", "content", json(s))));
       case WEBHOOK_PAYLOAD -> {
-        String key = "rowWebhook" + r;
         Map<String, Object> op =
             obj(
                 "operationId",
@@ -708,11 +743,12 @@ public final class ShapeMatrixGenerator {
                 requestBody("application/json", s),
                 "responses",
                 ok());
-        em.webhooks.put(key, obj("post", op));
+        em.webhooks.put(opId, obj("post", op));
         yield new Placement(
             row,
-            pointer("webhooks", key, "post"),
-            pointer("webhooks", key, "post", "requestBody", "content", "application/json", "schema"));
+            pointer("webhooks", opId, "post"),
+            pointer(
+                "webhooks", opId, "post", "requestBody", "content", "application/json", "schema"));
       }
       case QUERYSTRING_PARAMETER -> {
         Map<String, Object> param =
@@ -747,7 +783,13 @@ public final class ShapeMatrixGenerator {
               em, row, path, "query", opId, base, null, requestBody("application/json", s));
       case ADDITIONAL_OPERATION -> {
         Map<String, Object> op =
-            obj("operationId", opId, "summary", base, "responses", obj("200", obj("description", "ok", "content", json(s))));
+            obj(
+                "operationId",
+                opId,
+                "summary",
+                base,
+                "responses",
+                obj("200", obj("description", "ok", "content", json(s))));
         Map<String, Object> item = pathItem(em, path);
         item.put("additionalOperations", obj("REPORT", op));
         yield new Placement(
@@ -811,6 +853,26 @@ public final class ShapeMatrixGenerator {
       case LONG_OVER_118 -> "LongSegment".repeat(11);
       case LONG_OVER_140 -> "LongSegment".repeat(14);
       case TITLE_CLASH -> "TracingConfiguration";
+    };
+  }
+
+  /**
+   * The operationId of a row. A parameter row keeps the row and slot name, and the name reaches its
+   * parameter. A body, response, webhook, streamed, query or additional-operation row takes its
+   * operationId from the name, made unique, so the name reaches a generated identifier.
+   */
+  private static String operationId(Emitter em, Row row, String base) {
+    return switch (row.slot()) {
+      case REQUEST_BODY_JSON,
+          REQUEST_BODY_FORM,
+          REQUEST_BODY_MULTIPART,
+          RESPONSE_BODY,
+          WEBHOOK_PAYLOAD,
+          STREAMED_ITEM,
+          QUERY_METHOD,
+          ADDITIONAL_OPERATION ->
+          unique(em, base, row.index());
+      default -> "row" + row.index() + "_" + row.slot().name();
     };
   }
 
@@ -953,7 +1015,20 @@ public final class ShapeMatrixGenerator {
       out.add("format:" + format.asText());
     }
     for (String keyword :
-        List.of("enum", "default", "title", "description", "discriminator", "not", "uniqueItems")) {
+        List.of(
+            "enum",
+            "default",
+            "title",
+            "description",
+            "discriminator",
+            "not",
+            "uniqueItems",
+            "examples",
+            "minItems",
+            "maxItems",
+            "minProperties",
+            "maxProperties",
+            "exclusiveMinimum")) {
       if (node.has(keyword)) {
         out.add(keyword);
       }
@@ -1018,5 +1093,4 @@ public final class ShapeMatrixGenerator {
     }
     return words;
   }
-
 }

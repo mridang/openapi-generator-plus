@@ -16,10 +16,11 @@ import java.util.function.Supplier;
  * parameters, in covering-array order, are:
  *
  * <ol>
- *   <li>{@link Feature}: 48 schema features, every type and format the generator maps (see
+ *   <li>{@link Feature}: 61 schema features, every type and format the generator maps (see
  *       docs/types.md), enums, constants, unions with and without a discriminator, references
- *       (including references to suffixed component keys), recursion, containers, free-form
- *       objects and nullable type arrays;
+ *       (including references to suffixed component keys), recursion (self, through a union
+ *       variant and between two objects), containers with bounds, free-form objects, schema-level
+ *       examples, exclusive bounds and nullable type arrays;
  *   <li>{@link Slot}: 26 places in a 3.1 document (30 in a 3.2 document): component root, object
  *       property (required, optional, read-only, write-only), array item, nested array item, map
  *       value, nested map value, oneOf, anyOf and allOf members (inline and referenced),
@@ -29,7 +30,8 @@ import java.util.function.Supplier;
  *   <li>{@link NameStyle}: 14 name styles: plain, reserved words, built-in type names, SDK-own
  *       type names, case variants, inline-looking names, hyphen suffixes, dotted segments,
  *       digit-leading names, numeric suffixes, unicode, names over 118 and over 140 characters,
- *       and a title that clashes with the name;
+ *       and a title that clashes with the name. At an operation or webhook slot the name is also
+ *       the operationId or the webhook key, so it reaches a generated identifier;
  *   <li>the modifiers {@code nullable} (anyOf with null), {@code defaulted} (a default value on the
  *       feature), {@code deprecated} and {@code escaped} (doc text full of escape-breaking
  *       characters instead of plain text). Each is 0 or 1.
@@ -38,7 +40,8 @@ import java.util.function.Supplier;
  * <p>The only rule is {@link #allowed}: a unicode name cannot be a component key, a path template
  * segment, a header or a cookie name, so it is refused at those slots. Those {@value
  * #REJECTED_SLOTS_3_1} pairs of unicode with a rejecting slot are excluded from the required pairs
- * and counted by the test, never dropped silently. Every other pair is required.
+ * and counted by the test, never dropped silently. Every other pair is required. With that count,
+ * a 3.1 document has 3621 required pairs and a 3.2 document 3953.
  *
  * <p>A covering array guarantees that each required pair appears in some row. It does not
  * guarantee three-way shapes, so the exact trigger shapes of the benchmark root causes that need
@@ -50,17 +53,17 @@ import java.util.function.Supplier;
  * fixed block covers the entries marked "fixed block" too.
  *
  * <ul>
- *   <li>RC-1 array items and $ref free-form maps lose the map type: {@code ARRAY_OF_FREE_OBJECT_REF}
- *       and {@code REF_FREE_OBJECT} in {@code ARRAY_ITEM}, {@code ONE_OF_INLINE} and {@code
- *       ONE_OF_REFERENCED}; fixed block {@code rc1}.
+ *   <li>RC-1 array items and $ref free-form maps lose the map type: {@code
+ *       ARRAY_OF_FREE_OBJECT_REF} and {@code REF_FREE_OBJECT} in {@code ARRAY_ITEM}, {@code
+ *       ONE_OF_INLINE} and {@code ONE_OF_REFERENCED}; fixed block {@code rc1}.
  *   <li>RC-2 union member names come from the untyped list: {@code ANY_OF_REF_PAIR}, {@code
  *       ONE_OF_PRIMITIVES} and {@code ARRAY_OF_UNION} with {@code HYPHEN_SUFFIX}, {@code
  *       DOT_SEGMENT}, {@code DIGIT_LEADING} and {@code NUMERIC_SUFFIX}; fixed blocks {@code rc2}
  *       and {@code rc2Array}.
- *   <li>RC-3 null schema name from a $ref with sibling title: {@code REF_WITH_SIBLINGS} in
- *       {@code ONE_OF_INLINE} and {@code ANY_OF_INLINE}; fixed block {@code rc3}.
+ *   <li>RC-3 null schema name from a $ref with sibling title: {@code REF_WITH_SIBLINGS} in {@code
+ *       ONE_OF_INLINE} and {@code ANY_OF_INLINE}; fixed block {@code rc3}.
  *   <li>RC-4 allOf with one $ref to a union: {@code ALL_OF_SINGLE_REF_UNION} at {@code
- *       COMPONENT_ROOT} and {@code ALL_OF_REFERENCED}.
+ *       COMPONENT_ROOT} and {@code ALL_OF_REFERENCED}; fixed block {@code rc4}.
  *   <li>RC-5 empty enumRawType for a nullable anyOf enum $ref: {@code ANY_OF_ENUM_REF_NULL} and
  *       {@code ENUM_REF_SUFFIXED} with {@code nullable}; fixed block {@code rc5}.
  *   <li>RC-6 formatter before the line-length guard: {@code LONG_OVER_118} and {@code
@@ -72,8 +75,8 @@ import java.util.function.Supplier;
  *   <li>RC-7b discriminator required under an allOf parent: {@code ONE_OF_DISCRIMINATOR_NO_MAPPING}
  *       at {@code DISCRIMINATOR_CHILD}.
  *   <li>RC-8 zstd in the PHP analysis image: not a grammar shape, not covered here.
- *   <li>RC-9 single-branch oneOf alias: fixed block {@code rc9}, and {@code ONE_OF_DISCRIMINATED_REF}
- *       at {@code COMPONENT_ROOT}.
+ *   <li>RC-9 single-branch oneOf alias: fixed block {@code rc9}, and {@code
+ *       ONE_OF_DISCRIMINATED_REF} at {@code COMPONENT_ROOT}.
  *   <li>RC-10 union default written as a literal: {@code ONE_OF_PRIMITIVES}, {@code
  *       ANY_OF_REF_PAIR} and {@code ONE_OF_DISCRIMINATED_REF} with {@code defaulted}; fixed block
  *       {@code rc10}.
@@ -87,9 +90,9 @@ import java.util.function.Supplier;
  *   <li>Gap 2 (free-form object by $ref against inline, as items and as a oneOf branch): {@code
  *       REF_FREE_OBJECT} and {@code FREE_FORM_OBJECT} at {@code ARRAY_ITEM} and {@code
  *       ONE_OF_INLINE}.
- *   <li>Gap 3 (suffixed, hyphenated or dotted component key, with and without a base twin):
- *       {@code REF_MODEL_SUFFIXED}, {@code ENUM_REF_SUFFIXED} and the {@code HYPHEN_SUFFIX} and
- *       {@code DOT_SEGMENT} names.
+ *   <li>Gap 3 (suffixed, hyphenated or dotted component key, with and without a base twin): {@code
+ *       REF_MODEL_SUFFIXED}, {@code ENUM_REF_SUFFIXED} and the {@code HYPHEN_SUFFIX} and {@code
+ *       DOT_SEGMENT} names.
  *   <li>Gap 4 (names over about 118 and 140 columns, for models and union accessors): {@code
  *       LONG_OVER_118} and {@code LONG_OVER_140}.
  *   <li>Gap 5 ($ref with sibling keywords inside oneOf and anyOf): {@code REF_WITH_SIBLINGS}.
@@ -109,8 +112,8 @@ import java.util.function.Supplier;
  *   <li>Gap 13 (default on leaves, including a oneOf with scalar branches): {@code defaulted} with
  *       every feature.
  *   <li>Gap 14 (a renamed union member: hyphen, dot, dedup suffix or reserved word, mixed with a
- *       clean name): {@code NAME} styles at {@code ONE_OF_REFERENCED} and {@code ANY_OF_REFERENCED}
- *       with each feature; fixed block {@code rc2}.
+ *       clean name): {@code NAME} styles at {@code ONE_OF_REFERENCED} and {@code
+ *       ANY_OF_REFERENCED} with each feature; fixed block {@code rc2}.
  *   <li>Gap 15 (inline object variant titled like its union): {@code ONE_OF_INLINE_OBJECT_TITLED}
  *       with {@code TITLE_CLASH}; fixed block {@code rc11}.
  *   <li>Gap 16 (union cycle through a variant with no property between): {@code
@@ -122,6 +125,16 @@ import java.util.function.Supplier;
  *       {@code rc6}.
  *   <li>Gap 20 (array of an inline enum with no component name): {@code ENUM_STRING} at {@code
  *       ARRAY_ITEM}.
+ *   <li>Design list, schema keywords: {@code SCHEMA_EXAMPLES}, {@code ARRAY_BOUNDS} (minItems and
+ *       maxItems), {@code OBJECT_BOUNDS} (minProperties and maxProperties), {@code
+ *       NUMBER_EXCLUSIVE} (exclusiveMinimum) and {@code MAP_EMPTY_SCHEMA} (additionalProperties
+ *       {}).
+ *   <li>Design list, references: {@code MUTUAL_RECURSION_REF} (two objects that name each other);
+ *       fixed block {@code refs} (a $ref to components.pathItems and a $ref to
+ *       components.parameters, 3.2 only).
+ *   <li>Design list, formats: {@code STRING_BYTE}, {@code STRING_TIME}, {@code STRING_EMAIL},
+ *       {@code STRING_HOSTNAME}, {@code STRING_IPV6}, {@code NUMBER_PLAIN} and {@code
+ *       NUMBER_DECIMAL}, the types and formats of docs/types.md that had no feature.
  * </ul>
  *
  * <p>The benchmark analysis lists twenty gaps in its section, although its header says sixteen;
@@ -199,7 +212,7 @@ final class ShapeMatrixDimensions {
   }
 
   /**
-   * The schema features: 48 values. Each one builds a fresh schema, carries a default value of its
+   * The schema features: 61 values. Each one builds a fresh schema, carries a default value of its
    * own type, and lists the facts the parsed model must still carry (see {@link Row}).
    */
   enum Feature {
@@ -220,9 +233,15 @@ final class ShapeMatrixDimensions {
     STRING_CUSTOM_FORMAT(
         () -> obj("type", "string", "format", "x-custom-id"), "abc", "format:x-custom-id"),
     STRING_DECIMAL(() -> obj("type", "string", "format", "decimal"), "1.50", "format:decimal"),
+    STRING_BYTE(() -> obj("type", "string", "format", "byte"), "eA==", "format:byte"),
+    STRING_TIME(() -> obj("type", "string", "format", "time"), "03:04:05", "format:time"),
+    STRING_EMAIL(
+        () -> obj("type", "string", "format", "email"), "a@example.com", "format:email"),
+    STRING_HOSTNAME(
+        () -> obj("type", "string", "format", "hostname"), "example.com", "format:hostname"),
+    STRING_IPV6(() -> obj("type", "string", "format", "ipv6"), "::1", "format:ipv6"),
     STRING_CONSTRAINED(
-        () ->
-            obj("type", "string", "minLength", 2, "maxLength", 9, "pattern", "^[a-z]+$"),
+        () -> obj("type", "string", "minLength", 2, "maxLength", 9, "pattern", "^[a-z]+$"),
         "abc",
         "type:string"),
     INTEGER_INT32(
@@ -238,17 +257,18 @@ final class ShapeMatrixDimensions {
         () -> obj("type", "number", "format", "double", "multipleOf", 0.5),
         2.5,
         "format:double"),
+    NUMBER_PLAIN(() -> obj("type", "number"), 1.25, "type:number"),
+    NUMBER_DECIMAL(() -> obj("type", "number", "format", "decimal"), 1.5, "format:decimal"),
+    NUMBER_EXCLUSIVE(
+        () -> obj("type", "number", "exclusiveMinimum", 0), 1.5, "type:number", "exclusiveMinimum"),
     BOOLEAN(() -> obj("type", "boolean"), true, "type:boolean"),
-    ENUM_STRING(
-        () -> obj("type", "string", "enum", ENUM_VALUES), "Open", "enum", "type:string"),
-    ENUM_INTEGER(
-        () -> obj("type", "integer", "enum", list(1, 2, 3)), 1, "enum", "type:integer"),
+    ENUM_STRING(() -> obj("type", "string", "enum", ENUM_VALUES), "Open", "enum", "type:string"),
+    ENUM_INTEGER(() -> obj("type", "integer", "enum", list(1, 2, 3)), 1, "enum", "type:integer"),
     CONST(() -> obj("type", "string", "const", "fixed"), "fixed", "type:string"),
     ENUM_REF(() -> ref("AnchorEnum"), "alpha", "ref:AnchorEnum"),
     ENUM_REF_SUFFIXED(() -> ref("AnchorEnum-2"), "Open", "ref:AnchorEnum-2"),
     REF_MODEL(() -> ref("AnchorModel"), obj("id", "x"), "ref:AnchorModel"),
-    REF_MODEL_SUFFIXED(
-        () -> ref("AnchorModel-2"), obj("label", "x"), "ref:AnchorModel-2"),
+    REF_MODEL_SUFFIXED(() -> ref("AnchorModel-2"), obj("label", "x"), "ref:AnchorModel-2"),
     REF_FREE_OBJECT(() -> ref("AnchorFreeObject"), obj("k", "v"), "ref:AnchorFreeObject"),
     REF_WITH_SIBLINGS(
         () -> obj("$ref", SCHEMA_REF + "AnchorModel", "title", "Titled"),
@@ -256,10 +276,7 @@ final class ShapeMatrixDimensions {
         "ref:AnchorModel",
         "title"),
     ONE_OF_PRIMITIVES(
-        () ->
-            obj(
-                "oneOf",
-                list(obj("type", "string"), obj("type", "integer"))),
+        () -> obj("oneOf", list(obj("type", "string"), obj("type", "integer"))),
         "auto",
         "oneOf:2"),
     ANY_OF_REF_PAIR(
@@ -283,9 +300,7 @@ final class ShapeMatrixDimensions {
         "oneOf:2",
         "discriminator"),
     ALL_OF_SINGLE_REF_UNION(
-        () -> obj("allOf", list(ref("AnchorDiscriminated"))),
-        obj("kind", "b"),
-        "allOf:1"),
+        () -> obj("allOf", list(ref("AnchorDiscriminated"))), obj("kind", "b"), "allOf:1"),
     ALL_OF_MERGE_INLINE(
         () ->
             obj(
@@ -301,6 +316,7 @@ final class ShapeMatrixDimensions {
         "allOf:2"),
     SELF_RECURSIVE_REF(() -> ref("AnchorRecursive"), obj("value", "x"), "ref:AnchorRecursive"),
     UNION_VARIANT_RECURSION(() -> ref("AnchorUnionLoopA"), "abc", "ref:AnchorUnionLoopA"),
+    MUTUAL_RECURSION_REF(() -> ref("AnchorMutualA"), obj(), "ref:AnchorMutualA"),
     ONE_OF_INLINE_OBJECT_TITLED(
         () ->
             obj(
@@ -332,6 +348,22 @@ final class ShapeMatrixDimensions {
         list(1),
         "array",
         "uniqueItems"),
+    ARRAY_BOUNDS(
+        () ->
+            obj(
+                "type",
+                "array",
+                "items",
+                obj("type", "integer"),
+                "minItems",
+                1,
+                "maxItems",
+                4),
+        list(1),
+        "type:array",
+        "array",
+        "minItems",
+        "maxItems"),
     TUPLE_PREFIX_ITEMS(
         () ->
             obj(
@@ -346,6 +378,23 @@ final class ShapeMatrixDimensions {
         obj(),
         "map",
         "type:string"),
+    MAP_EMPTY_SCHEMA(
+        () -> obj("type", "object", "additionalProperties", obj()), obj(), "map", "type:object"),
+    OBJECT_BOUNDS(
+        () ->
+            obj(
+                "type",
+                "object",
+                "additionalProperties",
+                obj("type", "string"),
+                "minProperties",
+                1,
+                "maxProperties",
+                5),
+        obj(),
+        "map",
+        "minProperties",
+        "maxProperties"),
     CLOSED_OBJECT(
         () ->
             obj(
@@ -358,12 +407,7 @@ final class ShapeMatrixDimensions {
         obj("id", "x"),
         "type:object"),
     PATTERN_PROPERTIES(
-        () ->
-            obj(
-                "type",
-                "object",
-                "patternProperties",
-                obj("^x-", obj("type", "string"))),
+        () -> obj("type", "object", "patternProperties", obj("^x-", obj("type", "string"))),
         obj(),
         "type:object"),
     FREE_FORM_OBJECT(() -> obj("type", "object"), obj(), "type:object"),
@@ -377,14 +421,20 @@ final class ShapeMatrixDimensions {
                 obj("type", "string"),
                 "propertyNames",
                 obj("pattern", "^[a-z]+$")),
-        obj()),
-    TYPE_ARRAY_NULL(() -> obj("type", list("string", "null")), "x"),
+        obj(),
+        "type:object",
+        "type:null",
+        "map",
+        "type:string"),
+    TYPE_ARRAY_NULL(() -> obj("type", list("string", "null")), "x", "type:string", "type:null"),
     ANY_OF_ENUM_REF_NULL(
         () -> obj("anyOf", list(ref("AnchorEnum"), obj("type", "null"))),
         "alpha",
         "anyOf:2",
         "ref:AnchorEnum"),
-    NOT_STRING(() -> obj("not", obj("type", "integer")), "x", "not");
+    NOT_STRING(() -> obj("not", obj("type", "integer")), "x", "not"),
+    SCHEMA_EXAMPLES(
+        () -> obj("type", "string", "examples", list("a", "b")), "a", "type:string", "examples");
 
     private final Supplier<Map<String, Object>> schema;
     private final Object defaultValue;
@@ -406,58 +456,62 @@ final class ShapeMatrixDimensions {
       return defaultValue;
     }
 
-    /** The facts the parsed feature schema must carry, besides the modifiers. */
-    List<String> facts() {
+    /**
+     * The facts the parsed feature schema must carry, besides the modifiers, in a document of the
+     * given version. The 3.2 parser extension rewrites every prefixItems tuple into an object, so a
+     * tuple in a 3.2 document is expected as an object; a 3.1 document keeps the array.
+     */
+    List<String> facts(boolean document32) {
+      if (document32 && this == TUPLE_PREFIX_ITEMS) {
+        return List.of("type:object");
+      }
       return facts;
     }
   }
 
   /**
    * The slots: the places a feature can sit in the grammar. The first flag says the slot exists
-   * only in a 3.2 document; the second whether the parsed model keeps the slot where it is
-   * written; the third whether a unicode name is refused there; the rest are facts the root of the
-   * slot must carry in the parsed model.
+   * only in a 3.2 document; the second whether a unicode name is refused there; the rest are facts
+   * the root of the slot must carry in the parsed model.
    */
   enum Slot {
-    COMPONENT_ROOT(false, true, true),
-    PROPERTY_REQUIRED(false, true, false, "type:object"),
-    PROPERTY_OPTIONAL(false, true, false, "type:object"),
-    PROPERTY_READ_ONLY(false, true, false, "type:object"),
-    PROPERTY_WRITE_ONLY(false, true, false, "type:object"),
-    ARRAY_ITEM(false, true, true, "type:array"),
-    NESTED_ARRAY_ITEM(false, true, true, "type:array"),
-    MAP_VALUE(false, true, true, "type:object", "map"),
-    NESTED_MAP_VALUE(false, true, true, "type:object", "map"),
-    ONE_OF_INLINE(false, true, true, "oneOf:2"),
-    ONE_OF_REFERENCED(false, true, true, "oneOf:2"),
-    ANY_OF_INLINE(false, true, true, "anyOf:2"),
-    ANY_OF_REFERENCED(false, true, true, "anyOf:2"),
-    ALL_OF_INLINE(false, true, true, "allOf:2"),
-    ALL_OF_REFERENCED(false, true, true, "allOf:1"),
-    DISCRIMINATOR_CHILD(false, true, true, "allOf:2"),
-    QUERY_REQUIRED(false, true, false),
-    QUERY_OPTIONAL(false, true, false),
-    PATH_PARAMETER(false, true, true),
-    HEADER_PARAMETER(false, true, true),
-    COOKIE_PARAMETER(false, true, true),
-    REQUEST_BODY_JSON(false, true, false),
-    REQUEST_BODY_FORM(false, true, false),
-    REQUEST_BODY_MULTIPART(false, true, false),
-    RESPONSE_BODY(false, true, false),
-    WEBHOOK_PAYLOAD(false, true, false),
-    QUERYSTRING_PARAMETER(true, false, false),
-    STREAMED_ITEM(true, true, false),
-    QUERY_METHOD(true, false, false),
-    ADDITIONAL_OPERATION(true, false, false);
+    COMPONENT_ROOT(false, true),
+    PROPERTY_REQUIRED(false, false, "type:object"),
+    PROPERTY_OPTIONAL(false, false, "type:object"),
+    PROPERTY_READ_ONLY(false, false, "type:object"),
+    PROPERTY_WRITE_ONLY(false, false, "type:object"),
+    ARRAY_ITEM(false, true, "type:array"),
+    NESTED_ARRAY_ITEM(false, true, "type:array"),
+    MAP_VALUE(false, true, "type:object", "map"),
+    NESTED_MAP_VALUE(false, true, "type:object", "map"),
+    ONE_OF_INLINE(false, true, "oneOf:2"),
+    ONE_OF_REFERENCED(false, true, "oneOf:2"),
+    ANY_OF_INLINE(false, true, "anyOf:2"),
+    ANY_OF_REFERENCED(false, true, "anyOf:2"),
+    ALL_OF_INLINE(false, true, "allOf:2"),
+    ALL_OF_REFERENCED(false, true, "allOf:1"),
+    DISCRIMINATOR_CHILD(false, true, "allOf:2"),
+    QUERY_REQUIRED(false, false),
+    QUERY_OPTIONAL(false, false),
+    PATH_PARAMETER(false, true),
+    HEADER_PARAMETER(false, true),
+    COOKIE_PARAMETER(false, true),
+    REQUEST_BODY_JSON(false, false),
+    REQUEST_BODY_FORM(false, false),
+    REQUEST_BODY_MULTIPART(false, false),
+    RESPONSE_BODY(false, false),
+    WEBHOOK_PAYLOAD(false, false),
+    QUERYSTRING_PARAMETER(true, false),
+    STREAMED_ITEM(true, false),
+    QUERY_METHOD(true, false),
+    ADDITIONAL_OPERATION(true, false);
 
     private final boolean since32;
-    private final boolean parsedVisible;
     private final boolean rejectsUnicodeNames;
     private final List<String> rootFacts;
 
-    Slot(boolean since32, boolean parsedVisible, boolean rejectsUnicodeNames, String... rootFacts) {
+    Slot(boolean since32, boolean rejectsUnicodeNames, String... rootFacts) {
       this.since32 = since32;
-      this.parsedVisible = parsedVisible;
       this.rejectsUnicodeNames = rejectsUnicodeNames;
       this.rootFacts = List.of(rootFacts);
     }
@@ -467,12 +521,7 @@ final class ShapeMatrixDimensions {
       return since32;
     }
 
-    /** True when the parsed model keeps the slot where the document writes it. */
-    boolean parsedVisible() {
-      return parsedVisible;
-    }
-
-    /** True when a unicode name cannot be used at this slot (a component key, template or token). */
+    /** True when a unicode name cannot be used at this slot: a component key, template or token. */
     boolean rejectsUnicodeNames() {
       return rejectsUnicodeNames;
     }
@@ -483,7 +532,10 @@ final class ShapeMatrixDimensions {
     }
   }
 
-  /** The name styles of the artifact that holds a row. */
+  /**
+   * The name styles of the artifact that holds a row. At an operation slot the name is the summary
+   * and the operationId; at a webhook slot it is the webhook key.
+   */
   enum NameStyle {
     PLAIN,
     RESERVED_WORD,
@@ -565,9 +617,13 @@ final class ShapeMatrixDimensions {
       boolean deprecated,
       boolean escaped) {
 
-    /** The facts the parsed feature schema must carry: the feature's own and its modifiers. */
-    List<String> expectedFacts() {
-      List<String> facts = new ArrayList<>(feature.facts());
+    /**
+     * The facts the parsed feature schema must carry in a document of the given version: the
+     * feature's own, its modifiers and the description. The description text itself is compared by
+     * the test, which knows whether the row is escaped.
+     */
+    List<String> expectedFacts(boolean document32) {
+      List<String> facts = new ArrayList<>(feature.facts(document32));
       facts.add("description");
       if (nullable) {
         facts.add("anyOf:2");
