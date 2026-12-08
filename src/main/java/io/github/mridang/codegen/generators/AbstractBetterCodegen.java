@@ -612,8 +612,6 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return false;
     }
 
-    private static final Pattern PEP440_PATTERN =
-            Pattern.compile("\\d+(\\.\\d+)*((a|b|rc)\\d+)?(\\.post\\d+)?(\\.dev\\d+)?");
     private static final Pattern MAVEN_PATTERN = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._+-]*");
 
     /** Whether a version is a semantic version (semver.org), as npm, pub, Cargo, SwiftPM, Hex and NuGet read it. */
@@ -643,7 +641,47 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
 
     /** Whether a version is a PEP 440 public version, as PyPI reads it. */
     public static boolean isPep440(final String version) {
-        return PEP440_PATTERN.matcher(version).matches();
+        int pos = digitsEnd(version, 0);
+        if (pos == 0) {
+            return false;
+        }
+        while (pos + 1 < version.length() && version.charAt(pos) == '.' && isAsciiDigit(version.charAt(pos + 1))) {
+            pos = digitsEnd(version, pos + 1);
+        }
+        if (version.startsWith("rc", pos) || version.startsWith("a", pos) || version.startsWith("b", pos)) {
+            final int letters = version.startsWith("rc", pos) ? 2 : 1;
+            final int end = digitsEnd(version, pos + letters);
+            if (end == pos + letters) {
+                return false;
+            }
+            pos = end;
+        }
+        for (final String segment : new String[] {".post", ".dev"}) {
+            if (version.startsWith(segment, pos)) {
+                final int end = digitsEnd(version, pos + segment.length());
+                if (end == pos + segment.length()) {
+                    return false;
+                }
+                pos = end;
+            }
+        }
+        return pos == version.length();
+    }
+
+    /**
+     * The index just past the run of ASCII digits that starts at {@code from}; {@code from} itself when
+     * there is none. A linear scan, so PEP 440 checks a long version without recursing per segment.
+     */
+    private static int digitsEnd(final String text, final int from) {
+        int i = from;
+        while (i < text.length() && isAsciiDigit(text.charAt(i))) {
+            i++;
+        }
+        return i;
+    }
+
+    private static boolean isAsciiDigit(final char c) {
+        return c >= '0' && c <= '9';
     }
 
     /** Whether a version is a Maven version string, as a Maven or Gradle artifact takes it. */

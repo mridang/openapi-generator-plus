@@ -599,6 +599,18 @@ class BetterKotlinCodegenTest {
         assertEquals(lines, codegen.markLongLine("src/test/kotlin/ObjectSerializerTest.kt", lines, 2));
     }
 
+    /* A declaration with a very long run of modifiers is found by a scan, not a regex that recurses per modifier. */
+    @Test
+    void aDeclarationWithAVeryLongRunOfModifiersIsFound() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        String declaration = "public ".repeat(100_000) + "val x: Int = 1";
+        List<String> lines = List.of(declaration, "    " + "x".repeat(200));
+
+        assertEquals(
+                List.of("@Suppress(\"ktlint:standard:max-line-length\")", declaration, lines.get(1)),
+                codegen.markLongLine("src/main/kotlin/Api.kt", lines, 1));
+    }
+
     /* ktlint wants an empty line between a declaration and an annotated one that follows it. */
     @Test
     void theAnnotatedDeclarationKeepsAnEmptyLineFromThePreviousDeclaration() {

@@ -494,4 +494,13 @@ class BetterGoCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
   }
+
+    /* A long run of pointer, slice and map wrappers is stripped in one pass, not by a recursive regex. */
+    @Test
+    void aLongRunOfContainerWrappersStillNamesTheModel() {
+        CodegenOperation op = new CodegenOperation();
+        op.returnType = "*".repeat(100_000) + "Pet";
+
+        assertTrue(BetterGoCodegen.namesModelType(op, java.util.Set.of("Pet")));
+    }
 }

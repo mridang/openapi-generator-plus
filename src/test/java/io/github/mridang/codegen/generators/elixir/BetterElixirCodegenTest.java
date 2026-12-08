@@ -264,6 +264,17 @@ class BetterElixirCodegenTest {
     assertThat(codegen.markLongLine("test/sdk_test.exs", sigil, 0)).isEqualTo(sigil);
   }
 
+  /* A long description or example is one literal; it is scanned in one pass, without overflowing the stack. */
+  @Test
+  void aLongStringOrSigilLiteralIsNotMarkedAndDoesNotOverflow() {
+    BetterElixirCodegen codegen = new BetterElixirCodegen();
+    List<String> string = List.of("    description: \"" + "a".repeat(100_000) + "\"");
+    List<String> sigil = List.of("    ~s(" + "a".repeat(100_000) + ")");
+
+    assertThat(codegen.markLongLine("lib/sdk/api.ex", string, 0)).isEqualTo(string);
+    assertThat(codegen.markLongLine("lib/sdk/api.ex", sigil, 0)).isEqualTo(sigil);
+  }
+
   /* mix format moves a comment out from between do: and its value, so the mark covers both lines. */
   @Test
   void aLongValueAfterAKeywordIsMarkedAboveTheKeyword() {
