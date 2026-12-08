@@ -183,14 +183,15 @@ import java.util.function.Supplier;
  *       AnchorBoolean}); fixed blocks {@code FixedRc15Enum} and {@code FixedRc15Set}.
  * </ul>
  *
- * <p>Design-list keywords with no gap number: {@code SCHEMA_EXAMPLES}, {@code ARRAY_BOUNDS} (minItems
- * and maxItems), {@code OBJECT_BOUNDS} (minProperties and maxProperties), {@code NUMBER_EXCLUSIVE}
- * (exclusiveMinimum), {@code NUMBER_EXCLUSIVE_MAXIMUM} (exclusiveMaximum), {@code MAP_EMPTY_SCHEMA}
- * (additionalProperties {}), {@code MUTUAL_RECURSION_REF} (two objects that name each other), the
- * formats {@code STRING_BYTE}, {@code STRING_TIME}, {@code STRING_EMAIL}, {@code STRING_HOSTNAME},
- * {@code STRING_IPV6}, {@code NUMBER_PLAIN} and {@code NUMBER_DECIMAL}, and the 3.2 references in
- * the fixed block {@code refs} (a $ref to components.pathItems, a $ref to components.parameters, a
- * querystring parameter in components, and a $ref to the document's own absolute $self URL).
+ * <p>Design-list keywords with no gap number: {@code SCHEMA_EXAMPLES}, {@code ARRAY_BOUNDS}
+ * (minItems and maxItems), {@code OBJECT_BOUNDS} (minProperties and maxProperties), {@code
+ * NUMBER_EXCLUSIVE} (exclusiveMinimum), {@code NUMBER_EXCLUSIVE_MAXIMUM} (exclusiveMaximum), {@code
+ * MAP_EMPTY_SCHEMA} (additionalProperties {}), {@code MUTUAL_RECURSION_REF} (two objects that name
+ * each other), the formats {@code STRING_BYTE}, {@code STRING_TIME}, {@code STRING_EMAIL}, {@code
+ * STRING_HOSTNAME}, {@code STRING_IPV6}, {@code NUMBER_PLAIN} and {@code NUMBER_DECIMAL}, and the
+ * 3.2 references in the fixed block {@code refs} (a $ref to components.pathItems, a $ref to
+ * components.parameters, a querystring parameter in components, and a $ref to the document's own
+ * absolute $self URL).
  */
 final class ShapeMatrixDimensions {
 

@@ -221,7 +221,8 @@ class ShapeMatrixGeneratorTest {
   @Test
   void theThreeTwoDocumentReferencesItsOwnAbsoluteUrlAndMakesItLocal() {
     Fixture fixture = fixture(Version.V32);
-    String pointer = "/paths/~1fixed~1self-reference/get/responses/200/content/application~1json/schema";
+    String pointer =
+        "/paths/~1fixed~1self-reference/get/responses/200/content/application~1json/schema";
     assertEquals(
         ShapeMatrixGenerator.SELF + "#/components/schemas/AnchorModel",
         fixture.written().at(pointer + "/$ref").asText());
@@ -253,7 +254,8 @@ class ShapeMatrixGeneratorTest {
   void theThreeTwoComponentParameterIsAQuerystringAndIsReferenced() {
     Fixture fixture = fixture(Version.V32);
     assertEquals(
-        "querystring", fixture.written().at("/components/parameters/MatrixQueryString/in").asText());
+        "querystring",
+        fixture.written().at("/components/parameters/MatrixQueryString/in").asText());
     assertEquals(
         "#/components/parameters/MatrixQueryString",
         fixture
@@ -300,8 +302,7 @@ class ShapeMatrixGeneratorTest {
     assertEquals(
         ShapeMatrixDimensions.DOC,
         written.at("/components/schemas/CaseFields/description").asText());
-    assertEquals(
-        ShapeMatrixDimensions.DOC, written.at("/info/description").asText());
+    assertEquals(ShapeMatrixDimensions.DOC, written.at("/info/description").asText());
     assertTrue(written.at("/components/schemas/CaseFields/description").asText().contains("*/"));
   }
 
