@@ -561,6 +561,39 @@ class BetterPHPCodegenTest {
   }
 
   @Test
+  @DisplayName("an optional and a required copy of an inline enum array name the same enum and document it the same")
+  void everyCopyOfAnInlineEnumArrayNamesTheSameEnum() {
+    final io.swagger.v3.oas.models.media.StringSchema mode =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    mode.setEnum(List.of("low", "high"));
+    final io.swagger.v3.oas.models.media.ArraySchema modes =
+        new io.swagger.v3.oas.models.media.ArraySchema();
+    modes.setItems(mode);
+    final io.swagger.v3.oas.models.media.ObjectSchema tagged =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    tagged.addProperty("modes", modes);
+    final BetterPHPCodegen codegen = new BetterPHPCodegen();
+    codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+        .components(new io.swagger.v3.oas.models.Components()));
+    final org.openapitools.codegen.CodegenModel model = codegen.fromModel("Tagged", tagged);
+    final org.openapitools.codegen.model.ModelMap modelMap = new org.openapitools.codegen.model.ModelMap();
+    modelMap.setModel(model);
+    final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
+    models.setModels(new ArrayList<>(List.of(modelMap)));
+
+    codegen.postProcessAllModels(Map.of("Tagged", models));
+
+    final CodegenProperty inVars = model.vars.get(0);
+    final CodegenProperty inOptional = model.optionalVars.get(0);
+    assertTrue(inVars.items.dataType.endsWith("\\TaggedModesEnum"), inVars.items.dataType);
+    assertEquals(inVars.items.dataType, inOptional.items.dataType);
+    assertEquals(inVars.vendorExtensions.get("docType"), inOptional.vendorExtensions.get("docType"));
+    assertTrue(
+        String.valueOf(inOptional.vendorExtensions.get("docType")).contains("\\TaggedModesEnum>"),
+        String.valueOf(inOptional.vendorExtensions.get("docType")));
+  }
+
+  @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
     final BetterPHPCodegen codegen = new BetterPHPCodegen();
     org.junit.jupiter.api.Assertions.assertEquals(
@@ -754,9 +787,12 @@ class BetterPHPCodegenTest {
     outer.dataType = "\\Ds\\Vector";
     outer.items = inner;
     codegen.postProcessModelProperty(model, outer);
-    assertEquals("\\Models\\DocumentSigners", leaf.dataType);
-    assertTrue(leaf.isEnumRef);
-    assertEquals("\\Ds\\Vector", inner.dataType);
+    /* The property gets its own items chain (#309), so the named leaf is the one on the chain. */
+    final CodegenProperty chainInner = outer.items;
+    final CodegenProperty chainLeaf = chainInner.items;
+    assertEquals("\\Models\\DocumentSigners", chainLeaf.dataType);
+    assertTrue(chainLeaf.isEnumRef);
+    assertEquals("\\Ds\\Vector", chainInner.dataType);
   }
 
     /* Import derivation (issue #297): the model and enum source files of the SDK. */

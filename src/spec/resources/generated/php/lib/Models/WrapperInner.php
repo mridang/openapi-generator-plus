@@ -28,7 +28,7 @@ class WrapperInner implements \Ds\Hashable, \Stringable
     public readonly ?string $extra;
 
     /**
-     * @param \Ds\Vector<string>|null $modes
+     * @param \Ds\Vector<\PetstoreClient\Models\WrapperInnerModesEnum>|null $modes
      */
     public function __construct(
         ?\Ds\Vector $modes = null,

@@ -4357,6 +4357,45 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
     }
 
+    /**
+     * Gives every copy of a property in one model the items chain of the copy a language post-processes:
+     * the {@code vars} copy, else the first copy in {@code allVars}, {@code requiredVars} or
+     * {@code optionalVars}. A language's {@code postProcessModelProperty} runs on that copy only, so a
+     * template that prints the constructor's copy ({@code optionalVars}, {@code requiredVars}) would
+     * otherwise read the items it had before the language named them (an inline enum's name, a PHP
+     * qualified name). Each copy takes its own clone, so no two lists share an items object (#309, D269).
+     *
+     * @param model the model whose property copies are aligned
+     */
+    @SuppressWarnings("ReferenceEquality")
+    private static void shareItemsWithinModel(final CodegenModel model) {
+        final List<List<CodegenProperty>> lists =
+                Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars);
+        final Map<String, CodegenProperty> source = new HashMap<>();
+        for (final List<CodegenProperty> list : lists) {
+            if (list != null) {
+                for (final CodegenProperty prop : list) {
+                    if (prop.baseName != null) {
+                        source.putIfAbsent(prop.baseName, prop);
+                    }
+                }
+            }
+        }
+        for (final List<CodegenProperty> list : lists) {
+            if (list == null) {
+                continue;
+            }
+            for (final CodegenProperty copy : list) {
+                final CodegenProperty origin = copy.baseName == null ? null : source.get(copy.baseName);
+                if (origin == null || origin == copy || origin.items == null || copy.items == origin.items) {
+                    continue;
+                }
+                copy.items = origin.items;
+                ownItems(copy);
+            }
+        }
+    }
+
     @Override
     public void postProcessModelProperty(CodegenModel model, CodegenProperty property) {
         super.postProcessModelProperty(model, property);
@@ -12283,6 +12322,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         markWritesNull(result);
         recordByteArrayExample(result);
+        // Every copy of a property in one model takes the items the language set on the vars copy (#309).
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                shareItemsWithinModel(modelMap.getModel());
+            }
+        }
         // Every property's documentation type is computed here, after each language has finished its
         // own property post-processing, so a template only prints vendorExtensions.docType (#303, #304).
         for (final ModelsMap modelsMap : result.values()) {
