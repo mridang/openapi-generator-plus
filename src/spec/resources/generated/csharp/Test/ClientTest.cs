@@ -62,7 +62,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "closing the client cancels open streams and the next read raises the closed client error"
     )]
     [Trait("bhv", "streaming021")]
-    public async Task ClosingTheClientCancelsOpenStreamsAndTheNextReadRaisesTheClosedClientError()
+    public async global::System.Threading.Tasks.Task ClosingTheClientCancelsOpenStreamsAndTheNextReadRaisesTheClosedClientError()
     {
         using RawServer server = RawServer.Serve(
             async (self, socket, _, _) =>
@@ -100,7 +100,7 @@ public sealed class ClientTest : IDisposable
 
     [Fact(DisplayName = "close on a client with a supplied transport leaves that transport usable")]
     [Trait("bhv", "lifecycle007")]
-    public async Task CloseOnAClientWithASuppliedTransportLeavesThatTransportUsable()
+    public async global::System.Threading.Tasks.Task CloseOnAClientWithASuppliedTransportLeavesThatTransportUsable()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -125,7 +125,7 @@ public sealed class ClientTest : IDisposable
 
     [Fact(DisplayName = "closed client rejects further requests")]
     [Trait("bhv", "lifecycle008")]
-    public async Task ClosedClientRejectsFurtherRequests()
+    public async global::System.Threading.Tasks.Task ClosedClientRejectsFurtherRequests()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -143,7 +143,7 @@ public sealed class ClientTest : IDisposable
 
     [Fact(DisplayName = "a client reports itself as closed only after close has been called on it")]
     [Trait("bhv", "misc188")]
-    public async Task AClientReportsItselfAsClosedOnlyAfterCloseHasBeenCalledOnIt()
+    public async global::System.Threading.Tasks.Task AClientReportsItselfAsClosedOnlyAfterCloseHasBeenCalledOnIt()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -195,7 +195,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "leaving the languages scoped disposal construct closes the client and its transport"
     )]
     [Trait("bhv", "lifecycle040")]
-    public async Task LeavingTheLanguagesScopedDisposalConstructClosesTheClientAndItsTransport()
+    public async global::System.Threading.Tasks.Task LeavingTheLanguagesScopedDisposalConstructClosesTheClientAndItsTransport()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -221,7 +221,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "the base URL comes from the default authenticator then the first scheme credential"
     )]
     [Trait("bhv", "lifecycle030")]
-    public async Task TheBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential()
+    public async global::System.Threading.Tasks.Task TheBaseURLComesFromTheDefaultAuthenticatorThenTheFirstSchemeCredential()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -239,7 +239,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "a request after close fails with the closed client error and never reaches the transport"
     )]
     [Trait("bhv", "lifecycle035")]
-    public async Task ARequestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport()
+    public async global::System.Threading.Tasks.Task ARequestAfterCloseFailsWithTheClosedClientErrorAndNeverReachesTheTransport()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -337,7 +337,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "an operation uses the first scheme of its security requirement that the client holds"
     )]
     [Trait("bhv", "operations148")]
-    public async Task AnOperationUsesTheFirstSchemeOfItsSecurityRequirementThatTheClientHolds()
+    public async global::System.Threading.Tasks.Task AnOperationUsesTheFirstSchemeOfItsSecurityRequirementThatTheClientHolds()
     {
         /* addPet lists apiKeyHeader before petStoreBearer. A client holding both
            must send the api key and no bearer token. The stub answers 500 so the
@@ -370,7 +370,7 @@ public sealed class ClientTest : IDisposable
 
         public string? Authorization { get; private set; }
 
-        protected override Task<HttpResponseMessage> SendAsync(
+        protected override global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
         )
@@ -379,7 +379,7 @@ public sealed class ClientTest : IDisposable
                 ? keys.FirstOrDefault()
                 : null;
             Authorization = request.Headers.Authorization?.ToString();
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new HttpResponseMessage(System.Net.HttpStatusCode.InternalServerError)
             );
         }
@@ -389,7 +389,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "with token fails when no token provider or environment variable gives one"
     )]
     [Trait("bhv", "lifecycle016")]
-    public async Task WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne()
+    public async global::System.Threading.Tasks.Task WithTokenFailsWhenNoTokenProviderOrEnvironmentVariableGivesOne()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -416,7 +416,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "a hook set on the configuration still fires when the caller supplied the transport"
     )]
     [Trait("bhv", "hooks010")]
-    public async Task AHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTransport()
+    public async global::System.Threading.Tasks.Task AHookSetOnTheConfigurationStillFiresWhenTheCallerSuppliedTheTransport()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -442,7 +442,7 @@ public sealed class ClientTest : IDisposable
 
         public string? LastHookHeader { get; private set; }
 
-        protected override Task<HttpResponseMessage> SendAsync(
+        protected override global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
         )
@@ -453,7 +453,7 @@ public sealed class ClientTest : IDisposable
                 : null;
             Authorization = request.Headers.Authorization?.ToString();
             RequestUri = request.RequestUri;
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new HttpResponseMessage(System.Net.HttpStatusCode.OK)
                 {
                     Content = new StringContent(
@@ -546,7 +546,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "a credential not passed to the constructor is read from the matching environment variable"
     )]
     [Trait("bhv", "misc207")]
-    public async Task ACredentialNotPassedToTheConstructorIsReadFromTheMatchingEnvironmentVariable()
+    public async global::System.Threading.Tasks.Task ACredentialNotPassedToTheConstructorIsReadFromTheMatchingEnvironmentVariable()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -584,7 +584,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "an operation whose schemes the client does not hold is served by the default authenticator"
     )]
     [Trait("bhv", "misc197")]
-    public async Task AnOperationWhoseSchemesTheClientDoesNotHoldIsServedByTheDefaultAuthenticator()
+    public async global::System.Threading.Tasks.Task AnOperationWhoseSchemesTheClientDoesNotHoldIsServedByTheDefaultAuthenticator()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -639,7 +639,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "an explicit argument wins over the token provider which wins over the environment"
     )]
     [Trait("bhv", "auth022")]
-    public async Task AnExplicitArgumentWinsOverTheTokenProviderWhichWinsOverTheEnvironment()
+    public async global::System.Threading.Tasks.Task AnExplicitArgumentWinsOverTheTokenProviderWhichWinsOverTheEnvironment()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -649,7 +649,8 @@ public sealed class ClientTest : IDisposable
             "env-token",
             () =>
                 client = Client.FromEnvironment(
-                    tokenProvider: _ => Task.FromResult("provided-token"),
+                    tokenProvider: _ =>
+                        global::System.Threading.Tasks.Task.FromResult("provided-token"),
                     transportOptions: transport
                 )
         );
@@ -681,7 +682,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "each credential field takes its passed value or else its own environment variable"
     )]
     [Trait("bhv", "auth024")]
-    public async Task EachCredentialFieldTakesItsPassedValueOrElseItsOwnEnvironmentVariable()
+    public async global::System.Threading.Tasks.Task EachCredentialFieldTakesItsPassedValueOrElseItsOwnEnvironmentVariable()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -982,7 +983,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "the top level client interface exposes every group as its group interface plus close"
     )]
     [Trait("bhv", "mocking007")]
-    public async Task TheTopLevelClientInterfaceExposesEveryGroupAsItsGroupInterfacePlusClose()
+    public async global::System.Threading.Tasks.Task TheTopLevelClientInterfaceExposesEveryGroupAsItsGroupInterfacePlusClose()
     {
         var client = new Client(_authenticator);
         IClient viaInterface = client;
@@ -1073,7 +1074,7 @@ public sealed class ClientTest : IDisposable
 
     [Fact(DisplayName = "a client built without a token reads it from the environment")]
     [Trait("bhv", "authbearer010")]
-    public async Task AClientBuiltWithoutATokenReadsItFromTheEnvironment()
+    public async global::System.Threading.Tasks.Task AClientBuiltWithoutATokenReadsItFromTheEnvironment()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -1093,7 +1094,7 @@ public sealed class ClientTest : IDisposable
 
     [Fact(DisplayName = "a token passed to the client is preferred to the one in the environment")]
     [Trait("bhv", "lifecycle032")]
-    public async Task ATokenPassedToTheClientIsPreferredToTheOneInTheEnvironment()
+    public async global::System.Threading.Tasks.Task ATokenPassedToTheClientIsPreferredToTheOneInTheEnvironment()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -1113,7 +1114,7 @@ public sealed class ClientTest : IDisposable
 
     [Fact(DisplayName = "an explicit host and token win over the environment")]
     [Trait("bhv", "lifecycle028")]
-    public async Task AnExplicitHostAndTokenWinOverTheEnvironment()
+    public async global::System.Threading.Tasks.Task AnExplicitHostAndTokenWinOverTheEnvironment()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -1138,14 +1139,15 @@ public sealed class ClientTest : IDisposable
 
     [Fact(DisplayName = "a key from a provider function is obtained again for each request")]
     [Trait("bhv", "auth005")]
-    public async Task AKeyFromAProviderFunctionIsObtainedAgainForEachRequest()
+    public async global::System.Threading.Tasks.Task AKeyFromAProviderFunctionIsObtainedAgainForEachRequest()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
         int calls = 0;
         using var client = Client.FromEnvironment(
             host: "http://localhost",
-            tokenProvider: _ => Task.FromResult("provided-" + (++calls)),
+            tokenProvider: _ =>
+                global::System.Threading.Tasks.Task.FromResult("provided-" + (++calls)),
             transportOptions: transport
         );
 
@@ -1462,14 +1464,15 @@ public sealed class ClientTest : IDisposable
 
     [Fact(DisplayName = "a token or credentials provider is asked again for each request")]
     [Trait("bhv", "auth037")]
-    public async Task ATokenOrCredentialsProviderIsAskedAgainForEachRequest()
+    public async global::System.Threading.Tasks.Task ATokenOrCredentialsProviderIsAskedAgainForEachRequest()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
         int calls = 0;
         using var client = Client.FromEnvironment(
             host: "http://localhost",
-            tokenProvider: _ => Task.FromResult("current-" + (++calls)),
+            tokenProvider: _ =>
+                global::System.Threading.Tasks.Task.FromResult("current-" + (++calls)),
             transportOptions: transport
         );
 
@@ -1501,7 +1504,7 @@ public sealed class ClientTest : IDisposable
 
     [Fact(DisplayName = "a passed token provider is used even when the environment holds a token")]
     [Trait("bhv", "auth038")]
-    public async Task APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken()
+    public async global::System.Threading.Tasks.Task APassedTokenProviderIsUsedEvenWhenTheEnvironmentHoldsAToken()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -1511,7 +1514,8 @@ public sealed class ClientTest : IDisposable
             "from-environment",
             () =>
                 client = Client.FromEnvironment(
-                    tokenProvider: _ => Task.FromResult("from-provider"),
+                    tokenProvider: _ =>
+                        global::System.Threading.Tasks.Task.FromResult("from-provider"),
                     transportOptions: transport
                 )
         );
@@ -1531,7 +1535,7 @@ public sealed class ClientTest : IDisposable
             Client.FromEnvironment(
                 host: "http://localhost",
                 token: "t",
-                tokenProvider: _ => Task.FromResult("p")
+                tokenProvider: _ => global::System.Threading.Tasks.Task.FromResult("p")
             )
         );
     }
@@ -1544,14 +1548,14 @@ public sealed class ClientTest : IDisposable
             Client.FromEnvironment(
                 host: "http://localhost",
                 token: "t",
-                tokenProvider: _ => Task.FromResult("p")
+                tokenProvider: _ => global::System.Threading.Tasks.Task.FromResult("p")
             )
         );
     }
 
     [Fact(DisplayName = "an environment variable that is set but empty is treated as unset")]
     [Trait("bhv", "auth040")]
-    public async Task AnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset()
+    public async global::System.Threading.Tasks.Task AnEnvironmentVariableThatIsSetButEmptyIsTreatedAsUnset()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -1561,7 +1565,8 @@ public sealed class ClientTest : IDisposable
             "",
             () =>
                 client = Client.FromEnvironment(
-                    tokenProvider: _ => Task.FromResult("provided-token"),
+                    tokenProvider: _ =>
+                        global::System.Threading.Tasks.Task.FromResult("provided-token"),
                     transportOptions: transport
                 )
         );
@@ -1577,7 +1582,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "a value passed to a constructor takes precedence over the same environment variable"
     )]
     [Trait("bhv", "auth041")]
-    public async Task AValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable()
+    public async global::System.Threading.Tasks.Task AValuePassedToAConstructorTakesPrecedenceOverTheSameEnvironmentVariable()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();
@@ -1659,7 +1664,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "the password grant posts to the token URL and refreshes at the refresh URL"
     )]
     [Trait("bhv", "auth051")]
-    public async Task ThePasswordGrantPostsToTheTokenURLAndRefreshesAtTheRefreshURL()
+    public async global::System.Threading.Tasks.Task ThePasswordGrantPostsToTheTokenURLAndRefreshesAtTheRefreshURL()
     {
         var transport = new ScriptedApiClient();
         transport.Enqueue(
@@ -1695,7 +1700,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "the authorization code flow builds the exact authorize URL with the declared scopes"
     )]
     [Trait("bhv", "auth048")]
-    public async Task TheAuthorizationCodeFlowBuildsTheExactAuthorizeURLWithTheDeclaredScopes()
+    public async global::System.Threading.Tasks.Task TheAuthorizationCodeFlowBuildsTheExactAuthorizeURLWithTheDeclaredScopes()
     {
         var transport = new ScriptedApiClient();
         transport.Enqueue(
@@ -1731,7 +1736,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "the client credentials grant posts the declared scopes joined by a plus to the token URL"
     )]
     [Trait("bhv", "auth050")]
-    public async Task TheClientCredentialsGrantPostsTheDeclaredScopesJoinedByAPlusToTheTokenURL()
+    public async global::System.Threading.Tasks.Task TheClientCredentialsGrantPostsTheDeclaredScopesJoinedByAPlusToTheTokenURL()
     {
         var transport = new ScriptedApiClient();
         transport.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -1789,7 +1794,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "generated scheme wrapper discovers from its spec url and sends the open id scope"
     )]
     [Trait("bhv", "authoidc012")]
-    public async Task GeneratedSchemeWrapperDiscoversFromItsSpecUrlAndSendsTheOpenIdScope()
+    public async global::System.Threading.Tasks.Task GeneratedSchemeWrapperDiscoversFromItsSpecUrlAndSendsTheOpenIdScope()
     {
         var transport = new ScriptedApiClient();
         transport.Enqueue(
@@ -1826,7 +1831,7 @@ public sealed class ClientTest : IDisposable
 
         internal void Enqueue(string body) => _bodies.Enqueue(body);
 
-        public Task<ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -1834,7 +1839,7 @@ public sealed class ClientTest : IDisposable
         )
         {
             Requests.Add((method, url, body?.ToString() ?? string.Empty));
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new ApiHttpResponse(200, _bodies.Dequeue(), ResponseHeaders.Empty)
             );
         }
@@ -1844,7 +1849,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "a per scheme wrapper sends its token request to the token URL its security scheme declares"
     )]
     [Trait("bhv", "misc063")]
-    public async Task APerSchemeWrapperSendsItsTokenRequestToTheTokenURLItsSecuritySchemeDeclares()
+    public async global::System.Threading.Tasks.Task APerSchemeWrapperSendsItsTokenRequestToTheTokenURLItsSecuritySchemeDeclares()
     {
         var transport = new ScriptedApiClient();
         transport.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -1939,7 +1944,7 @@ public sealed class ClientTest : IDisposable
         DisplayName = "a client built without a host or token takes each from the environment when not passed"
     )]
     [Trait("bhv", "misc187")]
-    public async Task AClientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed()
+    public async global::System.Threading.Tasks.Task AClientBuiltWithoutAHostOrTokenTakesEachFromTheEnvironmentWhenNotPassed()
     {
         using var handler = new RecordingHandler();
         var transport = TransportOptions.Builder().HttpMessageHandler(handler).Build();

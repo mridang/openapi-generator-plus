@@ -9,6 +9,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
@@ -19,7 +20,7 @@ void main() {
       // manifest-description-missing: the published pubspec must carry a
       // description (wired from the spec's appDescription, with a generated
       // fallback) so pub.dev does not show an empty description.
-      final pubspec = File('${Directory.current.path}/pubspec.yaml');
+      final pubspec = io.File('${Directory.current.path}/pubspec.yaml');
       expect(
         pubspec.existsSync(),
         isTrue,
@@ -46,7 +47,7 @@ void main() {
       'the description is written as a quoted scalar in the package metadata',
       tags: ['langdart045'],
       () {
-        final contents = File(
+        final contents = io.File(
           '${Directory.current.path}/pubspec.yaml',
         ).readAsStringSync();
         final match = RegExp(
@@ -69,13 +70,13 @@ void main() {
       () {
         final root = Directory.current.path;
         expect(
-          File('$root/pubspec.yaml').readAsStringSync(),
+          io.File('$root/pubspec.yaml').readAsStringSync(),
           contains(
             'repository: "https://git.example.com/acme/petstore-client.git"',
           ),
         );
         expect(
-          File('$root/README.md').readAsStringSync(),
+          io.File('$root/README.md').readAsStringSync(),
           contains(
             '- Repository: <https://git.example.com/acme/petstore-client.git>',
           ),
@@ -88,11 +89,11 @@ void main() {
       () {
         final root = Directory.current.path;
         expect(
-          File('$root/pubspec.yaml').readAsStringSync(),
+          io.File('$root/pubspec.yaml').readAsStringSync(),
           contains('homepage: "https://acme.example.com/petstore"'),
         );
         expect(
-          File('$root/README.md').readAsStringSync(),
+          io.File('$root/README.md').readAsStringSync(),
           contains('- Homepage: <https://acme.example.com/petstore>'),
         );
       },
@@ -103,13 +104,13 @@ void main() {
       () {
         final root = Directory.current.path;
         expect(
-          File('$root/pubspec.yaml').readAsStringSync(),
+          io.File('$root/pubspec.yaml').readAsStringSync(),
           contains(
             'issue_tracker: "https://git.example.com/acme/petstore-client/issues"',
           ),
         );
         expect(
-          File('$root/README.md').readAsStringSync(),
+          io.File('$root/README.md').readAsStringSync(),
           contains(
             '- Issues: <https://git.example.com/acme/petstore-client/issues>',
           ),
@@ -122,18 +123,18 @@ void main() {
       () {
         final root = Directory.current.path;
         expect(
-          File('$root/pubspec.yaml').readAsStringSync(),
+          io.File('$root/pubspec.yaml').readAsStringSync(),
           contains('documentation: "https://docs.example.com/petstore"'),
         );
         expect(
-          File('$root/README.md').readAsStringSync(),
+          io.File('$root/README.md').readAsStringSync(),
           contains('- Documentation: <https://docs.example.com/petstore>'),
         );
       },
     );
     test('the README names the authors', tags: ['langdart050'], () {
       expect(
-        File('${Directory.current.path}/README.md').readAsStringSync(),
+        io.File('${Directory.current.path}/README.md').readAsStringSync(),
         contains('Authors: Acme Platform Team'),
       );
     });
@@ -142,7 +143,7 @@ void main() {
       tags: ['metadata001'],
       () {
         expect(
-          File('${Directory.current.path}/README.md').readAsStringSync(),
+          io.File('${Directory.current.path}/README.md').readAsStringSync(),
           contains('\n## API information\n'),
         );
       },
@@ -151,7 +152,7 @@ void main() {
       'the README documents the per call credential and model features',
       tags: ['langdart051'],
       () {
-        final readme = File(
+        final readme = io.File(
           '${Directory.current.path}/README.md',
         ).readAsStringSync();
         for (final heading in [
@@ -184,7 +185,9 @@ void main() {
        * is not, so a client that keep-lists its own manifest can drift from it
        * until the suite dies on an unresolved import. This names the gap. */
         final declared =
-            File('${Directory.current.path}/.openapi-generator/DEV-DEPENDENCIES')
+            io.File(
+                  '${Directory.current.path}/.openapi-generator/DEV-DEPENDENCIES',
+                )
                 .readAsLinesSync()
                 .map((line) => line.trim())
                 .where((line) => line.isNotEmpty && !line.startsWith('#'))
@@ -194,7 +197,7 @@ void main() {
 
         final inDevSection = <String>{};
         var inSection = false;
-        for (final line in File(
+        for (final line in io.File(
           '${Directory.current.path}/pubspec.yaml',
         ).readAsLinesSync()) {
           if (line.startsWith('dev_dependencies:')) {
@@ -226,7 +229,7 @@ void main() {
       'the skills guide documents the retries in its configuration section',
       tags: ['skills002'],
       () {
-        final skills = File(
+        final skills = io.File(
           '${Directory.current.path}/SKILLS.md',
         ).readAsStringSync();
         final start = skills.indexOf('## Configuration');
@@ -241,7 +244,7 @@ void main() {
       'the skills guide names the root error and the error types that are siblings of the API error',
       tags: ['skills001'],
       () {
-        final skills = File(
+        final skills = io.File(
           '${Directory.current.path}/SKILLS.md',
         ).readAsStringSync();
         for (final name in [
@@ -262,7 +265,7 @@ void main() {
       'README names the builder setter that rejects a SOCKS proxy',
       tags: ['options044'],
       () {
-        final readme = File(
+        final readme = io.File(
           '${Directory.current.path}/README.md',
         ).readAsStringSync();
         expect(
@@ -290,7 +293,7 @@ void main() {
        * info description; a quote must not reach it as a backslash-quote. */
         final headers = Directory('${Directory.current.path}/lib')
             .listSync(recursive: true)
-            .whereType<File>()
+            .whereType<io.File>()
             .where((file) => file.path.endsWith('.dart'))
             .map(
               (file) => file
@@ -320,7 +323,7 @@ void main() {
       'the library documentation contains no backslash escaped quotes',
       tags: ['langdart053'],
       () {
-        final barrel = File(
+        final barrel = io.File(
           '${Directory.current.path}/lib/petstore_client.dart',
         ).readAsLinesSync();
         final doc = barrel.where((line) => line.startsWith('///')).toList();
@@ -340,7 +343,7 @@ void main() {
       'the internal no auth sentinel is hidden from the public API',
       tags: ['langdart054'],
       () {
-        final barrel = File(
+        final barrel = io.File(
           '${Directory.current.path}/lib/petstore_client.dart',
         ).readAsStringSync();
         expect(
@@ -619,7 +622,7 @@ void main() {
 
         final offenders = <String>[];
         for (final entity in modelsDir.listSync()) {
-          if (entity is File && entity.path.endsWith('.dart')) {
+          if (entity is io.File && entity.path.endsWith('.dart')) {
             final contents = entity.readAsStringSync();
             if (contents.contains('Example: `null`')) {
               offenders.add(entity.path);
@@ -780,7 +783,7 @@ void main() {
 
   group('examples', () {
     String rootFile(String name) =>
-        File('${Directory.current.path}/$name').readAsStringSync();
+        io.File('${Directory.current.path}/$name').readAsStringSync();
     List<({String info, String body})> dartFences(String text) =>
         RegExp(r'^```(dart[^\n]*)\n([\s\S]*?)^```', multiLine: true)
             .allMatches(text)
@@ -871,7 +874,7 @@ void main() {
         final models = <String>{
           for (final file in Directory(
             '${Directory.current.path}/lib/src/models',
-          ).listSync().whereType<File>())
+          ).listSync().whereType<io.File>())
             for (final match in RegExp(
               r'^class (\w+)',
               multiLine: true,

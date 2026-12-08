@@ -2,6 +2,7 @@
 {{#generateTests}}
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:test/test.dart';
 import 'package:{{packageName}}/{{packageName}}.dart';
@@ -12,7 +13,7 @@ void main() {
       // manifest-description-missing: the published pubspec must carry a
       // description (wired from the spec's appDescription, with a generated
       // fallback) so pub.dev does not show an empty description.
-      final pubspec = File('${Directory.current.path}/pubspec.yaml');
+      final pubspec = {{builtin.File}}('${Directory.current.path}/pubspec.yaml');
       expect(pubspec.existsSync(), isTrue,
           reason: 'pubspec.yaml must exist at the project root');
       final contents = pubspec.readAsStringSync();
@@ -25,7 +26,7 @@ void main() {
 
     test('the description is written as a quoted scalar in the package metadata', tags: ['langdart045'], () {
       final contents =
-          File('${Directory.current.path}/pubspec.yaml').readAsStringSync();
+          {{builtin.File}}('${Directory.current.path}/pubspec.yaml').readAsStringSync();
       final match =
           RegExp(r'^description:\s*(.+)$', multiLine: true).firstMatch(contents);
       expect(match!.group(1)!.trim(), matches(r'^".*"$'),
@@ -37,52 +38,52 @@ void main() {
 {{#repositoryUrl}}
     test('the repository link is declared in the package metadata and the README', tags: ['langdart046'], () {
       final root = Directory.current.path;
-      expect(File('$root/pubspec.yaml').readAsStringSync(),
+      expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
           contains('repository: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
-      expect(File('$root/README.md').readAsStringSync(),
+      expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Repository: <{{{.}}}>'));
     });
 {{/repositoryUrl}}
 {{#homepageUrl}}
     test('the homepage link is declared in the package metadata and the README', tags: ['langdart047'], () {
       final root = Directory.current.path;
-      expect(File('$root/pubspec.yaml').readAsStringSync(),
+      expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
           contains('homepage: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
-      expect(File('$root/README.md').readAsStringSync(),
+      expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Homepage: <{{{.}}}>'));
     });
 {{/homepageUrl}}
 {{#issueTrackerUrl}}
     test('the issue tracker link is declared in the package metadata and the README', tags: ['langdart048'], () {
       final root = Directory.current.path;
-      expect(File('$root/pubspec.yaml').readAsStringSync(),
+      expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
           contains('issue_tracker: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
-      expect(File('$root/README.md').readAsStringSync(),
+      expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Issues: <{{{.}}}>'));
     });
 {{/issueTrackerUrl}}
 {{#documentationUrl}}
     test('the documentation link is declared in the package metadata and the README', tags: ['langdart049'], () {
       final root = Directory.current.path;
-      expect(File('$root/pubspec.yaml').readAsStringSync(),
+      expect({{builtin.File}}('$root/pubspec.yaml').readAsStringSync(),
           contains('documentation: {{#lambda.doubleQuoted}}{{{.}}}{{/lambda.doubleQuoted}}'));
-      expect(File('$root/README.md').readAsStringSync(),
+      expect({{builtin.File}}('$root/README.md').readAsStringSync(),
           contains('- Documentation: <{{{.}}}>'));
     });
 {{/documentationUrl}}
 {{#authors}}
     test('the README names the authors', tags: ['langdart050'], () {
-      expect(File('${Directory.current.path}/README.md').readAsStringSync(),
+      expect({{builtin.File}}('${Directory.current.path}/README.md').readAsStringSync(),
           contains('Authors: {{{.}}}'));
     });
 {{/authors}}
     test('the README carries an API information section with the spec metadata', tags: ['metadata001'], () {
-      expect(File('${Directory.current.path}/README.md').readAsStringSync(),
+      expect({{builtin.File}}('${Directory.current.path}/README.md').readAsStringSync(),
           contains('\n## API information\n'));
     });
     test('the README documents the per call credential and model features', tags: ['langdart051'], () {
       final readme =
-          File('${Directory.current.path}/README.md').readAsStringSync();
+          {{builtin.File}}('${Directory.current.path}/README.md').readAsStringSync();
       for (final heading in [
         '### Per-call options',
         '### Errors',
@@ -108,7 +109,7 @@ void main() {
       /* .openapi-generator/DEV-DEPENDENCIES is generator-owned and pubspec.yaml
        * is not, so a client that keep-lists its own manifest can drift from it
        * until the suite dies on an unresolved import. This names the gap. */
-      final declared = File(
+      final declared = {{builtin.File}}(
               '${Directory.current.path}/.openapi-generator/DEV-DEPENDENCIES')
           .readAsLinesSync()
           .map((line) => line.trim())
@@ -119,7 +120,7 @@ void main() {
 
       final inDevSection = <String>{};
       var inSection = false;
-      for (final line in File('${Directory.current.path}/pubspec.yaml')
+      for (final line in {{builtin.File}}('${Directory.current.path}/pubspec.yaml')
           .readAsLinesSync()) {
         if (line.startsWith('dev_dependencies:')) {
           inSection = true;
@@ -143,7 +144,7 @@ void main() {
   group('SKILLS.md', () {
     test('the skills guide documents the retries in its configuration section', tags: ['skills002'], () {
       final skills =
-          File('${Directory.current.path}/SKILLS.md').readAsStringSync();
+          {{builtin.File}}('${Directory.current.path}/SKILLS.md').readAsStringSync();
       final start = skills.indexOf('## Configuration');
       expect(start, greaterThanOrEqualTo(0));
       final end = skills.indexOf('\n## ', start + 1);
@@ -153,7 +154,7 @@ void main() {
 
     test('the skills guide names the root error and the error types that are siblings of the API error', tags: ['skills001'], () {
       final skills =
-          File('${Directory.current.path}/SKILLS.md').readAsStringSync();
+          {{builtin.File}}('${Directory.current.path}/SKILLS.md').readAsStringSync();
       for (final name in [
         '{{errorPrefix}}Exception',
         'SerializationException',
@@ -169,7 +170,7 @@ void main() {
   group('README.md', () {
     test('README names the builder setter that rejects a SOCKS proxy', tags: ['options044'], () {
       final readme =
-          File('${Directory.current.path}/README.md').readAsStringSync();
+          {{builtin.File}}('${Directory.current.path}/README.md').readAsStringSync();
       expect(
           readme,
           contains('`TransportOptionsBuilder.proxy()` accepts only `http://` '
@@ -188,7 +189,7 @@ void main() {
        * info description; a quote must not reach it as a backslash-quote. */
       final headers = Directory('${Directory.current.path}/lib')
           .listSync(recursive: true)
-          .whereType<File>()
+          .whereType<{{builtin.File}}>()
           .where((file) => file.path.endsWith('.dart'))
           .map((file) => file
               .readAsLinesSync()
@@ -209,7 +210,7 @@ void main() {
   group('package barrel', () {
     test('the library documentation contains no backslash escaped quotes', tags: ['langdart053'], () {
       final barrel =
-          File('${Directory.current.path}/lib/{{packageName}}.dart').readAsLinesSync();
+          {{builtin.File}}('${Directory.current.path}/lib/{{packageName}}.dart').readAsLinesSync();
       final doc = barrel.where((line) => line.startsWith('///')).toList();
       expect(doc, isNotEmpty);
       for (final line in doc) {
@@ -220,7 +221,7 @@ void main() {
 
     test('the internal no auth sentinel is hidden from the public API', tags: ['langdart054'], () {
       final barrel =
-          File('${Directory.current.path}/lib/{{packageName}}.dart').readAsStringSync();
+          {{builtin.File}}('${Directory.current.path}/lib/{{packageName}}.dart').readAsStringSync();
       expect(
         barrel,
         contains("export 'src/auth/authenticator.dart' hide NoAuthAuthenticator, noAuth;"),
@@ -408,7 +409,7 @@ void main() {
 
       final offenders = <String>[];
       for (final entity in modelsDir.listSync()) {
-        if (entity is File && entity.path.endsWith('.dart')) {
+        if (entity is {{builtin.File}} && entity.path.endsWith('.dart')) {
           final contents = entity.readAsStringSync();
           if (contents.contains('Example: `null`')) {
             offenders.add(entity.path);
@@ -526,7 +527,7 @@ void main() {
 
   group('examples', () {
     String rootFile(String name) =>
-        File('${Directory.current.path}/$name').readAsStringSync();
+        {{builtin.File}}('${Directory.current.path}/$name').readAsStringSync();
     List<({String info, String body})> dartFences(String text) => RegExp(
           r'^```(dart[^\n]*)\n([\s\S]*?)^```',
           multiLine: true,
@@ -597,7 +598,7 @@ void main() {
       final models = <String>{
         for (final file in Directory('${Directory.current.path}/lib/src/models')
             .listSync()
-            .whereType<File>())
+            .whereType<{{builtin.File}}>())
           for (final match in RegExp(r'^class (\w+)', multiLine: true)
               .allMatches(file.readAsStringSync()))
             match.group(1)!,

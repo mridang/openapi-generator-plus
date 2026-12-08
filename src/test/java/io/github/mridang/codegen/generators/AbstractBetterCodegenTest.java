@@ -383,6 +383,32 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    @DisplayName("a built-in type a model shadows prints qualified in the builtin map, the plain name otherwise")
+    void builtinMapQualifiesOnlyTheNamesAModelShadows() {
+        final AbstractBetterCodegen plain = codegen("csharp");
+        plain.processOpenAPI(new OpenAPI());
+        assertEquals("Task", builtinSpelling(plain, "Task"));
+        final AbstractBetterCodegen shadowed = codegen("csharp");
+        shadowed.processOpenAPI(new OpenAPI().components(
+                new io.swagger.v3.oas.models.Components().addSchemas("Task", new Schema<>())));
+        assertEquals("global::System.Threading.Tasks.Task", builtinSpelling(shadowed, "Task"));
+    }
+
+    @Test
+    @DisplayName("Dart always prints the io-qualified File, because its prefixed dart:io import is the only spelling")
+    void dartPrintsTheQualifiedBuiltinWithNoModelNamedFile() {
+        final AbstractBetterCodegen dart = codegen("dart");
+        dart.processOpenAPI(new OpenAPI());
+        assertEquals("io.File", builtinSpelling(dart, "File"));
+    }
+
+    private static String builtinSpelling(AbstractBetterCodegen codegen, String name) {
+        final Map<?, ?> builtin =
+                (Map<?, ?>) Objects.requireNonNull(codegen.additionalProperties().get("builtin"));
+        return (String) Objects.requireNonNull(builtin.get(name));
+    }
+
+    @Test
     @DisplayName("server enum values carry legal names and the language's literal")
     @SuppressWarnings("unchecked")
     void serverEnumValuesCarryNamesAndLiterals() {

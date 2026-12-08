@@ -21,35 +21,35 @@ namespace PetstoreClient.Api;
 public interface IAdoptionsApi
 {
     /// <summary>The <c>CreateAdoption</c> operation.</summary>
-    Task<Adoption> CreateAdoptionAsync(
+    global::System.Threading.Tasks.Task<Adoption> CreateAdoptionAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>CreateAdoption</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<Adoption>> CreateAdoptionWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<Adoption>> CreateAdoptionWithHttpInfoAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetAdoption</c> operation.</summary>
-    Task<AdoptionResult> GetAdoptionAsync(
+    global::System.Threading.Tasks.Task<AdoptionResult> GetAdoptionAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>GetAdoption</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<AdoptionResult>> GetAdoptionWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<AdoptionResult>> GetAdoptionWithHttpInfoAsync(
         Guid adoptionId,
         GetAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     );
 
     /// <summary>The <c>UploadAdoptionContract</c> operation.</summary>
-    Task UploadAdoptionContractAsync(
+    global::System.Threading.Tasks.Task UploadAdoptionContractAsync(
         Guid adoptionId,
         BodySource body,
         UploadAdoptionContractOptions? options = null,
@@ -57,7 +57,7 @@ public interface IAdoptionsApi
     );
 
     /// <summary>The <c>UploadAdoptionContract</c> operation with its status code, headers and body.</summary>
-    Task<ApiResult<object?>> UploadAdoptionContractWithHttpInfoAsync(
+    global::System.Threading.Tasks.Task<ApiResult<object?>> UploadAdoptionContractWithHttpInfoAsync(
         Guid adoptionId,
         BodySource body,
         UploadAdoptionContractOptions? options = null,

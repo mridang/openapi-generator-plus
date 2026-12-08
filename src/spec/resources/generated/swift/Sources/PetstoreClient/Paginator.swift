@@ -309,7 +309,7 @@ final class CursorWalker<T: Sendable, C: Sendable & Equatable, B: Sendable>: Pag
     if finished { return nil }
     let result: ApiResult<B>
     do {
-      try Task.checkCancellation()
+      try _Concurrency.Task.checkCancellation()
       result = try await fetch(sent)
     } catch {
       finished = true
@@ -363,7 +363,7 @@ final class CountWalker<T: Sendable, B: Sendable>: PageWalker<T, Int> {
     if finished { return nil }
     let result: ApiResult<B>
     do {
-      try Task.checkCancellation()
+      try _Concurrency.Task.checkCancellation()
       result = try await fetch(sent)
     } catch {
       finished = true
@@ -416,7 +416,7 @@ final class LinkWalker<T: Sendable, B: Sendable>: PageWalker<T, Void> {
     if finished { return nil }
     let result: ApiResult<B>
     do {
-      try Task.checkCancellation()
+      try _Concurrency.Task.checkCancellation()
       result = try await fetch(url)
     } catch {
       finished = true

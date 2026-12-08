@@ -51,7 +51,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   private var _stopped: Bool = false
   /// In-flight refresh task, if any. While non-nil, concurrent callers await
   /// its result instead of starting another refresh.
-  private var inflightRefresh: Task<String, Error>?
+  private var inflightRefresh: _Concurrency.Task<String, Error>?
 
   /// Creates a new token manager.
   ///
@@ -116,8 +116,8 @@ public final class OAuth2TokenManager: @unchecked Sendable {
      * a small enum that the surrounding async code can dispatch on. */
     enum FastPath {
       case cached(String)
-      case existing(Task<String, Error>)
-      case start(Task<String, Error>)
+      case existing(_Concurrency.Task<String, Error>)
+      case start(_Concurrency.Task<String, Error>)
     }
     let outcome: FastPath = lock.withLock {
       /* A nil tokenExpiry means the token response carried no expires_in,
@@ -138,7 +138,7 @@ public final class OAuth2TokenManager: @unchecked Sendable {
         return .existing(existing)
       }
       let currentRefreshToken = _refreshToken
-      let task = Task<String, Error> { [self] in
+      let task = _Concurrency.Task<String, Error> { [self] in
         try await performRefresh(
           tokenURL: tokenURL,
           refreshURL: refreshURL ?? tokenURL,
@@ -167,13 +167,13 @@ public final class OAuth2TokenManager: @unchecked Sendable {
   /// while the refresh itself keeps running for the other callers and still
   /// caches its token. Awaiting `task.value` directly would hold a cancelled
   /// caller until the token endpoint answered.
-  private static func wait(for task: Task<String, Error>) async throws -> String {
+  private static func wait(for task: _Concurrency.Task<String, Error>) async throws -> String {
     let gate = CancellableWait()
     return try await withTaskCancellationHandler {
       try await withCheckedThrowingContinuation {
         (continuation: CheckedContinuation<String, Error>) in
         gate.install(continuation)
-        Task {
+        _Concurrency.Task {
           do {
             gate.finish(.success(try await task.value))
           } catch {

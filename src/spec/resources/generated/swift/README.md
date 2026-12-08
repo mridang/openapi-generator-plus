@@ -117,7 +117,7 @@ dropped from the supported set in a major release.
 
 ## Cancellation
 
-Cancel the Swift `Task` that made the call and the in-flight `URLSession` task
+Cancel the Swift `_Concurrency.Task` that made the call and the in-flight `URLSession` task
 is cancelled with it, the call throwing `CancellationError`. A
 `CancellationToken` set with `TransportOptions.builder().cancellationToken(token)`
 does the same for every call of the client: `token.cancel()` cancels the calls
@@ -133,7 +133,7 @@ is already fetching stops waiting at once; the fetch finishes for the others.
 import PetstoreClient
 
 func pingHealthCancelled(client: Client) async {
-    let task = Task { _ = try await client.health.pingHealth() }
+    let task = _Concurrency.Task { _ = try await client.health.pingHealth() }
     task.cancel()
     _ = await task.result
 }

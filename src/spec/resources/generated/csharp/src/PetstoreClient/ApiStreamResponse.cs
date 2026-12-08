@@ -53,7 +53,7 @@ public sealed class ApiStreamResponse : IDisposable, IAsyncDisposable
     /// <param name="maxBytes">The most bytes to read.</param>
     /// <param name="cancellationToken">Token that cancels the read.</param>
     /// <returns>The buffered response.</returns>
-    public async Task<ApiHttpResponse> ReadBoundedAsync(
+    public async global::System.Threading.Tasks.Task<ApiHttpResponse> ReadBoundedAsync(
         int maxBytes,
         CancellationToken cancellationToken = default
     )

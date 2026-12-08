@@ -51,6 +51,20 @@ import org.slf4j.LoggerFactory;
 public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /**
+     * The built-in types the SDK's own templates name that a model of the same name would shadow
+     * (issue #300). Each prints as {@code {{builtin.<Name>}}}: the plain name unless a model is
+     * named the same, then the qualified spelling.
+     */
+    @Override
+    protected Map<String, String> shadowableBuiltinTypes() {
+        return Map.of(
+                "Task", "global::System.Threading.Tasks.Task",
+                "Stream", "global::System.IO.Stream",
+                "Uri", "global::System.Uri",
+                "File", "global::System.IO.File");
+    }
+
+    /**
      * The 501 type is not named {@code NotImplementedException}: that name is
      * {@code System.NotImplementedException}, which every file importing both
      * namespaces would see as ambiguous.

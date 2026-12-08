@@ -291,7 +291,7 @@ using {{packageName}};
 
 public static class Cancellation
 {
-    public static async Task {{operationId}}WithinTwoSecondsAsync({{clientClassName}} client)
+    public static async {{builtin.Task}} {{operationId}}WithinTwoSecondsAsync({{clientClassName}} client)
     {
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
         await client.{{#exampleOperationGroup}}{{clientPropertyName}}{{/exampleOperationGroup}}.{{operationId}}Async(cancellationToken: cts.Token);
@@ -322,11 +322,11 @@ using {{packageName}}.Api.Options;
 
 public static class Download
 {
-    public static async Task SaveToAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, string target)
+    public static async {{builtin.Task}} SaveToAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, string target)
     {
         await using ByteStream stream = await client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}Async({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
         Console.WriteLine(stream.StatusCode);
-        await using FileStream file = File.Create(target);
+        await using FileStream file = {{builtin.File}}.Create(target);
         await stream.CopyToAsync(file);
     }
 }
@@ -362,7 +362,7 @@ using {{packageName}}.Api.Options;
 
 public static class JsonLinesFeed
 {
-    public static async Task ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     {
         await using JsonLinesStream<{{{vendorExtensions.op.streamItemCs}}}> feed = await client.{{#jsonLinesStreamGroup}}{{clientPropertyName}}{{/jsonLinesStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
         await foreach ({{{vendorExtensions.op.streamItemCs}}} item in feed)
@@ -397,7 +397,7 @@ using {{packageName}}.Api.Options;
 
 public static class SseFeed
 {
-    public static async Task ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     {
         await using SseStream<{{{vendorExtensions.op.streamItemCs}}}> feed = await client.{{#sseStreamGroup}}{{clientPropertyName}}{{/sseStreamGroup}}.{{operationId}}StreamAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
         await foreach (ServerSentEvent<{{{vendorExtensions.op.streamItemCs}}}> item in feed)
@@ -431,7 +431,7 @@ using {{packageName}}.Api.Options;
 
 public static class ListEverything
 {
-    public static async Task ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
+    public static async {{builtin.Task}} ReadAsync({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#nullable}}?{{/nullable}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}})
     {
         {{{vendorExtensions.op.pagination.csPaginatorType}}} list = client.{{#pagedGroup}}{{clientPropertyName}}{{/pagedGroup}}.{{operationId}}PagesAsync({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
         await foreach ({{{vendorExtensions.op.pagination.itemType}}} item in list)

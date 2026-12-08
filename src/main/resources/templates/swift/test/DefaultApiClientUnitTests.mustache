@@ -1271,7 +1271,7 @@ import FoundationNetworking
         for try await chunk in ByteStream(response: try await open(bigServer)) {
             received.append(chunk)
             count += 1
-            if count % 40 == 0 { try await Task.sleep(nanoseconds: 2_000_000) }
+            if count % 40 == 0 { try await {{builtin.Task}}.sleep(nanoseconds: 2_000_000) }
         }
         #expect(received == bigPayload, "a slow reader of a large body gets every byte in order")
     }
@@ -1476,7 +1476,7 @@ import FoundationNetworking
         await #expect(throws: NetworkError.self) {
             _ = try await rest(of: &iterator)
         }
-        try await Task.sleep(nanoseconds: 300_000_000)
+        try await {{builtin.Task}}.sleep(nanoseconds: 300_000_000)
         #expect(server.hits == 1, "no second request after the first body byte")
     }
 
@@ -1546,9 +1546,9 @@ import FoundationNetworking
         }
         defer { stalled.stop() }
 
-        let beforeHeaders = Task { try await open(silent) }
+        let beforeHeaders = {{builtin.Task}} { try await open(silent) }
         while silent.hits == 0 {
-            try await Task.sleep(nanoseconds: 20_000_000)
+            try await {{builtin.Task}}.sleep(nanoseconds: 20_000_000)
         }
         beforeHeaders.cancel()
         guard case .failure(let headerFailure) = await beforeHeaders.result else {
@@ -1559,8 +1559,8 @@ import FoundationNetworking
         #expect(!(headerFailure is NetworkTimeoutError))
 
         let stream = ByteStream(response: try await open(stalled))
-        let reading = Task { try await stream.readAll() }
-        try await Task.sleep(nanoseconds: 300_000_000)
+        let reading = {{builtin.Task}} { try await stream.readAll() }
+        try await {{builtin.Task}}.sleep(nanoseconds: 300_000_000)
         reading.cancel()
         guard case .failure(let bodyFailure) = await reading.result else {
             Issue.record("a cancelled read returned bytes")
@@ -1758,7 +1758,7 @@ import FoundationNetworking
             AsyncStream<Data> { continuation in
                 let half = payload.count / 2
                 continuation.yield(payload.prefix(half))
-                Task {
+                {{builtin.Task}} {
                     await gate.wait()
                     continuation.yield(payload.suffix(from: half))
                     continuation.finish()
@@ -2735,11 +2735,11 @@ import FoundationNetworking
             calls += 1
             return (Data(), 503, ["Retry-After": "30"])
         }
-        let call = Task {
+        let call = {{builtin.Task}} {
             try await client.sendRequest(
                 method: "GET", url: origin + "/cancel", headers: [:], body: nil)
         }
-        try await Task.sleep(nanoseconds: 200_000_000)
+        try await {{builtin.Task}}.sleep(nanoseconds: 200_000_000)
         call.cancel()
         let started = Date()
         await #expect(throws: CancellationError.self) {
@@ -3278,7 +3278,7 @@ import FoundationNetworking
             gate.holdRequest()
             return (Data("{}".utf8), 200, [:])
         }
-        let inFlight = Task {
+        let inFlight = {{builtin.Task}} {
             try await client.sendRequest(
                 method: "GET", url: origin + "/slow", headers: [:], body: nil)
         }
@@ -3314,7 +3314,7 @@ import FoundationNetworking
             }
             return (Data("{}".utf8), 200, [:])
         }
-        let inFlight = Task {
+        let inFlight = {{builtin.Task}} {
             try await client.sendRequest(
                 method: "GET", url: origin + "/flaky", headers: [:], body: nil)
         }
@@ -3367,7 +3367,7 @@ import FoundationNetworking
 
         client.close()
         client.close()
-        try await Task.sleep(nanoseconds: 200_000_000)
+        try await {{builtin.Task}}.sleep(nanoseconds: 200_000_000)
 
         #expect(client.isClosed)
         #expect(!client.isTransportReleased)
@@ -3575,11 +3575,11 @@ import FoundationNetworking
         let transport = try TransportOptionsBuilder().maxRetries(0).build()
         let client = try DefaultApiClient(transportOptions: transport)
 
-        let call = Task {
+        let call = {{builtin.Task}} {
             try await client.sendRequest(method: "GET", url: server.url("/stall"), headers: [:], body: nil)
         }
         while server.hits == 0 {
-            try await Task.sleep(nanoseconds: 20_000_000)
+            try await {{builtin.Task}}.sleep(nanoseconds: 20_000_000)
         }
         call.cancel()
         await #expect(throws: CancellationError.self) {
@@ -3713,7 +3713,7 @@ import FoundationNetworking
             gate.holdRequest()
             return (Data("{}".utf8), 200, [:])
         }
-        let inFlight = Task {
+        let inFlight = {{builtin.Task}} {
             try await client.sendRequest(
                 method: "GET", url: origin + "/in-flight", headers: [:], body: nil)
         }
@@ -4172,10 +4172,10 @@ import FoundationNetworking
             release.wait()
             return (self.body(), 200, [:])
         })
-        let running = Task {
+        let running = {{builtin.Task}} {
             try await client.sendRequest(method: "GET", url: origin + "/slow", headers: [:], body: nil, noRedirect: false)
         }
-        await Task.detached { entered.wait() }.value
+        await {{builtin.Task}}.detached { entered.wait() }.value
         client.close()
         release.signal()
         let response = try await running.value
@@ -4246,7 +4246,7 @@ private final class CloseGate: @unchecked Sendable {
     func waitUntilHeld() async throws {
         for _ in 0..<500 {
             if isHeld() { return }
-            try await Task.sleep(nanoseconds: 10_000_000)
+            try await {{builtin.Task}}.sleep(nanoseconds: 10_000_000)
         }
         throw ConfigurationError.invalidState("the request never reached the server")
     }

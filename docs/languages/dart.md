@@ -232,6 +232,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - Operations are asynchronous only, as `Future`s, by decision D111. There is no blocking variant of an operation, because each SDK follows the style of its own language. Call it from your language's async machinery.
 - An `integer` with no format is 64 bits, the same as `int64`, by decision D113 ([#159](https://github.com/mridang/openapi-generator-plus/issues/159)). A value above 2^31, such as a large identifier, decodes exactly.
 - A schema named like one of the SDK's own types, such as `ClientError`, `ConflictError` or the root error, is generated as the model `<Name>Model` (`ClientErrorModel`). The same name is used in all twelve SDKs (D253, #301). The wire name is unchanged.
+- A model named `File` does not break the SDK, which writes `io.File` (D254). Your own code that imports the models and `dart:io` unprefixed gets an ambiguous `File`; import `dart:io` with a prefix there. `Directory` and `Platform` are not yet written in a qualified form.
 
 ## Under review
 

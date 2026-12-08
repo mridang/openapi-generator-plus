@@ -1,10 +1,10 @@
 {{>api_info}}
 {{#generateTests}}
-import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:test/test.dart';
 
-String _readme() => File('README.md').readAsStringSync();
+String _readme() => {{builtin.File}}('README.md').readAsStringSync();
 
 void main() {
   group('README', () {

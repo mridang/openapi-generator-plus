@@ -58,7 +58,11 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfCursor<TBody>(
         TCursor start,
-        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<
+            TCursor,
+            CancellationToken,
+            global::System.Threading.Tasks.Task<ApiResult<TBody>>
+        > fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, TCursor> next,
         string requestPath,
@@ -85,7 +89,11 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfId<TBody>(
         TCursor start,
-        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<
+            TCursor,
+            CancellationToken,
+            global::System.Threading.Tasks.Task<ApiResult<TBody>>
+        > fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, TCursor> next,
         Func<TBody, bool> hasMore,
@@ -123,7 +131,11 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfOffset<TBody>(
         TCursor start,
-        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<
+            TCursor,
+            CancellationToken,
+            global::System.Threading.Tasks.Task<ApiResult<TBody>>
+        > fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, bool>? hasMore,
         Func<TCursor, int, TCursor> advance,
@@ -161,7 +173,11 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfPage<TBody>(
         TCursor start,
-        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<
+            TCursor,
+            CancellationToken,
+            global::System.Threading.Tasks.Task<ApiResult<TBody>>
+        > fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, bool>? hasMore,
         Func<TCursor, int, TCursor> advance,
@@ -197,7 +213,11 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfNextUrl<TBody>(
         string baseUrl,
-        Func<string?, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<
+            string?,
+            CancellationToken,
+            global::System.Threading.Tasks.Task<ApiResult<TBody>>
+        > fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, string?> next,
         string requestPath,
@@ -229,7 +249,11 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfLink<TBody>(
         string baseUrl,
-        Func<string?, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<
+            string?,
+            CancellationToken,
+            global::System.Threading.Tasks.Task<ApiResult<TBody>>
+        > fetch,
         Func<TBody, IEnumerable<T>?> items,
         string requestPath,
         CancellationToken cancellationToken
@@ -301,7 +325,11 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// </summary>
     private static async IAsyncEnumerable<Page<T, TCursor>> CursorPagesAsync<TBody>(
         TCursor start,
-        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<
+            TCursor,
+            CancellationToken,
+            global::System.Threading.Tasks.Task<ApiResult<TBody>>
+        > fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, TCursor>? next,
         Func<TBody, bool>? hasMore,
@@ -351,7 +379,11 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <summary>The pages of a list that is followed by a Link header or a next URL in the body.</summary>
     private static async IAsyncEnumerable<Page<T, TCursor>> LinkPagesAsync<TBody>(
         string baseUrl,
-        Func<string?, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<
+            string?,
+            CancellationToken,
+            global::System.Threading.Tasks.Task<ApiResult<TBody>>
+        > fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<ApiResult<TBody>, string?> nextUrl,
         string requestPath,

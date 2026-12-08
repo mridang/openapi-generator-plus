@@ -31,14 +31,14 @@ public sealed class {{className}} : {{baseClass}}
 {{#credentialParams}}
     /// <param name="{{name}}">The {{name}}, or null to read <c>{{envName}}</c>.</param>
 {{/credentialParams}}
-    public {{className}}(string host{{#credentialParams}}, {{#isUri}}Uri{{/isUri}}{{^isUri}}string{{/isUri}}? {{name}} = null{{/credentialParams}})
+    public {{className}}(string host{{#credentialParams}}, {{#isUri}}{{builtin.Uri}}{{/isUri}}{{^isUri}}string{{/isUri}}? {{name}} = null{{/credentialParams}})
         : base({{{superCall}}}) { }
 {{#isBearer}}
 
     /// <summary>Creates the authenticator with a token that a callback returns before every request.</summary>
     /// <param name="host">API base URL.</param>
     /// <param name="tokenProvider">Returns the current bearer token; it wins over the environment.</param>
-    public {{className}}(string host, Func<CancellationToken, Task<string>> tokenProvider)
+    public {{className}}(string host, Func<CancellationToken, {{builtin.Task}}<string>> tokenProvider)
         : base(host, tokenProvider) { }
 {{/isBearer}}
 }

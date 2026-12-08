@@ -9,6 +9,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 import 'dart:typed_data';
 
 import 'package:test/test.dart';
@@ -3237,7 +3238,7 @@ void main() {
   });
 
   group('operation doc comments', () {
-    final source = File(
+    final source = io.File(
       '${Directory.current.path}/lib/src/api/pet_api.dart',
     ).readAsStringSync();
 
@@ -3279,14 +3280,14 @@ void main() {
       'deprecated operations parameters and models carry the deprecation marker',
       tags: ['operations032'],
       () {
-        final tag = File(
+        final tag = io.File(
           '${Directory.current.path}/lib/src/models/tag.dart',
         ).readAsStringSync();
         expect(
           tag,
           contains("@Deprecated('This schema is deprecated.')\nclass Tag {"),
         );
-        final options = File(
+        final options = io.File(
           '${Directory.current.path}/lib/src/api/options/find_pets_by_status_options.dart',
         ).readAsStringSync();
         expect(

@@ -42,7 +42,7 @@ extension SDKClock {
   func awaitTransportDeadline(_ seconds: TimeInterval) async {
     let wait = Duration.seconds(max(seconds, 0))
     guard let fake = self as? DeadlineClock else {
-      try? await Task.sleep(for: wait)
+      try? await _Concurrency.Task.sleep(for: wait)
       return
     }
     let realStart = ContinuousClock.now
@@ -50,7 +50,7 @@ extension SDKClock {
     try? await fake.deadline(after: wait)
     let realWaited = realStart.duration(to: ContinuousClock.now)
     if fake.uptime() == before, realWaited < wait {
-      try? await Task.sleep(for: wait - realWaited)
+      try? await _Concurrency.Task.sleep(for: wait - realWaited)
     }
   }
 }
@@ -84,7 +84,7 @@ public struct SystemClock: SDKClock {
   }
 
   public func sleep(for duration: Duration) async throws {
-    try await Task.sleep(for: duration)
+    try await _Concurrency.Task.sleep(for: duration)
   }
 }
 

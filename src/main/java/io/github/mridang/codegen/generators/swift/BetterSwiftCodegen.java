@@ -55,6 +55,17 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterSwiftCodegen extends AbstractBetterCodegen {
 
+    /**
+     * The built-in type the SDK's own templates name that a model of the same name would shadow
+     * (issue #300). Swift's concurrency {@code Task} is qualified by its module, which is always
+     * visible, so {@code Task { ... }} and {@code Task<T, E>} keep working when a model is named
+     * {@code Task}.
+     */
+    @Override
+    protected Map<String, String> shadowableBuiltinTypes() {
+        return Map.of("Task", "_Concurrency.Task");
+    }
+
     @Override
     protected String errorSuffix() {
         return "Error";

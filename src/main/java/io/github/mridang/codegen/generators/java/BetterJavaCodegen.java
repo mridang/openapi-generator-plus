@@ -89,7 +89,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         typeMapping.put("ByteArray", "byte[]");
         typeMapping.put("byte", "byte[]");
         typeMapping.put("file", "InputStream");
-        typeMapping.put("File", "InputStream");
         typeMapping.put("date", "LocalDate");
         typeMapping.put("DateTime", "OffsetDateTime");
         typeMapping.put("date-time", "OffsetDateTime");
@@ -113,7 +112,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         importMapping.put("BigDecimal", "java.math.BigDecimal");
         importMapping.put("UUID", "java.util.UUID");
         importMapping.put("URI", "java.net.URI");
-        importMapping.put("File", "java.io.File");
         importMapping.put("InputStream", "java.io.InputStream");
         importMapping.put("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty");
         importMapping.put("JsonValue", "com.fasterxml.jackson.annotation.JsonValue");
@@ -672,10 +670,18 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         return Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Enum";
     }
 
-    /** Applies the {@link #toModelName} prefix to $ref property and parameter types. */
+    /**
+     * Applies the {@link #toModelName} prefix to $ref property and parameter types. A schema reference
+     * names a component model, so it is resolved before the type mapping (issue #300): a model named
+     * {@code File} is referenced as {@code File}, not as the {@code InputStream} a binary format maps to.
+     */
     @Override
     @SuppressWarnings("rawtypes")
     public String getSchemaType(Schema schema) {
+        if (schema != null && schema.get$ref() != null) {
+            final String model = toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
+            return "Error".equals(model) ? "Model" + model : model;
+        }
         final String type = super.getSchemaType(schema);
         if ("Error".equals(type)) {
             return "Model" + type;
@@ -2169,11 +2175,11 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
         // Parameters typed as java.time / java.math / java.util.UUID / java.net.URI
         // surfaces (e.g. an OffsetDateTime date-time query param) need their
-        // fully-qualified import in the Options class. The List/Map/Set/File/
-        // InputStream types are already imported by the template header, so they
-        // are skipped to avoid duplicate-import errors.
+        // fully-qualified import in the Options class. The List/Map/Set/InputStream
+        // types are already imported by the template header, so they are skipped to
+        // avoid duplicate-import errors.
         final Set<String> headerImported =
-                Set.of("List", "Map", "Set", "File", "InputStream");
+                Set.of("List", "Map", "Set", "InputStream");
         final Set<String> extraImports = new LinkedHashSet<>();
         for (final CodegenParameter p : optionsParams) {
             for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
@@ -2319,7 +2325,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                     Map.entry("OffsetDateTime", "java.time.OffsetDateTime"),
                     Map.entry("Duration", "java.time.Duration"),
                     Map.entry("BigDecimal", "java.math.BigDecimal"),
-                    Map.entry("File", "java.io.File"),
                     Map.entry("InputStream", "java.io.InputStream"),
                     Map.entry("JsonProperty", "com.fasterxml.jackson.annotation.JsonProperty"),
                     Map.entry("JsonValue", "com.fasterxml.jackson.annotation.JsonValue"),

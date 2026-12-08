@@ -16,7 +16,7 @@ internal static class EventStream
     internal sealed class TooLongException(string message) : IOException(message) { }
 
     /// <summary>Splits a byte stream into lines on CRLF, LF or a lone CR, decoding UTF-8.</summary>
-    internal sealed class LineReader(Stream source, int maxBytes)
+    internal sealed class LineReader({{builtin.Stream}} source, int maxBytes)
     {
         private readonly byte[] _buffer = new byte[8192];
         private int _position;
@@ -104,7 +104,7 @@ internal static class EventStream
     /// is not dispatched but its id is kept, and an event that the end of the stream
     /// cut off is discarded.
     /// </summary>
-    internal sealed class SseParser(Stream source, int maxEventBytes, string? lastEventId)
+    internal sealed class SseParser({{builtin.Stream}} source, int maxEventBytes, string? lastEventId)
     {
         private readonly LineReader _lines = new(source, maxEventBytes);
         private string _lastEventId = lastEventId ?? string.Empty;

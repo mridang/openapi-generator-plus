@@ -24,9 +24,9 @@ namespace {{packageName}};
 /// <see cref="ToString"/> shows the status code and the number of bytes
 /// delivered, never the headers, the URL or the content.
 /// </summary>
-public sealed class ByteStream : Stream
+public sealed class ByteStream : {{builtin.Stream}}
 {
-    private readonly Stream _source;
+    private readonly {{builtin.Stream}} _source;
     private long _delivered;
     private int _closed;
 
@@ -34,7 +34,7 @@ public sealed class ByteStream : Stream
     /// <param name="statusCode">The HTTP status code.</param>
     /// <param name="headers">The response headers, lower-cased, with every repeated line kept.</param>
     /// <param name="source">The open body; this stream disposes it.</param>
-    public ByteStream(int statusCode, ResponseHeaders headers, Stream source)
+    public ByteStream(int statusCode, ResponseHeaders headers, {{builtin.Stream}} source)
     {
         ArgumentNullException.ThrowIfNull(headers);
         ArgumentNullException.ThrowIfNull(source);
@@ -105,7 +105,7 @@ public sealed class ByteStream : Stream
     /// <param name="cancellationToken">Token that cancels the read.</param>
     /// <returns>The remaining bytes, in order.</returns>
     /// <exception cref="ObjectDisposedException">The stream was disposed before.</exception>
-    public async Task<byte[]> ReadAllAsync(CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}<byte[]> ReadAllAsync(CancellationToken cancellationToken = default)
     {
         try
         {

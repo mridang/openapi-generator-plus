@@ -10,6 +10,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -7127,7 +7128,7 @@ void main() {
       'has no per call authenticator on any Options object',
       tags: ['authintegration011'],
       () {
-        final source = File(
+        final source = io.File(
           'lib/src/api/options/add_pet_options.dart',
         ).readAsStringSync();
 
@@ -9317,7 +9318,7 @@ void main() {
       'an operation with ambiguous cursors several arrays or a non GET method gets no paged method',
       tags: ['pagination024'],
       () {
-        final source = File('lib/src/api/pet_api.dart').readAsStringSync();
+        final source = io.File('lib/src/api/pet_api.dart').readAsStringSync();
         final paged = RegExp(
           r'Paginator<[^>]*> (\w+Pages)\(',
         ).allMatches(source).map((match) => match.group(1)!).toSet();
@@ -9384,7 +9385,7 @@ void main() {
       'the generator option overrides inference and can switch an operation or the feature off',
       tags: ['pagination026'],
       () async {
-        final source = File('lib/src/api/pet_api.dart').readAsStringSync();
+        final source = io.File('lib/src/api/pet_api.dart').readAsStringSync();
         expect(
           source,
           contains('listPetEventsPages('),
@@ -9538,7 +9539,7 @@ void main() {
       'an operation that is streamed is never also given a paged method',
       tags: ['pagination032'],
       () {
-        final source = File('lib/src/api/store_api.dart').readAsStringSync();
+        final source = io.File('lib/src/api/store_api.dart').readAsStringSync();
         expect(source, isNot(contains('Pages(')));
         expect(source, contains('exportOrdersStream('));
       },

@@ -1401,7 +1401,7 @@ import Testing
     for try await chunk in ByteStream(response: try await open(bigServer)) {
       received.append(chunk)
       count += 1
-      if count % 40 == 0 { try await Task.sleep(nanoseconds: 2_000_000) }
+      if count % 40 == 0 { try await _Concurrency.Task.sleep(nanoseconds: 2_000_000) }
     }
     #expect(received == bigPayload, "a slow reader of a large body gets every byte in order")
   }
@@ -1618,7 +1618,7 @@ import Testing
     await #expect(throws: NetworkError.self) {
       _ = try await rest(of: &iterator)
     }
-    try await Task.sleep(nanoseconds: 300_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 300_000_000)
     #expect(server.hits == 1, "no second request after the first body byte")
   }
 
@@ -1692,9 +1692,9 @@ import Testing
     }
     defer { stalled.stop() }
 
-    let beforeHeaders = Task { try await open(silent) }
+    let beforeHeaders = _Concurrency.Task { try await open(silent) }
     while silent.hits == 0 {
-      try await Task.sleep(nanoseconds: 20_000_000)
+      try await _Concurrency.Task.sleep(nanoseconds: 20_000_000)
     }
     beforeHeaders.cancel()
     guard case .failure(let headerFailure) = await beforeHeaders.result else {
@@ -1705,8 +1705,8 @@ import Testing
     #expect(!(headerFailure is NetworkTimeoutError))
 
     let stream = ByteStream(response: try await open(stalled))
-    let reading = Task { try await stream.readAll() }
-    try await Task.sleep(nanoseconds: 300_000_000)
+    let reading = _Concurrency.Task { try await stream.readAll() }
+    try await _Concurrency.Task.sleep(nanoseconds: 300_000_000)
     reading.cancel()
     guard case .failure(let bodyFailure) = await reading.result else {
       Issue.record("a cancelled read returned bytes")
@@ -1915,7 +1915,7 @@ import Testing
       AsyncStream<Data> { continuation in
         let half = payload.count / 2
         continuation.yield(payload.prefix(half))
-        Task {
+        _Concurrency.Task {
           await gate.wait()
           continuation.yield(payload.suffix(from: half))
           continuation.finish()
@@ -2929,11 +2929,11 @@ import Testing
       calls += 1
       return (Data(), 503, ["Retry-After": "30"])
     }
-    let call = Task {
+    let call = _Concurrency.Task {
       try await client.sendRequest(
         method: "GET", url: origin + "/cancel", headers: [:], body: nil)
     }
-    try await Task.sleep(nanoseconds: 200_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 200_000_000)
     call.cancel()
     let started = Date()
     await #expect(throws: CancellationError.self) {
@@ -3509,7 +3509,7 @@ import Testing
       gate.holdRequest()
       return (Data("{}".utf8), 200, [:])
     }
-    let inFlight = Task {
+    let inFlight = _Concurrency.Task {
       try await client.sendRequest(
         method: "GET", url: origin + "/slow", headers: [:], body: nil)
     }
@@ -3545,7 +3545,7 @@ import Testing
       }
       return (Data("{}".utf8), 200, [:])
     }
-    let inFlight = Task {
+    let inFlight = _Concurrency.Task {
       try await client.sendRequest(
         method: "GET", url: origin + "/flaky", headers: [:], body: nil)
     }
@@ -3598,7 +3598,7 @@ import Testing
 
     client.close()
     client.close()
-    try await Task.sleep(nanoseconds: 200_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 200_000_000)
 
     #expect(client.isClosed)
     #expect(!client.isTransportReleased)
@@ -3832,12 +3832,12 @@ import Testing
     let transport = try TransportOptionsBuilder().maxRetries(0).build()
     let client = try DefaultApiClient(transportOptions: transport)
 
-    let call = Task {
+    let call = _Concurrency.Task {
       try await client.sendRequest(
         method: "GET", url: server.url("/stall"), headers: [:], body: nil)
     }
     while server.hits == 0 {
-      try await Task.sleep(nanoseconds: 20_000_000)
+      try await _Concurrency.Task.sleep(nanoseconds: 20_000_000)
     }
     call.cancel()
     await #expect(throws: CancellationError.self) {
@@ -3982,7 +3982,7 @@ import Testing
       gate.holdRequest()
       return (Data("{}".utf8), 200, [:])
     }
-    let inFlight = Task {
+    let inFlight = _Concurrency.Task {
       try await client.sendRequest(
         method: "GET", url: origin + "/in-flight", headers: [:], body: nil)
     }
@@ -4498,11 +4498,11 @@ import Testing
         release.wait()
         return (self.body(), 200, [:])
       })
-    let running = Task {
+    let running = _Concurrency.Task {
       try await client.sendRequest(
         method: "GET", url: origin + "/slow", headers: [:], body: nil, noRedirect: false)
     }
-    await Task.detached { entered.wait() }.value
+    await _Concurrency.Task.detached { entered.wait() }.value
     client.close()
     release.signal()
     let response = try await running.value
@@ -4572,7 +4572,7 @@ private final class CloseGate: @unchecked Sendable {
   func waitUntilHeld() async throws {
     for _ in 0..<500 {
       if isHeld() { return }
-      try await Task.sleep(nanoseconds: 10_000_000)
+      try await _Concurrency.Task.sleep(nanoseconds: 10_000_000)
     }
     throw ConfigurationError.invalidState("the request never reached the server")
   }

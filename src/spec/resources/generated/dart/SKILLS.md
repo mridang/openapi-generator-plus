@@ -418,11 +418,11 @@ The `clock` argument of the client's constructor injects the clock the SDK reads
 An operation whose success response is binary (an octet stream, an image, `type: string, format: binary`) returns a `ByteStream` instead of the whole body in memory, so a large download never has to fit in memory. The call returns as soon as the response headers arrive, and the body is read as you consume it. A `ByteStream` has the status code, the headers and an idempotent `close()` that aborts the connection instead of draining it, so close it when you stop early (`try`/`finally`). `readAll()` reads the rest into memory and leaves the stream closed.
 
 ```dart file
-import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> saveTo(Client client, int petId, int documentId, DownloadPetDocumentOptions? options, File target) async {
+Future<void> saveTo(Client client, int petId, int documentId, DownloadPetDocumentOptions? options, io.File target) async {
   final stream = await client.pet.downloadPetDocument(petId, documentId, options);
   final sink = target.openWrite();
   try {

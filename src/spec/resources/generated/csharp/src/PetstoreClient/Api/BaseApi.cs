@@ -194,7 +194,7 @@ public abstract class BaseApi
     /// back to <paramref name="path"/>.
     /// </param>
     /// <param name="cancellationToken">Token that cancels the request.</param>
-    protected Task<ApiResult<T>> InvokeApiForResultAsync<T>(
+    protected global::System.Threading.Tasks.Task<ApiResult<T>> InvokeApiForResultAsync<T>(
         string method,
         string path,
         Dictionary<string, object?> queryParams,
@@ -271,7 +271,7 @@ public abstract class BaseApi
     /// <param name="urlTemplate">The spec path template of the operation, handed to the call hook.</param>
     /// <param name="cancellationToken">Token that cancels the request and, later, the open stream.</param>
     /// <returns>The result whose data is the open <see cref="ByteStream"/>; its raw body is empty.</returns>
-    protected Task<ApiResult<ByteStream>> InvokeApiForStreamAsync(
+    protected global::System.Threading.Tasks.Task<ApiResult<ByteStream>> InvokeApiForStreamAsync(
         string method,
         string path,
         Dictionary<string, object?> queryParams,
@@ -348,7 +348,9 @@ public abstract class BaseApi
     /// <param name="cancellationToken">Token that cancels the request and, later, the open stream.</param>
     /// <param name="recordSeparated">True when the body is a JSON text sequence (RFC 7464), not JSON Lines.</param>
     /// <returns>The open stream of items.</returns>
-    protected async Task<JsonLinesStream<T>> InvokeApiForJsonLinesAsync<T>(
+    protected async global::System.Threading.Tasks.Task<
+        JsonLinesStream<T>
+    > InvokeApiForJsonLinesAsync<T>(
         string method,
         string path,
         Dictionary<string, object?> queryParams,
@@ -442,7 +444,7 @@ public abstract class BaseApi
     /// <param name="streamOptions">The stream settings, or null for the defaults.</param>
     /// <param name="cancellationToken">Token that cancels the first request and, later, the open stream.</param>
     /// <returns>The open stream of events.</returns>
-    protected Task<SseStream<T>> InvokeApiForSseAsync<T>(
+    protected global::System.Threading.Tasks.Task<SseStream<T>> InvokeApiForSseAsync<T>(
         string method,
         string path,
         Dictionary<string, object?> queryParams,
@@ -480,7 +482,10 @@ public abstract class BaseApi
                 sseHeaders[name] = name == "Cache-Control" ? "no-cache" : "identity";
             }
         }
-        async Task<ByteStream> OpenAsync(string lastEventId, CancellationToken token)
+        async global::System.Threading.Tasks.Task<ByteStream> OpenAsync(
+            string lastEventId,
+            CancellationToken token
+        )
         {
             Dictionary<string, string> headers = new(sseHeaders, StringComparer.OrdinalIgnoreCase);
             if (lastEventId.Length > 0)
@@ -592,7 +597,7 @@ public abstract class BaseApi
     /// <summary>The most of an error body a stream call reads before it raises the error.</summary>
     private const int StreamErrorBodyLimit = 64 * 1024;
 
-    private async Task<ApiResult<T>> InvokeCallAsync<T>(
+    private async global::System.Threading.Tasks.Task<ApiResult<T>> InvokeCallAsync<T>(
         bool stream,
         string method,
         string path,
@@ -725,7 +730,9 @@ public abstract class BaseApi
            reapplied on every rebuild so a header it set is on every send of the
            call. A null value is a header it removed. */
         Dictionary<string, string?>? hookDelta = null;
-        async Task<Dictionary<string, string>> BuildHeadersAsync(bool freshAuthWins)
+        async global::System.Threading.Tasks.Task<Dictionary<string, string>> BuildHeadersAsync(
+            bool freshAuthWins
+        )
         {
             HashSet<string> authKeys = new(StringComparer.OrdinalIgnoreCase);
             Dictionary<string, string> built = HeaderSelector.SelectHeaders(
@@ -1448,13 +1455,13 @@ public abstract class BaseApi
     /// Sends one request through the transport. A transport failure is raised without the
     /// request it came from, so the method and path that failed are recorded on it here.
     /// </summary>
-    private static async Task<ApiHttpResponse> SendRecordingRequestAsync(
+    private static async global::System.Threading.Tasks.Task<ApiHttpResponse> SendRecordingRequestAsync(
         IApiClient apiClient,
         string method,
         Uri requestUri,
         Dictionary<string, string> headers,
         object? requestBody,
-        Func<Task<Dictionary<string, string>>> refreshHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>> refreshHeaders,
         int? timeout,
         int? maxRetries,
         CancellationToken cancellationToken
@@ -1488,13 +1495,13 @@ public abstract class BaseApi
     /// raised without the request it came from, so the method and path that failed
     /// are recorded on it here.
     /// </summary>
-    private static async Task<ApiStreamResponse> SendRecordingStreamAsync(
+    private static async global::System.Threading.Tasks.Task<ApiStreamResponse> SendRecordingStreamAsync(
         IApiClient apiClient,
         string method,
         Uri requestUri,
         Dictionary<string, string> headers,
         object? requestBody,
-        Func<Task<Dictionary<string, string>>> refreshHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>> refreshHeaders,
         int? timeout,
         int? maxRetries,
         int? idleTimeout,
@@ -1580,7 +1587,7 @@ public abstract class BaseApi
     /// <summary>
     /// Invoke an API operation.
     /// </summary>
-    protected async Task<T?> InvokeApiAsync<T>(
+    protected async global::System.Threading.Tasks.Task<T?> InvokeApiAsync<T>(
         string method,
         string path,
         Dictionary<string, object?> queryParams,
@@ -1948,14 +1955,16 @@ internal class AllOfAuthenticator : IAuthenticator
         return merged;
     }
 
-    public async Task<Dictionary<string, string>> GetAuthHeadersAsync()
+    public async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync()
     {
         return await GetAuthHeadersAsync(CancellationToken.None).ConfigureAwait(false);
     }
 
-    public async Task<Dictionary<string, string>> GetAuthHeadersAsync(
-        CancellationToken cancellationToken
-    )
+    public async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         var merged = new Dictionary<string, string>();
         foreach (IAuthenticator part in Parts)

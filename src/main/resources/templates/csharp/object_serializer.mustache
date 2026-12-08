@@ -308,7 +308,7 @@ internal partial class ObjectSerializer
     /// </summary>
     public static bool IsScalar(object? value)
     {
-        return value is string or bool or char or byte[] or Uri or IFormattable;
+        return value is string or bool or char or byte[] or {{builtin.Uri}} or IFormattable;
     }
 
     /// <summary>
@@ -1268,12 +1268,12 @@ internal sealed partial class StrictBase64Converter : JsonConverter<byte[]>
 /// whitespace-containing strings are rejected. Encoding re-emits the decoded
 /// text verbatim.
 /// </summary>
-internal sealed partial class AbsoluteUriConverter : JsonConverter<Uri>
+internal sealed partial class AbsoluteUriConverter : JsonConverter<{{builtin.Uri}}>
 {
     [System.Text.RegularExpressions.GeneratedRegex(@"^[A-Za-z][A-Za-z0-9+.\-]*:[^\s\x00-\x1F\x7F]*$")]
     private static partial System.Text.RegularExpressions.Regex AbsoluteUriPattern();
 
-    public override Uri Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    public override {{builtin.Uri}} Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.String)
         {
@@ -1281,14 +1281,14 @@ internal sealed partial class AbsoluteUriConverter : JsonConverter<Uri>
         }
         string text = reader.GetString()!;
         if (!AbsoluteUriPattern().IsMatch(text)
-            || !Uri.TryCreate(text, UriKind.Absolute, out Uri? uri))
+            || !{{builtin.Uri}}.TryCreate(text, UriKind.Absolute, out {{builtin.Uri}}? uri))
         {
             throw new JsonException($"Invalid absolute URI: {text}");
         }
         return uri;
     }
 
-    public override void Write(Utf8JsonWriter writer, Uri value, JsonSerializerOptions options)
+    public override void Write(Utf8JsonWriter writer, {{builtin.Uri}} value, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(value);

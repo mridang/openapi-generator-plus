@@ -23,17 +23,19 @@ public abstract class BaseAuthenticator : IAuthenticator
     public abstract Dictionary<string, string> GetAuthHeaders();
 
     /// <inheritdoc/>
-    public virtual Task<Dictionary<string, string>> GetAuthHeadersAsync()
+    public virtual global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync()
     {
         return GetAuthHeadersAsync(CancellationToken.None);
     }
 
     /// <inheritdoc/>
-    public virtual Task<Dictionary<string, string>> GetAuthHeadersAsync(
-        CancellationToken cancellationToken
-    )
+    public virtual global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
-        return Task.FromResult(GetAuthHeaders());
+        return global::System.Threading.Tasks.Task.FromResult(GetAuthHeaders());
     }
 
     /// <inheritdoc/>

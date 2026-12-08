@@ -255,7 +255,7 @@ public sealed class BodySource
 
         public override int Read(Span<byte> buffer) => inner.Read(buffer);
 
-        public override Task<int> ReadAsync(
+        public override global::System.Threading.Tasks.Task<int> ReadAsync(
             byte[] buffer,
             int offset,
             int count,

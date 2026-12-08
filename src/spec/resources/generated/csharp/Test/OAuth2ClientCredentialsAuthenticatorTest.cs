@@ -30,7 +30,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         public Uri? LastUrl { get; private set; }
         public Dictionary<string, string> LastHeaders { get; private set; } = new();
 
-        public Task<ApiHttpResponse> SendRequestAsync(
+        public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
             string method,
             Uri url,
             Dictionary<string, string> headers,
@@ -40,7 +40,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
             LastUrl = url;
             LastHeaders = headers;
             LastBody = body?.ToString();
-            return Task.FromResult(_responses.Dequeue());
+            return global::System.Threading.Tasks.Task.FromResult(_responses.Dequeue());
         }
     }
 
@@ -50,7 +50,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
     {
         public Dictionary<string, string> Headers { get; } = [];
 
-        protected override Task<HttpResponseMessage> SendAsync(
+        protected override global::System.Threading.Tasks.Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request,
             CancellationToken cancellationToken
         )
@@ -59,7 +59,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
             {
                 Headers[header.Key] = string.Join(",", header.Value);
             }
-            return Task.FromResult(
+            return global::System.Threading.Tasks.Task.FromResult(
                 new HttpResponseMessage(System.Net.HttpStatusCode.OK)
                 {
                     Content = new StringContent(
@@ -74,7 +74,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
 
     [Fact(DisplayName = "the token endpoint request never carries the transports default headers")]
     [Trait("bhv", "auth010")]
-    public async Task TheTokenEndpointRequestNeverCarriesTheTransportsDefaultHeaders()
+    public async global::System.Threading.Tasks.Task TheTokenEndpointRequestNeverCarriesTheTransportsDefaultHeaders()
     {
         using var handler = new HeaderRecordingHandler();
         var transport = TransportOptions
@@ -99,7 +99,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         DisplayName = "a form token request writes a space as plus and encodes other reserved punctuation"
     )]
     [Trait("bhv", "auth017")]
-    public async Task AFormTokenRequestWritesASpaceAsPlusAndEncodesOtherReservedPunctuation()
+    public async global::System.Threading.Tasks.Task AFormTokenRequestWritesASpaceAsPlusAndEncodesOtherReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -125,7 +125,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
 
     [Fact(DisplayName = "sends client credentials grant type")]
     [Trait("bhv", "authoauthtwoclientcred010")]
-    public async Task SendsClientCredentialsGrantType()
+    public async global::System.Threading.Tasks.Task SendsClientCredentialsGrantType()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -147,7 +147,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         DisplayName = "invalidate access token drops the cached token so the next call fetches a new one"
     )]
     [Trait("bhv", "authoauthtwoclientcred005")]
-    public async Task InvalidateAccessTokenDropsTheCachedTokenSoTheNextCallFetchesANewOne()
+    public async global::System.Threading.Tasks.Task InvalidateAccessTokenDropsTheCachedTokenSoTheNextCallFetchesANewOne()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -173,7 +173,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
 
     [Fact(DisplayName = "sends client id and secret")]
     [Trait("bhv", "authoauthtwoclientcred011")]
-    public async Task SendsClientIdAndSecret()
+    public async global::System.Threading.Tasks.Task SendsClientIdAndSecret()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -193,7 +193,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
 
     [Fact(DisplayName = "sends scopes")]
     [Trait("bhv", "authoauthtwoclientcred013")]
-    public async Task SendsScopes()
+    public async global::System.Threading.Tasks.Task SendsScopes()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -208,7 +208,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
 
     [Fact(DisplayName = "returns authorization bearer header")]
     [Trait("bhv", "authoauthtwoclientcred008")]
-    public async Task ReturnsAuthorizationBearerHeader()
+    public async global::System.Threading.Tasks.Task ReturnsAuthorizationBearerHeader()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok-abc\",\"expires_in\":3600}");
@@ -225,7 +225,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
 
     [Fact(DisplayName = "sends request to token url")]
     [Trait("bhv", "authoauthtwoclientcred012")]
-    public async Task SendsRequestToTokenUrl()
+    public async global::System.Threading.Tasks.Task SendsRequestToTokenUrl()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -240,7 +240,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
 
     [Fact(DisplayName = "token fetch error is surfaced not swallowed")]
     [Trait("bhv", "authoauthtwoclientcred015")]
-    public async Task TokenFetchErrorIsSurfacedNotSwallowed()
+    public async global::System.Threading.Tasks.Task TokenFetchErrorIsSurfacedNotSwallowed()
     {
         // oauth-cc-authheaders-error-swallow: a failed client-credentials token
         // exchange must surface to the caller as a thrown error — NOT be
@@ -259,7 +259,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
 
     [Fact(DisplayName = "caches token across calls")]
     [Trait("bhv", "authoauthtwoclientcred003")]
-    public async Task CachesTokenAcrossCalls()
+    public async global::System.Threading.Tasks.Task CachesTokenAcrossCalls()
     {
         // The token manager caches the access token until expiry, so two
         // consecutive header requests must reuse the same token and issue only
@@ -293,7 +293,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
 
     [Fact(DisplayName = "basic auth url encodes client id and secret")]
     [Trait("bhv", "authoauthtwoclientcred002")]
-    public async Task BasicAuthUrlEncodesClientIdAndSecret()
+    public async global::System.Threading.Tasks.Task BasicAuthUrlEncodesClientIdAndSecret()
     {
         // Gap R: RFC 6749 §2.3.1 — when using client_secret_basic, both
         // client_id and client_secret MUST be application/x-www-form-
@@ -358,7 +358,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         DisplayName = "the token request body keeps tilde literal and percent encodes reserved punctuation"
     )]
     [Trait("bhv", "authoauthtwoclientcred006")]
-    public async Task TheTokenRequestBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
+    public async global::System.Threading.Tasks.Task TheTokenRequestBodyKeepsTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");
@@ -383,7 +383,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
         DisplayName = "basic auth keeps the unreserved tilde literal and percent encodes reserved punctuation"
     )]
     [Trait("bhv", "authoauthtwoclientcred001")]
-    public async Task BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
+    public async global::System.Threading.Tasks.Task BasicAuthKeepsTheUnreservedTildeLiteralAndPercentEncodesReservedPunctuation()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"at\",\"expires_in\":3600}");
@@ -407,7 +407,7 @@ public class OAuth2ClientCredentialsAuthenticatorTest
 
     [Fact(DisplayName = "the client credentials token request body uses a fixed parameter order")]
     [Trait("bhv", "authoauthtwoclientcred016")]
-    public async Task TheClientCredentialsTokenRequestBodyUsesAFixedParameterOrder()
+    public async global::System.Threading.Tasks.Task TheClientCredentialsTokenRequestBodyUsesAFixedParameterOrder()
     {
         var client = new FakeApiClient();
         client.Enqueue("{\"access_token\":\"tok1\",\"expires_in\":3600}");

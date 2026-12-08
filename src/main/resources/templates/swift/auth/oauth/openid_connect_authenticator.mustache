@@ -26,7 +26,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
     private var delegate: OAuth2AuthorizationCodeAuthenticator?
     private var discoveredEndpoints: String?
     private var discoveryExpiry: TimeInterval = -.infinity
-    private var discoveryInFlight: Task<OAuth2AuthorizationCodeAuthenticator, Error>?
+    private var discoveryInFlight: {{builtin.Task}}<OAuth2AuthorizationCodeAuthenticator, Error>?
     private let lock = NSLock()
     /// The issuer named by the last discovery document, or nil when it named none.
     private var discoveredIssuer: String?
@@ -191,7 +191,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
             if let pending = discoveryInFlight {
                 return .pending(pending)
             }
-            let task = Task { () -> OAuth2AuthorizationCodeAuthenticator in
+            let task = {{builtin.Task}} { () -> OAuth2AuthorizationCodeAuthenticator in
                 let outcome: Result<OAuth2AuthorizationCodeAuthenticator, Error>
                 do {
                     outcome = .success(try await self.discoverDelegate())
@@ -214,7 +214,7 @@ public class OpenIdConnectAuthenticator: BaseAuthenticator, HttpAwareAuthenticat
 
     private enum DiscoveryStep {
         case ready(OAuth2AuthorizationCodeAuthenticator)
-        case pending(Task<OAuth2AuthorizationCodeAuthenticator, Error>)
+        case pending({{builtin.Task}}<OAuth2AuthorizationCodeAuthenticator, Error>)
     }
 
     /// Fetches and validates the discovery document and caches the delegate it names.

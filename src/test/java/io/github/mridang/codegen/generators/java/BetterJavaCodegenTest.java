@@ -799,4 +799,13 @@ class BetterJavaCodegenTest {
         modelsMap.setModels(List.of(modelMap));
         new BetterJavaCodegen().postProcessAllModels(java.util.Map.of("Union", modelsMap));
     }
+
+    @Test
+    @DisplayName("a schema reference to a model named File is that model, not the InputStream of a binary format")
+    void aReferenceToAModelNamedFileIsTheModel() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("File", codegen.getSchemaType(new io.swagger.v3.oas.models.media.Schema<>().$ref("#/components/schemas/File")));
+        assertEquals("InputStream", codegen.getSchemaType(new io.swagger.v3.oas.models.media.StringSchema().format("binary")));
+    }
+
 }

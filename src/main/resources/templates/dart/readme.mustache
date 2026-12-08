@@ -179,12 +179,12 @@ An operation whose success response is binary (an octet stream, an image, `type:
 {{#hasBinaryStreamOperation}}
 
 ```dart file
-import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:{{packageName}}/{{packageName}}.dart';
 
 {{#binaryStreamOperation}}
-Future<void> saveTo({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{^isOptions}}{{#nullable}}?{{/nullable}}{{/isOptions}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, File target) async {
+Future<void> saveTo({{clientClassName}} client{{#vendorExtensions.op.signatureArgsNoServer}}, {{{dataType}}}{{#isOptions}}{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}{{/isOptions}}{{^isOptions}}{{#nullable}}?{{/nullable}}{{/isOptions}} {{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}}, {{builtin.File}} target) async {
   final stream = await client.{{#binaryStreamGroup}}{{clientPropertyName}}{{/binaryStreamGroup}}.{{operationId}}({{#vendorExtensions.op.signatureArgsNoServer}}{{^-first}}, {{/-first}}{{paramName}}{{/vendorExtensions.op.signatureArgsNoServer}});
   final sink = target.openWrite();
   try {

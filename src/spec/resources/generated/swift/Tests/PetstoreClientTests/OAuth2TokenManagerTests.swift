@@ -109,7 +109,7 @@ import Testing
     ) async throws -> ApiHttpResponse {
       lock.withLock { _callCount += 1 }
       if delayNanos > 0 {
-        try? await Task.sleep(nanoseconds: delayNanos)
+        try? await _Concurrency.Task.sleep(nanoseconds: delayNanos)
       }
       return ApiHttpResponse(statusCode: 200, body: responseBody, headers: [:])
     }
@@ -469,7 +469,7 @@ import Testing
   @Test("the expiry clock never goes backwards between two reads")
   func testTheExpiryClockNeverGoesBackwardsBetweenTwoReads() async throws {
     let first = MonotonicClock.now()
-    try await Task.sleep(nanoseconds: 20_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 20_000_000)
     let second = MonotonicClock.now()
     #expect(second > first)
     #expect(second - first < 5)
@@ -1237,10 +1237,10 @@ import Testing
     let params = ["grant_type": "client_credentials"]
 
     let started = Date()
-    let waiter = Task {
+    let waiter = _Concurrency.Task {
       try await manager.getAccessToken(tokenURL: "https://auth.example.com/token", params: params)
     }
-    try await Task.sleep(nanoseconds: 100_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 100_000_000)
     waiter.cancel()
     let outcome = await waiter.result
     #expect(throws: CancellationError.self) { try outcome.get() }
@@ -1458,7 +1458,7 @@ import Testing
         return _callCount
       }
       if delayNanos > 0 {
-        try? await Task.sleep(nanoseconds: delayNanos)
+        try? await _Concurrency.Task.sleep(nanoseconds: delayNanos)
       }
       return ApiHttpResponse(
         statusCode: 200, body: "{\"access_token\":\"tok\(n)\",\"expires_in\":3600}", headers: [:])

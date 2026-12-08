@@ -95,9 +95,9 @@ public class OAuth2ClientCredentialsAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async Task<Dictionary<string, string>> GetAuthHeadersAsync(
-        CancellationToken cancellationToken
-    )
+    public override async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         Dictionary<string, string> parameters = new() { ["grant_type"] = "client_credentials" };
         Dictionary<string, string>? extraHeaders = null;

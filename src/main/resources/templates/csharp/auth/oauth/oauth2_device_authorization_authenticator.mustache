@@ -54,9 +54,9 @@ public class OAuth2DeviceAuthorizationAuthenticator
 
     private readonly string _host;
     private readonly string _clientId;
-    private readonly Uri _deviceAuthorizationUrl;
-    private readonly Uri _tokenUrl;
-    private readonly Uri _refreshUrl;
+    private readonly {{builtin.Uri}} _deviceAuthorizationUrl;
+    private readonly {{builtin.Uri}} _tokenUrl;
+    private readonly {{builtin.Uri}} _refreshUrl;
     private readonly string[] _scopes;
     private readonly OAuth2TokenManager _tokenManager = new();
     /* Written by PollForTokenAsync and read by request threads, so volatile gives
@@ -75,10 +75,10 @@ public class OAuth2DeviceAuthorizationAuthenticator
     public OAuth2DeviceAuthorizationAuthenticator(
         string host,
         string clientId,
-        Uri deviceAuthorizationUrl,
-        Uri tokenUrl,
+        {{builtin.Uri}} deviceAuthorizationUrl,
+        {{builtin.Uri}} tokenUrl,
         string[] scopes,
-        Uri? refreshUrl = null
+        {{builtin.Uri}}? refreshUrl = null
     )
     {
         _host = host;
@@ -108,7 +108,7 @@ public class OAuth2DeviceAuthorizationAuthenticator
     /// <returns>The device authorization.</returns>
     /// <exception cref="OAuth2ServerException">The endpoint answered non-2xx.</exception>
     /// <exception cref="OAuth2TokenException">The answer is not a usable device authorization.</exception>
-    public async Task<DeviceAuthorization> RequestDeviceAuthorizationAsync(CancellationToken cancellationToken = default)
+    public async {{builtin.Task}}<DeviceAuthorization> RequestDeviceAuthorizationAsync(CancellationToken cancellationToken = default)
     {
         Dictionary<string, string> parameters = new() { ["client_id"] = _clientId };
         if (_scopes.Length > 0)
@@ -155,7 +155,7 @@ public class OAuth2DeviceAuthorizationAuthenticator
     /// <param name="cancellationToken">Cancels the polling.</param>
     /// <exception cref="OAuth2ServerException">The token endpoint answered with any other error.</exception>
     /// <exception cref="OAuth2TokenException">The device code expired before the user approved it.</exception>
-    public async Task PollForTokenAsync(DeviceAuthorization authorization, CancellationToken cancellationToken = default)
+    public async {{builtin.Task}} PollForTokenAsync(DeviceAuthorization authorization, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(authorization);
         long interval = authorization.Interval;
@@ -168,7 +168,7 @@ public class OAuth2DeviceAuthorizationAuthenticator
                 throw new OAuth2TokenException("Device authorization expired before the user approved it");
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(interval), _timeProvider, cancellationToken).ConfigureAwait(false);
+            await {{builtin.Task}}.Delay(TimeSpan.FromSeconds(interval), _timeProvider, cancellationToken).ConfigureAwait(false);
             Dictionary<string, string> parameters = new()
             {
                 ["grant_type"] = DeviceCodeGrant,
@@ -227,7 +227,7 @@ public class OAuth2DeviceAuthorizationAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
+    public override async {{builtin.Task}}<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         if (!_tokenExchanged)
         {

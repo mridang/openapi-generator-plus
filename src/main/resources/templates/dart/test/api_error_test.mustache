@@ -1,6 +1,7 @@
 {{>api_info}}
 {{#generateTests}}
 import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:test/test.dart';
 import 'package:{{packageName}}/{{packageName}}.dart';
@@ -805,10 +806,10 @@ void main() {
   group('error layout', () {
     test('every error lives in the errors package and the package root exports it', tags: ['errors044'], () {
       final lib = Directory('${Directory.current.path}/lib');
-      final root = File('${lib.path}/{{packageName}}.dart').readAsStringSync();
+      final root = {{builtin.File}}('${lib.path}/{{packageName}}.dart').readAsStringSync();
       final errorFiles = Directory('${lib.path}/src/errors')
           .listSync()
-          .whereType<File>()
+          .whereType<{{builtin.File}}>()
           .where((file) => file.path.endsWith('.dart'))
           .toList();
 
@@ -820,7 +821,7 @@ void main() {
 
       final strays = lib
           .listSync(recursive: true)
-          .whereType<File>()
+          .whereType<{{builtin.File}}>()
           .where((file) => file.path.endsWith('.dart'))
           .where((file) => !file.path.contains('/src/errors/'))
           .where((file) => RegExp(r'\bclass \w+Exception\b').hasMatch(file.readAsStringSync()))

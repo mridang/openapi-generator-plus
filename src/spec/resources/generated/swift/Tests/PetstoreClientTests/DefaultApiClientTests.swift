@@ -63,7 +63,7 @@ import Testing
   /// Waits until the request reached the server; false after five seconds.
   private func started(_ server: RawServer) async throws -> Bool {
     for _ in 0..<500 where server.hits == 0 {
-      try await Task.sleep(nanoseconds: 10_000_000)
+      try await _Concurrency.Task.sleep(nanoseconds: 10_000_000)
     }
     return server.hits > 0
   }
@@ -291,7 +291,7 @@ import Testing
       let server = try silentServer()
       defer { server.stop() }
       let client = try DefaultApiClient(transportOptions: nil)
-      let task = Task {
+      let task = _Concurrency.Task {
         try await client.sendRequest(
           method: "GET", url: server.url("/slow"), headers: [:], body: nil)
       }
@@ -306,11 +306,11 @@ import Testing
        CancellationError, not a timeout error. */
     do {
       let client = DefaultApiClient()
-      let task = Task {
+      let task = _Concurrency.Task {
         try await client.sendRequest(
           method: "GET", url: chasmHttpUrl + "/test/slow", headers: [:], body: nil)
       }
-      try await Task.sleep(nanoseconds: 300_000_000)
+      try await _Concurrency.Task.sleep(nanoseconds: 300_000_000)
       task.cancel()
       let error: (any Error)?
       do {
@@ -428,7 +428,7 @@ import Testing
     let server = try silentServer()
     defer { server.stop() }
     let client = try DefaultApiClient(transportOptions: nil)
-    let task = Task {
+    let task = _Concurrency.Task {
       try await client.sendRequest(
         method: "GET", url: server.url("/pending"), headers: [:], body: nil)
     }
@@ -613,7 +613,7 @@ import Testing
     let server = try silentServer()
     defer { server.stop() }
     let client = try DefaultApiClient(transportOptions: nil)
-    let task = Task {
+    let task = _Concurrency.Task {
       try await client.sendRequest(
         method: "GET", url: server.url("/slow"), headers: [:], body: nil)
     }
@@ -636,7 +636,7 @@ import Testing
     let token = CancellationToken()
     let client = try DefaultApiClient(
       transportOptions: try TransportOptionsBuilder().cancellationToken(token).build())
-    let task = Task {
+    let task = _Concurrency.Task {
       try await client.sendRequest(
         method: "GET", url: server.url("/slow"), headers: [:], body: nil)
     }
@@ -675,7 +675,7 @@ import Testing
         maxRetries: nil, idleTimeout: nil)
     }
     #expect(Date().timeIntervalSince(startedAt) < 1)
-    try await Task.sleep(nanoseconds: 300_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 300_000_000)
     #expect(server.hits == 0, "nothing was sent")
   }
 
@@ -689,7 +689,7 @@ import Testing
       let token = CancellationToken()
       let client = try DefaultApiClient(
         transportOptions: try TransportOptionsBuilder().cancellationToken(token).build())
-      let task = Task {
+      let task = _Concurrency.Task {
         try await client.sendRequest(
           method: "GET", url: server.url("/slow"), headers: [:], body: nil)
       }
@@ -725,7 +725,7 @@ import Testing
     defer { server.stop() }
     let transport = try TransportOptionsBuilder().timeout(500).build()
     let client = try DefaultApiClient(transportOptions: transport)
-    let task = Task {
+    let task = _Concurrency.Task {
       try await client.sendRequest(
         method: "GET", url: server.url("/slow"), headers: [:], body: nil)
     }
@@ -1326,7 +1326,7 @@ private final class HopCounter: @unchecked Sendable {
   @Test("a call whose signal is already aborted is rejected with an abort error not a timeout")
   func testACallWhoseSignalIsAlreadyAbortedIsRejectedWithAnAbortErrorNotATimeout() async throws {
     let client = DefaultApiClient()
-    let task = Task { () -> ApiHttpResponse in
+    let task = _Concurrency.Task { () -> ApiHttpResponse in
       try await client.sendRequest(
         method: "GET", url: "http://127.0.0.1:9/already-cancelled", headers: [:], body: nil)
     }
@@ -1346,7 +1346,7 @@ private final class HopCounter: @unchecked Sendable {
   @Test("a cancellation or deadline set by the caller surfaces as the callers own error")
   func testACancellationOrDeadlineSetByTheCallerSurfacesAsTheCallersOwnError() async throws {
     let client = DefaultApiClient()
-    let task = Task { () -> ApiHttpResponse in
+    let task = _Concurrency.Task { () -> ApiHttpResponse in
       try await client.sendRequest(
         method: "GET", url: "http://127.0.0.1:9/cancelled", headers: [:], body: nil)
     }

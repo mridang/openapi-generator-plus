@@ -28,10 +28,10 @@ public class OAuth2AuthorizationCodeAuthenticator
     private readonly string _host;
     private readonly string _clientId;
     private readonly string _clientSecret;
-    private readonly Uri _authorizationUrl;
-    private readonly Uri _tokenUrl;
-    private readonly Uri _refreshUrl;
-    private readonly Uri _redirectUri;
+    private readonly {{builtin.Uri}} _authorizationUrl;
+    private readonly {{builtin.Uri}} _tokenUrl;
+    private readonly {{builtin.Uri}} _refreshUrl;
+    private readonly {{builtin.Uri}} _redirectUri;
     private readonly string[] _scopes;
     private readonly OAuth2TokenManager _tokenManager;
     /* Written by ExchangeCodeAsync (typically from a callback thread) and read
@@ -56,11 +56,11 @@ public class OAuth2AuthorizationCodeAuthenticator
         string host,
         string clientId,
         string clientSecret,
-        Uri authorizationUrl,
-        Uri tokenUrl,
-        Uri redirectUri,
+        {{builtin.Uri}} authorizationUrl,
+        {{builtin.Uri}} tokenUrl,
+        {{builtin.Uri}} redirectUri,
         string[] scopes,
-        Uri? refreshUrl = null
+        {{builtin.Uri}}? refreshUrl = null
     )
         : this(host, clientId, clientSecret, authorizationUrl, tokenUrl, redirectUri, scopes, refreshUrl, new OAuth2TokenManager(), false) { }
 
@@ -73,11 +73,11 @@ public class OAuth2AuthorizationCodeAuthenticator
         string host,
         string clientId,
         string clientSecret,
-        Uri authorizationUrl,
-        Uri tokenUrl,
-        Uri redirectUri,
+        {{builtin.Uri}} authorizationUrl,
+        {{builtin.Uri}} tokenUrl,
+        {{builtin.Uri}} redirectUri,
         string[] scopes,
-        Uri? refreshUrl,
+        {{builtin.Uri}}? refreshUrl,
         OAuth2TokenManager tokenManager,
         bool tokenExchanged,
         string? pkceVerifier = null
@@ -116,7 +116,7 @@ public class OAuth2AuthorizationCodeAuthenticator
     /// </summary>
     /// <param name="state">Optional CSRF state parameter.</param>
     /// <returns>The authorization URL.</returns>
-    public Uri BuildAuthorizationUrl(string? state = null)
+    public {{builtin.Uri}} BuildAuthorizationUrl(string? state = null)
     {
         Dictionary<string, string> parameters = new()
         {
@@ -145,7 +145,7 @@ public class OAuth2AuthorizationCodeAuthenticator
         string query = string.Join(
             "&",
             parameters.Select(p =>
-                Uri.EscapeDataString(p.Key) + "=" + Uri.EscapeDataString(p.Value)
+                {{builtin.Uri}}.EscapeDataString(p.Key) + "=" + {{builtin.Uri}}.EscapeDataString(p.Value)
             )
         );
         /* RFC 6749 §3.1: the authorization endpoint URI MAY already include
@@ -155,7 +155,7 @@ public class OAuth2AuthorizationCodeAuthenticator
          * port and lower-case the host. */
         string authUrl = _authorizationUrl.OriginalString;
         string separator = authUrl.Contains('?', StringComparison.Ordinal) ? "&" : "?";
-        return new Uri(authUrl + separator + query);
+        return new {{builtin.Uri}}(authUrl + separator + query);
     }
 
     private static string Base64UrlEncode(byte[] bytes)
@@ -180,7 +180,7 @@ public class OAuth2AuthorizationCodeAuthenticator
     /// Exchanges an authorization code for an access token.
     /// </summary>
     /// <param name="code">The authorization code from the callback.</param>
-    public Task ExchangeCodeAsync(string code)
+    public {{builtin.Task}} ExchangeCodeAsync(string code)
     {
         return ExchangeCodeAsync(code, null);
     }
@@ -191,7 +191,7 @@ public class OAuth2AuthorizationCodeAuthenticator
     /// </summary>
     /// <param name="code">The authorization code from the callback.</param>
     /// <param name="idTokenCheck">A check of the id_token, or null for none.</param>
-    internal async Task ExchangeCodeAsync(string code, Action<string?>? idTokenCheck)
+    internal async {{builtin.Task}} ExchangeCodeAsync(string code, Action<string?>? idTokenCheck)
     {
         /* Reject an empty/whitespace authorization code before issuing the
          * token POST: an empty code is a programmer/precondition error that
@@ -259,7 +259,7 @@ public class OAuth2AuthorizationCodeAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
+    public override async {{builtin.Task}}<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         if (!_tokenExchanged)
         {

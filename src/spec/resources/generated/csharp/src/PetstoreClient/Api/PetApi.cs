@@ -368,13 +368,17 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
-    public async Task<Pet> AddPetAsync(
+    public async global::System.Threading.Tasks.Task<Pet> AddPetAsync(
         Pet pet,
         AddPetOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Pet>> task = AddPetWithHttpInfoAsync(pet, options, cancellationToken);
+        global::System.Threading.Tasks.Task<ApiResult<Pet>> task = AddPetWithHttpInfoAsync(
+            pet,
+            options,
+            cancellationToken
+        );
         ApiResult<Pet> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -409,7 +413,7 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
-    public async Task<ApiResult<Pet>> AddPetWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Pet>> AddPetWithHttpInfoAsync(
         Pet pet,
         AddPetOptions? options = null,
         CancellationToken cancellationToken = default
@@ -451,14 +455,14 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task AddPetLabelAsync(
+    public async global::System.Threading.Tasks.Task AddPetLabelAsync(
         long petId,
         PetLabel petLabel,
         AddPetLabelOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = AddPetLabelWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task = AddPetLabelWithHttpInfoAsync(
             petId,
             petLabel,
             options,
@@ -478,7 +482,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<object?>> AddPetLabelWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > AddPetLabelWithHttpInfoAsync(
         long petId,
         PetLabel petLabel,
         AddPetLabelOptions? options = null,
@@ -534,17 +540,14 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task AddPetLabelFormAsync(
+    public async global::System.Threading.Tasks.Task AddPetLabelFormAsync(
         long petId,
         AddPetLabelFormOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = AddPetLabelFormWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            AddPetLabelFormWithHttpInfoAsync(petId, options, cancellationToken);
         _ = await task.ConfigureAwait(false);
     }
 
@@ -558,7 +561,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<object?>> AddPetLabelFormWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > AddPetLabelFormWithHttpInfoAsync(
         long petId,
         AddPetLabelFormOptions options,
         CancellationToken cancellationToken = default
@@ -640,17 +645,14 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[List<Photo>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<List<Photo>> AddPetPhotosAsync(
+    public async global::System.Threading.Tasks.Task<List<Photo>> AddPetPhotosAsync(
         long petId,
         AddPetPhotosOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<List<Photo>>> task = AddPetPhotosWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<List<Photo>>> task =
+            AddPetPhotosWithHttpInfoAsync(petId, options, cancellationToken);
         ApiResult<List<Photo>> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -686,7 +688,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<List<Photo>>> AddPetPhotosWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<List<Photo>>
+    > AddPetPhotosWithHttpInfoAsync(
         long petId,
         AddPetPhotosOptions options,
         CancellationToken cancellationToken = default
@@ -774,19 +778,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetTreatment]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<PetTreatment> AddPetTreatmentAsync(
+    public async global::System.Threading.Tasks.Task<PetTreatment> AddPetTreatmentAsync(
         long petId,
         PetTreatment petTreatment,
         AddPetTreatmentOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetTreatment>> task = AddPetTreatmentWithHttpInfoAsync(
-            petId,
-            petTreatment,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetTreatment>> task =
+            AddPetTreatmentWithHttpInfoAsync(petId, petTreatment, options, cancellationToken);
         ApiResult<PetTreatment> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -821,7 +821,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<PetTreatment>> AddPetTreatmentWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetTreatment>
+    > AddPetTreatmentWithHttpInfoAsync(
         long petId,
         PetTreatment petTreatment,
         AddPetTreatmentOptions? options = null,
@@ -875,17 +877,14 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task AppendPetNoteAsync(
+    public async global::System.Threading.Tasks.Task AppendPetNoteAsync(
         long petId,
         AppendPetNoteOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = AppendPetNoteWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            AppendPetNoteWithHttpInfoAsync(petId, options, cancellationToken);
         _ = await task.ConfigureAwait(false);
     }
 
@@ -897,7 +896,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<object?>> AppendPetNoteWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > AppendPetNoteWithHttpInfoAsync(
         long petId,
         AppendPetNoteOptions? options = null,
         CancellationToken cancellationToken = default
@@ -961,17 +962,14 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResponse> AttachPetFilesAsync(
+    public async global::System.Threading.Tasks.Task<ApiResponse> AttachPetFilesAsync(
         long petId,
         AttachPetFilesOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ApiResponse>> task = AttachPetFilesWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> task =
+            AttachPetFilesWithHttpInfoAsync(petId, options, cancellationToken);
         ApiResult<ApiResponse> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1006,7 +1004,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<ApiResponse>> AttachPetFilesWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ApiResponse>
+    > AttachPetFilesWithHttpInfoAsync(
         long petId,
         AttachPetFilesOptions options,
         CancellationToken cancellationToken = default
@@ -1087,17 +1087,14 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Adoption]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Adoption> CreateAdoptionAsync(
+    public async global::System.Threading.Tasks.Task<Adoption> CreateAdoptionAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Adoption>> task = CreateAdoptionWithHttpInfoAsync(
-            adoption,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Adoption>> task =
+            CreateAdoptionWithHttpInfoAsync(adoption, options, cancellationToken);
         ApiResult<Adoption> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1132,7 +1129,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Adoption>> CreateAdoptionWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Adoption>
+    > CreateAdoptionWithHttpInfoAsync(
         Adoption adoption,
         CreateAdoptionOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1173,13 +1172,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
-    public async Task DeletePetAsync(
+    public async global::System.Threading.Tasks.Task DeletePetAsync(
         long petId,
         DeletePetOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = DeletePetWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task = DeletePetWithHttpInfoAsync(
             petId,
             options,
             cancellationToken
@@ -1197,7 +1196,7 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
-    public async Task<ApiResult<object?>> DeletePetWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<object?>> DeletePetWithHttpInfoAsync(
         long petId,
         DeletePetOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1293,19 +1292,15 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ByteStream> DownloadPetDocumentAsync(
+    public async global::System.Threading.Tasks.Task<ByteStream> DownloadPetDocumentAsync(
         long petId,
         long documentId,
         DownloadPetDocumentOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ByteStream>> task = DownloadPetDocumentWithHttpInfoAsync(
-            petId,
-            documentId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ByteStream>> task =
+            DownloadPetDocumentWithHttpInfoAsync(petId, documentId, options, cancellationToken);
         ApiResult<ByteStream> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1333,7 +1328,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<ByteStream>> DownloadPetDocumentWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ByteStream>
+    > DownloadPetDocumentWithHttpInfoAsync(
         long petId,
         long documentId,
         DownloadPetDocumentOptions? options = null,
@@ -1401,17 +1398,14 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<List<Pet>> FindPetsBornOnAsync(
+    public async global::System.Threading.Tasks.Task<List<Pet>> FindPetsBornOnAsync(
         DateOnly bornOn,
         FindPetsBornOnOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<List<Pet>>> task = FindPetsBornOnWithHttpInfoAsync(
-            bornOn,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> task =
+            FindPetsBornOnWithHttpInfoAsync(bornOn, options, cancellationToken);
         ApiResult<List<Pet>> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1445,7 +1439,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<List<Pet>>> FindPetsBornOnWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<List<Pet>>
+    > FindPetsBornOnWithHttpInfoAsync(
         DateOnly bornOn,
         FindPetsBornOnOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1501,15 +1497,13 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     [Obsolete("This operation is deprecated.")]
-    public async Task<List<Pet>> FindPetsByStatusAsync(
+    public async global::System.Threading.Tasks.Task<List<Pet>> FindPetsByStatusAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<List<Pet>>> task = FindPetsByStatusWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> task =
+            FindPetsByStatusWithHttpInfoAsync(options, cancellationToken);
         ApiResult<List<Pet>> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1544,7 +1538,9 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     [Obsolete("This operation is deprecated.")]
-    public async Task<ApiResult<List<Pet>>> FindPetsByStatusWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<List<Pet>>
+    > FindPetsByStatusWithHttpInfoAsync(
         FindPetsByStatusOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -1653,19 +1649,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Pet> GetExternalPetInfoAsync(
+    public async global::System.Threading.Tasks.Task<Pet> GetExternalPetInfoAsync(
         long petId,
         GetExternalPetInfoServer? server = null,
         GetExternalPetInfoOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Pet>> task = GetExternalPetInfoWithHttpInfoAsync(
-            petId,
-            server,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Pet>> task =
+            GetExternalPetInfoWithHttpInfoAsync(petId, server, options, cancellationToken);
         ApiResult<Pet> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1700,7 +1692,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Pet>> GetExternalPetInfoWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Pet>
+    > GetExternalPetInfoWithHttpInfoAsync(
         long petId,
         GetExternalPetInfoServer? server = null,
         GetExternalPetInfoOptions? options = null,
@@ -1767,19 +1761,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Pet> GetMultiServerPetInfoAsync(
+    public async global::System.Threading.Tasks.Task<Pet> GetMultiServerPetInfoAsync(
         long petId,
         GetMultiServerPetInfoServer? server = null,
         GetMultiServerPetInfoOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Pet>> task = GetMultiServerPetInfoWithHttpInfoAsync(
-            petId,
-            server,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Pet>> task =
+            GetMultiServerPetInfoWithHttpInfoAsync(petId, server, options, cancellationToken);
         ApiResult<Pet> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1814,7 +1804,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Pet>> GetMultiServerPetInfoWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Pet>
+    > GetMultiServerPetInfoWithHttpInfoAsync(
         long petId,
         GetMultiServerPetInfoServer? server = null,
         GetMultiServerPetInfoOptions? options = null,
@@ -1882,17 +1874,14 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ByteStream> GetPetAvatarAsync(
+    public async global::System.Threading.Tasks.Task<ByteStream> GetPetAvatarAsync(
         long petId,
         GetPetAvatarOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ByteStream>> task = GetPetAvatarWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ByteStream>> task =
+            GetPetAvatarWithHttpInfoAsync(petId, options, cancellationToken);
         ApiResult<ByteStream> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -1919,7 +1908,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<ByteStream>> GetPetAvatarWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ByteStream>
+    > GetPetAvatarWithHttpInfoAsync(
         long petId,
         GetPetAvatarOptions? options = null,
         CancellationToken cancellationToken = default
@@ -1974,17 +1965,14 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[byte[]]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<byte[]> GetPetAvatarThumbnailAsync(
+    public async global::System.Threading.Tasks.Task<byte[]> GetPetAvatarThumbnailAsync(
         long petId,
         GetPetAvatarThumbnailOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<byte[]>> task = GetPetAvatarThumbnailWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<byte[]>> task =
+            GetPetAvatarThumbnailWithHttpInfoAsync(petId, options, cancellationToken);
         ApiResult<byte[]> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -2020,7 +2008,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<byte[]>> GetPetAvatarThumbnailWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<byte[]>
+    > GetPetAvatarThumbnailWithHttpInfoAsync(
         long petId,
         GetPetAvatarThumbnailOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2081,14 +2071,14 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
     [Obsolete("This operation is deprecated.")]
-    public async Task<Pet> GetPetByIdAsync(
+    public async global::System.Threading.Tasks.Task<Pet> GetPetByIdAsync(
         long petId,
         GetPetByIdServer? server = null,
         GetPetByIdOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Pet>> task = GetPetByIdWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Pet>> task = GetPetByIdWithHttpInfoAsync(
             petId,
             server,
             options,
@@ -2132,7 +2122,7 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
     [Obsolete("This operation is deprecated.")]
-    public async Task<ApiResult<Pet>> GetPetByIdWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetByIdWithHttpInfoAsync(
         long petId,
         GetPetByIdServer? server = null,
         GetPetByIdOptions? options = null,
@@ -2198,13 +2188,17 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Pet> GetPetByNameAsync(
+    public async global::System.Threading.Tasks.Task<Pet> GetPetByNameAsync(
         string name,
         GetPetByNameOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Pet>> task = GetPetByNameWithHttpInfoAsync(name, options, cancellationToken);
+        global::System.Threading.Tasks.Task<ApiResult<Pet>> task = GetPetByNameWithHttpInfoAsync(
+            name,
+            options,
+            cancellationToken
+        );
         ApiResult<Pet> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -2238,7 +2232,7 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Pet>> GetPetByNameWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetByNameWithHttpInfoAsync(
         string name,
         GetPetByNameOptions options,
         CancellationToken cancellationToken = default
@@ -2370,12 +2364,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Pet> GetPetByNoteAsync(
+    public async global::System.Threading.Tasks.Task<Pet> GetPetByNoteAsync(
         GetPetByNoteOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Pet>> task = GetPetByNoteWithHttpInfoAsync(options, cancellationToken);
+        global::System.Threading.Tasks.Task<ApiResult<Pet>> task = GetPetByNoteWithHttpInfoAsync(
+            options,
+            cancellationToken
+        );
         ApiResult<Pet> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -2408,7 +2405,7 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Pet>> GetPetByNoteWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetByNoteWithHttpInfoAsync(
         GetPetByNoteOptions options,
         CancellationToken cancellationToken = default
     )
@@ -2512,17 +2509,14 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[PetPassport]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<PetPassport> GetPetPassportAsync(
+    public async global::System.Threading.Tasks.Task<PetPassport> GetPetPassportAsync(
         long petId,
         GetPetPassportOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetPassport>> task = GetPetPassportWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetPassport>> task =
+            GetPetPassportWithHttpInfoAsync(petId, options, cancellationToken);
         ApiResult<PetPassport> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -2558,7 +2552,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<PetPassport>> GetPetPassportWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetPassport>
+    > GetPetPassportWithHttpInfoAsync(
         long petId,
         GetPetPassportOptions? options = null,
         CancellationToken cancellationToken = default
@@ -2615,19 +2611,15 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ByteStream> GetPetPhotoAsync(
+    public async global::System.Threading.Tasks.Task<ByteStream> GetPetPhotoAsync(
         long petId,
         long photoId,
         GetPetPhotoOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ByteStream>> task = GetPetPhotoWithHttpInfoAsync(
-            petId,
-            photoId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ByteStream>> task =
+            GetPetPhotoWithHttpInfoAsync(petId, photoId, options, cancellationToken);
         ApiResult<ByteStream> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -2655,7 +2647,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<ByteStream>> GetPetPhotoWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ByteStream>
+    > GetPetPhotoWithHttpInfoAsync(
         long petId,
         long photoId,
         GetPetPhotoOptions? options = null,
@@ -2731,19 +2725,15 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[string]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<string> GetPetSummaryAsync(
+    public async global::System.Threading.Tasks.Task<string> GetPetSummaryAsync(
         long petId,
         DateOnly asOf,
         GetPetSummaryOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<string>> task = GetPetSummaryWithHttpInfoAsync(
-            petId,
-            asOf,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<string>> task =
+            GetPetSummaryWithHttpInfoAsync(petId, asOf, options, cancellationToken);
         ApiResult<string> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -2785,7 +2775,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<string>> GetPetSummaryWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<string>
+    > GetPetSummaryWithHttpInfoAsync(
         long petId,
         DateOnly asOf,
         GetPetSummaryOptions options,
@@ -2933,14 +2925,14 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Pet> GetPetTagAsync(
+    public async global::System.Threading.Tasks.Task<Pet> GetPetTagAsync(
         long petId,
         string tagName,
         GetPetTagOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Pet>> task = GetPetTagWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Pet>> task = GetPetTagWithHttpInfoAsync(
             petId,
             tagName,
             options,
@@ -2980,7 +2972,7 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Pet>> GetPetTagWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Pet>> GetPetTagWithHttpInfoAsync(
         long petId,
         string tagName,
         GetPetTagOptions? options = null,
@@ -3200,19 +3192,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<Pet> GetStagingPetInfoAsync(
+    public async global::System.Threading.Tasks.Task<Pet> GetStagingPetInfoAsync(
         long petId,
         GetStagingPetInfoServer? server = null,
         GetStagingPetInfoOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Pet>> task = GetStagingPetInfoWithHttpInfoAsync(
-            petId,
-            server,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Pet>> task =
+            GetStagingPetInfoWithHttpInfoAsync(petId, server, options, cancellationToken);
         ApiResult<Pet> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -3247,7 +3235,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<Pet>> GetStagingPetInfoWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Pet>
+    > GetStagingPetInfoWithHttpInfoAsync(
         long petId,
         GetStagingPetInfoServer? server = null,
         GetStagingPetInfoOptions? options = null,
@@ -3312,15 +3302,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetArchivePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<PetArchivePage> ListPetArchiveAsync(
+    public async global::System.Threading.Tasks.Task<PetArchivePage> ListPetArchiveAsync(
         ListPetArchiveOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetArchivePage>> task = ListPetArchiveWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetArchivePage>> task =
+            ListPetArchiveWithHttpInfoAsync(options, cancellationToken);
         ApiResult<PetArchivePage> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -3353,7 +3341,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<PetArchivePage>> ListPetArchiveWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetArchivePage>
+    > ListPetArchiveWithHttpInfoAsync(
         ListPetArchiveOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -3406,15 +3396,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetCatalogPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<PetCatalogPage> ListPetCatalogAsync(
+    public async global::System.Threading.Tasks.Task<PetCatalogPage> ListPetCatalogAsync(
         ListPetCatalogOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetCatalogPage>> task = ListPetCatalogWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetCatalogPage>> task =
+            ListPetCatalogWithHttpInfoAsync(options, cancellationToken);
         ApiResult<PetCatalogPage> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -3447,7 +3435,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<PetCatalogPage>> ListPetCatalogWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetCatalogPage>
+    > ListPetCatalogWithHttpInfoAsync(
         ListPetCatalogOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -3562,15 +3552,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetEventPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<PetEventPage> ListPetEventsAsync(
+    public async global::System.Threading.Tasks.Task<PetEventPage> ListPetEventsAsync(
         ListPetEventsOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetEventPage>> task = ListPetEventsWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetEventPage>> task =
+            ListPetEventsWithHttpInfoAsync(options, cancellationToken);
         ApiResult<PetEventPage> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -3603,7 +3591,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<PetEventPage>> ListPetEventsWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetEventPage>
+    > ListPetEventsWithHttpInfoAsync(
         ListPetEventsOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -3688,12 +3678,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[List<Pet>]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<List<Pet>> ListPetFeedAsync(
+    public async global::System.Threading.Tasks.Task<List<Pet>> ListPetFeedAsync(
         ListPetFeedOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<List<Pet>>> task = ListPetFeedWithHttpInfoAsync(options, cancellationToken);
+        global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> task =
+            ListPetFeedWithHttpInfoAsync(options, cancellationToken);
         ApiResult<List<Pet>> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -3726,7 +3717,7 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public Task<ApiResult<List<Pet>>> ListPetFeedWithHttpInfoAsync(
+    public global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> ListPetFeedWithHttpInfoAsync(
         ListPetFeedOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -3734,7 +3725,7 @@ public class PetApi : BaseApi, IPetApi
         return ListPetFeedPageAsync(options, null, cancellationToken);
     }
 
-    private async Task<ApiResult<List<Pet>>> ListPetFeedPageAsync(
+    private async global::System.Threading.Tasks.Task<ApiResult<List<Pet>>> ListPetFeedPageAsync(
         ListPetFeedOptions? options,
         string? pageUrl,
         CancellationToken cancellationToken
@@ -3821,15 +3812,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetMatchPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<PetMatchPage> ListPetMatchesAsync(
+    public async global::System.Threading.Tasks.Task<PetMatchPage> ListPetMatchesAsync(
         ListPetMatchesOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetMatchPage>> task = ListPetMatchesWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetMatchPage>> task =
+            ListPetMatchesWithHttpInfoAsync(options, cancellationToken);
         ApiResult<PetMatchPage> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -3862,7 +3851,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<PetMatchPage>> ListPetMatchesWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetMatchPage>
+    > ListPetMatchesWithHttpInfoAsync(
         ListPetMatchesOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -3915,15 +3906,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNextUrlPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<PetNextUrlPage> ListPetNextUrlAsync(
+    public async global::System.Threading.Tasks.Task<PetNextUrlPage> ListPetNextUrlAsync(
         ListPetNextUrlOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetNextUrlPage>> task = ListPetNextUrlWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetNextUrlPage>> task =
+            ListPetNextUrlWithHttpInfoAsync(options, cancellationToken);
         ApiResult<PetNextUrlPage> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -3956,7 +3945,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public Task<ApiResult<PetNextUrlPage>> ListPetNextUrlWithHttpInfoAsync(
+    public global::System.Threading.Tasks.Task<
+        ApiResult<PetNextUrlPage>
+    > ListPetNextUrlWithHttpInfoAsync(
         ListPetNextUrlOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -3964,7 +3955,9 @@ public class PetApi : BaseApi, IPetApi
         return ListPetNextUrlPageAsync(options, null, cancellationToken);
     }
 
-    private async Task<ApiResult<PetNextUrlPage>> ListPetNextUrlPageAsync(
+    private async global::System.Threading.Tasks.Task<
+        ApiResult<PetNextUrlPage>
+    > ListPetNextUrlPageAsync(
         ListPetNextUrlOptions? options,
         string? pageUrl,
         CancellationToken cancellationToken
@@ -4052,15 +4045,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetNotePage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<PetNotePage> ListPetNotesAsync(
+    public async global::System.Threading.Tasks.Task<PetNotePage> ListPetNotesAsync(
         ListPetNotesOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetNotePage>> task = ListPetNotesWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetNotePage>> task =
+            ListPetNotesWithHttpInfoAsync(options, cancellationToken);
         ApiResult<PetNotePage> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -4093,7 +4084,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<PetNotePage>> ListPetNotesWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetNotePage>
+    > ListPetNotesWithHttpInfoAsync(
         ListPetNotesOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -4178,15 +4171,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetOffsetPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<PetOffsetPage> ListPetOffsetsAsync(
+    public async global::System.Threading.Tasks.Task<PetOffsetPage> ListPetOffsetsAsync(
         ListPetOffsetsOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetOffsetPage>> task = ListPetOffsetsWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetOffsetPage>> task =
+            ListPetOffsetsWithHttpInfoAsync(options, cancellationToken);
         ApiResult<PetOffsetPage> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -4219,7 +4210,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<PetOffsetPage>> ListPetOffsetsWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetOffsetPage>
+    > ListPetOffsetsWithHttpInfoAsync(
         ListPetOffsetsOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -4320,15 +4313,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetPageNumberPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<PetPageNumberPage> ListPetPageNumbersAsync(
+    public async global::System.Threading.Tasks.Task<PetPageNumberPage> ListPetPageNumbersAsync(
         ListPetPageNumbersOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetPageNumberPage>> task = ListPetPageNumbersWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetPageNumberPage>> task =
+            ListPetPageNumbersWithHttpInfoAsync(options, cancellationToken);
         ApiResult<PetPageNumberPage> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -4361,7 +4352,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<PetPageNumberPage>> ListPetPageNumbersWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetPageNumberPage>
+    > ListPetPageNumbersWithHttpInfoAsync(
         ListPetPageNumbersOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -4462,15 +4455,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns><![CDATA[PetAfterPage]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<PetAfterPage> ListPetsAfterAsync(
+    public async global::System.Threading.Tasks.Task<PetAfterPage> ListPetsAfterAsync(
         ListPetsAfterOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<PetAfterPage>> task = ListPetsAfterWithHttpInfoAsync(
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<PetAfterPage>> task =
+            ListPetsAfterWithHttpInfoAsync(options, cancellationToken);
         ApiResult<PetAfterPage> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -4503,7 +4494,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<PetAfterPage>> ListPetsAfterWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetAfterPage>
+    > ListPetsAfterWithHttpInfoAsync(
         ListPetsAfterOptions? options = null,
         CancellationToken cancellationToken = default
     )
@@ -4605,13 +4598,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task PostNoteAsync(
+    public async global::System.Threading.Tasks.Task PostNoteAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = PostNoteWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task = PostNoteWithHttpInfoAsync(
             postNoteRequest,
             options,
             cancellationToken
@@ -4627,7 +4620,7 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<object?>> PostNoteWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<object?>> PostNoteWithHttpInfoAsync(
         PostNoteRequest postNoteRequest,
         PostNoteOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4666,13 +4659,13 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task PostNoteXmlAsync(
+    public async global::System.Threading.Tasks.Task PostNoteXmlAsync(
         PostNoteRequest postNoteRequest,
         PostNoteXmlOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = PostNoteXmlWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task = PostNoteXmlWithHttpInfoAsync(
             postNoteRequest,
             options,
             cancellationToken
@@ -4688,7 +4681,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<object?>> PostNoteXmlWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > PostNoteXmlWithHttpInfoAsync(
         PostNoteRequest postNoteRequest,
         PostNoteXmlOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4731,17 +4726,14 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[Pet]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<Pet> ReadPetAsMachineAsync(
+    public async global::System.Threading.Tasks.Task<Pet> ReadPetAsMachineAsync(
         long petId,
         ReadPetAsMachineOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Pet>> task = ReadPetAsMachineWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<Pet>> task =
+            ReadPetAsMachineWithHttpInfoAsync(petId, options, cancellationToken);
         ApiResult<Pet> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -4778,7 +4770,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<Pet>> ReadPetAsMachineWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<Pet>
+    > ReadPetAsMachineWithHttpInfoAsync(
         long petId,
         ReadPetAsMachineOptions? options = null,
         CancellationToken cancellationToken = default
@@ -4832,19 +4826,20 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">Options carrying the per-call timeout, headers and retry budget.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task RecordPetCatalogEntryAsync(
+    public async global::System.Threading.Tasks.Task RecordPetCatalogEntryAsync(
         long petId,
         PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         RecordPetCatalogEntryOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = RecordPetCatalogEntryWithHttpInfoAsync(
-            petId,
-            petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            RecordPetCatalogEntryWithHttpInfoAsync(
+                petId,
+                petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
+                options,
+                cancellationToken
+            );
         _ = await task.ConfigureAwait(false);
     }
 
@@ -4857,7 +4852,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<object?>> RecordPetCatalogEntryWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > RecordPetCatalogEntryWithHttpInfoAsync(
         long petId,
         PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
         RecordPetCatalogEntryOptions? options = null,
@@ -4911,17 +4908,14 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="options">Options for query, header, form, and cookie parameters.</param>
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task RegisterPetWebhookAsync(
+    public async global::System.Threading.Tasks.Task RegisterPetWebhookAsync(
         long petId,
         RegisterPetWebhookOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = RegisterPetWebhookWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            RegisterPetWebhookWithHttpInfoAsync(petId, options, cancellationToken);
         _ = await task.ConfigureAwait(false);
     }
 
@@ -4933,7 +4927,9 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
-    public async Task<ApiResult<object?>> RegisterPetWebhookWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > RegisterPetWebhookWithHttpInfoAsync(
         long petId,
         RegisterPetWebhookOptions options,
         CancellationToken cancellationToken = default
@@ -5063,19 +5059,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task SchedulePetReminderAsync(
+    public async global::System.Threading.Tasks.Task SchedulePetReminderAsync(
         long petId,
         SchedulePetReminderOptions options,
         PetLabel? petLabel,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = SchedulePetReminderWithHttpInfoAsync(
-            petId,
-            options,
-            petLabel,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            SchedulePetReminderWithHttpInfoAsync(petId, options, petLabel, cancellationToken);
         _ = await task.ConfigureAwait(false);
     }
 
@@ -5089,7 +5081,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<object?>> SchedulePetReminderWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > SchedulePetReminderWithHttpInfoAsync(
         long petId,
         SchedulePetReminderOptions options,
         PetLabel? petLabel,
@@ -5201,19 +5195,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task SetPetAvatarAsync(
+    public async global::System.Threading.Tasks.Task SetPetAvatarAsync(
         long petId,
         SetPetAvatarRequest setPetAvatarRequest,
         SetPetAvatarOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = SetPetAvatarWithHttpInfoAsync(
-            petId,
-            setPetAvatarRequest,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            SetPetAvatarWithHttpInfoAsync(petId, setPetAvatarRequest, options, cancellationToken);
         _ = await task.ConfigureAwait(false);
     }
 
@@ -5228,7 +5218,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<object?>> SetPetAvatarWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > SetPetAvatarWithHttpInfoAsync(
         long petId,
         SetPetAvatarRequest setPetAvatarRequest,
         SetPetAvatarOptions? options = null,
@@ -5285,19 +5277,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task SetPetAvatarJpegAsync(
+    public async global::System.Threading.Tasks.Task SetPetAvatarJpegAsync(
         long petId,
         BodySource body,
         SetPetAvatarJpegOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = SetPetAvatarJpegWithHttpInfoAsync(
-            petId,
-            body,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            SetPetAvatarJpegWithHttpInfoAsync(petId, body, options, cancellationToken);
         _ = await task.ConfigureAwait(false);
     }
 
@@ -5312,7 +5300,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<object?>> SetPetAvatarJpegWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > SetPetAvatarJpegWithHttpInfoAsync(
         long petId,
         BodySource body,
         SetPetAvatarJpegOptions? options = null,
@@ -5370,19 +5360,15 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task SetPetAvatarPngAsync(
+    public async global::System.Threading.Tasks.Task SetPetAvatarPngAsync(
         long petId,
         BodySource body,
         SetPetAvatarPngOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = SetPetAvatarPngWithHttpInfoAsync(
-            petId,
-            body,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            SetPetAvatarPngWithHttpInfoAsync(petId, body, options, cancellationToken);
         _ = await task.ConfigureAwait(false);
     }
 
@@ -5397,7 +5383,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<object?>> SetPetAvatarPngWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > SetPetAvatarPngWithHttpInfoAsync(
         long petId,
         BodySource body,
         SetPetAvatarPngOptions? options = null,
@@ -5455,19 +5443,20 @@ public class PetApi : BaseApi, IPetApi
     /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task SetPetAvatarThumbnailAsync(
+    public async global::System.Threading.Tasks.Task SetPetAvatarThumbnailAsync(
         long petId,
         SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
         SetPetAvatarThumbnailOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<object?>> task = SetPetAvatarThumbnailWithHttpInfoAsync(
-            petId,
-            setPetAvatarThumbnailRequest,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<object?>> task =
+            SetPetAvatarThumbnailWithHttpInfoAsync(
+                petId,
+                setPetAvatarThumbnailRequest,
+                options,
+                cancellationToken
+            );
         _ = await task.ConfigureAwait(false);
     }
 
@@ -5482,7 +5471,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<object?>> SetPetAvatarThumbnailWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<object?>
+    > SetPetAvatarThumbnailWithHttpInfoAsync(
         long petId,
         SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
         SetPetAvatarThumbnailOptions? options = null,
@@ -5539,17 +5530,14 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResponse> SetPetPreferencesAsync(
+    public async global::System.Threading.Tasks.Task<ApiResponse> SetPetPreferencesAsync(
         long petId,
         SetPetPreferencesOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ApiResponse>> task = SetPetPreferencesWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> task =
+            SetPetPreferencesWithHttpInfoAsync(petId, options, cancellationToken);
         ApiResult<ApiResponse> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -5585,7 +5573,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<ApiResponse>> SetPetPreferencesWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ApiResponse>
+    > SetPetPreferencesWithHttpInfoAsync(
         long petId,
         SetPetPreferencesOptions options,
         CancellationToken cancellationToken = default
@@ -5719,14 +5709,14 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<Pet> UpdatePetAsync(
+    public async global::System.Threading.Tasks.Task<Pet> UpdatePetAsync(
         long petId,
         Pet pet,
         UpdatePetOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<Pet>> task = UpdatePetWithHttpInfoAsync(
+        global::System.Threading.Tasks.Task<ApiResult<Pet>> task = UpdatePetWithHttpInfoAsync(
             petId,
             pet,
             options,
@@ -5768,7 +5758,7 @@ public class PetApi : BaseApi, IPetApi
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="BadRequestException">Thrown on HTTP 400.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<Pet>> UpdatePetWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<ApiResult<Pet>> UpdatePetWithHttpInfoAsync(
         long petId,
         Pet pet,
         UpdatePetOptions? options = null,
@@ -5825,17 +5815,14 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResponse> UploadPetCertificateAsync(
+    public async global::System.Threading.Tasks.Task<ApiResponse> UploadPetCertificateAsync(
         long petId,
         UploadPetCertificateOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ApiResponse>> task = UploadPetCertificateWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> task =
+            UploadPetCertificateWithHttpInfoAsync(petId, options, cancellationToken);
         ApiResult<ApiResponse> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -5871,7 +5858,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<ApiResponse>> UploadPetCertificateWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ApiResponse>
+    > UploadPetCertificateWithHttpInfoAsync(
         long petId,
         UploadPetCertificateOptions options,
         CancellationToken cancellationToken = default
@@ -5945,17 +5934,14 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResponse> UploadPetDocumentAsync(
+    public async global::System.Threading.Tasks.Task<ApiResponse> UploadPetDocumentAsync(
         long petId,
         UploadPetDocumentOptions options,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ApiResponse>> task = UploadPetDocumentWithHttpInfoAsync(
-            petId,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> task =
+            UploadPetDocumentWithHttpInfoAsync(petId, options, cancellationToken);
         ApiResult<ApiResponse> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -5991,7 +5977,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<ApiResponse>> UploadPetDocumentWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ApiResponse>
+    > UploadPetDocumentWithHttpInfoAsync(
         long petId,
         UploadPetDocumentOptions options,
         CancellationToken cancellationToken = default
@@ -6090,19 +6078,15 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ApiResponse]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResponse> UploadPetDocumentOctetAsync(
+    public async global::System.Threading.Tasks.Task<ApiResponse> UploadPetDocumentOctetAsync(
         long petId,
         BodySource body,
         UploadPetDocumentOctetOptions? options = null,
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ApiResponse>> task = UploadPetDocumentOctetWithHttpInfoAsync(
-            petId,
-            body,
-            options,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ApiResponse>> task =
+            UploadPetDocumentOctetWithHttpInfoAsync(petId, body, options, cancellationToken);
         ApiResult<ApiResponse> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -6139,7 +6123,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<ApiResponse>> UploadPetDocumentOctetWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ApiResponse>
+    > UploadPetDocumentOctetWithHttpInfoAsync(
         long petId,
         BodySource body,
         UploadPetDocumentOctetOptions? options = null,
@@ -6199,7 +6185,7 @@ public class PetApi : BaseApi, IPetApi
     /// <returns><![CDATA[ByteStream]]></returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ByteStream> UploadPetScanAsync(
+    public async global::System.Threading.Tasks.Task<ByteStream> UploadPetScanAsync(
         long petId,
         BodySource body,
         UploadPetScanOptions? options = null,
@@ -6207,13 +6193,14 @@ public class PetApi : BaseApi, IPetApi
         CancellationToken cancellationToken = default
     )
     {
-        Task<ApiResult<ByteStream>> task = UploadPetScanWithHttpInfoAsync(
-            petId,
-            body,
-            options,
-            requestContentType,
-            cancellationToken
-        );
+        global::System.Threading.Tasks.Task<ApiResult<ByteStream>> task =
+            UploadPetScanWithHttpInfoAsync(
+                petId,
+                body,
+                options,
+                requestContentType,
+                cancellationToken
+            );
         ApiResult<ByteStream> result = await task.ConfigureAwait(false);
         /* convenience-empty-body-handling: a body-returning operation that
          * receives no decodable body surfaces the same typed, catchable
@@ -6242,7 +6229,9 @@ public class PetApi : BaseApi, IPetApi
     /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
     /// <exception cref="ApiException">Thrown when the API call fails.</exception>
     /// <exception cref="NotFoundException">Thrown on HTTP 404.</exception>
-    public async Task<ApiResult<ByteStream>> UploadPetScanWithHttpInfoAsync(
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<ByteStream>
+    > UploadPetScanWithHttpInfoAsync(
         long petId,
         BodySource body,
         UploadPetScanOptions? options = null,

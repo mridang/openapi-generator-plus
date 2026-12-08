@@ -636,4 +636,15 @@ class BetterCSharpCodegenTest {
     assertEquals(
         codegen.escapeReservedWord("Default"), codegen.clientPropertyName("Default"));
   }
+
+  @Test
+  void shadowableBuiltinTypesAreQualifiedGlobally() {
+    assertEquals(
+        Map.of(
+            "Task", "global::System.Threading.Tasks.Task",
+            "Stream", "global::System.IO.Stream",
+            "Uri", "global::System.Uri",
+            "File", "global::System.IO.File"),
+        new BetterCSharpCodegen().shadowableBuiltinTypes());
+  }
 }

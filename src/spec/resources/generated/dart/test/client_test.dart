@@ -10,6 +10,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:io' as io;
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -916,7 +917,7 @@ void main() {
 
         final adoptionsGroup = client.adoptions as AdoptionsApiInterface;
         expect(adoptionsGroup, isA<AdoptionsApi>());
-        final adoptionsSource = File(
+        final adoptionsSource = io.File(
           'lib/src/api/adoptions_api.dart',
         ).readAsStringSync();
         final adoptionsInterface = adoptionsSource.substring(
@@ -936,7 +937,7 @@ void main() {
         );
         final healthGroup = client.health as HealthApiInterface;
         expect(healthGroup, isA<HealthApi>());
-        final healthSource = File(
+        final healthSource = io.File(
           'lib/src/api/health_api.dart',
         ).readAsStringSync();
         final healthInterface = healthSource.substring(
@@ -947,7 +948,9 @@ void main() {
         expect(healthInterface, contains(' pingHealthWithHttpInfo('));
         final petGroup = client.pet as PetApiInterface;
         expect(petGroup, isA<PetApi>());
-        final petSource = File('lib/src/api/pet_api.dart').readAsStringSync();
+        final petSource = io.File(
+          'lib/src/api/pet_api.dart',
+        ).readAsStringSync();
         final petInterface = petSource.substring(
           petSource.indexOf('abstract interface class PetApiInterface {'),
           petSource.indexOf('class PetApi extends BaseApi'),
@@ -1054,7 +1057,7 @@ void main() {
         expect(petInterface, contains(' uploadPetScanWithHttpInfo('));
         final problemsGroup = client.problems as ProblemsApiInterface;
         expect(problemsGroup, isA<ProblemsApi>());
-        final problemsSource = File(
+        final problemsSource = io.File(
           'lib/src/api/problems_api.dart',
         ).readAsStringSync();
         final problemsInterface = problemsSource.substring(
@@ -1077,7 +1080,7 @@ void main() {
         expect(problemsInterface, contains(' takeLockWithHttpInfo('));
         final storeGroup = client.store as StoreApiInterface;
         expect(storeGroup, isA<StoreApi>());
-        final storeSource = File(
+        final storeSource = io.File(
           'lib/src/api/store_api.dart',
         ).readAsStringSync();
         final storeInterface = storeSource.substring(
@@ -1157,7 +1160,7 @@ void main() {
           r'^  Future<.*> ([a-zA-Z0-9]+)\(',
           multiLine: true,
         );
-        final adoptionsSource = File(
+        final adoptionsSource = io.File(
           'lib/src/api/adoptions_api.dart',
         ).readAsStringSync();
         final adoptionsSplit = adoptionsSource.indexOf(
@@ -1172,7 +1175,7 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(adoptionsDeclared, adoptionsListed);
-        final healthSource = File(
+        final healthSource = io.File(
           'lib/src/api/health_api.dart',
         ).readAsStringSync();
         final healthSplit = healthSource.indexOf(
@@ -1187,7 +1190,9 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(healthDeclared, healthListed);
-        final petSource = File('lib/src/api/pet_api.dart').readAsStringSync();
+        final petSource = io.File(
+          'lib/src/api/pet_api.dart',
+        ).readAsStringSync();
         final petSplit = petSource.indexOf('class PetApi extends BaseApi');
         final petListed = method
             .allMatches(petSource.substring(0, petSplit))
@@ -1198,7 +1203,7 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(petDeclared, petListed);
-        final problemsSource = File(
+        final problemsSource = io.File(
           'lib/src/api/problems_api.dart',
         ).readAsStringSync();
         final problemsSplit = problemsSource.indexOf(
@@ -1213,7 +1218,7 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(problemsDeclared, problemsListed);
-        final storeSource = File(
+        final storeSource = io.File(
           'lib/src/api/store_api.dart',
         ).readAsStringSync();
         final storeSplit = storeSource.indexOf(

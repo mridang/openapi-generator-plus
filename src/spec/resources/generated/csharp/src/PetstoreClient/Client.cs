@@ -280,7 +280,7 @@ public sealed class Client : IClient
     public static Client FromEnvironment(
         string? host = null,
         string? token = null,
-        Func<CancellationToken, Task<string>>? tokenProvider = null,
+        Func<CancellationToken, global::System.Threading.Tasks.Task<string>>? tokenProvider = null,
         TransportOptions? transportOptions = null,
         ICallHook? callHook = null
     )

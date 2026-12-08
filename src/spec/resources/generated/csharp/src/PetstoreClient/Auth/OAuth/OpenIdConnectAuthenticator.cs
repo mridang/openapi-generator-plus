@@ -50,7 +50,7 @@ public partial class OpenIdConnectAuthenticator
     private System.TimeProvider _timeProvider = System.TimeProvider.System;
     private string? _discoveredEndpoints;
     private readonly object _discoveryLock = new();
-    private Task<OAuth2AuthorizationCodeAuthenticator>? _discovery;
+    private global::System.Threading.Tasks.Task<OAuth2AuthorizationCodeAuthenticator>? _discovery;
 
     /* The issuer named by the last discovery document, or null when it named none. */
     private volatile string? _discoveredIssuer;
@@ -108,7 +108,7 @@ public partial class OpenIdConnectAuthenticator
         _timeProvider = apiClient.TimeProvider;
     }
 
-    private async Task<OAuth2AuthorizationCodeAuthenticator> GetDelegateAsync()
+    private async global::System.Threading.Tasks.Task<OAuth2AuthorizationCodeAuthenticator> GetDelegateAsync()
     {
         if (_delegate is not null && _timeProvider.GetUtcNow() < _discoveryExpiry)
         {
@@ -127,7 +127,7 @@ public partial class OpenIdConnectAuthenticator
         /* Concurrent cold callers share one discovery request: the first caller
            starts it and every other caller awaits the same task. The shared task
            is cleared once it completes, so a later expiry starts a fresh one. */
-        Task<OAuth2AuthorizationCodeAuthenticator> pending;
+        global::System.Threading.Tasks.Task<OAuth2AuthorizationCodeAuthenticator> pending;
         lock (_discoveryLock)
         {
             /* A caller that arrives after the first discovery finished and cleared
@@ -156,7 +156,7 @@ public partial class OpenIdConnectAuthenticator
         }
     }
 
-    private async Task<OAuth2AuthorizationCodeAuthenticator> DiscoverAsync()
+    private async global::System.Threading.Tasks.Task<OAuth2AuthorizationCodeAuthenticator> DiscoverAsync()
     {
         /* Discovery is an HTTP call like any other: a transport failure
            propagates unchanged as NetworkException / NetworkTimeoutException.
@@ -377,7 +377,9 @@ public partial class OpenIdConnectAuthenticator
     /// </summary>
     /// <param name="state">Optional CSRF state parameter.</param>
     /// <returns>The authorization URL.</returns>
-    public async Task<Uri> BuildAuthorizationUrlAsync(string? state = null)
+    public async global::System.Threading.Tasks.Task<Uri> BuildAuthorizationUrlAsync(
+        string? state = null
+    )
     {
         OAuth2AuthorizationCodeAuthenticator d = await GetDelegateAsync().ConfigureAwait(false);
         Uri url = d.BuildAuthorizationUrl(state);
@@ -396,7 +398,7 @@ public partial class OpenIdConnectAuthenticator
     /// Exchanges an authorization code for an access token.
     /// </summary>
     /// <param name="code">The authorization code from the callback.</param>
-    public async Task ExchangeCodeAsync(string code)
+    public async global::System.Threading.Tasks.Task ExchangeCodeAsync(string code)
     {
         OAuth2AuthorizationCodeAuthenticator d = await GetDelegateAsync().ConfigureAwait(false);
         string? nonce = Interlocked.Exchange(ref _pendingNonce, null);
@@ -554,9 +556,9 @@ public partial class OpenIdConnectAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async Task<Dictionary<string, string>> GetAuthHeadersAsync(
-        CancellationToken cancellationToken
-    )
+    public override async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         OAuth2AuthorizationCodeAuthenticator d = await GetDelegateAsync().ConfigureAwait(false);
         return await d.GetAuthHeadersAsync(cancellationToken).ConfigureAwait(false);

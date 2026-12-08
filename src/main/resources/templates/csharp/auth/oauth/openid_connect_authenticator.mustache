@@ -31,10 +31,10 @@ public partial class OpenIdConnectAuthenticator
         IInvalidatableAuthenticator
 {
     private readonly string _host;
-    private readonly Uri _openIdConnectUrl;
+    private readonly {{builtin.Uri}} _openIdConnectUrl;
     private readonly string _clientId;
     private readonly string _clientSecret;
-    private readonly Uri _redirectUri;
+    private readonly {{builtin.Uri}} _redirectUri;
     private readonly string[] _scopes;
     private IApiClient? _apiClient;
     private OAuth2AuthorizationCodeAuthenticator? _delegate;
@@ -42,7 +42,7 @@ public partial class OpenIdConnectAuthenticator
     private System.TimeProvider _timeProvider = System.TimeProvider.System;
     private string? _discoveredEndpoints;
     private readonly object _discoveryLock = new();
-    private Task<OAuth2AuthorizationCodeAuthenticator>? _discovery;
+    private {{builtin.Task}}<OAuth2AuthorizationCodeAuthenticator>? _discovery;
     /* The issuer named by the last discovery document, or null when it named none. */
     private volatile string? _discoveredIssuer;
     /* The nonce of the last authorization URL built, until the code exchange uses it. */
@@ -75,10 +75,10 @@ public partial class OpenIdConnectAuthenticator
     /// <param name="scopes">Requested scopes.</param>
     public OpenIdConnectAuthenticator(
         string host,
-        Uri openIdConnectUrl,
+        {{builtin.Uri}} openIdConnectUrl,
         string clientId,
         string clientSecret,
-        Uri redirectUri,
+        {{builtin.Uri}} redirectUri,
         string[] scopes
     )
     {
@@ -98,7 +98,7 @@ public partial class OpenIdConnectAuthenticator
         _timeProvider = apiClient.TimeProvider;
     }
 
-    private async Task<OAuth2AuthorizationCodeAuthenticator> GetDelegateAsync()
+    private async {{builtin.Task}}<OAuth2AuthorizationCodeAuthenticator> GetDelegateAsync()
     {
         if (_delegate is not null && _timeProvider.GetUtcNow() < _discoveryExpiry)
         {
@@ -117,7 +117,7 @@ public partial class OpenIdConnectAuthenticator
         /* Concurrent cold callers share one discovery request: the first caller
            starts it and every other caller awaits the same task. The shared task
            is cleared once it completes, so a later expiry starts a fresh one. */
-        Task<OAuth2AuthorizationCodeAuthenticator> pending;
+        {{builtin.Task}}<OAuth2AuthorizationCodeAuthenticator> pending;
         lock (_discoveryLock)
         {
             /* A caller that arrives after the first discovery finished and cleared
@@ -146,7 +146,7 @@ public partial class OpenIdConnectAuthenticator
         }
     }
 
-    private async Task<OAuth2AuthorizationCodeAuthenticator> DiscoverAsync()
+    private async {{builtin.Task}}<OAuth2AuthorizationCodeAuthenticator> DiscoverAsync()
     {
         /* Discovery is an HTTP call like any other: a transport failure
            propagates unchanged as NetworkException / NetworkTimeoutException.
@@ -173,8 +173,8 @@ public partial class OpenIdConnectAuthenticator
 
         using JsonDocument doc = ParseDiscoveryDocument(response.Body);
         JsonElement root = doc.RootElement;
-        Uri authorizationEndpoint = RequireEndpoint(root, "authorization_endpoint");
-        Uri tokenEndpoint = RequireEndpoint(root, "token_endpoint");
+        {{builtin.Uri}} authorizationEndpoint = RequireEndpoint(root, "authorization_endpoint");
+        {{builtin.Uri}} tokenEndpoint = RequireEndpoint(root, "token_endpoint");
         RequireSecureEndpoint(authorizationEndpoint, "authorization_endpoint");
         RequireSecureEndpoint(tokenEndpoint, "token_endpoint");
         RequireMatchingIssuer(root);
@@ -252,7 +252,7 @@ public partial class OpenIdConnectAuthenticator
     /// non-string, empty or non-absolute-URL field makes the document unusable,
     /// which is a <see cref="SerializationException"/>.
     /// </summary>
-    private static Uri RequireEndpoint(JsonElement root, string field)
+    private static {{builtin.Uri}} RequireEndpoint(JsonElement root, string field)
     {
         if (!root.TryGetProperty(field, out JsonElement element)
             || element.ValueKind != JsonValueKind.String
@@ -260,7 +260,7 @@ public partial class OpenIdConnectAuthenticator
         {
             throw new SerializationException($"OIDC discovery document is missing '{field}'");
         }
-        if (!Uri.TryCreate(element.GetString(), UriKind.Absolute, out Uri? endpoint))
+        if (!{{builtin.Uri}}.TryCreate(element.GetString(), UriKind.Absolute, out {{builtin.Uri}}? endpoint))
         {
             throw new SerializationException($"Discovery document {field} is not an absolute URL");
         }
@@ -272,11 +272,11 @@ public partial class OpenIdConnectAuthenticator
     /// and the refresh token, so it must use https; plain http is accepted only
     /// for a loopback host (RFC 8252 section 8.3).
     /// </summary>
-    private static void RequireSecureEndpoint(Uri endpoint, string field)
+    private static void RequireSecureEndpoint({{builtin.Uri}} endpoint, string field)
     {
         bool secure =
-            endpoint.Scheme == Uri.UriSchemeHttps
-            || (endpoint.Scheme == Uri.UriSchemeHttp && endpoint.IsLoopback);
+            endpoint.Scheme == {{builtin.Uri}}.UriSchemeHttps
+            || (endpoint.Scheme == {{builtin.Uri}}.UriSchemeHttp && endpoint.IsLoopback);
         if (!secure)
         {
             throw new SerializationException(
@@ -359,10 +359,10 @@ public partial class OpenIdConnectAuthenticator
     /// </summary>
     /// <param name="state">Optional CSRF state parameter.</param>
     /// <returns>The authorization URL.</returns>
-    public async Task<Uri> BuildAuthorizationUrlAsync(string? state = null)
+    public async {{builtin.Task}}<{{builtin.Uri}}> BuildAuthorizationUrlAsync(string? state = null)
     {
         OAuth2AuthorizationCodeAuthenticator d = await GetDelegateAsync().ConfigureAwait(false);
-        Uri url = d.BuildAuthorizationUrl(state);
+        {{builtin.Uri}} url = d.BuildAuthorizationUrl(state);
         /* OpenID Connect Core 3.1.2.1: a fresh nonce binds the id_token to this
          * request; the exchange checks it once. 32 random bytes, base64url. */
         string nonce = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
@@ -370,14 +370,14 @@ public partial class OpenIdConnectAuthenticator
             .Replace('+', '-')
             .Replace('/', '_');
         Volatile.Write(ref _pendingNonce, nonce);
-        return new Uri(url.OriginalString + "&nonce=" + nonce);
+        return new {{builtin.Uri}}(url.OriginalString + "&nonce=" + nonce);
     }
 
     /// <summary>
     /// Exchanges an authorization code for an access token.
     /// </summary>
     /// <param name="code">The authorization code from the callback.</param>
-    public async Task ExchangeCodeAsync(string code)
+    public async {{builtin.Task}} ExchangeCodeAsync(string code)
     {
         OAuth2AuthorizationCodeAuthenticator d = await GetDelegateAsync().ConfigureAwait(false);
         string? nonce = Interlocked.Exchange(ref _pendingNonce, null);
@@ -521,7 +521,7 @@ public partial class OpenIdConnectAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async Task<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
+    public override async {{builtin.Task}}<Dictionary<string, string>> GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         OAuth2AuthorizationCodeAuthenticator d = await GetDelegateAsync().ConfigureAwait(false);
         return await d.GetAuthHeadersAsync(cancellationToken).ConfigureAwait(false);

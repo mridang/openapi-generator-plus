@@ -141,7 +141,7 @@ private func _setUpContainers() async throws {
 
   try await squid.start()
   squidContainer = squid
-  try await Task.sleep(for: .seconds(3))
+  try await _Concurrency.Task.sleep(for: .seconds(3))
 
   let squidHost = try await squid.containerHostIp()
   let squidPort = try await squid.exposedPort(3128)
@@ -247,9 +247,9 @@ final class ManualClock: DeadlineClock, @unchecked Sendable {
   }
 
   func sleep(for duration: Duration) async throws {
-    try Task.checkCancellation()
+    try _Concurrency.Task.checkCancellation()
     lock.withLock { elapsed += duration }
-    await Task.yield()
+    await _Concurrency.Task.yield()
   }
 
   /// Moves the time on at once, without waiting, for work that cannot suspend: a hook's own `start`.
@@ -261,9 +261,9 @@ final class ManualClock: DeadlineClock, @unchecked Sendable {
   /// real grace, so a call that is answered at once (and cancels its watchdog) never sees the
   /// clock pass its budget; a call still waiting after the grace has its deadline met at once.
   func deadline(after duration: Duration) async throws {
-    try await Task.sleep(for: .seconds(1))
+    try await _Concurrency.Task.sleep(for: .seconds(1))
     lock.withLock { elapsed += duration }
-    await Task.yield()
+    await _Concurrency.Task.yield()
   }
 }
 
@@ -547,7 +547,7 @@ final class RawServer: @unchecked Sendable {
     while Date() < deadline {
       let seen = lock.withLock { gone }
       if seen { return true }
-      try? await Task.sleep(nanoseconds: 20_000_000)
+      try? await _Concurrency.Task.sleep(nanoseconds: 20_000_000)
     }
     return false
   }

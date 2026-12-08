@@ -60,6 +60,23 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
 
+    /**
+     * The built-in type the SDK's own templates name that a model of the same name would shadow
+     * (issue #300). Dart's {@code File} is always written as {@code io.File}: the SDK imports
+     * {@code dart:io} with the prefix {@code io} in every file that uses it, so a prefixed name is
+     * the only spelling that cannot be shadowed, and it is used in every SDK file alike.
+     */
+    @Override
+    protected Map<String, String> shadowableBuiltinTypes() {
+        return Map.of("File", "io.File");
+    }
+
+    /** Dart always prints {@code io.File}: the prefixed {@code dart:io} import is the only spelling. */
+    @Override
+    protected boolean alwaysQualifyBuiltinTypes() {
+        return true;
+    }
+
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterDartCodegen.class);
 
     /** D168: the ResponseHeaders classes written so far, exported from the package barrel. */

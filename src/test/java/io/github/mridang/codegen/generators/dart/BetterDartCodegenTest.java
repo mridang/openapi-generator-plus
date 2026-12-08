@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.dart;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -1043,5 +1044,12 @@ class BetterDartCodegenTest {
         Files.readString(Path.of("src/spec/resources/generated/dart/lib/src/models/stock_item.dart"));
     assertThat(model).contains("as String)");
     assertThat(model).doesNotContain("as )");
+  }
+
+  @Test
+  void fileIsAlwaysThePrefixedDartIoFile() {
+    BetterDartCodegen codegen = new BetterDartCodegen();
+    assertEquals(Map.of("File", "io.File"), codegen.shadowableBuiltinTypes());
+    assertTrue(codegen.alwaysQualifyBuiltinTypes());
   }
 }

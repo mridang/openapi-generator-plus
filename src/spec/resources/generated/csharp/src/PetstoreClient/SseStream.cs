@@ -44,7 +44,11 @@ public sealed class SseStream<T>
 {
     private const long MaxReconnectDelayMilliseconds = 30_000L;
 
-    private readonly Func<string, CancellationToken, Task<ByteStream>> _opener;
+    private readonly Func<
+        string,
+        CancellationToken,
+        global::System.Threading.Tasks.Task<ByteStream>
+    > _opener;
     private readonly Func<string, T?>? _decoder;
     private readonly string? _terminator;
     private readonly int _maxReconnects;
@@ -63,7 +67,7 @@ public sealed class SseStream<T>
     private int _done;
 
     private SseStream(
-        Func<string, CancellationToken, Task<ByteStream>> opener,
+        Func<string, CancellationToken, global::System.Threading.Tasks.Task<ByteStream>> opener,
         Func<string, T?>? decoder,
         string? terminator,
         StreamOptions given,
@@ -109,8 +113,8 @@ public sealed class SseStream<T>
     /// <param name="jitter">Whether the reconnect wait has up to 25% of jitter taken off.</param>
     /// <param name="cancellationToken">Token that cancels the first request.</param>
     /// <returns>The open stream.</returns>
-    internal static async Task<SseStream<T>> OpenAsync(
-        Func<string, CancellationToken, Task<ByteStream>> opener,
+    internal static async global::System.Threading.Tasks.Task<SseStream<T>> OpenAsync(
+        Func<string, CancellationToken, global::System.Threading.Tasks.Task<ByteStream>> opener,
         Func<string, T?>? decoder,
         string? terminator,
         StreamOptions? options,
@@ -155,13 +159,15 @@ public sealed class SseStream<T>
     /// <summary>The headers of the current connection, with lower-cased names and every repeated line kept.</summary>
     public ResponseHeaders Headers => _current.Headers;
 
-    private Task<ByteStream> ConnectAsync(CancellationToken cancellationToken)
+    private global::System.Threading.Tasks.Task<ByteStream> ConnectAsync(
+        CancellationToken cancellationToken
+    )
     {
         return ConnectToAsync(_opener, _lastEventId, _method, _path, cancellationToken);
     }
 
-    private static async Task<ByteStream> ConnectToAsync(
-        Func<string, CancellationToken, Task<ByteStream>> opener,
+    private static async global::System.Threading.Tasks.Task<ByteStream> ConnectToAsync(
+        Func<string, CancellationToken, global::System.Threading.Tasks.Task<ByteStream>> opener,
         string lastEventId,
         string method,
         string path,
@@ -316,7 +322,7 @@ public sealed class SseStream<T>
         return new ServerSentEvent<T>(raw.Id, raw.Event, data, raw.Retry, raw.Data);
     }
 
-    private async Task<bool> ReconnectAsync(
+    private async global::System.Threading.Tasks.Task<bool> ReconnectAsync(
         NetworkException? failure,
         CancellationToken cancellationToken
     )
@@ -354,7 +360,12 @@ public sealed class SseStream<T>
             );
             if (wait > 0)
             {
-                await Task.Delay(TimeSpan.FromMilliseconds(wait), _timeProvider, cancellationToken)
+                await global::System
+                    .Threading.Tasks.Task.Delay(
+                        TimeSpan.FromMilliseconds(wait),
+                        _timeProvider,
+                        cancellationToken
+                    )
                     .ConfigureAwait(false);
             }
             try

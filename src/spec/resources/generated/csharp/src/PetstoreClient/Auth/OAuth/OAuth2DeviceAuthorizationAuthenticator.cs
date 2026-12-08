@@ -117,7 +117,7 @@ public class OAuth2DeviceAuthorizationAuthenticator
     /// <returns>The device authorization.</returns>
     /// <exception cref="OAuth2ServerException">The endpoint answered non-2xx.</exception>
     /// <exception cref="OAuth2TokenException">The answer is not a usable device authorization.</exception>
-    public async Task<DeviceAuthorization> RequestDeviceAuthorizationAsync(
+    public async global::System.Threading.Tasks.Task<DeviceAuthorization> RequestDeviceAuthorizationAsync(
         CancellationToken cancellationToken = default
     )
     {
@@ -173,7 +173,7 @@ public class OAuth2DeviceAuthorizationAuthenticator
     /// <param name="cancellationToken">Cancels the polling.</param>
     /// <exception cref="OAuth2ServerException">The token endpoint answered with any other error.</exception>
     /// <exception cref="OAuth2TokenException">The device code expired before the user approved it.</exception>
-    public async Task PollForTokenAsync(
+    public async global::System.Threading.Tasks.Task PollForTokenAsync(
         DeviceAuthorization authorization,
         CancellationToken cancellationToken = default
     )
@@ -191,7 +191,12 @@ public class OAuth2DeviceAuthorizationAuthenticator
                 );
             }
 
-            await Task.Delay(TimeSpan.FromSeconds(interval), _timeProvider, cancellationToken)
+            await global::System
+                .Threading.Tasks.Task.Delay(
+                    TimeSpan.FromSeconds(interval),
+                    _timeProvider,
+                    cancellationToken
+                )
                 .ConfigureAwait(false);
             Dictionary<string, string> parameters = new()
             {
@@ -251,9 +256,9 @@ public class OAuth2DeviceAuthorizationAuthenticator
     }
 
     /// <inheritdoc/>
-    public override async Task<Dictionary<string, string>> GetAuthHeadersAsync(
-        CancellationToken cancellationToken
-    )
+    public override async global::System.Threading.Tasks.Task<
+        Dictionary<string, string>
+    > GetAuthHeadersAsync(CancellationToken cancellationToken)
     {
         if (!_tokenExchanged)
         {

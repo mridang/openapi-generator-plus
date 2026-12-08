@@ -61,7 +61,7 @@ import FoundationNetworking
                 getCount += 1
             }
             if delayNanoseconds > 0 {
-                try await Task.sleep(nanoseconds: delayNanoseconds)
+                try await {{builtin.Task}}.sleep(nanoseconds: delayNanoseconds)
             }
             return try responses.removeFirst().get()
         }
@@ -769,7 +769,7 @@ import FoundationNetworking
         _ = try await auth.buildAuthorizationURL()
 
         async let exchange: Void = auth.exchangeCode("oidc-code")
-        try await Task.sleep(nanoseconds: 50_000_000)
+        try await {{builtin.Task}}.sleep(nanoseconds: 50_000_000)
         let url = try await auth.buildAuthorizationURL()
         try await exchange
 

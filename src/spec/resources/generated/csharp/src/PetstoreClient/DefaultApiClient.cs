@@ -382,7 +382,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
-    public Task<ApiHttpResponse> SendRequestAsync(
+    public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
@@ -393,7 +393,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
-    public Task<ApiHttpResponse> SendRequestAsync(
+    public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
@@ -405,7 +405,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
-    public Task<ApiHttpResponse> SendRequestAsync(
+    public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
@@ -563,13 +563,13 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
-    public Task<ApiHttpResponse> SendRequestAsync(
+    public global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
-        Func<Task<Dictionary<string, string>>>? refreshHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         CancellationToken cancellationToken
     )
     {
@@ -587,13 +587,13 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
-    public async Task<ApiHttpResponse> SendRequestAsync(
+    public async global::System.Threading.Tasks.Task<ApiHttpResponse> SendRequestAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
-        Func<Task<Dictionary<string, string>>>? refreshHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
         CancellationToken cancellationToken
@@ -657,13 +657,13 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         }
     }
 
-    private Task<ApiHttpResponse> SendCountedAsync(
+    private global::System.Threading.Tasks.Task<ApiHttpResponse> SendCountedAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
         bool noRedirect,
-        Func<Task<Dictionary<string, string>>>? refreshHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
         CancellationToken cancellationToken
@@ -701,12 +701,12 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     /// returns differs. <paramref name="discard"/> releases a retryable response
     /// that is not returned because another attempt follows.
     /// </summary>
-    private async Task<T> SendWithRetriesAsync<T>(
+    private async global::System.Threading.Tasks.Task<T> SendWithRetriesAsync<T>(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
-        Func<Task<Dictionary<string, string>>>? refreshHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
         Func<
@@ -714,7 +714,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             CancellationTokenSource?,
             AttemptState,
             CancellationToken,
-            Task<T>
+            global::System.Threading.Tasks.Task<T>
         > send,
         Func<T, int> statusOf,
         Func<T, ResponseHeaders> headersOf,
@@ -806,7 +806,9 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
 
             try
             {
-                await Task.Delay(delay, clock, timeoutToken).ConfigureAwait(false);
+                await global::System
+                    .Threading.Tasks.Task.Delay(delay, clock, timeoutToken)
+                    .ConfigureAwait(false);
             }
             catch (OperationCanceledException ex)
                 when (timeoutSource?.IsCancellationRequested == true)
@@ -842,7 +844,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     /// the body has been read as well; with
     /// <see cref="HttpCompletionOption.ResponseHeadersRead"/> it is still open.
     /// </summary>
-    private async Task<HttpResponseMessage> OpenResponseAsync(
+    private async global::System.Threading.Tasks.Task<HttpResponseMessage> OpenResponseAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
@@ -1303,7 +1305,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
         return response;
     }
 
-    private async Task<ApiHttpResponse> SendAttemptAsync(
+    private async global::System.Threading.Tasks.Task<ApiHttpResponse> SendAttemptAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
@@ -1474,7 +1476,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     /// <c>Content-Length</c> over the limit fails before anything is read, and a
     /// body that passes it drops the connection instead of draining the rest.
     /// </summary>
-    private static async Task<byte[]> ReadBoundedAsync(
+    private static async global::System.Threading.Tasks.Task<byte[]> ReadBoundedAsync(
         HttpResponseMessage response,
         long limit,
         CancellationToken cancellationToken
@@ -1573,12 +1575,12 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     }
 
     /// <inheritdoc/>
-    public async Task<ApiStreamResponse> SendStreamingAsync(
+    public async global::System.Threading.Tasks.Task<ApiStreamResponse> SendStreamingAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
         object? body,
-        Func<Task<Dictionary<string, string>>>? refreshHeaders,
+        Func<global::System.Threading.Tasks.Task<Dictionary<string, string>>>? refreshHeaders,
         int? timeout,
         int? maxRetries,
         int? idleTimeout,
@@ -1677,7 +1679,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
     /// buffered attempt, and the open body is handed back unread, decoded when the
     /// server compressed it.
     /// </summary>
-    private async Task<ApiStreamResponse> OpenStreamAttemptAsync(
+    private async global::System.Threading.Tasks.Task<ApiStreamResponse> OpenStreamAttemptAsync(
         string method,
         Uri url,
         Dictionary<string, string> headers,
@@ -2964,12 +2966,15 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
             _length = source.Length;
         }
 
-        protected override Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+        protected override global::System.Threading.Tasks.Task SerializeToStreamAsync(
+            Stream stream,
+            TransportContext? context
+        )
         {
             return SerializeToStreamAsync(stream, context, CancellationToken.None);
         }
 
-        protected override async Task SerializeToStreamAsync(
+        protected override async global::System.Threading.Tasks.Task SerializeToStreamAsync(
             Stream stream,
             TransportContext? context,
             CancellationToken cancellationToken
@@ -3027,7 +3032,7 @@ public sealed class DefaultApiClient : IApiClient, IDisposable
 
         public override int Read(Span<byte> buffer) => inner.Read(buffer);
 
-        public override Task<int> ReadAsync(
+        public override global::System.Threading.Tasks.Task<int> ReadAsync(
             byte[] buffer,
             int offset,
             int count,

@@ -747,6 +747,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     Boolean.parseBoolean(additionalProperties.get("generateTests").toString());
         }
         additionalProperties.put("generateTests", generateTests);
+        additionalProperties.put("builtin", builtinSpellings(Set.of()));
 
         if (additionalProperties.containsKey("generateUnitTests")) {
             generateUnitTests =
@@ -1127,6 +1128,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         registerAuthSupportingFiles();
         generatePerSchemeAuthenticators(openAPI);
         processServers(openAPI);
+        putShadowableBuiltinTypes(openAPI);
         if (generateTests) {
             writeTestFixtures();
         }
@@ -5377,6 +5379,63 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected Set<String> sdkOwnTypeNames() {
         return Set.of();
+    }
+
+    /**
+     * The built-in type names the SDK's own templates use that a model of the same name would
+     * shadow (issue #300), each mapped to the qualified spelling that always names the built-in,
+     * for example {@code Task} to {@code global::System.Threading.Tasks.Task}. A language overrides
+     * this; the default is empty. Templates print {@code {{builtin.<Name>}}}, which is computed once
+     * per run by {@link #putShadowableBuiltinTypes}: the plain name when no generated model has that
+     * name, the qualified spelling when one does. A template never decides between the two.
+     *
+     * @return the built-in simple name to its qualified spelling
+     */
+    protected Map<String, String> shadowableBuiltinTypes() {
+        return Map.of();
+    }
+
+    /**
+     * Whether {@code {{builtin.<Name>}}} always prints the qualified spelling, even when no model
+     * shadows the built-in. A language whose qualified form is a prefixed import (Dart's
+     * {@code import 'dart:io' as io}) cannot switch between the two spellings per file, so it
+     * overrides this to return {@code true}.
+     *
+     * @return {@code true} to print the qualified spelling unconditionally
+     */
+    protected boolean alwaysQualifyBuiltinTypes() {
+        return false;
+    }
+
+    /**
+     * Computes the {@code builtin} template map from {@link #shadowableBuiltinTypes()}: each built-in
+     * name maps to its plain name, or to its qualified spelling when a component schema's model name
+     * equals it (or always, see {@link #alwaysQualifyBuiltinTypes()}). Called once at the end of
+     * {@link #processOpenAPI}, when the component names are known.
+     */
+    private void putShadowableBuiltinTypes(OpenAPI openAPI) {
+        final Set<String> modelNames = new HashSet<>();
+        if (openAPI.getComponents() != null && openAPI.getComponents().getSchemas() != null) {
+            for (final String schemaName : openAPI.getComponents().getSchemas().keySet()) {
+                modelNames.add(toModelName(schemaName));
+            }
+        }
+        additionalProperties.put("builtin", builtinSpellings(modelNames));
+    }
+
+    /**
+     * The spelling each built-in name prints, given the model names of the run: the qualified form
+     * when a model has the name (or always, see {@link #alwaysQualifyBuiltinTypes()}), else the
+     * plain name. {@link #processOpts()} puts it with no models, so every template finds the key.
+     */
+    private Map<String, String> builtinSpellings(Set<String> modelNames) {
+        final Map<String, String> spelled = new TreeMap<>();
+        for (final Map.Entry<String, String> builtin : shadowableBuiltinTypes().entrySet()) {
+            final boolean qualified =
+                    alwaysQualifyBuiltinTypes() || modelNames.contains(builtin.getKey());
+            spelled.put(builtin.getKey(), qualified ? builtin.getValue() : builtin.getKey());
+        }
+        return spelled;
     }
 
     /** The shared type names, built on first use after {@link #processOpts()} and then reused. */

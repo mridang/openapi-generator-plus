@@ -15,7 +15,7 @@ public sealed class SchemeAuthenticatorTest
 {
     private const string Host = "https://api.example.com";
 
-    private static readonly Uri ExplicitUri = new("https://explicit.example.com/callback");
+    private static readonly {{builtin.Uri}} ExplicitUri = new("https://explicit.example.com/callback");
 
     private static string EnvValue(string field)
     {
@@ -80,16 +80,16 @@ public sealed class SchemeAuthenticatorTest
 
     private sealed class CapturingTokenClient : {{packageName}}.IApiClient
     {
-        public Uri? LastUrl { get; private set; }
+        public {{builtin.Uri}}? LastUrl { get; private set; }
 
         public string? LastBody { get; private set; }
 
-        public Task<{{packageName}}.ApiHttpResponse> SendRequestAsync(
-            string method, Uri url, Dictionary<string, string> headers, object? body)
+        public {{builtin.Task}}<{{packageName}}.ApiHttpResponse> SendRequestAsync(
+            string method, {{builtin.Uri}} url, Dictionary<string, string> headers, object? body)
         {
             LastUrl = url;
             LastBody = body?.ToString();
-            return Task.FromResult(new {{packageName}}.ApiHttpResponse(
+            return {{builtin.Task}}.FromResult(new {{packageName}}.ApiHttpResponse(
                 200,
                 "{\"access_token\":\"tok1\",\"expires_in\":3600}",
                 ResponseHeaders.Empty));
@@ -349,7 +349,7 @@ public sealed class SchemeAuthenticatorTest
         {
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields, {{className}}Variables[0], null), () =>
             {
-                var auth = new {{packageName}}.Auth.{{className}}(Host, _ => Task.FromResult("provided-token"));
+                var auth = new {{packageName}}.Auth.{{className}}(Host, _ => {{builtin.Task}}.FromResult("provided-token"));
                 Assert.NotNull(auth);
             });
         }
@@ -542,14 +542,14 @@ public sealed class SchemeAuthenticatorTest
 
     [Fact(DisplayName = "a scheme authenticator given a token provider uses it over the environment variable")]
     [Trait("bhv", "langcsharp064")]
-    public async Task ASchemeAuthenticatorGivenATokenProviderUsesItOverTheEnvironmentVariable()
+    public async {{builtin.Task}} ASchemeAuthenticatorGivenATokenProviderUsesItOverTheEnvironmentVariable()
     {
 {{#schemeAuthTests}}
 {{#isBearer}}
         {
             {{packageName}}.Auth.IAuthenticator? auth = null;
             WithEnvironment(Complete({{className}}Variables, {{className}}Fields), () =>
-                auth = new {{packageName}}.Auth.{{className}}(Host, _ => Task.FromResult("provided-token")));
+                auth = new {{packageName}}.Auth.{{className}}(Host, _ => {{builtin.Task}}.FromResult("provided-token")));
 
             Dictionary<string, string> headers = await auth!.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
 
@@ -657,7 +657,7 @@ public sealed class SchemeAuthenticatorTest
 
     [Fact(DisplayName = "{{className}} scheme wrapper sends the spec scopes and urls")]
     [Trait("bhv", "authoauthtwoauthcode020")]
-    public async Task {{className}}SchemeWrapperSendsTheSpecScopesAndUrls()
+    public async {{builtin.Task}} {{className}}SchemeWrapperSendsTheSpecScopesAndUrls()
     {
         var client = new CapturingTokenClient();
         var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
@@ -666,10 +666,10 @@ public sealed class SchemeAuthenticatorTest
         await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
 
         string[] scopes = {{{scopesLiteral}}};
-        Assert.Equal(new Uri("{{{tokenUrl}}}"), client.LastUrl);
+        Assert.Equal(new {{builtin.Uri}}("{{{tokenUrl}}}"), client.LastUrl);
         foreach (string scope in scopes)
         {
-            Assert.Contains(Uri.EscapeDataString(scope), client.LastBody!, StringComparison.Ordinal);
+            Assert.Contains({{builtin.Uri}}.EscapeDataString(scope), client.LastBody!, StringComparison.Ordinal);
         }
     }
 {{/isPasswordFlow}}
@@ -677,7 +677,7 @@ public sealed class SchemeAuthenticatorTest
 
     [Fact(DisplayName = "{{className}} scheme wrapper sends the spec scopes to the spec token url")]
     [Trait("bhv", "authoauthtwoclientcred009")]
-    public async Task {{className}}SchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
+    public async {{builtin.Task}} {{className}}SchemeWrapperSendsTheSpecScopesToTheSpecTokenUrl()
     {
         var client = new CapturingTokenClient();
         var auth = new {{packageName}}.Auth.OAuth.{{className}}(Host{{#envVars}}, {{field}}: {{#isUri}}ExplicitUri{{/isUri}}{{^isUri}}ExplicitValue("{{field}}"){{/isUri}}{{/envVars}});
@@ -686,10 +686,10 @@ public sealed class SchemeAuthenticatorTest
         await auth.GetAuthHeadersAsync(TestContext.Current.CancellationToken);
 
         string[] scopes = {{{scopesLiteral}}};
-        Assert.Equal(new Uri("{{{tokenUrl}}}"), client.LastUrl);
+        Assert.Equal(new {{builtin.Uri}}("{{{tokenUrl}}}"), client.LastUrl);
         foreach (string scope in scopes)
         {
-            Assert.Contains(Uri.EscapeDataString(scope), client.LastBody!, StringComparison.Ordinal);
+            Assert.Contains({{builtin.Uri}}.EscapeDataString(scope), client.LastBody!, StringComparison.Ordinal);
         }
     }
 {{/isClientCredentialsFlow}}
@@ -707,7 +707,7 @@ public sealed class SchemeAuthenticatorTest
         Assert.StartsWith("{{{authorizationUrl}}}", url, StringComparison.Ordinal);
         foreach (string scope in scopes)
         {
-            Assert.Contains(Uri.EscapeDataString(scope), url, StringComparison.Ordinal);
+            Assert.Contains({{builtin.Uri}}.EscapeDataString(scope), url, StringComparison.Ordinal);
         }
     }
 {{/isAuthorizationCodeFlow}}
@@ -725,7 +725,7 @@ public sealed class SchemeAuthenticatorTest
         Assert.StartsWith("{{{authorizationUrl}}}", url, StringComparison.Ordinal);
         foreach (string scope in scopes)
         {
-            Assert.Contains(Uri.EscapeDataString(scope), url, StringComparison.Ordinal);
+            Assert.Contains({{builtin.Uri}}.EscapeDataString(scope), url, StringComparison.Ordinal);
         }
     }
 {{/isImplicitFlow}}

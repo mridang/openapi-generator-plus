@@ -50,7 +50,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfCursor<TBody>(
         TCursor start,
-        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<TCursor, CancellationToken, {{builtin.Task}}<ApiResult<TBody>>> fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, TCursor> next,
         string requestPath,
@@ -77,7 +77,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfId<TBody>(
         TCursor start,
-        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<TCursor, CancellationToken, {{builtin.Task}}<ApiResult<TBody>>> fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, TCursor> next,
         Func<TBody, bool> hasMore,
@@ -106,7 +106,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfOffset<TBody>(
         TCursor start,
-        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<TCursor, CancellationToken, {{builtin.Task}}<ApiResult<TBody>>> fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, bool>? hasMore,
         Func<TCursor, int, TCursor> advance,
@@ -135,7 +135,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfPage<TBody>(
         TCursor start,
-        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<TCursor, CancellationToken, {{builtin.Task}}<ApiResult<TBody>>> fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, bool>? hasMore,
         Func<TCursor, int, TCursor> advance,
@@ -162,7 +162,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfNextUrl<TBody>(
         string baseUrl,
-        Func<string?, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<string?, CancellationToken, {{builtin.Task}}<ApiResult<TBody>>> fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, string?> next,
         string requestPath,
@@ -194,7 +194,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <returns>The paginator.</returns>
     internal static Paginator<T, TCursor> OfLink<TBody>(
         string baseUrl,
-        Func<string?, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<string?, CancellationToken, {{builtin.Task}}<ApiResult<TBody>>> fetch,
         Func<TBody, IEnumerable<T>?> items,
         string requestPath,
         CancellationToken cancellationToken
@@ -257,7 +257,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// </summary>
     private static async IAsyncEnumerable<Page<T, TCursor>> CursorPagesAsync<TBody>(
         TCursor start,
-        Func<TCursor, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<TCursor, CancellationToken, {{builtin.Task}}<ApiResult<TBody>>> fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<TBody, TCursor>? next,
         Func<TBody, bool>? hasMore,
@@ -306,7 +306,7 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     /// <summary>The pages of a list that is followed by a Link header or a next URL in the body.</summary>
     private static async IAsyncEnumerable<Page<T, TCursor>> LinkPagesAsync<TBody>(
         string baseUrl,
-        Func<string?, CancellationToken, Task<ApiResult<TBody>>> fetch,
+        Func<string?, CancellationToken, {{builtin.Task}}<ApiResult<TBody>>> fetch,
         Func<TBody, IEnumerable<T>?> items,
         Func<ApiResult<TBody>, string?> nextUrl,
         string requestPath,
@@ -369,15 +369,15 @@ public sealed class Paginator<T, TCursor> : IAsyncEnumerable<T>
     private static string Resolve(string baseUrl, string? current, string link, string requestPath)
     {
         if (
-            !Uri.TryCreate(baseUrl, UriKind.Absolute, out Uri? origin)
-            || !Uri.TryCreate(current ?? baseUrl, UriKind.Absolute, out Uri? read)
-            || !Uri.TryCreate(read, link.Trim(), out Uri? target)
+            !{{builtin.Uri}}.TryCreate(baseUrl, UriKind.Absolute, out {{builtin.Uri}}? origin)
+            || !{{builtin.Uri}}.TryCreate(current ?? baseUrl, UriKind.Absolute, out {{builtin.Uri}}? read)
+            || !{{builtin.Uri}}.TryCreate(read, link.Trim(), out {{builtin.Uri}}? target)
         )
         {
             throw new PaginationException("The next link is not a valid URI", requestPath);
         }
         bool web =
-            target.Scheme == Uri.UriSchemeHttp || target.Scheme == Uri.UriSchemeHttps;
+            target.Scheme == {{builtin.Uri}}.UriSchemeHttp || target.Scheme == {{builtin.Uri}}.UriSchemeHttps;
         if (
             !web
             || !string.Equals(origin.Scheme, target.Scheme, StringComparison.OrdinalIgnoreCase)

@@ -820,7 +820,7 @@ import Testing
     // from a Swift Task that is already cancelled throws CancellationError
     // and is never started, instead of an ApiError with status 0.
     let client = DefaultApiClient()
-    let task = Task { () -> ApiHttpResponse in
+    let task = _Concurrency.Task { () -> ApiHttpResponse in
       withUnsafeCurrentTask { $0?.cancel() }
       return try await client.sendRequest(
         method: "GET", url: "http://127.0.0.1:9/cancelled", headers: [:], body: nil)

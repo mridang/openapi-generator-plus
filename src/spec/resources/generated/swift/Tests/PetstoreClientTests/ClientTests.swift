@@ -182,7 +182,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     let transport = try TransportOptionsBuilder().session(session).build()
     let client = try Client(authenticator: authenticator, transportOptions: transport)
     client.close()
-    try await Task.sleep(nanoseconds: 200_000_000)
+    try await _Concurrency.Task.sleep(nanoseconds: 200_000_000)
     #expect(!probe.invalidated)
     session.invalidateAndCancel()
   }

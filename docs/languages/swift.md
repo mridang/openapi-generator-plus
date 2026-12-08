@@ -212,6 +212,7 @@ The generated test suite round-trips every model in the specification (D220). Ea
 - A security requirement that names several schemes together (for example a bearer token and an API key) sends the credentials of all of them, by decision D116. The client must hold every credential of the requirement; an alternative the client holds only in part is used only when no other alternative is complete. A requirement that names one scheme works as before.
 - The OpenID Connect authenticator sends a nonce and checks the claims of the `id_token` (nonce, issuer, audience, expiry), but it does not verify the token's signature, by decision D140. Signature checking can be added later without changing the public API, because the discovery document already names the provider's keys (`jwks_uri`).
 - A schema named like one of the SDK's own types, such as `ClientError`, `ConflictError` or the root error, is generated as the model `<Name>Model` (`ClientErrorModel`). The same name is used in all twelve SDKs (D253, #301). The wire name is unchanged.
+- A model named `Task` does not break the SDK's own code, which writes `_Concurrency.Task` (D254). Your own code that imports the models and writes `Task` gets the model, so write `_Concurrency.Task` there. `Data`, `URL` and `Date` are not yet written in a qualified form, so a model with one of those names would clash with Foundation in the SDK.
 
 ## Comparison
 

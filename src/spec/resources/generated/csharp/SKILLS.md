@@ -219,7 +219,7 @@ using PetstoreClient.Api.Options;
 
 public static class ErrorHandling
 {
-    public static async Task CreateAdoptionOrReportAsync(global::PetstoreClient.Client client, Adoption adoption, CreateAdoptionOptions? options)
+    public static async global::System.Threading.Tasks.Task CreateAdoptionOrReportAsync(global::PetstoreClient.Client client, Adoption adoption, CreateAdoptionOptions? options)
     {
         try
         {
@@ -347,11 +347,11 @@ using PetstoreClient.Api.Options;
 
 public static class Download
 {
-    public static async Task SaveToAsync(Client client, long petId, long documentId, DownloadPetDocumentOptions? options, string target)
+    public static async global::System.Threading.Tasks.Task SaveToAsync(Client client, long petId, long documentId, DownloadPetDocumentOptions? options, string target)
     {
         await using ByteStream stream = await client.Pet.DownloadPetDocumentAsync(petId, documentId, options);
         Console.WriteLine(stream.StatusCode);
-        await using FileStream file = File.Create(target);
+        await using FileStream file = global::System.IO.File.Create(target);
         await stream.CopyToAsync(file);
     }
 }
@@ -370,7 +370,7 @@ using PetstoreClient.Api.Options;
 
 public static class JsonLinesFeed
 {
-    public static async Task ReadAsync(Client client, ExportOrderLinesOptions? options)
+    public static async global::System.Threading.Tasks.Task ReadAsync(Client client, ExportOrderLinesOptions? options)
     {
         await using JsonLinesStream<Order> feed = await client.Store.ExportOrderLinesStreamAsync(options);
         await foreach (Order item in feed)
@@ -387,7 +387,7 @@ using PetstoreClient.Api.Options;
 
 public static class SseFeed
 {
-    public static async Task ReadAsync(Client client, WatchNoticesOptions? options)
+    public static async global::System.Threading.Tasks.Task ReadAsync(Client client, WatchNoticesOptions? options)
     {
         await using SseStream<string> feed = await client.Store.WatchNoticesStreamAsync(options);
         await foreach (ServerSentEvent<string> item in feed)
@@ -413,7 +413,7 @@ using PetstoreClient.Api.Options;
 
 public static class ListEverything
 {
-    public static async Task ReadAsync(Client client, ListPetCatalogOptions? options)
+    public static async global::System.Threading.Tasks.Task ReadAsync(Client client, ListPetCatalogOptions? options)
     {
         Paginator<Pet, string?> list = client.Pet.ListPetCatalogPagesAsync(options);
         await foreach (Pet item in list)

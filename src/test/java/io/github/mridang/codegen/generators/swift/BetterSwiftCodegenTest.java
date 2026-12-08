@@ -462,4 +462,9 @@ class BetterSwiftCodegenTest {
         modelsMap.setModels(List.of(modelMap));
         new BetterSwiftCodegen().postProcessAllModels(Map.of("Union", modelsMap));
     }
+
+    @Test
+    void taskIsQualifiedByItsConcurrencyModule() {
+        assertEquals(Map.of("Task", "_Concurrency.Task"), new BetterSwiftCodegen().shadowableBuiltinTypes());
+    }
 }

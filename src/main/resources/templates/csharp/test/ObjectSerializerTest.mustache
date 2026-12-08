@@ -1139,8 +1139,8 @@ public static class ObjectSerializerTest
         [Trait("bhv", "serialization049")]
         public void AURIFormatValueMustBeAbsoluteAndARelativeEmptyOrNonURIStringIsRefused()
         {
-            Assert.Equal(new Uri("https://example.com/a"), _serializer.Deserialize<Uri>("\"https://example.com/a\""));
-            Assert.Throws<SerializationException>(() => _serializer.Deserialize<Uri>("\"relative/path\""));
+            Assert.Equal(new {{builtin.Uri}}("https://example.com/a"), _serializer.Deserialize<{{builtin.Uri}}>("\"https://example.com/a\""));
+            Assert.Throws<SerializationException>(() => _serializer.Deserialize<{{builtin.Uri}}>("\"relative/path\""));
         }
 
         [Fact(DisplayName = "a property whose name begins with a digit reads and writes under its exact wire name")]
@@ -4049,12 +4049,12 @@ public static class ObjectSerializerTest
         private static string ModelSource(string name)
         {
             var dir = AppContext.BaseDirectory;
-            while (dir != null && !File.Exists(Path.Combine(dir, "src", "{{packageName}}", "Models", name + ".cs")))
+            while (dir != null && !{{builtin.File}}.Exists(Path.Combine(dir, "src", "{{packageName}}", "Models", name + ".cs")))
             {
                 dir = Path.GetDirectoryName(dir);
             }
             Assert.NotNull(dir);
-            return File.ReadAllText(Path.Combine(dir!, "src", "{{packageName}}", "Models", name + ".cs"));
+            return {{builtin.File}}.ReadAllText(Path.Combine(dir!, "src", "{{packageName}}", "Models", name + ".cs"));
         }
 
         [Fact(DisplayName = "a string enum member named by an array of names exposes that name and keeps its wire value")]

@@ -103,7 +103,7 @@ public class ChasmFixture : IAsyncLifetime
             .WithNetwork(_network)
             .Build();
         await _squid.StartAsync();
-        await Task.Delay(3000);
+        await global::System.Threading.Tasks.Task.Delay(3000);
 
         BaseUrl = $"http://{_chasm.Hostname}:{_chasm.GetMappedPublicPort(4010)}";
         HttpsBaseUrl = $"https://{_chasm.Hostname}:{_chasm.GetMappedPublicPort(8443)}";

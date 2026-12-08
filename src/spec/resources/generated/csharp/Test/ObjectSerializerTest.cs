@@ -4810,13 +4810,15 @@ public static class ObjectSerializerTest
             var dir = AppContext.BaseDirectory;
             while (
                 dir != null
-                && !File.Exists(Path.Combine(dir, "src", "PetstoreClient", "Models", name + ".cs"))
+                && !global::System.IO.File.Exists(
+                    Path.Combine(dir, "src", "PetstoreClient", "Models", name + ".cs")
+                )
             )
             {
                 dir = Path.GetDirectoryName(dir);
             }
             Assert.NotNull(dir);
-            return File.ReadAllText(
+            return global::System.IO.File.ReadAllText(
                 Path.Combine(dir!, "src", "PetstoreClient", "Models", name + ".cs")
             );
         }

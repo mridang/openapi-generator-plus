@@ -481,3 +481,5 @@ Arity rule: a JSON array of exactly N elements is required. A shorter or longer 
 Equality and hashing: a tuple is not `Hashable` and an optional tuple is not `Equatable`, so a model that holds one writes `==` (through `ObjectSerializer.sameTuple<N>`) and `hash(into:)` (each element) by hand instead of synthesising them.
 Limits: arities outside 2 to 8 have no helper, a tuple as a whole operation body or response, an array or map of tuples and a nullable tuple (read as optional, so an absent required key is accepted) are not wired yet.
 Test: `ObjectSerializerTests` (`testATuplePropertyIsWrittenAsAJsonArrayOfItsElementsAndReadsBackUnchanged`, `testATuplePropertyWhoseArrayIsNotExactlyItsArityIsRefused`).
+
+- **D254 (built-in names).** The templates write `{{builtin.Task}}` where they mean Swift concurrency `Task`. A model named `Task` prints `_Concurrency.Task` (the module-qualified name cannot be shadowed); otherwise `Task`. `BetterSwiftCodegen.shadowableBuiltinTypes()` is the list. `Data`, `URL` and `Date` are not in the list: no petstore model has those names, so they are not yet qualified.

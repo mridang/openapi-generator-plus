@@ -35,8 +35,8 @@ public sealed class BodySource
     private readonly SourceKind _kind;
     private readonly byte[]? _bytes;
     private readonly string? _path;
-    private readonly Func<Stream>? _factory;
-    private readonly Stream? _stream;
+    private readonly Func<{{builtin.Stream}}>? _factory;
+    private readonly {{builtin.Stream}}? _stream;
     private readonly long? _length;
     private int _taken;
 
@@ -44,8 +44,8 @@ public sealed class BodySource
         SourceKind kind,
         byte[]? bytes,
         string? path,
-        Func<Stream>? factory,
-        Stream? stream,
+        Func<{{builtin.Stream}}>? factory,
+        {{builtin.Stream}}? stream,
         long? length
     )
     {
@@ -85,7 +85,7 @@ public sealed class BodySource
     /// </summary>
     /// <param name="factory">Opens a fresh stream for every send.</param>
     /// <returns>The body.</returns>
-    public static BodySource FromFactory(Func<Stream> factory)
+    public static BodySource FromFactory(Func<{{builtin.Stream}}> factory)
     {
         ArgumentNullException.ThrowIfNull(factory);
         return new BodySource(SourceKind.Factory, null, null, factory, null, null);
@@ -99,7 +99,7 @@ public sealed class BodySource
     /// <param name="length">The number of bytes every stream holds, sent as <c>Content-Length</c>.</param>
     /// <returns>The body.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="length"/> is negative.</exception>
-    public static BodySource FromFactory(Func<Stream> factory, long length)
+    public static BodySource FromFactory(Func<{{builtin.Stream}}> factory, long length)
     {
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentOutOfRangeException.ThrowIfNegative(length);
@@ -112,7 +112,7 @@ public sealed class BodySource
     /// </summary>
     /// <param name="stream">The stream to send.</param>
     /// <returns>The body.</returns>
-    public static BodySource Once(Stream stream)
+    public static BodySource Once({{builtin.Stream}} stream)
     {
         ArgumentNullException.ThrowIfNull(stream);
         return new BodySource(SourceKind.Once, null, null, null, stream, null);
@@ -126,7 +126,7 @@ public sealed class BodySource
     /// <param name="length">The number of bytes the stream holds.</param>
     /// <returns>The body.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="length"/> is negative.</exception>
-    public static BodySource Once(Stream stream, long length)
+    public static BodySource Once({{builtin.Stream}} stream, long length)
     {
         ArgumentNullException.ThrowIfNull(stream);
         ArgumentOutOfRangeException.ThrowIfNegative(length);
@@ -171,7 +171,7 @@ public sealed class BodySource
     /// <returns>A stream over the content.</returns>
     /// <exception cref="IOException">A file cannot be opened or a factory returned nothing.</exception>
     /// <exception cref="InvalidOperationException">A single-use body is opened a second time.</exception>
-    public Stream Open()
+    public {{builtin.Stream}} Open()
     {
         switch (_kind)
         {
@@ -225,7 +225,7 @@ public sealed class BodySource
     /// A read-only view over a stream the caller owns: disposing it never reaches the inner
     /// stream, so the SDK cannot close what it did not open.
     /// </summary>
-    private sealed class CallerOwnedStream(Stream inner) : Stream
+    private sealed class CallerOwnedStream({{builtin.Stream}} inner) : {{builtin.Stream}}
     {
         public override bool CanRead => inner.CanRead;
         public override bool CanSeek => false;
@@ -239,7 +239,7 @@ public sealed class BodySource
         public override void Flush() { }
         public override int Read(byte[] buffer, int offset, int count) => inner.Read(buffer, offset, count);
         public override int Read(Span<byte> buffer) => inner.Read(buffer);
-        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        public override {{builtin.Task}}<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
             => inner.ReadAsync(buffer, offset, count, cancellationToken);
         public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
             => inner.ReadAsync(buffer, cancellationToken);

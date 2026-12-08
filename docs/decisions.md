@@ -403,6 +403,14 @@ Superseded by D214: the Go SDK decodes with the standard `encoding/json` again.
 
 **Consequences.** A clash used to break the build in Node, Swift, Go and Rust (#301). Now every reference, file name and import of such a model uses the suffixed name. A schema named like a type a language adds for its own support (such as a configuration class) is not yet renamed; only the shared set is reserved in all twelve SDKs.
 
+## D254: A built-in type a model would shadow is written in a form no model can take
+
+**Decision.** A model keeps its schema name in all twelve SDKs. Where the language has a type of the same name that the SDK itself uses (`Task` in C# and Swift, `File` in Dart), the SDK's own code writes the built-in in a spelling a model cannot shadow: C# writes `global::System.Threading.Tasks.Task` (and `global::System.IO.Stream`, `global::System.Uri`), Swift writes `_Concurrency.Task`, and Dart writes `io.File`. A built-in is written plain when no model has its name, so a spec without a clash generates the same code as before. Dart always writes `io.File`, because its `dart:io` import is prefixed `io` in every file that uses it.
+
+Java is decided separately. A schema named `File` is a model and is referenced as `File`, not as the stream a binary format maps to, and the SDK's own code writes `java.io.File` in full.
+
+**Consequences.** A model named `Task` made about 1,300 C# compile errors and broke Swift's concurrency code; a model named `File` clashed with `dart:io` in Dart, and in Java it was silently replaced by a stream (#300). Now the models keep their names and the SDKs build. Swift's `Data`, `URL` and `Date` and Dart's `Directory` and `Platform` are not in the list yet; no petstore model has those names.
+
 ## D169: Parameter, body, response and header examples are documented
 
 **Decision.** Every SDK documents, on the operation, the examples of its request body and of each 2xx response (the first media type of each: its `examples`, or else its single `example`) as `<Request body | Response NNN> example: <summary>`, the example's description and its value; a parameter's single `example` is documented like a named one; an example kept elsewhere (`externalValue`) is shown by its URL; a declared response header's example is documented on its field of the D168 headers type. node, dart and rust now document a parameter's examples on the Options field as the other nine do. The lines sit with the operation's other trailing documentation (before the tags in javadoc, KDoc, JSDoc and PHPDoc, where prose after a tag joins it); the `WithHttpInfo` variants that carry no parameter documentation carry none of it either. Values are written as compact JSON through each language's existing doc-comment escaping (#64).

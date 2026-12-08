@@ -44,7 +44,7 @@ public sealed class OAuth2TokenManager
     ];
 
     private readonly object _stateLock = new();
-    private Task<string>? _inflightRefresh;
+    private {{builtin.Task}}<string>? _inflightRefresh;
     private IApiClient? _apiClient;
     private System.TimeProvider _timeProvider = System.TimeProvider.System;
     /* The access token and the instant it goes stale live in one immutable
@@ -84,8 +84,8 @@ public sealed class OAuth2TokenManager
         _stopped = true;
     }
 
-    private static Task<string> StoppedTask() =>
-        Task.FromException<string>(new OAuth2TokenException("The token manager has been stopped."));
+    private static {{builtin.Task}}<string> StoppedTask() =>
+        {{builtin.Task}}.FromException<string>(new OAuth2TokenException("The token manager has been stopped."));
 
     /// <summary>
     /// Returns a valid access token, fetching or refreshing as necessary.
@@ -115,11 +115,11 @@ public sealed class OAuth2TokenManager
     /// refresh_token grant exactly one POST is made.
     /// </remarks>
     /// <exception cref="InvalidOperationException">If no API client has been injected or token fetch fails.</exception>
-    public Task<string> GetAccessTokenAsync(
-        Uri tokenUrl,
+    public {{builtin.Task}}<string> GetAccessTokenAsync(
+        {{builtin.Uri}} tokenUrl,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders = null,
-        Uri? refreshUrl = null,
+        {{builtin.Uri}}? refreshUrl = null,
         CancellationToken cancellationToken = default
     )
     {
@@ -132,16 +132,16 @@ public sealed class OAuth2TokenManager
         TokenSnapshot? cached = _snapshot;
         if (cached is not null && cached.IsFresh(_timeProvider))
         {
-            return Task.FromResult(cached.AccessToken);
+            return {{builtin.Task}}.FromResult(cached.AccessToken);
         }
 
-        Task<string> task;
+        {{builtin.Task}}<string> task;
         lock (_stateLock)
         {
             cached = _snapshot;
             if (cached is not null && cached.IsFresh(_timeProvider))
             {
-                return Task.FromResult(cached.AccessToken);
+                return {{builtin.Task}}.FromResult(cached.AccessToken);
             }
 
             task = _inflightRefresh ??= RefreshOrFetchAsync(
@@ -176,8 +176,8 @@ public sealed class OAuth2TokenManager
     /// </param>
     /// <param name="cancellationToken">Cancels the token request this call starts.</param>
     /// <returns>The new access token.</returns>
-    public Task<string> ExchangeAsync(
-        Uri tokenUrl,
+    public {{builtin.Task}}<string> ExchangeAsync(
+        {{builtin.Uri}} tokenUrl,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders = null,
         Action<string?>? idTokenCheck = null,
@@ -190,7 +190,7 @@ public sealed class OAuth2TokenManager
             return StoppedTask();
         }
 
-        Task<string> task;
+        {{builtin.Task}}<string> task;
         lock (_stateLock)
         {
             task = ExchangeAfterAsync(_inflightRefresh, tokenUrl, parameters, extraHeaders, idTokenCheck, cancellationToken);
@@ -200,9 +200,9 @@ public sealed class OAuth2TokenManager
         return AwaitAndClearAsync(task);
     }
 
-    private async Task<string> ExchangeAfterAsync(
-        Task<string>? previous,
-        Uri tokenUrl,
+    private async {{builtin.Task}}<string> ExchangeAfterAsync(
+        {{builtin.Task}}<string>? previous,
+        {{builtin.Uri}} tokenUrl,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders,
         Action<string?>? idTokenCheck,
@@ -242,7 +242,7 @@ public sealed class OAuth2TokenManager
         }
     }
 
-    private async Task<string> AwaitAndClearAsync(Task<string> task)
+    private async {{builtin.Task}}<string> AwaitAndClearAsync({{builtin.Task}}<string> task)
     {
         try
         {
@@ -260,9 +260,9 @@ public sealed class OAuth2TokenManager
         }
     }
 
-    private async Task<string> RefreshOrFetchAsync(
-        Uri tokenUrl,
-        Uri refreshUrl,
+    private async {{builtin.Task}}<string> RefreshOrFetchAsync(
+        {{builtin.Uri}} tokenUrl,
+        {{builtin.Uri}} refreshUrl,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders,
         CancellationToken cancellationToken
@@ -345,8 +345,8 @@ public sealed class OAuth2TokenManager
     /// <param name="parameters">The request parameters (client_id, scope).</param>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The body of the 2xx answer.</returns>
-    internal Task<string> PostDeviceAuthorizationAsync(
-        Uri url,
+    internal {{builtin.Task}}<string> PostDeviceAuthorizationAsync(
+        {{builtin.Uri}} url,
         Dictionary<string, string> parameters,
         CancellationToken cancellationToken
     )
@@ -360,8 +360,8 @@ public sealed class OAuth2TokenManager
     }
 
     /* POSTs a form-encoded OAuth2 request; a non-2xx answer is an OAuth2ServerException. */
-    private async Task<string> PostFormAsync(
-        Uri url,
+    private async {{builtin.Task}}<string> PostFormAsync(
+        {{builtin.Uri}} url,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders,
         CancellationToken cancellationToken
@@ -382,9 +382,9 @@ public sealed class OAuth2TokenManager
                 .OrderBy(p => TokenBodyRank(p.Key))
                 .ThenBy(p => p.Key, StringComparer.Ordinal)
                 .Select(p =>
-                    Uri.EscapeDataString(p.Key).Replace("%20", "+", StringComparison.Ordinal)
+                    {{builtin.Uri}}.EscapeDataString(p.Key).Replace("%20", "+", StringComparison.Ordinal)
                     + "="
-                    + Uri.EscapeDataString(p.Value).Replace("%20", "+", StringComparison.Ordinal)
+                    + {{builtin.Uri}}.EscapeDataString(p.Value).Replace("%20", "+", StringComparison.Ordinal)
                 )
         );
 
@@ -437,8 +437,8 @@ public sealed class OAuth2TokenManager
         return response.Body;
     }
 
-    private async Task<string> FetchTokenAsync(
-        Uri tokenUrl,
+    private async {{builtin.Task}}<string> FetchTokenAsync(
+        {{builtin.Uri}} tokenUrl,
         Dictionary<string, string> parameters,
         Dictionary<string, string>? extraHeaders,
         CancellationToken cancellationToken
