@@ -761,6 +761,16 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
+     * A Swift property named like its struct or class compiles as a declaration, but a reference to the
+     * type inside its own body then resolves to the property (issue #308), so the property is renamed
+     * with the {@code Value} suffix and keeps its wire name.
+     */
+    @Override
+    protected boolean memberMayShareTypeName() {
+        return false;
+    }
+
+    /**
      * Flags a property whose type can transitively reach its enclosing model —
      * a direct self-reference (a tree node whose {@code child} is another node)
      * or mutual recursion (Department -> Employee -> Department). A Swift struct

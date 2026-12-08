@@ -41,6 +41,12 @@ class BetterSwiftCodegenTest {
 
     /* Security mints an options argument, which must come after the server. */
     @Test
+  @DisplayName("a property may not share the name of its model (#308)")
+  void memberMayNotShareItsTypeName() {
+    assertFalse(new BetterSwiftCodegen().memberMayShareTypeName());
+  }
+
+  @Test
     void serverComesBeforeOptions() {
         final List<Map<String, Object>> in = List.of(arg("path"), arg("options"), arg("server"));
         assertEquals(

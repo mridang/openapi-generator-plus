@@ -641,9 +641,9 @@ import Testing
       "ReserveStockResponse", "ReservedWordFields", "ReservedWordRequired", "RetentionLength",
       "Roster", "Sensors", "Separator", "SetPetAvatarRequest", "SetPetAvatarThumbnailRequest",
       "Shape", "Shipment", "Sparse", "Square", "Stage", "StateConflict", "StockItem", "StrictTag",
-      "Subscription", "Surgery", "Swatch", "Tag", "Tally", "Task", "Tier", "TreatmentChoice",
-      "TreatmentRecord", "TreeNode", "Truck", "UnexpectedFailure", "UpstreamFailure", "Vehicle",
-      "WetFood", "WireNameShapes",
+      "Subscription", "Surgery", "Swatch", "Tag", "Tally", "Task", "Tier", "Token",
+      "TreatmentChoice", "TreatmentRecord", "TreeNode", "Truck", "UnexpectedFailure",
+      "UpstreamFailure", "Vehicle", "WetFood", "WireNameShapes",
     ]
     for name in ["README.md", "SKILLS.md"] {
       for fence in swiftFences(try rootFile(name)) {

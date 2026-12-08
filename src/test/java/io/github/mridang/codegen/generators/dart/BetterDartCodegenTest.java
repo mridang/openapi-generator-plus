@@ -40,6 +40,12 @@ import org.openapitools.codegen.CodegenProperty;
 class BetterDartCodegenTest {
 
   @Test
+  @DisplayName("a property may not share the name of its model (#308)")
+  void memberMayNotShareItsTypeName() {
+    assertThat(new BetterDartCodegen().memberMayShareTypeName()).isFalse();
+  }
+
+  @Test
   void escapesQuoteDollarAndBackslashInAnApiKeyName() {
     assertThat(BetterDartCodegen.escapeDartString("X-Api'Key$ident\\x"))
         .isEqualTo("X-Api\\'Key\\$ident\\\\x");

@@ -247,6 +247,16 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return false;
     }
 
+    /**
+     * C# forbids a member with the name of its enclosing type (CS0542), so a property {@code AccessToken}
+     * in the class {@code AccessToken} is renamed {@code AccessTokenValue} (issue #308). The wire name
+     * stays on {@code [JsonPropertyName]}.
+     */
+    @Override
+    protected boolean memberMayShareTypeName() {
+        return false;
+    }
+
     /** Visual Basic keywords, lowercased, that CA1716 rejects as an interface member name. */
     private static final Set<String> CA1716_KEYWORDS =
             loadReservedWords("/reserved-words/csharp-ca1716.txt");

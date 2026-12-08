@@ -472,6 +472,37 @@ class AbstractBetterCodegenTest {
   }
 
   @Test
+  @DisplayName("a property named like its model takes the Value suffix where the language forbids it")
+  void propertyNamedLikeItsModelIsRenamedWhereForbidden() {
+    final Schema<?> token = new Schema<>().type("object");
+    token.addProperty("access_token", new StringSchema());
+    token.addRequiredItem("access_token");
+    final CodegenModel model = codegen("csharp").fromModel("AccessToken", token);
+    final CodegenProperty property = model.vars.get(0);
+
+    assertEquals("AccessTokenValue", property.name);
+    assertEquals("accessTokenValue", property.nameInCamelCase);
+    assertEquals("access_token", property.baseName);
+    assertEquals(List.of("AccessTokenValue"),
+        model.requiredVars.stream().map(v -> v.name).collect(Collectors.toList()));
+    assertEquals(List.of("AccessTokenValue"),
+        model.allVars.stream().map(v -> v.name).collect(Collectors.toList()));
+  }
+
+  @Test
+  @DisplayName("a language that allows a property named like its model keeps the name")
+  void propertyNamedLikeItsModelIsKeptWhereAllowed() {
+    final Schema<?> token = new Schema<>().type("object");
+    token.addProperty("access_token", new StringSchema());
+    final AbstractBetterCodegen go = codegen("go");
+    final CodegenProperty property = go.fromModel("AccessToken", token).vars.get(0);
+
+    assertTrue(go.memberMayShareTypeName());
+    assertEquals("AccessToken", property.name);
+    assertEquals("access_token", property.baseName);
+  }
+
+  @Test
   @DisplayName("a model whose name is not an SDK type name keeps its name in every language")
   void unrelatedModelNamesAreUnchangedInEveryLanguage() {
     for (final String language : CODEGENS.keySet()) {

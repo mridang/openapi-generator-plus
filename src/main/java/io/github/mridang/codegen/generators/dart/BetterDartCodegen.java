@@ -77,6 +77,16 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return true;
     }
 
+    /**
+     * The Dart analyzer rejects a member named like its enclosing class (MEMBER_WITH_CLASS_NAME, issue
+     * #308), so a property {@code AccessToken} in the class {@code AccessToken} is renamed
+     * {@code AccessTokenValue} and keeps its wire name.
+     */
+    @Override
+    protected boolean memberMayShareTypeName() {
+        return false;
+    }
+
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterDartCodegen.class);
 
     /** D168: the ResponseHeaders classes written so far, exported from the package barrel. */
