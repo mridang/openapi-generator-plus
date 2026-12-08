@@ -8,6 +8,7 @@ The spec and every generated SDK stay in a fresh temporary directory whose path 
 To add a spec, create a directory named with one lowercase word, such as `stripe`, and put the raw URL of the document on the first line of `spec.url`.
 Add a `README.md` of five lines or fewer saying what the spec is, its licence and what it stresses.
 Specs are downloaded at run time and never committed, because most are licensed and all of them change.
+The two shape matrices, `matrix` (OpenAPI 3.1) and `matrix32` (OpenAPI 3.2), have no spec.url: run.sh generates each one locally with ShapeMatrixGenerator, from the grammar catalogues it derives its rows from.
 A generator failure on a spec is recorded in that directory's `FINDINGS.md` (language, symptom, first error lines), not fixed in the generator from the benchmark.
 
 Planned next specs, each to be added as its own directory when it is run:
