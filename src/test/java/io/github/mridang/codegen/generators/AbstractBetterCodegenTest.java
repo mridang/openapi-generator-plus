@@ -3651,4 +3651,22 @@ class AbstractBetterCodegenTest {
         .map(member -> String.valueOf(member.get("value")))
         .collect(Collectors.toList());
   }
+
+    @Test
+    @DisplayName("a classic discriminated base becomes a union with typed, named variants")
+    void aClassicBaseBecomesAUnionWithNamedVariants() {
+        final org.openapitools.codegen.CodegenModel base = new org.openapitools.codegen.CodegenModel();
+        base.vendorExtensions.put("x-allof-base", true);
+        base.discriminator = new org.openapitools.codegen.CodegenDiscriminator();
+        base.discriminator.setMappedModels(new java.util.LinkedHashSet<>(List.of(
+                new org.openapitools.codegen.CodegenDiscriminator.MappedModel("car", "Car"),
+                new org.openapitools.codegen.CodegenDiscriminator.MappedModel("truck", "Truck"))));
+        new BetterGoCodegen().realiseClassicBaseAsUnion(base);
+        assertEquals(List.of("Car", "Truck"), new ArrayList<>(base.oneOf));
+        assertEquals(
+                List.of("Car", "Truck"),
+                base.getComposedSchemas().getOneOf().stream()
+                        .map(v -> (String) v.vendorExtensions.get("variantName"))
+                        .collect(Collectors.toList()));
+    }
 }

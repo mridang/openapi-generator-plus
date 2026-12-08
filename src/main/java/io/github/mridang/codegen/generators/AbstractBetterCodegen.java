@@ -6742,6 +6742,36 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Turns a classic discriminated base (an object with a discriminator mapping, marked {@code
+     * x-allof-base}) into a union of its mapped subtypes, for the languages whose structs cannot
+     * be subclassed (Go, Rust, Swift). The subtypes become both the {@code oneOf} set and the
+     * typed {@code composedSchemas.oneOf} variants, in mapping order, and the variants are named
+     * by the shared walker, so a union template sees the same shape it gets for a real oneOf.
+     *
+     * @param base the model to realise; any other model is left alone
+     */
+    protected void realiseClassicBaseAsUnion(final CodegenModel base) {
+        if (!Boolean.TRUE.equals(base.vendorExtensions.get("x-allof-base"))
+                || base.discriminator == null
+                || base.discriminator.getMappedModels() == null) {
+            return;
+        }
+        final Set<String> variants = new LinkedHashSet<>();
+        final List<CodegenProperty> typed = new ArrayList<>();
+        for (final CodegenDiscriminator.MappedModel mapped : base.discriminator.getMappedModels()) {
+            if (variants.add(mapped.getModelName())) {
+                final CodegenProperty variant = new CodegenProperty();
+                variant.dataType = mapped.getModelName();
+                typed.add(variant);
+            }
+        }
+        base.oneOf = variants;
+        base.setComposedSchemas(
+                new org.openapitools.codegen.CodegenComposedSchemas(List.of(), typed, List.of(), null));
+        nameUnionVariants(base);
+    }
+
+    /**
      * Names the variants of one composed model (#299). Every oneOf variant and then every anyOf
      * variant gets {@code variantName} in its {@code vendorExtensions}; two variants that would
      * share a name get a numeric suffix from 2, in declaration order ({@code String}, {@code

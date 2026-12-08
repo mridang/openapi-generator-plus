@@ -1868,14 +1868,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                     modelsMap.put("hasDurationImport", true);
                 }
                 markDecimalFields(modelsMap, model);
-                if (Boolean.TRUE.equals(model.vendorExtensions.get("x-allof-base"))) {
-                    final Set<String> variants = new LinkedHashSet<>();
-                    for (final CodegenDiscriminator.MappedModel mapped :
-                            model.discriminator.getMappedModels()) {
-                        variants.add(mapped.getModelName());
-                    }
-                    model.oneOf = variants;
-                }
+                realiseClassicBaseAsUnion(model);
                 markDecodeFields(modelMap, model);
             }
         }

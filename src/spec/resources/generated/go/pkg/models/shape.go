@@ -39,6 +39,40 @@ func NewShape(actualInstance any) Shape {
 	return Shape{value: actualInstance}
 }
 
+// NewCircleShape builds the union from a Circle variant.
+func NewCircleShape(value Circle) Shape {
+	return Shape{value: value}
+}
+
+// AsCircle returns the Circle variant, and false when the union holds another one.
+func (o Shape) AsCircle() (Circle, bool) {
+	value, ok := o.value.(Circle)
+	return value, ok
+}
+
+// IsCircle reports whether the union holds a Circle variant.
+func (o Shape) IsCircle() bool {
+	_, ok := o.value.(Circle)
+	return ok
+}
+
+// NewSquareShape builds the union from a Square variant.
+func NewSquareShape(value Square) Shape {
+	return Shape{value: value}
+}
+
+// AsSquare returns the Square variant, and false when the union holds another one.
+func (o Shape) AsSquare() (Square, bool) {
+	value, ok := o.value.(Square)
+	return value, ok
+}
+
+// IsSquare reports whether the union holds a Square variant.
+func (o Shape) IsSquare() bool {
+	_, ok := o.value.(Square)
+	return ok
+}
+
 // MarshalJSON implements the json.Marshaler interface. A value that is not one
 // of the declared variants is rejected rather than sent.
 func (o Shape) MarshalJSON() ([]byte, error) {

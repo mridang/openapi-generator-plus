@@ -1871,22 +1871,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
         }
     }
 
-    private void realiseClassicBaseAsUnion(final CodegenModel base) {
-        final Set<String> variants = new LinkedHashSet<>();
-        final List<CodegenProperty> typed = new ArrayList<>();
-        for (final CodegenDiscriminator.MappedModel mapped : base.discriminator.getMappedModels()) {
-            if (variants.add(mapped.getModelName())) {
-                final CodegenProperty variant = new CodegenProperty();
-                variant.dataType = mapped.getModelName();
-                typed.add(variant);
-            }
-        }
-        base.oneOf = variants;
-        base.setComposedSchemas(new CodegenComposedSchemas(List.of(), typed, List.of(), null));
-        // The shared walker ran before this rebuild, so name the new variants here (#299).
-        nameUnionVariants(base);
-    }
-
     /**
      * The Swift spelling of a union variant's base name (#299): the variant type with every
      * non-letter and non-digit dropped and each word capitalised, so {@code Reservation} stays
