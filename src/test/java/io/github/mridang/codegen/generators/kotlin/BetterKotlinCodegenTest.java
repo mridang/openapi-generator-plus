@@ -497,6 +497,15 @@ class BetterKotlinCodegenTest {
         assertTrue(template.contains("import {{modelPackage}}.{{classname}}"));
     }
 
+    /* A wrapper that retained several variants is written whole by its own serializer; unwrapping it keeps one variant and drops the rest. */
+    @Test
+    void aWrapperThatRetainedSeveralVariantsIsNotUnwrappedBeforeItIsWritten() throws IOException {
+        final String template = Files.readString(Path.of("src/main/resources/templates/kotlin/object_serializer.mustache"));
+        assertTrue(template.contains("getMatchedInstances"));
+        assertTrue(template.contains("val unwrapped = if (retainsSeveralVariants(obj)) obj else try {"));
+        assertTrue(template.contains("if (retainsSeveralVariants(value)) value else try {"));
+    }
+
     /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
     private static final class MultiFlowRenderer extends BetterKotlinCodegen {
         java.util.List<String> renderEachFlow(String schemeId, io.swagger.v3.oas.models.security.SecurityScheme scheme) {
