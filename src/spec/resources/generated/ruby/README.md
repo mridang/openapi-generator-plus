@@ -144,6 +144,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watch_notices` | `GET /store/notices` | none |
 | `watch_order_envelopes` | `GET /store/orders/envelopes` | none |
 | `watch_orders` | `GET /store/orders/events` | none |
+| `get_current_task` | `GET /tasks/current` | none |
 
 ### Security schemes
 

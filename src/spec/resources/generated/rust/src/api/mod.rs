@@ -11,4 +11,6 @@ mod problems_api;
 pub use problems_api::*;
 mod store_api;
 pub use store_api::*;
+mod tasks_api;
+pub use tasks_api::*;
 pub mod options;

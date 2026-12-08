@@ -821,6 +821,8 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("RegisterPetWebhookWithHttpInfoAsync", PetListed);
         Assert.Contains("SchedulePetReminderAsync", PetListed);
         Assert.Contains("SchedulePetReminderWithHttpInfoAsync", PetListed);
+        Assert.Contains("SearchPetsByOwnerAsync", PetListed);
+        Assert.Contains("SearchPetsByOwnerWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetAvatarAsync", PetListed);
         Assert.Contains("SetPetAvatarWithHttpInfoAsync", PetListed);
         Assert.Contains("SetPetAvatarJpegAsync", PetListed);

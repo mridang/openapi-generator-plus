@@ -54,6 +54,7 @@ import com.example.petstore.api.options.ReadPetAsMachineOptions;
 import com.example.petstore.api.options.RecordPetCatalogEntryOptions;
 import com.example.petstore.api.options.RegisterPetWebhookOptions;
 import com.example.petstore.api.options.SchedulePetReminderOptions;
+import com.example.petstore.api.options.SearchPetsByOwnerOptions;
 import com.example.petstore.api.options.SetPetAvatarJpegOptions;
 import com.example.petstore.api.options.SetPetAvatarOptions;
 import com.example.petstore.api.options.SetPetAvatarPngOptions;
@@ -2309,6 +2310,39 @@ public interface PetApiInterface {
    */
   ApiResult<Void> schedulePetReminderWithHttpInfo(
       Long petId, SchedulePetReminderOptions options, @Nullable PetLabel petLabel);
+
+  /**
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is
+   * paged
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code PetNotePage}
+   * @throws ApiException if fails to make API call
+   */
+  PetNotePage searchPetsByOwner(SearchPetsByOwnerOptions options);
+
+  /**
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is
+   * paged
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code PetNotePage}
+   * @throws ApiException if fails to make API call
+   */
+  ApiResult<PetNotePage> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options);
+
+  /**
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is
+   * paged
+   *
+   * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
+   * item or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link #searchPetsByOwnerWithHttpInfo}, with the same options on each page.
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the paginator over the items
+   */
+  Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options);
 
   /**
    * Set the pet's profile photo

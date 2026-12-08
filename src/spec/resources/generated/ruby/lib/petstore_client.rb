@@ -259,6 +259,7 @@ require 'petstore/client/api/health_api'
 require 'petstore/client/api/pet_api'
 require 'petstore/client/api/problems_api'
 require 'petstore/client/api/store_api'
+require 'petstore/client/api/tasks_api'
 
 # Options
 require 'petstore/client/api/options/create_adoption_options'
@@ -361,3 +362,4 @@ require 'petstore/client/api/options/get_memo_response_headers'
 require 'petstore/client/api/options/head_memo_response_headers'
 require 'petstore/client/api/options/options_memo_response_headers'
 require 'petstore/client/api/options/patch_memo_response_headers'
+require 'petstore/client/api/options/get_current_task_options'

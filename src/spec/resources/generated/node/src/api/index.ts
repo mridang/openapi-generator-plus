@@ -13,4 +13,5 @@ export * from "./health-api.js";
 export * from "./pet-api.js";
 export * from "./problems-api.js";
 export * from "./store-api.js";
+export * from "./tasks-api.js";
 export * from "./options/index.js";

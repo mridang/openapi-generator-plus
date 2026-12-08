@@ -47,6 +47,8 @@ public final class Client: ClientProtocol, Sendable {
   public let problems: ProblemsApi
   /// API operations for the StoreApi group.
   public let store: StoreApi
+  /// API operations for the TasksApi group.
+  public let tasks: TasksApi
 
   /// Creates a new client with the given authenticator and transport options.
   ///
@@ -234,6 +236,9 @@ public final class Client: ClientProtocol, Sendable {
       apiClient: apiClient, config: config, authenticator: authenticator,
       schemeAuthenticators: schemes)
     self.store = StoreApi(
+      apiClient: apiClient, config: config, authenticator: authenticator,
+      schemeAuthenticators: schemes)
+    self.tasks = TasksApi(
       apiClient: apiClient, config: config, authenticator: authenticator,
       schemeAuthenticators: schemes)
   }

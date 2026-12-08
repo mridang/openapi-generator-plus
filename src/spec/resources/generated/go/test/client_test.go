@@ -161,6 +161,9 @@ func TestClient_ApiGroupsAreAccessible(t *testing.T) {
 	if client.Store == nil {
 		t.Fatal("expected non-nil API group field")
 	}
+	if client.Tasks == nil {
+		t.Fatal("expected non-nil API group field")
+	}
 }
 
 // client-subapi-accessor-short-name: sub-API accessors are exposed under the
@@ -462,7 +465,7 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 	}
 	var _ petstore.PetApiInterface = (*petstore.PetApi)(nil)
 	groupPetApi := reflect.TypeOf((*petstore.PetApiInterface)(nil)).Elem()
-	for _, name := range []string{"AddPet", "AddPetWithHTTPInfo", "AddPetLabel", "AddPetLabelWithHTTPInfo", "AddPetLabelForm", "AddPetLabelFormWithHTTPInfo", "AddPetPhotos", "AddPetPhotosWithHTTPInfo", "AddPetTreatment", "AddPetTreatmentWithHTTPInfo", "AppendPetNote", "AppendPetNoteWithHTTPInfo", "AttachPetFiles", "AttachPetFilesWithHTTPInfo", "CreateAdoption", "CreateAdoptionWithHTTPInfo", "DeletePet", "DeletePetWithHTTPInfo", "DownloadPetDocument", "DownloadPetDocumentWithHTTPInfo", "FindPetsBornOn", "FindPetsBornOnWithHTTPInfo", "FindPetsByStatus", "FindPetsByStatusWithHTTPInfo", "GetExternalPetInfo", "GetExternalPetInfoWithHTTPInfo", "GetMultiServerPetInfo", "GetMultiServerPetInfoWithHTTPInfo", "GetPetAvatar", "GetPetAvatarWithHTTPInfo", "GetPetAvatarThumbnail", "GetPetAvatarThumbnailWithHTTPInfo", "GetPetById", "GetPetByIdWithHTTPInfo", "GetPetByName", "GetPetByNameWithHTTPInfo", "GetPetByNote", "GetPetByNoteWithHTTPInfo", "GetPetPassport", "GetPetPassportWithHTTPInfo", "GetPetPhoto", "GetPetPhotoWithHTTPInfo", "GetPetSummary", "GetPetSummaryWithHTTPInfo", "GetPetTag", "GetPetTagWithHTTPInfo", "GetStagingPetInfo", "GetStagingPetInfoWithHTTPInfo", "ListPetArchive", "ListPetArchiveWithHTTPInfo", "ListPetCatalog", "ListPetCatalogWithHTTPInfo", "ListPetEvents", "ListPetEventsWithHTTPInfo", "ListPetFeed", "ListPetFeedWithHTTPInfo", "ListPetMatches", "ListPetMatchesWithHTTPInfo", "ListPetNextUrl", "ListPetNextUrlWithHTTPInfo", "ListPetNotes", "ListPetNotesWithHTTPInfo", "ListPetOffsets", "ListPetOffsetsWithHTTPInfo", "ListPetPageNumbers", "ListPetPageNumbersWithHTTPInfo", "ListPetsAfter", "ListPetsAfterWithHTTPInfo", "PostNote", "PostNoteWithHTTPInfo", "PostNoteXml", "PostNoteXmlWithHTTPInfo", "ReadPetAsMachine", "ReadPetAsMachineWithHTTPInfo", "RecordPetCatalogEntry", "RecordPetCatalogEntryWithHTTPInfo", "RegisterPetWebhook", "RegisterPetWebhookWithHTTPInfo", "SchedulePetReminder", "SchedulePetReminderWithHTTPInfo", "SetPetAvatar", "SetPetAvatarWithHTTPInfo", "SetPetAvatarJpeg", "SetPetAvatarJpegWithHTTPInfo", "SetPetAvatarPng", "SetPetAvatarPngWithHTTPInfo", "SetPetAvatarThumbnail", "SetPetAvatarThumbnailWithHTTPInfo", "SetPetPreferences", "SetPetPreferencesWithHTTPInfo", "UpdatePet", "UpdatePetWithHTTPInfo", "UploadPetCertificate", "UploadPetCertificateWithHTTPInfo", "UploadPetDocument", "UploadPetDocumentWithHTTPInfo", "UploadPetDocumentOctet", "UploadPetDocumentOctetWithHTTPInfo", "UploadPetScan", "UploadPetScanWithHTTPInfo"} {
+	for _, name := range []string{"AddPet", "AddPetWithHTTPInfo", "AddPetLabel", "AddPetLabelWithHTTPInfo", "AddPetLabelForm", "AddPetLabelFormWithHTTPInfo", "AddPetPhotos", "AddPetPhotosWithHTTPInfo", "AddPetTreatment", "AddPetTreatmentWithHTTPInfo", "AppendPetNote", "AppendPetNoteWithHTTPInfo", "AttachPetFiles", "AttachPetFilesWithHTTPInfo", "CreateAdoption", "CreateAdoptionWithHTTPInfo", "DeletePet", "DeletePetWithHTTPInfo", "DownloadPetDocument", "DownloadPetDocumentWithHTTPInfo", "FindPetsBornOn", "FindPetsBornOnWithHTTPInfo", "FindPetsByStatus", "FindPetsByStatusWithHTTPInfo", "GetExternalPetInfo", "GetExternalPetInfoWithHTTPInfo", "GetMultiServerPetInfo", "GetMultiServerPetInfoWithHTTPInfo", "GetPetAvatar", "GetPetAvatarWithHTTPInfo", "GetPetAvatarThumbnail", "GetPetAvatarThumbnailWithHTTPInfo", "GetPetById", "GetPetByIdWithHTTPInfo", "GetPetByName", "GetPetByNameWithHTTPInfo", "GetPetByNote", "GetPetByNoteWithHTTPInfo", "GetPetPassport", "GetPetPassportWithHTTPInfo", "GetPetPhoto", "GetPetPhotoWithHTTPInfo", "GetPetSummary", "GetPetSummaryWithHTTPInfo", "GetPetTag", "GetPetTagWithHTTPInfo", "GetStagingPetInfo", "GetStagingPetInfoWithHTTPInfo", "ListPetArchive", "ListPetArchiveWithHTTPInfo", "ListPetCatalog", "ListPetCatalogWithHTTPInfo", "ListPetEvents", "ListPetEventsWithHTTPInfo", "ListPetFeed", "ListPetFeedWithHTTPInfo", "ListPetMatches", "ListPetMatchesWithHTTPInfo", "ListPetNextUrl", "ListPetNextUrlWithHTTPInfo", "ListPetNotes", "ListPetNotesWithHTTPInfo", "ListPetOffsets", "ListPetOffsetsWithHTTPInfo", "ListPetPageNumbers", "ListPetPageNumbersWithHTTPInfo", "ListPetsAfter", "ListPetsAfterWithHTTPInfo", "PostNote", "PostNoteWithHTTPInfo", "PostNoteXml", "PostNoteXmlWithHTTPInfo", "ReadPetAsMachine", "ReadPetAsMachineWithHTTPInfo", "RecordPetCatalogEntry", "RecordPetCatalogEntryWithHTTPInfo", "RegisterPetWebhook", "RegisterPetWebhookWithHTTPInfo", "SchedulePetReminder", "SchedulePetReminderWithHTTPInfo", "SearchPetsByOwner", "SearchPetsByOwnerWithHTTPInfo", "SetPetAvatar", "SetPetAvatarWithHTTPInfo", "SetPetAvatarJpeg", "SetPetAvatarJpegWithHTTPInfo", "SetPetAvatarPng", "SetPetAvatarPngWithHTTPInfo", "SetPetAvatarThumbnail", "SetPetAvatarThumbnailWithHTTPInfo", "SetPetPreferences", "SetPetPreferencesWithHTTPInfo", "UpdatePet", "UpdatePetWithHTTPInfo", "UploadPetCertificate", "UploadPetCertificateWithHTTPInfo", "UploadPetDocument", "UploadPetDocumentWithHTTPInfo", "UploadPetDocumentOctet", "UploadPetDocumentOctetWithHTTPInfo", "UploadPetScan", "UploadPetScanWithHTTPInfo"} {
 		if _, ok := groupPetApi.MethodByName(name); !ok {
 			t.Errorf("expected PetApiInterface to list %s", name)
 		}
@@ -481,6 +484,13 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 			t.Errorf("expected StoreApiInterface to list %s", name)
 		}
 	}
+	var _ petstore.TasksApiInterface = (*petstore.TasksApi)(nil)
+	groupTasksApi := reflect.TypeOf((*petstore.TasksApiInterface)(nil)).Elem()
+	for _, name := range []string{"GetCurrentTask", "GetCurrentTaskWithHTTPInfo"} {
+		if _, ok := groupTasksApi.MethodByName(name); !ok {
+			t.Errorf("expected TasksApiInterface to list %s", name)
+		}
+	}
 }
 
 // bhv: mocking002
@@ -492,6 +502,7 @@ func TestClient_TheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass(
 	assertSameMethodNames(t, "PetApi", reflect.TypeOf((*petstore.PetApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.PetApi{}))
 	assertSameMethodNames(t, "ProblemsApi", reflect.TypeOf((*petstore.ProblemsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.ProblemsApi{}))
 	assertSameMethodNames(t, "StoreApi", reflect.TypeOf((*petstore.StoreApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.StoreApi{}))
+	assertSameMethodNames(t, "TasksApi", reflect.TypeOf((*petstore.TasksApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.TasksApi{}))
 }
 
 func assertSameMethodNames(t *testing.T, group string, iface reflect.Type, class reflect.Type) {
@@ -536,6 +547,10 @@ type fakeStoreApi struct {
 	petstore.StoreApiInterface
 }
 
+type fakeTasksApi struct {
+	petstore.TasksApiInterface
+}
+
 // bhv: mocking007
 func TestClient_ClientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose(t *testing.T) {
 	t.Parallel()
@@ -562,6 +577,9 @@ func TestClient_ClientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose(t *t
 	if viaInterface.StoreApi() != client.Store {
 		t.Errorf("expected StoreApi() to return the API group field")
 	}
+	if viaInterface.TasksApi() != client.Tasks {
+		t.Errorf("expected TasksApi() to return the API group field")
+	}
 	if err := viaInterface.Close(); err != nil {
 		t.Errorf("expected Close to succeed, got %v", err)
 	}
@@ -577,6 +595,7 @@ func TestClient_AFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItD
 		Pet:       fakePetApi{},
 		Problems:  fakeProblemsApi{},
 		Store:     fakeStoreApi{},
+		Tasks:     fakeTasksApi{},
 	}
 
 	if err := client.Close(); err != nil {

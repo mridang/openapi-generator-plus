@@ -1243,6 +1243,34 @@ defmodule PetstoreClient.Api.PetApiBehaviour do
             ) ::
               {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
 
+  @callback search_pets_by_owner(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Api.Options.SearchPetsByOwnerOptions.t(),
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.Models.PetNotePage.t()} | {:error, Exception.t()}
+
+  @callback search_pets_by_owner!(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Api.Options.SearchPetsByOwnerOptions.t(),
+              keyword()
+            ) ::
+              PetstoreClient.Models.PetNotePage.t()
+
+  @callback search_pets_by_owner_with_http_info(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Api.Options.SearchPetsByOwnerOptions.t(),
+              keyword()
+            ) ::
+              {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+
+  @callback search_pets_by_owner_pages(
+              PetstoreClient.Api.PetApi.t(),
+              PetstoreClient.Api.Options.SearchPetsByOwnerOptions.t(),
+              keyword()
+            ) ::
+              PetstoreClient.Paginator.t()
+
   @callback set_pet_avatar(
               PetstoreClient.Api.PetApi.t(),
               integer(),
@@ -8491,6 +8519,273 @@ defmodule PetstoreClient.Api.PetApi do
       auth,
       Keyword.put(call, :operation, {"schedulePetReminder", "/pet/{petId}/reminder"}),
       %{}
+    )
+  end
+
+  @doc """
+  Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+
+  ## Parameters
+
+    * `options` - Optional per-call settings (`timeout`, `headers`, `max_retries`, `raw_query`), the optional parameters (query, header, form, cookie).
+
+    * `opts` - Keyword list.
+
+  `opts` also takes the per-call settings `:timeout` (milliseconds), `:headers` (a map added to this call's headers), `:max_retries` and `:raw_query` (query text appended after the encoded query parameters exactly as written). Each overrides the same field of the options struct and the client's transport for this call only. `:cancellation_token` takes a `PetstoreClient.CancellationToken`: cancelling it cancels this call, which returns `{:error, %PetstoreClient.Errors.CancelledError{}}`.
+
+  ## Returns
+
+    * `{:ok, PetNotePage}` on success.
+    * `{:error, exception}` on failure.
+
+  """
+  @spec search_pets_by_owner(
+          t(),
+          PetstoreClient.Api.Options.SearchPetsByOwnerOptions.t(),
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.Models.PetNotePage.t()} | {:error, Exception.t()}
+  @impl true
+  def search_pets_by_owner(%__MODULE__{} = api, options, opts \\ []) do
+    case search_pets_by_owner_with_http_info(api, options, opts) do
+      # convenience-empty-body-handling: a body-returning operation that
+      # comes back with no decodable body surfaces a typed ApiError rather
+      # than silently handing back nil, so callers never get a silent
+      # null for a declared-non-null return.
+      {:ok, %{data: nil} = result} ->
+        {:error,
+         PetstoreClient.Errors.ApiError.exception(
+           message: "Expected a response body for search_pets_by_owner but received none",
+           status_code: result.status_code,
+           response_body: result.raw_body,
+           response_headers: result.headers
+         )}
+
+      {:ok, result} ->
+        {:ok, result.data}
+
+      {:error, _} = error ->
+        error
+    end
+  end
+
+  @doc """
+  Bang version of `search_pets_by_owner`. Raises on error.
+  """
+  @spec search_pets_by_owner!(
+          t(),
+          PetstoreClient.Api.Options.SearchPetsByOwnerOptions.t(),
+          keyword()
+        ) ::
+          PetstoreClient.Models.PetNotePage.t()
+  @impl true
+  def search_pets_by_owner!(%__MODULE__{} = api, options, opts \\ []) do
+    case search_pets_by_owner(api, options, opts) do
+      {:ok, data} -> data
+      {:error, error} -> raise error
+    end
+  end
+
+  @doc """
+  Same as `search_pets_by_owner` but returns the full `ApiResult`.
+  """
+  @spec search_pets_by_owner_with_http_info(
+          t(),
+          PetstoreClient.Api.Options.SearchPetsByOwnerOptions.t(),
+          keyword()
+        ) ::
+          {:ok, PetstoreClient.ApiResult.t()} | {:error, Exception.t()}
+  @impl true
+  def search_pets_by_owner_with_http_info(%__MODULE__{} = api, options, opts \\ []) do
+    # `opts` carries only the keys this operation reads: the per-call settings
+    # `:timeout`, `:headers`, `:max_retries`, `:raw_query`, `:cancellation_token`, `:server` when it declares
+    # operation-level servers and `:content_type` when it declares more than
+    # one request content-type. Any other key (a misspelling, or a key the
+    # operation does not support) is rejected rather than silently ignored.
+    _ =
+      Keyword.validate!(opts, [:timeout, :headers, :max_retries, :raw_query, :cancellation_token])
+
+    # The per-call settings: the options struct's `timeout`, `headers`,
+    # `max_retries` and `raw_query`, overridden by the same keys of `opts`.
+    call = PetstoreClient.Api.BaseApi.call_settings(options, opts)
+
+    # The credential of the first scheme in this operation's own security
+    # order that the client holds; nil when it holds none of them, which
+    # leaves the call to the client-level authenticator. There is no per-call
+    # credential.
+    auth = PetstoreClient.Api.BaseApi.scheme_auth(api, ["petStoreBearer"])
+    # required-nested-param-validation: this query param is REQUIRED. A nil
+    # Options struct, a nil value, or an empty string is treated as missing and
+    # raises before any HTTP call rather than silently omitting the parameter.
+    # A required nullable param is the exception: a nil value is sent as an
+    # empty value, so only a nil Options struct or an empty string is refused.
+    if is_nil(options) or is_nil(options.owner) or options.owner == "" do
+      raise ArgumentError,
+            "Missing the required parameter 'owner' when calling PetApi.search_pets_by_owner"
+    end
+
+    path = "/pet/search"
+    query_params = []
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.owner) and options.owner != [] do
+        query_params ++
+          [
+            {"owner",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "owner",
+                 options.owner,
+                 :query,
+                 "String.t()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.tags) and options.tags != [] do
+        query_params ++
+          [
+            {"tags",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "tags",
+                 options.tags,
+                 :query,
+                 "[String.t()]",
+                 :multi,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.ids) and options.ids != [] do
+        query_params ++
+          [
+            {"ids",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "ids",
+                 options.ids,
+                 :query,
+                 "[integer()]",
+                 :multi,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.owners) and options.owners != [] do
+        query_params ++
+          [
+            {"owners",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "owners",
+                 options.owners,
+                 :query,
+                 "[Tag]",
+                 :multi,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    query_params =
+      if not is_nil(options) and not is_nil(options.cursor) and options.cursor != [] do
+        query_params ++
+          [
+            {"cursor",
+             PetstoreClient.ValueSerializer.maybe_allow_reserved(
+               PetstoreClient.ValueSerializer.serialize_styled(
+                 "cursor",
+                 options.cursor,
+                 :query,
+                 "String.t()",
+                 nil,
+                 "form",
+                 true
+               ),
+               false
+             )}
+          ]
+      else
+        query_params
+      end
+
+    header_params = %{}
+    request_body = nil
+
+    PetstoreClient.Api.BaseApi.invoke_api_for_result(
+      api,
+      :GET,
+      path,
+      query_params,
+      header_params,
+      request_body,
+      ["application/json"],
+      "application/json",
+      "PetNotePage",
+      auth,
+      Keyword.put(call, :operation, {"searchPetsByOwner", "/pet/search"}),
+      %{}
+    )
+  end
+
+  @doc """
+  Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+
+  Returns the items as a lazy `PetstoreClient.Paginator`: no request is sent until you first read an
+  item or a page, and each next page is requested only when you ask for more. Every page is an
+  ordinary call of `search_pets_by_owner_with_http_info`, with the same options on each page.
+  The value of the `cursor` option is where the list starts, and the page after
+  each one is requested with the `following` it returned.
+
+  Enumerate it for the items, or call `PetstoreClient.Paginator.pages/1` for the pages with their cursor
+  and result. A failed page raises its error from the read that needed it.
+  """
+  @spec search_pets_by_owner_pages(
+          t(),
+          PetstoreClient.Api.Options.SearchPetsByOwnerOptions.t(),
+          keyword()
+        ) ::
+          PetstoreClient.Paginator.t()
+  @impl true
+  def search_pets_by_owner_pages(%__MODULE__{} = api, options, opts \\ []) do
+    page_options = options
+
+    PetstoreClient.Paginator.of_cursor(
+      page_options.cursor,
+      fn cursor ->
+        search_pets_by_owner_with_http_info(api, %{page_options | cursor: cursor}, opts)
+      end,
+      fn page -> page.rows end,
+      fn page -> page.following end,
+      "/pet/search"
     )
   end
 

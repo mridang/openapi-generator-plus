@@ -58,6 +58,7 @@ import com.example.petstore.api.options.ReadPetAsMachineOptions
 import com.example.petstore.api.options.RecordPetCatalogEntryOptions
 import com.example.petstore.api.options.RegisterPetWebhookOptions
 import com.example.petstore.api.options.SchedulePetReminderOptions
+import com.example.petstore.api.options.SearchPetsByOwnerOptions
 import com.example.petstore.api.options.SetPetAvatarJpegOptions
 import com.example.petstore.api.options.SetPetAvatarOptions
 import com.example.petstore.api.options.SetPetAvatarPngOptions
@@ -3278,6 +3279,123 @@ class PetApi :
             callRawQuery = callRawQuery,
             operationId = "schedulePetReminder",
             urlTemplate = "/pet/{petId}/reminder",
+        )
+    }
+
+    /**
+     * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @return PetNotePage
+     * @throws ApiException if fails to make API call
+     */
+    override suspend fun searchPetsByOwner(options: SearchPetsByOwnerOptions): PetNotePage =
+        searchPetsByOwnerWithHttpInfo(
+            options,
+        ).let { result ->
+            result.data ?: throw ApiException(
+                result.statusCode,
+                "Expected a response body for searchPetsByOwner but received none",
+                result.headers,
+                result.rawBody,
+            )
+        }
+
+    /** Same as [searchPetsByOwner] but returns the full [ApiResult] (status code, headers and body). */
+    override suspend fun searchPetsByOwnerWithHttpInfo(options: SearchPetsByOwnerOptions): ApiResult<PetNotePage> {
+        val callTimeout: Long? = options.timeout
+        val callHeaders: Map<String, String>? = options.headers
+        val callMaxRetries: Int? = options.maxRetries
+        val callRawQuery: String? = options.rawQuery
+        requireNotNull(options.owner) {
+            "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner"
+        }
+        require(options.owner.isNotEmpty()) {
+            "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner"
+        }
+        var path = "/pet/search"
+        val queryParams = mutableMapOf<String, Any?>()
+        ValueSerializer.putQuery(
+            queryParams,
+            "owner",
+            ValueSerializer.serializeStyled("owner", options.owner, "query", "String", null, "form", true),
+            false,
+        )
+        if (options.tags != null) {
+            ValueSerializer.putQuery(
+                queryParams,
+                "tags",
+                ValueSerializer.serializeStyled("tags", options.tags, "query", "List<String>", "multi", "form", true),
+                false,
+            )
+        }
+        if (options.ids != null) {
+            ValueSerializer.putQuery(
+                queryParams,
+                "ids",
+                ValueSerializer.serializeStyled("ids", options.ids, "query", "List<Long>", "multi", "form", true),
+                false,
+            )
+        }
+        if (options.owners != null) {
+            ValueSerializer.putQuery(
+                queryParams,
+                "owners",
+                ValueSerializer.serializeStyled("owners", options.owners, "query", "List<Tag>", "multi", "form", true),
+                false,
+            )
+        }
+        if (options.cursor != null) {
+            ValueSerializer.putQuery(
+                queryParams,
+                "cursor",
+                ValueSerializer.serializeStyled("cursor", options.cursor, "query", "String", null, "form", true),
+                false,
+            )
+        }
+        val headerParams = mutableMapOf<String, String>()
+        return invokeApiForResult<
+            PetNotePage,
+        >(
+            "GET",
+            path,
+            queryParams,
+            headerParams,
+            null,
+            arrayOf("application/json"),
+            "application/json",
+            schemeAuthenticator("petStoreBearer"),
+            "PetApi.searchPetsByOwner",
+            callTimeout = callTimeout,
+            callHeaders = callHeaders,
+            callMaxRetries = callMaxRetries,
+            callRawQuery = callRawQuery,
+            operationId = "searchPetsByOwner",
+            urlTemplate = "/pet/search",
+        )
+    }
+
+    /**
+     * Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+     *
+     * Returns the items as a lazy [Paginator]: no request is sent until you first collect its items
+     * or its pages, and each next page is requested only when you ask for more. Every page is an
+     * ordinary call of [searchPetsByOwnerWithHttpInfo], with the same options on each page.
+     * The value of the `cursor` option is where the list
+     * starts, and the page after each one is requested with the `following`
+     * it returned.
+     * @param options options for query, header, form, cookie parameters and the per-call timeout, headers, maxRetries and rawQuery
+     * @return the paginator over the items
+     */
+    override fun searchPetsByOwnerPages(options: SearchPetsByOwnerOptions): Paginator<String, String> {
+        val pageOptions = options
+        return Paginator.ofCursor<String, String, PetNotePage>(
+            start = pageOptions.cursor,
+            fetch = { pageCursor ->
+                searchPetsByOwnerWithHttpInfo(pageOptions.copy(cursor = pageCursor))
+            },
+            items = { page -> page.rows },
+            next = { page -> page.following },
+            requestPath = "/pet/search",
         )
     }
 

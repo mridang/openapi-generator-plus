@@ -33,6 +33,9 @@ public protocol ClientProtocol: Sendable {
   /// The type of the StoreApi group.
   associatedtype StoreApiType: StoreApiProtocol
 
+  /// The type of the TasksApi group.
+  associatedtype TasksApiType: TasksApiProtocol
+
   /// API operations for the AdoptionsApi group.
   var adoptions: AdoptionsApiType { get }
 
@@ -50,6 +53,9 @@ public protocol ClientProtocol: Sendable {
 
   /// API operations for the StoreApi group.
   var store: StoreApiType { get }
+
+  /// API operations for the TasksApi group.
+  var tasks: TasksApiType { get }
 
   /// Closes the client; a fake client has nothing to release.
   func close()

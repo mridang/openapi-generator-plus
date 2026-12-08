@@ -1021,6 +1021,13 @@ class TestEveryOperationTakesOptions:
         (
             "petstore_client.api.pet_api",
             "PetApi",
+            "search_pets_by_owner",
+            "SearchPetsByOwnerOptions",
+            False,
+        ),
+        (
+            "petstore_client.api.pet_api",
+            "PetApi",
             "set_pet_avatar",
             "SetPetAvatarOptions",
             True,
@@ -1367,6 +1374,13 @@ class TestEveryOperationTakesOptions:
             "watch_orders_stream",
             "WatchOrdersOptions",
             False,
+        ),
+        (
+            "petstore_client.api.tasks_api",
+            "TasksApi",
+            "get_current_task",
+            "GetCurrentTaskOptions",
+            True,
         ),
     ]
 

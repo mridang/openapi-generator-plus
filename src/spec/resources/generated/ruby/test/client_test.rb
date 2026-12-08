@@ -166,6 +166,7 @@ describe 'Client' do
     _(client.pet).wont_be_nil
     _(client.problems).wont_be_nil
     _(client.store).wont_be_nil
+    _(client.tasks).wont_be_nil
   end
 
   # The layout Zeitwerk expects, checked without Zeitwerk: every file under
@@ -887,6 +888,13 @@ describe 'Client' do
     _(group).must_respond_to :watch_order_envelopes_stream
     _(listed).must_include 'watch_orders_stream'
     _(group).must_respond_to :watch_orders_stream
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'tasks_api.rbs')).fetch(0))
+    listed = interface_methods(source, '_TasksApiInterface')
+    group = Petstore::Client::Api::TasksApi.new(nil, TEST_CONFIGURATION)
+    _(listed).must_include 'get_current_task'
+    _(listed).must_include 'get_current_task_with_http_info'
+    _(group).must_respond_to :get_current_task
+    _(group).must_respond_to :get_current_task_with_http_info
   end
 
   # bhv: mocking002
@@ -909,6 +917,9 @@ describe 'Client' do
     source = File.read(Dir.glob(File.join(signature_dir, '**', 'store_api.rbs')).fetch(0))
     _(interface_methods(source, '_StoreApiInterface'))
       .must_equal Petstore::Client::Api::StoreApi.public_instance_methods(false).map(&:to_s).sort
+    source = File.read(Dir.glob(File.join(signature_dir, '**', 'tasks_api.rbs')).fetch(0))
+    _(interface_methods(source, '_TasksApiInterface'))
+      .must_equal Petstore::Client::Api::TasksApi.public_instance_methods(false).map(&:to_s).sort
   end
 
   # bhv: mocking007
@@ -936,6 +947,9 @@ describe 'Client' do
     _(listed).must_include 'store'
     _(source).must_include 'def store: () -> Api::_StoreApiInterface'
     _(client).must_respond_to :store
+    _(listed).must_include 'tasks'
+    _(source).must_include 'def tasks: () -> Api::_TasksApiInterface'
+    _(client).must_respond_to :tasks
     _(listed).must_include 'close'
     _(client).must_respond_to :close
   end
@@ -943,9 +957,9 @@ describe 'Client' do
   # bhv: mocking008
   it 'a fake client built from fake groups never opens a connection and closing it does not fail' do
     closed = 0
-    fake = Struct.new(:adoptions, :documents, :health, :pet, :problems, :store, :closer) do
+    fake = Struct.new(:adoptions, :documents, :health, :pet, :problems, :store, :tasks, :closer) do
       define_method(:close) { closer.call }
-    end.new(Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
+    end.new(Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, Object.new, -> { closed += 1 })
 
     fake.close
     fake.close

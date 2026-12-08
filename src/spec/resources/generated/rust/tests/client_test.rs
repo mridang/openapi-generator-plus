@@ -128,6 +128,7 @@ fn api_groups_are_accessible() {
     let _ = &client.pet;
     let _ = &client.problems;
     let _ = &client.store;
+    let _ = &client.tasks;
 }
 
 /* F824: closing the facade closes the transport it built, and a request made
@@ -1988,6 +1989,42 @@ impl PetApiTrait for FakePetApi {
         let failure = self.failure();
         async move { Err(failure) }
     }
+    fn search_pets_by_owner(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<PetNotePage, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "search_pets_by_owner( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn search_pets_by_owner_with_http_info(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetNotePage>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "search_pets_by_owner_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn search_pets_by_owner_pages(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> Paginator<String, String, PetNotePage> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "search_pets_by_owner_pages( options={})",
+            options.is_some()
+        ));
+        Paginator::from_pages(|| {
+            futures_util::stream::once(std::future::ready(Err(FakePetApi::fresh_failure())))
+        })
+    }
     fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -3294,6 +3331,62 @@ impl StoreApiTrait for FakeStoreApi {
     }
 }
 
+/// A hand-written fake of the TasksApi group: it implements every operation, records each
+/// call as "operation(path arguments, options)" and fails with the typed not-found error.
+struct FakeTasksApi {
+    calls: std::sync::Mutex<Vec<String>>,
+}
+
+impl FakeTasksApi {
+    fn new() -> Self {
+        Self {
+            calls: std::sync::Mutex::new(Vec::new()),
+        }
+    }
+
+    fn failure(&self) -> petstore::Error {
+        Self::fresh_failure()
+    }
+
+    fn fresh_failure() -> petstore::Error {
+        let api_error =
+            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
+        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+            .expect("a 404 is a client error");
+        petstore::Error::from(
+            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+                .expect("a 404 is not found"),
+        )
+    }
+}
+
+#[allow(unused_variables)]
+impl TasksApiTrait for FakeTasksApi {
+    fn get_current_task(
+        &self,
+        options: Option<&GetCurrentTaskOptions>,
+    ) -> impl Future<Output = Result<Task, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("get_current_task( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn get_current_task_with_http_info(
+        &self,
+        options: Option<&GetCurrentTaskOptions>,
+    ) -> impl Future<Output = Result<ApiResult<Task>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "get_current_task_with_http_info( options={})",
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+}
+
 /// Reads the interface block (the trait) and the group class of one API source file.
 fn read_group(file: &str, trait_name: &str) -> (Vec<String>, Vec<String>) {
     let source =
@@ -3434,6 +3527,8 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(pet_listed.contains(&"register_pet_webhook_with_http_info".to_string()));
     assert!(pet_listed.contains(&"schedule_pet_reminder".to_string()));
     assert!(pet_listed.contains(&"schedule_pet_reminder_with_http_info".to_string()));
+    assert!(pet_listed.contains(&"search_pets_by_owner".to_string()));
+    assert!(pet_listed.contains(&"search_pets_by_owner_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_with_http_info".to_string()));
     assert!(pet_listed.contains(&"set_pet_avatar_jpeg".to_string()));
@@ -3534,6 +3629,11 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(store_listed.contains(&"watch_notices_stream".to_string()));
     assert!(store_listed.contains(&"watch_order_envelopes_stream".to_string()));
     assert!(store_listed.contains(&"watch_orders_stream".to_string()));
+    fn is_tasks_group<T: TasksApiTrait>(_: &T) {}
+    is_tasks_group(&client.tasks);
+    let (tasks_listed, _) = read_group("src/api/tasks_api.rs", "TasksApiTrait");
+    assert!(tasks_listed.contains(&"get_current_task".to_string()));
+    assert!(tasks_listed.contains(&"get_current_task_with_http_info".to_string()));
 }
 
 #[test]
@@ -3597,6 +3697,12 @@ fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() 
     listed.sort();
     declared.sort();
     assert_eq!(listed, declared);
+    let (listed, declared) = read_group("src/api/tasks_api.rs", "TasksApiTrait");
+    let mut listed = listed;
+    let mut declared = declared;
+    listed.sort();
+    declared.sort();
+    assert_eq!(listed, declared);
 }
 
 fn exposes_every_group_and_closes<C: ClientTrait>(client: &C) -> bool {
@@ -3606,6 +3712,7 @@ fn exposes_every_group_and_closes<C: ClientTrait>(client: &C) -> bool {
     let _ = client.pet();
     let _ = client.problems();
     let _ = client.store();
+    let _ = client.tasks();
     client.close();
     client.is_closed()
 }
@@ -3627,6 +3734,7 @@ struct FakeClient {
     pet: FakePetApi,
     problems: FakeProblemsApi,
     store: FakeStoreApi,
+    tasks: FakeTasksApi,
 }
 
 impl ClientTrait for FakeClient {
@@ -3636,6 +3744,7 @@ impl ClientTrait for FakeClient {
     type Pet = FakePetApi;
     type Problems = FakeProblemsApi;
     type Store = FakeStoreApi;
+    type Tasks = FakeTasksApi;
 
     fn adoptions(&self) -> &Self::Adoptions {
         &self.adoptions
@@ -3661,6 +3770,10 @@ impl ClientTrait for FakeClient {
         &self.store
     }
 
+    fn tasks(&self) -> &Self::Tasks {
+        &self.tasks
+    }
+
     fn close(&self) {
         self.closed
             .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
@@ -3682,6 +3795,7 @@ fn a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_
         pet: FakePetApi::new(),
         problems: FakeProblemsApi::new(),
         store: FakeStoreApi::new(),
+        tasks: FakeTasksApi::new(),
     };
 
     assert!(exposes_every_group_and_closes(&fake));

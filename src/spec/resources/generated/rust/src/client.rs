@@ -17,6 +17,7 @@ use crate::api::HealthApi;
 use crate::api::PetApi;
 use crate::api::ProblemsApi;
 use crate::api::StoreApi;
+use crate::api::TasksApi;
 use crate::api_client::ApiClient;
 use crate::auth::Authenticator;
 use crate::auth::{BearerAuthenticator, TokenProvider};
@@ -81,6 +82,8 @@ pub struct Client {
     pub problems: ProblemsApi,
     /// API operations for the StoreApi group.
     pub store: StoreApi,
+    /// API operations for the TasksApi group.
+    pub tasks: TasksApi,
     /* The transport the facade was built around. Closing the facade closes
      * the SDK-built HTTP stack; a caller-supplied reqwest::Client is never
      * shut down (the wrapper only stops sending through it). */
@@ -132,6 +135,8 @@ impl Client {
                 .with_scheme_authenticators(by_scheme.clone()),
             store: StoreApi::new(api_client.clone(), config.clone(), None)
                 .with_scheme_authenticators(by_scheme.clone()),
+            tasks: TasksApi::new(api_client.clone(), config.clone(), None)
+                .with_scheme_authenticators(by_scheme.clone()),
         }
     }
 
@@ -182,6 +187,11 @@ impl Client {
                 config.clone(),
                 Some(authenticator.clone()),
             ),
+            tasks: TasksApi::new(
+                api_client.clone(),
+                config.clone(),
+                Some(authenticator.clone()),
+            ),
         }
     }
 
@@ -222,6 +232,7 @@ impl Client {
         self.pet = self.pet.with_call_hook(hook.clone());
         self.problems = self.problems.with_call_hook(hook.clone());
         self.store = self.store.with_call_hook(hook.clone());
+        self.tasks = self.tasks.with_call_hook(hook.clone());
         self
     }
 
@@ -330,6 +341,8 @@ pub trait ClientTrait {
     type Problems: crate::api::ProblemsApiTrait;
     /// The type of the StoreApi group.
     type Store: crate::api::StoreApiTrait;
+    /// The type of the TasksApi group.
+    type Tasks: crate::api::TasksApiTrait;
 
     /// API operations for the AdoptionsApi group.
     fn adoptions(&self) -> &Self::Adoptions;
@@ -349,6 +362,9 @@ pub trait ClientTrait {
     /// API operations for the StoreApi group.
     fn store(&self) -> &Self::Store;
 
+    /// API operations for the TasksApi group.
+    fn tasks(&self) -> &Self::Tasks;
+
     /// Closes the client; a fake client has nothing to release.
     fn close(&self);
 
@@ -363,6 +379,7 @@ impl ClientTrait for Client {
     type Pet = PetApi;
     type Problems = ProblemsApi;
     type Store = StoreApi;
+    type Tasks = TasksApi;
 
     fn adoptions(&self) -> &Self::Adoptions {
         &self.adoptions
@@ -386,6 +403,10 @@ impl ClientTrait for Client {
 
     fn store(&self) -> &Self::Store {
         &self.store
+    }
+
+    fn tasks(&self) -> &Self::Tasks {
+        &self.tasks
     }
 
     fn close(&self) {

@@ -651,6 +651,8 @@ class ClientTest {
     assertTrue(petListed.contains("registerPetWebhookWithHttpInfo"));
     assertTrue(petListed.contains("schedulePetReminder"));
     assertTrue(petListed.contains("schedulePetReminderWithHttpInfo"));
+    assertTrue(petListed.contains("searchPetsByOwner"));
+    assertTrue(petListed.contains("searchPetsByOwnerWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatar"));
     assertTrue(petListed.contains("setPetAvatarWithHttpInfo"));
     assertTrue(petListed.contains("setPetAvatarJpeg"));

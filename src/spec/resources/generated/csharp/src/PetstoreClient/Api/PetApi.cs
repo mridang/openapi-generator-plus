@@ -322,6 +322,8 @@ public class PetApi : BaseApi, IPetApi
 
     private static readonly string[] ReadPetAsMachineAccepts = ["application/json"];
 
+    private static readonly string[] SearchPetsByOwnerAccepts = ["application/json"];
+
     private static readonly string[] SetPetPreferencesAccepts = ["application/json"];
 
     private static readonly string[] UpdatePetAccepts = ["application/json"];
@@ -5183,6 +5185,218 @@ public class PetApi : BaseApi, IPetApi
                 rawQuery: options?.RawQuery
             )
             .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+    /// </summary>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns><![CDATA[PetNotePage]]></returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<PetNotePage> SearchPetsByOwnerAsync(
+        SearchPetsByOwnerOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        global::System.Threading.Tasks.Task<ApiResult<PetNotePage>> task =
+            SearchPetsByOwnerWithHttpInfoAsync(options, cancellationToken);
+        ApiResult<PetNotePage> result = await task.ConfigureAwait(false);
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body surfaces the same typed, catchable
+         * ApiException as any other API failure (carrying the status code,
+         * headers and raw body) — never a silent null or a non-SDK
+         * exception type. Matches the harmonised cross-SDK canonical. The
+         * presence of a body is gated on the raw payload rather than on
+         * `Data`: for a value-type return (e.g. a bare enum), `default(T)`
+         * is the zero member — never null — so a `Data`-based null check
+         * would silently return the zero value for a 204/empty body. A bare
+         * JSON null payload is an absent body too: its raw text is non-empty
+         * but it decodes to a null reference, so reference-type returns also
+         * check the decoded value (boxed, so a value-type return compiles). */
+        if (string.IsNullOrEmpty(result.RawBody) || (object?)result.Data is null)
+        {
+            throw new ApiException(
+                result.StatusCode,
+                "Expected a response body for SearchPetsByOwner but received none",
+                result.Headers,
+                result.RawBody
+            );
+        }
+        return result.Data!;
+    }
+
+    /// <summary>
+    /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged (with HTTP info)
+    /// </summary>
+    /// <param name="options">Options for query, header, form, and cookie parameters.</param>
+    /// <param name="cancellationToken">Token that cancels the request. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>ApiResult containing the response data, status code, raw body, and headers.</returns>
+    /// <exception cref="ApiException">Thrown when the API call fails.</exception>
+    public async global::System.Threading.Tasks.Task<
+        ApiResult<PetNotePage>
+    > SearchPetsByOwnerWithHttpInfoAsync(
+        SearchPetsByOwnerOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        if (options is null)
+        {
+            /* A null Options object reads as its first missing required
+             * field: the first call below throws with the canonical message. */
+            RequireOption(
+                null,
+                nameof(options) + ".Owner",
+                "Missing the required parameter 'owner' when calling PetApi.SearchPetsByOwner"
+            );
+        }
+        ArgumentNullException.ThrowIfNull(options);
+        RequireOption(
+            options.Owner,
+            nameof(options) + "." + nameof(options.Owner),
+            "Missing the required parameter 'owner' when calling PetApi.SearchPetsByOwner"
+        );
+
+        if (options.Owner.ToString().Length == 0)
+        {
+            throw new ArgumentException(
+                "Missing the required parameter 'owner' when calling PetApi.SearchPetsByOwner",
+                nameof(options) + "." + nameof(options.Owner)
+            );
+        }
+
+        string path = "/pet/search";
+
+        Dictionary<string, object?> queryParams = [];
+        if ((object?)options.Owner is not null)
+        {
+            queryParams["owner"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "owner",
+                    options.Owner,
+                    "query",
+                    "string",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        if (options.Tags is not null)
+        {
+            queryParams["tags"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "tags",
+                    options.Tags,
+                    "query",
+                    "List<string>",
+                    "multi",
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        if (options.Ids is not null)
+        {
+            queryParams["ids"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "ids",
+                    options.Ids,
+                    "query",
+                    "List<long>",
+                    "multi",
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        if (options.Owners is not null)
+        {
+            queryParams["owners"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "owners",
+                    options.Owners,
+                    "query",
+                    "List<Tag>",
+                    "multi",
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        if (options.Cursor is not null)
+        {
+            queryParams["cursor"] = ValueSerializer.MaybeAllowReserved(
+                ValueSerializer.SerializeStyled(
+                    "cursor",
+                    options.Cursor,
+                    "query",
+                    "string",
+                    null,
+                    "form",
+                    true
+                ),
+                false
+            );
+        }
+        Dictionary<string, string> headerParams = [];
+        return await InvokeApiForResultAsync<PetNotePage>(
+                "GET",
+                path,
+                queryParams,
+                headerParams,
+                null,
+                SearchPetsByOwnerAccepts,
+                "application/json",
+                typeof(PetNotePage),
+                ResolveSchemeAuth("petStoreBearer"),
+                cancellationToken: cancellationToken,
+                operationName: "PetApi.SearchPetsByOwner",
+                operationId: "searchPetsByOwner",
+                urlTemplate: "/pet/search",
+                timeout: options?.Timeout,
+                extraHeaders: options?.Headers,
+                maxRetries: options?.MaxRetries,
+                rawQuery: options?.RawQuery
+            )
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged (as a lazy paginator over its items)
+    /// </summary>
+    /// <remarks>
+    /// Returns the items as a lazy <see cref="Paginator{T, TCursor}"/>: no request is sent until you
+    /// first read an item or a page, and each next page is requested only when you ask for more.
+    /// Every page is an ordinary call of <c>SearchPetsByOwnerWithHttpInfoAsync</c>, with the same options
+    /// on each page.
+    /// The value of the <c>Cursor</c> option is where
+    /// the list starts, and the page after each one is requested with the
+    /// <c>Following</c> it returned.
+    /// </remarks>
+    /// <param name="options">Options for query, header, form, and cookie parameters; they are sent on every page.</param>
+    /// <param name="cancellationToken">Token that cancels the page request in flight. Cancellation surfaces as <see cref="OperationCanceledException"/>, distinct from <see cref="NetworkTimeoutException"/>.</param>
+    /// <returns>The paginator over the items.</returns>
+    public Paginator<string, string?> SearchPetsByOwnerPagesAsync(
+        SearchPetsByOwnerOptions options,
+        CancellationToken cancellationToken = default
+    )
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        SearchPetsByOwnerOptions pageOptions = options;
+        return Paginator<string, string?>.OfCursor<PetNotePage>(
+            pageOptions.Cursor,
+            (pageCursor, pageToken) =>
+                SearchPetsByOwnerWithHttpInfoAsync(pageOptions.WithCursor(pageCursor), pageToken),
+            page => page.Rows,
+            page => page.Following,
+            "/pet/search",
+            cancellationToken
+        );
     }
 
     /// <summary>

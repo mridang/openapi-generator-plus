@@ -52,6 +52,10 @@ module Petstore::Client
     # @return [::Petstore::Client::Api::StoreApi]
     attr_reader :store
 
+    # API operations for the TasksApi group.
+    # @return [::Petstore::Client::Api::TasksApi]
+    attr_reader :tasks
+
     # Creates a new client from its credentials and transport options.
     #
     # Each security scheme of the API has one optional credential, named after
@@ -135,6 +139,7 @@ module Petstore::Client
       @pet = Api::PetApi.new(api_client, config, authenticator, schemes)
       @problems = Api::ProblemsApi.new(api_client, config, authenticator, schemes)
       @store = Api::StoreApi.new(api_client, config, authenticator, schemes)
+      @tasks = Api::TasksApi.new(api_client, config, authenticator, schemes)
     end
 
     # Releases the HTTP stack this client built (connection pool and sockets).

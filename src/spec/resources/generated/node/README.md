@@ -219,6 +219,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `recordPetCatalogEntry`  | `POST /pet/{petId}/catalog-entries`         | none                                     |
 | `registerPetWebhook`     | `POST /pet/{petId}/webhooks`                | none                                     |
 | `schedulePetReminder`    | `POST /pet/{petId}/reminder`                | none                                     |
+| `searchPetsByOwner`      | `GET /pet/search`                           | none                                     |
 | `setPetAvatar`           | `PUT /pet/{petId}/avatar`                   | none                                     |
 | `setPetAvatarJpeg`       | `PUT /pet/{petId}/avatar`                   | none                                     |
 | `setPetAvatarPng`        | `PUT /pet/{petId}/avatar`                   | none                                     |
@@ -269,6 +270,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watchNotices`           | `GET /store/notices`                        | none                                     |
 | `watchOrderEnvelopes`    | `GET /store/orders/envelopes`               | none                                     |
 | `watchOrders`            | `GET /store/orders/events`                  | none                                     |
+| `getCurrentTask`         | `GET /tasks/current`                        | none                                     |
 
 ### Security schemes
 
@@ -518,6 +520,7 @@ import type {
   PetApiInterface,
   ProblemsApiInterface,
   StoreApiInterface,
+  TasksApiInterface,
   ClientInterface,
 } from "petstore-client";
 
@@ -536,6 +539,7 @@ const client: ClientInterface = {
   pet: fake as unknown as PetApiInterface,
   problems: fake as unknown as ProblemsApiInterface,
   store: fake as unknown as StoreApiInterface,
+  tasks: fake as unknown as TasksApiInterface,
   close: async () => {
     calls.push("close");
   },

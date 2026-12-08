@@ -79,6 +79,9 @@ type Client struct {
 	/* Store holds the API operations for the StoreApi group, typed as
 	 * StoreApiInterface so that a fake can stand in for the real group. */
 	Store StoreApiInterface
+	/* Tasks holds the API operations for the TasksApi group, typed as
+	 * TasksApiInterface so that a fake can stand in for the real group. */
+	Tasks TasksApiInterface
 
 	apiClient     ApiClient
 	config        *Configuration
@@ -144,6 +147,8 @@ type ClientInterface interface {
 	ProblemsApi() ProblemsApiInterface
 	// StoreApi returns the API operations for the StoreApi group.
 	StoreApi() StoreApiInterface
+	// TasksApi returns the API operations for the TasksApi group.
+	TasksApi() TasksApiInterface
 	// Close releases the transport the client built.
 	Close() error
 }
@@ -184,6 +189,12 @@ func (c *Client) ProblemsApi() ProblemsApiInterface {
 // Store field.
 func (c *Client) StoreApi() StoreApiInterface {
 	return c.Store
+}
+
+// TasksApi returns the API operations for the TasksApi group, the
+// Tasks field.
+func (c *Client) TasksApi() TasksApiInterface {
+	return c.Tasks
 }
 
 // NewClient creates a new client with the given authenticator and transport options.
@@ -258,6 +269,8 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 	apiProblems.credentials = credentials
 	apiStore := NewStoreApi(apiClient, config, authenticator, Credentials{})
 	apiStore.credentials = credentials
+	apiTasks := NewTasksApi(apiClient, config, authenticator, Credentials{})
+	apiTasks.credentials = credentials
 	return &Client{
 		apiClient:     apiClient,
 		config:        config,
@@ -268,6 +281,7 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 		Pet:           apiPet,
 		Problems:      apiProblems,
 		Store:         apiStore,
+		Tasks:         apiTasks,
 	}
 }
 

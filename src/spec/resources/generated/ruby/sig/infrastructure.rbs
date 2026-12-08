@@ -1183,6 +1183,7 @@ module Petstore::Client
     def pet: () -> Api::_PetApiInterface
     def problems: () -> Api::_ProblemsApiInterface
     def store: () -> Api::_StoreApiInterface
+    def tasks: () -> Api::_TasksApiInterface
     def close: () -> void
   end
 
@@ -1193,6 +1194,7 @@ module Petstore::Client
     attr_reader pet: Api::PetApi
     attr_reader problems: Api::ProblemsApi
     attr_reader store: Api::StoreApi
+    attr_reader tasks: Api::TasksApi
     @api_client: DefaultApiClient
     def initialize: (?Auth::Authenticator?, ?TransportOptions?, ?pet_store_basic: Auth::Authenticator?, ?admin_basic: Auth::Authenticator?, ?archive_digest: Auth::Authenticator?, ?pet_store_bearer: Auth::Authenticator?, ?service_token: Auth::Authenticator?, ?api_key_header: Auth::Authenticator?, ?internal_api_key: Auth::Authenticator?, ?api_key_query: Auth::Authenticator?, ?session_cookie: Auth::Authenticator?, ?api_key: Auth::Authenticator?, ?machine_auth: Auth::Authenticator?, ?legacy_auth: Auth::Authenticator?, ?user_auth: Auth::Authenticator?, ?browser_auth: Auth::Authenticator?, ?device_auth: Auth::Authenticator?, ?adoption_auth: Auth::Authenticator?, ?pkce_auth: Auth::Authenticator?, ?adoption_client_auth: Auth::Authenticator?, ?sso_auth: Auth::Authenticator?, ?call_hook: _CallHook?, ?clock: untyped) -> void
     def close: () -> void

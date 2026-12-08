@@ -28,6 +28,8 @@ import { ProblemsApi } from "./api/problems-api.js";
 import type { ProblemsApiInterface } from "./api/problems-api.js";
 import { StoreApi } from "./api/store-api.js";
 import type { StoreApiInterface } from "./api/store-api.js";
+import { TasksApi } from "./api/tasks-api.js";
+import type { TasksApiInterface } from "./api/tasks-api.js";
 
 /**
  * Client-level options for Client.
@@ -158,6 +160,8 @@ export interface ClientInterface {
   readonly problems: ProblemsApiInterface;
   /** API operations for the StoreApi group. */
   readonly store: StoreApiInterface;
+  /** API operations for the TasksApi group. */
+  readonly tasks: TasksApiInterface;
   /** Closes the client; a fake client has nothing to release. */
   close(): Promise<void>;
 }
@@ -214,6 +218,8 @@ export class Client implements ClientInterface {
   public readonly problems: ProblemsApi;
   /** API operations for the StoreApi group. */
   public readonly store: StoreApi;
+  /** API operations for the TasksApi group. */
+  public readonly tasks: TasksApi;
 
   /**
    * Creates a new client with the given authenticator and default transport settings.
@@ -353,6 +359,7 @@ export class Client implements ClientInterface {
     this.pet = new PetApi(apiClient, config, authenticator, schemes);
     this.problems = new ProblemsApi(apiClient, config, authenticator, schemes);
     this.store = new StoreApi(apiClient, config, authenticator, schemes);
+    this.tasks = new TasksApi(apiClient, config, authenticator, schemes);
   }
 
   /**

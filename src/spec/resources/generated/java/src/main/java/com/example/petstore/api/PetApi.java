@@ -56,6 +56,7 @@ import com.example.petstore.api.options.ReadPetAsMachineOptions;
 import com.example.petstore.api.options.RecordPetCatalogEntryOptions;
 import com.example.petstore.api.options.RegisterPetWebhookOptions;
 import com.example.petstore.api.options.SchedulePetReminderOptions;
+import com.example.petstore.api.options.SearchPetsByOwnerOptions;
 import com.example.petstore.api.options.SetPetAvatarJpegOptions;
 import com.example.petstore.api.options.SetPetAvatarOptions;
 import com.example.petstore.api.options.SetPetAvatarPngOptions;
@@ -189,6 +190,9 @@ public class PetApi extends BaseApi implements PetApiInterface {
 
   private static final java.lang.reflect.Type readPetAsMachineTypeRef =
       new TypeReference<Pet>() {}.getType();
+
+  private static final java.lang.reflect.Type searchPetsByOwnerTypeRef =
+      new TypeReference<PetNotePage>() {}.getType();
 
   private static final java.lang.reflect.Type setPetPreferencesTypeRef =
       new TypeReference<ApiResponse>() {}.getType();
@@ -5027,6 +5031,127 @@ public class PetApi extends BaseApi implements PetApiInterface {
         "schedulePetReminder",
         "/pet/{petId}/reminder",
         callRawQuery);
+  }
+
+  /**
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is
+   * paged
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return {@code PetNotePage}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public PetNotePage searchPetsByOwner(SearchPetsByOwnerOptions options) {
+    return requireBody(searchPetsByOwnerWithHttpInfo(options), "searchPetsByOwner");
+  }
+
+  /**
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is
+   * paged
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the API result wrapping {@code PetNotePage}
+   * @throws ApiException if fails to make API call
+   */
+  @Override
+  public ApiResult<PetNotePage> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options) {
+    if (java.util.Objects.isNull(options) || options.owner() == null || options.owner().isEmpty()) {
+      throw new IllegalArgumentException(
+          "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner");
+    }
+    String path = "/pet/search";
+    Map<String, Object> queryParams = new LinkedHashMap<>();
+    if (options.owner() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "owner",
+          ValueSerializer.serializeStyled(
+              "owner", options.owner(), "query", "String", null, "form", true),
+          false);
+    }
+    if (options.tags() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "tags",
+          ValueSerializer.serializeStyled(
+              "tags", options.tags(), "query", "List<String>", "multi", "form", true),
+          false);
+    }
+    if (options.ids() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "ids",
+          ValueSerializer.serializeStyled(
+              "ids", options.ids(), "query", "List<Long>", "multi", "form", true),
+          false);
+    }
+    if (options.owners() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "owners",
+          ValueSerializer.serializeStyled(
+              "owners", options.owners(), "query", "List<Tag>", "multi", "form", true),
+          false);
+    }
+    if (options.cursor() != null) {
+      ValueSerializer.putQuery(
+          queryParams,
+          "cursor",
+          ValueSerializer.serializeStyled(
+              "cursor", options.cursor(), "query", "String", null, "form", true),
+          false);
+    }
+    Map<String, String> headerParams = new HashMap<>();
+    Integer callTimeout = options.timeout();
+    Integer callMaxRetries = options.maxRetries();
+    Map<String, String> callHeaders = options.headers();
+    String callRawQuery = options.rawQuery();
+    if (callHeaders != null) {
+      headerParams.putAll(callHeaders);
+    }
+    return invokeApiForResult(
+        "searchPetsByOwner",
+        "GET",
+        path,
+        queryParams,
+        headerParams,
+        null,
+        new String[] {"application/json"},
+        "application/json",
+        searchPetsByOwnerTypeRef,
+        resolveSchemeAuth("petStoreBearer"),
+        callTimeout,
+        callMaxRetries,
+        null,
+        null,
+        "searchPetsByOwner",
+        "/pet/search",
+        callRawQuery);
+  }
+
+  /**
+   * Searches pets by owner; a required query sits beside optional array filters, and the list is
+   * paged
+   *
+   * <p>Returns the items as a lazy {@link Paginator}: no request is sent until you first read an
+   * item or a page, and each next page is requested only when you ask for more. Every page is an
+   * ordinary call of {@link #searchPetsByOwnerWithHttpInfo}, with the same options on each page.
+   * The value of the {@code cursor} option is where the list starts, and the page after each one is
+   * requested with the {@code following} it returned.
+   *
+   * @param options options for query, header, form, and cookie parameters
+   * @return the paginator over the items
+   */
+  @Override
+  public Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options) {
+    final SearchPetsByOwnerOptions pageOptions = options.copy();
+    return Paginator.<String, String, PetNotePage>ofCursor(
+        pageOptions.cursor(),
+        pageCursor -> searchPetsByOwnerWithHttpInfo(pageOptions.copy().cursor(pageCursor)),
+        page -> page.rows,
+        page -> page.following,
+        "/pet/search");
   }
 
   /**

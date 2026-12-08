@@ -6267,6 +6267,331 @@ impl PetApi {
         self.base.invoke_api_for_empty_result(params).await
     }
 
+    /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+    /// * `owner`: The owner of the pets to search for; a manager is written `"the boss"` in the records.
+    /// * `tags`: Tags the pets must carry.
+    /// * `ids`: Pet ids to match.
+    /// * `owners`: Tag objects the pets must match.
+    /// * `options`: Options for query, header, form, and cookie parameters.
+    /// ### `owner` — Example
+    ///
+    /// ```json
+    /// Ada
+    /// ```
+    /// ### `tags` — Example
+    ///
+    /// ```json
+    /// ["red","blue"]
+    /// ```
+    /// ### `ids` — Example
+    ///
+    /// ```json
+    /// [1,2,3]
+    /// ```
+    pub async fn search_pets_by_owner(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> Result<PetNotePage, crate::Error> {
+        let result = self.search_pets_by_owner_with_http_info(options).await?;
+        /* convenience-empty-body-handling: a body-returning operation that
+         * receives no decodable body must surface the SDK's typed ApiError
+         * (not a silent null / zero value), matching the other SDKs. */
+        let status_code = result.status_code();
+        let raw_body = result.raw_body().to_string();
+        let headers = result.headers().clone();
+        match result.into_data() {
+            Some(data) => Ok(data),
+            None => Err(crate::Error::from(ApiError::new(
+                status_code,
+                "Expected a response body for search_pets_by_owner but received none".to_string(),
+                Some(headers),
+                Some(raw_body),
+            ))),
+        }
+    }
+
+    /// Performs the search_pets_by_owner operation and returns the full API result.
+    pub async fn search_pets_by_owner_with_http_info(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> Result<ApiResult<PetNotePage>, crate::Error> {
+        /* The shared implementation below checks a chosen Content-Type and
+         * otherwise sends the default. The default request content-type,
+         * application/json, is the default
+         * and this operation declares no alternative to select. */
+        self.search_pets_by_owner_invoke(options, None)
+            .await
+            .map_err(crate::Error::from)
+    }
+
+    /// Shared implementation for the search_pets_by_owner operation. The request
+    /// Content-Type the caller chose, if any, is checked here; without one the
+    /// first declared content-type (or `application/octet-stream` for a
+    /// media range) is sent.
+    async fn search_pets_by_owner_invoke(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+
+        request_content_type: Option<&str>,
+    ) -> Result<ApiResult<PetNotePage>, Box<dyn std::error::Error + Send + Sync>> {
+        let request_content_type = request_content_type.unwrap_or("application/json");
+        /* The credential of the first security alternative this operation lists
+         * whose schemes the client all holds (an alternative that names two
+         * schemes sends both credentials); otherwise None, and the base client
+         * falls back to its single authenticator. There is no per-call override. */
+        let credential = self
+            .base
+            .authenticator_for_alternatives(&[&["petStoreBearer"]]);
+        let auth: Option<&dyn Authenticator> = credential.as_deref();
+
+        let mut path = "/pet/search".to_string();
+
+        let mut query_params: Vec<(String, String, bool)> = Vec::new();
+        /* Required query parameter: the caller must supply it via Options. A
+         * missing Options is a programming error and is rejected up front,
+         * matching the required-param validation the other SDKs perform. */
+        let opts = options.ok_or_else(|| -> Box<dyn std::error::Error + Send + Sync> {
+            Box::new(
+                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                    "Missing the required parameter '{}' when calling PetApi.search_pets_by_owner",
+                    "owner"
+                )),
+            )
+        })?;
+
+        /* A required string must not be empty: an empty string is not a present
+         * value for a required parameter, so reject it like the other SDKs. */
+        if opts.owner.is_empty() {
+            return Err(Box::new(
+                crate::errors::configuration_error::ConfigurationError::InvalidArgument(format!(
+                    "Missing the required parameter '{}' when calling PetApi.search_pets_by_owner",
+                    "owner"
+                )),
+            ));
+        }
+
+        /* An object-valued parameter in form style with explode=true becomes one
+         * `name=value` pair per property, in declaration order (D47). */
+        let object_pairs = object_serializer::object_query_pairs(&opts.owner, "form", true)?;
+        if let Some(pairs) = object_pairs {
+            for (k, v) in pairs {
+                query_params.push((k, v, false));
+            }
+        } else if let Some(serialized) = value_serializer::serialize_styled(
+            "owner",
+            Some(&object_serializer::stringify_param(
+                &opts.owner,
+                "form",
+                true,
+            )?),
+            None,
+            "query",
+            "String",
+            "",
+            "form",
+            true,
+        ) {
+            match serialized {
+                SerializedValue::Single(v) => {
+                    query_params.push(("owner".to_string(), v, false));
+                }
+                SerializedValue::Multi(values) => {
+                    for v in values {
+                        query_params.push(("owner".to_string(), v, false));
+                    }
+                }
+            }
+        }
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.tags {
+                let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
+                let object_pairs: Option<Vec<(String, String)>> = None;
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, false));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "tags",
+                    None,
+                    Some(&items),
+                    "query",
+                    "Vec<String>",
+                    "multi",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("tags".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("tags".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.ids {
+                let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
+                let object_pairs: Option<Vec<(String, String)>> = None;
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, false));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "ids",
+                    None,
+                    Some(&items),
+                    "query",
+                    "Vec<i64>",
+                    "multi",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("ids".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("ids".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.owners {
+                let items: Vec<String> = val.iter().map(object_serializer::stringify).collect();
+                let object_pairs: Option<Vec<(String, String)>> = None;
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, false));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "owners",
+                    None,
+                    Some(&items),
+                    "query",
+                    "Vec<Tag>",
+                    "multi",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("owners".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("owners".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if let Some(opts) = options {
+            if let Some(ref val) = opts.cursor {
+                let object_pairs = object_serializer::object_query_pairs(val, "form", true)?;
+                if let Some(pairs) = object_pairs {
+                    for (k, v) in pairs {
+                        query_params.push((k, v, false));
+                    }
+                } else if let Some(serialized) = value_serializer::serialize_styled(
+                    "cursor",
+                    Some(&object_serializer::stringify_param(val, "form", true)?),
+                    None,
+                    "query",
+                    "String",
+                    "",
+                    "form",
+                    true,
+                ) {
+                    match serialized {
+                        SerializedValue::Single(v) => {
+                            query_params.push(("cursor".to_string(), v, false));
+                        }
+                        SerializedValue::Multi(values) => {
+                            for v in values {
+                                query_params.push(("cursor".to_string(), v, false));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        let mut header_params: HashMap<String, String> = HashMap::new();
+
+        let request_body: Option<Vec<u8>> = None;
+        let multipart: Option<Vec<(String, MultipartValue)>> = None;
+
+        let params = InvokeApiParams {
+            operation: "PetApi.search_pets_by_owner",
+            method: "GET",
+            path: &path,
+            operation_id: "searchPetsByOwner",
+            url_template: "/pet/search",
+            query_params,
+            header_params,
+            body: request_body,
+            source: None,
+            multipart,
+            accepts: vec!["application/json"],
+            content_type: request_content_type,
+            return_type: "PetNotePage",
+            call: options.map(|o| o.call_options()).unwrap_or_default(),
+            error_schemas: &[],
+            /* Secured operation: pass the resolved per-call authenticator (or
+             * None for no override, which lets BaseApi fall back to the
+             * client-level authenticator). */
+            auth,
+        };
+
+        self.base.invoke_api_for_result::<PetNotePage>(params).await
+    }
+
+    /// Lists the items of search_pets_by_owner as a lazy [`Paginator`] instead of one page.
+    ///
+    /// No request is sent until you first poll the items or the pages, and each
+    /// next page is requested only when you ask for more. Every page is an
+    /// ordinary call of [`search_pets_by_owner_with_http_info`](Self::search_pets_by_owner_with_http_info),
+    /// with the same options on each page.
+    /// The `cursor` of the options is where the list starts, and
+    /// the page after each one is requested with the `following` it returned.
+    pub fn search_pets_by_owner_pages(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> Paginator<String, String, PetNotePage> {
+        let api = self.clone();
+        let base_options: Option<SearchPetsByOwnerOptions> = options.cloned();
+        Paginator::of_cursor(
+            base_options
+                .as_ref()
+                .and_then(|options| options.cursor.clone()),
+            move |cursor: Option<String>| -> PageFuture<PetNotePage> {
+                let api = api.clone();
+                let mut page_options = base_options.clone();
+                if let Some(page_options) = page_options.as_mut() {
+                    page_options.cursor = cursor;
+                }
+                Box::pin(async move {
+                    api.search_pets_by_owner_with_http_info(page_options.as_ref())
+                        .await
+                })
+            },
+            |page: &PetNotePage| page.rows.items_of(),
+            |page: &PetNotePage, _: Option<&String>, _: usize| page.following.cursor_of(),
+            |_: &PetNotePage| true,
+            "/pet/search".to_string(),
+        )
+    }
+
     /// Set the pet's profile photo
     /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds """ triple quotes.
     /// * `options`: Options for query, header, form, and cookie parameters.
@@ -8026,6 +8351,18 @@ pub trait PetApiTrait {
         pet_label: Option<PetLabel>,
         options: Option<&SchedulePetReminderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>>;
+    fn search_pets_by_owner(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<PetNotePage, crate::Error>>;
+    fn search_pets_by_owner_with_http_info(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetNotePage>, crate::Error>>;
+    fn search_pets_by_owner_pages(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> Paginator<String, String, PetNotePage>;
     fn set_pet_avatar(
         &self,
         pet_id: i64,
@@ -8818,6 +9155,26 @@ impl PetApiTrait for PetApi {
         options: Option<&SchedulePetReminderOptions>,
     ) -> impl Future<Output = Result<ApiResult<()>, crate::Error>> {
         PetApi::schedule_pet_reminder_with_http_info(self, pet_id, pet_label, options)
+    }
+    fn search_pets_by_owner(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<PetNotePage, crate::Error>> {
+        PetApi::search_pets_by_owner(self, options)
+    }
+
+    fn search_pets_by_owner_with_http_info(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> impl Future<Output = Result<ApiResult<PetNotePage>, crate::Error>> {
+        PetApi::search_pets_by_owner_with_http_info(self, options)
+    }
+
+    fn search_pets_by_owner_pages(
+        &self,
+        options: Option<&SearchPetsByOwnerOptions>,
+    ) -> Paginator<String, String, PetNotePage> {
+        PetApi::search_pets_by_owner_pages(self, options)
     }
     fn set_pet_avatar(
         &self,

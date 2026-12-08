@@ -3102,6 +3102,131 @@ public final class PetApi: BaseApi, PetApiProtocol, @unchecked Sendable {
     return try await invokeAPIForEmptyResult(params)
   }
 
+  /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+  ///
+  /// - Parameters:
+  ///   - options: Per-call settings (`timeout`, `headers`, `maxRetries` and `rawQuery`) and, where the operation has them, its query, header, form and cookie parameters.
+  ///
+  /// ### `owner` — Example
+  ///
+  /// ```json
+  /// Ada
+  /// ```
+  ///
+  /// ### `tags` — Example
+  ///
+  /// ```json
+  /// ["red","blue"]
+  /// ```
+  ///
+  /// ### `ids` — Example
+  ///
+  /// ```json
+  /// [1,2,3]
+  /// ```
+  public func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage {
+    let result = try await searchPetsByOwnerWithHTTPInfo(options: options)
+    guard let data = result.data else {
+      throw ApiError(
+        statusCode: result.statusCode,
+        message: "Expected a response body for searchPetsByOwner but received none",
+        responseBody: result.rawBody,
+        responseHeaders: result.headers
+      )
+    }
+    return data
+  }
+
+  /// Performs the searchPetsByOwner operation and returns the full API result.
+  public func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws
+    -> ApiResult<PetNotePage>
+  {
+
+    guard !options.owner.isEmpty else {
+      throw ConfigurationError.invalidArgument(
+        "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner")
+    }
+
+    let path = "/pet/search"
+
+    var queryParams: OrderedParams<Any?> = [:]
+    do {
+      let val = options.owner
+      queryParams["owner"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "owner", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
+    if let val = options.tags {
+      queryParams["tags"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "tags", value: val, location: "query", schemaType: "[String]", collectionFormat: "multi",
+          style: "form", explode: true), allowReserved: false)
+    }
+    if let val = options.ids {
+      queryParams["ids"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "ids", value: val, location: "query", schemaType: "[Int64]", collectionFormat: "multi",
+          style: "form", explode: true), allowReserved: false)
+    }
+    if let val = options.owners {
+      queryParams["owners"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "owners", value: val, location: "query", schemaType: "[Tag]", collectionFormat: "multi",
+          style: "form", explode: true), allowReserved: false)
+    }
+    if let val = options.cursor {
+      queryParams["cursor"] = ValueSerializer.maybeAllowReserved(
+        ValueSerializer.serializeStyled(
+          "cursor", value: val, location: "query", schemaType: "String", collectionFormat: "",
+          style: "form", explode: true), allowReserved: false)
+    }
+
+    let headerParams: [String: String] = [:]
+
+    let requestBody: Any? = nil
+    let params = InvokeAPIParams(
+      method: "GET",
+      path: path,
+      queryParams: queryParams,
+      headerParams: headerParams,
+      body: requestBody,
+      accepts: ["application/json"],
+      contentType: "application/json",
+      returnType: "PetNotePage",
+      auth: schemeAuthenticator(["petStoreBearer"]),
+      operation: "PetApi.searchPetsByOwner",
+      operationId: "searchPetsByOwner",
+      urlTemplate: "/pet/search",
+      timeout: options.timeout,
+      requestHeaders: options.headers,
+      maxRetries: options.maxRetries,
+      rawQuery: options.rawQuery
+    )
+
+    return try await invokeAPIForResult(params, as: PetNotePage.self)
+  }
+
+  /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+  ///
+  /// Returns the items as a lazy ``Paginator``: no request is sent until you first read an item or a
+  /// page, and each next page is requested only when you ask for more. Every page is an ordinary
+  /// call of `searchPetsByOwnerWithHTTPInfo`, with the same options on each page.
+  /// The value of the `cursor` option is where the list starts, and the
+  /// page after each one is requested with the `following` it returned.
+  public func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
+  {
+    return Paginator<String, String>.ofCursor(
+      start: options.cursor,
+      requestPath: "/pet/search",
+      fetch: { cursor in
+        let pageOptions = cursor.map { (options).withCursor($0) } ?? options
+        return try await self.searchPetsByOwnerWithHTTPInfo(options: pageOptions)
+      },
+      items: { $0.rows },
+      next: { $0.following })
+  }
+
   /// Set the pet's profile photo
   /// Accepts either raw image bytes (image/jpeg or image/png) or a JSON envelope carrying a base64-encoded image for clients that prefer a JSON-only workflow. # A line that starts with a hash mark, which a comment reads as a marker. A line that closes *_/ early, and one that holds \"\"\" triple quotes.
   ///

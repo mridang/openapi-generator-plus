@@ -72,6 +72,12 @@ class _FakeStoreApi implements StoreApiInterface {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
+class _FakeTasksApi implements TasksApiInterface {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
 class _FakeClient implements ClientInterface {
   int closed = 0;
 
@@ -92,6 +98,9 @@ class _FakeClient implements ClientInterface {
 
   @override
   final StoreApiInterface store = _FakeStoreApi();
+
+  @override
+  final TasksApiInterface tasks = _FakeTasksApi();
 
   @override
   void close() {
@@ -600,6 +609,7 @@ void main() {
       expect(client.pet, isNotNull);
       expect(client.problems, isNotNull);
       expect(client.store, isNotNull);
+      expect(client.tasks, isNotNull);
     });
 
     test(
@@ -1058,6 +1068,8 @@ void main() {
         expect(petInterface, contains(' registerPetWebhookWithHttpInfo('));
         expect(petInterface, contains(' schedulePetReminder('));
         expect(petInterface, contains(' schedulePetReminderWithHttpInfo('));
+        expect(petInterface, contains(' searchPetsByOwner('));
+        expect(petInterface, contains(' searchPetsByOwnerWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatar('));
         expect(petInterface, contains(' setPetAvatarWithHttpInfo('));
         expect(petInterface, contains(' setPetAvatarJpeg('));
@@ -1172,6 +1184,17 @@ void main() {
         expect(storeInterface, contains(' watchNoticesStream('));
         expect(storeInterface, contains(' watchOrderEnvelopesStream('));
         expect(storeInterface, contains(' watchOrdersStream('));
+        final tasksGroup = client.tasks as TasksApiInterface;
+        expect(tasksGroup, isA<TasksApi>());
+        final tasksSource = io.File(
+          'lib/src/api/tasks_api.dart',
+        ).readAsStringSync();
+        final tasksInterface = tasksSource.substring(
+          tasksSource.indexOf('abstract interface class TasksApiInterface {'),
+          tasksSource.indexOf('class TasksApi extends BaseApi'),
+        );
+        expect(tasksInterface, contains(' getCurrentTask('));
+        expect(tasksInterface, contains(' getCurrentTaskWithHttpInfo('));
       },
     );
 
@@ -1271,6 +1294,21 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(storeDeclared, storeListed);
+        final tasksSource = io.File(
+          'lib/src/api/tasks_api.dart',
+        ).readAsStringSync();
+        final tasksSplit = tasksSource.indexOf(
+          'class TasksApi extends BaseApi',
+        );
+        final tasksListed = method
+            .allMatches(tasksSource.substring(0, tasksSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        final tasksDeclared = method
+            .allMatches(tasksSource.substring(tasksSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        expect(tasksDeclared, tasksListed);
       },
     );
 
@@ -1293,6 +1331,8 @@ void main() {
         expect(problemsGroup, same(client.problems));
         final storeGroup = viaInterface.store;
         expect(storeGroup, same(client.store));
+        final tasksGroup = viaInterface.tasks;
+        expect(tasksGroup, same(client.tasks));
         expect(() {
           viaInterface.close();
           viaInterface.close();
@@ -1313,6 +1353,7 @@ void main() {
         expect(viaInterface.pet, isNotNull);
         expect(viaInterface.problems, isNotNull);
         expect(viaInterface.store, isNotNull);
+        expect(viaInterface.tasks, isNotNull);
         viaInterface.close();
         viaInterface.close();
 
@@ -1371,6 +1412,7 @@ void main() {
         expect(client.pet.config.callHook, same(hook));
         expect(client.problems.config.callHook, same(hook));
         expect(client.store.config.callHook, same(hook));
+        expect(client.tasks.config.callHook, same(hook));
       },
     );
   });

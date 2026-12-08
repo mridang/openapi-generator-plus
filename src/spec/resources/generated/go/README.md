@@ -323,6 +323,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `RecordPetCatalogEntry` | `POST /pet/{petId}/catalog-entries` | none |
 | `RegisterPetWebhook` | `POST /pet/{petId}/webhooks` | none |
 | `SchedulePetReminder` | `POST /pet/{petId}/reminder` | none |
+| `SearchPetsByOwner` | `GET /pet/search` | none |
 | `SetPetAvatar` | `PUT /pet/{petId}/avatar` | none |
 | `SetPetAvatarJpeg` | `PUT /pet/{petId}/avatar` | none |
 | `SetPetAvatarPng` | `PUT /pet/{petId}/avatar` | none |
@@ -373,6 +374,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `WatchNotices` | `GET /store/notices` | none |
 | `WatchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
 | `WatchOrders` | `GET /store/orders/events` | none |
+| `GetCurrentTask` | `GET /tasks/current` | none |
 
 ### Security schemes
 

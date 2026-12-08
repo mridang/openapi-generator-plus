@@ -48,6 +48,7 @@ import {
   type ProblemsApiInterface,
 } from "../src/api/problems-api.js";
 import { StoreApi, type StoreApiInterface } from "../src/api/store-api.js";
+import { TasksApi, type TasksApiInterface } from "../src/api/tasks-api.js";
 import {
   Client,
   type ClientInterface,
@@ -867,6 +868,7 @@ describe("Client", () => {
     expect(client.pet).toBeDefined();
     expect(client.problems).toBeDefined();
     expect(client.store).toBeDefined();
+    expect(client.tasks).toBeDefined();
   });
 });
 
@@ -1557,6 +1559,9 @@ describe("mockable client", () => {
       "registerPetWebhookWithHttpInfo",
       "schedulePetReminder",
       "schedulePetReminderWithHttpInfo",
+      "searchPetsByOwner",
+      "searchPetsByOwnerWithHttpInfo",
+      "searchPetsByOwnerPages",
       "setPetAvatar",
       "setPetAvatarWithHttpInfo",
       "setPetAvatarJpeg",
@@ -1671,6 +1676,13 @@ describe("mockable client", () => {
     for (const name of storeListed) {
       expect(
         typeof (storeGroup as unknown as Record<string, unknown>)[name],
+      ).toBe("function");
+    }
+    const tasksGroup: TasksApiInterface = client.tasks;
+    const tasksListed = ["getCurrentTask", "getCurrentTaskWithHttpInfo"];
+    for (const name of tasksListed) {
+      expect(
+        typeof (tasksGroup as unknown as Record<string, unknown>)[name],
       ).toBe("function");
     }
   });
@@ -1797,6 +1809,9 @@ describe("mockable client", () => {
         "registerPetWebhookWithHttpInfo",
         "schedulePetReminder",
         "schedulePetReminderWithHttpInfo",
+        "searchPetsByOwner",
+        "searchPetsByOwnerWithHttpInfo",
+        "searchPetsByOwnerPages",
         "setPetAvatar",
         "setPetAvatarWithHttpInfo",
         "setPetAvatarJpeg",
@@ -1907,6 +1922,12 @@ describe("mockable client", () => {
         "watchOrdersStream",
       ].sort(),
     );
+    const tasksClass = Object.getOwnPropertyNames(TasksApi.prototype)
+      .filter((name) => name !== "constructor")
+      .sort();
+    expect(tasksClass).toEqual(
+      ["getCurrentTask", "getCurrentTaskWithHttpInfo"].sort(),
+    );
   });
 
   // bhv: mocking007
@@ -1926,6 +1947,8 @@ describe("mockable client", () => {
     expect(problemsGroup).toBe(client.problems);
     const storeGroup: StoreApiInterface = viaInterface.store;
     expect(storeGroup).toBe(client.store);
+    const tasksGroup: TasksApiInterface = viaInterface.tasks;
+    expect(tasksGroup).toBe(client.tasks);
     await viaInterface.close();
 
     const api = client as unknown as { ownedClient: ApiClient };
@@ -1946,6 +1969,7 @@ describe("mockable client", () => {
       pet: {} as PetApiInterface,
       problems: {} as ProblemsApiInterface,
       store: {} as StoreApiInterface,
+      tasks: {} as TasksApiInterface,
       close: async () => {
         closed += 1;
       },

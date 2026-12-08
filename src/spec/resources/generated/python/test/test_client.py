@@ -18,6 +18,7 @@ from petstore_client.api.health_api import HealthApi, HealthApiProtocol
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi, StoreApiProtocol
+from petstore_client.api.tasks_api import TasksApi, TasksApiProtocol
 from petstore_client.client import Client, ClientProtocol
 from petstore_client.byte_stream import ByteStream
 from petstore_client.default_api_client import DefaultApiClient
@@ -108,6 +109,7 @@ class TestClient:
         assert client.pet is not None
         assert client.problems is not None
         assert client.store is not None
+        assert client.tasks is not None
 
 
 def _authorization(client: Client) -> str:
@@ -485,6 +487,8 @@ class TestClientSchemeCredentials:
         assert list(client.problems._scheme_authenticators.values()) == [held]
         assert client.store._authenticator is default
         assert list(client.store._scheme_authenticators.values()) == [held]
+        assert client.tasks._authenticator is default
+        assert list(client.tasks._scheme_authenticators.values()) == [held]
 
     @pytest.mark.bhv("misc071")
     def test_a_client_level_credential_that_needs_the_http_transport_receives_the_clients_own_transport(
@@ -533,6 +537,7 @@ class TestClientSchemeCredentials:
         assert client.pet._config.call_hook is hook
         assert client.problems._config.call_hook is hook
         assert client.store._config.call_hook is hook
+        assert client.tasks._config.call_hook is hook
 
     @pytest.mark.bhv("auth025")
     def test_a_credential_that_sends_http_requests_uses_the_clients_transport(
@@ -838,6 +843,7 @@ class _FakeClient:
         self._pet = cast(PetApiProtocol, _FakeGroup())
         self._problems = cast(ProblemsApiProtocol, _FakeGroup())
         self._store = cast(StoreApiProtocol, _FakeGroup())
+        self._tasks = cast(TasksApiProtocol, _FakeGroup())
 
     @property
     def adoptions(self) -> AdoptionsApiProtocol:
@@ -862,6 +868,10 @@ class _FakeClient:
     @property
     def store(self) -> StoreApiProtocol:
         return self._store
+
+    @property
+    def tasks(self) -> TasksApiProtocol:
+        return self._tasks
 
     def close(self) -> None:
         self.closed += 1
@@ -984,6 +994,8 @@ class TestMocking:
         assert "register_pet_webhook_with_http_info" in pet_listed
         assert "schedule_pet_reminder" in pet_listed
         assert "schedule_pet_reminder_with_http_info" in pet_listed
+        assert "search_pets_by_owner" in pet_listed
+        assert "search_pets_by_owner_with_http_info" in pet_listed
         assert "set_pet_avatar" in pet_listed
         assert "set_pet_avatar_with_http_info" in pet_listed
         assert "set_pet_avatar_jpeg" in pet_listed
@@ -1084,6 +1096,11 @@ class TestMocking:
         assert "watch_notices_stream" in store_listed
         assert "watch_order_envelopes_stream" in store_listed
         assert "watch_orders_stream" in store_listed
+        tasks_group: TasksApiProtocol = client.tasks
+        tasks_listed = _public_names(TasksApiProtocol)
+        assert tasks_group is client.tasks
+        assert "get_current_task" in tasks_listed
+        assert "get_current_task_with_http_info" in tasks_listed
         client.close()
 
     @pytest.mark.bhv("mocking002")
@@ -1096,6 +1113,7 @@ class TestMocking:
         assert _public_names(PetApiProtocol) == _public_names(PetApi)
         assert _public_names(ProblemsApiProtocol) == _public_names(ProblemsApi)
         assert _public_names(StoreApiProtocol) == _public_names(StoreApi)
+        assert _public_names(TasksApiProtocol) == _public_names(TasksApi)
 
     @pytest.mark.bhv("mocking007")
     def test_the_top_level_client_interface_exposes_every_group_as_its_group_interface_plus_close(
@@ -1110,6 +1128,7 @@ class TestMocking:
         assert via_protocol.pet is client.pet
         assert via_protocol.problems is client.problems
         assert via_protocol.store is client.store
+        assert via_protocol.tasks is client.tasks
         via_protocol.close()
 
         with pytest.raises(RuntimeError, match="closed"):
@@ -1128,6 +1147,7 @@ class TestMocking:
         assert via_protocol.pet is not None
         assert via_protocol.problems is not None
         assert via_protocol.store is not None
+        assert via_protocol.tasks is not None
         via_protocol.close()
         via_protocol.close()
 

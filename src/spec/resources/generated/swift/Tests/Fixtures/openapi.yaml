@@ -1366,6 +1366,66 @@ paths:
               schema:
                 $ref: '#/components/schemas/PetNotePage'
 
+  /pet/search:
+    get:
+      tags:
+        - pet
+      summary: Searches pets by owner; a required query sits beside optional array filters, and the list is paged
+      operationId: searchPetsByOwner
+      security:
+        - petStoreBearer: []
+      x-fern-pagination:
+        cursor: $request.cursor
+        next_cursor: $response.following
+        results: $response.rows
+      parameters:
+        - name: owner
+          in: query
+          required: true
+          description: The owner of the pets to search for; a manager is written `"the boss"` in the records.
+          example: Ada
+          schema:
+            type: string
+        - name: tags
+          in: query
+          required: false
+          description: Tags the pets must carry.
+          example: ["red", "blue"]
+          schema:
+            type: array
+            items:
+              type: string
+        - name: ids
+          in: query
+          required: false
+          description: Pet ids to match.
+          example: [1, 2, 3]
+          schema:
+            type: array
+            items:
+              type: integer
+              format: int64
+        - name: owners
+          in: query
+          required: false
+          description: Tag objects the pets must match.
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Tag'
+        - name: cursor
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: One page of matching pets
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PetNotePage'
+
   /pet/events:
     get:
       tags:
@@ -2988,6 +3048,22 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DocumentShapes'
+
+  # Hardening (#300): a schema named Task, the name of a C# and Swift built-in. The operation
+  # returns it, so the generated API interface names the model in a file that also imports the
+  # built-in namespace (C# CS0104), and the model reference must stay unambiguous in every SDK.
+  /tasks/current:
+    get:
+      operationId: getCurrentTask
+      tags: [tasks]
+      security: []
+      responses:
+        '200':
+          description: The task in progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
 
   /notes:
     post:

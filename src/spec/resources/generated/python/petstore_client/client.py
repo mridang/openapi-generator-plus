@@ -24,6 +24,7 @@ from petstore_client.api.health_api import HealthApi, HealthApiProtocol
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi, StoreApiProtocol
+from petstore_client.api.tasks_api import TasksApi, TasksApiProtocol
 
 
 def _from_environment(variable: str) -> Optional[str]:
@@ -66,6 +67,11 @@ class ClientProtocol(Protocol):
     @property
     def store(self) -> StoreApiProtocol:
         """API operations for the StoreApi group."""
+        ...
+
+    @property
+    def tasks(self) -> TasksApiProtocol:
+        """API operations for the TasksApi group."""
         ...
 
     def close(self) -> None:
@@ -268,6 +274,8 @@ class Client:
         )
         # API operations for the StoreApi group.
         self.store: StoreApi = StoreApi(api_client, config, authenticator, schemes)
+        # API operations for the TasksApi group.
+        self.tasks: TasksApi = TasksApi(api_client, config, authenticator, schemes)
 
     @classmethod
     def with_token(

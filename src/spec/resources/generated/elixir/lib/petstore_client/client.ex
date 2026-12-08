@@ -37,6 +37,9 @@ defmodule PetstoreClient.ClientBehaviour do
   @doc "The `store` group of the client."
   @callback store(client :: term()) :: term()
 
+  @doc "The `tasks` group of the client."
+  @callback tasks(client :: term()) :: term()
+
   @doc "Closes the client. Idempotent."
   @callback close(client :: term()) :: :ok
 end
@@ -85,7 +88,8 @@ defmodule PetstoreClient.Client do
           health: PetstoreClient.Api.HealthApi.t(),
           pet: PetstoreClient.Api.PetApi.t(),
           problems: PetstoreClient.Api.ProblemsApi.t(),
-          store: PetstoreClient.Api.StoreApi.t()
+          store: PetstoreClient.Api.StoreApi.t(),
+          tasks: PetstoreClient.Api.TasksApi.t()
         }
 
   defstruct [
@@ -97,6 +101,7 @@ defmodule PetstoreClient.Client do
     :pet,
     :problems,
     :store,
+    :tasks,
     schemes: %{}
   ]
 
@@ -206,7 +211,8 @@ defmodule PetstoreClient.Client do
       pet: PetstoreClient.Api.PetApi.new(api_client, config, authenticator, credentials),
       problems:
         PetstoreClient.Api.ProblemsApi.new(api_client, config, authenticator, credentials),
-      store: PetstoreClient.Api.StoreApi.new(api_client, config, authenticator, credentials)
+      store: PetstoreClient.Api.StoreApi.new(api_client, config, authenticator, credentials),
+      tasks: PetstoreClient.Api.TasksApi.new(api_client, config, authenticator, credentials)
     }
   end
 
@@ -301,6 +307,11 @@ defmodule PetstoreClient.Client do
   @impl true
   @spec store(t()) :: PetstoreClient.Api.StoreApi.t()
   def store(%__MODULE__{} = client), do: client.store
+
+  @doc "The `tasks` group of the client."
+  @impl true
+  @spec tasks(t()) :: PetstoreClient.Api.TasksApi.t()
+  def tasks(%__MODULE__{} = client), do: client.tasks
 
   @doc """
   Closes the client. Idempotent.

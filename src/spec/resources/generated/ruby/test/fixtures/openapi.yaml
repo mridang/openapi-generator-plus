@@ -3049,6 +3049,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/DocumentShapes'
 
+  # Hardening (#300): a schema named Task, the name of a C# and Swift built-in. The operation
+  # returns it, so the generated API interface names the model in a file that also imports the
+  # built-in namespace (C# CS0104), and the model reference must stay unambiguous in every SDK.
+  /tasks/current:
+    get:
+      operationId: getCurrentTask
+      tags: [tasks]
+      security: []
+      responses:
+        '200':
+          description: The task in progress
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+
   /notes:
     post:
       tags:

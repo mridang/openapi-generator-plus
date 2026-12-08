@@ -3752,6 +3752,35 @@ private final class FakePetApi: PetApiProtocol, @unchecked Sendable {
     throw NotFoundError(message: "missing")
   }
 
+  public func searchPetsByOwner(options: SearchPetsByOwnerOptions) async throws -> PetNotePage {
+    let parts: [String] = []
+    var call = "searchPetsByOwner(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func searchPetsByOwnerWithHTTPInfo(options: SearchPetsByOwnerOptions) async throws
+    -> ApiResult<PetNotePage>
+  {
+    let parts: [String] = []
+    var call = "searchPetsByOwnerWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func searchPetsByOwnerPages(options: SearchPetsByOwnerOptions) -> Paginator<String, String>
+  {
+    record("searchPetsByOwnerPages")
+    return Paginator<String, String>.ofCursor(
+      start: nil, requestPath: "",
+      fetch: { (_: String?) async throws -> ApiResult<PetNotePage> in
+        throw NotFoundError(message: "missing")
+      },
+      items: { _ in nil }, next: { _ in nil })
+  }
+
   public func setPetAvatar(
     petId: Int64, setPetAvatarRequest: SetPetAvatarRequest, options: SetPetAvatarOptions?
   ) async throws {

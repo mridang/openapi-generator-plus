@@ -816,6 +816,8 @@ class ClientTest {
         assertTrue("registerPetWebhookWithHttpInfo" in petListed)
         assertTrue("schedulePetReminder" in petListed)
         assertTrue("schedulePetReminderWithHttpInfo" in petListed)
+        assertTrue("searchPetsByOwner" in petListed)
+        assertTrue("searchPetsByOwnerWithHttpInfo" in petListed)
         assertTrue("setPetAvatar" in petListed)
         assertTrue("setPetAvatarWithHttpInfo" in petListed)
         assertTrue("setPetAvatarJpeg" in petListed)

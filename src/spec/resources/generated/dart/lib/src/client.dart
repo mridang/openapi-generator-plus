@@ -23,6 +23,7 @@ import 'api/health_api.dart';
 import 'api/pet_api.dart';
 import 'api/problems_api.dart';
 import 'api/store_api.dart';
+import 'api/tasks_api.dart';
 
 /// The contract of [Client]: every API group typed as its group interface, plus
 /// `close()`. Depend on it instead of the class to substitute a hand-written fake client in your
@@ -46,6 +47,9 @@ abstract interface class ClientInterface {
 
   /// API operations for the StoreApi group.
   StoreApiInterface get store;
+
+  /// API operations for the TasksApi group.
+  TasksApiInterface get tasks;
 
   /// Closes the client; a fake client has nothing to release.
   void close();
@@ -100,6 +104,10 @@ class Client implements ClientInterface {
   @override
   final StoreApi store;
 
+  /// API operations for the TasksApi group.
+  @override
+  final TasksApi tasks;
+
   final DefaultApiClient _apiClient;
 
   Client._({
@@ -139,6 +147,13 @@ class Client implements ClientInterface {
          callHook,
        ),
        store = _createStoreApi(
+         host,
+         authenticator,
+         schemes,
+         apiClient,
+         callHook,
+       ),
+       tasks = _createTasksApi(
          host,
          authenticator,
          schemes,
@@ -345,6 +360,25 @@ class Client implements ClientInterface {
         .callHook(callHook)
         .build();
     return StoreApi(
+      apiClient: apiClient,
+      config: config,
+      authenticator: authenticator,
+      schemeAuthenticators: schemes,
+    );
+  }
+
+  static TasksApi _createTasksApi(
+    Authenticator host,
+    Authenticator? authenticator,
+    Map<String, Authenticator> schemes,
+    DefaultApiClient apiClient,
+    CallHook? callHook,
+  ) {
+    final config = ConfigurationBuilder()
+        .baseUrl(host.host())
+        .callHook(callHook)
+        .build();
+    return TasksApi(
       apiClient: apiClient,
       config: config,
       authenticator: authenticator,

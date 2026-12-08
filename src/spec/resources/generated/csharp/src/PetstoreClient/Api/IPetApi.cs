@@ -634,6 +634,24 @@ public interface IPetApi
         CancellationToken cancellationToken = default
     );
 
+    /// <summary>The <c>SearchPetsByOwner</c> operation.</summary>
+    global::System.Threading.Tasks.Task<PetNotePage> SearchPetsByOwnerAsync(
+        SearchPetsByOwnerOptions options,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SearchPetsByOwner</c> operation with its status code, headers and body.</summary>
+    global::System.Threading.Tasks.Task<ApiResult<PetNotePage>> SearchPetsByOwnerWithHttpInfoAsync(
+        SearchPetsByOwnerOptions options,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>The <c>SearchPetsByOwner</c> operation as a lazy paginator over its items.</summary>
+    Paginator<string, string?> SearchPetsByOwnerPagesAsync(
+        SearchPetsByOwnerOptions options,
+        CancellationToken cancellationToken = default
+    );
+
     /// <summary>The <c>SetPetAvatar</c> operation.</summary>
     global::System.Threading.Tasks.Task SetPetAvatarAsync(
         long petId,

@@ -23,6 +23,8 @@ __all__ = [
     "ProblemsApiProtocol",
     "StoreApi",
     "StoreApiProtocol",
+    "TasksApi",
+    "TasksApiProtocol",
     "Authenticator",
     "Client",
     "ClientProtocol",
@@ -229,6 +231,8 @@ from petstore_client.api.problems_api import ProblemsApi as ProblemsApi
 from petstore_client.api.problems_api import ProblemsApiProtocol as ProblemsApiProtocol
 from petstore_client.api.store_api import StoreApi as StoreApi
 from petstore_client.api.store_api import StoreApiProtocol as StoreApiProtocol
+from petstore_client.api.tasks_api import TasksApi as TasksApi
+from petstore_client.api.tasks_api import TasksApiProtocol as TasksApiProtocol
 
 # import ApiClient
 from petstore_client.api_client import ApiClient as ApiClient
