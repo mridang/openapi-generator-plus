@@ -636,7 +636,7 @@ serializationobject104 | Models named Error and Result nest and round trip
 serializationobject105 | Negative duration carries the sign
 serializationobject106 | Negative fractional duration
 serializationobject107 | Negative offset preserved in serialized string
-serializationobject108 | Nested array-of-array deep-round-trips to typed int leaves
+serializationobject108 | Nested array-of-array deep-round-trips to typed int leaves | multi
 serializationobject109 | Non-lowercase string enum (Availability) round-trips with wire casing preserved
 serializationobject110 | Null returns empty string | multi
 serializationobject111 | Numeric schema defaults are exact typed values
