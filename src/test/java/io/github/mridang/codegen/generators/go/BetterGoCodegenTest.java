@@ -503,4 +503,16 @@ class BetterGoCodegenTest {
 
         assertTrue(BetterGoCodegen.namesModelType(op, java.util.Set.of("Pet")));
     }
+
+  @Test
+  @DisplayName("a property named like a generated struct method takes a suffix, so Go accepts the struct")
+  void aPropertyNamedLikeAStructMethodGetsASuffix() {
+    final io.swagger.v3.oas.models.media.ObjectSchema schema =
+        new io.swagger.v3.oas.models.media.ObjectSchema();
+    schema.addProperty("string", new io.swagger.v3.oas.models.media.StringSchema());
+    final org.openapitools.codegen.CodegenModel model =
+        new BetterGoCodegen().fromModel("Holder", schema);
+    assertEquals("String2", model.vars.get(0).name);
+    assertEquals("string", model.vars.get(0).baseName);
+  }
 }

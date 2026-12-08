@@ -3023,4 +3023,18 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         final String first = slash < 0 ? path : path.substring(0, slash);
         return !first.contains(".");
     }
+
+    /**
+     * The methods a generated struct carries: a property of the same name is a field and a method
+     * with the same name, which Go rejects, so it takes a suffix (String, MarshalJSON, ...).
+     */
+    @Override
+    protected Set<String> reservedMemberNames() {
+        return Set.of(
+                "String",
+                "MarshalJSON",
+                "UnmarshalJSON",
+                "GetAdditionalProperties",
+                "WithAdditionalProperties");
+    }
 }

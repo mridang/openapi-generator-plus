@@ -3514,7 +3514,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         final PropertyVarNames enclosingVarNames = propertyVarNames;
-        propertyVarNames = new PropertyVarNames();
+        propertyVarNames = new PropertyVarNames(reservedMemberNames());
         final CodegenModel built;
         try {
             built = super.fromModel(name, schema);
@@ -4699,10 +4699,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /** How many {@code fromProperty} calls are open, so the outermost one is the model property. */
     private int propertyDepth;
 
+    /**
+     * The member names a model already has from the language's own methods, so a property of the
+     * same name takes a suffix. The default is none; Go's model struct has a String method that a
+     * field of the same name would collide with.
+     */
+    protected Set<String> reservedMemberNames() {
+        return Set.of();
+    }
+
     /** Resolves the identifiers of one model's properties, unique without regard to case. */
     static final class PropertyVarNames {
         private final Map<String, String> byWireName = new HashMap<>();
         private final Set<String> taken = new HashSet<>();
+
+        PropertyVarNames(Set<String> reserved) {
+            for (final String name : reserved) {
+                taken.add(name.toLowerCase(Locale.ROOT));
+            }
+        }
 
         String assign(String wireName, String cased) {
             final String known = byWireName.get(wireName);
