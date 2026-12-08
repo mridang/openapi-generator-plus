@@ -2173,27 +2173,7 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
             }
         }
 
-        // Parameters typed as java.time / java.math / java.util.UUID / java.net.URI
-        // surfaces (e.g. an OffsetDateTime date-time query param) need their
-        // fully-qualified import in the Options class. The List/Map/Set/InputStream
-        // types are already imported by the template header, so they are skipped to
-        // avoid duplicate-import errors.
-        final Set<String> headerImported =
-                Set.of("List", "Map", "Set", "InputStream");
-        final Set<String> extraImports = new LinkedHashSet<>();
-        for (final CodegenParameter p : optionsParams) {
-            for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
-                if (headerImported.contains(mapping.getKey())
-                        || !mapping.getValue().startsWith("java.")) {
-                    continue;
-                }
-                if (typeReferencesName(p.dataType, mapping.getKey())
-                        || (p.items != null
-                                && typeReferencesName(p.items.dataType, mapping.getKey()))) {
-                    extraImports.add(mapping.getValue());
-                }
-            }
-        }
+        final Set<String> extraImports = optionsExtraImports(optionsParams, importMapping);
 
         final String apiPkg = apiPackage();
         final Map<String, Object> context = new HashMap<>();
@@ -2218,6 +2198,31 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 optionsParams.stream()
                         .anyMatch(p -> p.dataType != null && p.dataType.contains("BodySource")));
         return renderOptionsTemplate("api/options.mustache", context);
+    }
+
+    /**
+     * The java.* imports an options class needs for its parameters' types, excluding the types its
+     * template header already imports (List, Map, Set). InputStream is not in that header, so a
+     * binary parameter gets its import here; without it the class does not compile.
+     */
+    static Set<String> optionsExtraImports(
+            List<CodegenParameter> params, Map<String, String> importMapping) {
+        final Set<String> headerImported = Set.of("List", "Map", "Set");
+        final Set<String> extraImports = new LinkedHashSet<>();
+        for (final CodegenParameter p : params) {
+            for (final Map.Entry<String, String> mapping : importMapping.entrySet()) {
+                if (headerImported.contains(mapping.getKey())
+                        || !mapping.getValue().startsWith("java.")) {
+                    continue;
+                }
+                if (typeReferencesName(p.dataType, mapping.getKey())
+                        || (p.items != null
+                                && typeReferencesName(p.items.dataType, mapping.getKey()))) {
+                    extraImports.add(mapping.getValue());
+                }
+            }
+        }
+        return extraImports;
     }
 
     /**

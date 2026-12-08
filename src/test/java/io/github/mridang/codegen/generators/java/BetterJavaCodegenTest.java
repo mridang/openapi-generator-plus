@@ -816,4 +816,17 @@ class BetterJavaCodegenTest {
     assertEquals("BuilderModel", codegen.toModelName("Builder"));
     assertEquals("Widget", codegen.toModelName("Widget"));
   }
+
+  @Test
+  @DisplayName("an options class imports InputStream for a binary parameter, which its header does not")
+  void anOptionsClassImportsInputStreamForABinaryParameter() {
+    final org.openapitools.codegen.CodegenParameter binary =
+        new org.openapitools.codegen.CodegenParameter();
+    binary.dataType = "InputStream";
+    final java.util.Map<String, String> importMapping =
+        java.util.Map.of("InputStream", "java.io.InputStream", "List", "java.util.List");
+    assertEquals(
+        java.util.Set.of("java.io.InputStream"),
+        BetterJavaCodegen.optionsExtraImports(java.util.List.of(binary), importMapping));
+  }
 }
