@@ -36,13 +36,16 @@ spec_url=""
 if [ -f "$root/etc/benchmarks/$name/spec.url" ]; then
   spec_url="$(head -n 1 "$root/etc/benchmarks/$name/spec.url" | tr -d '[:space:]')"
 fi
-# A benchmark without a spec.url is generated locally by the test-scope class named after it; the
-# matrix is the only one, and its smoke mode needs a served spec, so it is refused.
+# A benchmark without a spec.url is generated locally by ShapeMatrixGenerator: matrix is the 3.1
+# document and matrix32 the 3.2 one. Their smoke mode needs a served spec, so it is refused.
 if [ -z "$spec_url" ]; then
-  [ "$name" = matrix ] || {
-    echo "$name has no spec.url and no local generator" >&2
-    exit 2
-  }
+  case "$name" in
+    matrix | matrix32) ;;
+    *)
+      echo "$name has no spec.url and no local generator" >&2
+      exit 2
+      ;;
+  esac
   [ "$mode" != smoke ] || {
     echo "smoke mode needs a spec.url; $name is generated locally" >&2
     exit 2
@@ -68,14 +71,19 @@ if [ -n "$spec_url" ]; then
   curl -fsSL "$spec_url" -o "$spec"
   echo "spec:     $spec_url"
 else
-  # ShapeMatrixGenerator writes the matrix document; it needs no network.
+  # ShapeMatrixGenerator writes the matrix document for the OpenAPI version it is given; it needs
+  # no network.
+  case "$name" in
+    matrix) matrix_version=3.1 ;;
+    *) matrix_version=3.2 ;;
+  esac
   spec="$work/$name.json"
   "$root/etc/ci-local.sh" java -cp "$classpath" io.github.mridang.codegen.generators.ShapeMatrixGenerator \
-    "$spec" > "$work/logs/spec.log" 2>&1 || {
+    "$matrix_version" "$spec" > "$work/logs/spec.log" 2>&1 || {
     echo "spec generation failed: $work/logs/spec.log" >&2
     exit 1
   }
-  echo "spec:     generated locally by ShapeMatrixGenerator"
+  echo "spec:     generated locally by ShapeMatrixGenerator ($matrix_version)"
 fi
 echo "version:  $(grep -m1 -oE '"?openapi"?[[:space:]]*:[[:space:]]*"?[0-9.]+' "$spec" || echo unknown)"
 
