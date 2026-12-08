@@ -97,10 +97,10 @@ public struct Subscription: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(tier), forKey: .tier)
-    try container.encode(ObjectSerializer.ordered(rank), forKey: .rank)
-    try container.encodeIfPresent(ObjectSerializer.ordered(stage), forKey: .stage)
-    try container.encodeIfPresent(ObjectSerializer.ordered(bucket), forKey: .bucket)
-    try container.encodeIfPresent(ObjectSerializer.ordered(interval), forKey: .interval)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.tier), forKey: .tier)
+    try container.encode(ObjectSerializer.ordered(self.rank), forKey: .rank)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.stage), forKey: .stage)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.bucket), forKey: .bucket)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.interval), forKey: .interval)
   }
 }

@@ -59,7 +59,8 @@ public struct UniqueRanking: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(measurements), forKey: .measurements)
-    try container.encodeIfPresent(ObjectSerializer.ordered(labels), forKey: .labels)
+    try container.encodeIfPresent(
+      ObjectSerializer.ordered(self.measurements), forKey: .measurements)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.labels), forKey: .labels)
   }
 }

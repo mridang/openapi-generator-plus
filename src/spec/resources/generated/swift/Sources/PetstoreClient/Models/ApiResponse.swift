@@ -64,8 +64,8 @@ public struct ApiResponse: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(code), forKey: .code)
-    try container.encodeIfPresent(ObjectSerializer.ordered(type), forKey: .type)
-    try container.encodeIfPresent(ObjectSerializer.ordered(message), forKey: .message)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.code), forKey: .code)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.type), forKey: .type)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.message), forKey: .message)
   }
 }

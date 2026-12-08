@@ -62,7 +62,7 @@ public struct WetFood: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(foodType), forKey: .foodType)
-    try container.encode(ObjectSerializer.ordered(volumeMl), forKey: .volumeMl)
+    try container.encode(ObjectSerializer.ordered(self.foodType), forKey: .foodType)
+    try container.encode(ObjectSerializer.ordered(self.volumeMl), forKey: .volumeMl)
   }
 }

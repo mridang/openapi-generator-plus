@@ -52,6 +52,6 @@ public struct ConflictErrorModel: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(reason), forKey: .reason)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.reason), forKey: .reason)
   }
 }

@@ -87,12 +87,12 @@ public struct AllowanceTier: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(level), forKey: .level)
-    try container.encodeIfPresent(ObjectSerializer.ordered(name), forKey: .name)
-    try container.encodeIfPresent(ObjectSerializer.ordered(meta), forKey: .meta)
-    try container.encodeIfPresent(ObjectSerializer.ordered(serial), forKey: .serial)
-    try container.encodeIfPresent(ObjectSerializer.ordered(note), forKey: .note)
-    try container.encodeIfPresent(ObjectSerializer.ordered(tags), forKey: .tags)
-    try container.encodeIfPresent(ObjectSerializer.ordered(extras), forKey: .extras)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.level), forKey: .level)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.name), forKey: .name)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.meta), forKey: .meta)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.serial), forKey: .serial)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.note), forKey: .note)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.tags), forKey: .tags)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.extras), forKey: .extras)
   }
 }

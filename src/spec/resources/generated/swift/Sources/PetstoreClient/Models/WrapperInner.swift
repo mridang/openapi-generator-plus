@@ -71,7 +71,7 @@ public struct WrapperInner: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(modes), forKey: .modes)
-    try container.encodeIfPresent(ObjectSerializer.ordered(extra), forKey: .extra)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.modes), forKey: .modes)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.extra), forKey: .extra)
   }
 }

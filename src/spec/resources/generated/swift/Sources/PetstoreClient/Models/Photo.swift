@@ -69,9 +69,9 @@ public struct Photo: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(id), forKey: .id)
-    try container.encodeIfPresent(ObjectSerializer.ordered(caption), forKey: .caption)
-    try container.encodeIfPresent(ObjectSerializer.ordered(isPrimary), forKey: .isPrimary)
-    try container.encodeIfPresent(ObjectSerializer.ordered(url), forKey: .url)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.id), forKey: .id)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.caption), forKey: .caption)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.isPrimary), forKey: .isPrimary)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.url), forKey: .url)
   }
 }

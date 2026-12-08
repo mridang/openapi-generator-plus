@@ -56,7 +56,7 @@ public struct AttachPetFilesRequest: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(file), forKey: .file)
-    try container.encodeIfPresent(ObjectSerializer.ordered(caption), forKey: .caption)
+    try container.encode(ObjectSerializer.ordered(self.file), forKey: .file)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.caption), forKey: .caption)
   }
 }

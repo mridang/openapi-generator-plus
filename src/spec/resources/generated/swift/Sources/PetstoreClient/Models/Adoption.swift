@@ -128,15 +128,15 @@ public struct Adoption: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(id.uuidString.lowercased(), forKey: .id)
-    try container.encode(ObjectSerializer.ordered(petId), forKey: .petId)
-    try container.encode(ObjectSerializer.ordered(adoptedAt), forKey: .adoptedAt)
-    try container.encode(ObjectSerializer.ordered(homeVisit), forKey: .homeVisit)
-    try container.encode(ObjectSerializer.ordered(status), forKey: .status)
-    try container.encodeIfPresent(ObjectSerializer.ordered(feeUsd), forKey: .feeUsd)
-    try container.encodeIfPresent(ObjectSerializer.ordered(coverage), forKey: .coverage)
-    try container.encodeIfPresent(ObjectSerializer.ordered(object), forKey: .object)
-    try container.encodeIfPresent(ObjectSerializer.ordered(type), forKey: .type)
-    try container.encodeIfPresent(ObjectSerializer.ordered(_class), forKey: ._class)
+    try container.encode(self.id.uuidString.lowercased(), forKey: .id)
+    try container.encode(ObjectSerializer.ordered(self.petId), forKey: .petId)
+    try container.encode(ObjectSerializer.ordered(self.adoptedAt), forKey: .adoptedAt)
+    try container.encode(ObjectSerializer.ordered(self.homeVisit), forKey: .homeVisit)
+    try container.encode(ObjectSerializer.ordered(self.status), forKey: .status)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.feeUsd), forKey: .feeUsd)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.coverage), forKey: .coverage)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.object), forKey: .object)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.type), forKey: .type)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self._class), forKey: ._class)
   }
 }

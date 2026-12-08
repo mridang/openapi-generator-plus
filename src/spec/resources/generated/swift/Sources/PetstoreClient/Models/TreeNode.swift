@@ -56,7 +56,7 @@ public struct TreeNode: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(value), forKey: .value)
-    try container.encodeIfPresent(ObjectSerializer.ordered(child), forKey: .child)
+    try container.encode(ObjectSerializer.ordered(self.value), forKey: .value)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.child), forKey: .child)
   }
 }

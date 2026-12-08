@@ -279,7 +279,11 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 "Decodable",
                 "Hashable",
                 "Equatable",
-                "Sendable");
+                "Sendable",
+                /* The SDK maps duration and time to Duration and DateComponents, and extends Duration. */
+                "Duration",
+                "DateComponents",
+                "TimeInterval");
     }
 
     /**

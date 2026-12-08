@@ -52,6 +52,6 @@ public struct RequiredNullable: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(note), forKey: .note)
+    try container.encode(ObjectSerializer.ordered(self.note), forKey: .note)
   }
 }

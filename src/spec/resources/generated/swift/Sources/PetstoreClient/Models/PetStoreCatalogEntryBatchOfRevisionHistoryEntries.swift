@@ -66,6 +66,6 @@ public struct PetStoreCatalogEntryBatchOfRevisionHistoryEntries: Codable, Sendab
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(entries), forKey: .entries)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.entries), forKey: .entries)
   }
 }

@@ -121,9 +121,9 @@ public struct DocumentShapes: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(signers), forKey: .signers)
-    try container.encodeIfPresent(ObjectSerializer.ordered(mode), forKey: .mode)
-    try container.encodeIfPresent(ObjectSerializer.ordered(validation), forKey: .validation)
-    try container.encodeIfPresent(ObjectSerializer.ordered(direction), forKey: .direction)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.signers), forKey: .signers)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.mode), forKey: .mode)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.validation), forKey: .validation)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.direction), forKey: .direction)
   }
 }

@@ -63,7 +63,7 @@ public struct
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(label), forKey: .label)
-    try container.encodeIfPresent(ObjectSerializer.ordered(note), forKey: .note)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.label), forKey: .label)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.note), forKey: .note)
   }
 }

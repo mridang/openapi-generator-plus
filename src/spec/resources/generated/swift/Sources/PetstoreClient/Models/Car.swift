@@ -68,8 +68,8 @@ public struct Car: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(vehicleType), forKey: .vehicleType)
-    try container.encode(ObjectSerializer.ordered(plate), forKey: .plate)
-    try container.encode(ObjectSerializer.ordered(doorCount), forKey: .doorCount)
+    try container.encode(ObjectSerializer.ordered(self.vehicleType), forKey: .vehicleType)
+    try container.encode(ObjectSerializer.ordered(self.plate), forKey: .plate)
+    try container.encode(ObjectSerializer.ordered(self.doorCount), forKey: .doorCount)
   }
 }

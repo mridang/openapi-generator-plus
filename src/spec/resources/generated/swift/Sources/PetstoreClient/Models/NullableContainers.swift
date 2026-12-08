@@ -77,9 +77,9 @@ public struct NullableContainers: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(labels), forKey: .labels)
-    try container.encodeIfPresent(ObjectSerializer.ordered(tags), forKey: .tags)
-    try container.encodeIfPresent(ObjectSerializer.ordered(aliases), forKey: .aliases)
-    try container.encode(ObjectSerializer.ordered(counters), forKey: .counters)
+    try container.encode(ObjectSerializer.ordered(self.labels), forKey: .labels)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.tags), forKey: .tags)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.aliases), forKey: .aliases)
+    try container.encode(ObjectSerializer.ordered(self.counters), forKey: .counters)
   }
 }

@@ -73,9 +73,9 @@ public struct WireNameShapes: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(parent), forKey: .parent)
-    try container.encodeIfPresent(ObjectSerializer.ordered(type), forKey: .type)
-    try container.encodeIfPresent(ObjectSerializer.ordered(ab), forKey: .ab)
-    try container.encodeIfPresent(ObjectSerializer.ordered(code), forKey: .code)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.parent), forKey: .parent)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.type), forKey: .type)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.ab), forKey: .ab)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.code), forKey: .code)
   }
 }

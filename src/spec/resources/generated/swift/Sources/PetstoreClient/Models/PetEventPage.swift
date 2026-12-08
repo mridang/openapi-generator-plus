@@ -56,7 +56,7 @@ public struct PetEventPage: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(events), forKey: .events)
-    try container.encodeIfPresent(ObjectSerializer.ordered(upto), forKey: .upto)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.events), forKey: .events)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.upto), forKey: .upto)
   }
 }

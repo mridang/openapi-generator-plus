@@ -53,6 +53,6 @@ public struct PriceBounds: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(amount), forKey: .amount)
+    try container.encode(ObjectSerializer.ordered(self.amount), forKey: .amount)
   }
 }

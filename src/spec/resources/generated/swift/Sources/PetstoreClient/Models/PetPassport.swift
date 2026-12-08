@@ -80,10 +80,11 @@ public struct PetPassport: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encodeIfPresent(ObjectSerializer.ordered(pet), forKey: .pet)
-    try container.encodeIfPresent(ObjectSerializer.ordered(thumbnail), forKey: .thumbnail)
-    try container.encodeIfPresent(ObjectSerializer.ordered(scans), forKey: .scans)
-    try container.encodeIfPresent(ObjectSerializer.ordered(issuedAt), forKey: .issuedAt)
-    try container.encodeIfPresent(ObjectSerializer.ordered(biometricChip), forKey: .biometricChip)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.pet), forKey: .pet)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.thumbnail), forKey: .thumbnail)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.scans), forKey: .scans)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.issuedAt), forKey: .issuedAt)
+    try container.encodeIfPresent(
+      ObjectSerializer.ordered(self.biometricChip), forKey: .biometricChip)
   }
 }

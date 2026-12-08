@@ -72,9 +72,9 @@ public struct Reading: Codable, Sendable, Equatable, Hashable {
   /// property with a schema default writes its nil as `null` (D222).
   public func encode(to encoder: Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(ObjectSerializer.ordered(level), forKey: .level)
-    try container.encodeIfPresent(ObjectSerializer.ordered(shape), forKey: .shape)
-    try container.encodeIfPresent(ObjectSerializer.ordered(inlineLevel), forKey: .inlineLevel)
-    try container.encodeIfPresent(ObjectSerializer.ordered(nothing), forKey: .nothing)
+    try container.encode(ObjectSerializer.ordered(self.level), forKey: .level)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.shape), forKey: .shape)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.inlineLevel), forKey: .inlineLevel)
+    try container.encodeIfPresent(ObjectSerializer.ordered(self.nothing), forKey: .nothing)
   }
 }
