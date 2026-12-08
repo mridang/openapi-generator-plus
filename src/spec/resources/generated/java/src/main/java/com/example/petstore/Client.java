@@ -11,6 +11,7 @@
 package com.example.petstore;
 
 import com.example.petstore.api.AdoptionsApi;
+import com.example.petstore.api.DocumentsApi;
 import com.example.petstore.api.HealthApi;
 import com.example.petstore.api.PetApi;
 import com.example.petstore.api.ProblemsApi;
@@ -111,6 +112,9 @@ public final class Client implements ClientInterface {
   /** API operations for the AdoptionsApi group. */
   public final AdoptionsApi adoptions;
 
+  /** API operations for the DocumentsApi group. */
+  public final DocumentsApi documents;
+
   /** API operations for the HealthApi group. */
   public final HealthApi health;
 
@@ -169,6 +173,7 @@ public final class Client implements ClientInterface {
 
     Configuration config = Configuration.builder().baseUrl(host).callHook(callHook).build();
     this.adoptions = new AdoptionsApi(apiClient, config, authenticator, schemeAuthenticators);
+    this.documents = new DocumentsApi(apiClient, config, authenticator, schemeAuthenticators);
     this.health = new HealthApi(apiClient, config, authenticator, schemeAuthenticators);
     this.pet = new PetApi(apiClient, config, authenticator, schemeAuthenticators);
     this.problems = new ProblemsApi(apiClient, config, authenticator, schemeAuthenticators);
@@ -450,6 +455,17 @@ public final class Client implements ClientInterface {
   @Override
   public AdoptionsApi getAdoptions() {
     return adoptions;
+  }
+
+  /**
+   * Returns the API operations of the DocumentsApi group, the interface form of the {@link
+   * #documents} field.
+   *
+   * @return the group
+   */
+  @Override
+  public DocumentsApi getDocuments() {
+    return documents;
   }
 
   /**

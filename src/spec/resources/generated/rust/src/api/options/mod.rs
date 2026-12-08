@@ -4,6 +4,8 @@ mod get_adoption_options;
 pub use get_adoption_options::*;
 mod upload_adoption_contract_options;
 pub use upload_adoption_contract_options::*;
+mod search_documents_options;
+pub use search_documents_options::*;
 mod ping_health_options;
 pub use ping_health_options::*;
 mod add_pet_options;

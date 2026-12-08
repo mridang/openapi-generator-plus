@@ -55,7 +55,7 @@ guard let token = environment["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"] else {
 }
 let client = try Client.withToken(host: host, accessToken: token)
 defer { client.close() }
-let result = try await client.health.pingHealth()
+let result = try await client.documents.searchDocuments()
 print(result)
 ```
 
@@ -132,8 +132,8 @@ is already fetching stops waiting at once; the fetch finishes for the others.
 ```swift file
 import PetstoreClient
 
-func pingHealthCancelled(client: Client) async {
-    let task = _Concurrency.Task { _ = try await client.health.pingHealth() }
+func searchDocumentsCancelled(client: Client) async {
+    let task = _Concurrency.Task { _ = try await client.documents.searchDocuments() }
     task.cancel()
     _ = await task.result
 }
@@ -300,6 +300,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |

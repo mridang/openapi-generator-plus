@@ -731,6 +731,10 @@ public sealed class ClientTest : IDisposable
         Assert.Contains("GetAdoptionWithHttpInfoAsync", AdoptionsListed);
         Assert.Contains("UploadAdoptionContractAsync", AdoptionsListed);
         Assert.Contains("UploadAdoptionContractWithHttpInfoAsync", AdoptionsListed);
+        Assert.True(typeof(IDocumentsApi).IsAssignableFrom(typeof(DocumentsApi)));
+        var DocumentsListed = typeof(IDocumentsApi).GetMethods().Select(m => m.Name).ToHashSet();
+        Assert.Contains("SearchDocumentsAsync", DocumentsListed);
+        Assert.Contains("SearchDocumentsWithHttpInfoAsync", DocumentsListed);
         Assert.True(typeof(IHealthApi).IsAssignableFrom(typeof(HealthApi)));
         var HealthListed = typeof(IHealthApi).GetMethods().Select(m => m.Name).ToHashSet();
         Assert.Contains("PingHealthAsync", HealthListed);
@@ -939,6 +943,16 @@ public sealed class ClientTest : IDisposable
         );
         Assert.Equal(
             PublicMethodNames(
+                typeof(DocumentsApi).GetMethods(
+                    System.Reflection.BindingFlags.Public
+                        | System.Reflection.BindingFlags.Instance
+                        | System.Reflection.BindingFlags.DeclaredOnly
+                )
+            ),
+            PublicMethodNames(typeof(IDocumentsApi).GetMethods())
+        );
+        Assert.Equal(
+            PublicMethodNames(
                 typeof(HealthApi).GetMethods(
                     System.Reflection.BindingFlags.Public
                         | System.Reflection.BindingFlags.Instance
@@ -990,6 +1004,8 @@ public sealed class ClientTest : IDisposable
 
         Assert.Equal(typeof(IAdoptionsApi), typeof(IClient).GetProperty("Adoptions")!.PropertyType);
         Assert.Same(client.Adoptions, viaInterface.Adoptions);
+        Assert.Equal(typeof(IDocumentsApi), typeof(IClient).GetProperty("Documents")!.PropertyType);
+        Assert.Same(client.Documents, viaInterface.Documents);
         Assert.Equal(typeof(IHealthApi), typeof(IClient).GetProperty("Health")!.PropertyType);
         Assert.Same(client.Health, viaInterface.Health);
         Assert.Equal(typeof(IPetApi), typeof(IClient).GetProperty("Pet")!.PropertyType);
@@ -1009,6 +1025,9 @@ public sealed class ClientTest : IDisposable
 
         public IAdoptionsApi Adoptions { get; } =
             System.Reflection.DispatchProxy.Create<IAdoptionsApi, NullProxy>();
+
+        public IDocumentsApi Documents { get; } =
+            System.Reflection.DispatchProxy.Create<IDocumentsApi, NullProxy>();
 
         public IHealthApi Health { get; } =
             System.Reflection.DispatchProxy.Create<IHealthApi, NullProxy>();
@@ -1042,6 +1061,7 @@ public sealed class ClientTest : IDisposable
         IClient viaInterface = fake;
 
         Assert.NotNull(viaInterface.Adoptions);
+        Assert.NotNull(viaInterface.Documents);
         Assert.NotNull(viaInterface.Health);
         Assert.NotNull(viaInterface.Pet);
         Assert.NotNull(viaInterface.Problems);
@@ -1284,6 +1304,7 @@ public sealed class ClientTest : IDisposable
         using var client = new Client(_authenticator);
 
         Assert.NotNull(client.Adoptions);
+        Assert.NotNull(client.Documents);
         Assert.NotNull(client.Health);
         Assert.NotNull(client.Pet);
         Assert.NotNull(client.Problems);

@@ -37,6 +37,10 @@ import {
   AdoptionsApi,
   type AdoptionsApiInterface,
 } from "../src/api/adoptions-api.js";
+import {
+  DocumentsApi,
+  type DocumentsApiInterface,
+} from "../src/api/documents-api.js";
 import { HealthApi, type HealthApiInterface } from "../src/api/health-api.js";
 import { PetApi, type PetApiInterface } from "../src/api/pet-api.js";
 import {
@@ -858,6 +862,7 @@ describe("Client", () => {
     const client = new Client(authenticator);
 
     expect(client.adoptions).toBeDefined();
+    expect(client.documents).toBeDefined();
     expect(client.health).toBeDefined();
     expect(client.pet).toBeDefined();
     expect(client.problems).toBeDefined();
@@ -1340,7 +1345,7 @@ describe("generated documentation", () => {
   test("a generated SDK ships a quickstart example that builds a client and calls one operation", () => {
     expect(quickstart).toContain("petstore-client");
     expect(quickstart).toContain("Client.withToken(host, token)");
-    expect(quickstart).toContain("client.health.pingHealth(");
+    expect(quickstart).toContain("client.documents.searchDocuments(");
     expect(quickstart).toContain("await client.close();");
   });
 
@@ -1444,6 +1449,13 @@ describe("mockable client", () => {
     for (const name of adoptionsListed) {
       expect(
         typeof (adoptionsGroup as unknown as Record<string, unknown>)[name],
+      ).toBe("function");
+    }
+    const documentsGroup: DocumentsApiInterface = client.documents;
+    const documentsListed = ["searchDocuments", "searchDocumentsWithHttpInfo"];
+    for (const name of documentsListed) {
+      expect(
+        typeof (documentsGroup as unknown as Record<string, unknown>)[name],
       ).toBe("function");
     }
     const healthGroup: HealthApiInterface = client.health;
@@ -1676,6 +1688,12 @@ describe("mockable client", () => {
         "uploadAdoptionContractWithHttpInfo",
       ].sort(),
     );
+    const documentsClass = Object.getOwnPropertyNames(DocumentsApi.prototype)
+      .filter((name) => name !== "constructor")
+      .sort();
+    expect(documentsClass).toEqual(
+      ["searchDocuments", "searchDocumentsWithHttpInfo"].sort(),
+    );
     const healthClass = Object.getOwnPropertyNames(HealthApi.prototype)
       .filter((name) => name !== "constructor")
       .sort();
@@ -1896,6 +1914,8 @@ describe("mockable client", () => {
 
     const adoptionsGroup: AdoptionsApiInterface = viaInterface.adoptions;
     expect(adoptionsGroup).toBe(client.adoptions);
+    const documentsGroup: DocumentsApiInterface = viaInterface.documents;
+    expect(documentsGroup).toBe(client.documents);
     const healthGroup: HealthApiInterface = viaInterface.health;
     expect(healthGroup).toBe(client.health);
     const petGroup: PetApiInterface = viaInterface.pet;
@@ -1919,6 +1939,7 @@ describe("mockable client", () => {
     let closed = 0;
     const fake: ClientInterface = {
       adoptions: {} as AdoptionsApiInterface,
+      documents: {} as DocumentsApiInterface,
       health: {} as HealthApiInterface,
       pet: {} as PetApiInterface,
       problems: {} as ProblemsApiInterface,

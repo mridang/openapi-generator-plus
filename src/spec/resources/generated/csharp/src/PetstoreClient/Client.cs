@@ -46,6 +46,12 @@ public sealed class Client : IClient
     /// <inheritdoc/>
     IAdoptionsApi IClient.Adoptions => Adoptions;
 
+    /// <summary>API operations for the DocumentsApi group.</summary>
+    public DocumentsApi Documents { get; }
+
+    /// <inheritdoc/>
+    IDocumentsApi IClient.Documents => Documents;
+
     /// <summary>API operations for the HealthApi group.</summary>
     public HealthApi Health { get; }
 
@@ -209,6 +215,7 @@ public sealed class Client : IClient
 
         Configuration config = Configuration.Builder().BaseUrl(host).CallHook(callHook).Build();
         Adoptions = new AdoptionsApi(_apiClient, config, authenticator, schemeAuthenticators);
+        Documents = new DocumentsApi(_apiClient, config, authenticator, schemeAuthenticators);
         Health = new HealthApi(_apiClient, config, authenticator, schemeAuthenticators);
         Pet = new PetApi(_apiClient, config, authenticator, schemeAuthenticators);
         Problems = new ProblemsApi(_apiClient, config, authenticator, schemeAuthenticators);

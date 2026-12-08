@@ -556,7 +556,7 @@ class TestReadmeAndSkillsText:
         assert "asyncio.run(main())" in quickstart
         assert "Client.with_token(" in quickstart
         assert " as client:" in quickstart
-        assert "await client.health.ping_health(" in quickstart
+        assert "await client.documents.search_documents(" in quickstart
 
     @pytest.mark.bhv("langswift087")
     def test_the_quickstart_reads_the_host_and_the_token_from_the_environment(
@@ -723,6 +723,13 @@ class TestEveryOperationTakesOptions:
             "upload_adoption_contract",
             "UploadAdoptionContractOptions",
             True,
+        ),
+        (
+            "petstore_client.api.documents_api",
+            "DocumentsApi",
+            "search_documents",
+            "SearchDocumentsOptions",
+            False,
         ),
         (
             "petstore_client.api.health_api",

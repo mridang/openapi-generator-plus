@@ -13,6 +13,7 @@ from petstore_client.auth.api_key_location import ApiKeyLocation
 from petstore_client.auth.bearer_authenticator import BearerAuthenticator
 from petstore_client.auth.http_aware_authenticator import HttpAwareAuthenticator
 from petstore_client.api.adoptions_api import AdoptionsApi, AdoptionsApiProtocol
+from petstore_client.api.documents_api import DocumentsApi, DocumentsApiProtocol
 from petstore_client.api.health_api import HealthApi, HealthApiProtocol
 from petstore_client.api.pet_api import PetApi, PetApiProtocol
 from petstore_client.api.problems_api import ProblemsApi, ProblemsApiProtocol
@@ -102,6 +103,7 @@ class TestClient:
         client = Client(authenticator)
 
         assert client.adoptions is not None
+        assert client.documents is not None
         assert client.health is not None
         assert client.pet is not None
         assert client.problems is not None
@@ -473,6 +475,8 @@ class TestClientSchemeCredentials:
 
         assert client.adoptions._authenticator is default
         assert list(client.adoptions._scheme_authenticators.values()) == [held]
+        assert client.documents._authenticator is default
+        assert list(client.documents._scheme_authenticators.values()) == [held]
         assert client.health._authenticator is default
         assert list(client.health._scheme_authenticators.values()) == [held]
         assert client.pet._authenticator is default
@@ -524,6 +528,7 @@ class TestClientSchemeCredentials:
         )
 
         assert client.adoptions._config.call_hook is hook
+        assert client.documents._config.call_hook is hook
         assert client.health._config.call_hook is hook
         assert client.pet._config.call_hook is hook
         assert client.problems._config.call_hook is hook
@@ -828,6 +833,7 @@ class _FakeClient:
     def __init__(self) -> None:
         self.closed = 0
         self._adoptions = cast(AdoptionsApiProtocol, _FakeGroup())
+        self._documents = cast(DocumentsApiProtocol, _FakeGroup())
         self._health = cast(HealthApiProtocol, _FakeGroup())
         self._pet = cast(PetApiProtocol, _FakeGroup())
         self._problems = cast(ProblemsApiProtocol, _FakeGroup())
@@ -836,6 +842,10 @@ class _FakeClient:
     @property
     def adoptions(self) -> AdoptionsApiProtocol:
         return self._adoptions
+
+    @property
+    def documents(self) -> DocumentsApiProtocol:
+        return self._documents
 
     @property
     def health(self) -> HealthApiProtocol:
@@ -881,6 +891,11 @@ class TestMocking:
         assert "get_adoption_with_http_info" in adoptions_listed
         assert "upload_adoption_contract" in adoptions_listed
         assert "upload_adoption_contract_with_http_info" in adoptions_listed
+        documents_group: DocumentsApiProtocol = client.documents
+        documents_listed = _public_names(DocumentsApiProtocol)
+        assert documents_group is client.documents
+        assert "search_documents" in documents_listed
+        assert "search_documents_with_http_info" in documents_listed
         health_group: HealthApiProtocol = client.health
         health_listed = _public_names(HealthApiProtocol)
         assert health_group is client.health
@@ -1076,6 +1091,7 @@ class TestMocking:
         self,
     ) -> None:
         assert _public_names(AdoptionsApiProtocol) == _public_names(AdoptionsApi)
+        assert _public_names(DocumentsApiProtocol) == _public_names(DocumentsApi)
         assert _public_names(HealthApiProtocol) == _public_names(HealthApi)
         assert _public_names(PetApiProtocol) == _public_names(PetApi)
         assert _public_names(ProblemsApiProtocol) == _public_names(ProblemsApi)
@@ -1089,6 +1105,7 @@ class TestMocking:
         via_protocol: ClientProtocol = client
 
         assert via_protocol.adoptions is client.adoptions
+        assert via_protocol.documents is client.documents
         assert via_protocol.health is client.health
         assert via_protocol.pet is client.pet
         assert via_protocol.problems is client.problems
@@ -1106,6 +1123,7 @@ class TestMocking:
         via_protocol = cast(ClientProtocol, fake)
 
         assert via_protocol.adoptions is not None
+        assert via_protocol.documents is not None
         assert via_protocol.health is not None
         assert via_protocol.pet is not None
         assert via_protocol.problems is not None

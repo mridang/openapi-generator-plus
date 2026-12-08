@@ -14,7 +14,7 @@ struct Quickstart {
     }
     let client = try Client.withToken(host: host, accessToken: token)
     defer { client.close() }
-    let result = try await client.health.pingHealth()
+    let result = try await client.documents.searchDocuments()
     print(result)
   }
 }

@@ -43,7 +43,7 @@ use petstore::Client;
 let host = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL")?;
 let token = std::env::var("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")?;
 let client = Client::with_token(Some(&host), Some(&token), None)?;
-let result = client.health.ping_health(None).await;
+let result = client.documents.search_documents(None).await;
 client.close();
 let value = result?;
 println!("{value:?}");
@@ -260,6 +260,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `create_adoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `get_adoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `upload_adoption_contract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `search_documents` | `GET /search/documents` | none |
 | `ping_health` | `GET /health/ping` | none |
 | `add_pet` | `POST /pet` | none |
 | `add_pet_label` | `POST /pet/{petId}/label` | none |

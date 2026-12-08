@@ -64,6 +64,9 @@ type Client struct {
 	/* Adoptions holds the API operations for the AdoptionsApi group, typed as
 	 * AdoptionsApiInterface so that a fake can stand in for the real group. */
 	Adoptions AdoptionsApiInterface
+	/* Documents holds the API operations for the DocumentsApi group, typed as
+	 * DocumentsApiInterface so that a fake can stand in for the real group. */
+	Documents DocumentsApiInterface
 	/* Health holds the API operations for the HealthApi group, typed as
 	 * HealthApiInterface so that a fake can stand in for the real group. */
 	Health HealthApiInterface
@@ -131,6 +134,8 @@ func (c *Client) Close() error {
 type ClientInterface interface {
 	// AdoptionsApi returns the API operations for the AdoptionsApi group.
 	AdoptionsApi() AdoptionsApiInterface
+	// DocumentsApi returns the API operations for the DocumentsApi group.
+	DocumentsApi() DocumentsApiInterface
 	// HealthApi returns the API operations for the HealthApi group.
 	HealthApi() HealthApiInterface
 	// PetApi returns the API operations for the PetApi group.
@@ -149,6 +154,12 @@ var _ ClientInterface = (*Client)(nil)
 // Adoptions field.
 func (c *Client) AdoptionsApi() AdoptionsApiInterface {
 	return c.Adoptions
+}
+
+// DocumentsApi returns the API operations for the DocumentsApi group, the
+// Documents field.
+func (c *Client) DocumentsApi() DocumentsApiInterface {
+	return c.Documents
 }
 
 // HealthApi returns the API operations for the HealthApi group, the
@@ -237,6 +248,8 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 
 	apiAdoptions := NewAdoptionsApi(apiClient, config, authenticator, Credentials{})
 	apiAdoptions.credentials = credentials
+	apiDocuments := NewDocumentsApi(apiClient, config, authenticator, Credentials{})
+	apiDocuments.credentials = credentials
 	apiHealth := NewHealthApi(apiClient, config, authenticator, Credentials{})
 	apiHealth.credentials = credentials
 	apiPet := NewPetApi(apiClient, config, authenticator, Credentials{})
@@ -250,6 +263,7 @@ func newClient(host string, authenticator Authenticator, credentials map[string]
 		config:        config,
 		authenticator: authenticator,
 		Adoptions:     apiAdoptions,
+		Documents:     apiDocuments,
 		Health:        apiHealth,
 		Pet:           apiPet,
 		Problems:      apiProblems,

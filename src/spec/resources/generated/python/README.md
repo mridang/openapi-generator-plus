@@ -35,7 +35,7 @@ async def main() -> None:
     host = os.environ["SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL"]
     token = os.environ["SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN"]
     with Client.with_token(host, token) as client:
-        result = await client.health.ping_health()
+        result = await client.documents.search_documents()
         print(result)
         
 asyncio.run(main())
@@ -177,6 +177,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `create_adoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `get_adoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `upload_adoption_contract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `search_documents` | `GET /search/documents` | none |
 | `ping_health` | `GET /health/ping` | none |
 | `add_pet` | `POST /pet` | none |
 | `add_pet_label` | `POST /pet/{petId}/label` | none |
@@ -386,11 +387,11 @@ A cookie parameter is sent exactly as you give it when every character is a lega
 Every operation takes an optional `options` argument, an Options object that also carries four settings for that one call: `timeout` (milliseconds, one end-to-end budget of at least 1), `headers` (they replace a default header of the same name), `max_retries` (at least 0; `0` turns retrying off) and `raw_query`. `None` keeps the client's setting. `raw_query` appends query text after the encoded query parameters exactly as written, for a parameter the specification does not declare; it may hold only URL query characters and complete percent-encodings, and anything else is refused before the request is sent.
 
 ```python file
-from petstore_client.api.options import PingHealthOptions
+from petstore_client.api.options import SearchDocumentsOptions
 from petstore_client.client import Client
 
 async def call(client: Client) -> object:
-    return await client.health.ping_health(options=PingHealthOptions(timeout=2000, max_retries=0))
+    return await client.documents.search_documents(options=SearchDocumentsOptions(timeout=2000, max_retries=0))
 ```
 
 A custom `ApiClient` owns its own timeout, so only the headers, the retry budget and the raw query reach it.

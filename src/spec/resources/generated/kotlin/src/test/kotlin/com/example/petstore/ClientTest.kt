@@ -690,6 +690,7 @@ class ClientTest {
         val client = Client(authenticator)
 
         assertNotNull(client.adoptions)
+        assertNotNull(client.documents)
         assertNotNull(client.health)
         assertNotNull(client.pet)
         assertNotNull(client.problems)
@@ -713,6 +714,15 @@ class ClientTest {
         assertTrue("getAdoptionWithHttpInfo" in adoptionsListed)
         assertTrue("uploadAdoptionContract" in adoptionsListed)
         assertTrue("uploadAdoptionContractWithHttpInfo" in adoptionsListed)
+        assertTrue(
+            com.example.petstore.api.DocumentsApiInterface::class.java.isAssignableFrom(com.example.petstore.api.DocumentsApi::class.java),
+        )
+        val documentsListed =
+            com.example.petstore.api.DocumentsApiInterface::class.java.methods
+                .map { it.name }
+                .toSet()
+        assertTrue("searchDocuments" in documentsListed)
+        assertTrue("searchDocumentsWithHttpInfo" in documentsListed)
         assertTrue(com.example.petstore.api.HealthApiInterface::class.java.isAssignableFrom(com.example.petstore.api.HealthApi::class.java))
         val healthListed =
             com.example.petstore.api.HealthApiInterface::class.java.methods
@@ -932,6 +942,10 @@ class ClientTest {
             publicMethodNames(com.example.petstore.api.AdoptionsApiInterface::class.java.methods),
         )
         assertEquals(
+            publicMethodNames(com.example.petstore.api.DocumentsApi::class.java.declaredMethods),
+            publicMethodNames(com.example.petstore.api.DocumentsApiInterface::class.java.methods),
+        )
+        assertEquals(
             publicMethodNames(com.example.petstore.api.HealthApi::class.java.declaredMethods),
             publicMethodNames(com.example.petstore.api.HealthApiInterface::class.java.methods),
         )
@@ -961,6 +975,11 @@ class ClientTest {
             ClientInterface::class.java.getMethod("getAdoptions").returnType,
         )
         assertSame(client.adoptions, viaInterface.adoptions)
+        assertEquals(
+            com.example.petstore.api.DocumentsApiInterface::class.java,
+            ClientInterface::class.java.getMethod("getDocuments").returnType,
+        )
+        assertSame(client.documents, viaInterface.documents)
         assertEquals(
             com.example.petstore.api.HealthApiInterface::class.java,
             ClientInterface::class.java.getMethod("getHealth").returnType,
@@ -999,6 +1018,11 @@ class ClientTest {
                         com.example.petstore.api.AdoptionsApiInterface::class.java.classLoader,
                         arrayOf(com.example.petstore.api.AdoptionsApiInterface::class.java),
                     ) { _, _, _ -> null } as com.example.petstore.api.AdoptionsApiInterface
+                override val documents: com.example.petstore.api.DocumentsApiInterface =
+                    java.lang.reflect.Proxy.newProxyInstance(
+                        com.example.petstore.api.DocumentsApiInterface::class.java.classLoader,
+                        arrayOf(com.example.petstore.api.DocumentsApiInterface::class.java),
+                    ) { _, _, _ -> null } as com.example.petstore.api.DocumentsApiInterface
                 override val health: com.example.petstore.api.HealthApiInterface =
                     java.lang.reflect.Proxy.newProxyInstance(
                         com.example.petstore.api.HealthApiInterface::class.java.classLoader,
@@ -1026,6 +1050,7 @@ class ClientTest {
             }
 
         assertNotNull(fake.adoptions)
+        assertNotNull(fake.documents)
         assertNotNull(fake.health)
         assertNotNull(fake.pet)
         assertNotNull(fake.problems)

@@ -63,7 +63,7 @@ if (token == null) {
 }
 final client = Client.withToken(host: host, accessToken: token);
 try {
-  final result = await client.health.pingHealth(null);
+  final result = await client.documents.searchDocuments(null);
   print(result);
 } finally {
   client.close();
@@ -156,10 +156,10 @@ raises `CancelledException`.
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> pingHealthCancelled(Client client) async {
+Future<void> searchDocumentsCancelled(Client client) async {
   final cancellation = CancellationToken();
-  final pending = client.health.pingHealth(
-    PingHealthOptions(cancellationToken: cancellation),
+  final pending = client.documents.searchDocuments(
+    SearchDocumentsOptions(cancellationToken: cancellation),
   );
   cancellation.cancel();
   try {
@@ -306,9 +306,9 @@ and anything else is refused before the request is sent.
 ```dart file
 import 'package:petstore_client/petstore_client.dart';
 
-Future<void> pingHealthWithinTwoSeconds(Client client) async {
-  await client.health.pingHealth(
-    const PingHealthOptions(
+Future<void> searchDocumentsWithinTwoSeconds(Client client) async {
+  await client.documents.searchDocuments(
+    const SearchDocumentsOptions(
       timeout: 2000,
       headers: {'X-Trace': 'abc'},
       maxRetries: 0,
@@ -333,6 +333,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |

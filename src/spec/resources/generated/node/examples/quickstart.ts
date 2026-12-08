@@ -11,7 +11,7 @@ async function main(): Promise<void> {
   }
   const client = Client.withToken(host, token);
   try {
-    const result = await client.health.pingHealth();
+    const result = await client.documents.searchDocuments();
     console.log(result);
   } finally {
     await client.close();

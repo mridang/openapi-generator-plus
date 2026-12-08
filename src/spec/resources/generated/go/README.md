@@ -281,6 +281,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `CreateAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `GetAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `UploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `SearchDocuments` | `GET /search/documents` | none |
 | `PingHealth` | `GET /health/ping` | none |
 | `AddPet` | `POST /pet` | none |
 | `AddPetLabel` | `POST /pet/{petId}/label` | none |

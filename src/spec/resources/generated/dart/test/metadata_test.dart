@@ -803,7 +803,7 @@ void main() {
           quickstart,
           contains('Client.withToken(host: host, accessToken: token)'),
         );
-        expect(quickstart, contains('client.health.pingHealth('));
+        expect(quickstart, contains('client.documents.searchDocuments('));
         expect(quickstart, contains('client.close();'));
       },
     );

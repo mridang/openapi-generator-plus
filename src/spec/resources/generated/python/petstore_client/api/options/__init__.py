@@ -3,6 +3,7 @@ from .get_adoption_options import GetAdoptionOptions as GetAdoptionOptions
 from .upload_adoption_contract_options import (
     UploadAdoptionContractOptions as UploadAdoptionContractOptions,
 )
+from .search_documents_options import SearchDocumentsOptions as SearchDocumentsOptions
 from .ping_health_options import PingHealthOptions as PingHealthOptions
 from .add_pet_options import AddPetOptions as AddPetOptions
 from .add_pet_label_options import AddPetLabelOptions as AddPetLabelOptions

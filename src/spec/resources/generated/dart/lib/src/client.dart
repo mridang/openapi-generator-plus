@@ -18,6 +18,7 @@ import 'configuration.dart';
 import 'default_api_client.dart';
 import 'transport_options.dart';
 import 'api/adoptions_api.dart';
+import 'api/documents_api.dart';
 import 'api/health_api.dart';
 import 'api/pet_api.dart';
 import 'api/problems_api.dart';
@@ -30,6 +31,9 @@ import 'api/store_api.dart';
 abstract interface class ClientInterface {
   /// API operations for the AdoptionsApi group.
   AdoptionsApiInterface get adoptions;
+
+  /// API operations for the DocumentsApi group.
+  DocumentsApiInterface get documents;
 
   /// API operations for the HealthApi group.
   HealthApiInterface get health;
@@ -76,6 +80,10 @@ class Client implements ClientInterface {
   @override
   final AdoptionsApi adoptions;
 
+  /// API operations for the DocumentsApi group.
+  @override
+  final DocumentsApi documents;
+
   /// API operations for the HealthApi group.
   @override
   final HealthApi health;
@@ -102,6 +110,13 @@ class Client implements ClientInterface {
     CallHook? callHook,
   }) : _apiClient = apiClient,
        adoptions = _createAdoptionsApi(
+         host,
+         authenticator,
+         schemes,
+         apiClient,
+         callHook,
+       ),
+       documents = _createDocumentsApi(
          host,
          authenticator,
          schemes,
@@ -235,6 +250,25 @@ class Client implements ClientInterface {
         .callHook(callHook)
         .build();
     return AdoptionsApi(
+      apiClient: apiClient,
+      config: config,
+      authenticator: authenticator,
+      schemeAuthenticators: schemes,
+    );
+  }
+
+  static DocumentsApi _createDocumentsApi(
+    Authenticator host,
+    Authenticator? authenticator,
+    Map<String, Authenticator> schemes,
+    DefaultApiClient apiClient,
+    CallHook? callHook,
+  ) {
+    final config = ConfigurationBuilder()
+        .baseUrl(host.host())
+        .callHook(callHook)
+        .build();
+    return DocumentsApi(
       apiClient: apiClient,
       config: config,
       authenticator: authenticator,

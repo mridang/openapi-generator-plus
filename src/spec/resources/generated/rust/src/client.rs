@@ -12,6 +12,7 @@
 use std::sync::Arc;
 
 use crate::api::AdoptionsApi;
+use crate::api::DocumentsApi;
 use crate::api::HealthApi;
 use crate::api::PetApi;
 use crate::api::ProblemsApi;
@@ -70,6 +71,8 @@ fn resolve_host(host: Option<&str>) -> Result<String, ConfigurationError> {
 pub struct Client {
     /// API operations for the AdoptionsApi group.
     pub adoptions: AdoptionsApi,
+    /// API operations for the DocumentsApi group.
+    pub documents: DocumentsApi,
     /// API operations for the HealthApi group.
     pub health: HealthApi,
     /// API operations for the PetApi group.
@@ -119,6 +122,8 @@ impl Client {
             api_client: api_client.clone(),
             adoptions: AdoptionsApi::new(api_client.clone(), config.clone(), None)
                 .with_scheme_authenticators(by_scheme.clone()),
+            documents: DocumentsApi::new(api_client.clone(), config.clone(), None)
+                .with_scheme_authenticators(by_scheme.clone()),
             health: HealthApi::new(api_client.clone(), config.clone(), None)
                 .with_scheme_authenticators(by_scheme.clone()),
             pet: PetApi::new(api_client.clone(), config.clone(), None)
@@ -148,6 +153,11 @@ impl Client {
         Self {
             api_client: api_client.clone(),
             adoptions: AdoptionsApi::new(
+                api_client.clone(),
+                config.clone(),
+                Some(authenticator.clone()),
+            ),
+            documents: DocumentsApi::new(
                 api_client.clone(),
                 config.clone(),
                 Some(authenticator.clone()),
@@ -207,6 +217,7 @@ impl Client {
     /// supplied with [`Self::with_http_client`].
     pub fn with_call_hook(mut self, hook: Arc<dyn CallHook>) -> Self {
         self.adoptions = self.adoptions.with_call_hook(hook.clone());
+        self.documents = self.documents.with_call_hook(hook.clone());
         self.health = self.health.with_call_hook(hook.clone());
         self.pet = self.pet.with_call_hook(hook.clone());
         self.problems = self.problems.with_call_hook(hook.clone());
@@ -309,6 +320,8 @@ impl Client {
 pub trait ClientTrait {
     /// The type of the AdoptionsApi group.
     type Adoptions: crate::api::AdoptionsApiTrait;
+    /// The type of the DocumentsApi group.
+    type Documents: crate::api::DocumentsApiTrait;
     /// The type of the HealthApi group.
     type Health: crate::api::HealthApiTrait;
     /// The type of the PetApi group.
@@ -320,6 +333,9 @@ pub trait ClientTrait {
 
     /// API operations for the AdoptionsApi group.
     fn adoptions(&self) -> &Self::Adoptions;
+
+    /// API operations for the DocumentsApi group.
+    fn documents(&self) -> &Self::Documents;
 
     /// API operations for the HealthApi group.
     fn health(&self) -> &Self::Health;
@@ -342,6 +358,7 @@ pub trait ClientTrait {
 
 impl ClientTrait for Client {
     type Adoptions = AdoptionsApi;
+    type Documents = DocumentsApi;
     type Health = HealthApi;
     type Pet = PetApi;
     type Problems = ProblemsApi;
@@ -349,6 +366,10 @@ impl ClientTrait for Client {
 
     fn adoptions(&self) -> &Self::Adoptions {
         &self.adoptions
+    }
+
+    fn documents(&self) -> &Self::Documents {
+        &self.documents
     }
 
     fn health(&self) -> &Self::Health {

@@ -829,7 +829,7 @@ public class MetadataTest
             StringComparison.Ordinal
         );
         Assert.Contains(
-            "await client.Health.PingHealthAsync()",
+            "await client.Documents.SearchDocumentsAsync()",
             quickstart,
             StringComparison.Ordinal
         );

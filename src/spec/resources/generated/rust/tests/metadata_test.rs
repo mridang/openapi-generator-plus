@@ -867,7 +867,7 @@ fn a_generated_sdk_ships_a_quickstart_example_that_builds_a_client_and_calls_one
     assert!(quickstart.contains("use petstore::Client;"));
     assert!(quickstart.contains("async fn main()"));
     assert!(quickstart.contains("Client::with_token(Some(&host), Some(&token), None)?"));
-    assert!(quickstart.contains("client.health.ping_health("));
+    assert!(quickstart.contains("client.documents.search_documents("));
     assert!(quickstart.contains("client.close();"));
 }
 

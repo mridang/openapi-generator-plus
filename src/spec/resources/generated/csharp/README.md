@@ -42,7 +42,7 @@ var token =
     Environment.GetEnvironmentVariable("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN")
     ?? throw new InvalidOperationException("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN is not set");
 using var client = Client.WithToken(host, token);
-var result = await client.Health.PingHealthAsync();
+var result = await client.Documents.SearchDocumentsAsync();
 Console.WriteLine(result);
 ```
 
@@ -168,6 +168,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `CreateAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `GetAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `UploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `SearchDocuments` | `GET /search/documents` | none |
 | `PingHealth` | `GET /health/ping` | none |
 | `AddPet` | `POST /pet` | none |
 | `AddPetLabel` | `POST /pet/{petId}/label` | none |
@@ -388,10 +389,10 @@ using PetstoreClient;
 
 public static class Cancellation
 {
-    public static async global::System.Threading.Tasks.Task PingHealthWithinTwoSecondsAsync(Client client)
+    public static async global::System.Threading.Tasks.Task SearchDocumentsWithinTwoSecondsAsync(Client client)
     {
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-        await client.Health.PingHealthAsync(cancellationToken: cts.Token);
+        await client.Documents.SearchDocumentsAsync(cancellationToken: cts.Token);
     }
 }
 ```

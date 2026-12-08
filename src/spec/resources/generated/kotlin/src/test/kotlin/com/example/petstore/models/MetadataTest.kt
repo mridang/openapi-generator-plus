@@ -668,7 +668,7 @@ class MetadataTest {
         val quickstart = quickstart()
         assertTrue(quickstart.contains("fun main()"), "the quickstart must have a main function")
         assertTrue(quickstart.contains("Client.withToken(host, token).use { client ->"), "the client must be closed by use")
-        val call = "client.health.pingHealth()"
+        val call = "client.documents.searchDocuments()"
         assertTrue(quickstart.contains("runBlocking { $call }"), "the quickstart must call $call")
     }
 

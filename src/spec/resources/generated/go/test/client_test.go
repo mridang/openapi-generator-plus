@@ -144,19 +144,22 @@ func TestClient_ApiGroupsAreAccessible(t *testing.T) {
 	client := petstore.NewClient(authenticator, nil)
 
 	if client.Adoptions == nil {
-		t.Fatal("expected non-nil Adoptions")
+		t.Fatal("expected non-nil API group field")
+	}
+	if client.Documents == nil {
+		t.Fatal("expected non-nil API group field")
 	}
 	if client.Health == nil {
-		t.Fatal("expected non-nil Health")
+		t.Fatal("expected non-nil API group field")
 	}
 	if client.Pet == nil {
-		t.Fatal("expected non-nil Pet")
+		t.Fatal("expected non-nil API group field")
 	}
 	if client.Problems == nil {
-		t.Fatal("expected non-nil Problems")
+		t.Fatal("expected non-nil API group field")
 	}
 	if client.Store == nil {
-		t.Fatal("expected non-nil Store")
+		t.Fatal("expected non-nil API group field")
 	}
 }
 
@@ -443,6 +446,13 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 			t.Errorf("expected AdoptionsApiInterface to list %s", name)
 		}
 	}
+	var _ petstore.DocumentsApiInterface = (*petstore.DocumentsApi)(nil)
+	groupDocumentsApi := reflect.TypeOf((*petstore.DocumentsApiInterface)(nil)).Elem()
+	for _, name := range []string{"SearchDocuments", "SearchDocumentsWithHTTPInfo"} {
+		if _, ok := groupDocumentsApi.MethodByName(name); !ok {
+			t.Errorf("expected DocumentsApiInterface to list %s", name)
+		}
+	}
 	var _ petstore.HealthApiInterface = (*petstore.HealthApi)(nil)
 	groupHealthApi := reflect.TypeOf((*petstore.HealthApiInterface)(nil)).Elem()
 	for _, name := range []string{"PingHealth", "PingHealthWithHTTPInfo"} {
@@ -477,6 +487,7 @@ func TestClient_EveryAPIGroupHasAnInterfaceListingItsOperationsAndTheWithHttpInf
 func TestClient_TheGroupInterfaceListsExactlyThePublicOperationsOfTheGroupClass(t *testing.T) {
 	t.Parallel()
 	assertSameMethodNames(t, "AdoptionsApi", reflect.TypeOf((*petstore.AdoptionsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.AdoptionsApi{}))
+	assertSameMethodNames(t, "DocumentsApi", reflect.TypeOf((*petstore.DocumentsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.DocumentsApi{}))
 	assertSameMethodNames(t, "HealthApi", reflect.TypeOf((*petstore.HealthApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.HealthApi{}))
 	assertSameMethodNames(t, "PetApi", reflect.TypeOf((*petstore.PetApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.PetApi{}))
 	assertSameMethodNames(t, "ProblemsApi", reflect.TypeOf((*petstore.ProblemsApiInterface)(nil)).Elem(), reflect.TypeOf(&petstore.ProblemsApi{}))
@@ -505,6 +516,10 @@ type fakeAdoptionsApi struct {
 	petstore.AdoptionsApiInterface
 }
 
+type fakeDocumentsApi struct {
+	petstore.DocumentsApiInterface
+}
+
 type fakeHealthApi struct {
 	petstore.HealthApiInterface
 }
@@ -530,19 +545,22 @@ func TestClient_ClientInterfaceExposesEveryGroupTypedAsItsInterfaceAndClose(t *t
 	}
 	var viaInterface petstore.ClientInterface = client
 	if viaInterface.AdoptionsApi() != client.Adoptions {
-		t.Errorf("expected AdoptionsApi() to return the Adoptions group")
+		t.Errorf("expected AdoptionsApi() to return the API group field")
+	}
+	if viaInterface.DocumentsApi() != client.Documents {
+		t.Errorf("expected DocumentsApi() to return the API group field")
 	}
 	if viaInterface.HealthApi() != client.Health {
-		t.Errorf("expected HealthApi() to return the Health group")
+		t.Errorf("expected HealthApi() to return the API group field")
 	}
 	if viaInterface.PetApi() != client.Pet {
-		t.Errorf("expected PetApi() to return the Pet group")
+		t.Errorf("expected PetApi() to return the API group field")
 	}
 	if viaInterface.ProblemsApi() != client.Problems {
-		t.Errorf("expected ProblemsApi() to return the Problems group")
+		t.Errorf("expected ProblemsApi() to return the API group field")
 	}
 	if viaInterface.StoreApi() != client.Store {
-		t.Errorf("expected StoreApi() to return the Store group")
+		t.Errorf("expected StoreApi() to return the API group field")
 	}
 	if err := viaInterface.Close(); err != nil {
 		t.Errorf("expected Close to succeed, got %v", err)
@@ -554,6 +572,7 @@ func TestClient_AFakeClientBuiltFromFakeGroupsNeverOpensAConnectionAndClosingItD
 	t.Parallel()
 	client := &petstore.Client{
 		Adoptions: fakeAdoptionsApi{},
+		Documents: fakeDocumentsApi{},
 		Health:    fakeHealthApi{},
 		Pet:       fakePetApi{},
 		Problems:  fakeProblemsApi{},

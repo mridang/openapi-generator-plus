@@ -3782,6 +3782,13 @@ components:
       properties:
         reason:
           type: string
+    # Hardening (#308): a property named like its model. C# forbids a member with the name of
+    # its enclosing type (CS0542), so the property is renamed there and keeps its wire name.
+    Token:
+      type: object
+      properties:
+        token:
+          type: string
     # Wire names with characters that start interpolation or are not
     # identifiers, and doc text with comment terminators, a regex, angle
     # brackets and interpolation sigils.
@@ -3806,6 +3813,17 @@ components:
           pattern: '^[a-zA-Z-._%+-]+$'
           example: '^[a-zA-Z-._%+-]+'
           description: A pattern and an example that are regexes.
+    # Hardening (#306): a map whose values are maps of a model (Box file metadata). Node wrote the
+    # inline map type into a class decorator, which is not valid TypeScript.
+    NestedMapHolder:
+      type: object
+      properties:
+        scopes:
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties:
+              $ref: '#/components/schemas/Tag'
     # A union with two members of the same type (string or string).
     RetentionLength:
       oneOf:
@@ -3814,6 +3832,60 @@ components:
             - none
         - type: string
           pattern: '^[0-9]+$'
+
+    # Hardening (#311): a uniqueItems array of a model that holds a float cannot be a HashSet, since
+    # the model derives no Hash or Eq, so it stays a Vec. A uniqueItems array of a model that holds
+    # only strings is a HashSet, and that model derives Hash and Eq.
+    UniqueRanking:
+      type: object
+      properties:
+        measurements:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Measurement'
+        labels:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Label'
+    Measurement:
+      type: object
+      properties:
+        value:
+          type: number
+    Label:
+      type: object
+      properties:
+        text:
+          type: string
+    # Hardening (#305): an inline anyOf property named after its owner and property (Slot.choice)
+    # camel-cases to the name of a component the document wrote (SlotChoice), as Box's
+    # TemplateSigner.verification_method does with TemplateSignerVerificationMethod. The member
+    # that is a reference to the component and a nullable empty object is the Box shape.
+    SlotChoice:
+      oneOf:
+        - $ref: '#/components/schemas/TextChoice'
+        - $ref: '#/components/schemas/NumberChoice'
+    TextChoice:
+      type: object
+      properties:
+        text:
+          type: string
+    NumberChoice:
+      type: object
+      properties:
+        number:
+          type: integer
+    Slot:
+      type: object
+      properties:
+        choice:
+          anyOf:
+            - $ref: '#/components/schemas/SlotChoice'
+            - type: object
+              nullable: true
+              additionalProperties: false
 
     PetPassport:
       type: object
@@ -5001,6 +5073,37 @@ components:
       required: [default]
       properties:
         default:
+          type: string
+
+    # Hardening (#309): an inline enum array that an allOf $ref copies into a second model, which
+    # Dart named for that model alone, and a oneOf of a string and a model, whose string variant
+    # Dart decoded as a model. Not referenced by an operation.
+    Tagged:
+      type: object
+      properties:
+        modes:
+          type: array
+          items:
+            type: string
+            enum: [low, high]
+    Wrapper:
+      type: object
+      properties:
+        inner:
+          allOf:
+            - $ref: '#/components/schemas/Tagged'
+            - type: object
+              properties:
+                extra:
+                  type: string
+    LabelOrNote:
+      oneOf:
+        - type: string
+        - $ref: '#/components/schemas/Note'
+    Note:
+      type: object
+      properties:
+        text:
           type: string
 
     AllowanceTier:

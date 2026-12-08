@@ -2963,6 +2963,32 @@ paths:
         '200':
           description: Empty body
 
+  # Hardening (#303, #304): an array query parameter of an inline enum. Its documentation type
+  # is a list of the enum's strings, never an unspecified array.
+  /search/documents:
+    get:
+      operationId: searchDocuments
+      tags: [documents]
+      security: []
+      parameters:
+        - name: contentTypes
+          in: query
+          description: The content types to match.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [name, description]
+      responses:
+        '200':
+          description: The matching documents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentShapes'
+
   /notes:
     post:
       tags:
@@ -3710,6 +3736,29 @@ components:
         not:
           $ref: '#/components/schemas/LabelFilter'
 
+    # Hardening (#303, #304): an array of arrays of an inline enum, an enum-typed property, and a
+    # property whose example is a regular expression. Each documentation type is the one the
+    # language writes for it, and the example reaches the generated doc comment as text.
+    DocumentShapes:
+      type: object
+      properties:
+        signers:
+          type: array
+          description: Signers, each a list of the fields to collect.
+          items:
+            type: array
+            items:
+              type: string
+              enum: [email]
+          example: [[email], [email]]
+        mode:
+          type: string
+          enum: ['on', 'off']
+        validation:
+          type: string
+          description: A regular expression used for validation.
+          example: '(^[a-zA-Z0-9._%+-]+)'
+
     # Hardening (#297): shapes real specs (Box) carry that broke the build.
     # Model names that equal a language built-in (C# Task, Java File) or one
     # of the SDK's own types (ClientError, ConflictError).
@@ -3784,6 +3833,32 @@ components:
         - type: string
           pattern: '^[0-9]+$'
 
+    # Hardening (#311): a uniqueItems array of a model that holds a float cannot be a HashSet, since
+    # the model derives no Hash or Eq, so it stays a Vec. A uniqueItems array of a model that holds
+    # only strings is a HashSet, and that model derives Hash and Eq.
+    UniqueRanking:
+      type: object
+      properties:
+        measurements:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Measurement'
+        labels:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Label'
+    Measurement:
+      type: object
+      properties:
+        value:
+          type: number
+    Label:
+      type: object
+      properties:
+        text:
+          type: string
     # Hardening (#305): an inline anyOf property named after its owner and property (Slot.choice)
     # camel-cases to the name of a component the document wrote (SlotChoice), as Box's
     # TemplateSigner.verification_method does with TemplateSignerVerificationMethod. The member

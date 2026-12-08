@@ -123,6 +123,7 @@ fn api_groups_are_accessible() {
     let client = Client::new(Box::new(authenticator), None);
 
     let _ = &client.adoptions;
+    let _ = &client.documents;
     let _ = &client.health;
     let _ = &client.pet;
     let _ = &client.problems;
@@ -673,6 +674,62 @@ impl AdoptionsApiTrait for FakeAdoptionsApi {
         self.calls.lock().expect("calls lock").push(format!(
             "upload_adoption_contract_with_http_info({:?}, options={})",
             adoption_id,
+            options.is_some()
+        ));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+}
+
+/// A hand-written fake of the DocumentsApi group: it implements every operation, records each
+/// call as "operation(path arguments, options)" and fails with the typed not-found error.
+struct FakeDocumentsApi {
+    calls: std::sync::Mutex<Vec<String>>,
+}
+
+impl FakeDocumentsApi {
+    fn new() -> Self {
+        Self {
+            calls: std::sync::Mutex::new(Vec::new()),
+        }
+    }
+
+    fn failure(&self) -> petstore::Error {
+        Self::fresh_failure()
+    }
+
+    fn fresh_failure() -> petstore::Error {
+        let api_error =
+            petstore::errors::api_error::ApiError::new(404, "missing".to_string(), None, None);
+        let client_error = petstore::errors::client_error::ClientError::try_from(api_error)
+            .expect("a 404 is a client error");
+        petstore::Error::from(
+            petstore::errors::not_found_error::NotFoundError::try_from(client_error)
+                .expect("a 404 is not found"),
+        )
+    }
+}
+
+#[allow(unused_variables)]
+impl DocumentsApiTrait for FakeDocumentsApi {
+    fn search_documents(
+        &self,
+        options: Option<&SearchDocumentsOptions>,
+    ) -> impl Future<Output = Result<DocumentShapes, petstore::Error>> {
+        self.calls
+            .lock()
+            .expect("calls lock")
+            .push(format!("search_documents( options={})", options.is_some()));
+        let failure = self.failure();
+        async move { Err(failure) }
+    }
+
+    fn search_documents_with_http_info(
+        &self,
+        options: Option<&SearchDocumentsOptions>,
+    ) -> impl Future<Output = Result<ApiResult<DocumentShapes>, petstore::Error>> {
+        self.calls.lock().expect("calls lock").push(format!(
+            "search_documents_with_http_info( options={})",
             options.is_some()
         ));
         let failure = self.failure();
@@ -3284,6 +3341,11 @@ fn every_api_group_has_an_interface_listing_its_operations_and_the_with_http_inf
     assert!(adoptions_listed.contains(&"get_adoption_with_http_info".to_string()));
     assert!(adoptions_listed.contains(&"upload_adoption_contract".to_string()));
     assert!(adoptions_listed.contains(&"upload_adoption_contract_with_http_info".to_string()));
+    fn is_documents_group<T: DocumentsApiTrait>(_: &T) {}
+    is_documents_group(&client.documents);
+    let (documents_listed, _) = read_group("src/api/documents_api.rs", "DocumentsApiTrait");
+    assert!(documents_listed.contains(&"search_documents".to_string()));
+    assert!(documents_listed.contains(&"search_documents_with_http_info".to_string()));
     fn is_health_group<T: HealthApiTrait>(_: &T) {}
     is_health_group(&client.health);
     let (health_listed, _) = read_group("src/api/health_api.rs", "HealthApiTrait");
@@ -3505,6 +3567,12 @@ fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() 
     listed.sort();
     declared.sort();
     assert_eq!(listed, declared);
+    let (listed, declared) = read_group("src/api/documents_api.rs", "DocumentsApiTrait");
+    let mut listed = listed;
+    let mut declared = declared;
+    listed.sort();
+    declared.sort();
+    assert_eq!(listed, declared);
     let (listed, declared) = read_group("src/api/health_api.rs", "HealthApiTrait");
     let mut listed = listed;
     let mut declared = declared;
@@ -3533,6 +3601,7 @@ fn the_group_interface_lists_exactly_the_public_operations_of_the_group_class() 
 
 fn exposes_every_group_and_closes<C: ClientTrait>(client: &C) -> bool {
     let _ = client.adoptions();
+    let _ = client.documents();
     let _ = client.health();
     let _ = client.pet();
     let _ = client.problems();
@@ -3553,6 +3622,7 @@ fn the_top_level_client_interface_exposes_every_group_as_its_group_interface_plu
 struct FakeClient {
     closed: std::sync::atomic::AtomicUsize,
     adoptions: FakeAdoptionsApi,
+    documents: FakeDocumentsApi,
     health: FakeHealthApi,
     pet: FakePetApi,
     problems: FakeProblemsApi,
@@ -3561,6 +3631,7 @@ struct FakeClient {
 
 impl ClientTrait for FakeClient {
     type Adoptions = FakeAdoptionsApi;
+    type Documents = FakeDocumentsApi;
     type Health = FakeHealthApi;
     type Pet = FakePetApi;
     type Problems = FakeProblemsApi;
@@ -3568,6 +3639,10 @@ impl ClientTrait for FakeClient {
 
     fn adoptions(&self) -> &Self::Adoptions {
         &self.adoptions
+    }
+
+    fn documents(&self) -> &Self::Documents {
+        &self.documents
     }
 
     fn health(&self) -> &Self::Health {
@@ -3602,6 +3677,7 @@ fn a_fake_client_built_from_fake_groups_never_opens_a_connection_and_closing_it_
     let fake = FakeClient {
         closed: std::sync::atomic::AtomicUsize::new(0),
         adoptions: FakeAdoptionsApi::new(),
+        documents: FakeDocumentsApi::new(),
         health: FakeHealthApi::new(),
         pet: FakePetApi::new(),
         problems: FakeProblemsApi::new(),

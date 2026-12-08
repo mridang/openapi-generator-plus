@@ -49,7 +49,7 @@ import com.example.petstore.Client;
 String host = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_BASE_URL");
 String token = System.getenv("SWAGGER_PETSTORE_OPEN_API_3_0_TOKEN");
 try (Client client = Client.withToken(host, token)) {
-    var result = client.health.pingHealth();
+    var result = client.documents.searchDocuments();
     System.out.println(result);
 }
 ```
@@ -236,6 +236,7 @@ Every API group has an interface (`AdoptionsApiInterface`) and the client has on
 
 ```java file
 import com.example.petstore.api.AdoptionsApiInterface;
+import com.example.petstore.api.DocumentsApiInterface;
 import com.example.petstore.api.HealthApiInterface;
 import com.example.petstore.api.PetApiInterface;
 import com.example.petstore.api.ProblemsApiInterface;
@@ -268,6 +269,11 @@ final class FakeExample {
             @Override
             public AdoptionsApiInterface getAdoptions() {
                 return fake(AdoptionsApiInterface.class, calls);
+            }
+
+            @Override
+            public DocumentsApiInterface getDocuments() {
+                return fake(DocumentsApiInterface.class, calls);
             }
 
             @Override
@@ -359,6 +365,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `createAdoption` | `POST /adoptions` | `adoptions:write` of `adoptionAuth` |
 | `getAdoption` | `GET /adoptions/{adoptionId}` | `adoptions:read` of `adoptionClientAuth` |
 | `uploadAdoptionContract` | `PUT /adoptions/{adoptionId}/contract` | none |
+| `searchDocuments` | `GET /search/documents` | none |
 | `pingHealth` | `GET /health/ping` | none |
 | `addPet` | `POST /pet` | none |
 | `addPetLabel` | `POST /pet/{petId}/label` | none |

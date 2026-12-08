@@ -1510,7 +1510,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           `Cookie value for 'api_key' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it`,
         );
       }
-      cookieParts.push(`api_key=${apiKeyCookieValue}`);
+      cookieParts.push(`${"api_key"}=${apiKeyCookieValue}`);
     }
     if (cookieParts.length > 0) {
       headerParams["Cookie"] = cookieParts.join("; ");
@@ -2823,7 +2823,7 @@ export class PetApi extends BaseApi implements PetApiInterface {
           `Cookie value for 'session' contains characters outside the RFC 6265 cookie-octet set; percent-encode the value before passing it`,
         );
       }
-      cookieParts.push(`session=${sessionCookieValue}`);
+      cookieParts.push(`${"session"}=${sessionCookieValue}`);
     }
     if (cookieParts.length > 0) {
       headerParams["Cookie"] = cookieParts.join("; ");

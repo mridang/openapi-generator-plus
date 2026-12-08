@@ -13,6 +13,8 @@ __version__ = "2.4.1"
 __all__ = [
     "AdoptionsApi",
     "AdoptionsApiProtocol",
+    "DocumentsApi",
+    "DocumentsApiProtocol",
     "HealthApi",
     "HealthApiProtocol",
     "PetApi",
@@ -98,6 +100,7 @@ __all__ = [
     "Defaults",
     "DefaultsMeasure",
     "Department",
+    "DocumentShapes",
     "DryFood",
     "EdgeCases",
     "Employee",
@@ -106,19 +109,25 @@ __all__ = [
     "Freeform",
     "FulfilmentState",
     "GeoPoint",
+    "Label",
     "LabelFilter",
     "LabelMatch",
     "LabelNot",
+    "LabelOrNote",
     "Ledger",
     "Letter",
     "LetterRoute",
+    "Measurement",
     "Medication",
     "MemberNotFound",
     "Memo",
     "Metadata",
     "Moments",
     "NativeValues",
+    "NestedMapHolder",
+    "Note",
     "NullableContainers",
+    "NumberChoice",
     "Order",
     "Packet",
     "Parcel",
@@ -170,6 +179,9 @@ __all__ = [
     "SetPetAvatarThumbnailRequest",
     "Shape",
     "Shipment",
+    "Slot",
+    "SlotChoice",
+    "SlotChoice2",
     "Sparse",
     "Square",
     "Stage",
@@ -180,24 +192,34 @@ __all__ = [
     "Surgery",
     "Swatch",
     "Tag",
+    "Tagged",
     "Tally",
     "Task",
+    "TextChoice",
     "Tier",
+    "Token",
     "TreatmentChoice",
     "TreatmentRecord",
     "TreeNode",
     "Truck",
     "UnexpectedFailure",
+    "UniqueRanking",
     "UpstreamFailure",
     "Vehicle",
     "WetFood",
     "WireNameShapes",
+    "Wrapper",
+    "WrapperInner",
 ]
 
 # import apis into sdk package
 from petstore_client.api.adoptions_api import AdoptionsApi as AdoptionsApi
 from petstore_client.api.adoptions_api import (
     AdoptionsApiProtocol as AdoptionsApiProtocol,
+)
+from petstore_client.api.documents_api import DocumentsApi as DocumentsApi
+from petstore_client.api.documents_api import (
+    DocumentsApiProtocol as DocumentsApiProtocol,
 )
 from petstore_client.api.health_api import HealthApi as HealthApi
 from petstore_client.api.health_api import HealthApiProtocol as HealthApiProtocol
@@ -353,6 +375,9 @@ from petstore_client.models.defaults_measure import (
 from petstore_client.models.department import (
     Department as Department,
 )
+from petstore_client.models.document_shapes import (
+    DocumentShapes as DocumentShapes,
+)
 from petstore_client.models.dry_food import (
     DryFood as DryFood,
 )
@@ -377,6 +402,9 @@ from petstore_client.models.fulfilment_state import (
 from petstore_client.models.geo_point import (
     GeoPoint as GeoPoint,
 )
+from petstore_client.models.label import (
+    Label as Label,
+)
 from petstore_client.models.label_filter import (
     LabelFilter as LabelFilter,
 )
@@ -386,6 +414,9 @@ from petstore_client.models.label_match import (
 from petstore_client.models.label_not import (
     LabelNot as LabelNot,
 )
+from petstore_client.models.label_or_note import (
+    LabelOrNote as LabelOrNote,
+)
 from petstore_client.models.ledger import (
     Ledger as Ledger,
 )
@@ -394,6 +425,9 @@ from petstore_client.models.letter import (
 )
 from petstore_client.models.letter_route import (
     LetterRoute as LetterRoute,
+)
+from petstore_client.models.measurement import (
+    Measurement as Measurement,
 )
 from petstore_client.models.medication import (
     Medication as Medication,
@@ -413,8 +447,17 @@ from petstore_client.models.moments import (
 from petstore_client.models.native_values import (
     NativeValues as NativeValues,
 )
+from petstore_client.models.nested_map_holder import (
+    NestedMapHolder as NestedMapHolder,
+)
+from petstore_client.models.note import (
+    Note as Note,
+)
 from petstore_client.models.nullable_containers import (
     NullableContainers as NullableContainers,
+)
+from petstore_client.models.number_choice import (
+    NumberChoice as NumberChoice,
 )
 from petstore_client.models.order import (
     Order as Order,
@@ -569,6 +612,15 @@ from petstore_client.models.shape import (
 from petstore_client.models.shipment import (
     Shipment as Shipment,
 )
+from petstore_client.models.slot import (
+    Slot as Slot,
+)
+from petstore_client.models.slot_choice import (
+    SlotChoice as SlotChoice,
+)
+from petstore_client.models.slot_choice2 import (
+    SlotChoice2 as SlotChoice2,
+)
 from petstore_client.models.sparse import (
     Sparse as Sparse,
 )
@@ -599,14 +651,23 @@ from petstore_client.models.swatch import (
 from petstore_client.models.tag import (
     Tag as Tag,
 )
+from petstore_client.models.tagged import (
+    Tagged as Tagged,
+)
 from petstore_client.models.tally import (
     Tally as Tally,
 )
 from petstore_client.models.task import (
     Task as Task,
 )
+from petstore_client.models.text_choice import (
+    TextChoice as TextChoice,
+)
 from petstore_client.models.tier import (
     Tier as Tier,
+)
+from petstore_client.models.token import (
+    Token as Token,
 )
 from petstore_client.models.treatment_choice import (
     TreatmentChoice as TreatmentChoice,
@@ -623,6 +684,9 @@ from petstore_client.models.truck import (
 from petstore_client.models.unexpected_failure import (
     UnexpectedFailure as UnexpectedFailure,
 )
+from petstore_client.models.unique_ranking import (
+    UniqueRanking as UniqueRanking,
+)
 from petstore_client.models.upstream_failure import (
     UpstreamFailure as UpstreamFailure,
 )
@@ -634,4 +698,10 @@ from petstore_client.models.wet_food import (
 )
 from petstore_client.models.wire_name_shapes import (
     WireNameShapes as WireNameShapes,
+)
+from petstore_client.models.wrapper import (
+    Wrapper as Wrapper,
+)
+from petstore_client.models.wrapper_inner import (
+    WrapperInner as WrapperInner,
 )

@@ -10,6 +10,7 @@
 package com.example.petstore
 
 import com.example.petstore.api.AdoptionsApiInterface
+import com.example.petstore.api.DocumentsApiInterface
 import com.example.petstore.api.HealthApiInterface
 import com.example.petstore.api.PetApiInterface
 import com.example.petstore.api.ProblemsApiInterface
@@ -24,6 +25,9 @@ import com.example.petstore.api.StoreApiInterface
 interface ClientInterface : AutoCloseable {
     /** API operations for the AdoptionsApi group. */
     val adoptions: AdoptionsApiInterface
+
+    /** API operations for the DocumentsApi group. */
+    val documents: DocumentsApiInterface
 
     /** API operations for the HealthApi group. */
     val health: HealthApiInterface

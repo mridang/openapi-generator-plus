@@ -1639,6 +1639,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     #expect(hook.starts == 1)
     #expect(hook.finishes == 1)
     #expect(client.adoptions.config.callHook != nil)
+    #expect(client.documents.config.callHook != nil)
     #expect(client.health.config.callHook != nil)
     #expect(client.pet.config.callHook != nil)
     #expect(client.problems.config.callHook != nil)
@@ -1651,6 +1652,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     let client = try Client(authenticator: authenticator)
     defer { client.close() }
     #expect(client.adoptions.config.callHook == nil)
+    #expect(client.documents.config.callHook == nil)
     #expect(client.health.config.callHook == nil)
     #expect(client.pet.config.callHook == nil)
     #expect(client.problems.config.callHook == nil)
@@ -1678,6 +1680,7 @@ private final class InvalidationProbe: NSObject, URLSessionDelegate, @unchecked 
     let client = try Client(authenticator: authenticator)
 
     _ = client.adoptions
+    _ = client.documents
     _ = client.health
     _ = client.pet
     _ = client.problems
@@ -1817,6 +1820,43 @@ private final class FakeAdoptionsApi: AdoptionsApiProtocol, @unchecked Sendable 
       String(describing: adoptionId)
     ]
     var call = "uploadAdoptionContractWithHTTPInfo(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+}
+
+/* A hand-written fake of the DocumentsApi group: it implements every operation, records each
+ * call as "operation(path arguments)" and fails with the typed not-found error. */
+private final class FakeDocumentsApi: DocumentsApiProtocol, @unchecked Sendable {
+  private let lock = NSLock()
+  private var recorded: [String] = []
+
+  var calls: [String] {
+    lock.lock()
+    defer { lock.unlock() }
+    return recorded
+  }
+
+  private func record(_ call: String) {
+    lock.lock()
+    recorded.append(call)
+    lock.unlock()
+  }
+
+  public func searchDocuments(options: SearchDocumentsOptions?) async throws -> DocumentShapes {
+    let parts: [String] = []
+    var call = "searchDocuments(" + parts.joined(separator: ",") + ")"
+    call += options == nil ? " options=none" : " options=set"
+    record(call)
+    throw NotFoundError(message: "missing")
+  }
+
+  public func searchDocumentsWithHTTPInfo(options: SearchDocumentsOptions?) async throws
+    -> ApiResult<DocumentShapes>
+  {
+    let parts: [String] = []
+    var call = "searchDocumentsWithHTTPInfo(" + parts.joined(separator: ",") + ")"
     call += options == nil ? " options=none" : " options=set"
     record(call)
     throw NotFoundError(message: "missing")
@@ -3852,6 +3892,7 @@ private final class FakeClient: ClientProtocol, @unchecked Sendable {
   private let lock = NSLock()
   private var count = 0
   let adoptions = FakeAdoptionsApi()
+  let documents = FakeDocumentsApi()
   let health = FakeHealthApi()
   let pet = FakePetApi()
   let problems = FakeProblemsApi()
@@ -3872,6 +3913,7 @@ private final class FakeClient: ClientProtocol, @unchecked Sendable {
 
 private func exposesEveryGroupAndCloses<C: ClientProtocol>(_ client: C) {
   _ = client.adoptions
+  _ = client.documents
   _ = client.health
   _ = client.pet
   _ = client.problems
@@ -3937,6 +3979,13 @@ private func environmentClient(
     #expect(adoptionsListed.contains("getAdoptionWithHTTPInfo"))
     #expect(adoptionsListed.contains("uploadAdoptionContract"))
     #expect(adoptionsListed.contains("uploadAdoptionContractWithHTTPInfo"))
+    func isDocumentsApi<T: DocumentsApiProtocol>(_ group: T) {}
+    isDocumentsApi(client.documents)
+    let documentsListed = try operationNames(
+      file: "DocumentsApiProtocol.swift", from: "public protocol DocumentsApiProtocol",
+      to: "extension DocumentsApiProtocol", prefix: "func ")
+    #expect(documentsListed.contains("searchDocuments"))
+    #expect(documentsListed.contains("searchDocumentsWithHTTPInfo"))
     func isHealthApi<T: HealthApiProtocol>(_ group: T) {}
     isHealthApi(client.health)
     let healthListed = try operationNames(
@@ -4153,6 +4202,13 @@ private func environmentClient(
       file: "AdoptionsApi.swift", from: "public final class AdoptionsApi", to: nil,
       prefix: "public func ")
     #expect(Set(adoptionsListed) == Set(adoptionsDeclared))
+    let documentsListed = try operationNames(
+      file: "DocumentsApiProtocol.swift", from: "public protocol DocumentsApiProtocol",
+      to: "extension DocumentsApiProtocol", prefix: "func ")
+    let documentsDeclared = try operationNames(
+      file: "DocumentsApi.swift", from: "public final class DocumentsApi", to: nil,
+      prefix: "public func ")
+    #expect(Set(documentsListed) == Set(documentsDeclared))
     let healthListed = try operationNames(
       file: "HealthApiProtocol.swift", from: "public protocol HealthApiProtocol",
       to: "extension HealthApiProtocol", prefix: "func ")

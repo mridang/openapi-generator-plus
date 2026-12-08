@@ -18,6 +18,8 @@ import { TransportOptions } from "./transport-options.js";
 import { systemClock, type Clock } from "./clock.js";
 import { AdoptionsApi } from "./api/adoptions-api.js";
 import type { AdoptionsApiInterface } from "./api/adoptions-api.js";
+import { DocumentsApi } from "./api/documents-api.js";
+import type { DocumentsApiInterface } from "./api/documents-api.js";
 import { HealthApi } from "./api/health-api.js";
 import type { HealthApiInterface } from "./api/health-api.js";
 import { PetApi } from "./api/pet-api.js";
@@ -146,6 +148,8 @@ function isAuthenticator(
 export interface ClientInterface {
   /** API operations for the AdoptionsApi group. */
   readonly adoptions: AdoptionsApiInterface;
+  /** API operations for the DocumentsApi group. */
+  readonly documents: DocumentsApiInterface;
   /** API operations for the HealthApi group. */
   readonly health: HealthApiInterface;
   /** API operations for the PetApi group. */
@@ -200,6 +204,8 @@ export class Client implements ClientInterface {
 
   /** API operations for the AdoptionsApi group. */
   public readonly adoptions: AdoptionsApi;
+  /** API operations for the DocumentsApi group. */
+  public readonly documents: DocumentsApi;
   /** API operations for the HealthApi group. */
   public readonly health: HealthApi;
   /** API operations for the PetApi group. */
@@ -332,6 +338,12 @@ export class Client implements ClientInterface {
       .callHook(clientOptions?.callHook)
       .build();
     this.adoptions = new AdoptionsApi(
+      apiClient,
+      config,
+      authenticator,
+      schemes,
+    );
+    this.documents = new DocumentsApi(
       apiClient,
       config,
       authenticator,

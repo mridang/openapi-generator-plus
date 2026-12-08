@@ -366,6 +366,7 @@ class ClientTest {
     Client client = new Client(authenticator);
 
     assertNotNull(client.adoptions);
+    assertNotNull(client.documents);
     assertNotNull(client.health);
     assertNotNull(client.pet);
     assertNotNull(client.problems);
@@ -541,6 +542,16 @@ class ClientTest {
     assertTrue(adoptionsListed.contains("getAdoptionWithHttpInfo"));
     assertTrue(adoptionsListed.contains("uploadAdoptionContract"));
     assertTrue(adoptionsListed.contains("uploadAdoptionContractWithHttpInfo"));
+    assertTrue(
+        com.example.petstore.api.DocumentsApiInterface.class.isAssignableFrom(
+            com.example.petstore.api.DocumentsApi.class));
+    java.util.Set<String> documentsListed = new java.util.HashSet<>();
+    for (java.lang.reflect.Method method :
+        com.example.petstore.api.DocumentsApiInterface.class.getMethods()) {
+      documentsListed.add(method.getName());
+    }
+    assertTrue(documentsListed.contains("searchDocuments"));
+    assertTrue(documentsListed.contains("searchDocumentsWithHttpInfo"));
     assertTrue(
         com.example.petstore.api.HealthApiInterface.class.isAssignableFrom(
             com.example.petstore.api.HealthApi.class));
@@ -759,6 +770,9 @@ class ClientTest {
         publicMethodNames(com.example.petstore.api.AdoptionsApi.class.getDeclaredMethods()),
         publicMethodNames(com.example.petstore.api.AdoptionsApiInterface.class.getMethods()));
     assertEquals(
+        publicMethodNames(com.example.petstore.api.DocumentsApi.class.getDeclaredMethods()),
+        publicMethodNames(com.example.petstore.api.DocumentsApiInterface.class.getMethods()));
+    assertEquals(
         publicMethodNames(com.example.petstore.api.HealthApi.class.getDeclaredMethods()),
         publicMethodNames(com.example.petstore.api.HealthApiInterface.class.getMethods()));
     assertEquals(
@@ -794,6 +808,10 @@ class ClientTest {
         com.example.petstore.api.AdoptionsApiInterface.class,
         ClientInterface.class.getMethod("getAdoptions").getReturnType());
     assertSame(client.adoptions, viaInterface.getAdoptions());
+    assertEquals(
+        com.example.petstore.api.DocumentsApiInterface.class,
+        ClientInterface.class.getMethod("getDocuments").getReturnType());
+    assertSame(client.documents, viaInterface.getDocuments());
     assertEquals(
         com.example.petstore.api.HealthApiInterface.class,
         ClientInterface.class.getMethod("getHealth").getReturnType());
@@ -831,6 +849,15 @@ class ClientTest {
                 java.lang.reflect.Proxy.newProxyInstance(
                     com.example.petstore.api.AdoptionsApiInterface.class.getClassLoader(),
                     new Class<?>[] {com.example.petstore.api.AdoptionsApiInterface.class},
+                    (proxy, method, args) -> null);
+          }
+
+          @Override
+          public com.example.petstore.api.DocumentsApiInterface getDocuments() {
+            return (com.example.petstore.api.DocumentsApiInterface)
+                java.lang.reflect.Proxy.newProxyInstance(
+                    com.example.petstore.api.DocumentsApiInterface.class.getClassLoader(),
+                    new Class<?>[] {com.example.petstore.api.DocumentsApiInterface.class},
                     (proxy, method, args) -> null);
           }
 
@@ -877,6 +904,7 @@ class ClientTest {
         };
 
     assertNotNull(fake.getAdoptions());
+    assertNotNull(fake.getDocuments());
     assertNotNull(fake.getHealth());
     assertNotNull(fake.getPet());
     assertNotNull(fake.getProblems());

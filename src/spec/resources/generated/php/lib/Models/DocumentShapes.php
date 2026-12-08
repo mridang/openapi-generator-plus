@@ -39,7 +39,7 @@ class DocumentShapes implements \Ds\Hashable, \Stringable
     public readonly ?string $validation;
 
     /**
-     * @param \Ds\Vector<\Ds\Vector<\PetstoreClient\Models\DocumentShapesSignersEnum>>|null $signers
+     * @param \Ds\Vector<\Ds\Vector<string>>|null $signers
      */
     public function __construct(
         ?\Ds\Vector $signers = null,

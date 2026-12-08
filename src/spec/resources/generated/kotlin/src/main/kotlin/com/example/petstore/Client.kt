@@ -10,6 +10,7 @@
 package com.example.petstore
 
 import com.example.petstore.api.AdoptionsApi
+import com.example.petstore.api.DocumentsApi
 import com.example.petstore.api.HealthApi
 import com.example.petstore.api.PetApi
 import com.example.petstore.api.ProblemsApi
@@ -48,6 +49,9 @@ class Client : ClientInterface {
 
     /** API operations for the AdoptionsApi group. */
     override val adoptions: AdoptionsApi
+
+    /** API operations for the DocumentsApi group. */
+    override val documents: DocumentsApi
 
     /** API operations for the HealthApi group. */
     override val health: HealthApi
@@ -193,6 +197,7 @@ class Client : ClientInterface {
                 .build()
 
         this.adoptions = AdoptionsApi(apiClient, config, authenticator, schemeAuthenticators)
+        this.documents = DocumentsApi(apiClient, config, authenticator, schemeAuthenticators)
         this.health = HealthApi(apiClient, config, authenticator, schemeAuthenticators)
         this.pet = PetApi(apiClient, config, authenticator, schemeAuthenticators)
         this.problems = ProblemsApi(apiClient, config, authenticator, schemeAuthenticators)

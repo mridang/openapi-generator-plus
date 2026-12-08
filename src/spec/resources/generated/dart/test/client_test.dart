@@ -42,6 +42,12 @@ class _FakeAdoptionsApi implements AdoptionsApiInterface {
       throw UnimplementedError(invocation.memberName.toString());
 }
 
+class _FakeDocumentsApi implements DocumentsApiInterface {
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
 class _FakeHealthApi implements HealthApiInterface {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
@@ -71,6 +77,9 @@ class _FakeClient implements ClientInterface {
 
   @override
   final AdoptionsApiInterface adoptions = _FakeAdoptionsApi();
+
+  @override
+  final DocumentsApiInterface documents = _FakeDocumentsApi();
 
   @override
   final HealthApiInterface health = _FakeHealthApi();
@@ -586,6 +595,7 @@ void main() {
       final client = Client(authenticator: authenticator);
 
       expect(client.adoptions, isNotNull);
+      expect(client.documents, isNotNull);
       expect(client.health, isNotNull);
       expect(client.pet, isNotNull);
       expect(client.problems, isNotNull);
@@ -935,6 +945,19 @@ void main() {
           adoptionsInterface,
           contains(' uploadAdoptionContractWithHttpInfo('),
         );
+        final documentsGroup = client.documents as DocumentsApiInterface;
+        expect(documentsGroup, isA<DocumentsApi>());
+        final documentsSource = io.File(
+          'lib/src/api/documents_api.dart',
+        ).readAsStringSync();
+        final documentsInterface = documentsSource.substring(
+          documentsSource.indexOf(
+            'abstract interface class DocumentsApiInterface {',
+          ),
+          documentsSource.indexOf('class DocumentsApi extends BaseApi'),
+        );
+        expect(documentsInterface, contains(' searchDocuments('));
+        expect(documentsInterface, contains(' searchDocumentsWithHttpInfo('));
         final healthGroup = client.health as HealthApiInterface;
         expect(healthGroup, isA<HealthApi>());
         final healthSource = io.File(
@@ -1175,6 +1198,21 @@ void main() {
             .map((m) => m.group(1)!)
             .toSet();
         expect(adoptionsDeclared, adoptionsListed);
+        final documentsSource = io.File(
+          'lib/src/api/documents_api.dart',
+        ).readAsStringSync();
+        final documentsSplit = documentsSource.indexOf(
+          'class DocumentsApi extends BaseApi',
+        );
+        final documentsListed = method
+            .allMatches(documentsSource.substring(0, documentsSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        final documentsDeclared = method
+            .allMatches(documentsSource.substring(documentsSplit))
+            .map((m) => m.group(1)!)
+            .toSet();
+        expect(documentsDeclared, documentsListed);
         final healthSource = io.File(
           'lib/src/api/health_api.dart',
         ).readAsStringSync();
@@ -1245,6 +1283,8 @@ void main() {
 
         final adoptionsGroup = viaInterface.adoptions;
         expect(adoptionsGroup, same(client.adoptions));
+        final documentsGroup = viaInterface.documents;
+        expect(documentsGroup, same(client.documents));
         final healthGroup = viaInterface.health;
         expect(healthGroup, same(client.health));
         final petGroup = viaInterface.pet;
@@ -1268,6 +1308,7 @@ void main() {
         final viaInterface = fake as ClientInterface;
 
         expect(viaInterface.adoptions, isNotNull);
+        expect(viaInterface.documents, isNotNull);
         expect(viaInterface.health, isNotNull);
         expect(viaInterface.pet, isNotNull);
         expect(viaInterface.problems, isNotNull);
@@ -1325,6 +1366,7 @@ void main() {
         );
 
         expect(client.adoptions.config.callHook, same(hook));
+        expect(client.documents.config.callHook, same(hook));
         expect(client.health.config.callHook, same(hook));
         expect(client.pet.config.callHook, same(hook));
         expect(client.problems.config.callHook, same(hook));
