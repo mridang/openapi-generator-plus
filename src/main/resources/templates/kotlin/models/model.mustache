@@ -1197,14 +1197,14 @@ data class {{classname}}(
 {{#required}}
 {{^isNullable}}
     if ({{name}}.size != other.{{name}}.size) return false
-    if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
+    if (!{{name}}.zip(other.{{name}}).all { (a, b) -> {{{vendorExtensions.eqListElemEquals}}} }) return false
 {{/isNullable}}
 {{/required}}
 {{^required}}
     if ({{name}} != null) {
       if (other.{{name}} == null) return false
       if ({{name}}.size != other.{{name}}.size) return false
-      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
+      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> {{{vendorExtensions.eqListElemEquals}}} }) return false
     } else if (other.{{name}} != null) {
       return false
     }
@@ -1214,7 +1214,7 @@ data class {{classname}}(
     if ({{name}} != null) {
       if (other.{{name}} == null) return false
       if ({{name}}.size != other.{{name}}.size) return false
-      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> a.contentEquals(b) }) return false
+      if (!{{name}}.zip(other.{{name}}).all { (a, b) -> {{{vendorExtensions.eqListElemEquals}}} }) return false
     } else if (other.{{name}} != null) {
       return false
     }
@@ -1341,15 +1341,15 @@ data class {{classname}}(
 {{#vendorExtensions.eqListByteArray}}
 {{#required}}
 {{^isNullable}}
-    result = 31 * result + {{name}}.fold(0) { acc, e -> 31 * acc + e.contentHashCode() }
+    result = 31 * result + {{name}}.fold(0) { acc, e -> 31 * acc + {{{vendorExtensions.eqListElemHash}}} }
 {{/isNullable}}
 {{/required}}
 {{^required}}
-    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
+    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + {{{vendorExtensions.eqListElemHash}}} } ?: 0)
 {{/required}}
 {{#required}}
 {{#isNullable}}
-    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + e.contentHashCode() } ?: 0)
+    result = 31 * result + ({{name}}?.fold(0) { acc, e -> 31 * acc + {{{vendorExtensions.eqListElemHash}}} } ?: 0)
 {{/isNullable}}
 {{/required}}
 {{/vendorExtensions.eqListByteArray}}

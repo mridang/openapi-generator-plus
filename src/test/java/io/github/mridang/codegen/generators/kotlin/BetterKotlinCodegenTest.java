@@ -833,4 +833,22 @@ class BetterKotlinCodegenTest {
         modelsMap.setModels(List.of(modelMap));
         new BetterKotlinCodegen().postProcessAllModels(Map.of("Union", modelsMap));
     }
+
+  @Test
+  void aListOfListsOfByteArraysComparesEachLevelByContent() {
+    assertEquals(1, BetterKotlinCodegen.listByteArrayDepth("List<ByteArray>"));
+    assertEquals(2, BetterKotlinCodegen.listByteArrayDepth("List<List<ByteArray>>"));
+    assertEquals(
+        "a.size == b.size && a.zip(b).all { (x1, y1) -> x1.contentEquals(y1) }",
+        BetterKotlinCodegen.listElementEquals(1, "a", "b"));
+    assertEquals(
+        "e.fold(0) { acc1, e1 -> 31 * acc1 + e1.contentHashCode() }",
+        BetterKotlinCodegen.listElementHash(1, "e"));
+  }
+
+  @Test
+  void aListOfByteArraysKeepsTheOneLevelComparison() {
+    assertEquals("a.contentEquals(b)", BetterKotlinCodegen.listElementEquals(0, "a", "b"));
+    assertEquals("e.contentHashCode()", BetterKotlinCodegen.listElementHash(0, "e"));
+  }
 }

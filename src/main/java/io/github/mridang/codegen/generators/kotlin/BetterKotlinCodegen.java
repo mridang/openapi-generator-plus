@@ -2175,6 +2175,48 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     "ZonedDateTime");
 
     /**
+     * The number of {@code List} wrappers around the {@code ByteArray} of a property type, such as 2
+     * for {@code List<List<ByteArray>>}. A type of any other shape counts as one wrapper.
+     */
+    static int listByteArrayDepth(final String dataType) {
+        final java.util.regex.Matcher m =
+                java.util.regex.Pattern.compile("^((?:List<)+)ByteArray(?:>)+$").matcher(dataType);
+        if (!m.matches()) {
+            return 1;
+        }
+        return m.group(1).length() / "List<".length();
+    }
+
+    /**
+     * The Kotlin expression that compares two elements of a byte-array list nested {@code depth}
+     * levels below the list, element by element. Depth 0 is a {@code ByteArray} itself.
+     */
+    static String listElementEquals(final int depth, final String a, final String b) {
+        if (depth <= 0) {
+            return a + ".contentEquals(" + b + ")";
+        }
+        final String x = "x" + depth;
+        final String y = "y" + depth;
+        return a + ".size == " + b + ".size && " + a + ".zip(" + b + ").all { (" + x + ", " + y
+                + ") -> " + listElementEquals(depth - 1, x, y) + " }";
+    }
+
+    /**
+     * The Kotlin expression that hashes one element of a byte-array list nested {@code depth} levels
+     * below the list, in the order {@link #listElementEquals} compares them. Depth 0 is a
+     * {@code ByteArray} itself.
+     */
+    static String listElementHash(final int depth, final String v) {
+        if (depth <= 0) {
+            return v + ".contentHashCode()";
+        }
+        final String acc = "acc" + depth;
+        final String e = "e" + depth;
+        return v + ".fold(0) { " + acc + ", " + e + " -> 31 * " + acc + " + "
+                + listElementHash(depth - 1, e) + " }";
+    }
+
+    /**
      * Records the per-property equality strategy on {@code prop} and reports
      * whether the property forces hand-written {@code equals}/{@code hashCode}.
      *
@@ -2194,6 +2236,10 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         final boolean mapByteArray = dataType.startsWith("Map<") && dataType.contains("ByteArray");
         prop.vendorExtensions.put("eqByteArray", byteArray || array);
         prop.vendorExtensions.put("eqListByteArray", listByteArray);
+        final int listDepth = listByteArrayDepth(dataType);
+        prop.vendorExtensions.put(
+                "eqListElemEquals", listElementEquals(listDepth - 1, "a", "b"));
+        prop.vendorExtensions.put("eqListElemHash", listElementHash(listDepth - 1, "e"));
         prop.vendorExtensions.put("eqMapByteArray", mapByteArray);
         // BigDecimal.equals/hashCode depend on the scale (1.5 != 1.50), unlike
         // the decimal types of the other SDKs: compare by numeric value. A numeric
