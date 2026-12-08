@@ -213,6 +213,7 @@ Each operation is listed with the OAuth scopes its security requirement declares
 | `watchNotices` | `GET /store/notices` | none |
 | `watchOrderEnvelopes` | `GET /store/orders/envelopes` | none |
 | `watchOrders` | `GET /store/orders/events` | none |
+| `getCurrentTask` | `GET /tasks/current` | none |
 
 ### Security schemes
 

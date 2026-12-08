@@ -28,6 +28,7 @@ use PetstoreClient\Api\HealthApi;
 use PetstoreClient\Api\PetApi;
 use PetstoreClient\Api\ProblemsApi;
 use PetstoreClient\Api\StoreApi;
+use PetstoreClient\Api\TasksApi;
 
 /**
  * Unified entry point for all API services.
@@ -81,6 +82,9 @@ class Client implements \PetstoreClient\ClientInterface
 
     /** @var StoreApi API operations for the StoreApi group. */
     public readonly StoreApi $store;
+
+    /** @var TasksApi API operations for the TasksApi group. */
+    public readonly TasksApi $tasks;
 
     /**
      * Creates a new client with the given authenticator and transport options.
@@ -303,6 +307,8 @@ class Client implements \PetstoreClient\ClientInterface
         $this->problems = new ProblemsApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
         /* phpcs:ignore Generic.Files.LineLength.TooLong */
         $this->store = new StoreApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
+        /* phpcs:ignore Generic.Files.LineLength.TooLong */
+        $this->tasks = new TasksApi($this->sdkTransport, $config, $authenticator, $schemeAuthenticators, $this->lifecycle);
     }
 
     /** The API operations of the AdoptionsApi group, the interface form of `$adoptions`. */
@@ -339,6 +345,12 @@ class Client implements \PetstoreClient\ClientInterface
     public function getStore(): StoreApi
     {
         return $this->store;
+    }
+
+    /** The API operations of the TasksApi group, the interface form of `$tasks`. */
+    public function getTasks(): TasksApi
+    {
+        return $this->tasks;
     }
 
     /**

@@ -22,6 +22,7 @@ use PetstoreClient\Api\HealthApiInterface;
 use PetstoreClient\Api\PetApiInterface;
 use PetstoreClient\Api\ProblemsApiInterface;
 use PetstoreClient\Api\StoreApiInterface;
+use PetstoreClient\Api\TasksApiInterface;
 
 /**
  * Contract of {@see Client}: every API group typed as its group interface, plus
@@ -48,6 +49,9 @@ interface ClientInterface
 
     /** API operations for the StoreApi group. */
     public function getStore(): StoreApiInterface;
+
+    /** API operations for the TasksApi group. */
+    public function getTasks(): TasksApiInterface;
 
     /** Closes the client; a fake client has nothing to release. */
     public function close(): void;
