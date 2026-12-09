@@ -300,26 +300,26 @@
         var formBody: OrderedParams<Any> = [:]
 {{#formParams}}
 {{#required}}
-{{#vendorExtensions.op.optionsParamRequired}}
+{{^vendorExtensions.param.optionsNullable}}
         formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(options.{{paramName}}, schemaType: "date"){{/isDate}}{{^isDate}}options.{{paramName}}{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
-{{/vendorExtensions.op.optionsParamRequired}}
-{{^vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.param.optionsNullable}}
+{{#vendorExtensions.param.optionsNullable}}
         if let options = options {
             formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: options.{{paramName}}, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(options.{{paramName}}, schemaType: "date"){{/isDate}}{{^isDate}}options.{{paramName}}{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
         }
-{{/vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.param.optionsNullable}}
 {{/required}}
 {{^required}}
-{{#vendorExtensions.op.optionsParamRequired}}
+{{^vendorExtensions.param.optionsNullable}}
         if let val = options.{{paramName}} {
             formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(val, schemaType: "date"){{/isDate}}{{^isDate}}val{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
         }
-{{/vendorExtensions.op.optionsParamRequired}}
-{{^vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.param.optionsNullable}}
+{{#vendorExtensions.param.optionsNullable}}
         if let options = options, let val = options.{{paramName}} {
             formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.partEncoded}}ValueSerializer.encodedPart({{/vendorExtensions.param.partEncoded}}{{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved({{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.formStyled}}ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", value: val, location: "query", schemaType: "{{#isDate}}date{{/isDate}}{{^isDate}}{{{dataType}}}{{/isDate}}", collectionFormat: "", style: "{{style}}", explode: {{isExplode}}){{/vendorExtensions.param.formStyled}}{{^vendorExtensions.param.formStyled}}{{#isDate}}ValueSerializer.calendarDateValue(val, schemaType: "date"){{/isDate}}{{^isDate}}val{{/isDate}}{{/vendorExtensions.param.formStyled}}{{#vendorExtensions.param.formAllowReserved}}, allowReserved: true){{/vendorExtensions.param.formAllowReserved}}{{#vendorExtensions.param.partEncoded}}, contentType: {{#vendorExtensions.param.partContentType}}"{{{vendorExtensions.param.partContentType}}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}nil{{/vendorExtensions.param.partContentType}}, headers: [{{#vendorExtensions.param.partHeaders}}(name: "{{{name}}}", value: "{{{value}}}"){{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}]){{/vendorExtensions.param.partEncoded}}
         }
-{{/vendorExtensions.op.optionsParamRequired}}
+{{/vendorExtensions.param.optionsNullable}}
 {{/required}}
 {{/formParams}}
 {{/hasFormParams}}
@@ -367,7 +367,7 @@
         if effectiveRequestContentType == "multipart/form-data" {
             requestBody = formBody
         } else {
-            requestBody = {{#formParams}}{{#isBinary}}{{#vendorExtensions.op.optionsParamRequired}}options.{{paramName}}{{/vendorExtensions.op.optionsParamRequired}}{{^vendorExtensions.op.optionsParamRequired}}options?.{{paramName}}{{/vendorExtensions.op.optionsParamRequired}}{{/isBinary}}{{/formParams}}
+            requestBody = {{#formParams}}{{#isBinary}}{{^vendorExtensions.param.optionsNullable}}options.{{paramName}}{{/vendorExtensions.param.optionsNullable}}{{#vendorExtensions.param.optionsNullable}}options?.{{paramName}}{{/vendorExtensions.param.optionsNullable}}{{/isBinary}}{{/formParams}}
         }
 {{/vendorExtensions.op.hasMultipleConsumes}}
 {{^vendorExtensions.op.hasMultipleConsumes}}

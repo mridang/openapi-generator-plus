@@ -232,21 +232,21 @@
 {{/vendorExtensions.param.formStyled}}
 {{/required}}
 {{^required}}
-        if (options{{^vendorExtensions.op.optionsParamRequired}}?{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}} != null) {
+        if (options{{#vendorExtensions.param.optionsNullable}}?{{/vendorExtensions.param.optionsNullable}}.{{paramName}} != null) {
 {{#vendorExtensions.param.formStyled}}
-            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}})
+            ValueSerializer.putQuery(formBody, "{{{vendorExtensions.wireLiteral}}}", ValueSerializer.serializeStyled("{{{vendorExtensions.wireLiteral}}}", options{{#vendorExtensions.param.optionsNullable}}!!{{/vendorExtensions.param.optionsNullable}}.{{paramName}}, "query", "{{{dataType}}}", null, "{{style}}", {{isExplode}}), {{#vendorExtensions.param.formAllowReserved}}true{{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}false{{/vendorExtensions.param.formAllowReserved}})
 {{/vendorExtensions.param.formStyled}}
 {{^vendorExtensions.param.formStyled}}
 {{#vendorExtensions.param.partEncoded}}
             formBody["{{{vendorExtensions.wireLiteral}}}"] =
                 ValueSerializer.encodedPart(
-                    options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}},
+                    options{{#vendorExtensions.param.optionsNullable}}!!{{/vendorExtensions.param.optionsNullable}}.{{paramName}},
                     {{#vendorExtensions.param.partContentType}}"{{#lambda.kotlinString}}{{{vendorExtensions.param.partContentType}}}{{/lambda.kotlinString}}"{{/vendorExtensions.param.partContentType}}{{^vendorExtensions.param.partContentType}}null{{/vendorExtensions.param.partContentType}},
                     linkedMapOf({{#vendorExtensions.param.partHeaders}}"{{#lambda.kotlinString}}{{{name}}}{{/lambda.kotlinString}}" to "{{#lambda.kotlinString}}{{{value}}}{{/lambda.kotlinString}}"{{^-last}}, {{/-last}}{{/vendorExtensions.param.partHeaders}}),
                 )
 {{/vendorExtensions.param.partEncoded}}
 {{^vendorExtensions.param.partEncoded}}
-            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved(options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}, true){{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}options{{^vendorExtensions.op.optionsParamRequired}}!!{{/vendorExtensions.op.optionsParamRequired}}.{{paramName}}{{/vendorExtensions.param.formAllowReserved}}
+            formBody["{{{vendorExtensions.wireLiteral}}}"] = {{#vendorExtensions.param.formAllowReserved}}ValueSerializer.maybeAllowReserved(options{{#vendorExtensions.param.optionsNullable}}!!{{/vendorExtensions.param.optionsNullable}}.{{paramName}}, true){{/vendorExtensions.param.formAllowReserved}}{{^vendorExtensions.param.formAllowReserved}}options{{#vendorExtensions.param.optionsNullable}}!!{{/vendorExtensions.param.optionsNullable}}.{{paramName}}{{/vendorExtensions.param.formAllowReserved}}
 {{/vendorExtensions.param.partEncoded}}
 {{/vendorExtensions.param.formStyled}}
         }
