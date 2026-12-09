@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.java;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -132,11 +133,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
         instantiationTypes.put("set", "LinkedHashSet");
         instantiationTypes.put("map", "HashMap");
 
-        reservedWords = new HashSet<>(loadReservedWords("/reserved-words/java.txt"));
-        // The literals are not keywords but are just as illegal as an
-        // identifier, so a property named null/true/false must be escaped.
-        reservedWords.addAll(Set.of("null", "true", "false", "_"));
-
         cliOptions.add(CliOption.newString(CodegenConstants.SOURCE_FOLDER,
                 CodegenConstants.SOURCE_FOLDER_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.INVOKER_PACKAGE,
@@ -157,6 +153,15 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
                 "Documentation URL, written to the README"));
         cliOptions.add(CliOption.newString("issueTrackerUrl",
                 "Issue tracker URL, written to the pom issueManagement and the README"));
+    }
+
+    /**
+     * Java's model names, casing, reserved words and escape are declared in its descriptor and
+     * applied by the shared layer.
+     */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return JavaModelDescriptor.DESCRIPTOR;
     }
 
     /** Returns the generator name used to select this codegen via the {@code -g} flag. */
@@ -617,61 +622,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Names of {@code java.lang} types that generated sources use unqualified. A model of the
-     * same name would shadow them across the whole models package.
-     */
-    private static final Set<String> JAVA_LANG_CLASHES =
-            Set.of(
-                    "Error", "Exception", "Throwable", "String", "Object", "Integer", "Long",
-                    "Short", "Byte", "Double", "Float", "Boolean", "Character", "Number", "Void",
-                    "Class", "Enum", "Record", "Override", "Deprecated", "Thread", "System");
-
-    /**
-     * Prefixes a model named like a {@code java.lang} type with {@code Model}: {@code Error}
-     * would shadow {@code java.lang.Error} (error-prone JavaLangClash) and {@code String} or
-     * {@code Object} would break every model that uses them. {@code Result} has no java.lang
-     * counterpart and keeps its own name.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        if (JAVA_LANG_CLASHES.contains(modelName)) {
-            return "Model" + modelName;
-        }
-        return modelName;
-    }
-
-    /**
-     * Escapes a Java reserved word with a {@code Value} suffix, so {@code default} becomes
-     * {@code defaultValue} and {@code TRY} (an enum constant) becomes {@code TRY_VALUE}. The shared
-     * {@code _} prefix is not usable: Checkstyle's ParameterName and MemberName need a leading
-     * lowercase letter, so every escaped constructor parameter and field failed the static
-     * analysis. A bare underscore has no stem, so it becomes {@code underscoreValue}.
-     */
-    @Override
-    public String escapeReservedWord(String name) {
-        final String stem = name.replaceFirst("^_+", "");
-        if (stem.isEmpty()) {
-            return "underscoreValue";
-        }
-        return stem.chars().noneMatch(Character::isLowerCase) ? stem + "_VALUE" : stem + "Value";
-    }
-
-    /**
-     * Names an inline enum after the property's own name, not its {@code Value} escape: the
-     * {@code class} property's enum is {@code ClassEnum}, as it was before the escape changed. The
-     * wire name decides whether the property was escaped, so a real property named
-     * {@code defaultValue} keeps the name {@code DefaultValueEnum}.
-     */
-    @Override
-    public String toEnumName(CodegenProperty property) {
-        final String wire = property.baseName == null ? property.name : property.baseName;
-        final String cased = applyVarNameCasing(sanitizeName(wire));
-        final String name = isReservedWord(cased) ? cased : property.name;
-        return Character.toUpperCase(name.charAt(0)) + name.substring(1) + "Enum";
-    }
-
-    /**
      * Applies the {@link #toModelName} prefix to $ref property and parameter types. A schema reference
      * names a component model, so it is resolved before the type mapping (issue #300): a model named
      * {@code File} is referenced as {@code File}, not as the {@code InputStream} a binary format maps to.
@@ -733,20 +683,8 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.UPPER_SNAKE_CASE;
     }
 
     /** Formats every Java file in place with google-java-format. */
@@ -1564,18 +1502,6 @@ public class BetterJavaCodegen extends AbstractBetterCodegen {
     @Override
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
         // no-op: StatusEnum.PLACED is the correct Java form
-    }
-
-    /**
-     * Preserves all-uppercase identifiers (e.g. {@code MAX_RETRIES},
-     * {@code HTTP_METHOD}) as-is instead of camelCasing them.
-     * Java treats these as intentional constant names that should
-     * not be transformed. Cannot be standardized because other
-     * languages either always apply casing or lowercase first.
-     */
-    @Override
-    protected UppercaseIdentifierStrategy getUppercaseIdentifierStrategy() {
-        return UppercaseIdentifierStrategy.PRESERVE;
     }
 
     /** {@inheritDoc} */

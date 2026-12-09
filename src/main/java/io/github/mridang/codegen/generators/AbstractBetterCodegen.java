@@ -88,6 +88,8 @@ import org.openapitools.codegen.utils.ModelUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
 import io.github.mridang.codegen.rules.DropInternalOperationsRule;
@@ -285,6 +287,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         typeMapping.clear();
         importMapping.clear();
         hideGenerationTimestamp = true;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            reservedWords = new HashSet<>(descriptor.reserved());
+        }
 
         cliOptions.add(CliOption.newString("clientClassName",
                 "Name of the generated API client class (default: Client).")
@@ -506,11 +512,37 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The declaration of how this language's models look, read by the shared model generator, or
+     * {@code null} for a language whose model decisions are not on the shared generator yet. A
+     * language that returns one takes its name casing, reserved words, reserved-word escape and
+     * shadowed built-ins from it, and declares none of them in its own class. It is called from
+     * the constructor, so it returns a constant and reads no instance state.
+     *
+     * @return the language's descriptor, or {@code null}
+     */
+    @Nullable
+    protected ModelDescriptor modelDescriptor() {
+        return null;
+    }
+
+    /** The language's descriptor, for a decision that only a migrated language takes from it. */
+    private ModelDescriptor requireModelDescriptor(final String what) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            throw new IllegalStateException(getName() + " declares no " + what + " and no model descriptor");
+        }
+        return descriptor;
+    }
+
+    /**
      * Returns the naming convention for variable and property
      * names in this language (e.g. CAMEL_CASE for Java,
-     * SNAKE_CASE for Python).
+     * SNAKE_CASE for Python). A language with a model descriptor
+     * takes its field casing.
      */
-    protected abstract NamingConvention getVarCasing();
+    protected NamingConvention getVarCasing() {
+        return requireModelDescriptor("variable casing").casing(ModelDescriptor.CasingKind.FIELD);
+    }
 
     /**
      * Returns the naming convention for operation ID method
@@ -522,9 +554,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Returns the naming convention for enum constant names
      * in this language (e.g. UPPER_SNAKE_CASE for Java,
-     * PASCAL_CASE for C#).
+     * PASCAL_CASE for C#). A language with a model descriptor
+     * takes its enum member casing.
      */
-    protected abstract NamingConvention getEnumCasing();
+    protected NamingConvention getEnumCasing() {
+        return requireModelDescriptor("enum casing").casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
+    }
 
     /**
      * Returns the Docker image used to run the code formatter
@@ -2345,7 +2380,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * here makes those genuine keywords actually get escaped while collapsing
      * redundant case-variant duplicates.
      */
-    protected static Set<String> loadReservedWords(String resourcePath) {
+    public static Set<String> loadReservedWords(String resourcePath) {
         try (InputStream is = AbstractBetterCodegen.class.getResourceAsStream(resourcePath);
                 BufferedReader reader =
                         new BufferedReader(
@@ -2378,10 +2413,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Escapes a reserved word by prepending an underscore.
      * This avoids collisions with language keywords while
-     * keeping the generated name recognizable.
+     * keeping the generated name recognizable. A language with
+     * a model descriptor spells the escape by the descriptor's rule.
      */
     @Override
     public String escapeReservedWord(String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return NamePipeline.escapeReserved(name, descriptor);
+        }
         return "_" + name;
     }
 
@@ -2405,7 +2445,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toEnumName(CodegenProperty property) {
+        if (modelDescriptor() != null) {
+            return wireNamedEnum(property) + "Enum";
+        }
         return unescapedReservedWord(property.name) + "Enum";
+    }
+
+    /**
+     * The stem of an inline enum's name for a language with a model descriptor: the property's
+     * wire name as a field name before its reserved-word escape when that name is reserved, and
+     * the property's own name otherwise. The wire name decides, so a property named
+     * {@code defaultValue} on the wire keeps {@code DefaultValueEnum} under an escape that writes
+     * {@code default} as {@code defaultValue}.
+     */
+    private String wireNamedEnum(final CodegenProperty property) {
+        final String wire = property.baseName == null ? property.name : property.baseName;
+        final String cased = applyVarNameCasing(sanitizeName(wire));
+        final String name = isReservedWord(cased) ? cased : property.name;
+        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
     /** The property name with the reserved-word escape taken off; other names are returned as they are. */
@@ -4661,7 +4718,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String toModelName(String name) {
         final String unique = uniqueModelNames.get(name);
-        return unique != null ? unique : baseModelName(name);
+        final String modelName = unique != null ? unique : baseModelName(name);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return descriptor.shadowedBuiltins().getOrDefault(modelName, modelName);
+        }
+        return modelName;
     }
 
     /**
@@ -4879,6 +4941,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * and {@link #getUppercaseIdentifierStrategy()}.
      */
     protected final String applyVarNameCasing(String sanitizedName) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return NamePipeline.caseField(sanitizedName, descriptor);
+        }
         return getUppercaseIdentifierStrategy().apply(sanitizedName, getVarCasing());
     }
 

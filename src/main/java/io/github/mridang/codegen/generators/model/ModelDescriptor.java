@@ -30,7 +30,25 @@ public final class ModelDescriptor {
     public enum EscapeRule {
         SUFFIX,
         PREFIX,
-        BACKTICK
+        BACKTICK,
+        /**
+         * The text is a suffix spelled in the case of the name: leading underscores are dropped,
+         * a name with a lower-case letter takes the text ({@code default} gives
+         * {@code defaultValue}), a name with none takes {@code _} and the text upper-cased
+         * ({@code TRY} gives {@code TRY_VALUE}), and a name that is only underscores takes
+         * {@code underscore} and the text ({@code underscoreValue}).
+         */
+        CASED_SUFFIX
+    }
+
+    /** How an identifier written only in capitals, digits and underscores is cased. */
+    public enum UppercaseNames {
+        /** The casing of the kind applies to every name. */
+        APPLY_CASING,
+        /** A name matching {@code [A-Z0-9_]*} is kept as written (a constant-style wire name). */
+        PRESERVE,
+        /** A name matching {@code [A-Z_]*} is lower-cased before the casing applies. */
+        LOWERCASE_FIRST
     }
 
     /** Whether a recursive edge needs an indirection. */
@@ -113,6 +131,7 @@ public final class ModelDescriptor {
     private final Set<String> reserved;
     private final EscapeRule escape;
     private final String escapeText;
+    private final UppercaseNames uppercaseNames;
     private final String digitPrefix;
     private final int maxLength;
     private final boolean caseSensitiveFiles;
@@ -143,6 +162,7 @@ public final class ModelDescriptor {
         this.reserved = Collections.unmodifiableSet(new HashSet<>(b.reserved));
         this.escape = b.escape;
         this.escapeText = b.escapeText;
+        this.uppercaseNames = b.uppercaseNames;
         this.digitPrefix = b.digitPrefix;
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
@@ -184,6 +204,11 @@ public final class ModelDescriptor {
 
     public String escapeText() {
         return escapeText;
+    }
+
+    /** How a field name written only in capitals is cased. */
+    public UppercaseNames uppercaseNames() {
+        return uppercaseNames;
     }
 
     public String digitPrefix() {
@@ -298,6 +323,7 @@ public final class ModelDescriptor {
         private final Set<String> reserved = new HashSet<>();
         private EscapeRule escape = EscapeRule.SUFFIX;
         private String escapeText = "_";
+        private UppercaseNames uppercaseNames = UppercaseNames.APPLY_CASING;
         private String digitPrefix = "_";
         private int maxLength = 255;
         private boolean caseSensitiveFiles = true;
@@ -339,6 +365,11 @@ public final class ModelDescriptor {
         public Builder escape(EscapeRule rule, String text) {
             this.escape = rule;
             this.escapeText = text;
+            return this;
+        }
+
+        public Builder uppercaseNames(UppercaseNames rule) {
+            this.uppercaseNames = rule;
             return this;
         }
 

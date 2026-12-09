@@ -187,11 +187,13 @@ class BetterJavaCodegenTest {
     void variablesAndOperationsAreCamelCaseAndEnumsUpperSnakeCase() {
         BetterJavaCodegen codegen = new BetterJavaCodegen();
         assertEquals(io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE,
-                codegen.getVarCasing());
+                codegen.modelDescriptor().casing(
+                        io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind.FIELD));
         assertEquals(io.github.mridang.codegen.generators.NamingConvention.CAMEL_CASE,
                 codegen.getOperationIdCasing());
         assertEquals(io.github.mridang.codegen.generators.NamingConvention.UPPER_SNAKE_CASE,
-                codegen.getEnumCasing());
+                codegen.modelDescriptor().casing(
+                        io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind.ENUM_MEMBER));
     }
 
     @Test
