@@ -231,6 +231,7 @@ public final class ModelDescriptor {
     private final Hashing hashing;
     private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality;
     private final Map<EqualityRole, String> equalityPatterns;
+    private final Map<String, String> fieldAnnotations;
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
@@ -273,6 +274,7 @@ public final class ModelDescriptor {
         this.hashing = b.hashing;
         this.contentEquality = Collections.unmodifiableMap(new EnumMap<>(b.contentEquality));
         this.equalityPatterns = Collections.unmodifiableMap(new EnumMap<>(b.equalityPatterns));
+        this.fieldAnnotations = Collections.unmodifiableMap(new HashMap<>(b.fieldAnnotations));
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
@@ -357,6 +359,15 @@ public final class ModelDescriptor {
     @Nullable
     public ContentEquality contentEquality(TypeNode.ScalarKind kind) {
         return contentEquality.get(kind);
+    }
+
+    /**
+     * The annotation line a field whose type is a scalar of {@code kind} on the {@code wire} carries
+     * (a serializer the language needs for that scalar), or null when it carries none.
+     */
+    @Nullable
+    public String fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
+        return fieldAnnotations.get(kind + "/" + wire);
     }
 
     /** The expression pattern of an equality role, or null when the language declares none. */
@@ -537,6 +548,7 @@ public final class ModelDescriptor {
         private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality =
                 new EnumMap<>(TypeNode.ScalarKind.class);
         private final Map<EqualityRole, String> equalityPatterns = new EnumMap<>(EqualityRole.class);
+        private final Map<String, String> fieldAnnotations = new HashMap<>();
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
@@ -690,6 +702,12 @@ public final class ModelDescriptor {
         /** Declares how the derived equality fails a scalar kind (see {@link ContentEquality}). */
         public Builder contentEquality(TypeNode.ScalarKind kind, ContentEquality rule) {
             contentEquality.put(kind, rule);
+            return this;
+        }
+
+        /** Declares the annotation line of a field whose type is a scalar of {@code kind} on {@code wire}. */
+        public Builder fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire, String line) {
+            fieldAnnotations.put(kind + "/" + wire, line);
             return this;
         }
 

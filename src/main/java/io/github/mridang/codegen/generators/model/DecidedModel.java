@@ -120,9 +120,11 @@ public final class DecidedModel {
         private final boolean writeOnly;
         private final String doc;
         private final Equality equality;
+        private final List<String> annotationLines;
 
         Field(String name, String wireName, String typeText, String marker, @Nullable String defaultText,
-                boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality) {
+                boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
+                List<String> annotationLines) {
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
@@ -133,6 +135,7 @@ public final class DecidedModel {
             this.writeOnly = writeOnly;
             this.doc = doc;
             this.equality = equality;
+            this.annotationLines = Collections.unmodifiableList(annotationLines);
         }
 
         public String name() {
@@ -175,6 +178,11 @@ public final class DecidedModel {
 
         public Equality equality() {
             return equality;
+        }
+
+        /** The annotation lines printed before the field, in order. */
+        public List<String> annotationLines() {
+            return annotationLines;
         }
     }
 

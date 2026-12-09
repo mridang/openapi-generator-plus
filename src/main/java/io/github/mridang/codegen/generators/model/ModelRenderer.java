@@ -4,6 +4,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -114,7 +115,19 @@ public final class ModelRenderer {
         String name = decisions.fieldName(owner, index);
         return new DecidedModel.Field(name, f.wireName(), type,
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f));
+                equality(name, f), annotationLines(f.type()));
+    }
+
+    /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
+    private List<String> annotationLines(TypeNode type) {
+        if (type instanceof TypeNode.Scalar) {
+            TypeNode.Scalar s = (TypeNode.Scalar) type;
+            String line = descriptor.fieldAnnotation(s.kind(), s.wire());
+            if (line != null) {
+                return Collections.singletonList(line);
+            }
+        }
+        return Collections.emptyList();
     }
 
     /**

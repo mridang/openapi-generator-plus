@@ -188,4 +188,27 @@ class KotlinModelDescriptorTest {
         assertEquals("Duration", KOTLIN.scalarText(io.github.mridang.codegen.generators.model.TypeNode
                 .ScalarKind.DURATION));
     }
+
+    /* kotlinx.serialization reaches java.time, Uuid, URI and BigDecimal through the contextual
+     * serializer, so such a field carries @Contextual; a decimal written as a string has its own. */
+    @Test
+    void scalarsWithoutABuiltInSerializerAreContextual() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("at", string("date-time"));
+        props.put("wait", string("duration"));
+        props.put("price", primitive("number", null));
+        props.put("ledger", string("decimal"));
+        props.put("name", string(null));
+        props.put("tags", array(string("date")));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        java.util.List<DecidedModel.Field> fields = SharedModelGenerator.generate(components, KOTLIN).models()
+                .get(ModelId.of("Holder")).fields();
+        assertEquals(java.util.List.of("@Contextual"), fields.get(0).annotationLines());
+        assertEquals(java.util.List.of("@Contextual"), fields.get(1).annotationLines());
+        assertEquals(java.util.List.of("@Contextual"), fields.get(2).annotationLines());
+        assertTrue(fields.get(3).annotationLines().isEmpty());
+        assertTrue(fields.get(4).annotationLines().isEmpty());
+        assertTrue(fields.get(5).annotationLines().isEmpty());
+    }
 }
