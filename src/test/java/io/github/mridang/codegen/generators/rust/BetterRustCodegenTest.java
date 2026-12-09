@@ -424,6 +424,34 @@ class BetterRustCodegenTest {
         BetterRustCodegen.modelsWithoutDefault(Map.of("models", models)));
   }
 
+  @Test
+  void aRequiredFieldOfATypeWithoutADefaultKeepsItsModelFromDerivingDefault() {
+    final org.openapitools.codegen.CodegenModel holder = new org.openapitools.codegen.CodegenModel();
+    holder.classname = "Holder";
+    final CodegenProperty address = new CodegenProperty();
+    address.dataType = "std::net::Ipv4Addr";
+    holder.requiredVars = new java.util.ArrayList<>(List.of(address));
+    final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
+    models.setModels(List.of(modelMap(holder)));
+
+    assertEquals(Set.of("Holder"), BetterRustCodegen.modelsWithoutDefault(Map.of("models", models)));
+  }
+
+  @Test
+  void aDiscriminatorWithNoValueToWriteIsAnOrdinaryField() {
+    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+    final CodegenProperty empty = new CodegenProperty();
+    empty.isDiscriminator = true;
+    empty.defaultValue = "";
+    final CodegenProperty valued = new CodegenProperty();
+    valued.isDiscriminator = true;
+    valued.defaultValue = "\"a\"";
+    model.requiredVars = new java.util.ArrayList<>(List.of(empty, valued));
+    BetterRustCodegen.clearEmptyDiscriminators(model);
+    assertEquals(false, empty.isDiscriminator);
+    assertEquals(true, valued.isDiscriminator);
+  }
+
   private static org.openapitools.codegen.model.ModelMap modelMap(
       final org.openapitools.codegen.CodegenModel model) {
     final org.openapitools.codegen.model.ModelMap map = new org.openapitools.codegen.model.ModelMap();

@@ -3588,9 +3588,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final Schema variant = variants.get(branch);
         final String literal = containerLiteral(variant, value, null);
+        /* A reference to a scalar alias names no model: the branch is the scalar the alias stands for. */
+        final Schema aliased = variant.get$ref() == null ? null
+                : ModelUtils.getSchema(this.openAPI, ModelUtils.getSimpleRef(variant.get$ref()));
         final String branchType = variant.get$ref() != null
+                && !(aliased != null && isScalarAlias(aliased))
                 ? toModelName(ModelUtils.getSimpleRef(variant.get$ref()))
-                : getTypeDeclaration(variant);
+                : getTypeDeclaration(aliased != null ? aliased : variant);
         final String wrapped = literal == null ? null
                 : formatUnionDefault(unionType, branch, branchType, literal,
                         union.getOneOf() == null || union.getOneOf().isEmpty());
@@ -3599,6 +3603,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     value, unionType, branchType);
         }
         return wrapped;
+    }
+
+    /** True when a component is a plain scalar (no enum, no members): a reference to it names no model. */
+    @SuppressWarnings("rawtypes")
+    private static boolean isScalarAlias(final Schema schema) {
+        return schema.getEnum() == null
+                && (schema.getProperties() == null || schema.getProperties().isEmpty())
+                && !ModelUtils.isComposedSchema(schema)
+                && (ModelUtils.isStringSchema(schema) || ModelUtils.isIntegerSchema(schema)
+                        || ModelUtils.isNumberSchema(schema) || ModelUtils.isBooleanSchema(schema));
     }
 
     /**
