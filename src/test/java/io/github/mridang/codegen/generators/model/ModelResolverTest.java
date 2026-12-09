@@ -311,6 +311,35 @@ class ModelResolverTest {
     }
 
     @Test
+    void aLaterAllOfMemberRestatesAPropertyOfTheBaseAtTheBasesPlace() {
+        Map<String, Schema<?>> c = components();
+        c.put("Base", object(props("id", string(null), "data", array(object(props("x", string(null)))))));
+        Schema<Object> thing = new Schema<>();
+        thing.setAllOf(Arrays.asList(ref("Base"), object(props("data", array(ref("Item"))))));
+        c.put("Item", object(props("name", string(null))));
+        c.put("Thing", thing);
+        ObjectModel t = objectAt(ModelResolver.resolve(c), "Thing");
+        assertEquals("id", t.fields().get(0).wireName());
+        TypeNode.ListOf data = assertInstanceOf(TypeNode.ListOf.class, field(t, "data").type());
+        assertEquals(new TypeNode.Ref(ModelId.of("Item")), data.item());
+    }
+
+    @Test
+    void aFieldIsNullableWhenItsReferencedSchemaAcceptsNull() {
+        Map<String, Schema<?>> c = components();
+        Schema<Object> nullType = new Schema<>();
+        nullType.setType("null");
+        Schema<Object> choice = new Schema<>();
+        choice.setAnyOf(Arrays.asList(ref("Pet"), string(null), nullType));
+        c.put("Pet", object(props("name", string(null))));
+        c.put("Choice", choice);
+        c.put("Holder", object(props("a", ref("Choice"), "b", ref("Pet")), "a", "b"));
+        ObjectModel h = objectAt(ModelResolver.resolve(c), "Holder");
+        assertEquals(Presence.REQUIRED_NULLABLE, field(h, "a").presence());
+        assertEquals(Presence.REQUIRED, field(h, "b").presence());
+    }
+
+    @Test
     void recursiveReferenceTerminatesWithASelfEdge() {
         Map<String, Schema<?>> c = components();
         c.put("Node", object(props("child", ref("Node"))));

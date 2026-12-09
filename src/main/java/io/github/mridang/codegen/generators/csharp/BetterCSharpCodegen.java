@@ -659,50 +659,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return sourceFolder;
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The C# converters print each literal as it stands in a pattern, so a string member carries
-     * its own quotes here (the template no longer adds them).
-     */
-    @Override
-    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
-        if (kind == EnumValueKind.STRING) {
-            return "\"" + escapeEnumStringValue(value) + "\"";
-        }
-        return super.formatEnumLiteral(kind, value);
-    }
-
-    /**
-     * The template supplies the quotes (see {@link #toEnumValue}), so the
-     * quote is escaped here, unconditionally and after the shared backslash
-     * doubling, instead of by {@code quoteEnumValue}.
-     */
-    @Override
-    protected List<String[]> getEnumStringEscapes() {
-        return List.<String[]>of(new String[]{"\"", "\\\\\""});
-    }
-
-    /** The quote is already escaped by the table, so only wrap the value. */
-    @Override
-    protected String toServerEnumLiteral(String value) {
-        return "\"" + escapeEnumStringValue(value) + "\"";
-    }
-
-    /**
-     * C# enum templates supply the surrounding double-quotes themselves
-     * (e.g. {@code [JsonStringEnumMemberName("{{{value}}}")]}).
-     * The base class {@code quoteEnumValue} must therefore be skipped;
-     * only escape control characters.
-     */
-    @Override
-    public String toEnumValue(String value, String datatype) {
-        if (isNumericEnumDatatype(datatype)) {
-            return value;
-        }
-        return escapeEnumStringValue(value);
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String httpAwareAuthenticatorStem() {

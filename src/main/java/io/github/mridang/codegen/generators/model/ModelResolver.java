@@ -7,6 +7,7 @@ import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import org.apache.commons.text.StringEscapeUtils;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -326,7 +327,10 @@ public final class ModelResolver {
         return new UnionModel(id, s.getDescription(), variants, discriminator);
     }
 
-    /** Adds the properties of a schema, following an allOf and a reference, in declared order. */
+    /**
+     * Adds the properties of a schema, following an allOf and a reference, in declared order. A
+     * property declared again by a later member takes the later schema.
+     */
     private void collectProperties(Schema<?> s, Map<String, Schema<?>> props, Set<String> required,
             Set<String> visited, int depth) {
         if (depth > MAX_DEPTH) {
@@ -344,7 +348,9 @@ public final class ModelResolver {
         }
         if (s.getProperties() != null) {
             for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
-                props.putIfAbsent(e.getKey(), e.getValue());
+                // The later schema restates the earlier: a property keeps the place of its first
+                // declaration and takes the schema of its last (an allOf member narrows its base).
+                props.put(e.getKey(), e.getValue());
             }
         }
         if (s.getRequired() != null) {
@@ -352,9 +358,36 @@ public final class ModelResolver {
         }
     }
 
+    /**
+     * Whether a schema accepts null: it says {@code nullable}, lists {@code null} among its types, is
+     * a {@code oneOf} or {@code anyOf} with a {@code null} member, or is a reference to one that is.
+     */
+    private boolean acceptsNull(Schema<?> s, Set<String> seen) {
+        if (Boolean.TRUE.equals(s.getNullable()) || (s.getTypes() != null && s.getTypes().contains("null"))) {
+            return true;
+        }
+        String ref = refName(s.get$ref());
+        if (ref != null) {
+            Schema<?> target = components.get(ref);
+            return target != null && seen.add(ref) && acceptsNull(target, seen);
+        }
+        for (List<Schema> members : Arrays.asList(s.getOneOf(), s.getAnyOf())) {
+            if (members != null) {
+                for (Schema<?> member : members) {
+                    if ("null".equals(member.getType())
+                            || (member.getTypes() != null && member.getTypes().size() == 1
+                                    && member.getTypes().contains("null"))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = Boolean.TRUE.equals(ps.getNullable());
+        boolean nullable = acceptsNull(ps, new HashSet<String>());
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),

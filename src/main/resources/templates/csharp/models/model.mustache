@@ -473,17 +473,17 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// serializer, so they are safe to trim.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    {{#vendorExtensions.x-allof-base}}protected {{/vendorExtensions.x-allof-base}}{{^vendorExtensions.x-allof-base}}public {{/vendorExtensions.x-allof-base}}{{classname}}({{#requiredVars}}{{#vendorExtensions.decided}}{{{typeText}}}{{/vendorExtensions.decided}} {{#lambda.ctorParam}}{{nameInCamelCase}}{{/lambda.ctorParam}}{{^-last}}, {{/-last}}{{/requiredVars}})
+    {{#vendorExtensions.x-allof-base}}protected {{/vendorExtensions.x-allof-base}}{{^vendorExtensions.x-allof-base}}public {{/vendorExtensions.x-allof-base}}{{classname}}({{#requiredVars}}{{#vendorExtensions.decided}}{{{typeText}}} {{argName}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided}}{{/requiredVars}})
     {
         {{#requiredVars}}
-        this.{{#vendorExtensions.decided}}{{name}}{{/vendorExtensions.decided}} = {{#lambda.ctorParam}}{{nameInCamelCase}}{{/lambda.ctorParam}};
+        {{#vendorExtensions.decided}}this.{{name}} = {{argName}};{{/vendorExtensions.decided}}
         {{/requiredVars}}
 {{#vendorExtensions.x-allof-child}}{{#vars}}{{#vendorExtensions.x-inherited}}{{#defaultValue}}
         this.{{name}} = {{{.}}};
 {{/defaultValue}}{{/vendorExtensions.x-inherited}}{{/vars}}{{/vendorExtensions.x-allof-child}}
     }
 
-    {{#vars}}{{^vendorExtensions.x-inherited}}
+    {{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}
     {{#isEnum}}
     {{#vendorExtensions.enumIsInteger}}{{>nested_integer_enum}}{{/vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsInteger}}
     [JsonConverter(typeof({{enumName}}Converter))]
@@ -541,7 +541,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 
     {{/vendorExtensions.enumIsInteger}}
     {{/isEnum}}
-    {{/vendorExtensions.x-inherited}}{{/vars}}
+    {{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}
 {{>model_properties}}
 {{#isAdditionalPropertiesTrue}}
 
@@ -578,15 +578,11 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// </summary>
     public virtual void OnDeserialized()
     {
-{{#vars}}
-{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided.guarded}}
-        if (_{{nameInCamelCase}} is null)
+{{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}{{#guarded}}        if (_{{camelName}} is null)
         {
             throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
-{{/vendorExtensions.decided.guarded}}{{/vendorExtensions.x-inherited}}
-{{/vars}}
-    }
+{{/guarded}}{{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}    }
 
 {{/vendorExtensions.x-allof-base}}
 {{^vendorExtensions.x-allof-base}}
@@ -601,15 +597,11 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     public override void OnDeserialized()
     {
         base.OnDeserialized();
-{{#vars}}
-{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided.guarded}}
-        if (_{{nameInCamelCase}} is null)
+{{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}{{#guarded}}        if (_{{camelName}} is null)
         {
             throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
-{{/vendorExtensions.decided.guarded}}{{/vendorExtensions.x-inherited}}
-{{/vars}}
-    }
+{{/guarded}}{{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}    }
 
 {{/vendorExtensions.x-allof-child}}
 {{^vendorExtensions.x-allof-child}}
@@ -621,15 +613,11 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// </summary>
     void global::System.Text.Json.Serialization.IJsonOnDeserialized.OnDeserialized()
     {
-{{#vars}}
-{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided.guarded}}
-        if (_{{nameInCamelCase}} is null)
+{{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}{{#guarded}}        if (_{{camelName}} is null)
         {
             throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
-{{/vendorExtensions.decided.guarded}}{{/vendorExtensions.x-inherited}}
-{{/vars}}
-    }
+{{/guarded}}{{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}    }
 
 {{/vendorExtensions.x-allof-child}}
 {{/vendorExtensions.decided.guardsAny}}
@@ -707,7 +695,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 {{/defaultValue}}{{/vendorExtensions.x-inherited}}{{/vars}}{{/vendorExtensions.x-allof-child}}
     }
 
-{{/vendorExtensions.x-allof-child}}    {{#vars}}{{^vendorExtensions.x-inherited}}
+{{/vendorExtensions.x-allof-child}}    {{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}
     {{#isEnum}}
     {{#vendorExtensions.enumIsInteger}}{{>nested_integer_enum}}{{/vendorExtensions.enumIsInteger}}{{^vendorExtensions.enumIsInteger}}
     [JsonConverter(typeof({{enumName}}Converter))]
@@ -765,7 +753,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
 
     {{/vendorExtensions.enumIsInteger}}
     {{/isEnum}}
-    {{/vendorExtensions.x-inherited}}{{/vars}}
+    {{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}
 {{>model_properties}}
 {{#isAdditionalPropertiesTrue}}
 
@@ -802,15 +790,11 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     /// </summary>
     public virtual void OnDeserialized()
     {
-{{#vars}}
-{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided.guarded}}
-        if (_{{nameInCamelCase}} is null)
+{{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}{{#guarded}}        if (_{{camelName}} is null)
         {
             throw new System.Text.Json.JsonException("Required property '{{{vendorExtensions.wireLiteral}}}' on {{classname}} was null");
         }
-{{/vendorExtensions.decided.guarded}}{{/vendorExtensions.x-inherited}}
-{{/vars}}
-    }
+{{/guarded}}{{/vendorExtensions.decided}}{{/vendorExtensions.x-inherited}}{{/vars}}    }
 
 {{/vendorExtensions.x-allof-base}}
     /// <summary>Value-equality based on all declared fields{{#isAdditionalPropertiesTrue}}

@@ -138,7 +138,8 @@ public final class ModelDecisions {
                     }
                 }
                 List<String> composed = new ArrayList<>();
-                for (String name : ((ObjectModel) m).composedNames()) {
+                for (String name : descriptor.composedNamesClaimFields()
+                        ? ((ObjectModel) m).composedNames() : Collections.<String>emptyList()) {
                     composed.add(NamePipeline.fieldName(name, descriptor, input));
                 }
                 List<Boolean> inherited = new ArrayList<>(fields.size());

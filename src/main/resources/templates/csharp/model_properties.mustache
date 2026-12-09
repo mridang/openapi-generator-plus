@@ -1,4 +1,4 @@
-    {{#vars}}{{^vendorExtensions.x-inherited}}
+    {{#vars}}{{^vendorExtensions.x-inherited}}{{#vendorExtensions.decided}}
     {{#description}}
     /// <summary>
     /// {{#lambda.escapeXml}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.escapeXml}}
@@ -19,7 +19,6 @@
 {{#deprecated}}
     /// <remarks>Deprecated.</remarks>
 {{/deprecated}}
-{{#vendorExtensions.decided}}
 {{#obsolete}}
     [Obsolete("This property is deprecated.")]
 {{/obsolete}}
@@ -53,11 +52,11 @@
 {{#guarded}}
     public required {{{typeText}}} {{name}}
     {
-        get => _{{nameInCamelCase}};
-        init => _{{nameInCamelCase}} = value;
+        get => _{{camelName}};
+        init => _{{camelName}} = value;
     }
 
-    private readonly {{{typeText}}} _{{nameInCamelCase}} = null!;
+    private readonly {{{typeText}}} _{{camelName}} = null!;
 {{/guarded}}
 {{^guarded}}
     public {{#required}}required {{/required}}{{{typeText}}} {{name}} { get; init; }{{^required}}{{#vendorExtensions.siblingDefaultIsEnum}} = global::{{packageName}}.Models.{{vendorExtensions.siblingDefaultEnumType}}.{{vendorExtensions.siblingDefaultEnumVar}};{{/vendorExtensions.siblingDefaultIsEnum}}{{/required}}

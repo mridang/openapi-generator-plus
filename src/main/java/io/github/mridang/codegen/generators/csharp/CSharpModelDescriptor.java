@@ -40,6 +40,8 @@ public final class CSharpModelDescriptor {
             .escape(ModelDescriptor.EscapeRule.PREFIX, "_")
             .unescaped(CasingKind.FIELD)
             .forbidsMemberNamedLikeType()
+            // An inherited property named Object is no clash: the model has no member of that name.
+            .composedNamesDoNotClaimFields()
             // System.Object's members (CS0108), Clone (CS8859 on a record) and HashCode (CA1721).
             .reservedMembers(Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone",
                     "Finalize", "Clone", "HashCode"))
@@ -168,6 +170,8 @@ public final class CSharpModelDescriptor {
             .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
                     ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.DECIMAL))
             .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
+            // The enum templates write the quotes of a wire value; a converter case prints it whole.
+            .enumValuesQuotedByTemplate(true)
             .defaultSeparator(", ")
             .modelFieldSeparator(", ")
             .inlineEnumDefaults(true)

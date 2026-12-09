@@ -368,6 +368,7 @@ public final class ModelDescriptor {
     private final Map<String, String> shadowedBuiltins;
     private final Map<String, String> qualifiedBuiltins;
     private final boolean memberMayShareTypeName;
+    private final boolean composedNamesClaimFields;
     private final Set<String> reservedMembers;
     private final Set<String> unreservedFields;
     private final boolean alwaysQualifyBuiltins;
@@ -450,6 +451,7 @@ public final class ModelDescriptor {
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
     private final boolean typedEnumLiterals;
+    private final boolean enumValuesQuotedByTemplate;
     @Nullable
     private final String zeroFloat;
     private final EnumMemberSpelling enumMemberSpelling;
@@ -534,6 +536,7 @@ public final class ModelDescriptor {
         this.shadowedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.shadowedBuiltins));
         this.qualifiedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.qualifiedBuiltins));
         this.memberMayShareTypeName = b.memberMayShareTypeName;
+        this.composedNamesClaimFields = b.composedNamesClaimFields;
         this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
         this.unreservedFields = Collections.unmodifiableSet(new HashSet<>(b.unreservedFields));
         this.alwaysQualifyBuiltins = b.alwaysQualifyBuiltins;
@@ -603,6 +606,7 @@ public final class ModelDescriptor {
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
         this.typedEnumLiterals = b.typedEnumLiterals;
+        this.enumValuesQuotedByTemplate = b.enumValuesQuotedByTemplate;
         this.zeroFloat = b.zeroFloat;
         this.enumMemberSpelling = b.enumMemberSpelling;
         this.letterTypeNames = b.letterTypeNames;
@@ -902,6 +906,15 @@ public final class ModelDescriptor {
      */
     public Map<String, String> qualifiedBuiltins() {
         return qualifiedBuiltins;
+    }
+
+    /**
+     * True when a property inherited from a {@code $ref} member of an allOf is numbered if it is named
+     * like a word the model took for its members (the generic {@code Object} of an inline member).
+     * A language for which that name is no clash declares otherwise.
+     */
+    public boolean composedNamesClaimFields() {
+        return composedNamesClaimFields;
     }
 
     /** False when a property may not take the name of its own model (C# CS0542, #308). */
@@ -1349,6 +1362,15 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when a template writes the quotes around a string enum value itself, so the value is
+     * handed over escaped but unquoted, while the literals a template prints whole (a server enum
+     * constant, a converter case) carry their quotes.
+     */
+    public boolean enumValuesQuotedByTemplate() {
+        return enumValuesQuotedByTemplate;
+    }
+
+    /**
      * True when a 64-bit integer enum member is written with the {@code INT64} literal pattern
      * ({@code 1L}); false when the member is the bare number.
      */
@@ -1741,6 +1763,7 @@ public final class ModelDescriptor {
         private final Map<String, String> shadowedBuiltins = new HashMap<>();
         private final Map<String, String> qualifiedBuiltins = new HashMap<>();
         private boolean memberMayShareTypeName = true;
+        private boolean composedNamesClaimFields = true;
         private final Set<String> reservedMembers = new HashSet<>();
         private final Set<String> unreservedFields = new HashSet<>();
         private boolean alwaysQualifyBuiltins;
@@ -1823,6 +1846,7 @@ public final class ModelDescriptor {
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
         private boolean typedEnumLiterals;
+        private boolean enumValuesQuotedByTemplate;
         @Nullable
         private String zeroFloat;
         private EnumMemberSpelling enumMemberSpelling = EnumMemberSpelling.NAME;
@@ -2043,6 +2067,12 @@ public final class ModelDescriptor {
 
         public Builder qualifiedBuiltin(String name, String qualified) {
             qualifiedBuiltins.put(name, qualified);
+            return this;
+        }
+
+        /** Declares that the words a model takes for its allOf members do not claim a property's name. */
+        public Builder composedNamesDoNotClaimFields() {
+            this.composedNamesClaimFields = false;
             return this;
         }
 
@@ -2381,6 +2411,12 @@ public final class ModelDescriptor {
 
         public Builder enumDefaultIsMember(boolean value) {
             this.enumDefaultIsMember = value;
+            return this;
+        }
+
+        /** A template writes the quotes around a string enum value (see {@link ModelDescriptor#enumValuesQuotedByTemplate()}). */
+        public Builder enumValuesQuotedByTemplate(boolean value) {
+            this.enumValuesQuotedByTemplate = value;
             return this;
         }
 

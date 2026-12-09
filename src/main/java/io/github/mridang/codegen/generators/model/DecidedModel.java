@@ -110,6 +110,8 @@ public final class DecidedModel {
     /** A decided field: its name, its wire name, its printed type and its presence marker. */
     public static final class Field {
         private final String name;
+        private final String argName;
+        private final String camelName;
         private final String wireName;
         private final String typeText;
         private final String valueTypeText;
@@ -132,12 +134,14 @@ public final class DecidedModel {
         @Nullable
         private final ModelId enumModel;
 
-        Field(String name, String wireName, String typeText, String valueTypeText, String marker,
+        Field(String name, String argName, String camelName, String wireName, String typeText, String valueTypeText, String marker,
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
                 List<String> annotationLines, boolean required, boolean nullable, boolean absentable,
                 boolean obsolete, boolean guarded, boolean deprecated, @Nullable ModelId enumModel) {
             this.name = name;
+            this.argName = argName;
+            this.camelName = camelName;
             this.wireName = wireName;
             this.typeText = typeText;
             this.valueTypeText = valueTypeText;
@@ -164,14 +168,14 @@ public final class DecidedModel {
          * carries the deprecation marker.
          */
         public Field withDefault(String text) {
-            return new Field(name, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
+            return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, enumModel)
                     .inheritedIf(inherited);
         }
 
         /** This field marked as one the model takes from its parent. */
         public Field withInherited() {
-            return new Field(name, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
+            return new Field(name, argName, camelName, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
                     enumModel).inheritedIf(true);
         }
@@ -225,6 +229,19 @@ public final class DecidedModel {
 
         public String name() {
             return name;
+        }
+
+        /**
+         * The name as a parameter or a backing member: the field name in camel case, escaped when the
+         * language reserves it.
+         */
+        public String argName() {
+            return argName;
+        }
+
+        /** The name in camel case, as it stands before an escape (a private backing member is named by it). */
+        public String camelName() {
+            return camelName;
         }
 
         public String wireName() {

@@ -77,7 +77,6 @@ public record ReservedWordRequired : global::System.Text.Json.Serialization.IJso
                 "Required property 'type' on ReservedWordRequired was null"
             );
         }
-
         if (_event is null)
         {
             throw new System.Text.Json.JsonException(

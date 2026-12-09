@@ -215,14 +215,12 @@ public record PetWithOwner : global::System.Text.Json.Serialization.IJsonOnDeser
                 "Required property 'name' on PetWithOwner was null"
             );
         }
-
         if (_photoUrls is null)
         {
             throw new System.Text.Json.JsonException(
                 "Required property 'photoUrls' on PetWithOwner was null"
             );
         }
-
         if (_ownerName is null)
         {
             throw new System.Text.Json.JsonException(

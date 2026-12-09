@@ -6029,6 +6029,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null && descriptor.hasControlStringPattern()) {
             return descriptor.stringLiteral(value);
         }
+        if (descriptor != null && descriptor.enumValuesQuotedByTemplate()) {
+            return descriptor.escapeString(value);
+        }
         return quoteEnumValue(escapeEnumStringValue(value));
     }
 
@@ -6145,6 +6148,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 return value.trim().toLowerCase(Locale.ROOT);
             case STRING:
             default:
+                if (modelDescriptor() != null && modelDescriptor().enumValuesQuotedByTemplate()) {
+                    return modelDescriptor().stringLiteral(value);
+                }
                 return toEnumValue(value, "String");
         }
     }
@@ -11961,6 +11967,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the quoted literal
      */
     protected String toServerEnumLiteral(String value) {
+        if (modelDescriptor() != null && modelDescriptor().enumValuesQuotedByTemplate()) {
+            return modelDescriptor().stringLiteral(value);
+        }
         return quoteEnumValue(escapeEnumStringValue(value));
     }
 

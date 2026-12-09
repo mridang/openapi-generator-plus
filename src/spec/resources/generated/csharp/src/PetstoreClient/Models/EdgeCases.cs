@@ -117,7 +117,7 @@ public record EdgeCases
     public DateTimeOffset? ExpiresAt { get; init; }
 
     [JsonPropertyName("2fa")]
-    public bool? _2fa { get; init; }
+    public bool? N2fa { get; init; }
 
     [JsonPropertyName("separator")]
     public Separator? Separator { get; init; }
@@ -174,7 +174,7 @@ public record EdgeCases
                         this.ExpiresAt,
                         other.ExpiresAt
                     )
-                    && EqualityComparer<bool?>.Default.Equals(this._2fa, other._2fa)
+                    && EqualityComparer<bool?>.Default.Equals(this.N2fa, other.N2fa)
                     && EqualityComparer<Separator?>.Default.Equals(this.Separator, other.Separator)
                     && EqualityComparer<string?>.Default.Equals(this.Null, other.Null)
                     && EqualityComparer<bool?>.Default.Equals(this.True, other.True)
@@ -200,7 +200,7 @@ public record EdgeCases
         hash.Add(this.Return);
         hash.Add(this.RetryAfter);
         hash.Add(this.ExpiresAt);
-        hash.Add(this._2fa);
+        hash.Add(this.N2fa);
         hash.Add(this.Separator);
         hash.Add(this.Null);
         hash.Add(this.True);

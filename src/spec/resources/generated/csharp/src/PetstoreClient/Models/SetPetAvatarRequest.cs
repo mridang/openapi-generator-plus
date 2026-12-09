@@ -78,7 +78,6 @@ public record SetPetAvatarRequest : global::System.Text.Json.Serialization.IJson
                 "Required property 'data' on SetPetAvatarRequest was null"
             );
         }
-
         if (_mimeType is null)
         {
             throw new System.Text.Json.JsonException(

@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
@@ -149,10 +150,16 @@ public final class ModelRenderer {
         ModelId enumModel = f.type() instanceof TypeNode.Ref
                 && graph.models().get(((TypeNode.Ref) f.type()).target()) instanceof EnumModel
                 ? ((TypeNode.Ref) f.type()).target() : null;
-        return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
+        return new DecidedModel.Field(name, argName(name), NamingConvention.CAMEL_CASE.apply(name), f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()), required, nullable, absentable, obsolete,
                 guarded, f.deprecated(), enumModel);
+    }
+
+    /** The field name as a parameter: camel case, escaped when the language reserves the word. */
+    private String argName(String name) {
+        String camel = NamingConvention.CAMEL_CASE.apply(name);
+        return descriptor.reserved().contains(camel) ? NamePipeline.escapeReserved(camel, descriptor) : camel;
     }
 
     /** A field of the any type is nullable when the language says the any type holds null. */
