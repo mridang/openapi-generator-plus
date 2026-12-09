@@ -32,7 +32,8 @@ public final class ModelResolver {
     private final Map<ModelId, Model> models = new TreeMap<>();
     private final Map<String, TypeNode> aliases = new HashMap<>();
     private final Set<String> building = new HashSet<>();
-    private final Set<ModelId> inlineIds = new HashSet<>();
+    /** The schema each inline id was built from, so a revisit of the same schema is told from a clash. */
+    private final Map<ModelId, Schema<?>> inlineSources = new HashMap<>();
     private final List<String> diagnostics = new ArrayList<>();
 
     private ModelResolver(Map<String, Schema<?>> components) {
@@ -53,7 +54,7 @@ public final class ModelResolver {
         if (s.get$ref() != null) {
             return false;
         }
-        return (nonEmpty(s.getEnum()) && !"array".equals(s.getType()))
+        return isEnum(s)
                 || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf()) || nonEmpty(s.getAllOf())
                 || (s.getProperties() != null && !s.getProperties().isEmpty());
     }
@@ -70,7 +71,7 @@ public final class ModelResolver {
         }
         if (isModel(s)) {
             ModelId id = ModelId.of(name);
-            if (inlineIds.contains(id)) {
+            if (inlineSources.containsKey(id)) {
                 throw collision(id);
             }
             if (!models.containsKey(id) && building.add(name)) {
@@ -204,6 +205,11 @@ public final class ModelResolver {
                 + " rename one of them");
     }
 
+    @SuppressWarnings("ReferenceEquality")
+    private static boolean isSameSchema(Schema<?> a, Schema<?> b) {
+        return a == b;
+    }
+
     /** Resolves the type of one schema at a location of its holder. */
     private TypeNode resolveType(ModelId holder, String location, Schema<?> s, int depth) {
         if (depth > MAX_DEPTH) {
@@ -223,9 +229,16 @@ public final class ModelResolver {
         }
         if (isModel(s)) {
             ModelId id = ModelId.inline(holder, location);
-            if (models.containsKey(id) || building.contains(id.key()) || !inlineIds.add(id)) {
+            Schema<?> seen = inlineSources.get(id);
+            // Identity, not equals: swagger's Schema equality is by content, and two schemas that are
+            // equal in content are still two schemas at two places.
+            if (seen != null && isSameSchema(seen, s)) {
+                return new TypeNode.Ref(id);
+            }
+            if (seen != null || models.containsKey(id) || building.contains(id.key())) {
                 throw collision(id);
             }
+            inlineSources.put(id, s);
             models.put(id, buildModel(id, s));
             return new TypeNode.Ref(id);
         }
@@ -250,11 +263,12 @@ public final class ModelResolver {
                 if ("int32".equals(format)) {
                     return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
                 }
-                // The normalizer gives an unformatted integer the int64 format, so the format cannot tell the
-                // two apart; the rule's own record can (#270).
+                // The normalizer gives an unformatted integer the int64 format, so only its record tells that
+                // integer from one the author declared int64 (#270). Without a format it is unformatted by
+                // definition, with or without the normalizer, so the origin never depends on an earlier run.
+                boolean declared64 = "int64".equals(format) && !NormalizeIntegerWidthRule.isUnformattedInteger(s);
                 return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER,
-                        NormalizeIntegerWidthRule.isUnformattedInteger(s)
-                                ? TypeNode.Origin.UNFORMATTED_INTEGER : TypeNode.Origin.DECLARED);
+                        declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
             case "number":
                 return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
             case "boolean":

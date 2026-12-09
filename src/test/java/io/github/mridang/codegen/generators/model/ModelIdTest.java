@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -21,7 +22,12 @@ class ModelIdTest {
 
     @Test
     void inlineIdJoinsHolderAndLocation() {
-        assertEquals("Pet.photos", ModelId.inline(ModelId.of("Pet"), "photos").key());
+        assertEquals("Pet#photos", ModelId.inline(ModelId.of("Pet"), "photos").key());
+    }
+
+    @Test
+    void aComponentKeyWithADotIsNotTheIdOfAnInlinePath() {
+        assertNotEquals(ModelId.of("Pet.photos"), ModelId.inline(ModelId.of("Pet"), "photos"));
     }
 
     @Test

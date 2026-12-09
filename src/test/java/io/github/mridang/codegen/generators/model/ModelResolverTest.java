@@ -132,8 +132,8 @@ class ModelResolverTest {
         Map<String, Schema<?>> c = components();
         c.put("Pet", object(props("owner", object(props("name", string(null))))));
         ModelGraph g = ModelResolver.resolve(c);
-        assertNotNull(g.models().get(ModelId.of("Pet.owner")));
-        assertEquals(new TypeNode.Ref(ModelId.of("Pet.owner")), field(objectAt(g, "Pet"), "owner").type());
+        assertNotNull(g.models().get(ModelId.of("Pet#owner")));
+        assertEquals(new TypeNode.Ref(ModelId.of("Pet#owner")), field(objectAt(g, "Pet"), "owner").type());
     }
 
     @Test
@@ -164,9 +164,17 @@ class ModelResolverTest {
     }
 
     @Test
-    void integerWithoutFormatIsDeclaredUntilTheNormalizerWidensIt() {
+    void integerWithoutFormatIsUnformattedWithoutTheNormalizer() {
         Map<String, Schema<?>> c = components();
         c.put("Pet", object(props("count", primitive("integer", null))));
+        TypeNode.Scalar count = assertInstanceOf(TypeNode.Scalar.class, field(objectAt(ModelResolver.resolve(c), "Pet"), "count").type());
+        assertEquals(TypeNode.Origin.UNFORMATTED_INTEGER, count.origin());
+    }
+
+    @Test
+    void integerDeclaredInt64IsDeclaredWithoutTheNormalizer() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("count", primitive("integer", "int64"))));
         TypeNode.Scalar count = assertInstanceOf(TypeNode.Scalar.class, field(objectAt(ModelResolver.resolve(c), "Pet"), "count").type());
         assertEquals(TypeNode.Origin.DECLARED, count.origin());
     }
@@ -205,18 +213,28 @@ class ModelResolverTest {
     }
 
     @Test
-    void aComponentAndAnInlineSchemaWithOneIdFailTheResolution() {
+    void aDottedComponentKeyBesideAnInlineSchemaOfTheSameNameResolvesBothModels() {
         Map<String, Schema<?>> c = components();
         c.put("Pet", object(props("photos", object(props("url", string(null))))));
         c.put("Pet.photos", object(props("id", string(null))));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertNotNull(g.models().get(ModelId.of("Pet.photos")));
+        assertNotNull(g.models().get(ModelId.inline(ModelId.of("Pet"), "photos")));
+    }
+
+    @Test
+    void aComponentKeyThatClaimsAnInlineIdFailsTheResolution() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet#photos", object(props("id", string(null))));
+        c.put("Pet", object(props("photos", object(props("url", string(null))))));
         assertThrows(IllegalStateException.class, () -> ModelResolver.resolve(c));
     }
 
     @Test
-    void aComponentReferencedBeforeTheInlineSchemaWithItsIdFailsTheResolution() {
+    void anInlineIdClaimedByAComponentReferencedFirstFailsTheResolution() {
         Map<String, Schema<?>> c = components();
-        c.put("A", object(props("f", ref("Pet.photos"))));
-        c.put("Pet.photos", object(props("id", string(null))));
+        c.put("A", object(props("f", ref("Pet#photos"))));
+        c.put("Pet#photos", object(props("id", string(null))));
         c.put("Pet", object(props("photos", object(props("url", string(null))))));
         assertThrows(IllegalStateException.class, () -> ModelResolver.resolve(c));
     }

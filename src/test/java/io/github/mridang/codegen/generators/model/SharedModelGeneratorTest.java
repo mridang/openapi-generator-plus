@@ -49,7 +49,7 @@ class SharedModelGeneratorTest {
     void generatesOneDecidedModelPerDeclaredModel() {
         SharedModelGenerator.Result r = SharedModelGenerator.generate(petComponents(), java());
         assertEquals(3, r.models().size());
-        assertNotNull(r.models().get(ModelId.of("Pet.owner")));
+        assertNotNull(r.models().get(ModelId.of("Pet#owner")));
     }
 
     @Test
