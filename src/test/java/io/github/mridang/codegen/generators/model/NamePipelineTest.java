@@ -36,6 +36,14 @@ class NamePipelineTest {
     }
 
     @Test
+    void keepsAReservedWordOfAKindTheDescriptorLeavesUnescaped() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .unescaped(ModelDescriptor.CasingKind.FIELD).build();
+        assertEquals("class", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, d, "Pet.class"));
+        assertEquals("class_", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, JAVA, "Pet.class"));
+    }
+
+    @Test
     void qualifiesAShadowedBuiltin() {
         assertEquals("java.lang.Object", NamePipeline.apply("object", NamingConvention.PASCAL_CASE, JAVA, "object"));
     }
@@ -159,5 +167,50 @@ class NamePipelineTest {
     void fieldKindAppliesTheUppercaseRule() {
         assertEquals("MAX_RETRIES", NamePipeline.apply("MAX_RETRIES", ModelDescriptor.CasingKind.FIELD, CASED,
                 "Pet.MAX_RETRIES"));
+    }
+
+    @Test
+    void aKindWithItsOwnReservedSetEscapesOnlyThoseWords() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .reservedFor(ModelDescriptor.CasingKind.FIELD, java.util.Set.of("this")).build();
+        assertEquals("class", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, d, "Pet.class"));
+        assertEquals("this_", NamePipeline.apply("this", ModelDescriptor.CasingKind.FIELD, d, "Pet.this"));
+    }
+
+    @Test
+    void aKindWithoutItsOwnReservedSetUsesTheSharedOne() {
+        assertEquals("class_", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, JAVA, "Pet.class"));
+    }
+
+    @Test
+    void aForbiddenTypeNameTakesThePrefixInAnyLetterCase() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .forbiddenTypeNames(java.util.Set.of("string"), "Model").build();
+        assertEquals("ModelString", NamePipeline.freeForbiddenTypeName("String", d));
+        assertEquals("ModelString", NamePipeline.apply("string", ModelDescriptor.CasingKind.TYPE, d, "string"));
+    }
+
+    @Test
+    void aTypeNameThatIsNotForbiddenIsKept() {
+        assertEquals("Strings", NamePipeline.freeForbiddenTypeName("Strings", JAVA));
+    }
+
+    @Test
+    void theForbiddenPrefixIsNotAppliedToAField() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .forbiddenTypeNames(java.util.Set.of("string"), "Model").build();
+        assertEquals("string", NamePipeline.apply("string", ModelDescriptor.CasingKind.FIELD, d, "Pet.string"));
+    }
+
+    @Test
+    void typeNameSanitizersRunInDeclaredOrder() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .typeNameSanitizer("\\]", "").typeNameSanitizer("[^\\w]+", "_").build();
+        assertEquals("a_b", NamePipeline.sanitizeTypeName("a[b]", d));
+    }
+
+    @Test
+    void escapeAppliesTheDescriptorRule() {
+        assertEquals("class_", NamePipeline.escapeReserved("class", JAVA));
     }
 }

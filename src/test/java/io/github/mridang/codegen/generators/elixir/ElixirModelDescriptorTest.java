@@ -158,7 +158,7 @@ class ElixirModelDescriptorTest {
         assertEquals("MapSet.new([{0}])", ELIXIR.defaultForm(DefaultForm.SET));
         assertEquals("%{{0}}", ELIXIR.defaultForm(DefaultForm.MAP));
         assertEquals("{0} => {1}", ELIXIR.defaultForm(DefaultForm.MAP_ENTRY));
-        assertEquals("{3}", ELIXIR.defaultForm(DefaultForm.UNION));
+        assertEquals("{1}", ELIXIR.defaultForm(DefaultForm.UNION));
         assertEquals("Decimal.new(\"{0}\")", ELIXIR.literal(Literal.Kind.DECIMAL));
     }
 
@@ -171,7 +171,7 @@ class ElixirModelDescriptorTest {
     @Test
     void defaultedFieldsGoLastAndAVariantDefaultsItsDiscriminator() {
         assertEquals(FieldOrder.STRUCT_DEFAULT_LAST, ELIXIR.fieldOrder());
-        assertTrue(ELIXIR.discriminatorDefaultOnVariant());
+        assertTrue(ELIXIR.discriminatorOnVariant());
         assertTrue(ELIXIR.inlineEnumDefaults());
     }
 }

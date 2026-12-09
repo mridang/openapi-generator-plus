@@ -19,6 +19,94 @@ public final class DecidedModel {
         UNION
     }
 
+    /**
+     * How a field is compared and hashed where the language's derived equality fails its type (see
+     * {@link ModelDescriptor.ContentEquality}). A template branches on the mode and prints the
+     * expressions, which the generator has already written.
+     */
+    public static final class Equality {
+
+        /** The comparison a field needs. */
+        public enum Mode {
+            /** The derived comparison is right. */
+            DEFAULT,
+            /** An {@code IDENTITY} scalar, compared by content. */
+            CONTENT,
+            /** A list of an {@code IDENTITY} scalar, compared item by item. */
+            LIST_CONTENT,
+            /** A map of an {@code IDENTITY} scalar, compared value by value. */
+            MAP_CONTENT,
+            /** Any other container that holds an {@code IDENTITY} scalar, compared by the expressions. */
+            DEEP,
+            /** A {@code NUMERIC} scalar, compared by value. */
+            NUMERIC,
+            /** A {@code VALUE_BASED} scalar that may be null, compared with {@code equals}. */
+            VALUE_BASED
+        }
+
+        static final Equality DEFAULT = new Equality(Mode.DEFAULT, "", "", "");
+
+        private final Mode mode;
+        private final String deepEquals;
+        private final String deepHash;
+        private final String deepHashIt;
+
+        Equality(Mode mode, String deepEquals, String deepHash, String deepHashIt) {
+            this.mode = mode;
+            this.deepEquals = deepEquals;
+            this.deepHash = deepHash;
+            this.deepHashIt = deepHashIt;
+        }
+
+        public Mode mode() {
+            return mode;
+        }
+
+        /** True when the field needs a written comparison and hash: every mode but the two plain ones. */
+        public boolean custom() {
+            return mode != Mode.DEFAULT && mode != Mode.VALUE_BASED;
+        }
+
+        public boolean content() {
+            return mode == Mode.CONTENT;
+        }
+
+        public boolean listContent() {
+            return mode == Mode.LIST_CONTENT;
+        }
+
+        public boolean mapContent() {
+            return mode == Mode.MAP_CONTENT;
+        }
+
+        public boolean deep() {
+            return mode == Mode.DEEP;
+        }
+
+        public boolean numeric() {
+            return mode == Mode.NUMERIC;
+        }
+
+        public boolean valueBased() {
+            return mode == Mode.VALUE_BASED;
+        }
+
+        /** The {@code DEEP} comparison of the field with the other instance's field, or empty. */
+        public String deepEquals() {
+            return deepEquals;
+        }
+
+        /** The {@code DEEP} hash of the field, or empty. */
+        public String deepHash() {
+            return deepHash;
+        }
+
+        /** The {@code DEEP} hash of the field's value bound to the language's implicit name, or empty. */
+        public String deepHashIt() {
+            return deepHashIt;
+        }
+    }
+
     /** A decided field: its name, its wire name, its printed type and its presence marker. */
     public static final class Field {
         private final String name;
@@ -31,9 +119,12 @@ public final class DecidedModel {
         private final boolean readOnly;
         private final boolean writeOnly;
         private final String doc;
+        private final Equality equality;
+        private final List<String> annotationLines;
 
         Field(String name, String wireName, String typeText, String marker, @Nullable String defaultText,
-                boolean boxed, boolean readOnly, boolean writeOnly, String doc) {
+                boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
+                List<String> annotationLines) {
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
@@ -43,6 +134,8 @@ public final class DecidedModel {
             this.readOnly = readOnly;
             this.writeOnly = writeOnly;
             this.doc = doc;
+            this.equality = equality;
+            this.annotationLines = Collections.unmodifiableList(annotationLines);
         }
 
         public String name() {
@@ -81,6 +174,15 @@ public final class DecidedModel {
 
         public String doc() {
             return doc;
+        }
+
+        public Equality equality() {
+            return equality;
+        }
+
+        /** The annotation lines printed before the field, in order. */
+        public List<String> annotationLines() {
+            return annotationLines;
         }
     }
 

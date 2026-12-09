@@ -48,6 +48,8 @@ public final class ElixirModelDescriptor {
                 .reservedEnumMembers(Set.of("all_values", "ALL_VALUES"))
                 // An enum member is an atom, written in lower case.
                 .enumMemberSpelling(EnumMemberSpelling.LOWER_CASE)
+                // A module name starts with a letter, so __refvalue names its enum Refvalue, not __refvalueEnum.
+                .letterTypeNames(true)
                 .scalar(ScalarKind.STRING, "String.t()")
                 .scalar(ScalarKind.BOOL, "boolean()")
                 .scalar(ScalarKind.INT16, "integer()")
@@ -82,6 +84,8 @@ public final class ElixirModelDescriptor {
                         ":inet.ip4_address()", ":inet.ip6_address()"))
                 .list("[{0}]")
                 .map("%{String.t() => {0}}")
+                // The legacy type builder spells a list [x] and a map %{String.t() => x}; a map has string keys.
+                .generatorContainers("[%2$s]", "%%{%2$s => %3$s}", "String.t()", "any()")
                 // A uniqueItems array is a MapSet; its order is unspecified (S6).
                 .set("MapSet.t({0})")
                 // The typespec of the wire value that an enum module's value/1 returns.
@@ -111,7 +115,7 @@ public final class ElixirModelDescriptor {
                 .defaultForm(DefaultForm.MAP, "%{{0}}")
                 .defaultForm(DefaultForm.MAP_ENTRY, "{0} => {1}")
                 // A union value is the bare value of its matched branch, with no wrapper.
-                .defaultForm(DefaultForm.UNION, "{3}")
+                .defaultForm(DefaultForm.UNION, "{1}")
                 .defaultSeparator(", ")
                 // OTP 27 matches the pattern 0.0 against +0.0 only and warns, which fails
                 // --warnings-as-errors, so a zero float member is written +0.0.
@@ -120,7 +124,7 @@ public final class ElixirModelDescriptor {
                 // defstruct takes its plain atoms first and its key: default pairs last.
                 .fieldOrder(FieldOrder.STRUCT_DEFAULT_LAST)
                 // A variant struct carries its own discriminator value, so encoding writes it (Gap K).
-                .discriminatorDefaultOnVariant(true)
+                .discriminatorOnVariant(true)
                 .layout("lib/{packageName}/models", "{Name}.ex")
                 .capabilities(Equality.NONE, Hashing.NONE)
                 .forms(ObjectForm.STRUCT, EnumForm.CLASS_CONSTANTS, UnionForm.TAGGED_DISPATCH)
