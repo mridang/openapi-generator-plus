@@ -1196,7 +1196,6 @@ class AbstractBetterCodegenTest {
     codegen.setOpenAPI(new OpenAPI().components(new Components()));
     final CodegenProperty shared = variantOf("String");
     final CodegenProperty other = variantOf("String");
-    other.vendorExtensions = shared.vendorExtensions;
     final CodegenModel pair = new CodegenModel();
     pair.name = "Pair";
     pair.classname = "Pair";
@@ -1204,13 +1203,14 @@ class AbstractBetterCodegenTest {
     final CodegenModel single = new CodegenModel();
     single.name = "Single";
     single.classname = "Single";
-    single.setComposedSchemas(new CodegenComposedSchemas(null, null, List.of(shared), null));
+    single.setComposedSchemas(new CodegenComposedSchemas(null, null, List.of(other, shared), null));
 
     codegen.postProcessAllModels(
         Map.of("Pair", modelsMapOf(pair), "Single", modelsMapOf(single)));
 
-    assertEquals("String", shared.vendorExtensions.get("variantName"));
-    assertEquals("String2", other.vendorExtensions.get("variantName"));
+    assertEquals("String", pair.getComposedSchemas().getAnyOf().get(0).vendorExtensions.get("variantName"));
+    assertEquals("String2", pair.getComposedSchemas().getAnyOf().get(1).vendorExtensions.get("variantName"));
+    assertEquals("String2", single.getComposedSchemas().getAnyOf().get(1).vendorExtensions.get("variantName"));
   }
 
   @Test

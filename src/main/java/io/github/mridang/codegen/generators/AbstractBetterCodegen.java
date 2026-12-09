@@ -8764,25 +8764,66 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param model the model whose composed variants to name; a model without a union is left alone
      */
     protected void nameUnionVariants(@Nullable final CodegenModel model) {
+        nameUnionVariants(model, java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>()));
+    }
+
+    /**
+     * Names the variants of one composed model as {@link #nameUnionVariants(CodegenModel)} does. The
+     * generator caches the property of a referenced schema and hands the same instance to every union
+     * that names it, so a variant instance that an earlier model of the run already holds is replaced
+     * by a copy before it is named; otherwise the union named last renames the variants of all the
+     * others (two variants of one union both end up as {@code ofString}).
+     *
+     * @param model the model whose composed variants to name
+     * @param seen the variant instances that the models named so far hold
+     */
+    private void nameUnionVariants(@Nullable final CodegenModel model, final Set<CodegenProperty> seen) {
         if (model == null || model.getComposedSchemas() == null) {
             return;
         }
-        final List<CodegenProperty> variants = new ArrayList<>();
-        if (model.getComposedSchemas().getOneOf() != null) {
-            variants.addAll(model.getComposedSchemas().getOneOf());
+        final org.openapitools.codegen.CodegenComposedSchemas composed = model.getComposedSchemas();
+        final List<CodegenProperty> oneOf = ownedVariants(composed.getOneOf(), seen);
+        final List<CodegenProperty> anyOf = ownedVariants(composed.getAnyOf(), seen);
+        if (oneOf != composed.getOneOf() || anyOf != composed.getAnyOf()) {
+            model.setComposedSchemas(new org.openapitools.codegen.CodegenComposedSchemas(
+                    composed.getAllOf(), oneOf, anyOf, composed.getNot()));
         }
-        if (model.getComposedSchemas().getAnyOf() != null) {
-            variants.addAll(model.getComposedSchemas().getAnyOf());
+        final List<CodegenProperty> variants = new ArrayList<>();
+        if (oneOf != null) {
+            variants.addAll(oneOf);
+        }
+        if (anyOf != null) {
+            variants.addAll(anyOf);
         }
         final List<String> names = variantNames(variants);
         for (int i = 0; i < variants.size(); i++) {
-            /* The generator caches the property of a referenced schema and hands the same extension
-             * map to every union that names it, so each variant takes its own copy before it is
-             * named; otherwise the union that is named last renames the variants of all the others. */
-            variants.get(i).vendorExtensions = new java.util.LinkedHashMap<>(variants.get(i).vendorExtensions);
             variants.get(i).vendorExtensions.put("variantName", names.get(i));
             variants.get(i).vendorExtensions.put("isFreeFormVariant", isFreeFormUnionVariant(variants.get(i)));
         }
+    }
+
+    /** The list itself when no variant was seen before, else a list in which each seen variant is a copy. */
+    @Nullable
+    private static List<CodegenProperty> ownedVariants(
+            @Nullable final List<CodegenProperty> variants, final Set<CodegenProperty> seen) {
+        if (variants == null) {
+            return null;
+        }
+        List<CodegenProperty> owned = null;
+        for (int i = 0; i < variants.size(); i++) {
+            final CodegenProperty variant = variants.get(i);
+            if (seen.add(variant)) {
+                continue;
+            }
+            if (owned == null) {
+                owned = new ArrayList<>(variants);
+            }
+            final CodegenProperty copy = variant.clone();
+            copy.vendorExtensions = new java.util.LinkedHashMap<>(variant.vendorExtensions);
+            seen.add(copy);
+            owned.set(i, copy);
+        }
+        return owned == null ? variants : owned;
     }
 
     /**
@@ -14155,10 +14196,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         attachDecidedModels(result);
         // Names every union variant before any template renders (#299), so the templates read
         // vendorExtensions.variantName and no language names a variant on its own.
+        final Set<CodegenProperty> namedVariants = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 mapUnionMemberNames(modelMap.getModel());
-                nameUnionVariants(modelMap.getModel());
+                nameUnionVariants(modelMap.getModel(), namedVariants);
             }
         }
         markWritesNull(result);
