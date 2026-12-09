@@ -89,14 +89,14 @@ public class SlotChoice2 : IEquatable<SlotChoice2>
 
     /// <summary>Whether a retained variant is a <c><![CDATA[Dictionary<string, object>]]></c>.</summary>
     /// <returns>True when one is.</returns>
-    public bool IsDictionaryStringObject()
+    public bool IsObject()
     {
         return MatchedInstances.Any(instance => instance is Dictionary<string, object>);
     }
 
     /// <summary>The first retained variant that is a <c><![CDATA[Dictionary<string, object>]]></c>.</summary>
     /// <returns>The variant, or null when no retained variant is one.</returns>
-    public Dictionary<string, object>? AsDictionaryStringObject()
+    public Dictionary<string, object>? AsObject()
     {
         return MatchedInstances.OfType<Dictionary<string, object>>().FirstOrDefault();
     }

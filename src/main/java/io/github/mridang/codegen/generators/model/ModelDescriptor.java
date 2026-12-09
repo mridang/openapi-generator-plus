@@ -438,6 +438,8 @@ public final class ModelDescriptor {
     private final String mapPattern;
     @Nullable
     private final String setPattern;
+    private final boolean uniqueDecimalsAreList;
+    private final boolean freeFormVariantsAreMaps;
     private final Map<String, String> extraTypes;
     private final Map<String, String> formats;
     @Nullable
@@ -615,6 +617,8 @@ public final class ModelDescriptor {
         this.listPattern = b.listPattern;
         this.mapPattern = b.mapPattern;
         this.setPattern = b.setPattern;
+        this.uniqueDecimalsAreList = b.uniqueDecimalsAreList;
+        this.freeFormVariantsAreMaps = b.freeFormVariantsAreMaps;
         this.extraTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.extraTypes));
         this.formats = Collections.unmodifiableMap(new HashMap<>(b.formats));
         this.freeFormObject = b.freeFormObject;
@@ -1308,6 +1312,18 @@ public final class ModelDescriptor {
 
     public String mapPattern() {
         return mapPattern;
+    }
+
+    /**
+     * True when a list of decimals with unique items stays a list, because the language's decimal has
+     * no value equality a set could use (a JavaScript Decimal is an object compared by identity).
+     */
+    public boolean freeFormVariantsAreMaps() {
+        return freeFormVariantsAreMaps;
+    }
+
+    public boolean uniqueDecimalsAreList() {
+        return uniqueDecimalsAreList;
     }
 
     /** The pattern of a list with unique items, or null when it is spelled as a list. */
@@ -2020,6 +2036,8 @@ public final class ModelDescriptor {
         private String mapPattern = "";
         @Nullable
         private String setPattern;
+        private boolean uniqueDecimalsAreList;
+        private boolean freeFormVariantsAreMaps;
         private final Map<String, String> extraTypes = new LinkedHashMap<>();
         private final Map<String, String> formats = new HashMap<>();
         @Nullable
@@ -2480,6 +2498,17 @@ public final class ModelDescriptor {
 
         public Builder set(String pattern) {
             this.setPattern = pattern;
+            return this;
+        }
+
+        /** A free-form object that is a union variant is the map of the any type, not the declared free-form type. */
+        public Builder freeFormVariantsAreMaps(boolean value) {
+            this.freeFormVariantsAreMaps = value;
+            return this;
+        }
+
+        public Builder uniqueDecimalsAreList(boolean value) {
+            this.uniqueDecimalsAreList = value;
             return this;
         }
 

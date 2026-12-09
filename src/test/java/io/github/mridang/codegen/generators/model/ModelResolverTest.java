@@ -507,4 +507,19 @@ class ModelResolverTest {
         c.put("Derived", wrapper);
         assertTrue(ModelResolver.resolve(c).models().containsKey(ModelId.of("Derived")));
     }
+
+    @Test
+    void aUniqueListOfDecimalsStaysAListOnlyWhereTheDescriptorSaysItsDecimalHasNoValueEquality() {
+        Schema<?> decimals = array(primitive("number", "decimal"));
+        decimals.setUniqueItems(true);
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("fees", decimals)));
+        io.github.mridang.codegen.generators.model.ModelDescriptor listing = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .uniqueDecimalsAreList(true).build();
+        assertFalse(((TypeNode.ListOf) field(objectAt(ModelResolver.resolve(c, listing), "Pet"), "fees").type())
+                .unique());
+        assertTrue(((TypeNode.ListOf) field(objectAt(ModelResolver.resolve(c,
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.java()), "Pet"), "fees").type())
+                .unique());
+    }
 }

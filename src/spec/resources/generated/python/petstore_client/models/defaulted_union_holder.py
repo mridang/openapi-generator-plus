@@ -20,7 +20,7 @@ class DefaultedUnionHolder(ApiModel):
     DefaultedUnionHolder
     """
 
-    mode: Optional[IdOrCode] = Field(default=auto, alias="mode")
+    mode: Optional[IdOrCode] = Field(default=None, alias="mode")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

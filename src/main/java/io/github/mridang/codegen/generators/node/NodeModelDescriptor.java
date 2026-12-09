@@ -98,6 +98,8 @@ public final class NodeModelDescriptor {
             .scalar(ScalarKind.DURATION, "Temporal.Duration")
             .container(Container.LIST, "Array", null)
             .container(Container.SET, "Set", null)
+            // A Decimal is an object compared by identity, so a Set of them cannot dedupe; the field is an array.
+            .uniqueDecimalsAreList(true)
             .container(Container.MAP, "{ [key: string]: unknown }", null)
             .list("Array<{0}>")
             .set("Set<{0}>")

@@ -533,8 +533,20 @@ public final class ModelRenderer {
             String pattern = list.unique() && descriptor.setPattern() != null
                     ? descriptor.setPattern() : descriptor.listPattern();
             return pattern.replace(HOLE, variantTypeText(list.item()));
-        } else if (t instanceof TypeNode.MapOf && !((TypeNode.MapOf) t).freeForm()) {
+        } else if (t instanceof TypeNode.MapOf
+                && (!((TypeNode.MapOf) t).freeForm() || descriptor.freeFormVariantsAreMaps())) {
             return descriptor.mapPattern().replace(HOLE, variantTypeText(((TypeNode.MapOf) t).value()));
+        }
+        return typeText(t);
+    }
+
+    /**
+     * The printed type of a type node held inside a container or a variant: a free-form object there is
+     * the map of the any type, not the type the language declares for a free-form field of its own.
+     */
+    private String nestedTypeText(TypeNode t) {
+        if (t instanceof TypeNode.MapOf && ((TypeNode.MapOf) t).freeForm()) {
+            return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
         }
         return typeText(t);
     }
@@ -559,13 +571,13 @@ public final class ModelRenderer {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
             String pattern = list.unique() && descriptor.setPattern() != null
                     ? descriptor.setPattern() : descriptor.listPattern();
-            return pattern.replace(HOLE, typeText(list.item()));
+            return pattern.replace(HOLE, nestedTypeText(list.item()));
         }
         if (t instanceof TypeNode.MapOf) {
             if (((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
                 return descriptor.declaredFreeFormObject();
             }
-            return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
+            return descriptor.mapPattern().replace(HOLE, nestedTypeText(((TypeNode.MapOf) t).value()));
         }
         if (t instanceof TypeNode.Tuple) {
             List<TypeNode> items = ((TypeNode.Tuple) t).items();

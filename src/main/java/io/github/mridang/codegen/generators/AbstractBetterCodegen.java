@@ -14476,8 +14476,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                                 prop.defaultValue = field.defaultText();
                             }
                             final DecidedModel inlineEnum = inlineEnumOf(decided, owner, prop.baseName);
+                            LOGGER.warn("DBGX {} {} {} {} {}", model.name, prop.baseName, prop.defaultValue, field.defaultText(), inlineEnum != null);
                             if (inlineEnum != null) {
                                 prop.vendorExtensions.put("decidedEnum", inlineEnum);
+                                if (descriptor.decidedDefaults() && field.defaultText() == null
+                                        && prop.defaultValue != null && prop.isEnum && !isQuotedLiteral(prop.defaultValue)
+                                        && prop.defaultValue.contains(".")) {
+                                    // A default the base derived (a const) names the enum as the shared model does.
+                                    prop.defaultValue = inlineEnum.typeName()
+                                            + prop.defaultValue.substring(prop.defaultValue.indexOf('.'));
+                                }
                             }
                         }
                     }

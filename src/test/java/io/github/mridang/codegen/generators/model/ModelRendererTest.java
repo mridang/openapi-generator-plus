@@ -246,4 +246,19 @@ class ModelRendererTest {
         assertEquals("AnyCodable", out.fields().get(0).typeText());
         assertEquals("Map<String, String>", out.fields().get(1).typeText());
     }
+
+    @Test
+    void aFreeFormMapHeldInAContainerIsTheMapPatternNotTheDeclaredFreeFormType() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().freeFormObject("object").build();
+        TypeNode bag = new TypeNode.MapOf(STRING, true);
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("bags", new TypeNode.ListOf(bag, false), Presence.REQUIRED, null),
+                field("bagsByName", new TypeNode.MapOf(bag, false), Presence.REQUIRED, null),
+                field("bag", bag, Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("List<Map<String, String>>", out.fields().get(0).typeText());
+        assertEquals("Map<String, Map<String, String>>", out.fields().get(1).typeText());
+        assertEquals("object", out.fields().get(2).typeText());
+    }
 }

@@ -58,7 +58,7 @@ public record AliasContainers
     public Dictionary<string, Dictionary<string, object>>? BagsByName { get; init; }
 
     [JsonPropertyName("bagsOrNone")]
-    public List<Dictionary<string, object>> BagsOrNone { get; init; } = [];
+    public List<Dictionary<string, object>>? BagsOrNone { get; init; } = [];
 
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in

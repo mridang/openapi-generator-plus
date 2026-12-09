@@ -79,6 +79,8 @@ public final class CSharpModelDescriptor {
             .contentEquality(ScalarKind.BYTES, ModelDescriptor.ContentEquality.COLLECTION)
             .contentEquality(ScalarKind.ANY, ModelDescriptor.ContentEquality.COLLECTION)
             .freeFormObject("object")
+            // A variant is matched by its runtime type, so a free-form object variant is the dictionary.
+            .freeFormVariantsAreMaps(true)
             // A prefixItems schema is a ValueTuple: (A, B), and ValueTuple<A> for one item, because
             // (A) is not a tuple in C#.
             .tuple("({0})", "ValueTuple<{0}>")
