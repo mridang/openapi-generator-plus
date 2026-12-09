@@ -68,6 +68,15 @@ class PythonModelDescriptorTest {
     }
 
     @Test
+    void onlyAnInt32FieldCarriesTheInt32Bounds() {
+        assertAll(
+                () -> assertEquals(List.of("ge=-2147483648, le=2147483647"),
+                        onlyField(primitive("integer", "int32"), true).annotationLines()),
+                () -> assertEquals(List.of(), onlyField(primitive("integer", "int64"), true).annotationLines()),
+                () -> assertEquals(List.of(), onlyField(primitive("integer", "uint32"), true).annotationLines()));
+    }
+
+    @Test
     void anOptionalFieldIsOptional() {
         assertEquals("Optional[StrictStr]", onlyField(string(null), false).typeText());
     }

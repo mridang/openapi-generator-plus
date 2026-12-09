@@ -13,6 +13,8 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ModelFormatRule;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import io.github.mridang.codegen.generators.model.TypeNode.Wire;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -109,6 +111,9 @@ public final class PythonModelDescriptor {
             .list("List[{0}]")
             .set("Set[{0}]")
             .map("Dict[str, {0}]")
+            // A 32-bit integer field is bounded by pydantic's Field arguments, since StrictInt alone
+            // accepts any Python int.
+            .fieldAnnotation(ScalarKind.INT32, Wire.JSON_NUMBER, "ge=-2147483648, le=2147483647")
             .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
             .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
@@ -157,6 +162,9 @@ public final class PythonModelDescriptor {
             .defaultRules(true, true, false)
             .inlineEnumsNamedByOwner(true)
             .refSiblingEnumDefaultIsMember(true)
+            .inlineEnumArrays(true)
+            .lazyDefaults(true)
+            .declaredVariantOrder(true)
             // Model-only types. A string with format decimal is DecimalStr, which reads only a
             // string and writes plain notation. format: byte (and contentEncoding: base64) carries
             // base64 on the wire: the package's Base64Bytes decodes and encodes it, where plain bytes
@@ -173,6 +181,8 @@ public final class PythonModelDescriptor {
             .packageDefault("openapi_client")
             .layout("{packageName}/models", "{Name}.py")
             .modelImport("from {package}.{file} import {Name}")
+            // A date or date-time default is parsed through the datetime module.
+            .imports(ModelDescriptor.ImportRole.DATE_DEFAULT, List.of("import datetime"))
             .importFor("date", "from datetime import date")
             // Emitted module-qualified (datetime.time, datetime.timedelta), so the module itself is
             // imported: a from-import would bind the bare name and leave datetime.time unresolved.

@@ -4207,6 +4207,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         addEnumRoleImports(result);
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
+            keepDeclaredVariantOrder(model);
             applyResolvedEnumLiterals(model);
             recordReferencedEnumKinds(model);
             // Gap AX.1: propagate unevaluatedProperties:false flag onto the
@@ -4824,12 +4825,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     protected String getEnumDefaultValue(String defaultValue, String dataType) {
+        final String matched = super.getEnumDefaultValue(defaultValue, dataType);
         final ModelDescriptor descriptor = modelDescriptor();
-        if (descriptor != null && dataType != null
+        if (matched.equals(defaultValue) && !isQuotedLiteral(defaultValue) && descriptor != null && dataType != null
                 && dataType.equals(descriptor.scalarText(TypeNode.ScalarKind.STRING))) {
             return toEnumValue(defaultValue, "String");
         }
-        return super.getEnumDefaultValue(defaultValue, dataType);
+        return matched;
     }
 
     /**
@@ -5110,6 +5112,112 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             keepStringForUriSubformats(property, descriptor.scalarText(TypeNode.ScalarKind.STRING));
             applyModelFormats(descriptor, property);
         }
+        if (descriptor != null) {
+            if (descriptor.inlineEnumArrays()) {
+                typeInlineEnumArray(descriptor, model, property);
+            }
+            if (descriptor.lazyDefaults() && buildsDefaultValue(descriptor, property)) {
+                property.vendorExtensions.put("defaultFactory", true);
+            }
+            if (writesNull(property)) {
+                model.vendorExtensions.put("hasRequiredNullable", true);
+            }
+        }
+    }
+
+    /**
+     * Puts a union's variants in the order its {@code oneOf} or {@code anyOf} declares them (a variant
+     * the composed schemas do not list keeps its place after them), when the language declares it, so
+     * the order a template prints is the declared one and not the order the parser's set has.
+     */
+    private void keepDeclaredVariantOrder(final CodegenModel model) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || !descriptor.declaredVariantOrder() || model == null
+                || model.getComposedSchemas() == null) {
+            return;
+        }
+        if (model.oneOf != null) {
+            model.oneOf = inDeclaredOrder(model.oneOf, model.getComposedSchemas().getOneOf());
+        }
+        if (model.anyOf != null) {
+            model.anyOf = inDeclaredOrder(model.anyOf, model.getComposedSchemas().getAnyOf());
+        }
+    }
+
+    private static Set<String> inDeclaredOrder(
+            final Set<String> names, @Nullable final List<CodegenProperty> declared) {
+        if (declared == null || names.isEmpty()) {
+            return names;
+        }
+        final Set<String> ordered = new LinkedHashSet<>();
+        for (final CodegenProperty variant : declared) {
+            if (names.contains(variant.dataType)) {
+                ordered.add(variant.dataType);
+            }
+        }
+        ordered.addAll(names);
+        return ordered;
+    }
+
+    /**
+     * Marks an enum property for its own enum class and, for an array of an inline enum, types the
+     * array as a list (or set) of the model's enum class, which is no enum itself, so its field is
+     * the container one.
+     */
+    private void typeInlineEnumArray(
+            final ModelDescriptor descriptor, final CodegenModel model, final CodegenProperty property) {
+        if (!property.isEnum) {
+            return;
+        }
+        property.vendorExtensions.put("enumClass", true);
+        model.hasEnums = true;
+        final CodegenProperty items = property.items;
+        if (!property.isContainer || items == null || items.allowableValues == null
+                || property.enumName == null) {
+            return;
+        }
+        if (property.allowableValues == null) {
+            property.allowableValues = items.allowableValues;
+        }
+        property.isEnum = false;
+        items.isEnum = false;
+        final String setPattern = descriptor.setPattern();
+        final boolean unique = setPattern != null && property.dataType != null
+                && property.dataType.startsWith(setPattern.substring(0, setPattern.indexOf("{0}")));
+        final String outerPattern = unique && setPattern != null ? setPattern : descriptor.listPattern();
+        property.dataType = inlineEnumArrayType(
+                property,
+                model.classname + property.enumName,
+                t -> ModelDescriptor.fill(outerPattern, t),
+                t -> ModelDescriptor.fill(descriptor.listPattern(), t));
+    }
+
+    /** Whether a property's default builds a value: a container, a union or a date. */
+    private static boolean buildsDefaultValue(final ModelDescriptor descriptor, final CodegenProperty property) {
+        if (property.defaultValue == null) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(property.vendorExtensions.get("containerDefault"))
+                || Boolean.TRUE.equals(property.vendorExtensions.get("unionDefault"))) {
+            return true;
+        }
+        return buildsDateDefault(descriptor, property);
+    }
+
+    /** Whether a property's default is written with the descriptor's date or date-time form. */
+    private static boolean buildsDateDefault(final ModelDescriptor descriptor, final CodegenProperty property) {
+        if (property.defaultValue == null) {
+            return false;
+        }
+        for (final ModelDescriptor.DefaultForm form : List.of(
+                ModelDescriptor.DefaultForm.DATE, ModelDescriptor.DefaultForm.DATE_TIME)) {
+            final String pattern = descriptor.defaultForm(form);
+            if (pattern != null && pattern.indexOf("{0}") > 0
+                    && property.defaultValue.startsWith(pattern.substring(0, pattern.indexOf("{0}")))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -13578,6 +13686,32 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Imports the module a date or date-time default is parsed through (the descriptor's
+     * {@code DATE_DEFAULT} imports) into a model that has such a default, after the pass that turns
+     * every import into a model import.
+     */
+    private void importDateDefaultModules(final Map<String, ModelsMap> models) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || descriptor.imports(ModelDescriptor.ImportRole.DATE_DEFAULT).isEmpty()) {
+            return;
+        }
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.vars == null) {
+                    continue;
+                }
+                for (final CodegenProperty prop : model.vars) {
+                    if (buildsDateDefault(descriptor, prop)) {
+                        model.imports.addAll(descriptor.imports(ModelDescriptor.ImportRole.DATE_DEFAULT));
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Wires discriminator-to-subtype parent links (Gap 20), builds
      * fully-qualified model imports (Gap 24), removes the
      * discriminator property from child struct field lists (Gap 25),
@@ -13730,6 +13864,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
+        importDateDefaultModules(result);
         return result;
     }
 

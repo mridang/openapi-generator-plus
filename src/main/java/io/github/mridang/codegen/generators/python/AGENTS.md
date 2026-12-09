@@ -13,24 +13,35 @@ This generator emits a Python client package: pydantic v2 models, an `async` ope
 
 ## Model descriptor
 
-The shared model generator makes the model decisions for Python. `BetterPythonCodegen` calls `useModelDescriptor(PythonModelDescriptor.DESCRIPTOR)`, and the shared hooks in `AbstractBetterCodegen` read the descriptor. Add a model decision to the descriptor, not to `BetterPythonCodegen`. If the descriptor cannot say it, add a general field to `ModelDescriptor` with a test, and keep the Python class free of the override.
+The shared model generator makes the model decisions for Python. `BetterPythonCodegen` declares `PythonModelDescriptor.DESCRIPTOR` through `modelDescriptor()`, `AbstractBetterCodegen.attachDecidedModels` runs the shared pipeline (resolver, decisions, renderer) during generation and puts the `DecidedModel` at `vendorExtensions.decided` on each model and field, and the shared hooks in `AbstractBetterCodegen` read the descriptor. Add a model decision to the descriptor, not to `BetterPythonCodegen`. If the descriptor cannot say it, add a general field to `ModelDescriptor` with a test, and keep the Python class free of the override.
 
-These decisions read the descriptor:
+These decisions read the descriptor, and the Python class holds none of them:
 
 - Names: field, enum member and file casing, reserved words, the `_` suffix and `n` digit prefix, the `BaseModel` members, the class-scope names and the SDK's own type names.
 - Types: the type mappings, primitives, numeric types, scalar texts, the `List`, `Set` and `Dict` patterns, and the model import line.
-- Defaults: `None`, `True` and `False`, the string, decimal, date and date-time literals, and the list, set, map, model, union and enum-member default forms.
-- Enums: the raw type per enum kind and the base clause (`str, Enum`) that the model template prints through `enumBaseClause`.
-- Model-only types: `DecimalStr`, `Base64Bytes`, `OffsetDateTime`, `TimeOfDay` and `PasswordStr`, each with its replacement rule. The uri-reference guard and the declared order of union variants are shared too.
-- Variants of a discriminated union carry their tag as a default.
+- Defaults: `None`, `True` and `False`, single-quoted strings with Python escapes, decimal, float, date and date-time literals, the list, set, map, model, union and enum-member forms, a default beside a `$ref` to an enum (`refSiblingEnumDefaultIsMember`), the lazy `default_factory` for a default that builds a value (`lazyDefaults`), and the `import datetime` that a date default needs (`DATE_DEFAULT`).
+- Enums: the raw type per enum kind and the base clause (`str, Enum`) that the model template prints through `enumBaseClause`; an array of an inline enum is a list or set of the owner's enum class (`inlineEnumArrays`).
+- Model-only types: `DecimalStr`, `Base64Bytes`, `OffsetDateTime`, `TimeOfDay` and `PasswordStr`, each with its replacement rule.
+- Unions: variants keep their declared order (`declaredVariantOrder`), a union default wraps its variant in the union class, and a variant of a discriminated union defaults its tag, as an enum member when the tag is an enum.
+- Field arguments: the 32-bit integer bounds are the descriptor's field annotation for `int32`, printed from `decided.annotationLines`.
+- Required-nullable fields are written as an explicit null: the shared `writesNull` flag.
+
+What the templates read from the decided tree: the int32 bounds of a field. What they still read from the legacy `CodegenModel`, because the shared tree does not yet decide it the way the generated modules need: the printed type text of a field and of a union variant (the shared resolver names an inline enum or an inline object after its holder, where the legacy models are `<Model><Field>Enum` and de-duplicated shared inline models, and it has no scalar kind for `type: number` without a format, `format: ipv4`, `ipv6` and `password`), and the container, model and union defaults, which the shared base builds from the descriptor forms. Each of these is a gap in the shared generator, not a Python rule.
 
 These decisions stay in `BetterPythonCodegen`, with the reason:
 
-- `discriminatorDefaultFor`: it matches an enum member only by a double-quoted wire value, and a Python string member is single-quoted. So a string-enum tag gets no default today. The shared lookup matches it and changes the svix output. That is a defect fix for a later step, not part of a byte-identical migration.
-- `toDefaultValue`, `toContainerDefaultValue` and `fixEnumDefaultValue`: they branch on Python schema shapes (a `datetime.` prefix, a decimal list, a nullable default) that the shared default forms do not cover yet.
-- `postProcessModelProperty`: it keeps the `default_factory` flag (D225) and the explicit-null serializer flag (S5, D222). Both are template wiring and not a type or name decision.
-- `typeInlineEnumArray`, `postProcessAllModels`, `toModelName` and `quoteEnumValue`: inline enum arrays, the recursive and union bookkeeping, the model-name collision rule and single-quoted enum values still depend on Python-only state.
-- Nullability, derives, boxing and the union form beyond the variant order: not migrated in this step.
+- `toModelName`, `toVarName`'s model-name collision rule and `quoteEnumValue`: Python-only name state that the shared name pipeline does not carry yet.
+- `getFileContentFixups`, `rewriteImportBlock` and the import helpers: they format import blocks (isort order, `__future__` first), which is formatting.
+- The model template's pydantic mechanics (`model_config`, `model_validator`, `field_validator`, `model_serializer`, `__hash__` through `hash_model`, the `additional_properties` capture and the `_route_to_subtype` dispatch): they are the generated runtime of the base model and not a decision about a model's shape. The shared generator decides that a model is hashable and equal by derive; the class body is how pydantic spells it.
+
+## Differences from before the shared generator
+
+Classified per the refactor rules; each is intended and harmless, and none changes the approach (decorators, docs style, structure, base model).
+
+- A string default or enum member that names an enum is `Type.MEMBER` where it was `Type('wire')` (a default beside a `$ref` to an enum, and a union of enums): the member form is the one an inline enum default already used.
+- A `required` discriminator tag on a variant whose tag is an enum now defaults to its own enum member. Before, a single-quoted string enum never matched, so the field stayed required and a caller had to pass the tag.
+- The int32 bounds (`ge=-2147483648, le=2147483647`) apply only to a field whose format is `int32`. A `uint16`, `uint32` or `uint64` field carried the int32 bounds before, which rejected valid values.
+- A schema named like a generator type key (`DateTime`) gets its model file; the stock generator skipped it because the date-time type has an import mapping.
 
 ## Layout
 
