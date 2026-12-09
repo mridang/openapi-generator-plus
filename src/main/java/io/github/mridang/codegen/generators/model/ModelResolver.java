@@ -174,7 +174,13 @@ public final class ModelResolver {
             fields.add(field(id, e.getKey(), e.getValue(), required.contains(e.getKey())));
         }
         return new ObjectModel(id, s.getDescription(), fields, additionalProperties(id, s), null, discriminatorOf(s),
-                composedNames(s), refWires(s));
+                composedNames(s), refWires(s), isTuple(s));
+    }
+
+    /** True for a schema the generator rewrote from a {@code prefixItems} array. */
+    private static boolean isTuple(Schema<?> s) {
+        return s.getExtensions() != null
+                && Boolean.TRUE.equals(s.getExtensions().get(io.github.mridang.codegen.rules.NormalizePrefixItemsRule.X_TUPLE));
     }
 
     /** The wire names the {@code $ref} members of an allOf schema contribute. */
@@ -365,11 +371,16 @@ public final class ModelResolver {
 
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = admitsNull(ps);
+        boolean nullable = admitsNull(ps) || isAny(type);
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
                 ps.getDescription());
+    }
+
+    /** True for the type of a schema that says nothing: any JSON value, null included, is valid. */
+    private static boolean isAny(TypeNode type) {
+        return type instanceof TypeNode.Scalar && ((TypeNode.Scalar) type).kind() == TypeNode.ScalarKind.ANY;
     }
 
     @Nullable
@@ -445,7 +456,9 @@ public final class ModelResolver {
      * The one schema a schema wraps, or null. The parser writes a {@code $ref} with a sibling
      * keyword (a description, a default) as an {@code allOf} of that one reference, and a nullable
      * schema as a union of one schema and the null type; neither adds a property, so the schema is the
-     * wrapped one and no model of its own.
+     * wrapped one and no model of its own. An enum that narrows the one referenced schema (a
+     * single-value {@code enum} beside the {@code allOf} of an enum model, as a discriminator
+     * constant) names the referenced model too: the field is typed as the model it narrows.
      */
     @Nullable
     private static Schema<?> onlyRef(Schema<?> s) {
@@ -454,8 +467,10 @@ public final class ModelResolver {
                 && s.getType() == null && (s.getProperties() == null || s.getProperties().isEmpty())) {
             return alts.get(0);
         }
+        boolean narrowedEnum = isEnum(s) && s.getAllOf() != null && s.getAllOf().size() == 1;
         if (s.getAllOf() == null || s.getAllOf().size() != 1 || s.getAllOf().get(0).get$ref() == null
-                || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf()) || isEnum(s) || s.getType() != null
+                || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf()) || (isEnum(s) && !narrowedEnum)
+                || (s.getType() != null && !narrowedEnum)
                 || (s.getProperties() != null && !s.getProperties().isEmpty())
                 || s.getAdditionalProperties() instanceof Schema) {
             return null;
@@ -470,7 +485,8 @@ public final class ModelResolver {
         String format = s.getFormat();
         switch (type) {
             case "string":
-                return scalar(stringKind(format), TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
+                return scalar(stringKind(format), TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED)
+                        .withFormat(format);
             case "integer":
                 if ("int32".equals(format)) {
                     return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
@@ -483,7 +499,7 @@ public final class ModelResolver {
                         declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
             case "number":
                 return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER,
-                        format == null ? TypeNode.Origin.UNFORMATTED_NUMBER : TypeNode.Origin.DECLARED);
+                        isKnownNumberFormat(format) ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_NUMBER);
             case "boolean":
                 return scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
             default:
@@ -521,6 +537,15 @@ public final class ModelResolver {
             return TypeNode.ScalarKind.BYTES;
         }
         return TypeNode.ScalarKind.STRING;
+    }
+
+    /**
+     * True for a number format the model knows ({@code float}, {@code double}, {@code decimal}). Any
+     * other format ({@code unixtime}, a vendor's own) says nothing the model can use, so the number is
+     * as unformatted as one with no format.
+     */
+    private static boolean isKnownNumberFormat(@Nullable String format) {
+        return "float".equals(format) || "double".equals(format) || "decimal".equals(format);
     }
 
     /**

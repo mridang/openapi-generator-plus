@@ -14,6 +14,7 @@ public final class ObjectModel extends Model {
     private final List<Field> fields;
     private final List<String> composedNames;
     private final Set<String> inheritedWires;
+    private final boolean tuple;
     @Nullable
     private final TypeNode additionalProperties;
     @Nullable
@@ -39,7 +40,18 @@ public final class ObjectModel extends Model {
     public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
             @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
             List<String> composedNames, Set<String> inheritedWires) {
+        this(id, doc, fields, additionalProperties, parent, discriminator, composedNames, inheritedWires, false);
+    }
+
+    /**
+     * An object model that may be a tuple: its fields are the items of a {@code prefixItems} array,
+     * in order, and it is written as a JSON array of exactly that many items.
+     */
+    public ObjectModel(ModelId id, @Nullable String doc, List<Field> fields,
+            @Nullable TypeNode additionalProperties, @Nullable ModelId parent, @Nullable String discriminator,
+            List<String> composedNames, Set<String> inheritedWires, boolean tuple) {
         super(id, doc);
+        this.tuple = tuple;
         this.inheritedWires = Collections.unmodifiableSet(new LinkedHashSet<>(inheritedWires));
         this.composedNames = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(composedNames)));
         this.fields = Collections.unmodifiableList(new ArrayList<>(Objects.requireNonNull(fields, "fields")));
@@ -64,6 +76,11 @@ public final class ObjectModel extends Model {
     /** The wire names of the fields that an allOf model takes from its {@code $ref} members. */
     public Set<String> inheritedWires() {
         return inheritedWires;
+    }
+
+    /** True when the model is a tuple: its fields are positional items and it is written as a JSON array. */
+    public boolean tuple() {
+        return tuple;
     }
 
     /** The type of additional properties, or null when none are declared. */

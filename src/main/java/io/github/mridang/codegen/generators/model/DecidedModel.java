@@ -124,11 +124,18 @@ public final class DecidedModel {
         private final List<String> annotationLines;
         private final Presence presence;
         private final boolean inherited;
+        private final String wireKey;
+        private final String decode;
+        private final String encode;
 
         Field(String name, String wireName, String typeText, String valueTypeText, String marker,
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
-                List<String> annotationLines, Presence presence, boolean inherited) {
+                List<String> annotationLines, Presence presence, boolean inherited, String wireKey,
+                String decode, String encode) {
+            this.wireKey = wireKey;
+            this.decode = decode;
+            this.encode = encode;
             this.presence = presence;
             this.inherited = inherited;
             this.name = name;
@@ -217,6 +224,27 @@ public final class DecidedModel {
             return presence == Presence.REQUIRED;
         }
 
+        /** The wire name written as a literal of the language, quotes included. */
+        public String wireKey() {
+            return wireKey;
+        }
+
+        /**
+         * The expression that reads the field from the decoded JSON object {@code json}: the field's
+         * type for a required field, an absent or null value for any other. Empty without a codec.
+         */
+        public String decode() {
+            return decode;
+        }
+
+        /**
+         * The expression that writes the field as its JSON value, reading the held value as the field
+         * name (with the language's non-null assertion when the field may be null). Empty without a codec.
+         */
+        public String encode() {
+            return encode;
+        }
+
         /** True when the parent of the model declares the field, so the model passes it on. */
         public boolean inherited() {
             return inherited;
@@ -258,8 +286,11 @@ public final class DecidedModel {
         @Nullable
         private final String discriminatorValue;
         private final String typeText;
+        private final String decode;
 
-        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText) {
+        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText,
+                String decode) {
+            this.decode = decode;
             this.name = name;
             this.wireName = wireName;
             this.discriminatorValue = discriminatorValue;
@@ -282,6 +313,11 @@ public final class DecidedModel {
 
         public String typeText() {
             return typeText;
+        }
+
+        /** The expression that reads the variant from the JSON value {@code json}. Empty without a codec. */
+        public String decode() {
+            return decode;
         }
     }
 
@@ -308,12 +344,16 @@ public final class DecidedModel {
     private final List<Variant> variants;
     @Nullable
     private final String rawType;
+    private final boolean tuple;
+    private final String tupleCodec;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
             boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
-            List<Variant> variants, @Nullable String rawType) {
+            List<Variant> variants, @Nullable String rawType, boolean tuple, String tupleCodec) {
+        this.tuple = tuple;
+        this.tupleCodec = tupleCodec;
         this.id = Objects.requireNonNull(id, "id");
         this.kind = kind;
         this.typeName = typeName;
@@ -341,6 +381,16 @@ public final class DecidedModel {
     @Nullable
     public String rawType() {
         return rawType;
+    }
+
+    /** True when the model is a tuple: positional items, written as a JSON array. */
+    public boolean tuple() {
+        return tuple;
+    }
+
+    /** The base name of the functions that read and write a tuple; empty for any other model. */
+    public String tupleCodec() {
+        return tupleCodec;
     }
 
     public ModelId id() {

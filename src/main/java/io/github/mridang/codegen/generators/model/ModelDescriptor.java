@@ -181,6 +181,110 @@ public final class ModelDescriptor {
     }
 
     /**
+     * The place of one pattern of the wire codec: how a model field is read from and written to its
+     * JSON value. A decode pattern takes the expression of the JSON value as {@code {0}} unless it
+     * says otherwise; every encode pattern takes the expression of the held value as {@code {0}}.
+     */
+    public enum CodecRole {
+        /** Reads an enum from its raw value: {@code {0}} the type, {@code {1}} the value, {@code {2}} the raw type. */
+        ENUM_DECODE,
+        /** Reads an object model from a JSON object: {@code {0}} the type, {@code {1}} the value. */
+        OBJECT_DECODE,
+        /** Reads a union from any JSON value: {@code {0}} the type, {@code {1}} the value. */
+        UNION_DECODE,
+        /** Reads a tuple from a JSON array: {@code {0}} the codec name, {@code {1}} the value. */
+        TUPLE_DECODE,
+        /** Reads a list: {@code {0}} the value, {@code {1}} the element decoder. */
+        LIST_DECODE,
+        /** Reads a list that is the element of a container, and so already has its type: same parts. */
+        NESTED_LIST_DECODE,
+        /** Turns the decoded list into a set: {@code {0}} the list. */
+        SET_CONVERT,
+        /** Reads a map: {@code {0}} the value, {@code {1}} the element decoder. */
+        MAP_DECODE,
+        /** Reads a map that is the element of a container: same parts. */
+        NESTED_MAP_DECODE,
+        /** Reads a map of values that need no decoding: {@code {0}} the value, {@code {1}} the value type. */
+        CAST_MAP_DECODE,
+        /** The decoder of one element: {@code {0}} the variable, {@code {1}} the decoded expression. */
+        ELEMENT,
+        /** Reads an optional value: {@code {0}} the value, {@code {1}} the decoded expression when it is set. */
+        NULLABLE_GUARD,
+        /** Reads a scalar that has no decoder: {@code {0}} the value, {@code {2}} the type. */
+        CAST,
+        /** Reads an optional scalar that has no decoder: {@code {0}} the value, {@code {2}} the type. */
+        OPTIONAL_CAST,
+        /** What follows the name of a field that may be null once it is known to be set ({@code !}). */
+        NON_NULL_SUFFIX,
+        /** Writes a model, an enum or a union: {@code {0}} the held value. */
+        REF_ENCODE,
+        /** Writes a tuple: {@code {0}} the codec name, {@code {1}} the held value. */
+        TUPLE_ENCODE,
+        /** Writes a list: {@code {0}} the held list, {@code {1}} the element encoder, {@code {2}} the variable. */
+        LIST_ENCODE,
+        /** Writes a list whose elements are written as they are: {@code {0}} the held list. */
+        PLAIN_LIST_ENCODE,
+        /** Writes a map: {@code {0}} the held map, {@code {1}} the value encoder, {@code {2}} the variable. */
+        MAP_ENCODE,
+        /** Writes a container of any depth: {@code {0}} the held value. */
+        WIRE_JSON
+    }
+
+    /**
+     * How a scalar is read and written. {@code decode} takes the JSON value ({@code {0}}), the quoted
+     * wire name ({@code {1}}) and the type ({@code {2}}). {@code fieldDecode} and
+     * {@code fieldDecodeNullable} replace {@code decode} where a whole field is read, for a decoder
+     * that needs the wire name; {@code decodeNullable} replaces the guard around {@code decode} for an
+     * optional value. {@code encode} takes the held value as {@code {0}}.
+     */
+    public static final class ScalarCodec {
+        @Nullable
+        private final String decode;
+        @Nullable
+        private final String decodeNullable;
+        @Nullable
+        private final String fieldDecode;
+        @Nullable
+        private final String fieldDecodeNullable;
+        @Nullable
+        private final String encode;
+
+        ScalarCodec(@Nullable String decode, @Nullable String decodeNullable, @Nullable String fieldDecode,
+                @Nullable String fieldDecodeNullable, @Nullable String encode) {
+            this.decode = decode;
+            this.decodeNullable = decodeNullable;
+            this.fieldDecode = fieldDecode;
+            this.fieldDecodeNullable = fieldDecodeNullable;
+            this.encode = encode;
+        }
+
+        @Nullable
+        public String decode() {
+            return decode;
+        }
+
+        @Nullable
+        public String decodeNullable() {
+            return decodeNullable;
+        }
+
+        @Nullable
+        public String fieldDecode() {
+            return fieldDecode;
+        }
+
+        @Nullable
+        public String fieldDecodeNullable() {
+            return fieldDecodeNullable;
+        }
+
+        @Nullable
+        public String encode() {
+            return encode;
+        }
+    }
+
+    /**
      * How the language's derived equality fails a scalar kind, so the generator writes an explicit
      * comparison for a field that holds it: {@code IDENTITY} compares by reference (an array), so the
      * field is compared by content; {@code NUMERIC} compares by representation (a decimal's scale), so
@@ -377,6 +481,8 @@ public final class ModelDescriptor {
     private final String emptyEnumMember;
     private final boolean casesNumericMembers;
     private final boolean variantsNamedByType;
+    private final Map<CodecRole, String> codecPatterns;
+    private final Map<String, ScalarCodec> scalarCodecs;
     private final boolean reservedFieldsIgnoreCase;
     @Nullable
     private final String qualifiedReference;
@@ -532,6 +638,8 @@ public final class ModelDescriptor {
         this.emptyEnumMember = b.emptyEnumMember;
         this.casesNumericMembers = b.casesNumericMembers;
         this.variantsNamedByType = b.variantsNamedByType;
+        this.codecPatterns = Collections.unmodifiableMap(new EnumMap<>(b.codecPatterns));
+        this.scalarCodecs = Collections.unmodifiableMap(new LinkedHashMap<>(b.scalarCodecs));
         this.reservedFieldsIgnoreCase = b.reservedFieldsIgnoreCase;
         this.qualifiedReference = b.qualifiedReference;
         this.arrayTemplate = b.arrayTemplate;
@@ -945,6 +1053,23 @@ public final class ModelDescriptor {
      */
     public boolean variantsNamedByType() {
         return variantsNamedByType;
+    }
+
+    /** The pattern of a wire codec role, or null when the language declares none. */
+    @Nullable
+    public String codec(CodecRole role) {
+        return codecPatterns.get(role);
+    }
+
+    /** The codec of a scalar, by its key ({@link io.github.mridang.codegen.generators.model.ModelCodec#scalarKey}), or null. */
+    @Nullable
+    public ScalarCodec scalarCodec(String key) {
+        return scalarCodecs.get(key);
+    }
+
+    /** True when the language declares a wire codec, so the shared generator decides how fields are read and written. */
+    public boolean hasCodec() {
+        return !codecPatterns.isEmpty();
     }
 
     /**
@@ -1672,6 +1797,8 @@ public final class ModelDescriptor {
         private String emptyEnumMember = "EMPTY";
         private boolean casesNumericMembers;
         private boolean variantsNamedByType;
+        private final Map<CodecRole, String> codecPatterns = new EnumMap<>(CodecRole.class);
+        private final Map<String, ScalarCodec> scalarCodecs = new LinkedHashMap<>();
         private boolean reservedFieldsIgnoreCase;
         @Nullable
         private String qualifiedReference;
@@ -2013,6 +2140,29 @@ public final class ModelDescriptor {
 
         public Builder reservedFieldsIgnoreCase(boolean ignoreCase) {
             this.reservedFieldsIgnoreCase = ignoreCase;
+            return this;
+        }
+
+        /** Declares one pattern of the wire codec. */
+        public Builder codec(CodecRole role, String pattern) {
+            this.codecPatterns.put(role, pattern);
+            return this;
+        }
+
+        /**
+         * Declares how one scalar is read and written, by key: a scalar kind name ({@code DATE_TIME}),
+         * {@code DECIMAL_NUMBER} or {@code DECIMAL_STRING} for a decimal by its wire form, or a string
+         * format ({@code ipv4}). A null decode is a value read with a plain cast.
+         */
+        public Builder scalarCodec(String key, @Nullable String decode, @Nullable String encode) {
+            return scalarCodec(key, decode, null, null, null, encode);
+        }
+
+        /** As {@link #scalarCodec(String, String, String)}, with the readers of an optional and of a whole field. */
+        public Builder scalarCodec(String key, @Nullable String decode, @Nullable String decodeNullable,
+                @Nullable String fieldDecode, @Nullable String fieldDecodeNullable, @Nullable String encode) {
+            this.scalarCodecs.put(key, new ScalarCodec(decode, decodeNullable, fieldDecode,
+                    fieldDecodeNullable, encode));
             return this;
         }
 

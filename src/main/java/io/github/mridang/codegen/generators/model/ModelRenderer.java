@@ -27,16 +27,18 @@ public final class ModelRenderer {
 
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
+    private final ModelCodec codec;
 
-    private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor) {
+    private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor) {
         this.decisions = decisions;
         this.descriptor = descriptor;
+        this.codec = new ModelCodec(graph, decisions, descriptor, this::typeText, this::rawTypeText);
     }
 
     /** Renders every model of {@code graph}, in canonical id order. */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor) {
-        ModelRenderer r = new ModelRenderer(decisions, descriptor);
+        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor);
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
@@ -94,14 +96,18 @@ public final class ModelRenderer {
                 String type = boxedText(typeText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
                 printed.add(type);
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
-                        v.discriminatorValue(), type));
+                        v.discriminatorValue(), type,
+                        descriptor.hasCodec() ? codec.decodeValue(v.type(), "json") : ""));
             }
         }
         String fileName = decisions.fileName(id);
         String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
         return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
                 m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
-                decisions.hashable(id), imports(printed), fields, members, variants, rawType);
+                decisions.hashable(id), imports(printed), fields, members, variants, rawType,
+                m instanceof ObjectModel && ((ObjectModel) m).tuple(),
+                m instanceof ObjectModel && ((ObjectModel) m).tuple() && descriptor.hasCodec()
+                        ? codec.tupleCodecName(id) : "");
     }
 
     /** The descriptor's enum raw type text for a raw kind: its own, otherwise the scalar's. */
@@ -152,9 +158,19 @@ public final class ModelRenderer {
         }
         FieldCell cell = descriptor.fieldCell(presenceOf(f));
         String name = decisions.fieldName(owner, index);
+        String wireKey = descriptor.stringLiteral(f.wireName());
+        String decode = "";
+        String encode = "";
+        if (descriptor.hasCodec()) {
+            boolean required = f.presence() == Presence.REQUIRED;
+            decode = codec.decodeField(wireKey, codec.valueOf(wireKey), f.type(), required);
+            String assertion = descriptor.codec(ModelDescriptor.CodecRole.NON_NULL_SUFFIX);
+            encode = codec.encodeField(name, required || assertion == null ? name : name + assertion, f.type());
+        }
         return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f), annotationLines(f.type()), f.presence(), inherited);
+                equality(name, f), annotationLines(f.type()), f.presence(), inherited, wireKey,
+                decode, encode);
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */

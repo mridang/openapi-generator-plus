@@ -751,7 +751,7 @@ class BetterDartCodegenTest {
     assertThat(listing).doesNotContain("data.map((e) => e.toJson())");
     assertThat(listing).doesNotContain("extra?.map((e) => e.toJson())");
     assertThat(listing).contains("wireJson(data)");
-    assertThat(listing).contains("wireJson(extra)");
+    assertThat(listing).contains("wireJson(extra!)");
   }
 
   @Test

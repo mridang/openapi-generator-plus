@@ -119,8 +119,15 @@ public abstract class TypeNode {
         private final ScalarKind kind;
         private final Origin origin;
         private final Wire wire;
+        @javax.annotation.Nullable
+        private final String format;
 
         private Scalar(ScalarKind kind, Origin origin, Wire wire) {
+            this(kind, origin, wire, null);
+        }
+
+        private Scalar(ScalarKind kind, Origin origin, Wire wire, @javax.annotation.Nullable String format) {
+            this.format = format;
             this.kind = Objects.requireNonNull(kind, "kind");
             this.origin = Objects.requireNonNull(origin, "origin");
             this.wire = Objects.requireNonNull(wire, "wire");
@@ -142,6 +149,21 @@ public abstract class TypeNode {
 
         public ScalarKind kind() {
             return kind;
+        }
+
+        /**
+         * The schema's {@code format} when the kind does not say it ({@code ipv4}, {@code email}), or
+         * null. It is a note for the language's codec and no part of the node's identity: two scalars
+         * of one kind, origin and wire are equal whatever their format.
+         */
+        @javax.annotation.Nullable
+        public String format() {
+            return format;
+        }
+
+        /** The same scalar noting {@code format}. */
+        public Scalar withFormat(@javax.annotation.Nullable String format) {
+            return new Scalar(kind, origin, wire, format);
         }
 
         public Origin origin() {

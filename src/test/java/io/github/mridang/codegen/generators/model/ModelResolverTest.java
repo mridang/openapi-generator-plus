@@ -326,6 +326,36 @@ class ModelResolverTest {
     }
 
     @Test
+    void anEnumThatNarrowsTheOneReferencedEnumIsTypedAsThatEnum() {
+        Map<String, Schema<?>> c = components();
+        c.put("Kind", enumOf("a", "b"));
+        Schema<Object> narrowed = new Schema<>();
+        narrowed.setType("string");
+        narrowed.setEnum(Arrays.<Object>asList("a"));
+        narrowed.setAllOf(Arrays.asList(ref("Kind")));
+        c.put("Pet", object(props("kind", narrowed)));
+        assertEquals(new TypeNode.Ref(ModelId.of("Kind")), field(objectAt(ModelResolver.resolve(c), "Pet"), "kind").type());
+    }
+
+    @Test
+    void aRequiredFieldOfAnySchemaAdmitsNull() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("content", new Schema<Object>()), "content"));
+        assertEquals(Presence.REQUIRED_NULLABLE,
+                field(objectAt(ModelResolver.resolve(c), "Pet"), "content").presence());
+    }
+
+    @Test
+    void aNumberWithAnUnknownFormatIsAsUnformattedAsOneWithNone() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> unix = primitive("number", "unixtime");
+        c.put("Pet", object(props("at", unix)));
+        TypeNode.Scalar at = assertInstanceOf(TypeNode.Scalar.class,
+                field(objectAt(ModelResolver.resolve(c), "Pet"), "at").type());
+        assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, at.origin());
+    }
+
+    @Test
     void recursiveReferenceTerminatesWithASelfEdge() {
         Map<String, Schema<?>> c = components();
         c.put("Node", object(props("child", ref("Node"))));
