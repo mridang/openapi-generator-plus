@@ -3063,7 +3063,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final String escaped = escapeStringDefault(String.valueOf(value));
             final String uri = "uri".equals(unaliased.getFormat())
                     ? defaultForm(ModelDescriptor.DefaultForm.URI, escaped) : null;
-            return uri != null ? uri : descriptor.stringLiteral(String.valueOf(value));
+            if (uri != null) {
+                return uri;
+            }
+            final String formatted = descriptor.stringFormatDefault(unaliased.getFormat());
+            return formatted != null ? formatted.replace("{0}", escaped) : descriptor.stringLiteral(String.valueOf(value));
         }
         if (ModelUtils.isLongSchema(unaliased)) {
             // An unformatted integer keeps the 32-bit literal when the language types it apart (#270).
@@ -14316,6 +14320,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final boolean resort = sortVarsByDefaultValue();
                     for (final CodegenDiscriminator.MappedModel mapped :
                             model.discriminator.getMappedModels()) {
+                        /* A schema that composes a discriminated oneOf through allOf is a descendant in
+                         * the generator's mapping, but it is not one of the union's variants, so the
+                         * union's discriminator values are not its own. */
+                        if (!model.oneOf.isEmpty() && !model.oneOf.contains(mapped.getModelName())) {
+                            continue;
+                        }
                         setDiscriminatorDefaultOnChild(
                                 result,
                                 mapped.getModelName(),
@@ -14676,7 +14686,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final Set<String> known = new TreeSet<>();
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
-                known.add(modelMap.getModel().classname);
+                /* A scalar alias is written to no file, so no file can import it; a property that
+                 * only shares its name (Item, Status) must not be taken for a use of it. */
+                if (!modelMap.getModel().isAlias) {
+                    known.add(modelMap.getModel().classname);
+                }
             }
         }
         modelImportPaths = modelImportPathTable(known, result);

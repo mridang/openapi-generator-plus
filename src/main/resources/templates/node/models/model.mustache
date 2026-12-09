@@ -77,10 +77,10 @@ export type {{classname}} = (typeof {{classname}})[keyof typeof {{classname}}];
 {{/description}}
 {{/isDeprecated}}
 {{^wrapsOneOf}}
-export type {{classname}} = {{#oneOf}}{{{.}}}{{^-last}} | {{/-last}}{{/oneOf}};
+export type {{classname}} = {{#vendorExtensions.oneOfTypes}}{{{.}}}{{^-last}} | {{/-last}}{{/vendorExtensions.oneOfTypes}};
 /* The variants of this union, read by the serializer when another variant names this alias (a
  * recursive map value). A type alias has no class to decode into, so it carries no decoder. */
-export const {{classname}}Variants: readonly string[] = [{{#oneOf}}'{{{.}}}'{{^-last}}, {{/-last}}{{/oneOf}}];
+export const {{classname}}Variants: readonly string[] = [{{#vendorExtensions.oneOfTypes}}'{{{.}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.oneOfTypes}}];
 {{/wrapsOneOf}}
 {{#wrapsOneOf}}
 export type {{classname}}Type = {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}} | {{/-last}}{{/vendorExtensions.decided.variants}};
@@ -223,7 +223,7 @@ export class {{classname}} {
 {{/externalDocumentation}}
 {{/description}}
 {{/isDeprecated}}
-export type {{classname}}Type = {{#anyOf}}{{{.}}}{{^-last}} | {{/-last}}{{/anyOf}};
+export type {{classname}}Type = {{#vendorExtensions.anyOfTypes}}{{{.}}}{{^-last}} | {{/-last}}{{/vendorExtensions.anyOfTypes}};
 
 /**
  * Non-discriminated `anyOf` composite. Unlike `oneOf`, an `anyOf` payload may
@@ -237,7 +237,7 @@ export type {{classname}}Type = {{#anyOf}}{{{.}}}{{^-last}} | {{/-last}}{{/anyOf
  * compatibility with callers that expect a single instance.
  */
 export class {{classname}} {
-  static readonly ANY_OF_SCHEMAS: string[] = [{{#composedSchemas.anyOf}}{{#vendorExtensions.isFreeFormVariant}}'unknown'{{/vendorExtensions.isFreeFormVariant}}{{^vendorExtensions.isFreeFormVariant}}'{{{dataType}}}'{{/vendorExtensions.isFreeFormVariant}}{{^-last}}, {{/-last}}{{/composedSchemas.anyOf}}];
+  static readonly ANY_OF_SCHEMAS: string[] = [{{#vendorExtensions.anyOfSchemas}}'{{{.}}}'{{^-last}}, {{/-last}}{{/vendorExtensions.anyOfSchemas}}];
 
   /**
    * Marks this wrapper as a lossless `anyOf` composite. The serializer checks
@@ -279,7 +279,7 @@ export class {{classname}} {
     return this.matchedInstances;
   }
 {{#composedSchemas.anyOf}}
-{{#isModel}}
+{{#vendorExtensions.isClassVariant}}
 
   /** Whether one of the matched variants is a {@link {{{dataType}}}}. */
   is{{vendorExtensions.variantName}}(): boolean {
@@ -290,7 +290,7 @@ export class {{classname}} {
   as{{vendorExtensions.variantName}}(): {{{dataType}}} | null {
     return this.matchedInstances.find((instance): instance is {{{dataType}}} => instance instanceof {{{dataType}}}) ?? null;
   }
-{{/isModel}}
+{{/vendorExtensions.isClassVariant}}
 {{/composedSchemas.anyOf}}
 
   /**

@@ -415,4 +415,28 @@ class ModelResolverTest {
         assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, ModelResolver.scalarOf(primitive("number", null)).origin());
         assertEquals(TypeNode.Origin.DECLARED, ModelResolver.scalarOf(primitive("number", "double")).origin());
     }
+
+    @Test
+    void aComponentThatOnlyWrapsAReferenceToAScalarIsAnAliasOfThatScalar() {
+        Map<String, Schema<?>> c = components();
+        c.put("Code", string(null));
+        Schema<?> wrapper = new Schema<>();
+        wrapper.setAllOf(java.util.List.of(ref("Code")));
+        wrapper.setTitle("Titled code");
+        c.put("TitledCode", wrapper);
+        c.put("Holder", object(props("code", ref("TitledCode")), "code"));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertFalse(g.models().containsKey(ModelId.of("TitledCode")));
+        assertEquals(TypeNode.ScalarKind.STRING, ((TypeNode.Scalar) field(objectAt(g, "Holder"), "code").type()).kind());
+    }
+
+    @Test
+    void aComponentThatWrapsAReferenceToAModelStaysAModel() {
+        Map<String, Schema<?>> c = components();
+        c.put("Base", object(props("a", string(null))));
+        Schema<?> wrapper = new Schema<>();
+        wrapper.setAllOf(java.util.List.of(ref("Base")));
+        c.put("Derived", wrapper);
+        assertTrue(ModelResolver.resolve(c).models().containsKey(ModelId.of("Derived")));
+    }
 }

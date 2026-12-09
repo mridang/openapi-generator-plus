@@ -125,6 +125,16 @@ public final class NodeModelDescriptor {
             // A date is a plain string; a date-time is a Date parsed from RFC 3339 text with
             // milliseconds and a numeric offset.
             .defaultForm(DefaultForm.DATE, "'{0}'")
+            // A string of a format the SDK types apart is not assignable from a bare string literal: a
+            // branded string takes a cast, the rest are built from their text.
+            .defaultForm(DefaultForm.URI, "'{0}' as URI")
+            .stringFormatDefault("uuid", "'{0}' as UUID")
+            .stringFormatDefault("email", "'{0}' as Email")
+            .stringFormatDefault("decimal", "new Decimal('{0}')")
+            .stringFormatDefault("duration", "Temporal.Duration.from('{0}')")
+            .stringFormatDefault("time", "Temporal.PlainTime.from('{0}')")
+            .stringFormatDefault("byte", "decodeBase64('{0}')")
+            .stringFormatDefault("binary", "new TextEncoder().encode('{0}')")
             .literal(Literal.Kind.DATE_TIME, "new Date('{0}')")
             // A model default is built through its constructor from the fields it sets.
             .defaultForm(DefaultForm.MODEL, "new {0}({ {1} })")

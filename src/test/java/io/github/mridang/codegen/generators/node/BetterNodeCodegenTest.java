@@ -1252,4 +1252,46 @@ class BetterNodeCodegenTest {
     assertEquals("ModelObject", codegen.toModelName("Object"));
     assertEquals("Widget", codegen.toModelName("Widget"));
   }
+
+    private static org.openapitools.codegen.CodegenModel unionModel(
+            final String name, final boolean enumeration, final String... oneOf) {
+        final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+        model.classname = name;
+        model.isEnum = enumeration;
+        model.oneOf = new java.util.TreeSet<>(List.of(oneOf));
+        return model;
+    }
+
+    private static java.util.Map<String, org.openapitools.codegen.model.ModelsMap> modelsOf(
+            final org.openapitools.codegen.CodegenModel... models) {
+        final java.util.Map<String, org.openapitools.codegen.model.ModelsMap> all = new java.util.LinkedHashMap<>();
+        for (final org.openapitools.codegen.CodegenModel model : models) {
+            final org.openapitools.codegen.model.ModelMap map = new org.openapitools.codegen.model.ModelMap();
+            map.setModel(model);
+            final org.openapitools.codegen.model.ModelsMap holder = new org.openapitools.codegen.model.ModelsMap();
+            holder.setModels(List.of(map));
+            all.put(model.classname, holder);
+        }
+        return all;
+    }
+
+    @Test
+    void anEnumAndAnAliasUnionAreNotClassesButAUnionOfClassesIs() {
+        final org.openapitools.codegen.CodegenModel object = unionModel("Cat", false);
+        final org.openapitools.codegen.CodegenModel enumeration = unionModel("Color", true);
+        final org.openapitools.codegen.CodegenModel wrapper = unionModel("Pet", false, "Cat");
+        final org.openapitools.codegen.CodegenModel alias = unionModel("Mixed", false, "Cat", "Color");
+        final java.util.Set<String> classes =
+                BetterNodeCodegen.classBackedModelNames(modelsOf(object, enumeration, wrapper, alias));
+        assertEquals(java.util.Set.of("Cat", "Pet"), classes);
+    }
+
+    @Test
+    void aCycleOfAliasUnionsIsFoundThroughAliasUnionsOnly() {
+        final java.util.Map<String, java.util.Set<String>> unions = new java.util.HashMap<>();
+        unions.put("A", java.util.Set.of("B", "string"));
+        unions.put("B", java.util.Set.of("A", "string"));
+        assertTrue(BetterNodeCodegen.reachesAliasUnion("B", "A", unions));
+        assertFalse(BetterNodeCodegen.reachesAliasUnion("string", "A", unions));
+    }
 }

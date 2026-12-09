@@ -64,13 +64,34 @@ public final class ModelResolver {
         return list != null && !list.isEmpty();
     }
 
+    /** The components whose single-reference target is being probed, so a cycle of aliases ends. */
+    private final Set<String> aliasProbes = new HashSet<>();
+
+    /**
+     * True when a component only wraps a reference to a scalar, a list or a map (the spelling a
+     * reference with sibling keywords takes after normalisation). No file is written for such a
+     * component, so it is an alias of that type and not a model.
+     */
+    private boolean aliasesNonModel(String name, Schema<?> s) {
+        Schema<?> wrapped = singleReference(s);
+        String ref = wrapped == null ? null : refName(wrapped.get$ref());
+        if (ref == null || !aliasProbes.add(name)) {
+            return false;
+        }
+        try {
+            return !(componentType(ref) instanceof TypeNode.Ref);
+        } finally {
+            aliasProbes.remove(name);
+        }
+    }
+
     private TypeNode componentType(String name) {
         Schema<?> s = components.get(name);
         if (s == null || name.isEmpty()) {
             diagnostics.add("component " + name + " is not a schema; treated as any");
             return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
         }
-        if (isModel(s)) {
+        if (isModel(s) && !aliasesNonModel(name, s)) {
             ModelId id = ModelId.of(name);
             if (inlineSources.containsKey(id)) {
                 throw collision(id);
