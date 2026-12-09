@@ -663,7 +663,7 @@ public final class ShapeMatrixGenerator {
                     "properties",
                     obj(
                         "workflowName", obj("type", "string"),
-                        "groupId", obj("type", "string"))))));
+                        "teamKey", obj("type", "string"))))));
     component(em, "FixedRc7VariantA", discriminatedVariant("a"));
     component(em, "FixedRc7VariantB", discriminatedVariant("b"));
     component(

@@ -436,7 +436,7 @@ public final class NamePipeline {
      * the kind's reserved words, and unchanged otherwise.
      */
     public static String escapeReserved(String name, CasingKind kind, ModelDescriptor descriptor) {
-        return descriptor.reserved(kind).contains(name)
+        return descriptor.escapes(kind) && descriptor.reserved(kind).contains(name)
                 ? spell(name, descriptor.escape(kind), descriptor.escapeText(kind)) : name;
     }
 

@@ -645,8 +645,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
             typeMapping.put(key, format.getValue());
         }
-        if (descriptor.freeFormObject() != null) {
-            typeMapping.put("object", descriptor.freeFormObject());
+        if (descriptor.declaredFreeFormObject() != null) {
+            typeMapping.put("object", descriptor.declaredFreeFormObject());
         }
         typeMapping.putAll(descriptor.extraTypes());
         if (descriptor.declaresTypes()) {
@@ -3706,7 +3706,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (pattern == null || !DescriptorTypes.wrapsUnionDefault(requireModelDescriptor("union default"), branchType)) {
             return null;
         }
-        return ModelDescriptor.fill(pattern, unionType, literal, branchType);
+        /* {2} is the raw type of the branch (Swift's fromString); {3} is the same name in field casing,
+         * which Dart's named constructor takes (string, int). */
+        final String fieldCased = branchType.isEmpty()
+                ? branchType : Character.toLowerCase(branchType.charAt(0)) + branchType.substring(1);
+        return ModelDescriptor.fill(pattern, unionType, literal, branchType, fieldCased);
     }
 
     /**
@@ -5164,7 +5168,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor != null && descriptor.inlineEnumsNamedByOwner()) {
             // The base sets an enum REFERENCE ("StatusEnum.PLACED"); an inline enum is named after
             // its owner, so the member is written as the descriptor's member of OrderStatusEnum.
-            if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")) {
+            if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
+                    && !isQuotedLiteral(prop.defaultValue)) {
                 final String[] parts = prop.defaultValue.split("\\s*\\.\\s*", 2);
                 if (parts.length == 2) {
                     prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
@@ -5233,7 +5238,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             prop.defaultValue = formatEnumDefault(enumTypeName, (String) prop.vendorExtensions.get("enumDefaultMember"));
             return;
         }
-        if (prop.defaultValue != null && prop.isEnum) {
+        if (prop.defaultValue != null && prop.isEnum && prop.allowableValues != null) {
             String raw = prop.defaultValue;
             // The default is the quoted wire value, or an earlier member reference.
             if (raw.length() >= 2

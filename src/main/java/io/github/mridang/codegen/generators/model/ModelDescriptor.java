@@ -105,7 +105,7 @@ public final class ModelDescriptor {
         DISCRIMINATOR_MEMBER,
         /** A decimal element of a container default, built from its exact text (a language whose scalar default cannot be one). */
         DECIMAL,
-        /** A union built from a branch: {@code {0}} the union's type, {@code {1}} the branch literal, {@code {2}} the branch's type name. */
+        /** A union built from a branch: {@code {0}} the union's type, {@code {1}} the branch literal, {@code {2}} the branch's type name, {@code {3}} that name with a lower-case first letter. */
         UNION,
         /** The default of a discriminator on a variant: {@code {0}} is the mapping value. */
         DISCRIMINATOR,

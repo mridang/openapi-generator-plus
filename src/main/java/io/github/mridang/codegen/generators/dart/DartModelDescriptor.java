@@ -131,7 +131,7 @@ public final class DartModelDescriptor {
             .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
             .modelFieldSeparator(", ")
             // A scalar branch is built with the union's const named constructor: Value.string('x').
-            .defaultForm(DefaultForm.UNION, "{0}.{2}({1})")
+            .defaultForm(DefaultForm.UNION, "{0}.{3}({1})")
             .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT32, ScalarKind.INT64,
                     ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.BOOL))
             .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
