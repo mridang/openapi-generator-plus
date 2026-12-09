@@ -108,4 +108,25 @@ class ModelDescriptorTest {
         ModelDescriptor d = javaBuilder().typeNameSanitizer("b", "1").typeNameSanitizer("a", "2").build();
         assertEquals(Arrays.asList("b", "a"), new java.util.ArrayList<>(d.typeNameSanitizers().keySet()));
     }
+
+    @Test
+    void collectionNamesAreEmptyUnlessDeclared() {
+        assertEquals("", java().listName());
+    }
+
+    @Test
+    void collectionNamesAreKept() {
+        ModelDescriptor d = javaBuilder().collections("List", "Set", "Map").build();
+        assertEquals(Arrays.asList("List", "Set", "Map"), Arrays.asList(d.listName(), d.setName(), d.mapName()));
+    }
+
+    @Test
+    void extraTypesAreKept() {
+        assertEquals(Map.of("time", "LocalTime"), javaBuilder().extraType("time", "LocalTime").build().extraTypes());
+    }
+
+    @Test
+    void primitiveKeywordsAreKept() {
+        assertEquals(Set.of("integer"), javaBuilder().primitiveKeywords(Set.of("integer")).build().primitiveKeywords());
+    }
 }

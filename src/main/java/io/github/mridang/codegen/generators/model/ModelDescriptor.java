@@ -117,6 +117,11 @@ public final class ModelDescriptor {
     private final Set<String> forbiddenTypeNames;
     private final String forbiddenTypePrefix;
     private final Map<String, String> typeNameSanitizers;
+    private final Map<String, String> extraTypes;
+    private final String listName;
+    private final String setName;
+    private final String mapName;
+    private final Set<String> primitiveKeywords;
     private final EscapeRule escape;
     private final String escapeText;
     private final String digitPrefix;
@@ -155,6 +160,11 @@ public final class ModelDescriptor {
         this.forbiddenTypeNames = Collections.unmodifiableSet(new HashSet<>(b.forbiddenTypeNames));
         this.forbiddenTypePrefix = b.forbiddenTypePrefix;
         this.typeNameSanitizers = Collections.unmodifiableMap(new LinkedHashMap<>(b.typeNameSanitizers));
+        this.extraTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.extraTypes));
+        this.listName = b.listName;
+        this.setName = b.setName;
+        this.mapName = b.mapName;
+        this.primitiveKeywords = Collections.unmodifiableSet(new HashSet<>(b.primitiveKeywords));
         this.escape = b.escape;
         this.escapeText = b.escapeText;
         this.digitPrefix = b.digitPrefix;
@@ -217,6 +227,37 @@ public final class ModelDescriptor {
      */
     public Map<String, String> typeNameSanitizers() {
         return typeNameSanitizers;
+    }
+
+    /**
+     * The text of each source type that has no {@link TypeNode.ScalarKind} (a time of day, a
+     * duration, a file, a free-form object), keyed by the source type name.
+     */
+    public Map<String, String> extraTypes() {
+        return extraTypes;
+    }
+
+    /** The bare name of the list type, without its item, or the empty string. */
+    public String listName() {
+        return listName;
+    }
+
+    /** The bare name of the set type (a list with unique items), or the empty string. */
+    public String setName() {
+        return setName;
+    }
+
+    /** The bare name of the map type, without its value, or the empty string. */
+    public String mapName() {
+        return mapName;
+    }
+
+    /**
+     * Source type names the language treats as built in besides the texts it prints (for example
+     * {@code integer}), so a name of this set is never taken for a model.
+     */
+    public Set<String> primitiveKeywords() {
+        return primitiveKeywords;
     }
 
     public EscapeRule escape() {
@@ -341,6 +382,11 @@ public final class ModelDescriptor {
         private final Set<String> forbiddenTypeNames = new HashSet<>();
         private String forbiddenTypePrefix = "";
         private final Map<String, String> typeNameSanitizers = new LinkedHashMap<>();
+        private final Map<String, String> extraTypes = new LinkedHashMap<>();
+        private String listName = "";
+        private String setName = "";
+        private String mapName = "";
+        private final Set<String> primitiveKeywords = new HashSet<>();
         private EscapeRule escape = EscapeRule.SUFFIX;
         private String escapeText = "_";
         private String digitPrefix = "_";
@@ -399,6 +445,26 @@ public final class ModelDescriptor {
         /** Adds a clean-up rule of a raw type name; rules run in the order they are added. */
         public Builder typeNameSanitizer(String regex, String replacement) {
             typeNameSanitizers.put(regex, replacement);
+            return this;
+        }
+
+        /** Declares the text of a source type that has no scalar kind. */
+        public Builder extraType(String sourceType, String text) {
+            extraTypes.put(sourceType, text);
+            return this;
+        }
+
+        /** Declares the bare names of the list, set and map types. */
+        public Builder collections(String list, String set, String map) {
+            this.listName = list;
+            this.setName = set;
+            this.mapName = map;
+            return this;
+        }
+
+        /** Declares source type names the language treats as built in. */
+        public Builder primitiveKeywords(Set<String> names) {
+            primitiveKeywords.addAll(names);
             return this;
         }
 
