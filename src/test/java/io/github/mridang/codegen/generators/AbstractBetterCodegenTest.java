@@ -4329,4 +4329,30 @@ class AbstractBetterCodegenTest {
     void aLanguageWithoutAnIpv4TextLeavesTheIpv4KeyUnmapped() {
         assertFalse(new BetterJavaCodegen().typeMapping().containsKey("ipv4"));
     }
+
+    @Test
+    void aDescriptorLanguageWritesItsZeroFloatAndOthersKeepZeroPointZero() {
+        assertEquals("+0.0", new BetterElixirCodegen().formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "0"));
+        assertEquals("0.0", new BetterJavaCodegen().formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "0"));
+    }
+
+    @Test
+    void aDescriptorLanguageMarksAModelWithAPasswordProperty() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        final CodegenModel model = new CodegenModel();
+        final CodegenProperty secret = new CodegenProperty();
+        secret.baseName = "secret";
+        secret.isPassword = true;
+        model.vars.add(secret);
+        codegen.postProcessModelProperty(model, secret);
+        assertEquals(true, model.vendorExtensions.get("x-has-password-field"));
+    }
+
+    @Test
+    void aDescriptorLayoutNamesThePackageDirectory() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        codegen.setOutputDir("out");
+        codegen.additionalProperties().put("packageName", "petstore_client");
+        assertEquals(Path.of("out", "lib", "petstore_client", "models").toString(), codegen.modelFileFolder());
+    }
 }

@@ -268,6 +268,8 @@ public final class ModelDescriptor {
     @Nullable
     private final String setPattern;
     private final FieldOrder fieldOrder;
+    @Nullable
+    private final String zeroFloat;
     private final boolean discriminatorDefaultOnVariant;
     private final EnumMemberSpelling enumMemberSpelling;
     private final Equality equality;
@@ -315,6 +317,7 @@ public final class ModelDescriptor {
         this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
         this.setPattern = b.setPattern;
         this.fieldOrder = b.fieldOrder;
+        this.zeroFloat = b.zeroFloat;
         this.discriminatorDefaultOnVariant = b.discriminatorDefaultOnVariant;
         this.enumMemberSpelling = b.enumMemberSpelling;
         this.equality = b.equality;
@@ -521,6 +524,16 @@ public final class ModelDescriptor {
         return setPattern;
     }
 
+    /**
+     * The literal a floating-point zero takes in place of {@code 0.0}, or null when {@code 0.0} is
+     * the literal. From Erlang/OTP 27 the pattern {@code 0.0} matches only {@code +0.0} and the
+     * compiler warns about it, so Elixir writes {@code +0.0}.
+     */
+    @Nullable
+    public String zeroFloat() {
+        return zeroFloat;
+    }
+
     /** The order of an object's fields; {@code DECLARED} unless declared. */
     public FieldOrder fieldOrder() {
         return fieldOrder;
@@ -646,6 +659,8 @@ public final class ModelDescriptor {
         @Nullable
         private String setPattern;
         private FieldOrder fieldOrder = FieldOrder.DECLARED;
+        @Nullable
+        private String zeroFloat;
         private boolean discriminatorDefaultOnVariant;
         private Equality equality = Equality.NONE;
         private Hashing hashing = Hashing.NONE;
@@ -816,6 +831,11 @@ public final class ModelDescriptor {
 
         public Builder reservedEnumMembers(Set<String> names) {
             reservedEnumMembers.addAll(names);
+            return this;
+        }
+
+        public Builder zeroFloat(String literal) {
+            this.zeroFloat = literal;
             return this;
         }
 

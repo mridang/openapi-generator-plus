@@ -113,12 +113,15 @@ public final class ElixirModelDescriptor {
                 // A union value is the bare value of its matched branch, with no wrapper.
                 .defaultForm(DefaultForm.UNION, "{3}")
                 .defaultSeparator(", ")
+                // OTP 27 matches the pattern 0.0 against +0.0 only and warns, which fails
+                // --warnings-as-errors, so a zero float member is written +0.0.
+                .zeroFloat("+0.0")
                 .inlineEnumDefaults(true)
                 // defstruct takes its plain atoms first and its key: default pairs last.
                 .fieldOrder(FieldOrder.STRUCT_DEFAULT_LAST)
                 // A variant struct carries its own discriminator value, so encoding writes it (Gap K).
                 .discriminatorDefaultOnVariant(true)
-                .layout("lib/{package}/models", "{Name}.ex")
+                .layout("lib/{packageName}/models", "{Name}.ex")
                 .capabilities(Equality.NONE, Hashing.NONE)
                 .forms(ObjectForm.STRUCT, EnumForm.CLASS_CONSTANTS, UnionForm.TAGGED_DISPATCH)
                 .build();

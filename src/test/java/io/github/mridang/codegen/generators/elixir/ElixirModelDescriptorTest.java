@@ -71,7 +71,7 @@ class ElixirModelDescriptorTest {
     void aModuleIsPascalCaseAndItsFileSnakeCase() {
         final DecidedModel owner = model("pet_owner");
         assertEquals("PetOwner", owner.typeName());
-        assertEquals("lib/{package}/models/pet_owner.ex", owner.path());
+        assertEquals("lib/{packageName}/models/pet_owner.ex", owner.path());
     }
 
     @Test

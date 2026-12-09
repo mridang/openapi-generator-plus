@@ -435,32 +435,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Marks a model that has a {@code format: password} property, so the model
-     * template derives an {@code Inspect} that leaves those fields out and the
-     * plaintext never reaches {@code inspect/1} or a log line (F867).
-     *
-     * @param model    the model being processed
-     * @param property the property just processed
-     */
-    @Override
-    public void postProcessModelProperty(
-            final CodegenModel model, final CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        if (property.isPassword) {
-            model.vendorExtensions.put("x-has-password-field", true);
-        }
-        forEachPropertyCopy(model, property, copy -> {
-            if (copy.isEnum && copy.isArray) {
-                /* The template cannot repeat a bracket, so the codegen writes one for each array level
-                 * of an array of arrays of an inline enum, in the typespec and in the sentinel. */
-                final int levels = arrayLevels(copy);
-                copy.vendorExtensions.put("enumArrayOpen", "[".repeat(levels));
-                copy.vendorExtensions.put("enumArrayClose", "]".repeat(levels));
-            }
-        });
-    }
-
-    /**
      * Neutralises the hash-brace interpolation opener of an Elixir string
      * literal (after the shared backslash doubling), so a value such as
      * hash-brace-x-brace stays the four characters it is on the wire.
@@ -605,19 +579,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     private static final String CREDO_MAX_LINE_LENGTH_DISABLE =
             "# credo:disable-for-next-line Credo.Check.Readability.MaxLineLength";
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>From Erlang/OTP 27 the pattern {@code 0.0} matches only {@code +0.0}, and the compiler warns
-     * about it, which fails {@code --warnings-as-errors}. The zero member of a number enum is therefore
-     * written {@code +0.0}: the same value in {@code value/1} and in the {@code from_value/1} clause.
-     */
-    @Override
-    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
-        final String literal = super.formatEnumLiteral(kind, value);
-        return kind == EnumValueKind.NUMBER && "0.0".equals(literal) ? "+0.0" : literal;
-    }
 
     /**
      * Resolves user-supplied options and registers all supporting
@@ -914,15 +875,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             return null;
         }
         return toElixirStringLiteral(String.valueOf(value).trim());
-    }
-
-    /**
-     * Returns the output directory for model source files.
-     * Elixir models go in lib/{package_name}/models/.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, "lib", packageName, "models").toString();
     }
 
     /**
@@ -1819,14 +1771,4 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return -1;
     }
 
-    /**
-     * An enum of a property with a leading underscore ({@code __refvalue}) would be the module
-     * {@code __refvalueEnum}. An Elixir alias starts with an upper-case letter, so the name is the
-     * property's PascalCase form instead ({@code RefvalueEnum}).
-     */
-    @Override
-    public String toEnumName(CodegenProperty property) {
-        final String name = super.toEnumName(property);
-        return name.startsWith("_") ? property.nameInPascalCase + "Enum" : name;
-    }
 }

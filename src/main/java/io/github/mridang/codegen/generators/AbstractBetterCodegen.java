@@ -61,6 +61,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.apache.commons.text.StringEscapeUtils;
 import org.openapitools.codegen.CliOption;
+import org.openapitools.codegen.CodegenConstants;
 import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenModel;
 import org.openapitools.codegen.CodegenOperation;
@@ -2527,7 +2528,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toEnumName(CodegenProperty property) {
-        return unescapedReservedWord(property.name) + "Enum";
+        final String name = unescapedReservedWord(property.name) + "Enum";
+        if (modelDescriptor() != null && name.startsWith("_")) {
+            /* A property with a leading underscore (__refvalue) would name the type __refvalueEnum;
+             * a type name starts with a letter, so the property's PascalCase form is used. */
+            return property.nameInPascalCase + "Enum";
+        }
+        return name;
     }
 
     /** The property name with the reserved-word escape taken off; other names are returned as they are. */
@@ -2593,6 +2600,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String modelFileFolder() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        final Object packageName = additionalProperties.get(CodegenConstants.PACKAGE_NAME);
+        if (descriptor != null && descriptor.dir().contains("{packageName}") && packageName != null) {
+            return Path.of(outputFolder, descriptor.dir().replace("{packageName}", packageName.toString())).toString();
+        }
         return Path.of(outputFolder, getSourceFolder(),
                 modelPackage.replace('.', '/')).toString();
     }
@@ -4724,6 +4736,33 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
 
         markNativeFormats(property);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            markDescriptorProperty(model, property, descriptor);
+        }
+    }
+
+    /**
+     * Marks, for a language with a model descriptor, a model that has a {@code format: password}
+     * property ({@code x-has-password-field}), so its template can keep the plaintext out of an
+     * inspected or logged value (F867), and an array of an inline enum with the list pattern's
+     * opening and closing text once per array level ({@code enumArrayOpen}, {@code enumArrayClose}),
+     * which a template cannot repeat itself.
+     */
+    private void markDescriptorProperty(
+            final CodegenModel model, final CodegenProperty property, final ModelDescriptor descriptor) {
+        if (property.isPassword) {
+            model.vendorExtensions.put("x-has-password-field", true);
+        }
+        final String list = descriptor.listPattern();
+        final int hole = list.indexOf("{0}");
+        forEachPropertyCopy(model, property, copy -> {
+            if (copy.isEnum && copy.isArray) {
+                final int levels = arrayLevels(copy);
+                copy.vendorExtensions.put("enumArrayOpen", list.substring(0, hole).repeat(levels));
+                copy.vendorExtensions.put("enumArrayClose", list.substring(hole + 3).repeat(levels));
+            }
+        });
     }
 
     /**
@@ -5316,7 +5355,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             case INTEGER:
                 return wholeNumberLiteral(value);
             case NUMBER:
-                return decimalLiteral(value);
+                final String decimal = decimalLiteral(value);
+                final ModelDescriptor descriptor = modelDescriptor();
+                return descriptor != null && descriptor.zeroFloat() != null && "0.0".equals(decimal)
+                        ? descriptor.zeroFloat() : decimal;
             case BOOLEAN:
                 return value.trim().toLowerCase(Locale.ROOT);
             case STRING:
