@@ -41,7 +41,9 @@ public final class DecidedModel {
             /** A {@code NUMERIC} scalar, compared by value. */
             NUMERIC,
             /** A {@code VALUE_BASED} scalar that may be null, compared with {@code equals}. */
-            VALUE_BASED
+            VALUE_BASED,
+            /** A field the language compares with its structural-equality helper. */
+            STRUCTURAL
         }
 
         static final Equality DEFAULT = new Equality(Mode.DEFAULT, "", "", "");
@@ -89,6 +91,10 @@ public final class DecidedModel {
 
         public boolean valueBased() {
             return mode == Mode.VALUE_BASED;
+        }
+
+        public boolean structural() {
+            return mode == Mode.STRUCTURAL;
         }
 
         /** The {@code DEEP} comparison of the field with the other instance's field, or empty. */

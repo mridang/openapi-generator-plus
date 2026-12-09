@@ -26,12 +26,21 @@ public final class ModelDecisions {
     private final Set<ModelId> equatable;
     private final Set<ModelId> hashable;
     private final Set<String> boxedEdges;
+    private final Set<ModelId> nested;
 
     /** Builds decisions from already decided parts; {@link #decide} is the only production caller. */
     ModelDecisions(Map<ModelId, String> typeNames, Map<ModelId, String> fileNames,
             Map<ModelId, List<String>> fieldNames, Map<ModelId, List<String>> memberNames,
             Map<ModelId, List<String>> variantNames, Set<ModelId> equatable, Set<ModelId> hashable,
             Set<String> boxedEdges) {
+        this(typeNames, fileNames, fieldNames, memberNames, variantNames, equatable, hashable, boxedEdges,
+                Collections.<ModelId>emptySet());
+    }
+
+    ModelDecisions(Map<ModelId, String> typeNames, Map<ModelId, String> fileNames,
+            Map<ModelId, List<String>> fieldNames, Map<ModelId, List<String>> memberNames,
+            Map<ModelId, List<String>> variantNames, Set<ModelId> equatable, Set<ModelId> hashable,
+            Set<String> boxedEdges, Set<ModelId> nested) {
         this.typeNames = typeNames;
         this.fileNames = fileNames;
         this.fieldNames = fieldNames;
@@ -40,6 +49,7 @@ public final class ModelDecisions {
         this.equatable = equatable;
         this.hashable = hashable;
         this.boxedEdges = boxedEdges;
+        this.nested = nested;
     }
 
     /** Decides every graph-wide fact of {@code graph} for {@code descriptor}. */
@@ -53,7 +63,32 @@ public final class ModelDecisions {
             fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
                     descriptor, id.key()));
         }
+        // An inline enum is a type nested in its owner (its name is relative to the owner), so it is
+        // outside the global scope and unique only among the enums of its owner.
+        Set<ModelId> nested = new HashSet<>();
+        Map<String, List<ModelId>> nestedByOwner = new LinkedHashMap<>();
+        if (descriptor.inlineEnumName() != null) {
+            for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
+                int cut = e.getKey().key().lastIndexOf('#');
+                if (cut > 0 && e.getValue() instanceof EnumModel) {
+                    nested.add(e.getKey());
+                    nestedByOwner.computeIfAbsent(e.getKey().key().substring(0, cut), k -> new ArrayList<>())
+                            .add(e.getKey());
+                    typeCandidates.remove(e.getKey().key());
+                }
+            }
+        }
         Map<String, String> resolvedTypes = NamePipeline.resolveCollisions(typeCandidates, descriptor, false);
+        for (List<ModelId> group : nestedByOwner.values()) {
+            List<String> bases = new ArrayList<>(group.size());
+            for (ModelId id : group) {
+                bases.add(inlineEnumName(id, descriptor));
+            }
+            List<String> unique = NamePipeline.resolveInOrder(bases, descriptor, false);
+            for (int i = 0; i < group.size(); i++) {
+                resolvedTypes.put(group.get(i).key(), unique.get(i));
+            }
+        }
         Map<String, String> resolvedFiles = NamePipeline.resolveCollisions(fileCandidates, descriptor,
                 !descriptor.caseSensitiveFiles());
         Map<ModelId, String> typeNames = new LinkedHashMap<>();
@@ -102,7 +137,26 @@ public final class ModelDecisions {
                 ? recursiveEdges(graph) : Collections.<String>emptySet();
         return new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
-                Collections.unmodifiableSet(boxed));
+                Collections.unmodifiableSet(boxed), Collections.unmodifiableSet(nested));
+    }
+
+    /**
+     * The name of an inline enum from its location: the field it types, cased as a type, without the
+     * {@code Item} a list's item location carries, filled into the descriptor's pattern.
+     */
+    private static String inlineEnumName(ModelId id, ModelDescriptor descriptor) {
+        String key = id.key();
+        String location = key.substring(key.lastIndexOf('#') + 1);
+        while (location.length() > 4 && location.endsWith("Item")) {
+            location = location.substring(0, location.length() - 4);
+        }
+        String cased = NamePipeline.apply(location, CasingKind.TYPE, descriptor, key);
+        return descriptor.inlineEnumName().replace("{0}", cased);
+    }
+
+    /** True when the model is an inline enum nested in its owner, named relative to it. */
+    public boolean nested(ModelId id) {
+        return nested.contains(id);
     }
 
     private static String indexKey(ModelId id, int index) {

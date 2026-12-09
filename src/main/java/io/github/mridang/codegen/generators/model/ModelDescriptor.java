@@ -164,7 +164,9 @@ public final class ModelDescriptor {
     public enum ContentEquality {
         IDENTITY,
         NUMERIC,
-        VALUE_BASED
+        VALUE_BASED,
+        /** The language compares the kind with its structural-equality helper, whatever its text. */
+        STRUCTURAL
     }
 
     /**
@@ -325,6 +327,10 @@ public final class ModelDescriptor {
     private final StringEscape stringEscape;
     @Nullable
     private final String unionBranchType;
+    private final boolean structuralContainers;
+    private final boolean freeFormObjectIsAny;
+    @Nullable
+    private final String inlineEnumName;
     private final Map<String, String> unionIntegerSuffixes;
     private final boolean uriReferenceIsString;
     private final Map<Literal.Kind, String> enumRawTypes;
@@ -396,6 +402,9 @@ public final class ModelDescriptor {
         this.modelFieldSeparator = b.modelFieldSeparator;
         this.stringEscape = b.stringEscape;
         this.unionBranchType = b.unionBranchType;
+        this.structuralContainers = b.structuralContainers;
+        this.freeFormObjectIsAny = b.freeFormObjectIsAny;
+        this.inlineEnumName = b.inlineEnumName;
         this.unionIntegerSuffixes = Collections.unmodifiableMap(new HashMap<>(b.unionIntegerSuffixes));
         this.uriReferenceIsString = b.uriReferenceIsString;
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
@@ -564,7 +573,37 @@ public final class ModelDescriptor {
     /** How the language's derived equality fails a scalar kind, or null when it does not. */
     @Nullable
     public ContentEquality contentEquality(TypeNode.ScalarKind kind) {
-        return contentEquality.get(kind);
+        ContentEquality rule = contentEquality.get(kind);
+        if (rule == null && kind.fallback() != null) {
+            return contentEquality(kind.fallback());
+        }
+        return rule;
+    }
+
+    /**
+     * True when every list, set and map is compared with the language's structural-equality helper,
+     * whatever its items are.
+     */
+    public boolean structuralContainers() {
+        return structuralContainers;
+    }
+
+    /**
+     * True when an object with no declared properties and no typed additional properties is the
+     * language's any type, not a map of any type.
+     */
+    public boolean freeFormObjectIsAny() {
+        return freeFormObjectIsAny;
+    }
+
+    /**
+     * The pattern of an inline enum's type name ({@code {0}} is the enum's field name, cased as a
+     * type, without the {@code Item} a list's item location carries), or null when an inline enum
+     * is named after its path like any other model.
+     */
+    @Nullable
+    public String inlineEnumName() {
+        return inlineEnumName;
     }
 
     /**
@@ -573,7 +612,11 @@ public final class ModelDescriptor {
      */
     @Nullable
     public String fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
-        return fieldAnnotations.get(kind + "/" + wire);
+        String line = fieldAnnotations.get(kind + "/" + wire);
+        if (line == null && kind.fallback() != null) {
+            return fieldAnnotation(kind.fallback(), wire);
+        }
+        return line;
     }
 
     /** The expression pattern of an equality role, or null when the language declares none. */
@@ -936,6 +979,10 @@ public final class ModelDescriptor {
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
         @Nullable
         private String unionBranchType;
+        private boolean structuralContainers;
+        private boolean freeFormObjectIsAny;
+        @Nullable
+        private String inlineEnumName;
         private final Map<String, String> unionIntegerSuffixes = new HashMap<>();
         private boolean uriReferenceIsString;
         private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
@@ -1195,6 +1242,24 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Every list, set and map is compared structurally (see {@link ContentEquality#STRUCTURAL}). */
+        public Builder structuralContainers(boolean value) {
+            this.structuralContainers = value;
+            return this;
+        }
+
+        /** An object with no declared properties and no typed additional properties is the any type. */
+        public Builder freeFormObjectIsAny(boolean value) {
+            this.freeFormObjectIsAny = value;
+            return this;
+        }
+
+        /** Names an inline enum by its field: the pattern's {@code {0}} is the cased field name. */
+        public Builder inlineEnumName(String pattern) {
+            this.inlineEnumName = pattern;
+            return this;
+        }
+
         /** A {@code uri-reference} and a {@code uri-template} property keep the plain string type. */
         public Builder uriReferenceIsString(boolean value) {
             this.uriReferenceIsString = value;
@@ -1305,6 +1370,9 @@ public final class ModelDescriptor {
             requireText(emptyEnumMember, "emptyEnumMember");
             if (setPattern != null) {
                 requireHole(setPattern, "set");
+            }
+            if (inlineEnumName != null) {
+                requireHole(inlineEnumName, "inline enum name");
             }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");

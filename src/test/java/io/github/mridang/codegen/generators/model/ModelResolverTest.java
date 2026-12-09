@@ -301,6 +301,14 @@ class ModelResolverTest {
         assertEquals(TypeNode.ScalarKind.DURATION, ModelResolver.scalarOf(string("duration")).kind());
     }
 
+    @Test
+    void binaryAndAddressStringsHaveTheirOwnKindsAndByteStaysBytes() {
+        assertEquals(TypeNode.ScalarKind.BINARY, ModelResolver.scalarOf(string("binary")).kind());
+        assertEquals(TypeNode.ScalarKind.BYTES, ModelResolver.scalarOf(string("byte")).kind());
+        assertEquals(TypeNode.ScalarKind.IPV4, ModelResolver.scalarOf(string("ipv4")).kind());
+        assertEquals(TypeNode.ScalarKind.IPV6, ModelResolver.scalarOf(string("ipv6")).kind());
+    }
+
     /* A decimal written as a JSON string is a decimal on the string wire. */
     @Test
     void aDecimalStringIsADecimalOnTheStringWire() {

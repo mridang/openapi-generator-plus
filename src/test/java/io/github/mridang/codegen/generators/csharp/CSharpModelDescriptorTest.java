@@ -166,4 +166,61 @@ class CSharpModelDescriptorTest {
         assertEquals("a\\tb\\u0001", CSHARP.escapeString("a\tb\u0001"));
         org.junit.jupiter.api.Assertions.assertTrue(CSHARP.uriReferenceIsString());
     }
+
+    private static Map<String, Schema<?>> shapes() {
+        Schema<?> unique = array(string(null));
+        unique.setUniqueItems(true);
+        Schema<?> freeForm = new Schema<>();
+        freeForm.setType("object");
+        Schema<?> anyOf = new Schema<>();
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("tags", unique);
+        props.put("file", string("binary"));
+        props.put("blob", string("byte"));
+        props.put("addr", string("ipv4"));
+        props.put("at", string("time"));
+        props.put("wait", string("duration"));
+        props.put("meta", freeForm);
+        props.put("any", anyOf);
+        props.put("count", primitive("integer", null));
+        props.put("items", array(string(null)));
+        props.put("name", string(null));
+        props.put("state", enumOf("on", "off"));
+        props.put("states", array(enumOf("on", "off")));
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Shapes", object(props));
+        return c;
+    }
+
+    @Test
+    void spellsTheNativeFormatsAndTheCollectionKindsTheTemplatesPrint() {
+        assertEquals(List.of("HashSet<string>? Tags", "System.IO.Stream? File", "byte[]? Blob",
+                "System.Net.IPAddress? Addr", "TimeOnly? At", "TimeSpan? Wait", "object? Meta", "object? Any",
+                "int? Count", "List<string>? Items", "string? Name", "StateEnum? State",
+                "List<StatesEnum>? States"), fields(render(shapes()).get("Shapes")));
+    }
+
+    @Test
+    void anInlineEnumIsNamedAfterItsFieldAndIsUniqueOnlyWithinItsOwner() {
+        Map<String, Schema<?>> c = shapes();
+        Map<String, Schema<?>> other = new LinkedHashMap<>();
+        other.put("state", enumOf("a", "b"));
+        c.put("Other", object(other));
+        Map<String, DecidedModel> models = render(c);
+        assertEquals("StateEnum", models.get("Shapes#state").typeName());
+        assertEquals("StateEnum", models.get("Other#state").typeName());
+        assertEquals("StatesEnum", models.get("Shapes#statesItem").typeName());
+    }
+
+    @Test
+    void containersBytesAndTheAnyTypeAreComparedStructurallyAndTheRestByTheirType() {
+        Map<String, DecidedModel.Equality.Mode> modes = new LinkedHashMap<>();
+        for (DecidedModel.Field f : render(shapes()).get("Shapes").fields()) {
+            modes.put(f.name(), f.equality().mode());
+        }
+        DecidedModel.Equality.Mode structural = DecidedModel.Equality.Mode.STRUCTURAL;
+        DecidedModel.Equality.Mode plain = DecidedModel.Equality.Mode.DEFAULT;
+        assertEquals(List.of(structural, plain, structural, plain, plain, plain, structural, structural, plain,
+                structural, plain, plain, structural), new ArrayList<>(modes.values()));
+    }
 }

@@ -66,6 +66,20 @@ public final class CSharpModelDescriptor {
             .scalar(ScalarKind.BYTES, "byte[]")
             .scalar(ScalarKind.ANY, "object")
             .scalar(ScalarKind.NULL, "object")
+            .scalar(ScalarKind.TIME, "TimeOnly")
+            .scalar(ScalarKind.DURATION, "TimeSpan")
+            .scalar(ScalarKind.BINARY, "System.IO.Stream")
+            .scalar(ScalarKind.IPV4, "System.Net.IPAddress")
+            .scalar(ScalarKind.IPV6, "System.Net.IPAddress")
+            // An unformatted integer is an int, the rest of the integers keep their declared width.
+            .unformattedInteger("int")
+            // A container, a byte array and the any type are compared with ObjectSerializer.StructuralEquals.
+            .structuralContainers(true)
+            .contentEquality(ScalarKind.BYTES, ModelDescriptor.ContentEquality.STRUCTURAL)
+            .contentEquality(ScalarKind.ANY, ModelDescriptor.ContentEquality.STRUCTURAL)
+            .freeFormObjectIsAny(true)
+            // An inline enum is nested in its owner, named after its field.
+            .inlineEnumName("{0}Enum")
             .extraType("integer", "int")
             .extraType("long", "long")
             .extraType("float", "float")

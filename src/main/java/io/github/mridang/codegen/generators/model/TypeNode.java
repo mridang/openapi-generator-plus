@@ -34,7 +34,11 @@ public abstract class TypeNode {
         /** A duration; a language that declares no text for it writes its {@code STRING}. */
         DURATION,
         /** An uploaded or downloaded binary body; a language that declares no text writes its {@code BYTES}. */
-        BINARY;
+        BINARY,
+        /** An IPv4 address; a language that declares no text for it writes its {@code STRING}. */
+        IPV4,
+        /** An IPv6 address; a language that declares no text for it writes its {@code STRING}. */
+        IPV6;
 
         /**
          * The kind whose text a descriptor uses when it declares none for this one, or null for a
@@ -50,6 +54,8 @@ public abstract class TypeNode {
                     return FLOAT64;
                 case TIME:
                 case DURATION:
+                case IPV4:
+                case IPV6:
                     return STRING;
                 case BINARY:
                     return BYTES;

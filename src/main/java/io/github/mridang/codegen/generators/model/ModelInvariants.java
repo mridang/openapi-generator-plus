@@ -99,8 +99,13 @@ public final class ModelInvariants {
             List<String> out) {
         Set<String> types = new HashSet<>();
         Set<String> files = new HashSet<>();
+        Set<String> nestedTypes = new HashSet<>();
         for (ModelId id : graph.models().keySet()) {
-            if (!types.add(decisions.typeName(id))) {
+            // A nested inline enum is unique within its owner only.
+            String owner = id.key().substring(0, Math.max(id.key().lastIndexOf('#'), 0));
+            boolean unique = decisions.nested(id)
+                    ? nestedTypes.add(owner + "#" + decisions.typeName(id)) : types.add(decisions.typeName(id));
+            if (!unique) {
                 out.add("I3 type name " + decisions.typeName(id) + " is used by more than one model");
             }
             String file = d.caseSensitiveFiles() ? decisions.fileName(id)

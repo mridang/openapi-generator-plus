@@ -140,6 +140,11 @@ public final class ModelRenderer {
     private DecidedModel.Equality equality(String name, Model.Field f) {
         TypeNode t = f.type();
         ModelDescriptor.ContentEquality rule = scalarRule(t);
+        if (rule == ModelDescriptor.ContentEquality.STRUCTURAL
+                || (descriptor.structuralContainers()
+                        && (t instanceof TypeNode.ListOf || t instanceof TypeNode.MapOf))) {
+            return mode(DecidedModel.Equality.Mode.STRUCTURAL);
+        }
         if (rule == ModelDescriptor.ContentEquality.IDENTITY) {
             return mode(DecidedModel.Equality.Mode.CONTENT);
         }
@@ -277,10 +282,17 @@ public final class ModelRenderer {
             return descriptor.scalarText(s.kind());
         }
         if (t instanceof TypeNode.ListOf) {
-            return descriptor.listPattern().replace(HOLE, typeText(((TypeNode.ListOf) t).item()));
+            String pattern = ((TypeNode.ListOf) t).unique() && descriptor.setPattern() != null
+                    ? descriptor.setPattern() : descriptor.listPattern();
+            return pattern.replace(HOLE, typeText(((TypeNode.ListOf) t).item()));
         }
         if (t instanceof TypeNode.MapOf) {
-            return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
+            TypeNode value = ((TypeNode.MapOf) t).value();
+            if (descriptor.freeFormObjectIsAny() && value instanceof TypeNode.Scalar
+                    && ((TypeNode.Scalar) value).kind() == TypeNode.ScalarKind.ANY) {
+                return descriptor.scalarText(TypeNode.ScalarKind.ANY);
+            }
+            return descriptor.mapPattern().replace(HOLE, typeText(value));
         }
         return decisions.typeName(((TypeNode.Ref) t).target());
     }
