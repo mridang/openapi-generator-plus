@@ -85,16 +85,15 @@ func (o Reference) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *Reference) UnmarshalJSON(data []byte) error {
-	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
-	 * whereas the bare oneOf set is alphabetical. */
-	var int64Value int64
-	if err := unmarshalValue(data, &int64Value); err == nil {
-		o.value = int64Value
+	/* Try each oneOf type in schema declaration order. */
+	var variantInt64 int64
+	if err := unmarshalValue(data, &variantInt64); err == nil {
+		o.value = variantInt64
 		return nil
 	}
-	var stringValue string
-	if err := unmarshalValue(data, &stringValue); err == nil {
-		o.value = stringValue
+	var variantString string
+	if err := unmarshalValue(data, &variantString); err == nil {
+		o.value = variantString
 		return nil
 	}
 	return fmt.Errorf("data does not match any oneOf schemas for Reference")

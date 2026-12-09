@@ -186,6 +186,42 @@ class ModelDecisionsTest {
     }
 
     @Test
+    void aUnionThatHoldsItsVariantBehindAnIndirectionBreaksTheCycleItself() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("A", object(props("u", ref("U"))));
+        c.put("B", object(props("x", string(null))));
+        c.put("U", oneOf(null, ref("A"), ref("B")));
+        ModelDecisions d = ModelDecisions.decide(resolved(c),
+                io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR);
+        assertFalse(d.boxed(ModelId.of("A"), 0));
+        assertFalse(d.boxedVariant(ModelId.of("U"), 0));
+    }
+
+    @Test
+    void aFlatCompositionKeepsTheNameOfAFieldItTakesFromAMember() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Key", object(props("object", string(null))));
+        Schema<Object> child = new Schema<>();
+        child.setAllOf(java.util.Arrays.asList(ref("Key"), object(props("key", string(null)))));
+        c.put("KeyCreated", child);
+        ModelDecisions d = ModelDecisions.decide(resolved(c),
+                io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR);
+        assertEquals("Object", d.fieldName(ModelId.of("KeyCreated"), 0));
+    }
+
+    @Test
+    void aVariantThatIsNotAModelIsNamedAfterItsTypeWhereTheLanguageNamesThemSo() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("id", string(null))));
+        c.put("U", oneOf(null, string(null), array(ref("Pet")), ref("Pet")));
+        ModelDecisions d = ModelDecisions.decide(resolved(c),
+                io.github.mridang.codegen.generators.go.GoModelDescriptor.DESCRIPTOR);
+        assertEquals("String", d.variantName(ModelId.of("U"), 0));
+        assertEquals("PetSlice", d.variantName(ModelId.of("U"), 1));
+        assertEquals("Pet", d.variantName(ModelId.of("U"), 2));
+    }
+
+    @Test
     void mutualRecursionIsBoxedOnBothEdgesUnderIndirection() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("A", object(props("b", ref("B"))));

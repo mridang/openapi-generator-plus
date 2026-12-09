@@ -21,11 +21,13 @@ import (
 type WrapperInnerModesEnum string
 
 const (
-	WrapperInnerModesEnumLow  WrapperInnerModesEnum = "low"
+	/* WrapperInnerModesEnumLow represents the value "low". */
+	WrapperInnerModesEnumLow WrapperInnerModesEnum = "low"
+	/* WrapperInnerModesEnumHigh represents the value "high". */
 	WrapperInnerModesEnumHigh WrapperInnerModesEnum = "high"
 )
 
-// AllWrapperInnerModesEnumValues returns all allowed values.
+// AllWrapperInnerModesEnumValues returns all allowed values of WrapperInnerModesEnum.
 func AllWrapperInnerModesEnumValues() []WrapperInnerModesEnum {
 	return []WrapperInnerModesEnum{
 		WrapperInnerModesEnumLow,
@@ -33,7 +35,7 @@ func AllWrapperInnerModesEnumValues() []WrapperInnerModesEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of WrapperInnerModesEnum.
 func (v WrapperInnerModesEnum) IsValid() bool {
 	for _, allowed := range AllWrapperInnerModesEnumValues() {
 		if allowed == v {
@@ -43,14 +45,19 @@ func (v WrapperInnerModesEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *WrapperInnerModesEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v WrapperInnerModesEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *WrapperInnerModesEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {

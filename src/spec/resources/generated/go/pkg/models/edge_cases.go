@@ -24,12 +24,15 @@ import (
 type EdgeCasesPhaseEnum string
 
 const (
-	EdgeCasesPhaseEnumInStock    EdgeCasesPhaseEnum = "In-Stock"
-	EdgeCasesPhaseEnumOnHold     EdgeCasesPhaseEnum = "on-hold"
+	/* EdgeCasesPhaseEnumInStock represents the value "In-Stock". */
+	EdgeCasesPhaseEnumInStock EdgeCasesPhaseEnum = "In-Stock"
+	/* EdgeCasesPhaseEnumOnHold represents the value "on-hold". */
+	EdgeCasesPhaseEnumOnHold EdgeCasesPhaseEnum = "on-hold"
+	/* EdgeCasesPhaseEnumOUTOFSTOCK represents the value "OUT_OF_STOCK". */
 	EdgeCasesPhaseEnumOUTOFSTOCK EdgeCasesPhaseEnum = "OUT_OF_STOCK"
 )
 
-// AllEdgeCasesPhaseEnumValues returns all allowed values.
+// AllEdgeCasesPhaseEnumValues returns all allowed values of EdgeCasesPhaseEnum.
 func AllEdgeCasesPhaseEnumValues() []EdgeCasesPhaseEnum {
 	return []EdgeCasesPhaseEnum{
 		EdgeCasesPhaseEnumInStock,
@@ -38,7 +41,7 @@ func AllEdgeCasesPhaseEnumValues() []EdgeCasesPhaseEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of EdgeCasesPhaseEnum.
 func (v EdgeCasesPhaseEnum) IsValid() bool {
 	for _, allowed := range AllEdgeCasesPhaseEnumValues() {
 		if allowed == v {
@@ -48,14 +51,19 @@ func (v EdgeCasesPhaseEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *EdgeCasesPhaseEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v EdgeCasesPhaseEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *EdgeCasesPhaseEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {

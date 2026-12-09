@@ -105,7 +105,7 @@ class GoModelDescriptorTest {
         assertEquals("map[%2$s]%3$s", GO.mapTemplate());
         assertEquals("string", GO.mapKey());
         assertEquals("any", GO.mapDefaultValue());
-        assertEquals("int", GO.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT32));
+        assertEquals("int64", GO.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT32));
         assertEquals(java.util.Set.of("int32", "int64", "float32", "float64"), GO.numericTypes());
     }
 

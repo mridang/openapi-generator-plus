@@ -85,16 +85,15 @@ func (o LabelFilter) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *LabelFilter) UnmarshalJSON(data []byte) error {
-	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
-	 * whereas the bare oneOf set is alphabetical. */
-	var labelMatch LabelMatch
-	if err := unmarshalValue(data, &labelMatch); err == nil {
-		o.value = labelMatch
+	/* Try each oneOf type in schema declaration order. */
+	var variantLabelMatch LabelMatch
+	if err := unmarshalValue(data, &variantLabelMatch); err == nil {
+		o.value = variantLabelMatch
 		return nil
 	}
-	var labelNot LabelNot
-	if err := unmarshalValue(data, &labelNot); err == nil {
-		o.value = labelNot
+	var variantLabelNot LabelNot
+	if err := unmarshalValue(data, &variantLabelNot); err == nil {
+		o.value = variantLabelNot
 		return nil
 	}
 	return fmt.Errorf("data does not match any oneOf schemas for LabelFilter")

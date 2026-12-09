@@ -85,16 +85,15 @@ func (o SetPetAvatarThumbnailRequest) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *SetPetAvatarThumbnailRequest) UnmarshalJSON(data []byte) error {
-	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
-	 * whereas the bare oneOf set is alphabetical. */
-	var byteSlice []byte
-	if err := unmarshalValue(data, &byteSlice); err == nil {
-		o.value = byteSlice
+	/* Try each oneOf type in schema declaration order. */
+	var variantByteSlice []byte
+	if err := unmarshalValue(data, &variantByteSlice); err == nil {
+		o.value = variantByteSlice
 		return nil
 	}
-	var byteSliceSlice [][]byte
-	if err := unmarshalValue(data, &byteSliceSlice); err == nil {
-		o.value = byteSliceSlice
+	var variantByteSliceSlice [][]byte
+	if err := unmarshalValue(data, &variantByteSliceSlice); err == nil {
+		o.value = variantByteSliceSlice
 		return nil
 	}
 	return fmt.Errorf("data does not match any oneOf schemas for SetPetAvatarThumbnailRequest")

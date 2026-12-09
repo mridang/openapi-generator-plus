@@ -247,7 +247,9 @@ public final class NamePipeline {
      */
     public static String typeName(String raw, ModelDescriptor descriptor, PipelineInput input) {
         String name = input.sanitize(raw);
-        if (descriptor.reserved().contains(name.toLowerCase(Locale.ROOT))) {
+        Set<String> reservedTypes = descriptor.declaresReserved(ModelDescriptor.CasingKind.TYPE)
+                ? descriptor.reserved(ModelDescriptor.CasingKind.TYPE) : descriptor.reserved();
+        if (reservedTypes.contains(name.toLowerCase(Locale.ROOT))) {
             name = descriptor.typeEscapeWord() + name;
         }
         if (!name.isEmpty() && Character.isDigit(name.charAt(0))) {
@@ -336,11 +338,12 @@ public final class NamePipeline {
         if (value.isEmpty()) {
             return descriptor.emptyEnumMember();
         }
-        if (numeric) {
-            return descriptor.numberMemberPrefix()
-                    + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_");
-        }
         NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
+        if (numeric) {
+            String number = descriptor.numberMemberPrefix()
+                    + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_");
+            return descriptor.casesNumericMembers() ? casing.apply(number.toLowerCase(Locale.ROOT)) : number;
+        }
         String symbol = input.symbolName(value);
         if (symbol != null) {
             return casing.apply(symbol);

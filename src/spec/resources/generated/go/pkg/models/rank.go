@@ -17,7 +17,7 @@ import (
 )
 
 // Rank is an enumeration of allowed values.
-type Rank int
+type Rank int64
 
 const (
 	// The lowest rank.
@@ -54,14 +54,14 @@ func (v Rank) IsValid() bool {
 // the pointer. Implementing fmt.Stringer lets the shared stringify helper render
 // the value for both the value and pointer forms.
 func (v Rank) String() string {
-	return fmt.Sprintf("%v", int(v))
+	return fmt.Sprintf("%v", int64(v))
 }
 
 // UnmarshalJSON enforces that the deserialized value is one of the
 // declared enum members and returns an error otherwise. The default
 // json.Unmarshal would silently accept any value, masking spec drift.
 func (v *Rank) UnmarshalJSON(data []byte) error {
-	var raw int
+	var raw int64
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
@@ -80,8 +80,8 @@ func (v *Rank) UnmarshalJSON(data []byte) error {
 func (v Rank) MarshalJSON() ([]byte, error) {
 	for _, allowed := range AllRankValues() {
 		if allowed == v {
-			return marshalJSON(int(v))
+			return marshalJSON(int64(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum Rank", int(v))
+	return nil, fmt.Errorf("unexpected value %v for enum Rank", int64(v))
 }

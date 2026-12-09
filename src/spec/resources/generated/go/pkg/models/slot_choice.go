@@ -85,16 +85,15 @@ func (o SlotChoice) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *SlotChoice) UnmarshalJSON(data []byte) error {
-	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
-	 * whereas the bare oneOf set is alphabetical. */
-	var textChoice TextChoice
-	if err := unmarshalValue(data, &textChoice); err == nil {
-		o.value = textChoice
+	/* Try each oneOf type in schema declaration order. */
+	var variantTextChoice TextChoice
+	if err := unmarshalValue(data, &variantTextChoice); err == nil {
+		o.value = variantTextChoice
 		return nil
 	}
-	var numberChoice NumberChoice
-	if err := unmarshalValue(data, &numberChoice); err == nil {
-		o.value = numberChoice
+	var variantNumberChoice NumberChoice
+	if err := unmarshalValue(data, &variantNumberChoice); err == nil {
+		o.value = variantNumberChoice
 		return nil
 	}
 	return fmt.Errorf("data does not match any oneOf schemas for SlotChoice")

@@ -18,15 +18,18 @@ import (
 
 // Allowance is a model class generated from the OpenAPI schema.
 // AllowanceGradeEnum is the typed enum for Allowance.Grade.
-type AllowanceGradeEnum int
+type AllowanceGradeEnum int64
 
 const (
+	/* AllowanceGradeEnumNumber1 represents the value 1. */
 	AllowanceGradeEnumNumber1 AllowanceGradeEnum = 1
+	/* AllowanceGradeEnumNumber2 represents the value 2. */
 	AllowanceGradeEnumNumber2 AllowanceGradeEnum = 2
+	/* AllowanceGradeEnumNumber3 represents the value 3. */
 	AllowanceGradeEnumNumber3 AllowanceGradeEnum = 3
 )
 
-// AllAllowanceGradeEnumValues returns all allowed values.
+// AllAllowanceGradeEnumValues returns all allowed values of AllowanceGradeEnum.
 func AllAllowanceGradeEnumValues() []AllowanceGradeEnum {
 	return []AllowanceGradeEnum{
 		AllowanceGradeEnumNumber1,
@@ -35,7 +38,7 @@ func AllAllowanceGradeEnumValues() []AllowanceGradeEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of AllowanceGradeEnum.
 func (v AllowanceGradeEnum) IsValid() bool {
 	for _, allowed := range AllAllowanceGradeEnumValues() {
 		if allowed == v {
@@ -45,16 +48,21 @@ func (v AllowanceGradeEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *AllowanceGradeEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v AllowanceGradeEnum) String() string {
-	return fmt.Sprintf("%v", int(v))
+	return fmt.Sprintf("%v", int64(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *AllowanceGradeEnum) UnmarshalJSON(data []byte) error {
-	var raw int
+	var raw int64
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
@@ -73,22 +81,25 @@ func (v *AllowanceGradeEnum) UnmarshalJSON(data []byte) error {
 func (v AllowanceGradeEnum) MarshalJSON() ([]byte, error) {
 	for _, allowed := range AllAllowanceGradeEnumValues() {
 		if allowed == v {
-			return marshalJSON(int(v))
+			return marshalJSON(int64(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum AllowanceGradeEnum", int(v))
+	return nil, fmt.Errorf("unexpected value %v for enum AllowanceGradeEnum", int64(v))
 }
 
 // AllowanceOffsetEnum is the typed enum for Allowance.Offset.
-type AllowanceOffsetEnum int
+type AllowanceOffsetEnum int64
 
 const (
+	/* AllowanceOffsetEnumNumberMinus1 represents the value -1. */
 	AllowanceOffsetEnumNumberMinus1 AllowanceOffsetEnum = -1
-	AllowanceOffsetEnumNumber0      AllowanceOffsetEnum = 0
-	AllowanceOffsetEnumNumber1      AllowanceOffsetEnum = 1
+	/* AllowanceOffsetEnumNumber0 represents the value 0. */
+	AllowanceOffsetEnumNumber0 AllowanceOffsetEnum = 0
+	/* AllowanceOffsetEnumNumber1 represents the value 1. */
+	AllowanceOffsetEnumNumber1 AllowanceOffsetEnum = 1
 )
 
-// AllAllowanceOffsetEnumValues returns all allowed values.
+// AllAllowanceOffsetEnumValues returns all allowed values of AllowanceOffsetEnum.
 func AllAllowanceOffsetEnumValues() []AllowanceOffsetEnum {
 	return []AllowanceOffsetEnum{
 		AllowanceOffsetEnumNumberMinus1,
@@ -97,7 +108,7 @@ func AllAllowanceOffsetEnumValues() []AllowanceOffsetEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of AllowanceOffsetEnum.
 func (v AllowanceOffsetEnum) IsValid() bool {
 	for _, allowed := range AllAllowanceOffsetEnumValues() {
 		if allowed == v {
@@ -107,16 +118,21 @@ func (v AllowanceOffsetEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *AllowanceOffsetEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v AllowanceOffsetEnum) String() string {
-	return fmt.Sprintf("%v", int(v))
+	return fmt.Sprintf("%v", int64(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *AllowanceOffsetEnum) UnmarshalJSON(data []byte) error {
-	var raw int
+	var raw int64
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
@@ -135,22 +151,25 @@ func (v *AllowanceOffsetEnum) UnmarshalJSON(data []byte) error {
 func (v AllowanceOffsetEnum) MarshalJSON() ([]byte, error) {
 	for _, allowed := range AllAllowanceOffsetEnumValues() {
 		if allowed == v {
-			return marshalJSON(int(v))
+			return marshalJSON(int64(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum AllowanceOffsetEnum", int(v))
+	return nil, fmt.Errorf("unexpected value %v for enum AllowanceOffsetEnum", int64(v))
 }
 
 // AllowanceWeightEnum is the typed enum for Allowance.Weight.
 type AllowanceWeightEnum float64
 
 const (
+	/* AllowanceWeightEnumNumber0Dot5 represents the value 0.5. */
 	AllowanceWeightEnumNumber0Dot5 AllowanceWeightEnum = 0.5
+	/* AllowanceWeightEnumNumber1Dot0 represents the value 1.0. */
 	AllowanceWeightEnumNumber1Dot0 AllowanceWeightEnum = 1.0
+	/* AllowanceWeightEnumNumber2Dot5 represents the value 2.5. */
 	AllowanceWeightEnumNumber2Dot5 AllowanceWeightEnum = 2.5
 )
 
-// AllAllowanceWeightEnumValues returns all allowed values.
+// AllAllowanceWeightEnumValues returns all allowed values of AllowanceWeightEnum.
 func AllAllowanceWeightEnumValues() []AllowanceWeightEnum {
 	return []AllowanceWeightEnum{
 		AllowanceWeightEnumNumber0Dot5,
@@ -159,7 +178,7 @@ func AllAllowanceWeightEnumValues() []AllowanceWeightEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of AllowanceWeightEnum.
 func (v AllowanceWeightEnum) IsValid() bool {
 	for _, allowed := range AllAllowanceWeightEnumValues() {
 		if allowed == v {
@@ -169,14 +188,19 @@ func (v AllowanceWeightEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *AllowanceWeightEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v AllowanceWeightEnum) String() string {
 	return fmt.Sprintf("%v", float64(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *AllowanceWeightEnum) UnmarshalJSON(data []byte) error {
 	var raw float64
 	if err := json.Unmarshal(data, &raw); err != nil {
@@ -207,17 +231,18 @@ func (v AllowanceWeightEnum) MarshalJSON() ([]byte, error) {
 type AllowanceConfirmedEnum bool
 
 const (
-	AllowanceConfirmedEnum_True AllowanceConfirmedEnum = true
+	/* AllowanceConfirmedEnumTrue represents the value true. */
+	AllowanceConfirmedEnumTrue AllowanceConfirmedEnum = true
 )
 
-// AllAllowanceConfirmedEnumValues returns all allowed values.
+// AllAllowanceConfirmedEnumValues returns all allowed values of AllowanceConfirmedEnum.
 func AllAllowanceConfirmedEnumValues() []AllowanceConfirmedEnum {
 	return []AllowanceConfirmedEnum{
-		AllowanceConfirmedEnum_True,
+		AllowanceConfirmedEnumTrue,
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of AllowanceConfirmedEnum.
 func (v AllowanceConfirmedEnum) IsValid() bool {
 	for _, allowed := range AllAllowanceConfirmedEnumValues() {
 		if allowed == v {
@@ -227,14 +252,19 @@ func (v AllowanceConfirmedEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *AllowanceConfirmedEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v AllowanceConfirmedEnum) String() string {
 	return fmt.Sprintf("%v", bool(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *AllowanceConfirmedEnum) UnmarshalJSON(data []byte) error {
 	var raw bool
 	if err := json.Unmarshal(data, &raw); err != nil {
@@ -503,7 +533,7 @@ func (o Allowance) WithoutReferencesByName() Allowance {
 // NewAllowance creates a new Allowance instance.
 func NewAllowance() *Allowance {
 	var defaultWeight AllowanceWeightEnum = AllowanceWeightEnumNumber1Dot0
-	var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnum_True
+	var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnumTrue
 	return &Allowance{
 		Weight:    &defaultWeight,
 		Confirmed: &defaultConfirmed,
@@ -618,7 +648,7 @@ func (o *Allowance) UnmarshalJSON(data []byte) error {
 		out.Weight = &defaultWeight
 	}
 	if _, ok := members["confirmed"]; !ok {
-		var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnum_True
+		var defaultConfirmed AllowanceConfirmedEnum = AllowanceConfirmedEnumTrue
 		out.Confirmed = &defaultConfirmed
 	}
 	*o = out

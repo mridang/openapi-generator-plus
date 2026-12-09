@@ -14,13 +14,12 @@ package models
 import (
 	"encoding/json"
 	"fmt"
-	"io"
 )
 
 // AttachPetFilesRequest is a model class generated from the OpenAPI schema.
 type AttachPetFilesRequest struct {
-	File    io.Reader `json:"file"`
-	Caption *string   `json:"caption,omitempty"`
+	File    []byte  `json:"file"`
+	Caption *string `json:"caption,omitempty"`
 }
 
 // Equal reports whether this AttachPetFilesRequest is value-equal to other.
@@ -52,7 +51,7 @@ func (o AttachPetFilesRequest) String() string {
 }
 
 // WithFile returns a copy of the model with File replaced; the receiver is unchanged.
-func (o AttachPetFilesRequest) WithFile(value io.Reader) AttachPetFilesRequest {
+func (o AttachPetFilesRequest) WithFile(value []byte) AttachPetFilesRequest {
 	o.File = value
 	return o
 }
@@ -70,7 +69,7 @@ func (o AttachPetFilesRequest) WithoutCaption() AttachPetFilesRequest {
 }
 
 // NewAttachPetFilesRequest creates a new AttachPetFilesRequest instance.
-func NewAttachPetFilesRequest(file io.Reader) *AttachPetFilesRequest {
+func NewAttachPetFilesRequest(file []byte) *AttachPetFilesRequest {
 	return &AttachPetFilesRequest{
 		File: file,
 	}

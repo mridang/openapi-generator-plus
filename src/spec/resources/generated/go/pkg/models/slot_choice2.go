@@ -56,25 +56,25 @@ func (o SlotChoice2) IsSlotChoice() bool {
 	return ok
 }
 
-// NewAnySlotChoice2 builds the union from a any variant.
-func NewAnySlotChoice2(value any) SlotChoice2 {
+// NewAnyMapSlotChoice2 builds the union from a map[string]any variant.
+func NewAnyMapSlotChoice2(value map[string]any) SlotChoice2 {
 	return SlotChoice2{matchedInstances: []any{value}}
 }
 
-// AsAny returns the first retained any variant, and false when the union holds none.
-func (o SlotChoice2) AsAny() (any, bool) {
+// AsAnyMap returns the first retained map[string]any variant, and false when the union holds none.
+func (o SlotChoice2) AsAnyMap() (map[string]any, bool) {
 	for _, instance := range o.matchedInstances {
-		if value, ok := instance.(any); ok {
+		if value, ok := instance.(map[string]any); ok {
 			return value, true
 		}
 	}
-	var none any
+	var none map[string]any
 	return none, false
 }
 
-// IsAny reports whether the union holds a any variant.
-func (o SlotChoice2) IsAny() bool {
-	_, ok := o.AsAny()
+// IsAnyMap reports whether the union holds a map[string]any variant.
+func (o SlotChoice2) IsAnyMap() bool {
+	_, ok := o.AsAnyMap()
 	return ok
 }
 
@@ -87,7 +87,7 @@ func (o SlotChoice2) IsAny() bool {
 func (o SlotChoice2) MarshalJSON() ([]byte, error) {
 	for _, instance := range o.matchedInstances {
 		switch instance.(type) {
-		case SlotChoice, any:
+		case SlotChoice, map[string]any:
 		default:
 			return nil, fmt.Errorf("%T is not a variant of SlotChoice2", instance)
 		}
@@ -117,13 +117,13 @@ func (o SlotChoice2) MarshalJSON() ([]byte, error) {
 // so a payload satisfying several variants keeps all of their fields.
 func (o *SlotChoice2) UnmarshalJSON(data []byte) error {
 	var matched []any
-	var slotChoice SlotChoice
-	if err := unmarshalValue(data, &slotChoice); err == nil {
-		matched = append(matched, slotChoice)
+	var variantSlotChoice SlotChoice
+	if err := unmarshalValue(data, &variantSlotChoice); err == nil {
+		matched = append(matched, variantSlotChoice)
 	}
-	var anyValue any
-	if err := unmarshalValue(data, &anyValue); err == nil {
-		matched = append(matched, anyValue)
+	var variantAnyMap map[string]any
+	if err := unmarshalValue(data, &variantAnyMap); err == nil {
+		matched = append(matched, variantAnyMap)
 	}
 	if len(matched) == 0 {
 		return fmt.Errorf("data does not match any anyOf schemas for SlotChoice2")

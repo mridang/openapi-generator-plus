@@ -85,16 +85,15 @@ func (o Tally) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *Tally) UnmarshalJSON(data []byte) error {
-	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
-	 * whereas the bare oneOf set is alphabetical. */
-	var int32Map map[string]int32
-	if err := unmarshalValue(data, &int32Map); err == nil {
-		o.value = int32Map
+	/* Try each oneOf type in schema declaration order. */
+	var variantInt32Map map[string]int32
+	if err := unmarshalValue(data, &variantInt32Map); err == nil {
+		o.value = variantInt32Map
 		return nil
 	}
-	var medication Medication
-	if err := unmarshalValue(data, &medication); err == nil {
-		o.value = medication
+	var variantMedication Medication
+	if err := unmarshalValue(data, &variantMedication); err == nil {
+		o.value = variantMedication
 		return nil
 	}
 	return fmt.Errorf("data does not match any oneOf schemas for Tally")

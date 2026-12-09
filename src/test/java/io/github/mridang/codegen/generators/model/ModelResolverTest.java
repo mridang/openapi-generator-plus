@@ -254,6 +254,26 @@ class ModelResolverTest {
     }
 
     @Test
+    void aSingleValueEnumFieldIsItsOwnDefault() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("kind", enumOf("dog"))));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(Literal.of(Literal.Kind.STRING, "dog"), field(pet, "kind").defaultValue());
+    }
+
+    @Test
+    void aNumericEnumDefaultMatchesItsMemberByValueAndTakesTheMembersText() {
+        Schema<Object> numbers = new Schema<>();
+        numbers.setType("number");
+        numbers.setEnum(Arrays.<Object>asList(0.5, 1.0, 2.5));
+        Schema<?> weight = withDefault(numbers, 1);
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("weight", weight)));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals("1.0", field(pet, "weight").defaultValue().value());
+    }
+
+    @Test
     void inlineEnumFieldDefaultIsKeptAsAMember() {
         Schema<?> status = withDefault(enumOf("active", "closed"), "active");
         Map<String, Schema<?>> c = components();

@@ -23,12 +23,15 @@ import (
 type AdoptionStatusEnum string
 
 const (
-	AdoptionStatusEnumPending  AdoptionStatusEnum = "pending"
+	/* AdoptionStatusEnumPending represents the value "pending". */
+	AdoptionStatusEnumPending AdoptionStatusEnum = "pending"
+	/* AdoptionStatusEnumApproved represents the value "approved". */
 	AdoptionStatusEnumApproved AdoptionStatusEnum = "approved"
+	/* AdoptionStatusEnumRejected represents the value "rejected". */
 	AdoptionStatusEnumRejected AdoptionStatusEnum = "rejected"
 )
 
-// AllAdoptionStatusEnumValues returns all allowed values.
+// AllAdoptionStatusEnumValues returns all allowed values of AdoptionStatusEnum.
 func AllAdoptionStatusEnumValues() []AdoptionStatusEnum {
 	return []AdoptionStatusEnum{
 		AdoptionStatusEnumPending,
@@ -37,7 +40,7 @@ func AllAdoptionStatusEnumValues() []AdoptionStatusEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of AdoptionStatusEnum.
 func (v AdoptionStatusEnum) IsValid() bool {
 	for _, allowed := range AllAdoptionStatusEnumValues() {
 		if allowed == v {
@@ -47,14 +50,19 @@ func (v AdoptionStatusEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *AdoptionStatusEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v AdoptionStatusEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *AdoptionStatusEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {
@@ -85,11 +93,13 @@ func (v AdoptionStatusEnum) MarshalJSON() ([]byte, error) {
 type AdoptionClassEnum string
 
 const (
-	AdoptionClassEnumEconomy  AdoptionClassEnum = "economy"
+	/* AdoptionClassEnumEconomy represents the value "economy". */
+	AdoptionClassEnumEconomy AdoptionClassEnum = "economy"
+	/* AdoptionClassEnumBusiness represents the value "business". */
 	AdoptionClassEnumBusiness AdoptionClassEnum = "business"
 )
 
-// AllAdoptionClassEnumValues returns all allowed values.
+// AllAdoptionClassEnumValues returns all allowed values of AdoptionClassEnum.
 func AllAdoptionClassEnumValues() []AdoptionClassEnum {
 	return []AdoptionClassEnum{
 		AdoptionClassEnumEconomy,
@@ -97,7 +107,7 @@ func AllAdoptionClassEnumValues() []AdoptionClassEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of AdoptionClassEnum.
 func (v AdoptionClassEnum) IsValid() bool {
 	for _, allowed := range AllAdoptionClassEnumValues() {
 		if allowed == v {
@@ -107,14 +117,19 @@ func (v AdoptionClassEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *AdoptionClassEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v AdoptionClassEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *AdoptionClassEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {

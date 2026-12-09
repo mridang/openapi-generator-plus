@@ -17,7 +17,7 @@ import (
 )
 
 // Bucket is an enumeration of allowed values.
-type Bucket int
+type Bucket int64
 
 const (
 	/* BucketNumber0 represents the value 0. */
@@ -63,14 +63,14 @@ func (v Bucket) IsValid() bool {
 // the pointer. Implementing fmt.Stringer lets the shared stringify helper render
 // the value for both the value and pointer forms.
 func (v Bucket) String() string {
-	return fmt.Sprintf("%v", int(v))
+	return fmt.Sprintf("%v", int64(v))
 }
 
 // UnmarshalJSON enforces that the deserialized value is one of the
 // declared enum members and returns an error otherwise. The default
 // json.Unmarshal would silently accept any value, masking spec drift.
 func (v *Bucket) UnmarshalJSON(data []byte) error {
-	var raw int
+	var raw int64
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
@@ -89,8 +89,8 @@ func (v *Bucket) UnmarshalJSON(data []byte) error {
 func (v Bucket) MarshalJSON() ([]byte, error) {
 	for _, allowed := range AllBucketValues() {
 		if allowed == v {
-			return marshalJSON(int(v))
+			return marshalJSON(int64(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum Bucket", int(v))
+	return nil, fmt.Errorf("unexpected value %v for enum Bucket", int64(v))
 }

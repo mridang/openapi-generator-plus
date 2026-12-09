@@ -13979,9 +13979,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
+                if (view.kind() == DecidedModel.Kind.UNION) {
+                    final List<DecidedModel> variantEnums = new ArrayList<>();
+                    for (int i = 0; i < view.variants().size(); i++) {
+                        final DecidedModel inline = decided.get(ModelId.inline(ModelId.of(model.name), "oneOf" + i));
+                        if (inline != null && inline.kind() == DecidedModel.Kind.ENUM) {
+                            variantEnums.add(inline);
+                        }
+                    }
+                    if (!variantEnums.isEmpty()) {
+                        model.vendorExtensions.put("decidedVariantEnums", variantEnums);
+                    }
+                }
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);
+                }
+                if (descriptor.authoritativeFields() && view.kind() == DecidedModel.Kind.OBJECT) {
+                    retainDecidedFields(model, byWire.keySet());
                 }
                 for (final List<CodegenProperty> props :
                         Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
@@ -13993,10 +14008,49 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         if (field != null) {
                             prop.vendorExtensions.put("decided", field);
                         }
+                        final DecidedModel inlineEnum = inlineEnumOf(decided, ModelId.of(model.name), prop);
+                        if (inlineEnum != null) {
+                            prop.vendorExtensions.put("decidedEnum", inlineEnum);
+                        }
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Drops from every property list of a model the properties the shared generator did not decide, so a
+     * template that loops over them prints exactly the decided fields.
+     */
+    private static void retainDecidedFields(final CodegenModel model, final Set<String> wireNames) {
+        for (final List<CodegenProperty> props : Arrays.asList(model.vars, model.allVars, model.requiredVars,
+                model.optionalVars, model.readOnlyVars, model.readWriteVars, model.parentVars,
+                model.parentRequiredVars, model.nonNullableVars)) {
+            if (props != null) {
+                props.removeIf(prop -> !wireNames.contains(prop.baseName));
+            }
+        }
+        model.hasVars = !model.vars.isEmpty();
+        model.hasRequired = !model.requiredVars.isEmpty();
+        model.hasOptional = !model.optionalVars.isEmpty();
+    }
+
+    /**
+     * The decided enum a property declares inline: the enum of the property itself, or of its array
+     * items (one {@code Item} per array level), as the resolver ids them; null when it declares none.
+     */
+    @Nullable
+    private static DecidedModel inlineEnumOf(
+            final Map<ModelId, DecidedModel> decided, final ModelId holder, final CodegenProperty prop) {
+        String location = prop.baseName;
+        for (int level = 0; level <= 3 && location != null; level++) {
+            final DecidedModel candidate = decided.get(ModelId.inline(holder, location));
+            if (candidate != null) {
+                return candidate.kind() == DecidedModel.Kind.ENUM ? candidate : null;
+            }
+            location = location + "Item";
+        }
+        return null;
     }
 
     /**

@@ -23,12 +23,15 @@ import (
 type OrderStatusEnum string
 
 const (
-	OrderStatusEnumPlaced    OrderStatusEnum = "placed"
-	OrderStatusEnumApproved  OrderStatusEnum = "approved"
+	/* OrderStatusEnumPlaced represents the value "placed". */
+	OrderStatusEnumPlaced OrderStatusEnum = "placed"
+	/* OrderStatusEnumApproved represents the value "approved". */
+	OrderStatusEnumApproved OrderStatusEnum = "approved"
+	/* OrderStatusEnumDelivered represents the value "delivered". */
 	OrderStatusEnumDelivered OrderStatusEnum = "delivered"
 )
 
-// AllOrderStatusEnumValues returns all allowed values.
+// AllOrderStatusEnumValues returns all allowed values of OrderStatusEnum.
 func AllOrderStatusEnumValues() []OrderStatusEnum {
 	return []OrderStatusEnum{
 		OrderStatusEnumPlaced,
@@ -37,7 +40,7 @@ func AllOrderStatusEnumValues() []OrderStatusEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of OrderStatusEnum.
 func (v OrderStatusEnum) IsValid() bool {
 	for _, allowed := range AllOrderStatusEnumValues() {
 		if allowed == v {
@@ -47,14 +50,19 @@ func (v OrderStatusEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *OrderStatusEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v OrderStatusEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *OrderStatusEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {

@@ -113,6 +113,7 @@ public final class DecidedModel {
         private final String wireName;
         private final String typeText;
         private final String valueTypeText;
+        private final String bareTypeText;
         private final String marker;
         @Nullable
         private final String defaultText;
@@ -122,15 +123,20 @@ public final class DecidedModel {
         private final String doc;
         private final Equality equality;
         private final List<String> annotationLines;
+        private final boolean required;
+        private final boolean nullable;
+        private final boolean defaultIsMember;
 
-        Field(String name, String wireName, String typeText, String valueTypeText, String marker,
+        Field(String name, String wireName, String typeText, String valueTypeText, String bareTypeText,
+                String marker,
                 @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
-                List<String> annotationLines) {
+                List<String> annotationLines, boolean required, boolean nullable, boolean defaultIsMember) {
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
             this.valueTypeText = valueTypeText;
+            this.bareTypeText = bareTypeText;
             this.marker = marker;
             this.defaultText = defaultText;
             this.boxed = boxed;
@@ -139,6 +145,37 @@ public final class DecidedModel {
             this.doc = doc;
             this.equality = equality;
             this.annotationLines = Collections.unmodifiableList(annotationLines);
+            this.required = required;
+            this.nullable = nullable;
+            this.defaultIsMember = defaultIsMember;
+        }
+
+        /** True when the default is a member of the field's enum type, written by the language's member form. */
+        public boolean defaultIsMember() {
+            return defaultIsMember;
+        }
+
+        /** True when the schema requires the field. */
+        public boolean required() {
+            return required;
+        }
+
+        /** True when the field may be null. */
+        public boolean nullable() {
+            return nullable;
+        }
+
+        /** The printed type of the value itself: no boxing and no presence wrapper. */
+        public String bareTypeText() {
+            return bareTypeText;
+        }
+
+        /**
+         * True when the printed type wraps the bare type (a pointer the boxing or the presence adds), so
+         * a setter that takes the bare type must wrap what it stores.
+         */
+        public boolean wrapped() {
+            return !typeText.equals(bareTypeText);
         }
 
         public String name() {

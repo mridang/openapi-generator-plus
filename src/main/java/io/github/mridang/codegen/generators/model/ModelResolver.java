@@ -6,6 +6,7 @@ import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import org.apache.commons.text.StringEscapeUtils;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -290,7 +291,9 @@ public final class ModelResolver {
         }
         if (s.getProperties() != null) {
             for (Map.Entry<String, Schema> e : s.getProperties().entrySet()) {
-                props.putIfAbsent(e.getKey(), e.getValue());
+                // A later member overrides an earlier one of the same name and keeps its place, as a
+                // subtype redeclaring an inherited property does.
+                props.put(e.getKey(), e.getValue());
             }
         }
         if (s.getRequired() != null) {
@@ -300,11 +303,41 @@ public final class ModelResolver {
 
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = Boolean.TRUE.equals(ps.getNullable());
+        boolean nullable = isNullable(ps);
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
                 ps.getDescription());
+    }
+
+    /**
+     * Whether a property may be null: the schema says so, or the schema it names does (a reference, a
+     * reference wrapped in a single-member allOf), or one of its anyOf or oneOf alternatives is null.
+     */
+    private boolean isNullable(Schema<?> ps) {
+        Schema<?> cur = ps;
+        for (int i = 0; i < MAX_DEPTH && cur != null; i++) {
+            if (Boolean.TRUE.equals(cur.getNullable()) || (cur.getTypes() != null && cur.getTypes().contains("null"))) {
+                return true;
+            }
+            for (List<Schema> alternatives : Arrays.asList(cur.getAnyOf(), cur.getOneOf())) {
+                if (alternatives != null) {
+                    for (Schema<?> alternative : alternatives) {
+                        if ("null".equals(alternative.getType())
+                                || (alternative.getTypes() != null && alternative.getTypes().contains("null"))) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            if (cur.get$ref() != null) {
+                String ref = refName(cur.get$ref());
+                cur = ref == null ? null : components.get(ref);
+            } else {
+                cur = singleReference(cur);
+            }
+        }
+        return false;
     }
 
     @Nullable
@@ -384,7 +417,7 @@ public final class ModelResolver {
     private static Schema<?> singleReference(Schema<?> s) {
         if (s.getAllOf() != null && s.getAllOf().size() == 1 && ((Schema<?>) s.getAllOf().get(0)).get$ref() != null
                 && !nonEmpty(s.getOneOf()) && !nonEmpty(s.getAnyOf())
-                && (s.getProperties() == null || s.getProperties().isEmpty()) && s.getEnum() == null
+                && (s.getProperties() == null || s.getProperties().isEmpty())
                 && s.getAdditionalProperties() == null && s.getDiscriminator() == null) {
             return (Schema<?>) s.getAllOf().get(0);
         }
@@ -411,7 +444,8 @@ public final class ModelResolver {
                         declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
             case "number":
                 return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER,
-                        format == null ? TypeNode.Origin.UNFORMATTED_NUMBER : TypeNode.Origin.DECLARED);
+                        numberKind(format) == TypeNode.ScalarKind.DECIMAL && !"decimal".equals(format)
+                                ? TypeNode.Origin.UNFORMATTED_NUMBER : TypeNode.Origin.DECLARED);
             case "boolean":
                 return scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
             default:
@@ -441,6 +475,12 @@ public final class ModelResolver {
         }
         if ("uuid".equals(format)) {
             return TypeNode.ScalarKind.UUID;
+        }
+        if ("ipv4".equals(format)) {
+            return TypeNode.ScalarKind.IPV4;
+        }
+        if ("ipv6".equals(format)) {
+            return TypeNode.ScalarKind.IPV6;
         }
         if ("uri".equals(format) || "url".equals(format)) {
             return TypeNode.ScalarKind.URI;
@@ -496,6 +536,13 @@ public final class ModelResolver {
     private Literal defaultOf(ModelId owner, String field, Schema<?> ps) {
         Object value = ps.getDefault();
         if (value == null) {
+            value = ps.getConst();
+        }
+        if (value == null && ps.getEnum() != null && ps.getEnum().size() == 1) {
+            // The parser turns a const into a one-value enum, so that value is the const's default.
+            value = ps.getEnum().get(0);
+        }
+        if (value == null) {
             return null;
         }
         Schema<?> target = followRefs(ps);
@@ -528,15 +575,28 @@ public final class ModelResolver {
             return null;
         }
         List<Object> values = enumValues(s);
-        boolean found = false;
+        Object matched = null;
         for (Object v : values) {
-            found |= String.valueOf(v).equals(String.valueOf(value));
+            if (matched == null && sameValue(v, value)) {
+                matched = v;
+            }
         }
-        if (!found) {
+        if (matched == null) {
             diagnostics.add(where + " has a default that is not a member of its enum; the default is dropped");
             return null;
         }
-        return Literal.of(EnumModel.rawKindOf(s.getType(), values), String.valueOf(value));
+        return Literal.of(EnumModel.rawKindOf(s.getType(), values), String.valueOf(matched));
+    }
+
+    /** True when two enum values are the same: equal as written, or the same number (1 and 1.0). */
+    static boolean sameValue(Object member, Object value) {
+        if (String.valueOf(member).equals(String.valueOf(value))) {
+            return true;
+        }
+        if (member instanceof Number && value instanceof Number) {
+            return new java.math.BigDecimal(member.toString()).compareTo(new java.math.BigDecimal(value.toString())) == 0;
+        }
+        return false;
     }
 
     private static boolean typeMatches(Literal.Kind kind, Object value) {

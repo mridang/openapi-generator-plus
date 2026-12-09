@@ -85,16 +85,15 @@ func (o ReserveStockResponse) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *ReserveStockResponse) UnmarshalJSON(data []byte) error {
-	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
-	 * whereas the bare oneOf set is alphabetical. */
-	var reservation Reservation
-	if err := unmarshalValue(data, &reservation); err == nil {
-		o.value = reservation
+	/* Try each oneOf type in schema declaration order. */
+	var variantReservation Reservation
+	if err := unmarshalValue(data, &variantReservation); err == nil {
+		o.value = variantReservation
 		return nil
 	}
-	var reservationReceipt ReservationReceipt
-	if err := unmarshalValue(data, &reservationReceipt); err == nil {
-		o.value = reservationReceipt
+	var variantReservationReceipt ReservationReceipt
+	if err := unmarshalValue(data, &variantReservationReceipt); err == nil {
+		o.value = variantReservationReceipt
 		return nil
 	}
 	return fmt.Errorf("data does not match any oneOf schemas for ReserveStockResponse")

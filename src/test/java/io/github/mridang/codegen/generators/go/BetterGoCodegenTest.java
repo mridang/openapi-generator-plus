@@ -484,7 +484,7 @@ class BetterGoCodegenTest {
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterGoCodegen codegen = new BetterGoCodegen();
     final io.github.mridang.codegen.generators.model.ModelDescriptor go = GoModelDescriptor.DESCRIPTOR;
-    assertEquals("int", go.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT32));
+    assertEquals("int64", go.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.INT32));
     assertEquals(
         "int64",
         go.scalarText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.INT64));

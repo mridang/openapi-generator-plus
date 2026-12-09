@@ -22,12 +22,15 @@ import (
 type PetStatusEnum string
 
 const (
+	/* PetStatusEnumAvailable represents the value "available". */
 	PetStatusEnumAvailable PetStatusEnum = "available"
-	PetStatusEnumPending   PetStatusEnum = "pending"
-	PetStatusEnumSold      PetStatusEnum = "sold"
+	/* PetStatusEnumPending represents the value "pending". */
+	PetStatusEnumPending PetStatusEnum = "pending"
+	/* PetStatusEnumSold represents the value "sold". */
+	PetStatusEnumSold PetStatusEnum = "sold"
 )
 
-// AllPetStatusEnumValues returns all allowed values.
+// AllPetStatusEnumValues returns all allowed values of PetStatusEnum.
 func AllPetStatusEnumValues() []PetStatusEnum {
 	return []PetStatusEnum{
 		PetStatusEnumAvailable,
@@ -36,7 +39,7 @@ func AllPetStatusEnumValues() []PetStatusEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of PetStatusEnum.
 func (v PetStatusEnum) IsValid() bool {
 	for _, allowed := range AllPetStatusEnumValues() {
 		if allowed == v {
@@ -46,14 +49,19 @@ func (v PetStatusEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *PetStatusEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v PetStatusEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *PetStatusEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {

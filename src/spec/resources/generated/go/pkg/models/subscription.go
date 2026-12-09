@@ -27,7 +27,7 @@ const (
 	SubscriptionIntervalEnumYEARLY SubscriptionIntervalEnum = "year"
 )
 
-// AllSubscriptionIntervalEnumValues returns all allowed values.
+// AllSubscriptionIntervalEnumValues returns all allowed values of SubscriptionIntervalEnum.
 func AllSubscriptionIntervalEnumValues() []SubscriptionIntervalEnum {
 	return []SubscriptionIntervalEnum{
 		SubscriptionIntervalEnumMONTHLY,
@@ -35,7 +35,7 @@ func AllSubscriptionIntervalEnumValues() []SubscriptionIntervalEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of SubscriptionIntervalEnum.
 func (v SubscriptionIntervalEnum) IsValid() bool {
 	for _, allowed := range AllSubscriptionIntervalEnumValues() {
 		if allowed == v {
@@ -45,14 +45,19 @@ func (v SubscriptionIntervalEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *SubscriptionIntervalEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v SubscriptionIntervalEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *SubscriptionIntervalEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {

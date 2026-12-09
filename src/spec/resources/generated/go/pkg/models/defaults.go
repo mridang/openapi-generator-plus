@@ -28,12 +28,15 @@ import (
 type DefaultsModeEnum string
 
 const (
-	DefaultsModeEnumLow    DefaultsModeEnum = "low"
+	/* DefaultsModeEnumLow represents the value "low". */
+	DefaultsModeEnumLow DefaultsModeEnum = "low"
+	/* DefaultsModeEnumMedium represents the value "medium". */
 	DefaultsModeEnumMedium DefaultsModeEnum = "medium"
-	DefaultsModeEnumHigh   DefaultsModeEnum = "high"
+	/* DefaultsModeEnumHigh represents the value "high". */
+	DefaultsModeEnumHigh DefaultsModeEnum = "high"
 )
 
-// AllDefaultsModeEnumValues returns all allowed values.
+// AllDefaultsModeEnumValues returns all allowed values of DefaultsModeEnum.
 func AllDefaultsModeEnumValues() []DefaultsModeEnum {
 	return []DefaultsModeEnum{
 		DefaultsModeEnumLow,
@@ -42,7 +45,7 @@ func AllDefaultsModeEnumValues() []DefaultsModeEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of DefaultsModeEnum.
 func (v DefaultsModeEnum) IsValid() bool {
 	for _, allowed := range AllDefaultsModeEnumValues() {
 		if allowed == v {
@@ -52,14 +55,19 @@ func (v DefaultsModeEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *DefaultsModeEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v DefaultsModeEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *DefaultsModeEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {
@@ -90,12 +98,15 @@ func (v DefaultsModeEnum) MarshalJSON() ([]byte, error) {
 type DefaultsModesEnum string
 
 const (
-	DefaultsModesEnumLow    DefaultsModesEnum = "low"
+	/* DefaultsModesEnumLow represents the value "low". */
+	DefaultsModesEnumLow DefaultsModesEnum = "low"
+	/* DefaultsModesEnumMedium represents the value "medium". */
 	DefaultsModesEnumMedium DefaultsModesEnum = "medium"
-	DefaultsModesEnumHigh   DefaultsModesEnum = "high"
+	/* DefaultsModesEnumHigh represents the value "high". */
+	DefaultsModesEnumHigh DefaultsModesEnum = "high"
 )
 
-// AllDefaultsModesEnumValues returns all allowed values.
+// AllDefaultsModesEnumValues returns all allowed values of DefaultsModesEnum.
 func AllDefaultsModesEnumValues() []DefaultsModesEnum {
 	return []DefaultsModesEnum{
 		DefaultsModesEnumLow,
@@ -104,7 +115,7 @@ func AllDefaultsModesEnumValues() []DefaultsModesEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of DefaultsModesEnum.
 func (v DefaultsModesEnum) IsValid() bool {
 	for _, allowed := range AllDefaultsModesEnumValues() {
 		if allowed == v {
@@ -114,14 +125,19 @@ func (v DefaultsModesEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *DefaultsModesEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v DefaultsModesEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *DefaultsModesEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {

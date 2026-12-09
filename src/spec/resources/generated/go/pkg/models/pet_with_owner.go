@@ -21,12 +21,15 @@ import (
 type PetWithOwnerStatusEnum string
 
 const (
+	/* PetWithOwnerStatusEnumAvailable represents the value "available". */
 	PetWithOwnerStatusEnumAvailable PetWithOwnerStatusEnum = "available"
-	PetWithOwnerStatusEnumPending   PetWithOwnerStatusEnum = "pending"
-	PetWithOwnerStatusEnumSold      PetWithOwnerStatusEnum = "sold"
+	/* PetWithOwnerStatusEnumPending represents the value "pending". */
+	PetWithOwnerStatusEnumPending PetWithOwnerStatusEnum = "pending"
+	/* PetWithOwnerStatusEnumSold represents the value "sold". */
+	PetWithOwnerStatusEnumSold PetWithOwnerStatusEnum = "sold"
 )
 
-// AllPetWithOwnerStatusEnumValues returns all allowed values.
+// AllPetWithOwnerStatusEnumValues returns all allowed values of PetWithOwnerStatusEnum.
 func AllPetWithOwnerStatusEnumValues() []PetWithOwnerStatusEnum {
 	return []PetWithOwnerStatusEnum{
 		PetWithOwnerStatusEnumAvailable,
@@ -35,7 +38,7 @@ func AllPetWithOwnerStatusEnumValues() []PetWithOwnerStatusEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of PetWithOwnerStatusEnum.
 func (v PetWithOwnerStatusEnum) IsValid() bool {
 	for _, allowed := range AllPetWithOwnerStatusEnumValues() {
 		if allowed == v {
@@ -45,14 +48,19 @@ func (v PetWithOwnerStatusEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *PetWithOwnerStatusEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v PetWithOwnerStatusEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *PetWithOwnerStatusEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {

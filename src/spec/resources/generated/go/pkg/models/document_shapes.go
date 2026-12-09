@@ -21,17 +21,18 @@ import (
 type DocumentShapesSignersEnum string
 
 const (
+	/* DocumentShapesSignersEnumEmail represents the value "email". */
 	DocumentShapesSignersEnumEmail DocumentShapesSignersEnum = "email"
 )
 
-// AllDocumentShapesSignersEnumValues returns all allowed values.
+// AllDocumentShapesSignersEnumValues returns all allowed values of DocumentShapesSignersEnum.
 func AllDocumentShapesSignersEnumValues() []DocumentShapesSignersEnum {
 	return []DocumentShapesSignersEnum{
 		DocumentShapesSignersEnumEmail,
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of DocumentShapesSignersEnum.
 func (v DocumentShapesSignersEnum) IsValid() bool {
 	for _, allowed := range AllDocumentShapesSignersEnumValues() {
 		if allowed == v {
@@ -41,14 +42,19 @@ func (v DocumentShapesSignersEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *DocumentShapesSignersEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v DocumentShapesSignersEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *DocumentShapesSignersEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {
@@ -79,11 +85,13 @@ func (v DocumentShapesSignersEnum) MarshalJSON() ([]byte, error) {
 type DocumentShapesModeEnum string
 
 const (
-	DocumentShapesModeEnumOn  DocumentShapesModeEnum = "on"
+	/* DocumentShapesModeEnumOn represents the value "on". */
+	DocumentShapesModeEnumOn DocumentShapesModeEnum = "on"
+	/* DocumentShapesModeEnumOff represents the value "off". */
 	DocumentShapesModeEnumOff DocumentShapesModeEnum = "off"
 )
 
-// AllDocumentShapesModeEnumValues returns all allowed values.
+// AllDocumentShapesModeEnumValues returns all allowed values of DocumentShapesModeEnum.
 func AllDocumentShapesModeEnumValues() []DocumentShapesModeEnum {
 	return []DocumentShapesModeEnum{
 		DocumentShapesModeEnumOn,
@@ -91,7 +99,7 @@ func AllDocumentShapesModeEnumValues() []DocumentShapesModeEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of DocumentShapesModeEnum.
 func (v DocumentShapesModeEnum) IsValid() bool {
 	for _, allowed := range AllDocumentShapesModeEnumValues() {
 		if allowed == v {
@@ -101,14 +109,19 @@ func (v DocumentShapesModeEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *DocumentShapesModeEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v DocumentShapesModeEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *DocumentShapesModeEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {
@@ -139,13 +152,17 @@ func (v DocumentShapesModeEnum) MarshalJSON() ([]byte, error) {
 type DocumentShapesDirectionEnum string
 
 const (
-	DocumentShapesDirectionEnumASC   DocumentShapesDirectionEnum = "ASC"
-	DocumentShapesDirectionEnumDESC  DocumentShapesDirectionEnum = "DESC"
-	DocumentShapesDirectionEnumAsc2  DocumentShapesDirectionEnum = "asc"
+	/* DocumentShapesDirectionEnumASC represents the value "ASC". */
+	DocumentShapesDirectionEnumASC DocumentShapesDirectionEnum = "ASC"
+	/* DocumentShapesDirectionEnumDESC represents the value "DESC". */
+	DocumentShapesDirectionEnumDESC DocumentShapesDirectionEnum = "DESC"
+	/* DocumentShapesDirectionEnumAsc2 represents the value "asc". */
+	DocumentShapesDirectionEnumAsc2 DocumentShapesDirectionEnum = "asc"
+	/* DocumentShapesDirectionEnumDesc2 represents the value "desc". */
 	DocumentShapesDirectionEnumDesc2 DocumentShapesDirectionEnum = "desc"
 )
 
-// AllDocumentShapesDirectionEnumValues returns all allowed values.
+// AllDocumentShapesDirectionEnumValues returns all allowed values of DocumentShapesDirectionEnum.
 func AllDocumentShapesDirectionEnumValues() []DocumentShapesDirectionEnum {
 	return []DocumentShapesDirectionEnum{
 		DocumentShapesDirectionEnumASC,
@@ -155,7 +172,7 @@ func AllDocumentShapesDirectionEnumValues() []DocumentShapesDirectionEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of DocumentShapesDirectionEnum.
 func (v DocumentShapesDirectionEnum) IsValid() bool {
 	for _, allowed := range AllDocumentShapesDirectionEnumValues() {
 		if allowed == v {
@@ -165,14 +182,19 @@ func (v DocumentShapesDirectionEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *DocumentShapesDirectionEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v DocumentShapesDirectionEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *DocumentShapesDirectionEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {

@@ -117,13 +117,13 @@ func (o ReadingInlineLevel) MarshalJSON() ([]byte, error) {
 // so a payload satisfying several variants keeps all of their fields.
 func (o *ReadingInlineLevel) UnmarshalJSON(data []byte) error {
 	var matched []any
-	var stringValue string
-	if err := unmarshalValue(data, &stringValue); err == nil {
-		matched = append(matched, stringValue)
+	var variantString string
+	if err := unmarshalValue(data, &variantString); err == nil {
+		matched = append(matched, variantString)
 	}
-	var int64Value int64
-	if err := unmarshalValue(data, &int64Value); err == nil {
-		matched = append(matched, int64Value)
+	var variantInt64 int64
+	if err := unmarshalValue(data, &variantInt64); err == nil {
+		matched = append(matched, variantInt64)
 	}
 	if len(matched) == 0 {
 		return fmt.Errorf("data does not match any anyOf schemas for ReadingInlineLevel")

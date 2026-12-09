@@ -117,13 +117,13 @@ func (o ReadingShape) MarshalJSON() ([]byte, error) {
 // so a payload satisfying several variants keeps all of their fields.
 func (o *ReadingShape) UnmarshalJSON(data []byte) error {
 	var matched []any
-	var stringSlice []string
-	if err := unmarshalValue(data, &stringSlice); err == nil {
-		matched = append(matched, stringSlice)
+	var variantStringSlice []string
+	if err := unmarshalValue(data, &variantStringSlice); err == nil {
+		matched = append(matched, variantStringSlice)
 	}
-	var stringMap map[string]string
-	if err := unmarshalValue(data, &stringMap); err == nil {
-		matched = append(matched, stringMap)
+	var variantStringMap map[string]string
+	if err := unmarshalValue(data, &variantStringMap); err == nil {
+		matched = append(matched, variantStringMap)
 	}
 	if len(matched) == 0 {
 		return fmt.Errorf("data does not match any anyOf schemas for ReadingShape")

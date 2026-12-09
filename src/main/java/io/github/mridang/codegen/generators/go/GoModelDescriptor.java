@@ -114,16 +114,28 @@ public final class GoModelDescriptor {
                 // declares none, and the enum raw types and numeric types the enum literals read.
                 .generatorContainers("[]%2$s", "map[%2$s]%3$s", "string", "any")
                 .numericTypes(Set.of("int32", "int64", "float32", "float64"))
-                .enumRawType(Literal.Kind.INT32, "int")
+                // An integer enum is an int64 as an unformatted integer is (D113): the schema format is not kept.
+                .enumRawType(Literal.Kind.INT32, "int64")
                 .list("[]{0}")
                 .set("Set[{0}]")
                 .inlineEnumTypeSuffix("Enum")
                 .map("map[string]{0}")
                 .boxing(Boxing.INDIRECTION, "*{0}")
+                // A union keeps its variant in an interface value, which ends a recursive type.
+                .indirectUnions(true)
+                .authoritativeFields(true)
+                .flatComposition(true)
+                .parentForm(ModelDescriptor.ParentForm.UNION)
+                // A byte order mark in a string literal is a compile error in Go, so it is written escaped.
+                .stringEscape(ModelDescriptor.StringEscape.CONTROL_AND_INVISIBLE_CHARACTERS)
+                // A variant that is not a model is named after its Go type: String, UUID, PetSlice, Int32Map.
+                .variantNamesFromTypes(true)
+                .variantContainerSuffixes("Slice", "Map")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("*{0}", "", IfIndirect.SKIP))
-                .fieldCell(Presence.OPTIONAL, new FieldCell("*{0}", "", IfIndirect.SKIP))
-                .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("*{0}", "", IfIndirect.SKIP))
+                // The marker is the json tag option that omits an unset field.
+                .fieldCell(Presence.OPTIONAL, new FieldCell("*{0}", ",omitempty", IfIndirect.SKIP))
+                .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("*{0}", ",omitempty", IfIndirect.SKIP))
                 // An optional slice or map is a pointer like any optional field, so an absent key and an empty
                 // container stay distinct (the cells above apply to a container too).
                 .literal(Literal.Kind.STRING, "\"{0}\"")

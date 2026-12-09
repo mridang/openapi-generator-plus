@@ -26,8 +26,8 @@ const (
 	CoverageTry Coverage = "try"
 	/* CoverageClass represents the value "class". */
 	CoverageClass Coverage = "class"
-	/* CoverageGold represents the value "gold\ufeff". */
-	CoverageGold Coverage = "gold\ufeff"
+	/* CoverageGold represents the value "gold\uFEFF". */
+	CoverageGold Coverage = "gold\uFEFF"
 )
 
 // AllCoverageValues returns all allowed values of Coverage.

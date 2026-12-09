@@ -16,6 +16,70 @@ import (
 	"fmt"
 )
 
+// RetentionLengthOneOf0Enum is the typed enum of a variant of RetentionLength.
+type RetentionLengthOneOf0Enum string
+
+const (
+	/* RetentionLengthOneOf0EnumNone represents the value "none". */
+	RetentionLengthOneOf0EnumNone RetentionLengthOneOf0Enum = "none"
+)
+
+// AllRetentionLengthOneOf0EnumValues returns all allowed values of RetentionLengthOneOf0Enum.
+func AllRetentionLengthOneOf0EnumValues() []RetentionLengthOneOf0Enum {
+	return []RetentionLengthOneOf0Enum{
+		RetentionLengthOneOf0EnumNone,
+	}
+}
+
+// IsValid reports whether the value is one of the allowed values of RetentionLengthOneOf0Enum.
+func (v RetentionLengthOneOf0Enum) IsValid() bool {
+	for _, allowed := range AllRetentionLengthOneOf0EnumValues() {
+		if allowed == v {
+			return true
+		}
+	}
+	return false
+}
+
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *RetentionLengthOneOf0Enum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
+func (v RetentionLengthOneOf0Enum) String() string {
+	return fmt.Sprintf("%v", string(v))
+}
+
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
+func (v *RetentionLengthOneOf0Enum) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	candidate := RetentionLengthOneOf0Enum(raw)
+	for _, allowed := range AllRetentionLengthOneOf0EnumValues() {
+		if allowed == candidate {
+			*v = candidate
+			return nil
+		}
+	}
+	return fmt.Errorf("unexpected value %v for enum RetentionLengthOneOf0Enum", raw)
+}
+
+// MarshalJSON enforces the same membership on the way out, so a value outside
+// the declared members is rejected instead of being sent.
+func (v RetentionLengthOneOf0Enum) MarshalJSON() ([]byte, error) {
+	for _, allowed := range AllRetentionLengthOneOf0EnumValues() {
+		if allowed == v {
+			return marshalJSON(string(v))
+		}
+	}
+	return nil, fmt.Errorf("unexpected value %v for enum RetentionLengthOneOf0Enum", string(v))
+}
+
 // RetentionLength is a union type (oneOf).
 type RetentionLength struct {
 	value any
@@ -27,12 +91,33 @@ func NewRetentionLength(actualInstance any) RetentionLength {
 	 * too: a type switch on ActualInstance then sees the same type however the union
 	 * was built. */
 	switch v := actualInstance.(type) {
+	case *RetentionLengthOneOf0Enum:
+		if v != nil {
+			actualInstance = *v
+		}
 	case *string:
 		if v != nil {
 			actualInstance = *v
 		}
 	}
 	return RetentionLength{value: actualInstance}
+}
+
+// NewRetentionLengthOneOf0EnumRetentionLength builds the union from a RetentionLengthOneOf0Enum variant.
+func NewRetentionLengthOneOf0EnumRetentionLength(value RetentionLengthOneOf0Enum) RetentionLength {
+	return RetentionLength{value: value}
+}
+
+// AsRetentionLengthOneOf0Enum returns the RetentionLengthOneOf0Enum variant, and false when the union holds another one.
+func (o RetentionLength) AsRetentionLengthOneOf0Enum() (RetentionLengthOneOf0Enum, bool) {
+	value, ok := o.value.(RetentionLengthOneOf0Enum)
+	return value, ok
+}
+
+// IsRetentionLengthOneOf0Enum reports whether the union holds a RetentionLengthOneOf0Enum variant.
+func (o RetentionLength) IsRetentionLengthOneOf0Enum() bool {
+	_, ok := o.value.(RetentionLengthOneOf0Enum)
+	return ok
 }
 
 // NewStringRetentionLength builds the union from a string variant.
@@ -52,28 +137,11 @@ func (o RetentionLength) IsString() bool {
 	return ok
 }
 
-// NewString2RetentionLength builds the union from a string variant.
-func NewString2RetentionLength(value string) RetentionLength {
-	return RetentionLength{value: value}
-}
-
-// AsString2 returns the string variant, and false when the union holds another one.
-func (o RetentionLength) AsString2() (string, bool) {
-	value, ok := o.value.(string)
-	return value, ok
-}
-
-// IsString2 reports whether the union holds a string variant.
-func (o RetentionLength) IsString2() bool {
-	_, ok := o.value.(string)
-	return ok
-}
-
 // MarshalJSON implements the json.Marshaler interface. A value that is not one
 // of the declared variants is rejected rather than sent.
 func (o RetentionLength) MarshalJSON() ([]byte, error) {
 	switch o.value.(type) {
-	case string:
+	case RetentionLengthOneOf0Enum, string:
 		return marshalJSON(o.value)
 	}
 	return nil, fmt.Errorf("%T is not a variant of RetentionLength", o.value)
@@ -81,16 +149,15 @@ func (o RetentionLength) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements the json.Unmarshaler interface.
 func (o *RetentionLength) UnmarshalJSON(data []byte) error {
-	/* Try each oneOf type in schema declaration order: composedSchemas.oneOf keeps it,
-	 * whereas the bare oneOf set is alphabetical. */
-	var stringValue string
-	if err := unmarshalValue(data, &stringValue); err == nil {
-		o.value = stringValue
+	/* Try each oneOf type in schema declaration order. */
+	var variantRetentionLengthOneOf0Enum RetentionLengthOneOf0Enum
+	if err := unmarshalValue(data, &variantRetentionLengthOneOf0Enum); err == nil {
+		o.value = variantRetentionLengthOneOf0Enum
 		return nil
 	}
-	var string2 string
-	if err := unmarshalValue(data, &string2); err == nil {
-		o.value = string2
+	var variantString string
+	if err := unmarshalValue(data, &variantString); err == nil {
+		o.value = variantString
 		return nil
 	}
 	return fmt.Errorf("data does not match any oneOf schemas for RetentionLength")

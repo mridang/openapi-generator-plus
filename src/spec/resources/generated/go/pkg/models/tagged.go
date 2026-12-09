@@ -21,11 +21,13 @@ import (
 type TaggedModesEnum string
 
 const (
-	TaggedModesEnumLow  TaggedModesEnum = "low"
+	/* TaggedModesEnumLow represents the value "low". */
+	TaggedModesEnumLow TaggedModesEnum = "low"
+	/* TaggedModesEnumHigh represents the value "high". */
 	TaggedModesEnumHigh TaggedModesEnum = "high"
 )
 
-// AllTaggedModesEnumValues returns all allowed values.
+// AllTaggedModesEnumValues returns all allowed values of TaggedModesEnum.
 func AllTaggedModesEnumValues() []TaggedModesEnum {
 	return []TaggedModesEnum{
 		TaggedModesEnumLow,
@@ -33,7 +35,7 @@ func AllTaggedModesEnumValues() []TaggedModesEnum {
 	}
 }
 
-// IsValid reports whether the value is one of the allowed values.
+// IsValid reports whether the value is one of the allowed values of TaggedModesEnum.
 func (v TaggedModesEnum) IsValid() bool {
 	for _, allowed := range AllTaggedModesEnumValues() {
 		if allowed == v {
@@ -43,14 +45,19 @@ func (v TaggedModesEnum) IsValid() bool {
 	return false
 }
 
-// String returns the declared wire value of the enum, so the shared stringify
-// helper renders the value rather than the fmt-default "%v" of a pointer.
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *TaggedModesEnum (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
 func (v TaggedModesEnum) String() string {
 	return fmt.Sprintf("%v", string(v))
 }
 
-// UnmarshalJSON validates the value is one of the declared
-// enum members at deserialise time.
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
 func (v *TaggedModesEnum) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {

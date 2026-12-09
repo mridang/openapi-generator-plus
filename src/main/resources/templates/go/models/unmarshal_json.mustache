@@ -88,14 +88,24 @@ func (o *{{classname}}) UnmarshalJSON(data []byte) error {
 	if _, ok := members["{{{vendorExtensions.wireLiteral}}}"]; !ok {
 		/* A required property that carries a default (the synthetic discriminator
 		 * default, or a schema default) is satisfied by that default when absent. */
-		var default{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} = {{{defaultValue}}}
+		var default{{name}} {{{vendorExtensions.decided.bareTypeText}}} = {{#vendorExtensions.decided.defaultIsMember}}{{{vendorExtensions.decided.defaultText}}}{{/vendorExtensions.decided.defaultIsMember}}{{^vendorExtensions.decided.defaultIsMember}}{{{defaultValue}}}{{/vendorExtensions.decided.defaultIsMember}}
+{{#vendorExtensions.decided.wrapped}}
+		out.{{name}} = &default{{name}}
+{{/vendorExtensions.decided.wrapped}}
+{{^vendorExtensions.decided.wrapped}}
 		out.{{name}} = default{{name}}
+{{/vendorExtensions.decided.wrapped}}
 	}
 {{/vendorExtensions.decodeRequiredDefault}}
 {{#vendorExtensions.decodeOptionalDefault}}
 	if _, ok := members["{{{vendorExtensions.wireLiteral}}}"]; !ok {
-		var default{{name}} {{#isEnum}}{{classname}}{{enumName}}{{/isEnum}}{{^isEnum}}{{{dataType}}}{{/isEnum}} = {{{defaultValue}}}
+		var default{{name}} {{{vendorExtensions.decided.bareTypeText}}} = {{#vendorExtensions.decided.defaultIsMember}}{{{vendorExtensions.decided.defaultText}}}{{/vendorExtensions.decided.defaultIsMember}}{{^vendorExtensions.decided.defaultIsMember}}{{{defaultValue}}}{{/vendorExtensions.decided.defaultIsMember}}
+{{#vendorExtensions.decided.wrapped}}
 		out.{{name}} = &default{{name}}
+{{/vendorExtensions.decided.wrapped}}
+{{^vendorExtensions.decided.wrapped}}
+		out.{{name}} = default{{name}}
+{{/vendorExtensions.decided.wrapped}}
 	}
 {{/vendorExtensions.decodeOptionalDefault}}
 {{/vars}}

@@ -17,7 +17,7 @@ import (
 )
 
 // Priority Task priority, integer-backed enum
-type Priority int
+type Priority int64
 
 const (
 	/* PriorityNumber1 represents the value 1. */
@@ -54,14 +54,14 @@ func (v Priority) IsValid() bool {
 // the pointer. Implementing fmt.Stringer lets the shared stringify helper render
 // the value for both the value and pointer forms.
 func (v Priority) String() string {
-	return fmt.Sprintf("%v", int(v))
+	return fmt.Sprintf("%v", int64(v))
 }
 
 // UnmarshalJSON enforces that the deserialized value is one of the
 // declared enum members and returns an error otherwise. The default
 // json.Unmarshal would silently accept any value, masking spec drift.
 func (v *Priority) UnmarshalJSON(data []byte) error {
-	var raw int
+	var raw int64
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
@@ -80,8 +80,8 @@ func (v *Priority) UnmarshalJSON(data []byte) error {
 func (v Priority) MarshalJSON() ([]byte, error) {
 	for _, allowed := range AllPriorityValues() {
 		if allowed == v {
-			return marshalJSON(int(v))
+			return marshalJSON(int64(v))
 		}
 	}
-	return nil, fmt.Errorf("unexpected value %v for enum Priority", int(v))
+	return nil, fmt.Errorf("unexpected value %v for enum Priority", int64(v))
 }

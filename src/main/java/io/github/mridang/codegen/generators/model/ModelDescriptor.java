@@ -136,7 +136,13 @@ public final class ModelDescriptor {
          */
         ECMASCRIPT,
         /** A backslash and the double quote, and newline, carriage return and tab as their escapes. */
-        NEWLINES_AND_TABS
+        NEWLINES_AND_TABS,
+        /**
+         * As {@link #CONTROL_CHARACTERS}, and the invisible format characters (a byte order mark, a
+         * zero-width space) and the line and paragraph separators as four-digit unicode escapes, for a
+         * compiler that refuses them raw.
+         */
+        CONTROL_AND_INVISIBLE_CHARACTERS
     }
 
     /** How an identifier written only in capitals, digits and underscores is cased. */
@@ -405,6 +411,10 @@ public final class ModelDescriptor {
     private final String boxingPattern;
     private final Map<Presence, FieldCell> fieldCells;
     private final Map<Presence, String> ifNilableContainer;
+    private final boolean indirectUnions;
+    private final boolean authoritativeFields;
+    private final boolean flatComposition;
+    private final boolean variantsNamedByType;
     private final Map<Literal.Kind, String> literals;
     private final Set<Literal.Kind> decimalPoint;
     private final String dir;
@@ -549,6 +559,10 @@ public final class ModelDescriptor {
         this.boxingPattern = b.boxingPattern;
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
         this.ifNilableContainer = Collections.unmodifiableMap(new EnumMap<>(b.ifNilableContainer));
+        this.indirectUnions = b.indirectUnions;
+        this.authoritativeFields = b.authoritativeFields;
+        this.flatComposition = b.flatComposition;
+        this.variantsNamedByType = b.variantsNamedByType;
         this.literals = Collections.unmodifiableMap(new EnumMap<>(b.literals));
         this.decimalPoint = b.decimalPoint.isEmpty() ? Collections.<Literal.Kind>emptySet()
                 : Collections.unmodifiableSet(EnumSet.copyOf(b.decimalPoint));
@@ -1003,6 +1017,9 @@ public final class ModelDescriptor {
         if (text == null && kind.fallback() != null) {
             return scalarText(kind.fallback());
         }
+        if (text == null && kind.optional()) {
+            return scalarText(TypeNode.ScalarKind.STRING);
+        }
         return Objects.requireNonNull(text, "no text for " + kind);
     }
 
@@ -1097,6 +1114,40 @@ public final class ModelDescriptor {
 
     public FieldCell fieldCell(Presence presence) {
         return Objects.requireNonNull(fieldCells.get(presence), "no field cell for " + presence);
+    }
+
+    /**
+     * True when a union holds its variant behind an indirection of its own (a Go union keeps an
+     * interface value), so a reference that passes through a union is not a recursive edge and needs
+     * no boxing.
+     */
+    public boolean indirectUnions() {
+        return indirectUnions;
+    }
+
+    /**
+     * True when a composed (allOf) model is a flat struct: a field it takes from a member keeps its
+     * name, since nothing in the struct is inherited that it could shadow.
+     */
+    public boolean flatComposition() {
+        return flatComposition;
+    }
+
+    /**
+     * True when a union variant that is not a model is named after its type, a list or map of one by the
+     * element's name and the variant container suffixes.
+     */
+    public boolean variantsNamedByType() {
+        return variantsNamedByType;
+    }
+
+    /**
+     * True when the fields of a decided object are the fields the template prints: a property the
+     * generator's own model carries that the shared resolver does not (a property merged in from the
+     * alternatives of a union inside an allOf) is dropped from the template context.
+     */
+    public boolean authoritativeFields() {
+        return authoritativeFields;
     }
 
     /** True when a list or map may be nil without a pointer (a Go slice or map). */
@@ -1347,7 +1398,10 @@ public final class ModelDescriptor {
         StringBuilder out = new StringBuilder(text.length());
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
-            boolean control = stringEscape == StringEscape.CONTROL_CHARACTERS;
+            boolean control = stringEscape == StringEscape.CONTROL_CHARACTERS
+                    || stringEscape == StringEscape.CONTROL_AND_INVISIBLE_CHARACTERS;
+            boolean invisible = stringEscape == StringEscape.CONTROL_AND_INVISIBLE_CHARACTERS
+                    && (Character.getType(c) == Character.FORMAT || c == 0x2028 || c == 0x2029);
             boolean script = stringEscape == StringEscape.ECMASCRIPT;
             if (c == '\\') {
                 out.append("\\\\");
@@ -1361,7 +1415,7 @@ public final class ModelDescriptor {
                 out.append("\\t");
             } else if (script && (c == 0x2028 || c == 0x2029)) {
                 out.append(c == 0x2028 ? "\\u2028" : "\\u2029");
-            } else if (control && (c < 0x20 || c == 0x7F)) {
+            } else if (invisible || (control && (c < 0x20 || c == 0x7F))) {
                 out.append(String.format(java.util.Locale.ROOT, "\\u%04X", (int) c));
             } else {
                 out.append(c);
@@ -1679,6 +1733,10 @@ public final class ModelDescriptor {
         private String boxingPattern;
         private final Map<Presence, FieldCell> fieldCells = new EnumMap<>(Presence.class);
         private final Map<Presence, String> ifNilableContainer = new EnumMap<>(Presence.class);
+        private boolean indirectUnions;
+        private boolean authoritativeFields;
+        private boolean flatComposition;
+        private boolean variantsNamedByType;
         private final Map<Literal.Kind, String> literals = new EnumMap<>(Literal.Kind.class);
         private final Set<Literal.Kind> decimalPoint = EnumSet.noneOf(Literal.Kind.class);
         private String dir = "";
@@ -2072,6 +2130,33 @@ public final class ModelDescriptor {
 
         public Builder fieldCell(Presence presence, FieldCell cell) {
             fieldCells.put(presence, cell);
+            return this;
+        }
+
+        /**
+         * Names a union variant after its type ({@code String}, {@code UUID}); a list of one ends with the
+         * list suffix ({@code PetSlice}) and a map with the map suffix ({@code Int32Map}).
+         */
+        public Builder variantNamesFromTypes(boolean enabled) {
+            this.variantsNamedByType = enabled;
+            return this;
+        }
+
+        /** Declares that a composed model is a flat struct, so no field is numbered against a member. */
+        public Builder flatComposition(boolean enabled) {
+            this.flatComposition = enabled;
+            return this;
+        }
+
+        /** Declares that the template prints exactly the fields the shared generator decided. */
+        public Builder authoritativeFields(boolean enabled) {
+            this.authoritativeFields = enabled;
+            return this;
+        }
+
+        /** Declares that a union holds its variant behind an indirection of its own. */
+        public Builder indirectUnions(boolean enabled) {
+            this.indirectUnions = enabled;
             return this;
         }
 

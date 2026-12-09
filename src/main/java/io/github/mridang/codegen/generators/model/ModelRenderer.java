@@ -27,8 +27,10 @@ public final class ModelRenderer {
 
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
+    private final ModelGraph graph;
 
-    private ModelRenderer(ModelDecisions decisions, ModelDescriptor descriptor) {
+    private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor) {
+        this.graph = graph;
         this.decisions = decisions;
         this.descriptor = descriptor;
     }
@@ -36,7 +38,7 @@ public final class ModelRenderer {
     /** Renders every model of {@code graph}, in canonical id order. */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor) {
-        ModelRenderer r = new ModelRenderer(decisions, descriptor);
+        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor);
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
@@ -129,16 +131,49 @@ public final class ModelRenderer {
         String type = fieldType(owner, index, f);
         printed.add(type);
         String def = null;
+        boolean member = false;
         if (f.defaultValue() != null) {
             Literal typed = typedLiteral(f.type(), f.defaultValue());
-            def = literal(typed);
-            printed.add(literalPattern(typed.kind()));
+            def = enumMemberDefault(f.type(), typed);
+            member = def != null;
+            if (def == null) {
+                def = literal(typed);
+                printed.add(literalPattern(typed.kind()));
+            }
         }
         FieldCell cell = descriptor.fieldCell(f.presence());
         String name = decisions.fieldName(owner, index);
-        return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f),
+        return new DecidedModel.Field(name, f.wireName(), type, fieldValueType(owner, index, f), bareFieldType(f),
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
-                equality(name, f), annotationLines(f.type()));
+                equality(name, f), annotationLines(f.type()),
+                f.presence() == Presence.REQUIRED || f.presence() == Presence.REQUIRED_NULLABLE,
+                f.presence() == Presence.REQUIRED_NULLABLE || f.presence() == Presence.OPTIONAL_NULLABLE, member);
+    }
+
+    /**
+     * The default of a field typed as an enum: the member whose value is the default, written by the
+     * descriptor's enum-member form. Null when the type is not an enum, the language writes no such form, or
+     * no member has the value.
+     */
+    @Nullable
+    private String enumMemberDefault(TypeNode type, Literal lit) {
+        String form = descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER);
+        // A form that names the package needs a value the renderer does not hold; the language fills it.
+        if (form == null || form.contains("{package}") || !(type instanceof TypeNode.Ref)) {
+            return null;
+        }
+        ModelId target = ((TypeNode.Ref) type).target();
+        Model model = graph.models().get(target);
+        if (!(model instanceof EnumModel)) {
+            return null;
+        }
+        List<Model.Member> members = ((EnumModel) model).members();
+        for (int i = 0; i < members.size(); i++) {
+            if (ModelResolver.sameValue(members.get(i).wireValue(), lit.value())) {
+                return form.replace("{0}", decisions.typeName(target)).replace("{1}", decisions.memberName(target, i));
+            }
+        }
+        return null;
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
@@ -296,27 +331,24 @@ public final class ModelRenderer {
 
     /** The printed type of a field without its presence cell: what the field holds when it is set. */
     private String fieldValueType(ModelId owner, int index, Model.Field f) {
+        return boxedText(bareFieldType(f), decisions.boxed(owner, index), owner + " field " + index);
+    }
+
+    /** The printed type of a field's value before any boxing or presence cell. */
+    private String bareFieldType(Model.Field f) {
         String printed = typeText(f.type());
         if (f.type() instanceof TypeNode.ListOf && ((TypeNode.ListOf) f.type()).unique()
                 && descriptor.uniqueItemsField() != null) {
             printed = descriptor.uniqueItemsField()
                     .replace(HOLE, typeText(((TypeNode.ListOf) f.type()).item()));
         }
-        return boxedText(printed, decisions.boxed(owner, index), owner + " field " + index);
+        return printed;
     }
 
     /** The printed type of a type node, without any presence cell. */
     String typeText(TypeNode t) {
         if (t instanceof TypeNode.Scalar) {
-            TypeNode.Scalar s = (TypeNode.Scalar) t;
-            String unformatted = descriptor.unformattedInteger();
-            if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
-                return unformatted;
-            }
-            if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
-                return descriptor.scalarText(TypeNode.ScalarKind.NUMBER);
-            }
-            return descriptor.scalarText(s.kind());
+            return scalarText(descriptor, (TypeNode.Scalar) t);
         }
         if (t instanceof TypeNode.ListOf) {
             TypeNode.ListOf list = (TypeNode.ListOf) t;
@@ -331,6 +363,18 @@ public final class ModelRenderer {
             return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
         }
         return decisions.typeName(((TypeNode.Ref) t).target());
+    }
+
+    /** The printed type of a scalar: the descriptor's text for its kind, or for the origin that spells it apart. */
+    static String scalarText(ModelDescriptor descriptor, TypeNode.Scalar s) {
+        String unformatted = descriptor.unformattedInteger();
+        if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
+            return unformatted;
+        }
+        if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
+            return descriptor.scalarText(TypeNode.ScalarKind.NUMBER);
+        }
+        return descriptor.scalarText(s.kind());
     }
 
     /** The pattern of a literal kind. Its identifiers are imports; its value is data and is not. */

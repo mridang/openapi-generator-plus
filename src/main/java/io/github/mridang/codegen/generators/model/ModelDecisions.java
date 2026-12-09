@@ -87,7 +87,8 @@ public final class ModelDecisions {
                     bases.add(NamePipeline.fieldName(f.wireName(), descriptor, input));
                 }
                 List<String> composed = new ArrayList<>();
-                for (String name : ((ObjectModel) m).composedNames()) {
+                for (String name : descriptor.flatComposition()
+                        ? Collections.<String>emptyList() : ((ObjectModel) m).composedNames()) {
                     composed.add(NamePipeline.fieldName(name, descriptor, input));
                 }
                 List<Boolean> inherited = new ArrayList<>(fields.size());
@@ -102,8 +103,10 @@ public final class ModelDecisions {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
                 List<String> bases = new ArrayList<>(variants.size());
                 for (Model.Variant v : variants) {
-                    bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
-                            descriptor, id.key() + "." + v.wireName()));
+                    bases.add(descriptor.variantsNamedByType()
+                            ? variantBase(v.type(), typeNames, descriptor)
+                            : NamePipeline.apply(v.wireName(), CasingKind.TYPE,
+                                    descriptor, id.key() + "." + v.wireName()));
                 }
                 variantNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             }
@@ -112,7 +115,7 @@ public final class ModelDecisions {
         Set<ModelId> equatable = closure(graph, descriptor.equality() != ModelDescriptor.Equality.NONE);
         Set<ModelId> hashable = closure(graph, descriptor.hashing() != ModelDescriptor.Hashing.NONE);
         Set<String> boxed = descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION
-                ? recursiveEdges(graph) : Collections.<String>emptySet();
+                ? recursiveEdges(graph, descriptor) : Collections.<String>emptySet();
         return new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
                 Collections.unmodifiableSet(boxed));
@@ -143,6 +146,43 @@ public final class ModelDecisions {
 
     private static String indexKey(ModelId id, int index) {
         return id.key() + "#" + index;
+    }
+
+    /**
+     * The name of a variant after its type: a model by its type name, a scalar by its printed type
+     * without a package qualifier, a list or map of one by the name of its element and the descriptor's
+     * list or map word ({@code []Pet} is {@code PetSlice}, {@code uuid.UUID} is {@code UUID}).
+     */
+    private static String variantBase(TypeNode type, Map<ModelId, String> typeNames, ModelDescriptor descriptor) {
+        if (type instanceof TypeNode.Ref) {
+            return Objects.requireNonNull(typeNames.get(((TypeNode.Ref) type).target()));
+        }
+        if (type instanceof TypeNode.ListOf) {
+            return variantBase(((TypeNode.ListOf) type).item(), typeNames, descriptor) + descriptor.variantListSuffix();
+        }
+        if (type instanceof TypeNode.MapOf) {
+            TypeNode.MapOf map = (TypeNode.MapOf) type;
+            if (map.freeForm() && descriptor.declaredFreeFormObject() != null) {
+                return spelled(descriptor.declaredFreeFormObject(), descriptor);
+            }
+            return variantBase(map.value(), typeNames, descriptor) + descriptor.variantMapSuffix();
+        }
+        return spelled(ModelRenderer.scalarText(descriptor, (TypeNode.Scalar) type), descriptor);
+    }
+
+    /** A printed type as an identifier part: the text after the last dot, letters and digits only, capitalised. */
+    private static String spelled(String text, ModelDescriptor descriptor) {
+        StringBuilder words = new StringBuilder();
+        String rest = text;
+        while (rest.startsWith("[]")) {
+            rest = rest.substring(2);
+            words.append(descriptor.variantListSuffix());
+        }
+        String clean = rest.substring(rest.lastIndexOf('.') + 1).replaceAll("[^A-Za-z0-9_]", "");
+        if (clean.isEmpty()) {
+            clean = "Value";
+        }
+        return Character.toUpperCase(clean.charAt(0)) + clean.substring(1) + words;
     }
 
     /** The key of a boxed-edge entry for a field, kept apart from the variant entries. */
@@ -218,10 +258,10 @@ public final class ModelDecisions {
      * both move the value into the cycle, so both are successors; containers break a cycle, so they
      * are not edges. Each edge is named by its owner and index.
      */
-    private static Set<String> recursiveEdges(ModelGraph graph) {
+    private static Set<String> recursiveEdges(ModelGraph graph, ModelDescriptor descriptor) {
         Map<ModelId, Set<ModelId>> succ = new HashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-            succ.put(e.getKey(), directSuccessors(e.getValue()));
+            succ.put(e.getKey(), directSuccessors(e.getValue(), descriptor));
         }
         Set<String> boxed = new HashSet<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
@@ -233,7 +273,7 @@ public final class ModelDecisions {
                         boxed.add(fieldEdge(owner, i));
                     }
                 }
-            } else if (e.getValue() instanceof UnionModel) {
+            } else if (e.getValue() instanceof UnionModel && !descriptor.indirectUnions()) {
                 List<Model.Variant> variants = ((UnionModel) e.getValue()).variants();
                 for (int i = 0; i < variants.size(); i++) {
                     if (isEdgeInto(succ, variants.get(i).type(), owner)) {
@@ -246,13 +286,13 @@ public final class ModelDecisions {
     }
 
     /** The models a model refers to directly: its field types and its variant types, not through containers. */
-    private static Set<ModelId> directSuccessors(Model m) {
+    private static Set<ModelId> directSuccessors(Model m, ModelDescriptor descriptor) {
         Set<ModelId> out = new HashSet<>();
         if (m instanceof ObjectModel) {
             for (Model.Field f : ((ObjectModel) m).fields()) {
                 addDirect(f.type(), out);
             }
-        } else if (m instanceof UnionModel) {
+        } else if (m instanceof UnionModel && !descriptor.indirectUnions()) {
             for (Model.Variant v : ((UnionModel) m).variants()) {
                 addDirect(v.type(), out);
             }

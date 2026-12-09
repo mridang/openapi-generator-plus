@@ -1,0 +1,71 @@
+type {{typeName}} {{{rawType}}}
+
+const (
+{{#members}}
+{{#doc}}
+	// {{#lambda.docCommentLine}}{{{.}}}{{/lambda.docCommentLine}}
+{{/doc}}
+{{^doc}}
+	/* {{typeName}}{{name}} represents the value {{{literal}}}. */
+{{/doc}}
+	{{typeName}}{{name}} {{typeName}} = {{{literal}}}
+{{/members}}
+)
+
+// All{{typeName}}Values returns all allowed values of {{typeName}}.
+func All{{typeName}}Values() []{{typeName}} {
+	return []{{typeName}}{
+{{#members}}
+		{{typeName}}{{name}},
+{{/members}}
+	}
+}
+
+// IsValid reports whether the value is one of the allowed values of {{typeName}}.
+func (v {{typeName}}) IsValid() bool {
+	for _, allowed := range All{{typeName}}Values() {
+		if allowed == v {
+			return true
+		}
+	}
+	return false
+}
+
+// String returns the declared wire value of the enum.
+//
+// A parameter passed as *{{typeName}} (the shape optional query/header params
+// take) must reach the wire as its declared value, not the fmt-default "%v" of
+// the pointer. Implementing fmt.Stringer lets the shared stringify helper render
+// the value for both the value and pointer forms.
+func (v {{typeName}}) String() string {
+	return fmt.Sprintf("%v", {{{rawType}}}(v))
+}
+
+// UnmarshalJSON enforces that the deserialized value is one of the
+// declared enum members and returns an error otherwise. The default
+// json.Unmarshal would silently accept any value, masking spec drift.
+func (v *{{typeName}}) UnmarshalJSON(data []byte) error {
+	var raw {{{rawType}}}
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	candidate := {{typeName}}(raw)
+	for _, allowed := range All{{typeName}}Values() {
+		if allowed == candidate {
+			*v = candidate
+			return nil
+		}
+	}
+	return fmt.Errorf("unexpected value %v for enum {{typeName}}", raw)
+}
+
+// MarshalJSON enforces the same membership on the way out, so a value outside
+// the declared members is rejected instead of being sent.
+func (v {{typeName}}) MarshalJSON() ([]byte, error) {
+	for _, allowed := range All{{typeName}}Values() {
+		if allowed == v {
+			return marshalJSON({{{rawType}}}(v))
+		}
+	}
+	return nil, fmt.Errorf("unexpected value %v for enum {{typeName}}", {{{rawType}}}(v))
+}

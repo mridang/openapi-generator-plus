@@ -117,13 +117,13 @@ func (o TreatmentRecord) MarshalJSON() ([]byte, error) {
 // so a payload satisfying several variants keeps all of their fields.
 func (o *TreatmentRecord) UnmarshalJSON(data []byte) error {
 	var matched []any
-	var surgery Surgery
-	if err := unmarshalValue(data, &surgery); err == nil {
-		matched = append(matched, surgery)
+	var variantSurgery Surgery
+	if err := unmarshalValue(data, &variantSurgery); err == nil {
+		matched = append(matched, variantSurgery)
 	}
-	var medication Medication
-	if err := unmarshalValue(data, &medication); err == nil {
-		matched = append(matched, medication)
+	var variantMedication Medication
+	if err := unmarshalValue(data, &variantMedication); err == nil {
+		matched = append(matched, variantMedication)
 	}
 	if len(matched) == 0 {
 		return fmt.Errorf("data does not match any anyOf schemas for TreatmentRecord")
