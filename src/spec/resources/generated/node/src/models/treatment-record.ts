@@ -12,7 +12,7 @@ import { Surgery } from "./surgery.js";
 /**
  * Same members as PetTreatment declared in non-alphabetical order
  */
-export type TreatmentRecordType = Medication | Surgery;
+export type TreatmentRecordType = Surgery | Medication;
 
 /**
  * Non-discriminated `anyOf` composite. Unlike `oneOf`, an `anyOf` payload may

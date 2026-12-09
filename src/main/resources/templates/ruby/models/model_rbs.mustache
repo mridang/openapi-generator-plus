@@ -2,16 +2,16 @@ module {{moduleName}}::Models
 {{#models}}
 {{#model}}
 {{#isEnum}}
-  class {{classname}}
-{{#allowableValues}}
-{{#enumVars}}
-    {{{name}}}: {{{vendorExtensions.enumRawType}}}
-{{/enumVars}}
-    VALUES: Array[{{{vendorExtensions.enumRawType}}}]
-{{/allowableValues}}
-    def self.all_vars: () -> Array[{{{vendorExtensions.enumRawType}}}]
-    def self.validate!: ({{{vendorExtensions.enumRawType}}}?) -> {{{vendorExtensions.enumRawType}}}?
+{{#vendorExtensions.decided}}
+  class {{typeName}}
+{{#members}}
+    {{{name}}}: {{{rawType}}}
+{{/members}}
+    VALUES: Array[{{{rawType}}}]
+    def self.all_vars: () -> Array[{{{rawType}}}]
+    def self.validate!: ({{{rawType}}}?) -> {{{rawType}}}?
   end
+{{/vendorExtensions.decided}}
 {{/isEnum}}
 {{^isEnum}}
 {{#oneOf}}

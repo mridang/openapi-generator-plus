@@ -15,7 +15,8 @@ Generates a Swift package (`swift-plus`, class `BetterSwiftCodegen`): `Sources/<
 
 | Path | What lives there | Edit this to change |
 |---|---|---|
-| `BetterSwiftCodegen.java` | type mappings, reserved words (`/reserved-words/swift.txt`), `Error`/`Result` model prefix, recursive-property flagging, content-parameter flag, server-before-options ordering, supporting-file list, formatter commands | type mapping, file list, model naming, argument order |
+| `SwiftModelDescriptor.java` | every model decision as data: casing, reserved words (`/reserved-words/swift.txt`), the `Error`/`Result` model prefix, the suffixed and qualified built-in names, scalar and container types, enum raw types, default forms, `@Indirect` boxing, the parent-as-union rule and union variant suffixes | type mapping, model naming, defaults, boxing |
+| `BetterSwiftCodegen.java` | the model decisions that cannot be data (see "Model descriptor"), content-parameter flag, server-before-options ordering, supporting-file list, formatter commands | file list, argument order, text codecs, tuples |
 | `templates/swift/errors/*.mustache` | `ApiError` hierarchy, `NetworkError`, `NetworkTimeoutError`, `SerializationError`, `ConfigurationError`, `OAuth2*Error` | error classes and messages |
 | `templates/swift/auth/`, `auth/oauth/` | scheme authenticators, OAuth2 token manager, OIDC discovery | auth |
 | `templates/swift/transport_options.mustache`, `default_api_client.mustache` | `TransportOptions` (proxy, TLS, timeout, redirects, injected `URLSession`) and the `URLSession` transport with its redirect delegate | transport options, redirects, decompression |
@@ -182,7 +183,7 @@ Test: `DefaultApiClientUnitTests`, `TransportOptionsTests` templates.
 ### Model naming and reserved words (D45, D44, D43)
 Rule: `Error` and `Result` get the `Model` prefix in the model name and in `$ref` types; `type` is never escaped; a digit-leading name gets an `n` prefix (shared base).
 Why: a public `Error` struct would shadow `Swift.Error` for the whole module and break every error type.
-Where: `BetterSwiftCodegen.toModelName`, `getSchemaType`, `shouldEscapeReservedVarName`.
+Where: `SwiftModelDescriptor` (`shadowedBuiltin`, `unescapedWord(FIELD, "type")`, `digitPrefix`).
 Test: `SwiftReservedWordsSpec`.
 
 ### Equality on unions and additionalProperties init (D24, R7)
@@ -482,6 +483,46 @@ Equality and hashing: a tuple is not `Hashable` and an optional tuple is not `Eq
 Limits: arities outside 2 to 8 have no helper, a tuple as a whole operation body or response, an array or map of tuples and a nullable tuple (read as optional, so an absent required key is accepted) are not wired yet.
 Test: `ObjectSerializerTests` (`testATuplePropertyIsWrittenAsAJsonArrayOfItsElementsAndReadsBackUnchanged`, `testATuplePropertyWhoseArrayIsNotExactlyItsArityIsRefused`).
 
-- **D254 (built-in names).** The templates write `{{builtin.Task}}` where they mean Swift concurrency `Task`. A model named `Task` prints `_Concurrency.Task` (the module-qualified name cannot be shadowed); otherwise `Task`. `BetterSwiftCodegen.shadowableBuiltinTypes()` is the list. `Data`, `URL` and `Date` are not in the list: no petstore model has those names, so they are not yet qualified.
-- **D268 (member named like its model).** A Swift property named like its struct or class is renamed with the suffix `Value`: the declaration compiles, but a reference to the type inside its own body resolves to the property (D268, #308). `BetterSwiftCodegen.memberMayShareTypeName()` returns `false`. The wire name stays on the `CodingKeys` case.
-- **Stdlib type names and self-qualified encode (svix benchmark).** `Duration`, `DateComponents` and `TimeInterval` are added to `BetterSwiftCodegen`'s `sdkOwnTypeNames`, so a model with one of those names takes the `Model` suffix instead of shadowing the Foundation or stdlib type. `models/model.mustache` writes every value reference inside `encode(to:)` as `self.{{name}}`, so a property named `container` does not collide with the local `KeyedEncodingContainer`. Tests: `BetterSwiftCodegenTest.aModelNamedDurationTakesTheSuffix` and `encodeReadsAPropertyNamedContainerThroughSelf`.
+- **D254 (built-in names).** The templates write `{{builtin.Task}}` where they mean Swift concurrency `Task`. A model named `Task` prints `_Concurrency.Task` (the module-qualified name cannot be shadowed); otherwise `Task`. `SwiftModelDescriptor`'s `qualifiedBuiltin` entries are the list. `Data`, `URL` and `Date` are not in the list: no petstore model has those names, so they are not yet qualified.
+- **D268 (member named like its model).** A Swift property named like its struct or class is renamed with the suffix `Value`: the declaration compiles, but a reference to the type inside its own body resolves to the property (D268, #308). `SwiftModelDescriptor` declares `fieldMayShareTypeName(false)`. The wire name stays on the `CodingKeys` case.
+- **Stdlib type names and self-qualified encode (svix benchmark).** `Duration`, `DateComponents` and `TimeInterval` are in `SwiftModelDescriptor`'s `suffixedTypeNames`, so a model with one of those names takes the `Model` suffix instead of shadowing the Foundation or stdlib type. `models/model.mustache` writes every value reference inside `encode(to:)` as `self.{{name}}`, so a property named `container` does not collide with the local `KeyedEncodingContainer`. Tests: `BetterSwiftCodegenTest.aModelNamedDurationTakesTheSuffix` and `encodeReadsAPropertyNamedContainerThroughSelf`.
+
+## Model descriptor
+
+Rule: every Swift model decision that is data lives in `SwiftModelDescriptor.DESCRIPTOR`, which the shared base class reads through `modelDescriptor()`. Change a name, type, default form or boxing rule there, not in `BetterSwiftCodegen`.
+Test: `SwiftModelDescriptorTest`, and the Swift rows of `AbstractBetterCodegenTest`.
+
+These model decisions stay in `BetterSwiftCodegen`, because they are not data:
+
+| Override | Why it stays |
+|---|---|
+| `modelFileFolder` | the folder holds the package name, which is known only after `processOpts` reads the run's options |
+| `postProcessModelProperty` | the text codecs (D215) wrap a duration, a date and a time of day in helper calls level by level through nested containers, and an inline enum array takes the enum its model declares; both read the built property tree |
+| `postProcessAllModels` (`markTupleProperties`) | a tuple (D188) is a typealias whose coding is written by hand in the model, read from the resolved item types |
+| `postProcessModels` (`hasPasswordVars`) | a per-model template flag that the redaction of secrets reads (S15) |
+
+
+### Template and decided model
+
+`models/model.mustache` reads `vendorExtensions.decided` (the shared pipeline's `DecidedModel`, attached by `AbstractBetterCodegen.attachDecidedModels`) for the boxing of a recursive field: `@Indirect` is declared where the decided field is `boxed`, and the descriptor's boxing pattern is `{0}` because the wrapper is a declaration attribute and the field keeps its own type. The shared generator already decides, from the descriptor, the swift text of every field (`Set` for a unique-items field, `Double` for a bare number, `AnyCodable` for a free-form object, the `Enum`-suffixed name of an inline enum, a name without its leading symbol). The template does not print that text yet: the type text of a field, the init and copy parameters, the union variants and the enum members still come from the codegen's own property and variant values, so these decisions are still made twice.
+
+Still outside the shared generator, with the reason each cannot move yet:
+
+| Decision | Where | State |
+|---|---|---|
+| field, init and copy type text | `models/model.mustache` (`dataType`, `enumName`) | open: on real specs the decided text differs for an inline object model (`GetStations200ResponseAllOfLinks`), an array that is an `allOf` member, a field named like a contextual keyword (`didSet`), and a name collision (`name5`) |
+| union variant names and types | `models/model.mustache` (`composedSchemas`, `variantName`, `mappedModels`), `AbstractBetterCodegen.nameUnionVariants` | open: the decided variants are not read |
+| defaults | `defaultValue` from the codegen, `siblingDefault*` | open: the decided default is not read |
+| text codecs for duration, date and time | `postProcessModelProperty` | open: they wrap helper calls level by level through nested containers |
+| tuples | `markTupleProperties` | open: a swift tuple is not Codable, so the model codes it by hand |
+| password redaction flag | `postProcessModels` | open: a per-model template flag |
+| import block | `rewriteImportBlock` and its delimiters | formatting only |
+| file folder | `modelFileFolder` | the package name is known only after `processOpts` |
+
+### Differences from before the shared generator
+
+| Group | Files | Why it is harmless |
+|---|---|---|
+| a property named `didSet` keeps its name | matrix `ReservedWordFields3` | `didSet` is a contextual keyword, legal as a property name, so it is not escaped |
+| a property whose default is `null` decodes an absent key as `nil` through `contains` | openai `RealtimeSession` | the same value as the plain `decodeIfPresent`, written explicitly |
+| a nullable `string` property whose default is `null` has no default | svix `McpOAuthConsentIn`; `SettingsInternalOut` has the same shape (its diff was cut off by the hunk limit and not read line by line) | the old output wrote the string `"null"` as the default, a bug |

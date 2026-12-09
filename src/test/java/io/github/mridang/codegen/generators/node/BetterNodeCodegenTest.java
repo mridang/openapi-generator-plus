@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.node;
 
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -674,15 +673,6 @@ class BetterNodeCodegenTest {
   }
 
   @Test
-  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterNodeCodegen codegen = new BetterNodeCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "new ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "string", "\"high\""));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "new ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "number", "7"));
-  }
-
-  @Test
   void anArrayOfAUnionIsMarkedSoItsElementsDecodeThroughTheUnionRules() {
     final io.swagger.v3.oas.models.media.StringSchema text = new io.swagger.v3.oas.models.media.StringSchema();
     final io.swagger.v3.oas.models.media.Schema<Object> level = new io.swagger.v3.oas.models.media.Schema<>();
@@ -871,6 +861,41 @@ class BetterNodeCodegenTest {
         final String model = generatedFile(out, "src/models/settings.ts");
         assertTrue(model.contains("URI | null = null;"));
         assertFalse(model.contains("= \"null\";"));
+    }
+
+    /** A decimal, a single-precision float and a union default are each written once, from the descriptor. */
+    @Test
+    void numericAndUnionDefaultsAreWrittenOnceFromTheDescriptor() throws IOException {
+        final String spec = String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths: {}",
+                "components:",
+                "  schemas:",
+                "    Settings:",
+                "      type: object",
+                "      properties:",
+                "        ratio: {type: number, default: 1.5}",
+                "        scale: {type: number, format: float, default: 0.25}",
+                "        measure:",
+                "          anyOf: [{type: string}, {type: integer}]",
+                "          default: 7",
+                "        object:",
+                "          type: string",
+                "          const: response.deleted",
+                "          default: response.deleted",
+                "");
+        final Path out = Files.createTempDirectory("node-numeric-defaults").toAbsolutePath();
+        final Path file = Files.createTempFile("node-numeric-defaults", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        final String model = generatedFile(out, "src/models/settings.ts");
+        assertTrue(model.contains("Decimal = new Decimal('1.5');"));
+        assertFalse(model.contains("new Decimal(new Decimal"));
+        assertTrue(model.contains("scale?: number = 0.25;"));
+        assertTrue(model.contains("= new SettingsMeasure(7);"));
+        assertTrue(model.contains("SettingsObjectEnum.ResponseDeleted;"));
     }
 
     /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
@@ -1090,20 +1115,6 @@ class BetterNodeCodegenTest {
         assertFalse(rewritten.contains("import "));
         assertTrue(rewritten.contains("export class Pet {"));
     }
-
-  @Test
-  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
-  void enumKindsMapToRawTypesAndLiterals() {
-    final BetterNodeCodegen codegen = new BetterNodeCodegen();
-    assertEquals("number", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("number", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("number", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("boolean", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
-    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
-    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
-    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
-  }
 
   @Test
   void aReferenceToAPrimitiveNamedSchemaNamesTheModelNotTheBrand() {

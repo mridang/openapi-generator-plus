@@ -112,6 +112,7 @@ public final class DecidedModel {
         private final String name;
         private final String wireName;
         private final String typeText;
+        private final String valueTypeText;
         private final String marker;
         @Nullable
         private final String defaultText;
@@ -122,12 +123,14 @@ public final class DecidedModel {
         private final Equality equality;
         private final List<String> annotationLines;
 
-        Field(String name, String wireName, String typeText, String marker, @Nullable String defaultText,
+        Field(String name, String wireName, String typeText, String valueTypeText, String marker,
+                @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
                 List<String> annotationLines) {
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
+            this.valueTypeText = valueTypeText;
             this.marker = marker;
             this.defaultText = defaultText;
             this.boxed = boxed;
@@ -148,6 +151,11 @@ public final class DecidedModel {
 
         public String typeText() {
             return typeText;
+        }
+
+        /** The printed type without the presence wrapper: what the field holds when it is set. */
+        public String valueTypeText() {
+            return valueTypeText;
         }
 
         public String marker() {
@@ -190,10 +198,19 @@ public final class DecidedModel {
     public static final class Member {
         private final String name;
         private final String literal;
+        @Nullable
+        private final String doc;
 
-        Member(String name, String literal) {
+        Member(String name, String literal, @Nullable String doc) {
             this.name = name;
             this.literal = literal;
+            this.doc = doc;
+        }
+
+        /** The author's description of the member, or null. */
+        @Nullable
+        public String doc() {
+            return doc;
         }
 
         public String name() {
@@ -260,12 +277,14 @@ public final class DecidedModel {
     private final List<Field> fields;
     private final List<Member> members;
     private final List<Variant> variants;
+    @Nullable
+    private final String rawType;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
             boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
-            List<Variant> variants) {
+            List<Variant> variants, @Nullable String rawType) {
         this.id = Objects.requireNonNull(id, "id");
         this.kind = kind;
         this.typeName = typeName;
@@ -283,6 +302,16 @@ public final class DecidedModel {
         this.fields = Collections.unmodifiableList(fields);
         this.members = Collections.unmodifiableList(members);
         this.variants = Collections.unmodifiableList(variants);
+        this.rawType = rawType;
+    }
+
+    /**
+     * The type text of an enum's wire values ({@code String}, {@code Integer}, {@code bool}), read
+     * from the descriptor's enum raw vocabulary; null for an object or a union.
+     */
+    @Nullable
+    public String rawType() {
+        return rawType;
     }
 
     public ModelId id() {

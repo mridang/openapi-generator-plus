@@ -152,9 +152,9 @@ Where: `brand.mustache`, `object_serializer.mustache`, `value_serializer.mustach
 Test: `serializationobject410` to `413`, `serializationparam106`, `models018`, `misc088` in `test/object-serializer.test.mustache` and `test/value-serializer.test.mustache`.
 
 ### Model names that collide get the `Model` prefix (D45)
-Rule: node already prefixes colliding names (`ModelError`); the reserved set is `languageSpecificPrimitives`, and `getModelNameCollisionPrefix()` returns `Model`.
+Rule: node already prefixes colliding names (`ModelError`); the reserved set is `languageSpecificPrimitives`, and the prefix is the `PREFIX` escape `Model` of `NodeModelDescriptor`, which `AbstractBetterCodegen.getModelNameCollisionPrefix()` reads. The globals `Error`, `Result`, `Object`, `Date` and `Map` are the descriptor's shadowed built-ins.
 Why: the shared decision adopts node's convention in all twelve.
-Where: `BetterNodeCodegen.getModelNameCollisionPrefix`, `languageSpecificPrimitives`.
+Where: `NodeModelDescriptor` (escape, `shadowedBuiltin`), `languageSpecificPrimitives`.
 Test: `NodeReservedWordsSpec`.
 
 ### Unions of primitives are aliases with no wrapper
@@ -275,6 +275,33 @@ The order in `BaseApi.invokeCall` (the shared path of `invokeApiForResult` and `
 - The example resolves `{{npmName}}` through the package's own `exports` (TypeScript and Node self-reference), which point at `dist`, so `make examples` depends on `build`; `tsconfig.examples.json` compiles `examples/**/*.ts` into `.out/examples` and `make examples-run` runs `node .out/examples/quickstart.js`. `tsconfig.jest.json` excludes `examples` because the type-check spec does not build `dist`. ESLint and Prettier already cover `examples/`.
 - `NodeExamplesSpec` writes every `typescript` fence to `.out/fences/<file>_<nn>.ts`: a `file` fence as written plus `export {};`, a `statements` fence with its leading imports (multi-line ones included) kept on top and the rest inside `export async function fence()`. It runs `make build`, then `tsc -p .out/fences/tsconfig.json`, a harness tsconfig that extends `tsconfig.examples.json`. Unused locals are not an error under the shipped compiler options, so a statements fence may declare a client it never uses.
 - Every operation fence is a function taking the client and the operation's own arguments (`<operation>OrReport(client, <body>)`, `<exampleOperation>WithinTwoSeconds(client)`, `<exampleOperation>Cancelled(client)`); an argument that sits before `RequestOptions` in the example operation is passed as `undefined`. The model fences take a model and call `with({})`, so no fence builds a model from nothing; `skills_example_arg.mustache` (which built `new Model()`) is gone. Behaviours `langswift086` to `langswift091` are in `test/client.test.mustache` (`generated documentation`), under `{{#generateExamples}}`.
+
+## Model descriptor (shared model generator migration)
+
+Node's model data is declared once, as data, in `NodeModelDescriptor`: the casing of each identifier kind, the reserved words, the `Model` prefix for a reserved type name (`typeEscapePrefix`) and the `_` prefix for any other reserved name, the shadowed globals and brand types, the scalar and format texts (`bigint` for a declared `int64`, `number` for an unformatted integer, #270), the list, set and map patterns, the presence cells, the literal and default patterns (null, enum member, union, discriminator, date, date-time, model, list, set, map, single-precision float), the ECMAScript string escape, the reserved member names, the discriminator rule and the inline-enum-array typing. `BetterNodeCodegen` declares none of these: `AbstractBetterCodegen.modelDescriptor()` returns the descriptor and the shared hooks read it. `NodeModelDescriptorTest` pins the descriptor against small schema trees.
+
+The shared pipeline (`SharedModelGenerator`) runs during every node generation (`attachDecidedModels`), so an invariant violation fails the generation, and the decided view is on `vendorExtensions.decided` of each model and property. The model template prints the decided union variants (`decided.variants`: the variant names behind `is<Variant>()` and `as<Variant>()`, the variant type texts of the wrapper class, its `Type` alias and `ONE_OF_SCHEMAS`).
+
+Kept in `BetterNodeCodegen`, each with the reason it is not data yet:
+
+- `postProcessModelProperty`. A bare `type: number` and a `format: decimal` become `Decimal` at the property level while the type mapping keeps `number` (D83), and `format: email` and the `uri-reference` and `uri-template` subformats are retyped there too. The method also writes the serializer flags the model template reads (`isBigint`, `hasBigint` and the `10n` property default, `isTimeFormat`, `isDurationFormat`, `isPasswordFormat`, `isRenamedWire`, `isPlainNumberDecimal`, `isStringDecimal`). They are class-transformer decorator inputs (`@Transform`, `@Type`), which are node's own runtime approach, not a model decision. Not yet moved: the decided field carries a type text but no serializer role.
+- `postProcessAllModels`. The per-model template flags (`wrapsOneOf`, `hasTypeDecorator`, `hasTransformDecorator`, `serializerImports` and the brand imports) pick which runtime helpers a file imports; the `import` lines of the decorators and helpers are node-only runtime facts.
+- `languageSpecificPrimitives`. openapi-generator's model-import filter reads it, and it holds words that are no type text of the descriptor (`void`, `undefined`, `any`).
+- The model template still prints each field's declaration (`readonly name?: type = default`), its constructor defaults, the decorators and the validation from `CodegenModel`. The decided field defaults are typed scalar literals only: the enum-member, union, container and model defaults of a field and the inline-enum names are still written by `AbstractBetterCodegen`'s default pipeline (`toDefaultValue` and the `format*Default` family, which read the descriptor). A union alias of primitives (`export type X = string | number`) still prints from `oneOf`, because the decided variant of an inline enum names a model node has no file for.
+
+### Differences from before the shared generator
+
+Each is an intended difference, classified as naming, ordering or a bug fixed:
+
+- A union wrapper lists its variants in schema order (the type alias, `ONE_OF_SCHEMAS`, the accessors); before, the order was alphabetical. Ordering.
+- A boolean `const` or `enum` member is `_True`, not `NumberTrue`. Naming.
+- A `$ref` to a schema that is an alias of a string (discord `SnowflakeType`) is typed as that schema or as `string`, not the non-existent `ModelString`. Bug fixed.
+- A default on an array of decimals is written (`[new Decimal("1.5"), new Decimal("2.25")]`); before it was dropped. Bug fixed.
+- A nullable property that has an enum default through a `$ref` is listed in `__requiredNullableFields`, as a property with a literal default is. Bug fixed (D222).
+- A nullable object property with `default: null` is no longer initialised to `null` (a type error under `strict`). Bug fixed.
+- A `float` default is written (`0.25`); a decimal default is built once, `new Decimal('1.5')`, and an enum default whose wire value has a dot keeps the whole value as the member (`ResponseDeleted`). Bug fixed.
+- An inline enum of a reserved-word field is named from the wire name (`ReservedWordFields3ConstructorEnum`), not from the escaped field name. Naming.
+- A schema key with a leading underscore names the type without it (`_Name` is `Name`), so its file name is valid. Naming.
 
 ## Known limitations and out of scope
 
