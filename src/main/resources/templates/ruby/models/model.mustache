@@ -822,9 +822,9 @@ module {{moduleName}}
     # @see {{{url}}} {{#lambda.rubyComment}}{{{description}}}{{/lambda.rubyComment}}
     {{/externalDocumentation}}
     class {{classname}} < {{#parent}}{{#lambda.stripGenerics}}{{{.}}}{{/lambda.stripGenerics}}{{/parent}}{{^parent}}Dry::Struct{{/parent}}
-      ATTRIBUTE_MAP = {}.freeze
+      ATTRIBUTE_MAP = {}.freeze #: Hash[Symbol, String]
       JSON_KEY_MAP = ATTRIBUTE_MAP.invert.freeze
-      OPENAPI_TYPES = {}.freeze
+      OPENAPI_TYPES = {}.freeze #: Hash[Symbol, String]
     end
 {{/hasVars}}
 {{/anyOf}}

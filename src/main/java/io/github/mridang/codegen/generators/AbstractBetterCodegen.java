@@ -5233,7 +5233,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * value ({@code enumDefaultMember}).
      */
     private void fixEnumDefaultMember(CodegenProperty prop, CodegenModel model) {
-        final String enumTypeName = model.classname + prop.enumName;
+        final ModelDescriptor nesting = modelDescriptor();
+        final String enumTypeName = nesting != null && nesting.nestsInlineEnums()
+                ? model.classname + nesting.nestingSeparator() + prop.enumName
+                : model.classname + prop.enumName;
         if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
             prop.defaultValue = formatEnumDefault(enumTypeName, (String) prop.vendorExtensions.get("enumDefaultMember"));
             return;

@@ -245,6 +245,28 @@ class BetterRubyCodegenTest {
         assertFalse(anyLineIs(out, "class Single < Pet"), "the struct does not inherit from a module");
     }
 
+    /** A model with no properties types its empty maps, and a const default names the nested enum. */
+    @Test
+    void anEmptyModelTypesItsMapsAndAConstDefaultNamesTheNestedEnum(@TempDir Path tmp)
+            throws IOException {
+        final Path spec = tmp.resolve("openapi.yaml");
+        Files.writeString(
+                spec,
+                "openapi: 3.1.0\ninfo: {title: t, version: '1'}\npaths: {}\ncomponents:\n  schemas:\n"
+                        + "    Either: {oneOf: [{type: string}, {type: integer}]}\n"
+                        + "    Bare: {$ref: '#/components/schemas/Either', description: d}\n"
+                        + "    Holder:\n      type: object\n      required: [tag]\n      properties:\n"
+                        + "        tag:\n          anyOf:\n"
+                        + "            - {type: string, const: fixed, default: fixed}\n"
+                        + "            - {type: 'null'}\n");
+        final Path out = tmp.resolve("out");
+        ProbeGenerator.generate("ruby-plus", Map.of("skipFormatter", "true"), out, spec.toString());
+
+        assertTrue(anyLineIs(out, "ATTRIBUTE_MAP = {}.freeze #: Hash[Symbol, String]"), "typed map");
+        assertFalse(anyLineIs(out, "attribute :tag, Types::Any.default(HolderTagEnum::FIXED)"),
+                "the default names the enum by its class, not the model name glued to it");
+    }
+
     private static boolean anyLineIs(Path out, String text) throws IOException {
         try (Stream<Path> files = Files.walk(out)) {
             for (final Path file : files.filter(Files::isRegularFile).collect(Collectors.toList())) {
