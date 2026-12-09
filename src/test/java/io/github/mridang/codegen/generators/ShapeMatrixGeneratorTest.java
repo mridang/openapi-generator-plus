@@ -440,6 +440,113 @@ class ShapeMatrixGeneratorTest {
   }
 
   @Test
+  void theGapShapesAreWrittenInBothDocuments() {
+    for (Version version : Version.values()) {
+      JsonNode w = fixture(version).written();
+      String schemas = "/components/schemas/";
+      String anchorFree = "#/components/schemas/AnchorFreeObject";
+      assertEquals(
+          anchorFree,
+          w.at(schemas + "GapAAnyOfFreeOrArray/anyOf/1/items/$ref").asText(),
+          version + " gap A anyOf of a free-form reference and its array");
+      assertEquals(
+          "binary",
+          w.at(schemas + "GapABinaryOrBinaryArray/oneOf/1/items/format").asText(),
+          version + " gap A binary beside its array");
+      assertEquals(
+          "#/components/schemas/AnchorEnum-2",
+          w.at(schemas + "GapAEnumArrayOrBoolean/oneOf/0/items/$ref").asText(),
+          version + " gap A array of a suffixed enum beside a boolean enum");
+      assertEquals(
+          "kind",
+          w.at(schemas + "GapBDiscriminatedAllOfParent/allOf/1/discriminator/propertyName")
+              .asText(),
+          version + " gap B discriminated variants under an allOf parent");
+      assertEquals(
+          "#/components/schemas/AnchorDiscriminated-2",
+          w.at(schemas + "GapBAllOfSuffixedUnion/allOf/0/$ref").asText(),
+          version + " gap B allOf of one reference to a suffixed union");
+      assertEquals(
+          "#/components/schemas/AnchorFormatted",
+          w.at(schemas + "GapBFormattedAliasInContainers/properties/map/additionalProperties/$ref")
+              .asText(),
+          version + " gap B formatted alias as a map value beside its direct use");
+      assertEquals(
+          1,
+          w.at(schemas + "GapCIntegerEnum/enum/0").asInt(),
+          version + " gap C integer enum component");
+      assertEquals(
+          "2.5",
+          w.at(schemas + "GapCNumberEnum/enum/1").asText(),
+          version + " gap C number enum component");
+      assertTrue(
+          w.at(schemas + "GapCNullableEnumWithNull/enum/2").isNull(),
+          version + " gap C string enum that holds null");
+      assertEquals(
+          "#/components/schemas/GapCIntegerEnum",
+          w.at(schemas + "GapCNullableIntegerEnumRef/properties/level/anyOf/0/$ref").asText(),
+          version + " gap C nullable integer enum reference");
+      assertEquals(
+          "null",
+          w.at(schemas + "GapDNullBranch/oneOf/1/type").asText(),
+          version + " gap D oneOf with a null branch");
+      assertEquals(
+          1,
+          w.at(schemas + "GapDSingleBranchProperty/properties/only/oneOf").size(),
+          version + " gap D single-branch oneOf as a property");
+      assertEquals(
+          1,
+          w.at(schemas + "GapDSingleBranchItems/items/oneOf").size(),
+          version + " gap D single-branch oneOf as an array item");
+      assertEquals(
+          1,
+          w.at(schemas + "GapDSingleBranchMap/additionalProperties/anyOf").size(),
+          version + " gap D single-branch anyOf as a map value");
+      assertEquals(
+          "string",
+          w.at(schemas + "GapEArrayOfArrayOfMap/items/items/additionalProperties/type").asText(),
+          version + " gap E array of array of map");
+      assertEquals(
+          "#/components/schemas/AnchorModel",
+          w.at(schemas + "GapEMapOfArrayOfRef/additionalProperties/items/$ref").asText(),
+          version + " gap E map of array of reference");
+      assertEquals(
+          "integer",
+          w.at(schemas + "GapEMapOfMapOfArray/additionalProperties/additionalProperties/items/type")
+              .asText(),
+          version + " gap E map of map of array");
+      assertEquals(
+          "#/components/schemas/GapFSelfUnion",
+          w.at(schemas + "GapFSelfUnion/oneOf/0/$ref").asText(),
+          version + " gap F union that names itself");
+      assertEquals(
+          "#/components/schemas/GapFArrayOfSelfUnion",
+          w.at(schemas + "GapFArrayOfSelfUnion/oneOf/1/items/$ref").asText(),
+          version + " gap F array of the union inside it");
+      assertEquals(
+          "#/components/schemas/GapFMapOfSelfUnion",
+          w.at(schemas + "GapFMapOfSelfUnion/oneOf/1/additionalProperties/$ref").asText(),
+          version + " gap F map of the union inside it");
+      JsonNode tagsDefault = w.at(schemas + "GapGContainerDefaults/properties/tags/default");
+      assertTrue(
+          tagsDefault.isArray() && tagsDefault.isEmpty(),
+          version + " gap G empty array default on a container property");
+      assertEquals(
+          "#/components/schemas/" + ShapeMatrixGenerator.LONG_NAME_OVER_255,
+          w.at(schemas + "GapGLongNameHolder/properties/long/$ref").asText(),
+          version + " gap G name over 255 characters");
+      assertEquals(
+          "#/components/schemas/gap-case-widget",
+          w.at(schemas + "GapGCaseHolder/properties/hyphen/$ref").asText(),
+          version + " gap G components that collide once case is converted");
+      assertEquals(
+          "Shared Inline Title",
+          w.at(schemas + "GapGDuplicateTitles/properties/second/title").asText(),
+          version + " gap G duplicate inline title");
+    }
+  }
+
+  @Test
   void aConstRowWithoutItsConstFailsThePlacementCheck() {
     assertRejectsMutation(Feature.CONST, node -> node.remove("const"));
   }
