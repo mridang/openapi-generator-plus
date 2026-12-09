@@ -4505,4 +4505,221 @@ class AbstractBetterCodegenTest {
         assertEquals("TypeEnum.Sqs", codegen.discriminatorDefaultFor(type, "\"sqs\""));
         assertNull(codegen.discriminatorDefaultFor(type, "\"other\""));
     }
+
+    @DisplayName("a language with a model descriptor escapes a reserved word with the descriptor's rule")
+    void aDescriptorLanguageEscapesAReservedWordWithTheDescriptorRule() {
+        assertEquals("class_", new BetterPythonCodegen().escapeReservedWord("class"));
+    }
+
+    @Test
+    @DisplayName("a language with a model descriptor spells a list with the descriptor's list pattern")
+    void aDescriptorLanguageSpellsAListWithTheListPattern() {
+        assertEquals("List[StrictStr]",
+            new BetterPythonCodegen().getTypeDeclaration(new ArraySchema().items(new StringSchema())));
+    }
+
+    @Test
+    @DisplayName("a language with a model descriptor spells a unique-items array with the set pattern")
+    void aDescriptorLanguageSpellsAUniqueItemsArrayWithTheSetPattern() {
+        final ArraySchema tags = new ArraySchema().items(new StringSchema());
+        tags.setUniqueItems(true);
+        assertEquals("Set[StrictStr]", new BetterPythonCodegen().getTypeDeclaration(tags));
+    }
+
+    @Test
+    @DisplayName("a language with a model descriptor spells a map with the descriptor's map pattern")
+    void aDescriptorLanguageSpellsAMapWithTheMapPattern() {
+        final Schema<?> counts = new io.swagger.v3.oas.models.media.MapSchema();
+        counts.setAdditionalProperties(new IntegerSchema());
+        assertEquals("Dict[str, StrictInt]", new BetterPythonCodegen().getTypeDeclaration(counts));
+    }
+
+    @Test
+    @DisplayName("a free-form map of a language with a model descriptor holds the descriptor's any type")
+    void aDescriptorLanguageSpellsAFreeFormMapWithTheAnyType() {
+        final Schema<?> extras = new io.swagger.v3.oas.models.media.MapSchema();
+        extras.setAdditionalProperties(true);
+        assertEquals("Dict[str, object]", new BetterPythonCodegen().getTypeDeclaration(extras));
+    }
+
+    @Test
+    @DisplayName("a language with a model descriptor prints the descriptor's null, true and false literals")
+    void aDescriptorLanguagePrintsTheDescriptorKeywords() {
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        assertEquals(List.of("None", "True", "False"),
+            List.of(python.getNullLiteral(), python.getTrueLiteral(), python.getFalseLiteral()));
+    }
+
+    @Test
+    @DisplayName("a language with a model descriptor imports a model with the descriptor's import pattern")
+    void aDescriptorLanguageImportsAModelWithTheImportPattern() {
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        python.setModelPackage("shop.models");
+        assertEquals("from shop.models.pet_owner import PetOwner", python.toModelImport("PetOwner"));
+    }
+
+    @Test
+    @DisplayName("an import statement passed as a model import is kept as it is")
+    void anImportStatementIsKeptAsAModelImport() {
+        assertEquals("import datetime", new BetterPythonCodegen().toModelImport("import datetime"));
+    }
+
+    @Test
+    @DisplayName("a model named like a type the descriptor's SDK declares takes the clash suffix")
+    void aModelNamedLikeADescriptorOwnTypeTakesTheSuffix() {
+        assertEquals("SetModel", new BetterPythonCodegen().toModelName("Set"));
+    }
+
+    @Test
+    @DisplayName("a descriptor language writes a list, a set and an empty set default with its patterns")
+    void aDescriptorLanguageWritesContainerDefaultsWithItsPatterns() {
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        final ArraySchema unique = new ArraySchema().items(new StringSchema());
+        unique.setUniqueItems(true);
+        assertEquals(List.of("['a', 'b']", "{'a'}", "set()"), List.of(
+            python.formatArrayDefault(new ArraySchema(), "StrictStr", List.of("'a'", "'b'")),
+            python.formatArrayDefault(unique, "StrictStr", List.of("'a'")),
+            python.formatArrayDefault(unique, "StrictStr", List.of())));
+    }
+
+    @Test
+    @DisplayName("a descriptor language writes a map default with its entry pattern")
+    void aDescriptorLanguageWritesAMapDefaultWithItsEntryPattern() {
+        assertEquals("{'a': 1, 'b': 2}", new BetterPythonCodegen().formatMapDefault(
+            new io.swagger.v3.oas.models.media.MapSchema(), "StrictInt",
+            List.of(Map.entry("'a'", "1"), Map.entry("'b'", "2"))));
+    }
+
+    @Test
+    @DisplayName("a descriptor language builds a model default with named arguments")
+    void aDescriptorLanguageBuildsAModelDefaultWithNamedArguments() {
+        assertEquals("Tag(id=1, name='x')", new BetterPythonCodegen().formatModelDefault("Tag", List.of(
+            new AbstractBetterCodegen.ModelDefaultField("id", true, "1"),
+            new AbstractBetterCodegen.ModelDefaultField("name", false, "'x'"))));
+    }
+
+    @Test
+    @DisplayName("a descriptor language names an enum member default with its pattern")
+    void aDescriptorLanguageNamesAnEnumMemberDefaultWithItsPattern() {
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        assertEquals("Status.ACTIVE", python.formatEnumDefault("Status", "ACTIVE"));
+    }
+
+    @Test
+    @DisplayName("a descriptor language parses a date, a date-time and a decimal default from their text")
+    void aDescriptorLanguageWritesDateAndDecimalDefaultsWithItsLiterals() {
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        assertEquals(List.of(
+                "datetime.date.fromisoformat(\"2024-01-02\")",
+                "datetime.datetime.fromisoformat(\"2024-01-02T03:04:05.000+00:00\")",
+                "Decimal(\"1.50\")"),
+            List.of(
+                python.formatDateDefault(java.time.LocalDate.parse("2024-01-02")),
+                python.formatDateTimeDefault(java.time.OffsetDateTime.parse("2024-01-02T03:04:05Z")),
+                python.formatDecimalDefault(new BigDecimal("1.50"))));
+    }
+
+  @Test
+  void aLanguageWithAModelImportPatternRegistersNoImportMapping() {
+    org.junit.jupiter.api.Assertions.assertTrue(new BetterPythonCodegen().importMapping().isEmpty());
+    org.junit.jupiter.api.Assertions.assertFalse(new BetterJavaCodegen().importMapping().isEmpty());
+  }
+
+  @Test
+  void aPythonUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "str", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "int", "7"));
+  }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to Python's raw type and literal")
+  void pythonEnumKindsMapToRawTypesAndLiterals() {
+    final BetterPythonCodegen codegen = new BetterPythonCodegen();
+    assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+    assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+    assertEquals("float", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+    assertEquals("", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+    assertEquals("str", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "1", false));
+    assertEquals("True", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.BOOLEAN, "true", false));
+  }
+
+    /** Builds a Python model holding one property and runs the model property post-processing. */
+    private static CodegenProperty pythonModelProperty(final Schema<?> schema) {
+        final io.swagger.v3.oas.models.media.ObjectSchema holder = new io.swagger.v3.oas.models.media.ObjectSchema();
+        holder.addProperty("value", schema);
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        python.setOpenAPI(new OpenAPI().components(new Components()));
+        final CodegenModel model = python.fromModel("Holder", holder);
+        final CodegenProperty property = model.vars.get(0);
+        python.postProcessModelProperty(model, property);
+        return property;
+    }
+
+    @Test
+    @DisplayName("a descriptor model format gives a model field and its list items the model-only type")
+    void aDescriptorModelFormatTypesAFieldAndItsItems() {
+        final ArraySchema stamps = new ArraySchema().items(new StringSchema().format("date-time"));
+        assertEquals(List.of("OffsetDateTime", "List[OffsetDateTime]", "List[Base64Bytes]", "TimeOfDay"), List.of(
+            pythonModelProperty(new StringSchema().format("date-time")).dataType,
+            pythonModelProperty(stamps).dataType,
+            pythonModelProperty(new ArraySchema().items(new StringSchema().format("byte"))).dataType,
+            pythonModelProperty(new StringSchema().format("time")).dataType));
+    }
+
+    @Test
+    @DisplayName("a whole-type model format replaces only a field whose type is exactly its text")
+    void aWholeTypeModelFormatReplacesOnlyAnExactType() {
+        assertEquals(List.of("PasswordStr", "DecimalStr", "List[Decimal]"), List.of(
+            pythonModelProperty(new StringSchema().format("password")).dataType,
+            pythonModelProperty(new StringSchema().format("decimal")).dataType,
+            pythonModelProperty(new ArraySchema().items(new StringSchema().format("decimal"))).dataType));
+    }
+
+    @Test
+    @DisplayName("a uri-reference field of a descriptor language is the descriptor's string type")
+    void aUriReferenceFieldIsTheDescriptorStringType() {
+        assertEquals(List.of("StrictStr", "UrlStr"), List.of(
+            pythonModelProperty(new StringSchema().format("uri-reference")).dataType,
+            pythonModelProperty(new StringSchema().format("uri")).dataType));
+    }
+
+    @Test
+    @DisplayName("a descriptor language that puts the tag on each variant sets the discriminator default")
+    void aDescriptorLanguageSetsTheDiscriminatorDefaultOnVariants() {
+        assertTrue(new BetterPythonCodegen().setsDiscriminatorDefaultOnChildren());
+    }
+
+    @Test
+    @DisplayName("a descriptor language lists a union's variants in the order the oneOf declares them")
+    void aDescriptorLanguageListsUnionVariantsInDeclaredOrder() {
+        final String spec = String.join("\n",
+            "openapi: 3.0.3",
+            "info: {title: t, version: '1'}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Zebra: {type: object, properties: {stripes: {type: integer}}}",
+            "    Ant: {type: object, properties: {legs: {type: integer}}}",
+            "    Animal:",
+            "      oneOf:",
+            "        - $ref: '#/components/schemas/Zebra'",
+            "        - $ref: '#/components/schemas/Ant'");
+        final OpenAPI openAPI = new OpenAPIV3Parser().readContents(spec, null, null).getOpenAPI();
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        python.setOpenAPI(openAPI);
+        final Schema<?> union = Objects.requireNonNull(openAPI.getComponents().getSchemas().get("Animal"));
+        final CodegenModel animal = python.fromModel("Animal", union);
+        final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
+        final org.openapitools.codegen.model.ModelMap entry = new org.openapitools.codegen.model.ModelMap();
+        entry.setModel(animal);
+        models.setModels(List.of(entry));
+        models.setImports(new ArrayList<>());
+        python.postProcessModels(models);
+        assertEquals(List.of("Zebra", "Ant"), new ArrayList<>(animal.oneOf));
+    }
 }

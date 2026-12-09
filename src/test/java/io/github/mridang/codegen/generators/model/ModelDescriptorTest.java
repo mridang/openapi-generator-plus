@@ -390,4 +390,101 @@ class ModelDescriptorTest {
     void inlineEnumsNamedByOwnerNeedTheEnumMemberForm() {
         assertRejected(javaBuilder().inlineEnumsNamedByOwner(true), "ENUM_MEMBER");
     }
+
+    @Test
+    void aDescriptorWithoutASetPatternDeclaresNoSetPattern() {
+        assertEquals(null, java().setPattern());
+        assertEquals("List<{0}>", java().listPattern());
+    }
+
+    @Test
+    void aDeclaredSetPatternIsKept() {
+        assertEquals("Set<{0}>", javaBuilder().set("Set<{0}>").build().setPattern());
+    }
+
+    @Test
+    void theKeywordsDefaultToTheCFamilySpelling() {
+        assertEquals(List.of("null", "true", "false"),
+                List.of(java().nullLiteral(), java().trueLiteral(), java().falseLiteral()));
+    }
+
+    @Test
+    void anEmptyKeywordIsRejected() {
+        assertRejected(javaBuilder().keywords("", "true", "false"), "nullLiteral");
+    }
+
+    @Test
+    void aModelImportWithoutTheNameIsRejected() {
+        assertRejected(javaBuilder().modelImport("import {package}"), "model import pattern");
+    }
+
+    @Test
+    void importsForReplacesTheBasePlaceholder() {
+        ModelDescriptor d = javaBuilder().importFor("Clock", "{base}.time.Clock").build();
+        assertEquals("shop.time.Clock", d.importsFor("shop").get("Clock"));
+    }
+
+    @Test
+    void extraTypesKeepTheirDeclaredOrder() {
+        ModelDescriptor d = javaBuilder().extraType("string", "String").extraType("integer", "Integer").build();
+        assertEquals(List.of("string", "integer"), new java.util.ArrayList<>(d.extraTypes().keySet()));
+    }
+
+    @Test
+    void theNameSetsAreKeptAsDeclared() {
+        ModelDescriptor d = javaBuilder()
+                .inheritedMembers(Set.of("hashCode"))
+                .classScopeNames(Set.of("String"))
+                .ownTypeNames(Set.of("ApiClient"))
+                .primitives(Set.of("String"))
+                .numericTypes(Set.of("Integer"))
+                .build();
+        assertEquals(List.of(Set.of("hashCode"), Set.of("String"), Set.of("ApiClient"), Set.of("String"),
+                Set.of("Integer")), List.of(d.inheritedMembers(), d.classScopeNames(), d.ownTypeNames(),
+                d.primitives(), d.numericTypes()));
+    }
+
+    @Test
+    void anEnumClauseHoldsTheRawTypeOfItsKind() {
+        ModelDescriptor d = javaBuilder().enumRawType(Literal.Kind.STRING, "str").enumClause("{0}, Enum", "Enum").build();
+        assertEquals(List.of("str, Enum", "Enum"),
+                List.of(d.enumClause(Literal.Kind.STRING), d.enumClause(Literal.Kind.BOOL)));
+    }
+
+    @Test
+    void anEnumClauseWithoutTheRawTypeHoleIsRejected() {
+        assertRejected(javaBuilder().enumClause("Enum", "Enum"), "enum clause pattern must contain {0}");
+    }
+
+    @Test
+    void aDefaultFormWithoutItsHoleIsRejected() {
+        assertRejected(javaBuilder().defaultForm(ModelDescriptor.DefaultForm.LIST, "[]"), "default form LIST");
+    }
+
+    @Test
+    void theEmptySetAndTheSeparatorAreTakenAsTheyAre() {
+        ModelDescriptor d = javaBuilder().defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET, "set()")
+                .defaultSeparator("; ").build();
+        assertEquals("set()", d.defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET));
+        assertEquals("; ", d.defaultSeparator());
+    }
+
+    @Test
+    void aVariantCarriesNoTagUnlessDeclared() {
+        assertEquals(List.of(false, true), List.of(java().discriminatorOnVariant(),
+                javaBuilder().discriminatorOnVariant(true).build().discriminatorOnVariant()));
+    }
+
+    @Test
+    void aModelFormatKeepsItsTextsItsRuleAndItsDeclaredOrder() {
+        ModelDescriptor d = javaBuilder()
+                .modelFormat("date-time", ModelDescriptor.ModelFormatRule.TOKEN, "OffsetDateTime", "Instant")
+                .modelFormat("password", ModelDescriptor.ModelFormatRule.FORMAT, "String", "Secret")
+                .build();
+        assertEquals(List.of("date-time", "password"), new java.util.ArrayList<>(d.modelFormats()));
+        assertEquals(List.of("OffsetDateTime", "Instant", "Secret"), List.of(d.modelFormatSource("date-time"),
+                d.modelFormatType("date-time"), d.modelFormatType("password")));
+        assertEquals(List.of(ModelDescriptor.ModelFormatRule.TOKEN, ModelDescriptor.ModelFormatRule.FORMAT),
+                List.of(d.modelFormatRule("date-time"), d.modelFormatRule("password")));
+    }
 }

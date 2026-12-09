@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -110,7 +111,9 @@ public final class ModelDescriptor {
          */
         UNION,
         /** The default of a discriminator on a variant: {@code {0}} is the mapping value. */
-        DISCRIMINATOR
+        DISCRIMINATOR,
+        /** An empty {@code uniqueItems} list, printed as it is. */
+        EMPTY_SET
     }
 
     /** How a string literal escapes its text. */
@@ -257,6 +260,19 @@ public final class ModelDescriptor {
         STRUCT_DEFAULT_LAST
     }
 
+    /** How a model-only format type replaces the type an operation prints. */
+    public enum ModelFormatRule {
+        /**
+         * A field whose format, or whose list items' format, is the format has the operation's
+         * text replaced as a word by the model text, in the field type and in the items type.
+         */
+        TOKEN,
+        /** A field whose type is exactly the operation's text has the model text as its type. */
+        WHOLE_TYPE,
+        /** A field of the format has the model text as its type, whatever its type was. */
+        FORMAT
+    }
+
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
     public static final class FieldCell {
         private final String type;
@@ -378,6 +394,18 @@ public final class ModelDescriptor {
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
+    private final Set<String> inheritedMembers;
+    private final Set<String> classScopeNames;
+    private final Set<String> ownTypeNames;
+    private final String nullLiteral;
+    private final String trueLiteral;
+    private final String falseLiteral;
+    private final String modelImport;
+    private final String enumClause;
+    private final String enumClauseWithoutRawType;
+    private final Map<String, String> modelFormatSources;
+    private final Map<String, String> modelFormatTypes;
+    private final Map<String, ModelFormatRule> modelFormatRules;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -439,7 +467,7 @@ public final class ModelDescriptor {
         this.listPattern = b.listPattern;
         this.mapPattern = b.mapPattern;
         this.setPattern = b.setPattern;
-        this.extraTypes = Collections.unmodifiableMap(new HashMap<>(b.extraTypes));
+        this.extraTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.extraTypes));
         this.boxing = b.boxing;
         this.boxingPattern = b.boxingPattern;
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
@@ -474,6 +502,18 @@ public final class ModelDescriptor {
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
+        this.inheritedMembers = Collections.unmodifiableSet(new HashSet<>(b.inheritedMembers));
+        this.classScopeNames = Collections.unmodifiableSet(new HashSet<>(b.classScopeNames));
+        this.ownTypeNames = Collections.unmodifiableSet(new HashSet<>(b.ownTypeNames));
+        this.nullLiteral = b.nullLiteral;
+        this.trueLiteral = b.trueLiteral;
+        this.falseLiteral = b.falseLiteral;
+        this.modelImport = b.modelImport;
+        this.enumClause = b.enumClause;
+        this.enumClauseWithoutRawType = b.enumClauseWithoutRawType;
+        this.modelFormatSources = Collections.unmodifiableMap(new LinkedHashMap<>(b.modelFormatSources));
+        this.modelFormatTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.modelFormatTypes));
+        this.modelFormatRules = Collections.unmodifiableMap(new HashMap<>(b.modelFormatRules));
     }
 
     public String language() {
@@ -1041,6 +1081,95 @@ public final class ModelDescriptor {
         return unionForm;
     }
 
+    /**
+     * The members a model inherits from the language's base type, plus any name its class body uses
+     * as a type: a field of one of these names is escaped like a reserved word, and its wire name is
+     * kept by the field's own mapping.
+     */
+    public Set<String> inheritedMembers() {
+        return inheritedMembers;
+    }
+
+    /**
+     * The names a model's class scope binds for its annotations (a field named {@code int} would hide
+     * the type of every annotation after it): a field of one of these names takes a numeric suffix.
+     */
+    public Set<String> classScopeNames() {
+        return classScopeNames;
+    }
+
+    /** The type names the language's SDK declares itself; a model of one of these names takes a suffix. */
+    public Set<String> ownTypeNames() {
+        return ownTypeNames;
+    }
+
+    /** The null literal. */
+    public String nullLiteral() {
+        return nullLiteral;
+    }
+
+    /** The true literal. */
+    public String trueLiteral() {
+        return trueLiteral;
+    }
+
+    /** The false literal. */
+    public String falseLiteral() {
+        return falseLiteral;
+    }
+
+    /**
+     * The statement that imports a model into another file, with {@code {package}}, {@code {file}}
+     * and {@code {Name}} as placeholders, or the empty string when the language imports by name.
+     */
+    public String modelImport() {
+        return modelImport;
+    }
+
+    /**
+     * The imports of {@link #importFor()} with the layout placeholder {@code {base}} replaced by the
+     * base package of one generation.
+     */
+    public Map<String, String> importsFor(String base) {
+        Map<String, String> out = new HashMap<>();
+        for (Map.Entry<String, String> e : importFor.entrySet()) {
+            out.put(e.getKey(), e.getValue().replace("{base}", base));
+        }
+        return out;
+    }
+
+    /**
+     * The base clause of an enum declaration: the {@code enumClause} pattern with the raw type as
+     * {@code {0}}, or the clause without a raw type when the kind declares none.
+     */
+    public String enumClause(Literal.Kind kind) {
+        String raw = enumRawType(kind);
+        return raw == null || raw.isEmpty() ? enumClauseWithoutRawType : enumClause.replace("{0}", raw);
+    }
+
+    /**
+     * The formats a model field spells with a model-only type, in declared order: a field of the
+     * format prints the model text where an operation prints the type key's text.
+     */
+    public Set<String> modelFormats() {
+        return modelFormatTypes.keySet();
+    }
+
+    /** The type text an operation prints for a model format, which a model field replaces. */
+    public String modelFormatSource(String format) {
+        return Objects.requireNonNull(modelFormatSources.get(format), "no model format " + format);
+    }
+
+    /** The type text a model field of a model format prints. */
+    public String modelFormatType(String format) {
+        return Objects.requireNonNull(modelFormatTypes.get(format), "no model format " + format);
+    }
+
+    /** How a model format replaces the operation's text. */
+    public ModelFormatRule modelFormatRule(String format) {
+        return Objects.requireNonNull(modelFormatRules.get(format), "no model format " + format);
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -1109,7 +1238,7 @@ public final class ModelDescriptor {
         private String mapPattern = "";
         @Nullable
         private String setPattern;
-        private final Map<String, String> extraTypes = new HashMap<>();
+        private final Map<String, String> extraTypes = new LinkedHashMap<>();
         private Boxing boxing = Boxing.NONE;
         @Nullable
         private String boxingPattern;
@@ -1145,6 +1274,18 @@ public final class ModelDescriptor {
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
+        private final Set<String> inheritedMembers = new HashSet<>();
+        private final Set<String> classScopeNames = new HashSet<>();
+        private final Set<String> ownTypeNames = new HashSet<>();
+        private String nullLiteral = "null";
+        private String trueLiteral = "true";
+        private String falseLiteral = "false";
+        private String modelImport = "";
+        private String enumClause = "{0}";
+        private String enumClauseWithoutRawType = "";
+        private final Map<String, String> modelFormatSources = new LinkedHashMap<>();
+        private final Map<String, String> modelFormatTypes = new LinkedHashMap<>();
+        private final Map<String, ModelFormatRule> modelFormatRules = new HashMap<>();
 
         private Builder(String language) {
             this.language = language;
@@ -1338,7 +1479,7 @@ public final class ModelDescriptor {
          * and the value type of a map that declares none.
          */
         public Builder generatorContainers(
-                String array, String map, @Nullable String key, @Nullable String defaultValue) {
+                @Nullable String array, @Nullable String map, @Nullable String key, @Nullable String defaultValue) {
             this.arrayTemplate = array;
             this.mapTemplate = map;
             this.mapKey = key;
@@ -1557,6 +1698,56 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the members a model inherits; a field of one of these names is escaped. */
+        public Builder inheritedMembers(Set<String> names) {
+            inheritedMembers.addAll(names);
+            return this;
+        }
+
+        /** Declares the names a model's class scope binds; a field of one of these names takes a suffix. */
+        public Builder classScopeNames(Set<String> names) {
+            classScopeNames.addAll(names);
+            return this;
+        }
+
+        /** Declares the type names the SDK declares itself; a model of one of these names takes a suffix. */
+        public Builder ownTypeNames(Set<String> names) {
+            ownTypeNames.addAll(names);
+            return this;
+        }
+
+        /** Declares the null, true and false literals. */
+        public Builder keywords(String nullText, String trueText, String falseText) {
+            this.nullLiteral = nullText;
+            this.trueLiteral = trueText;
+            this.falseLiteral = falseText;
+            return this;
+        }
+
+        /** Declares the statement that imports a model ({@code {package}}, {@code {file}}, {@code {Name}}). */
+        public Builder modelImport(String pattern) {
+            this.modelImport = pattern;
+            return this;
+        }
+
+        /** Declares the enum base clause, with ({@code {0}} the raw type) and without a raw type. */
+        public Builder enumClause(String withRawType, String withoutRawType) {
+            this.enumClause = withRawType;
+            this.enumClauseWithoutRawType = withoutRawType;
+            return this;
+        }
+
+        /**
+         * Declares a model-only type of a format: a model field of {@code format} prints {@code
+         * modelText} in place of the {@code operationText} an operation prints, as {@code rule} says.
+         */
+        public Builder modelFormat(String format, ModelFormatRule rule, String operationText, String modelText) {
+            modelFormatSources.put(format, operationText);
+            modelFormatTypes.put(format, modelText);
+            modelFormatRules.put(format, rule);
+            return this;
+        }
+
         /** Checks completeness (I14) and returns the descriptor. */
         public ModelDescriptor build() {
             requireText(language, "language");
@@ -1592,6 +1783,13 @@ public final class ModelDescriptor {
             if (setPattern != null) {
                 requireHole(setPattern, "set");
             }
+            requireText(nullLiteral, "nullLiteral");
+            requireText(trueLiteral, "trueLiteral");
+            requireText(falseLiteral, "falseLiteral");
+            requireHole(enumClause, "enum clause");
+            if (!modelImport.isEmpty() && !modelImport.contains("{Name}")) {
+                throw new IllegalStateException(language + ": model import pattern must contain {Name}");
+            }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");
             }
@@ -1623,7 +1821,7 @@ public final class ModelDescriptor {
                 requireHole(e.getValue(), "literal " + e.getKey());
             }
             for (Map.Entry<DefaultForm, String> e : defaultForms.entrySet()) {
-                if (e.getKey() != DefaultForm.NULL) {
+                if (e.getKey() != DefaultForm.NULL && e.getKey() != DefaultForm.EMPTY_SET) {
                     requireHole(e.getValue(), "default form " + e.getKey());
                 }
             }
