@@ -1,6 +1,5 @@
 package io.github.mridang.codegen.generators.node;
 
-import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -1090,20 +1089,6 @@ class BetterNodeCodegenTest {
         assertFalse(rewritten.contains("import "));
         assertTrue(rewritten.contains("export class Pet {"));
     }
-
-  @Test
-  @DisplayName("each resolved enum kind maps to this language's raw type and literal")
-  void enumKindsMapToRawTypesAndLiterals() {
-    final BetterNodeCodegen codegen = new BetterNodeCodegen();
-    assertEquals("number", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("number", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("number", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("boolean", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("string", codegen.enumRawType(EnumValueKind.STRING, false));
-    assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
-    assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
-    assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
-  }
 
   @Test
   void aReferenceToAPrimitiveNamedSchemaNamesTheModelNotTheBrand() {

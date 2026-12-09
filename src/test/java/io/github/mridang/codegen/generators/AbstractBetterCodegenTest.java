@@ -4243,4 +4243,18 @@ class AbstractBetterCodegenTest {
             ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
                 .getAdditionalProperties()).get$ref());
     }
+
+  @Test
+  @DisplayName("each resolved enum kind maps to Node's raw type and literal, which its model descriptor declares")
+  void nodeEnumKindsMapToRawTypesAndLiterals() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    assertEquals("number", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+    assertEquals("number", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+    assertEquals("number", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+    assertEquals("boolean", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+    assertEquals("string", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    assertEquals("-1", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.INTEGER, "-1", false));
+    assertEquals("1.0", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "1", false));
+    assertEquals("true", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.BOOLEAN, "true", false));
+  }
 }

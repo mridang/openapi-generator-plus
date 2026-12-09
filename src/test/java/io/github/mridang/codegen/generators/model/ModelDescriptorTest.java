@@ -64,6 +64,12 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aFreeFormObjectIsAMapOfAnyUnlessDeclared() {
+        assertEquals("Map<String, Object>", java().freeFormObject());
+        assertEquals("Object", javaBuilder().freeFormObject("Object").build().freeFormObject());
+    }
+
+    @Test
     void aFormatWithoutTextIsRejected() {
         assertRejected(javaBuilder().format("email", ""), "format email is missing");
     }

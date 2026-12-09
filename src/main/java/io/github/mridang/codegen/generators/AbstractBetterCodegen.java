@@ -5,6 +5,7 @@ import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.TypeNode;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.responses.ApiResponse;
@@ -289,6 +290,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null) {
             reservedWords = new HashSet<>(descriptor.reserved());
+            typeMapping.putAll(ModelDescriptorBridge.typeMapping(descriptor));
         }
 
         cliOptions.add(CliOption.newString("clientClassName",
@@ -600,7 +602,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * types.
      */
     @Nullable protected String getUniqueItemsSetType() {
-        return null;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || descriptor.setPattern().equals(descriptor.listPattern())) {
+            return null;
+        }
+        return ModelDescriptorBridge.prefixOf(descriptor.setPattern());
     }
 
     /**
@@ -609,7 +615,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * with set types for unique-item properties.
      */
     protected String getArrayContainerPattern() {
-        return "^List<";
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null
+                ? "^List<"
+                : "^" + Pattern.quote(ModelDescriptorBridge.prefixOf(descriptor.listPattern()));
     }
 
     /**
@@ -2467,6 +2476,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Override
     public String getSchemaType(Schema schema) {
+        final String type = schemaTypeOf(schema);
+        final ModelDescriptor descriptor = modelDescriptor();
+        // An unformatted integer was given int64 by NormalizeIntegerWidthRule; a language that
+        // splits the two (#270) prints the descriptor's unformatted-integer text for it.
+        if (descriptor != null
+                && descriptor.unformattedInteger() != null
+                && descriptor.scalarText(TypeNode.ScalarKind.INT64).equals(type)
+                && NormalizeIntegerWidthRule.isUnformattedInteger(schema)) {
+            return descriptor.unformattedInteger();
+        }
+        return type;
+    }
+
+    /** The type of a schema before the unformatted-integer rule of {@link #getSchemaType}. */
+    @SuppressWarnings("rawtypes")
+    private String schemaTypeOf(Schema schema) {
         final String type = super.getSchemaType(schema);
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null && schema != null && schema.get$ref() != null && type != null) {
@@ -2500,6 +2525,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String modelFileFolder() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return Path.of(outputFolder, descriptor.dir()).toString();
+        }
         return Path.of(outputFolder, getSourceFolder(),
                 modelPackage.replace('.', '/')).toString();
     }
@@ -3372,6 +3401,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Override
     public String getTypeDeclaration(Schema schema) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && ModelUtils.isArraySchema(schema)) {
+            final Schema inner = ModelUtils.getSchemaItems(schema);
+            return ModelDescriptorBridge.apply(
+                    ModelUtils.isSet(schema) ? descriptor.setPattern() : descriptor.listPattern(),
+                    getTypeDeclaration(inner));
+        }
+        if (descriptor != null && ModelUtils.isMapSchema(schema)) {
+            final String valueType =
+                    Optional.ofNullable(ModelUtils.getAdditionalProperties(schema))
+                            .map(this::getTypeDeclaration)
+                            .orElse(descriptor.scalarText(TypeNode.ScalarKind.ANY));
+            return ModelDescriptorBridge.apply(descriptor.mapPattern(), valueType);
+        }
         if (ModelUtils.isArraySchema(schema)) {
             final Schema inner = ModelUtils.getSchemaItems(schema);
             return formatArrayType(getSchemaType(schema), getTypeDeclaration(inner));
@@ -5253,7 +5296,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param isLong whether the integer is 64-bit (the schema is int64 or an unformatted integer)
      * @return the raw type
      */
-    protected abstract String enumRawType(EnumValueKind kind, boolean isLong);
+    protected String enumRawType(EnumValueKind kind, boolean isLong) {
+        // A migrated language types an enum by the scalar of its value kind; an integer enum is
+        // the 32-bit integer whatever its width, as its members are literals.
+        final ModelDescriptor descriptor = requireModelDescriptor("enum raw type");
+        switch (kind) {
+            case INTEGER:
+                return descriptor.scalarText(TypeNode.ScalarKind.INT32);
+            case NUMBER:
+                return descriptor.scalarText(TypeNode.ScalarKind.FLOAT64);
+            case BOOLEAN:
+                return descriptor.scalarText(TypeNode.ScalarKind.BOOL);
+            case STRING:
+            default:
+                return descriptor.scalarText(TypeNode.ScalarKind.STRING);
+        }
+    }
 
     /**
      * Resolves the kind of an enum property once and records it for the templates: the kind and the raw
@@ -5858,7 +5916,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * enum values should be emitted as bare literals or quoted
      * strings.
      */
-    protected abstract Set<String> getNumericDataTypes();
+    protected Set<String> getNumericDataTypes() {
+        return ModelDescriptorBridge.numericTexts(requireModelDescriptor("numeric data types"));
+    }
 
     // =========================================================================
     // Gap 2 — Array / map type template declarations
@@ -5876,7 +5936,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *   <li>Dart: {@code "List<%2$s>"}</li>
      * </ul>
      */
-    protected abstract String getArrayTypeTemplate();
+    protected String getArrayTypeTemplate() {
+        // Unused by a migrated language, whose arrays getTypeDeclaration spells from the descriptor.
+        return requireModelDescriptor("array type template").listPattern().replace("{0}", "%2$s");
+    }
 
     /**
      * Returns a {@link String#format} template for map types.
@@ -5890,7 +5953,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      *   <li>Rust: {@code "std::collections::HashMap<%2$s, %3$s>"}</li>
      * </ul>
      */
-    protected abstract String getMapTypeTemplate();
+    protected String getMapTypeTemplate() {
+        // Unused by a migrated language, whose maps getTypeDeclaration spells from the descriptor.
+        return requireModelDescriptor("map type template").mapPattern().replace("{0}", "%3$s");
+    }
 
     // =========================================================================
     // Gap 7 — Null / boolean literal declarations

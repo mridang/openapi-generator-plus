@@ -124,6 +124,7 @@ public final class ModelDescriptor {
     private final String setPattern;
     private final String mapPattern;
     private final Map<String, String> formats;
+    private final String freeFormObject;
     private final boolean escapesReservedFields;
     private final Boxing boxing;
     @Nullable
@@ -156,6 +157,8 @@ public final class ModelDescriptor {
         this.setPattern = b.setPattern == null ? b.listPattern : b.setPattern;
         this.mapPattern = b.mapPattern;
         this.formats = Collections.unmodifiableMap(new HashMap<>(b.formats));
+        this.freeFormObject = b.freeFormObject != null ? b.freeFormObject
+                : b.mapPattern.replace("{0}", b.scalars.get(TypeNode.ScalarKind.ANY));
         this.escapesReservedFields = b.escapesReservedFields;
         this.boxing = b.boxing;
         this.boxingPattern = b.boxingPattern;
@@ -238,6 +241,14 @@ public final class ModelDescriptor {
      */
     public Map<String, String> formats() {
         return formats;
+    }
+
+    /**
+     * The type text of an object schema with no properties and no typed additional properties; a
+     * map of the any scalar unless the language declares its own text.
+     */
+    public String freeFormObject() {
+        return freeFormObject;
     }
 
     /** False when a field may take a reserved word as its name unescaped (a TypeScript class member). */
@@ -334,6 +345,8 @@ public final class ModelDescriptor {
         private String setPattern;
         private String mapPattern = "";
         private final Map<String, String> formats = new HashMap<>();
+        @Nullable
+        private String freeFormObject;
         private boolean escapesReservedFields = true;
         private Boxing boxing = Boxing.NONE;
         @Nullable
@@ -422,6 +435,12 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the type text of a free-form object; without it the object is a map of any. */
+        public Builder freeFormObject(String text) {
+            this.freeFormObject = text;
+            return this;
+        }
+
         /** Declares whether a field name that is a reserved word is escaped (true by default). */
         public Builder escapesReservedFields(boolean escapes) {
             this.escapesReservedFields = escapes;
@@ -497,6 +516,9 @@ public final class ModelDescriptor {
             }
             for (Map.Entry<String, String> e : formats.entrySet()) {
                 requireText(e.getValue(), "format " + e.getKey());
+            }
+            if (freeFormObject != null) {
+                requireText(freeFormObject, "freeFormObject");
             }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");

@@ -70,6 +70,8 @@ public final class NodeModelDescriptor {
             .scalar(ScalarKind.BYTES, "Uint8Array")
             .scalar(ScalarKind.ANY, "unknown")
             .scalar(ScalarKind.NULL, "null")
+            // A free-form object (no properties, no typed additional properties) is `object`.
+            .freeFormObject("object")
             .format("email", "Email")
             .format("time", "Temporal.PlainTime")
             .format("duration", "Temporal.Duration")

@@ -109,11 +109,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Initializes all TypeScript-specific type mappings, language
-     * primitives, template paths, and reserved words. Maps OpenAPI
-     * types to their TypeScript equivalents (e.g. integer to
-     * number, DateTime to string) and configures the model
-     * property naming to preserve original casing.
+     * Initializes the TypeScript language primitives and template paths, and keeps the model
+     * property naming as written. The type mappings and reserved words are the data of
+     * {@link NodeModelDescriptor}, which the shared codegen reads.
      */
     public BetterNodeCodegen() {
         outputFolder = "generated-code/typescript";
@@ -121,74 +119,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
         modelTemplateFiles.put("models/model.mustache", ".ts");
         apiTemplateFiles.put("api/apis.mustache", ".ts");
-
-        typeMapping.put("integer", "number");
-        // `format: int64` is a bigint (#270): a JavaScript number cannot hold every int64, and
-        // the bigint is decoded from the exact source digits. An unformatted integer is
-        // rewritten to int64 by NormalizeIntegerWidthRule and kept as a number (getSchemaType).
-        typeMapping.put("long", "bigint");
-        typeMapping.put("float", "number");
-        typeMapping.put("double", "number");
-        // `number` (no format) and `decimal` map to decimal.js's `Decimal`
-        // at the property level (set in postProcessModelProperty) and at the
-        // parameter level (fromParameter).
-        // We intentionally leave the typeMapping for `number` as `number`
-        // here because the double-lookup in getSchemaType would otherwise
-        // turn `long`/`integer` (which map to `number`) into `Decimal`.
-        typeMapping.put("number", "number");
-        typeMapping.put("short", "number");
-        typeMapping.put("boolean", "boolean");
-        typeMapping.put("string", "string");
-        typeMapping.put("decimal", "Decimal");
-        typeMapping.put("Decimal", "Decimal");
-        // Map OpenAPI date-time formats to the JS Date type so
-        // class-transformer's @Type(() => Date) decorator can
-        // hydrate ISO-8601 strings into actual Date instances.
-        // A `format: date` is a plain YYYY-MM-DD string: JavaScript has no
-        // date-only type, and a Date would carry a time and a zone the wire
-        // value never had.
-        // round-trip (the previous `string` mapping forced callers
-        // to parse manually and produced wire/runtime drift).
-        typeMapping.put("date", "string");
-        typeMapping.put("DateTime", "Date");
-        typeMapping.put("binary", "Uint8Array");
-        typeMapping.put("File", "Uint8Array");
-        typeMapping.put("file", "Uint8Array");
-        // 2.1: `format: byte` (ByteArray) is base64-encoded binary on the
-        // wire. Exposing it as `string` shifts the encode/decode burden to
-        // the caller and discards type information. Map to `Uint8Array`, the
-        // platform-neutral byte type every runtime has; the ObjectSerializer
-        // round-trips Uint8Array <-> base64 string at the serde boundary so
-        // the model field stays typed as binary.
-        typeMapping.put("ByteArray", "Uint8Array");
-        // 2.2: `format: uuid` is a constrained string. Using a branded
-        // alias gives compile-time differentiation from a free-form
-        // string without runtime overhead; the model constructor
-        // validates the canonical 8-4-4-4-12 hex shape.
-        typeMapping.put("UUID", "UUID");
-        // 2.3 — `format: uri` (absolute URI per RFC 3986). Use a branded
-        // alias for compile-time discrimination from a free-form string,
-        // mirroring UUID. The `uri-reference` and `uri-template` subformats
-        // are demoted back to plain `string` in `postProcessModelProperty`
-        // because neither is guaranteed absolute.
-        typeMapping.put("URI", "URI");
-        // 2.4 — `format: email` produces a branded `Email = string & {...}`
-        // so a callsite can declare intent and prevent free-form strings.
-        typeMapping.put("Email", "Email");
-        // 4.8: `format: time` (RFC 3339 partial-time) and `format: duration`
-        // (ISO 8601 duration). Node has no native time-of-day or duration
-        // type, so we adopt `temporal-polyfill` which ships the TC39 Temporal
-        // proposal. PlainTime/Duration round-trip via their `.from(string)`
-        // factory and `.toString()` — wired up at the ObjectSerializer
-        // boundary and via @Transform decorators on the model fields.
-        typeMapping.put("time", "Temporal.PlainTime");
-        typeMapping.put("duration", "Temporal.Duration");
-        typeMapping.put("object", "object");
-        typeMapping.put("AnyType", "unknown");
-        typeMapping.put("array", "Array");
-        typeMapping.put("set", "Set");
-        typeMapping.put("map", "{ [key: string]: unknown }");
-        typeMapping.put("Map", "{ [key: string]: unknown }");
 
         languageSpecificPrimitives =
                 new HashSet<>(
@@ -309,32 +239,8 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected String getUniqueItemsSetType() {
-        return "Set<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^Array<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getEmptyEnumVarName() {
         return "Empty";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
     }
 
     /** {@inheritDoc} */
@@ -674,44 +580,12 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Returns the output directory for model source files by
-     * combining the output folder with the src/models path.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, "src", "models").toString();
-    }
-
-    /**
      * Returns the output directory for API source files by
      * combining the output folder with the src/api path.
      */
     @Override
     public String apiFileFolder() {
         return Path.of(outputFolder, "src", "api").toString();
-    }
-
-    /**
-     * Overrides the base class because TypeScript uses
-     * index-signature syntax ({@code \{ [key: string]: T \}})
-     * for maps. Cannot use the base class's {@code formatMapType}
-     * hook because Node's typeMapping stores the full syntax,
-     * not a simple container name.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getTypeDeclaration(Schema p) {
-        if (ModelUtils.isArraySchema(p)) {
-            final Schema inner = ModelUtils.getSchemaItems(p);
-            return getSchemaType(p) + "<" + getTypeDeclaration(inner) + ">";
-        } else if (ModelUtils.isMapSchema(p)) {
-            final String valueType =
-                    Optional.ofNullable(ModelUtils.getAdditionalProperties(p))
-                            .map(this::getTypeDeclaration)
-                            .orElse("unknown");
-            return "{ [key: string]: " + valueType + " }";
-        }
-        return super.getTypeDeclaration(p);
     }
 
     /*
@@ -1011,17 +885,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return true;
     }
 
-    /** An unformatted integer was given int64 by NormalizeIntegerWidthRule; #270 keeps it a number. */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        if ("bigint".equals(type) && NormalizeIntegerWidthRule.isUnformattedInteger(schema)) {
-            return "number";
-        }
-        return type;
-    }
-
     /**
      * Names of the arguments the SDK itself adds to every operation. A parameter
      * named like one would produce two parameters of the same name (TS2300), so
@@ -1030,27 +893,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected Set<String> getInjectedArgumentNames() {
         return Set.of("options", "requestOptions", "server");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("number", "boolean");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-            case NUMBER:
-                return "number";
-            case BOOLEAN:
-                return "boolean";
-            case STRING:
-            default:
-                return "string";
-        }
     }
 
     /** {@inheritDoc} */

@@ -181,6 +181,28 @@ class NodeModelDescriptorTest {
     }
 
     @Test
+    void theTypeMappingIsTheNodeTypeOfEveryKey() {
+        Map<String, String> mapping =
+                io.github.mridang.codegen.generators.ModelDescriptorBridge.typeMapping(NodeModelDescriptor.DESCRIPTOR);
+        assertEquals("number", mapping.get("integer"));
+        assertEquals("bigint", mapping.get("long"));
+        assertEquals("number", mapping.get("number"));
+        assertEquals("Decimal", mapping.get("decimal"));
+        assertEquals("string", mapping.get("date"));
+        assertEquals("Date", mapping.get("DateTime"));
+        assertEquals("Uint8Array", mapping.get("ByteArray"));
+        assertEquals("Email", mapping.get("Email"));
+        assertEquals("Temporal.PlainTime", mapping.get("time"));
+        assertEquals("Temporal.Duration", mapping.get("duration"));
+        assertEquals("object", mapping.get("object"));
+        assertEquals("unknown", mapping.get("AnyType"));
+        assertEquals("Array", mapping.get("array"));
+        assertEquals("Set", mapping.get("set"));
+        assertEquals("{ [key: string]: unknown }", mapping.get("map"));
+        assertEquals(27, mapping.size());
+    }
+
+    @Test
     void stringFormatsWithoutAScalarKindHaveTheirOwnTypes() {
         assertEquals("Email", NodeModelDescriptor.DESCRIPTOR.formats().get("email"));
         assertEquals("Temporal.PlainTime", NodeModelDescriptor.DESCRIPTOR.formats().get("time"));
