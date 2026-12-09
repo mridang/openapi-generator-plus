@@ -4,7 +4,6 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
-import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
@@ -40,6 +39,14 @@ public final class SwiftModelDescriptor {
             "String", "Bool", "Int", "Int32", "Int64", "Float", "Double", "Data", "Date",
             "DateComponents", "Duration", "TimeInterval", "UUID", "Void", "Any", "AnyObject");
 
+    /** The Swift reserved words. */
+    private static final Set<String> RESERVED = AbstractBetterCodegen.loadReservedWords("/reserved-words/swift.txt");
+
+    /** The reserved words of a field: a property named {@code type} is legal Swift. */
+    private static final Set<String> FIELD_RESERVED = RESERVED.stream()
+            .filter(word -> !word.equals("type"))
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+
     /** The Swift descriptor. */
     public static final ModelDescriptor DESCRIPTOR = build();
 
@@ -52,14 +59,14 @@ public final class SwiftModelDescriptor {
                 .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.ENUM_MEMBER, NamingConvention.CAMEL_CASE)
                 .casing(CasingKind.FILE, NamingConvention.PASCAL_CASE)
-                .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/swift.txt"))
-                .escape(EscapeRule.PREFIX, "_")
+                .reserved(RESERVED)
                 // The lowercased reserved list holds the metatype member Type as type, yet a
                 // property named type is legal Swift.
-                .unescapedWord(CasingKind.FIELD, "type")
+                .reservedFor(CasingKind.FIELD, FIELD_RESERVED)
+                .escape(EscapeRule.PREFIX, "_")
                 // An integer-enum member is lowerCamel like every other identifier: number1,
                 // numberMinus1 (F308).
-                .numericEnumMembers(AllCapsRule.LOWERCASE_FIRST)
+                .casesNumericMembers(true)
                 // Every generated enum declares description (CustomStringConvertible).
                 .reservedEnumMembers(Set.of("description"))
                 // A public Error or Result struct shadows Swift.Error or Swift.Result for the whole
@@ -72,18 +79,23 @@ public final class SwiftModelDescriptor {
                 .qualifiedBuiltin("Task", "_Concurrency.Task")
                 // A reference to the type inside its own body resolves to a property of the same
                 // name (issue #308), so such a property takes the Value suffix.
-                .fieldMayShareTypeName(false)
+                .forbidsMemberNamedLikeType()
                 .digitPrefix("n")
                 .primitives(PRIMITIVES)
                 .scalar(ScalarKind.STRING, "String")
                 .scalar(ScalarKind.BOOL, "Bool")
                 .scalar(ScalarKind.INT32, "Int")
                 .scalar(ScalarKind.INT64, "Int64")
+                .scalar(ScalarKind.INT16, "Int")
                 .scalar(ScalarKind.FLOAT32, "Float")
                 .scalar(ScalarKind.FLOAT64, "Double")
+                // A bare number is a double; only the decimal format is exact.
+                .scalar(ScalarKind.NUMBER, "Double")
                 .scalar(ScalarKind.DECIMAL, "ExactDecimal")
                 .scalar(ScalarKind.DATE, "DateComponents")
                 .scalar(ScalarKind.DATE_TIME, "Date")
+                .scalar(ScalarKind.TIME, "DateComponents")
+                .scalar(ScalarKind.DURATION, "Duration")
                 .scalar(ScalarKind.UUID, "UUID")
                 .scalar(ScalarKind.URI, "String")
                 .scalar(ScalarKind.BYTES, "Data")
@@ -93,18 +105,16 @@ public final class SwiftModelDescriptor {
                 .formatScalar("number", "decimal", ScalarKind.DECIMAL)
                 // An integer enum is Int whatever its width, and Swift has no Bool raw type, so a
                 // boolean enum carries its values through a generated rawValue instead.
-                .enumRawText(ScalarKind.INT64, "Int")
-                .enumRawText(ScalarKind.BOOL, "")
+                .enumRawType(Literal.Kind.INT64, "Int")
+                .enumRawType(Literal.Kind.BOOL, "")
                 // A uniqueItems field is a Set; a parameter keeps the array.
                 .uniqueItemsField("Set<{0}>")
                 .list("[{0}]")
                 .map("[String: {0}]")
-                .extraType("number", "Double")
-                .extraType("short", "Int")
-                .extraType("time", "DateComponents")
-                .extraType("duration", "Duration")
-                .extraType("array", "Array")
+                .generatorContainers("[%2$s]", "[%2$s: %3$s]", null, "AnyCodable")
                 .extraType("List", "Array")
+                .extraType("File", "Data")
+                .extraType("array", "Array")
                 .extraType("set", "Set")
                 .extraType("map", "Dictionary")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
@@ -115,34 +125,40 @@ public final class SwiftModelDescriptor {
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}")
+                .literal(Literal.Kind.FLOAT32, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
-                // Defaults are Swift literals; Swift has no decimal literal of a bare number, so a
-                // decimal element default is not written (D225).
-                .literalDefaults(true)
-                .defaultPattern(DefaultForm.NULL, "nil")
-                .defaultPattern(DefaultForm.ENUM_MEMBER, "{type}.{member}")
-                .defaultPattern(DefaultForm.ENUM_RAW_VALUE, "{type}(rawValue: {0})")
+                // Swift has no decimal literal of a bare number, so a decimal element default is
+                // not written (D225); a decimal field takes the number as written.
+                .literal(Literal.Kind.DECIMAL, "{0}")
+                .decimalElementDefaults(false)
+                .stringEscape(ModelDescriptor.StringEscape.NEWLINES_AND_TABS)
+                .defaultForm(DefaultForm.NULL, "nil")
+                .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
+                .defaultForm(DefaultForm.ENUM_RAW_VALUE, "{0}(rawValue: {1})")
                 // A date is the year, month and day, and a date-time the instant in seconds since
                 // the Unix epoch, as the SDK decodes them.
-                .defaultPattern(DefaultForm.DATE, "DateComponents(year: {year}, month: {month}, day: {day})")
-                .defaultPattern(DefaultForm.DATE_TIME, "Date(timeIntervalSince1970: {epochSeconds})")
-                .defaultPattern(DefaultForm.ARRAY, "[{0}]")
-                .defaultPattern(DefaultForm.MAP, "[{0}]")
-                .defaultPattern(DefaultForm.MAP_ENTRY, "{key}: {0}")
-                .defaultPattern(DefaultForm.EMPTY_MAP, "[:]")
+                .defaultForm(DefaultForm.DATE, "DateComponents(year: {1}, month: {2}, day: {3})")
+                .defaultForm(DefaultForm.DATE_TIME, "Date(timeIntervalSince1970: {1})")
+                .defaultForm(DefaultForm.LIST, "[{0}]")
+                .defaultForm(DefaultForm.SET, "[{0}]")
+                .defaultForm(DefaultForm.MAP, "[{0}]")
+                .defaultForm(DefaultForm.MAP_ENTRY, "{0}: {1}")
+                .defaultForm(DefaultForm.EMPTY_MAP, "[:]")
                 // A model is built with its memberwise initializer, which takes the required
                 // properties first and then the optional ones, each in declaration order.
-                .defaultPattern(DefaultForm.MODEL, "{type}({0})")
-                .defaultPattern(DefaultForm.MODEL_ARGUMENT, "{name}: {0}")
+                .defaultForm(DefaultForm.MODEL, "{0}({1})")
+                .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
+                .modelFieldSeparator(", ")
                 .requiredArgumentsFirst(true)
                 // A union is built from its variants as values of Any, so each is typed first.
-                .defaultPattern(DefaultForm.UNION_VARIANT, "{type}.from{branch}({0})")
-                .unionDefaultBranches(Set.of("String", "Int64", "Double", "Bool"))
+                .defaultForm(DefaultForm.UNION, "{0}.from{2}({1})")
+                .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT64, ScalarKind.FLOAT64, ScalarKind.BOOL))
                 // An inline enum element of a container default is the case of the enum its model
                 // declares; a number or integer enum field takes its raw value, a boolean one its
                 // case; each child of a discriminated parent defaults its discriminator.
                 .inlineEnumsInModel(true)
                 .rawEnumDefaults(true)
+                .followsReferencedDefaults(true)
                 .defaultRules(true, true, false)
                 .layout("Sources/{package}/Models", "{Name}.swift")
                 // A struct is a value type, so a recursive stored property is held @Indirect
@@ -152,7 +168,7 @@ public final class SwiftModelDescriptor {
                 .boxesUnionVariants(true)
                 // A struct cannot be subclassed, so a discriminated allOf base is the union of its
                 // mapped subtypes and decodes to the one its discriminator names (S4, #104).
-                .parentAsUnion(true)
+                .parentForm(ModelDescriptor.ParentForm.UNION)
                 // A container variant is named for its kind: [Data] is DataList (#299, F878).
                 .variantContainerSuffixes("List", "Map")
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)

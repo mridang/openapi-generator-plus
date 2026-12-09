@@ -4245,71 +4245,127 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
-    void swiftUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-        final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
-        assertEquals("ReadingLevel.fromString(\"high\")",
-                codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
-        assertEquals("ReadingLevel.fromInt64(7)", codegen.formatUnionDefault("ReadingLevel", 1, "Int64", "7"));
+    void aDescriptorLanguageTakesItsCasingFromTheDescriptor() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals(NamingConvention.CAMEL_CASE, codegen.getVarCasing());
+        assertEquals(NamingConvention.UPPER_SNAKE_CASE, codegen.getEnumCasing());
     }
 
     @Test
-    void swiftUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
-        assertNull(new BetterSwiftCodegen().formatUnionDefault("ReadingLevel", 0, "Medication", "nil"));
-    }
-
-    @Test
-    void swiftPropertyMayNotShareTheNameOfItsModel() {
-        assertFalse(new BetterSwiftCodegen().memberMayShareTypeName());
-    }
-
-    @Test
-    void swiftTaskIsQualifiedByItsConcurrencyModule() {
-        assertEquals(Map.of("Task", "_Concurrency.Task"), new BetterSwiftCodegen().shadowableBuiltinTypes());
-    }
-
-    @Test
-    void swiftEnumKindsMapToTheirRawTypes() {
-        final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
-        assertEquals("Int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
-        assertEquals("Int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
-        assertEquals("Double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
-        assertEquals("", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+    void aDescriptorLanguageTakesItsEnumRawTypesFromTheDescriptor() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+        assertEquals("boolean", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
         assertEquals("String", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
     }
 
     @Test
-    void swiftDefaultsAreWrittenInItsDescriptorForms() {
-        final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
-        assertEquals("nil", codegen.getNullLiteral());
-        assertEquals("[1, 2]", codegen.formatArrayDefault(new io.swagger.v3.oas.models.media.ArraySchema(), "Int", List.of("1", "2")));
-        assertEquals("[:]", codegen.formatMapDefault(new io.swagger.v3.oas.models.media.MapSchema(), "Int", List.of()));
-        assertEquals("[a: 1]", codegen.formatMapDefault(new io.swagger.v3.oas.models.media.MapSchema(), "Int", List.of(Map.entry("a", "1"))));
-        assertEquals("Status.sold", codegen.formatEnumDefault("Status", "sold"));
-        assertEquals("DateComponents(year: 2024, month: 1, day: 5)",
-                codegen.formatDateDefault(java.time.LocalDate.of(2024, 1, 5)));
-        assertEquals("Date(timeIntervalSince1970: 1.5)",
-                codegen.formatDateTimeDefault(java.time.OffsetDateTime.parse("1970-01-01T00:00:01.5Z")));
-        assertNull(codegen.formatDecimalDefault(new BigDecimal("1.5")));
-        assertTrue(codegen.rendersInlineEnumDefaults());
+    void aDescriptorLanguageTakesItsNumericTypesFromItsScalars() {
+        assertEquals(Set.of("Short", "Integer", "Long", "Float", "Double", "BigDecimal"),
+                new BetterJavaCodegen().getNumericDataTypes());
+    }
+
+    @Test
+    void aDescriptorLanguageEscapesByTheDescriptorRule() {
+        assertEquals("defaultValue", new BetterJavaCodegen().escapeReservedWord("default"));
+    }
+
+    @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void aDescriptorLanguageWritesScalarDefaultsThroughItsLiteralPatterns() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("\"a\\nb\"", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.StringSchema()._default("a\nb")));
+        assertEquals("5L", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.IntegerSchema().format("int64")._default(5)));
+        assertEquals("5", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.IntegerSchema().format("int32")._default(5)));
+        assertEquals("1.5F", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.NumberSchema().format("float")._default(new BigDecimal("1.5"))));
+        assertEquals("2D", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.NumberSchema().format("double")._default(new BigDecimal("2"))));
+        assertEquals("new java.math.BigDecimal(\"12.5\")",
+                codegen.toDefaultValue(new io.swagger.v3.oas.models.media.NumberSchema()._default(new BigDecimal("12.5"))));
+        assertEquals("true", codegen.toDefaultValue(new io.swagger.v3.oas.models.media.BooleanSchema()._default(true)));
+    }
+
+    @Test
+    @SuppressWarnings("rawtypes")
+    void aDescriptorLanguageWritesAnEmptyContainerOfItsInstantiationClass() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        io.swagger.v3.oas.models.media.ArraySchema list = new io.swagger.v3.oas.models.media.ArraySchema();
+        list.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+        assertEquals("new ArrayList<>()", codegen.toDefaultValue(list));
+        io.swagger.v3.oas.models.media.ArraySchema set = new io.swagger.v3.oas.models.media.ArraySchema();
+        set.setItems(new io.swagger.v3.oas.models.media.StringSchema());
+        set.setUniqueItems(true);
+        assertEquals("new LinkedHashSet<>()", codegen.toDefaultValue(set));
+        io.swagger.v3.oas.models.media.MapSchema map = new io.swagger.v3.oas.models.media.MapSchema();
+        map.setAdditionalProperties(new io.swagger.v3.oas.models.media.StringSchema());
+        assertEquals("new HashMap<>()", codegen.toDefaultValue(map));
+    }
+
+    @Test
+    void aDescriptorLanguageWritesDateDefaultsInItsForms() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertEquals("java.time.LocalDate.parse(\"2024-01-02\")",
+                codegen.formatDateDefault(java.time.LocalDate.parse("2024-01-02")));
+        assertEquals("Status.ACTIVE", codegen.formatEnumDefault("Status", "ACTIVE"));
+    }
+
+    @Test
+    void aDescriptorLanguageTakesItsDiscriminatorRulesFromTheDescriptor() {
+        BetterJavaCodegen codegen = new BetterJavaCodegen();
+        assertTrue(codegen.setsDiscriminatorParent());
         assertTrue(codegen.setsDiscriminatorDefaultOnChildren());
+        assertTrue(codegen.demotesDiscriminatorFromRequiredVars());
     }
 
     @Test
-    void swiftBoxesRecursivePropertiesAndUnionCyclesAndMakesAParentAUnion() {
-        final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
-        assertTrue(codegen.indirectsRecursiveProperties());
-        assertTrue(codegen.recursesThroughUnionVariants());
-        final org.openapitools.codegen.CodegenProperty property = new org.openapitools.codegen.CodegenProperty();
-        codegen.markRecursiveProperty(property);
-        assertEquals(true, property.vendorExtensions.get("isSelfRecursive"));
-        assertFalse(new BetterJavaCodegen().indirectsRecursiveProperties());
+    @DisplayName("a C# property may not share the name of its model (#308), as its descriptor says")
+    void aCSharpMemberMayNotShareItsTypeName() {
+        assertFalse(new BetterCSharpCodegen().memberMayShareTypeName());
     }
 
     @Test
-    void swiftModelDefaultTakesTheRequiredArgumentsFirst() {
-        final List<AbstractBetterCodegen.ModelDefaultField> fields = List.of(
-                new AbstractBetterCodegen.ModelDefaultField("nick", false, "\"x\""),
-                new AbstractBetterCodegen.ModelDefaultField("name", true, "\"y\""));
-        assertEquals("Pet(name: \"y\", nick: \"x\")", new BetterSwiftCodegen().formatModelDefault("Pet", fields));
+    void theCSharpShadowableBuiltinTypesComeFromItsDescriptor() {
+        assertEquals(
+                Map.of(
+                        "Task", "global::System.Threading.Tasks.Task",
+                        "Stream", "global::System.IO.Stream",
+                        "Uri", "global::System.Uri",
+                        "File", "global::System.IO.File",
+                        "Type", "global::System.Type"),
+                new BetterCSharpCodegen().shadowableBuiltinTypes());
+    }
+
+    @Test
+    @DisplayName("each resolved C# enum kind maps to the raw type its descriptor's scalars name")
+    void theCSharpEnumRawTypesComeFromItsDescriptorScalars() {
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals("int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+        assertEquals("long", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+        assertEquals("double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+        assertEquals("bool", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+        assertEquals("string", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    }
+
+    @Test
+    void theCSharpContainerTypesComeFromItsDescriptor() {
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals(List.of("%1$s<%2$s>", "%1$s<%2$s, %3$s>", "string", "object", "HashSet<"),
+                java.util.Arrays.asList(codegen.getArrayTypeTemplate(), codegen.getMapTypeTemplate(),
+                        codegen.getMapKeyType(), codegen.getMapDefaultValueType(),
+                        codegen.getUniqueItemsSetType()));
+    }
+
+    @Test
+    @DisplayName("a C# discriminator default on an enum property is the enum member, never a string")
+    void aCSharpDiscriminatorDefaultOnAnEnumIsTheMember() {
+        final CodegenProperty type = new CodegenProperty();
+        type.isEnum = true;
+        type.datatypeWithEnum = "TypeEnum";
+        type.allowableValues = new HashMap<>();
+        type.allowableValues.put("enumVars", List.of(Map.of("name", "Sqs", "value", "\"sqs\"")));
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals("TypeEnum.Sqs", codegen.discriminatorDefaultFor(type, "\"sqs\""));
+        assertNull(codegen.discriminatorDefaultFor(type, "\"other\""));
     }
 }

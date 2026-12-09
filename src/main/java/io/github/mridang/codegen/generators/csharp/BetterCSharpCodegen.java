@@ -6,6 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.rules.NormalizePrefixItemsRule;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
@@ -51,31 +52,6 @@ import org.slf4j.LoggerFactory;
 public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /**
-     * The built-in types the SDK's own templates name that a model of the same name would shadow
-     * (issue #300). Each prints as {@code {{builtin.<Name>}}}: the plain name unless a model is
-     * named the same, then the qualified spelling.
-     */
-    @Override
-    protected Map<String, String> shadowableBuiltinTypes() {
-        return Map.of(
-                "Task", "global::System.Threading.Tasks.Task",
-                "Stream", "global::System.IO.Stream",
-                "Uri", "global::System.Uri",
-                "File", "global::System.IO.File",
-                "Type", "global::System.Type");
-    }
-
-    /**
-     * A reference to a model named like a built-in ({@code Task}, {@code Stream}, {@code Uri},
-     * {@code File}) is written through the models namespace, so {@code using System.Threading.Tasks}
-     * in the same file cannot make it ambiguous (CS0104). The declaration keeps the plain name.
-     */
-    @Override
-    protected String qualifiedModelReference(final String modelName) {
-        return "global::" + packageName + "." + modelPackage + "." + modelName;
-    }
-
-    /**
      * The 501 type is not named {@code NotImplementedException}: that name is
      * {@code System.NotImplementedException}, which every file importing both
      * namespaces would see as ambiguous.
@@ -89,6 +65,12 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterCSharpCodegen.class);
+
+    /** The C# models are decided by the shared model generator from this data. */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return CSharpModelDescriptor.DESCRIPTOR;
+    }
 
     /** One entry per per-scheme authenticator, read by {@code SchemeAuthenticatorTest}. */
     private final List<Map<String, Object>> schemeAuthTests = new ArrayList<>();
@@ -131,60 +113,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         modelTemplateFiles.put("models/model.mustache", ".cs");
         apiTemplateFiles.put("api/api.mustache", ".cs");
         apiTemplateFiles.put("api/api_interface.mustache", ".cs");
-
-        typeMapping.put("integer", "int");
-        typeMapping.put("long", "long");
-        typeMapping.put("float", "float");
-        typeMapping.put("double", "double");
-        typeMapping.put("number", "decimal");
-        typeMapping.put("decimal", "decimal");
-        typeMapping.put("boolean", "bool");
-        typeMapping.put("string", "string");
-        typeMapping.put("byte", "byte[]");
-        typeMapping.put("binary", "System.IO.Stream");
-        typeMapping.put("ByteArray", "byte[]");
-        typeMapping.put("date", "DateOnly");
-        typeMapping.put("DateTime", "DateTimeOffset");
-        typeMapping.put("date-time", "DateTimeOffset");
-        // 4.8: format:time → TimeOnly (.NET 6+), format:duration → TimeSpan
-        // (rendered/parsed as protobuf-JSON by ProtobufDurationConverter in
-        // ObjectSerializer). TimeSpan's default JSON form is the .NET
-        // "[d.]hh:mm:ss[.fff]" string, which protobuf/gRPC-gateway backends
-        // such as Zitadel reject with 400; the converter instead emits the
-        // google.protobuf.Duration string form ("3600s", "1.5s"), matching
-        // the wire format every other language SDK produces.
-        typeMapping.put("time", "TimeOnly");
-        typeMapping.put("duration", "TimeSpan");
-        typeMapping.put("UUID", "Guid");
-        typeMapping.put("URI", "Uri");
-        typeMapping.put("ipv4", "System.Net.IPAddress");
-        typeMapping.put("ipv6", "System.Net.IPAddress");
-        typeMapping.put("object", "object");
-        typeMapping.put("AnyType", "object");
-        typeMapping.put("array", "List");
-        typeMapping.put("set", "HashSet");
-        typeMapping.put("map", "Dictionary");
-        typeMapping.put("File", "System.IO.Stream");
-        typeMapping.put("file", "System.IO.Stream");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "int", "long", "float", "double", "decimal", "bool", "string",
-                                "byte[]", "void", "object", "DateOnly", "DateTimeOffset", "Guid",
-                                "TimeOnly", "TimeSpan", "BodySource"));
-
-        instantiationTypes.put("array", "List");
-        instantiationTypes.put("set", "HashSet");
-        instantiationTypes.put("map", "Dictionary");
-
-        /*
-         * Reserved words are the C# reserved keywords from the language keyword reference
-         * (https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/) plus the
-         * compiler's {@code __arglist} family. Contextual keywords such as {@code record} are legal
-         * identifiers and are not listed in {@code reserved-words/csharp.txt}.
-         */
-        reservedWords = loadReservedWords("/reserved-words/csharp.txt");
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
@@ -234,40 +162,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return "Spec";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /**
-     * Member names are PascalCased, and the PascalCase form of a C#
-     * keyword (e.g. {@code Class}, {@code Return}) is itself a valid
-     * identifier — C# keywords are lowercase. The inherited
-     * {@code isReservedWord} check lowercases the candidate before
-     * matching, so it would flag {@code Class}/{@code Return} and
-     * {@link #escapeReservedWord} would prepend an underscore, producing
-     * {@code _Class}/{@code _Return}, which CA1707 rejects. Returning
-     * {@code false} (as Go and Node do) keeps the clean PascalCase name;
-     * the original wire name is still preserved via the
-     * {@code [JsonPropertyName("...")]} attribute emitted from
-     * {@code baseName}.
-     */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return false;
-    }
-
-    /**
-     * C# forbids a member with the name of its enclosing type (CS0542), so a property {@code AccessToken}
-     * in the class {@code AccessToken} is renamed {@code AccessTokenValue} (issue #308). The wire name
-     * stays on {@code [JsonPropertyName]}.
-     */
-    @Override
-    protected boolean memberMayShareTypeName() {
-        return false;
-    }
-
     /** Visual Basic keywords, lowercased, that CA1716 rejects as an interface member name. */
     private static final Set<String> CA1716_KEYWORDS =
             loadReservedWords("/reserved-words/csharp-ca1716.txt");
@@ -304,12 +198,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     /** {@inheritDoc} */
     @Override
     protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
         return NamingConvention.PASCAL_CASE;
     }
 
@@ -354,20 +242,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
         return path + "README.md";
     }
 
-    /**
-     * Gives an integer-enum member the same PascalCase naming as a string
-     * enum member: {@code NUMBER_1} becomes {@code Number1} and
-     * {@code NUMBER_MINUS_1} becomes {@code NumberMinus1} (F308).
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        if (!value.isEmpty() && isNumericEnumDatatype(datatype)) {
-            return getEnumCasing().apply(name.toLowerCase(Locale.ROOT));
-        }
-        return name;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected Set<String> getInjectedArgumentNames() {
@@ -379,18 +253,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 "timeout",
                 "headers",
                 "maxRetries");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "HashSet<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getEmptyEnumVarName() {
-        return "Empty";
     }
 
     /**
@@ -803,17 +665,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Returns the output directory for model source files by
-     * combining the output folder, source folder, package name,
-     * and model package converted to a directory path.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, sourceFolder, packageName.replace(".", "/"), modelPackage)
-                .toString();
-    }
-
-    /**
      * Returns the output directory for API source files by
      * combining the output folder, source folder, package name,
      * and API package converted to a directory path.
@@ -824,108 +675,10 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
                 .toString();
     }
 
-    /** {@inheritDoc} */
+    /** A string default is written with the C# string-literal escapes, controls included. */
     @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
-    }
-
-    /**
-     * Returns {@code string} as the map key type because C#
-     * dictionaries use string keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "string";
-    }
-
-    /*
-     * Returns null for all schema types because C# uses
-     * language-level defaults (null for reference types, zero
-     * for value types) and explicit default expressions are
-     * not needed in the generated models.
-     */
-    /**
-     * Returns the C# default-value literal for a schema with a
-     * declared OAS {@code default}.
-     *
-     * <p>String enum schemas return the raw wire value (e.g.
-     * {@code medium}); this is later matched by
-     * {@code updateCodegenPropertyEnum} and converted to the typed
-     * enum form (e.g. {@code ModeEnum.Medium}). Non-enum integer,
-     * number and boolean schemas return their string representation
-     * (a valid C# numeric/boolean literal). Non-enum string schemas
-     * return the value wrapped in double quotes. All other schemas,
-     * and schemas with no default, return null.
-     *
-     * <p>Emitting the default as a property initializer makes an
-     * absent JSON key fall back to the schema default while an
-     * explicit JSON null is still preserved: System.Text.Json only
-     * overwrites the initializer when the key is present.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
-        if (resolved.getDefault() == null) {
-            return null;
-        }
-        /* `default: null` on a nullable property is the null literal, not the text "null". */
-        if (hasJsonNullDefault(resolved)) {
-            return "null";
-        }
-        final String dateDefault = toDateDefaultValue(resolved);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
-            return toContainerDefaultValue(resolved);
-        }
-        final boolean isEnum = resolved.getEnum() != null && !resolved.getEnum().isEmpty();
-        if (ModelUtils.isStringSchema(resolved)) {
-            if (isEnum) {
-                return resolved.getDefault().toString();
-            }
-            /* A uri property is a System.Uri, so its default is one, not a string (CS0029). */
-            if ("uri".equals(resolved.getFormat())) {
-                return "new global::System.Uri(\""
-                        + escapeStringLiteralBody(String.valueOf(resolved.getDefault())) + "\")";
-            }
-            return "\"" + escapeStringLiteralBody(String.valueOf(resolved.getDefault())) + "\"";
-        }
-        if (ModelUtils.isNumberSchema(resolved) && !isEnum) {
-            /*
-             * The literal must have the field's exact type: a bare
-             * double literal does not convert to decimal (CS0664) or
-             * float, so decimal-typed numbers get the m suffix and
-             * format: float gets f. Plain text keeps the exact value.
-             */
-            final Object value = resolved.getDefault();
-            final String literal = value instanceof java.math.BigDecimal
-                    ? ((java.math.BigDecimal) value).toPlainString()
-                    : value.toString();
-            final String format = resolved.getFormat();
-            if ("float".equals(format)) {
-                return literal + "f";
-            }
-            if ("double".equals(format)) {
-                return literal;
-            }
-            return literal + "m";
-        }
-        if (ModelUtils.isIntegerSchema(resolved)
-                || ModelUtils.isNumberSchema(resolved)
-                || ModelUtils.isBooleanSchema(resolved)) {
-            return resolved.getDefault().toString();
-        }
-        return null;
+    protected String escapeStringDefault(final String text) {
+        return escapeStringLiteralBody(text);
     }
 
     /** {@inheritDoc} */
@@ -943,179 +696,8 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return "global::" + packageName + ".Models." + enumType + "." + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "global::System.DateOnly.Parse(\"" + date
-                + "\", global::System.Globalization.CultureInfo.InvariantCulture)";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "global::System.DateTimeOffset.Parse(\"" + dateTime
-                + "\", global::System.Globalization.CultureInfo.InvariantCulture)";
-    }
-
-    /** Builds the model with an object initializer, one property per value the default sets. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> assignments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            assignments.add(field.varName + " = " + field.literal);
-        }
-        return "new global::" + packageName + ".Models." + modelType
-                + " { " + String.join(", ", assignments) + " }";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        /* The enum is nested in its model, so a default names it through the model. */
-        return currentModelClassname() + "." + items.datatypeWithEnum;
-    }
-
-    /**
-     * A discriminator default is rendered as a quoted string (the mapping name). On an enum-typed
-     * discriminator that string is not a member of the enum, so the compile fails with CS0029. The
-     * default is the enum member whose wire value matches; a value no member carries gives none.
-     */
-    @Nullable
-    @Override
-    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
-        if ((!prop.isEnum && !prop.isEnumRef) || !isQuotedDefault(literal)) {
-            return literal;
-        }
-        final String member = enumMemberNameForWire(prop, literal.substring(1, literal.length() - 1));
-        if (member == null) {
-            return null;
-        }
-        /* A referenced enum is named through its model namespace by the template, so the default names the bare type. */
-        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
-        return enumType + "." + member;
-    }
-
-    /** Whether a rendered default is a double-quoted string literal. */
-    private static boolean isQuotedDefault(final String value) {
-        return value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"");
-    }
-
-    /** The name of the enum member whose wire value is {@code wire}, or null when none carries it. */
-    @Nullable
-    private static String enumMemberNameForWire(final CodegenProperty prop, final String wire) {
-        final Object vars = prop.allowableValues == null ? null : prop.allowableValues.get("enumVars");
-        if (!(vars instanceof List)) {
-            return null;
-        }
-        for (final Object entry : (List<?>) vars) {
-            if (!(entry instanceof Map)) {
-                continue;
-            }
-            final Map<?, ?> member = (Map<?, ?>) entry;
-            final String value = String.valueOf(member.get("value"));
-            final String unquoted = isQuotedDefault(value) ? value.substring(1, value.length() - 1) : value;
-            if (wire.equals(unquoted)) {
-                return String.valueOf(member.get("name"));
-            }
-        }
-        return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        return "[" + String.join(", ", elements) + "]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add("[" + entry.getKey() + "] = " + entry.getValue());
-        }
-        return "new() { " + String.join(", ", pairs) + " }";
-    }
-
-    /**
-     * Keeps the enum-reference default value (e.g.
-     * {@code StatusEnum.Placed}) as produced by
-     * {@code updateCodegenPropertyEnum}, rather than converting it
-     * to a string literal as the base-class implementation would.
-     */
-    @Override
-    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        // no-op: StatusEnum.Placed is the correct C# form
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getSourceFolder() {
         return sourceFolder;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean setsDiscriminatorParent() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean demotesDiscriminatorFromRequiredVars() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "object";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of(
-                "int", "uint", "long", "ulong", "short", "ushort",
-                "byte", "sbyte", "float", "double", "decimal");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return isLong ? "long" : "int";
-            case NUMBER:
-                return "double";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "string";
-        }
     }
 
     /**
@@ -1635,25 +1217,6 @@ public class BetterCSharpCodegen extends AbstractBetterCodegen {
     @Override
     protected Set<String> rootObjectMemberNames() {
         return Set.of("ToString", "Equals", "GetHashCode", "GetType", "MemberwiseClone", "Finalize");
-    }
-
-    /**
-     * The members a generated model may not declare as a property: the ones System.Object declares
-     * (a property of the same name hides them, CS0108), and {@code Clone}, which a record may not
-     * declare (CS8859), and {@code HashCode}, which reads as a property of {@code GetHashCode}
-     * (CA1721). A model property of such a name takes a numeric suffix.
-     */
-    @Override
-    protected Set<String> reservedMemberNames() {
-        return Set.of(
-                "ToString",
-                "Equals",
-                "GetHashCode",
-                "GetType",
-                "MemberwiseClone",
-                "Finalize",
-                "Clone",
-                "HashCode");
     }
 
     /** {@inheritDoc} */

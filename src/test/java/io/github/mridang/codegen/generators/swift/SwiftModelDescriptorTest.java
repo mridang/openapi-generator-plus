@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelId;
@@ -73,8 +74,9 @@ class SwiftModelDescriptorTest {
         DecidedModel pet = generate().get(ModelId.of("Pet"));
         assertEquals("type", pet.fields().get(7).name());
         assertEquals("_class", pet.fields().get(8).name());
-        assertFalse(SWIFT.escapes(CasingKind.FIELD, "type"));
-        assertTrue(SWIFT.escapes(CasingKind.FIELD, "class"));
+        assertFalse(SWIFT.reserved(CasingKind.FIELD).contains("type"));
+        assertTrue(SWIFT.reserved(CasingKind.FIELD).contains("class"));
+        assertTrue(SWIFT.reserved(CasingKind.TYPE).contains("type"));
         assertEquals("type", NamePipeline.apply("type", CasingKind.FIELD, SWIFT, "Pet#type"));
     }
 
@@ -83,7 +85,7 @@ class SwiftModelDescriptorTest {
         DecidedModel status = generate().get(ModelId.of("Status"));
         assertEquals("available", status.members().get(0).name());
         assertEquals("\"available\"", status.members().get(0).literal());
-        assertEquals(ModelDescriptor.AllCapsRule.LOWERCASE_FIRST, SWIFT.numericEnumMembers());
+        assertTrue(SWIFT.casesNumericMembers());
         assertTrue(SWIFT.reservedEnumMembers().contains("description"));
     }
 
@@ -91,16 +93,16 @@ class SwiftModelDescriptorTest {
     void aDecimalNumberIsTheExactDecimalAndABareNumberADouble() {
         assertEquals(ScalarKind.DECIMAL, SWIFT.formatScalar("number", "decimal"));
         assertEquals("ExactDecimal", SWIFT.scalarText(ScalarKind.DECIMAL));
-        assertEquals("Double", SWIFT.extraTypes().get("number"));
+        assertEquals("Double", SWIFT.scalarText(ScalarKind.NUMBER));
         assertEquals(null, SWIFT.formatScalar("string", "decimal"));
     }
 
     @Test
     void aBooleanEnumHasNoRawTypeAndAnIntegerEnumIsInt() {
-        assertEquals("", SWIFT.enumRawText(ScalarKind.BOOL));
-        assertEquals("Int", SWIFT.enumRawText(ScalarKind.INT64));
-        assertEquals("Int", SWIFT.enumRawText(ScalarKind.INT32));
-        assertEquals("String", SWIFT.enumRawText(ScalarKind.STRING));
+        assertEquals("", SWIFT.enumRawType(Literal.Kind.BOOL));
+        assertEquals("Int", SWIFT.enumRawType(Literal.Kind.INT64));
+        assertEquals(null, SWIFT.enumRawType(Literal.Kind.INT32));
+        assertEquals(null, SWIFT.enumRawType(Literal.Kind.STRING));
     }
 
     @Test
@@ -113,7 +115,7 @@ class SwiftModelDescriptorTest {
     void theBuiltinTaskIsQualifiedByItsModule() {
         assertEquals("_Concurrency.Task", SWIFT.qualifiedBuiltins().get("Task"));
         assertTrue(SWIFT.suffixedTypeNames().contains("Duration"));
-        assertFalse(SWIFT.fieldMayShareTypeName());
+        assertFalse(SWIFT.memberMayShareTypeName());
     }
 
     @Test

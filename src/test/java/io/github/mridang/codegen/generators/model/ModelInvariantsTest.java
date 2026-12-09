@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.generators.helpers.ModelFixtures;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
 import java.util.Arrays;
@@ -162,18 +163,30 @@ class ModelInvariantsTest {
         assertViolation(ModelInvariants.violations(g, d, java()), "I2");
     }
 
+    private static List<String> fieldViolations(String fieldName, ModelDescriptor descriptor) {
+        ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet", Collections.singletonList(
+                field("raw", TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING),
+                        Presence.REQUIRED)))), Collections.emptyList());
+        Map<ModelId, List<String>> fields = Collections.singletonMap(ModelId.of("Pet"),
+                Collections.singletonList(fieldName));
+        ModelDecisions d = new ModelDecisions(Collections.singletonMap(ModelId.of("Pet"), "Pet"),
+                Collections.singletonMap(ModelId.of("Pet"), "Pet"), fields, new HashMap<ModelId, List<String>>(),
+                new HashMap<ModelId, List<String>>(), new HashSet<ModelId>(), new HashSet<ModelId>(),
+                new HashSet<String>());
+        return ModelInvariants.violations(g, d, descriptor);
+    }
+
     @Test
-    void i2AcceptsAReservedFieldNameTheLanguageKeepsLegal() {
-        ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet",
-                Collections.singletonList(field("type", TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING), Presence.REQUIRED)))),
-                Collections.emptyList());
-        ModelDescriptor legal = javaBuilder().reserved(Collections.singleton("type"))
-                .unescapedWord(ModelDescriptor.CasingKind.FIELD, "type").build();
-        ModelDecisions kept = ModelDecisions.decide(g, legal);
-        assertEquals("type", kept.fieldName(ModelId.of("Pet"), 0));
-        assertTrue(ModelInvariants.violations(g, kept, legal).isEmpty());
-        ModelDescriptor reserved = javaBuilder().reserved(Collections.singleton("type")).build();
-        assertViolation(ModelInvariants.violations(g, kept, reserved), "I2");
+    void i2ReportsAReservedFieldName() {
+        assertViolation(fieldViolations("class", java()), "I2");
+    }
+
+    @Test
+    void i2AcceptsAKeywordFieldWhenTheKindDeclaresItsOwnReservedWords() {
+        ModelDescriptor own = ModelFixtures.javaBuilder()
+                .reservedFor(ModelDescriptor.CasingKind.FIELD, java.util.Set.of("this")).build();
+        assertTrue(fieldViolations("class", own).isEmpty());
+        assertViolation(fieldViolations("this", own), "I2");
     }
 
     @Test
