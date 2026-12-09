@@ -778,6 +778,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * with set types for unique-item properties.
      */
     protected String getArrayContainerPattern() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && !descriptor.listPattern().isEmpty() && descriptor.listPattern().contains("{0}")) {
+            final String prefix = descriptor.listPattern().substring(0, descriptor.listPattern().indexOf("{0}"));
+            return "^" + java.util.regex.Pattern.quote(prefix);
+        }
         return "^List<";
     }
 

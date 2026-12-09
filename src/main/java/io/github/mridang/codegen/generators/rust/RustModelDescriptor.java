@@ -111,6 +111,8 @@ public final class RustModelDescriptor {
                 // Free-form JSON is the SDK-owned wrapper, so no serde_json type leaks.
                 .scalar(ScalarKind.ANY, "crate::json_value::JsonValue")
                 .scalar(ScalarKind.NULL, "()")
+                .generatorContainers("Vec<%2$s>", "std::collections::HashMap<%2$s, %3$s>", "String",
+                        "crate::json_value::JsonValue")
                 .list("Vec<{0}>")
                 .map("std::collections::HashMap<String, {0}>")
                 // A uniqueItems model field is a set; an operation parameter stays a Vec.
