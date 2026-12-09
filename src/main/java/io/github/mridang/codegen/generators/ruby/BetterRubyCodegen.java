@@ -1513,6 +1513,11 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
                     prop.datatypeWithEnum, String.valueOf(prop.vendorExtensions.get("enumDefaultMember")));
             return;
         }
+        if (prop.isEnum && prop.defaultValue != null && prop.defaultValue.length() >= 2
+                && prop.defaultValue.startsWith("'") && prop.defaultValue.endsWith("'")) {
+            // A quoted wire value stays whole, whatever dots it holds; the enum accepts the string.
+            return;
+        }
         fixEnumRefDefault(prop, model);
     }
 
