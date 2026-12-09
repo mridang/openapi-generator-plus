@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import javax.annotation.Nullable;
 
 /**
  * The only place a name is made. {@link #apply} runs the seven steps of the shared design on one
@@ -41,7 +42,7 @@ public final class NamePipeline {
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
         return finish(convention.apply(raw), descriptor, canonicalKey, descriptor.reserved(), true,
-                convention == NamingConvention.KEBAB_CASE, false);
+                convention == NamingConvention.KEBAB_CASE, false, null);
     }
 
     /**
@@ -57,7 +58,7 @@ public final class NamePipeline {
         String cased = kind == CasingKind.FIELD ? caseField(cleaned, descriptor)
                 : descriptor.casing(kind).apply(cleaned);
         String name = finish(cased, descriptor, canonicalKey, descriptor.reserved(kind), descriptor.escapes(kind),
-                descriptor.casing(kind) == NamingConvention.KEBAB_CASE, typeLike);
+                descriptor.casing(kind) == NamingConvention.KEBAB_CASE, typeLike, kind);
         return typeLike ? freeForbiddenTypeName(name, descriptor) : name;
     }
 
@@ -111,7 +112,8 @@ public final class NamePipeline {
 
     /** Steps 3 to 6 on a cased name. */
     private static String finish(String cased, ModelDescriptor descriptor, String canonicalKey,
-            Set<String> reserved, boolean escapes, boolean keepsHyphen, boolean typeLike) {
+            Set<String> reserved, boolean escapes, boolean keepsHyphen, boolean typeLike,
+            @Nullable CasingKind kind) {
         String name = cased;
         // Step 3: replace each character the language cannot use; a casing's own separator stays.
         name = name.replaceAll(keepsHyphen ? INVALID_KEBAB : INVALID, "_");
@@ -127,8 +129,11 @@ public final class NamePipeline {
         if (qualified != null) {
             name = qualified;
         } else if (escapes && reserved.contains(name)) {
-            name = typeLike && descriptor.typeEscapePrefix() != null
-                    ? descriptor.typeEscapePrefix() + name : escapeReserved(name, descriptor);
+            if (typeLike && descriptor.typeEscapePrefix() != null) {
+                name = descriptor.typeEscapePrefix() + name;
+            } else {
+                name = kind == null ? escapeReserved(name, descriptor) : escapeReserved(name, kind, descriptor);
+            }
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
         if (name.length() > descriptor.maxLength()) {
@@ -173,6 +178,36 @@ public final class NamePipeline {
         return Collections.unmodifiableList(out);
     }
 
+    /**
+     * Settles the clashes between the fields of one model in declared order, without regard to
+     * case. A field marked inherited is also numbered when its name equals one of the {@code
+     * composed} names an allOf model takes before its fields; a field not marked is not.
+     *
+     * @param bases the base name of each field, in declared order
+     * @param inherited whether each field comes from a {@code $ref} member of an allOf
+     * @param composed the names the model took before its fields
+     */
+    public static List<String> resolveFields(List<String> bases, List<Boolean> inherited, List<String> composed,
+            ModelDescriptor descriptor) {
+        Set<String> seeds = new HashSet<>();
+        for (String name : composed) {
+            seeds.add(comparable(name, true));
+        }
+        List<String> out = new ArrayList<>(bases.size());
+        Set<String> used = new HashSet<>();
+        for (int i = 0; i < bases.size(); i++) {
+            String base = bases.get(i);
+            String name = base;
+            for (int n = 2; used.contains(comparable(name, true))
+                    || (inherited.get(i) && seeds.contains(comparable(name, true))); n++) {
+                name = base + n;
+            }
+            used.add(comparable(name, true));
+            out.add(name);
+        }
+        return Collections.unmodifiableList(out);
+    }
+
     private static String claim(String base, Set<String> used, ModelDescriptor descriptor, boolean ignoreCase) {
         String name = base;
         int next = 1;
@@ -188,25 +223,234 @@ public final class NamePipeline {
         return name;
     }
 
+    /**
+     * Names one field from its wire name, before any clash with another field is settled. The wire
+     * name is sanitised, a leading digit gets the digit word, the name is cased under the
+     * descriptor's all-capitals rule, and a reserved word, or an inherited member the field must not
+     * shadow, is escaped.
+     */
+    public static String fieldName(String wire, ModelDescriptor descriptor, PipelineInput input) {
+        String name = input.sanitize(wire);
+        if (!name.isEmpty() && Character.isDigit(name.charAt(0))) {
+            name = descriptor.memberDigitWord() + name;
+        }
+        String cased = caseField(name, descriptor);
+        return escapeReserved(cased, ModelDescriptor.CasingKind.FIELD, descriptor);
+    }
+
+    /**
+     * Names one type from its raw key, before any clash with another type is settled. The key is
+     * sanitised; a reserved word (compared without regard to case) or a key that starts with a digit
+     * gets the type escape word; the result is cased. A shadowed built-in takes its qualified
+     * spelling, a name equal to a primitive takes the clash prefix, and a name the generated runtime
+     * declares in this run takes the runtime clash suffix.
+     */
+    public static String typeName(String raw, ModelDescriptor descriptor, PipelineInput input) {
+        String name = input.sanitize(raw);
+        if (descriptor.reserved().contains(name.toLowerCase(Locale.ROOT))) {
+            name = descriptor.typeEscapeWord() + name;
+        }
+        if (!name.isEmpty() && Character.isDigit(name.charAt(0))) {
+            name = descriptor.typeEscapeWord() + name;
+        }
+        String cased = descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(name);
+        String shadowed = descriptor.shadowedBuiltins().get(cased);
+        if (shadowed != null) {
+            return shadowed;
+        }
+        if (!descriptor.typeClashPrefix().isEmpty() && descriptor.primitives().contains(cased)) {
+            return descriptor.typeClashPrefix() + cased;
+        }
+        if (input.runtimeTypeNames().contains(cased)) {
+            return cased + descriptor.runtimeClashSuffix();
+        }
+        return cased;
+    }
+
+    /**
+     * Settles clashes between type names in declared order, without regard to case: the first
+     * keeps its name, and a later one gets the smallest number from {@code 2} up that no earlier
+     * name has ({@code Status}, {@code STATUS2}).
+     *
+     * @param bases the base name of each type, in declared order
+     * @return the final names, in the same order
+     */
+    public static List<String> uniqueTypes(List<String> bases) {
+        Set<String> taken = new HashSet<>();
+        List<String> out = new ArrayList<>(bases.size());
+        for (String base : bases) {
+            String unique = base;
+            for (int n = 2; taken.contains(unique.toLowerCase(Locale.ROOT)); n++) {
+                unique = base + n;
+            }
+            taken.add(unique.toLowerCase(Locale.ROOT));
+            out.add(unique);
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    /**
+     * Names the members of one enum in declared order. Each wire value is named by
+     * {@link #enumMember}; a later member whose name repeats an earlier one, without regard to
+     * case, gets {@code _2}, {@code _3} ({@code 2}, {@code 3} for a name without underscores), and a
+     * member named like something the enum type declares itself gets the same kind of suffix. An
+     * author's word for a member then replaces the derived name and the two passes run again.
+     *
+     * @param members the members, in declared order
+     * @param numeric whether the enum's values are numbers, which are named {@code NUMBER_<value>}
+     * @return the member names, in declared order
+     */
+    public static List<String> enumMembers(List<Model.Member> members, boolean numeric,
+            ModelDescriptor descriptor, PipelineInput input) {
+        List<String> names = new ArrayList<>(members.size());
+        for (Model.Member m : members) {
+            names.add(enumMember(m.wireValue(), numeric, descriptor, input));
+        }
+        dedupeMembers(names);
+        renameTakenMembers(names, descriptor.taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
+        boolean supplied = false;
+        for (int i = 0; i < members.size(); i++) {
+            String author = members.get(i).authorName();
+            if (author != null) {
+                names.set(i, enumMember(author, false, descriptor, input));
+                supplied = true;
+            }
+        }
+        if (supplied) {
+            renameTakenMembers(names, descriptor.taken(ModelDescriptor.CasingKind.ENUM_MEMBER));
+            dedupeMembers(names);
+        }
+        return Collections.unmodifiableList(names);
+    }
+
+    /**
+     * Names one enum member from its wire value (or an author's word). The empty value is the
+     * descriptor's empty member; a number is the number prefix and the value with {@code -},
+     * {@code +} and {@code .} spelled out; a value that is one symbol is the input's word for it;
+     * anything else is sanitised, cased, and stripped of one leading and one trailing underscore.
+     * A name left with no letter or digit spells the value's code points, a name that starts with
+     * a digit gets the member digit word, and a reserved word is escaped.
+     */
+    public static String enumMember(String value, boolean numeric, ModelDescriptor descriptor,
+            PipelineInput input) {
+        if (value.isEmpty()) {
+            return descriptor.emptyEnumMember();
+        }
+        if (numeric) {
+            return descriptor.numberMemberPrefix()
+                    + value.replace("-", "MINUS_").replace("+", "PLUS_").replace(".", "_DOT_");
+        }
+        NamingConvention casing = descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER);
+        String symbol = input.symbolName(value);
+        if (symbol != null) {
+            return casing.apply(symbol);
+        }
+        String cleaned = casing.apply(input.sanitize(value)).replaceFirst("^_", "").replaceFirst("_$", "");
+        if (cleaned.replace("_", "").isEmpty()) {
+            return casing.apply(emptyFallback(value));
+        }
+        if (Character.isDigit(cleaned.charAt(0))) {
+            return casing.apply(descriptor.memberDigitWord()) + cleaned;
+        }
+        return descriptor.escapes(ModelDescriptor.CasingKind.ENUM_MEMBER)
+                ? escapeReserved(cleaned, ModelDescriptor.CasingKind.ENUM_MEMBER, descriptor)
+                : cleaned;
+    }
+
+    /**
+     * The stand-in for a value whose sanitised name is empty: {@code SPACE_<length>} for a
+     * whitespace-only value, otherwise {@code VALUE} and the upper-hex code points, each after an
+     * underscore ({@code @@} gives {@code VALUE_0040_0040}). The caller applies its casing.
+     */
+    public static String emptyFallback(String value) {
+        if (value.isBlank()) {
+            return "SPACE_" + value.length();
+        }
+        StringBuilder hex = new StringBuilder("VALUE");
+        value.codePoints().forEach(cp -> hex.append('_').append(String.format(Locale.ROOT, "%04X", cp)));
+        return hex.toString();
+    }
+
+    /**
+     * Renames, in declared order, every name that repeats an earlier one without regard to case,
+     * appending {@code _<n>} ({@code <n>} when the name has no underscore) with the smallest
+     * {@code n >= 2} no member has.
+     */
+    static void dedupeMembers(List<String> names) {
+        Set<String> taken = new HashSet<>();
+        for (String name : names) {
+            taken.add(name.toLowerCase(Locale.ROOT));
+        }
+        Set<String> seen = new HashSet<>();
+        for (int i = 0; i < names.size(); i++) {
+            String name = names.get(i);
+            if (seen.add(name.toLowerCase(Locale.ROOT))) {
+                continue;
+            }
+            String separator = name.contains("_") ? "_" : "";
+            String unique = name;
+            for (int n = 2; taken.contains(unique.toLowerCase(Locale.ROOT)); n++) {
+                unique = name + separator + n;
+            }
+            taken.add(unique.toLowerCase(Locale.ROOT));
+            seen.add(unique.toLowerCase(Locale.ROOT));
+            names.set(i, unique);
+        }
+    }
+
+    /** Gives a member named like something the enum type declares the suffix a duplicate gets. */
+    static void renameTakenMembers(List<String> names, Set<String> reserved) {
+        if (reserved.isEmpty()) {
+            return;
+        }
+        Set<String> taken = new HashSet<>(names);
+        for (int i = 0; i < names.size(); i++) {
+            String name = names.get(i);
+            if (!reserved.contains(name)) {
+                continue;
+            }
+            String separator = name.contains("_") ? "_" : "";
+            String unique = name + separator + 2;
+            for (int n = 3; taken.contains(unique); n++) {
+                unique = name + separator + n;
+            }
+            taken.add(unique);
+            names.set(i, unique);
+        }
+    }
+
     private static String comparable(String name, boolean ignoreCase) {
         return ignoreCase ? name.toLowerCase(Locale.ROOT) : name;
     }
 
     /**
-     * Escapes a reserved word with the descriptor's rule. The caller decides that {@code name} is
-     * reserved; this only spells the escape.
+     * Escapes a reserved word with the descriptor's language-wide rule. The caller decides that
+     * {@code name} is reserved; this only spells the escape.
      */
     public static String escapeReserved(String name, ModelDescriptor descriptor) {
-        switch (descriptor.escape()) {
+        return spell(name, descriptor.escape(), descriptor.escapeText());
+    }
+
+    /**
+     * Step 5 for one identifier kind: {@code name} escaped with the kind's rule when it is one of
+     * the kind's reserved words, and unchanged otherwise.
+     */
+    public static String escapeReserved(String name, CasingKind kind, ModelDescriptor descriptor) {
+        return descriptor.reserved(kind).contains(name)
+                ? spell(name, descriptor.escape(kind), descriptor.escapeText(kind)) : name;
+    }
+
+    private static String spell(String name, ModelDescriptor.EscapeRule rule, String text) {
+        switch (rule) {
             case PREFIX:
-                return descriptor.escapeText() + name;
+                return text + name;
             case BACKTICK:
                 return "`" + name + "`";
             case CASED_SUFFIX:
-                return casedSuffix(name, descriptor.escapeText());
+                return casedSuffix(name, text);
             case SUFFIX:
             default:
-                return name + descriptor.escapeText();
+                return name + text;
         }
     }
 

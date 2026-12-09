@@ -115,7 +115,7 @@ public final class ModelDescriptor {
         DECIMAL_ELEMENT,
         /** An empty {@code uniqueItems} list, printed as it is. */
         EMPTY_SET,
-        /** An empty map default, written with no value, so it holds no {@code {0}}. */
+        /** A map default with no entry, printed as it is; when absent the {@code MAP} form is filled with nothing. */
         EMPTY_MAP,
         /** A referenced enum's default built from its raw value: {@code {0}} is the type, {@code {1}} the literal. */
         ENUM_RAW_VALUE
@@ -345,7 +345,16 @@ public final class ModelDescriptor {
     private final String typeEscapePrefix;
     private final UppercaseNames uppercaseNames;
     private final Set<CasingKind> unescaped;
+    private final Map<CasingKind, EscapeRule> escapeByKind;
+    private final Map<CasingKind, String> escapeTextByKind;
+    private final Map<CasingKind, Set<String>> takenByKind;
     private final String digitPrefix;
+    private final String invalidTypeStart;
+    private final String numberMemberPrefix;
+    private final String memberDigitWord;
+    private final String typeEscapeWord;
+    private final String typeClashPrefix;
+    private final String runtimeClashSuffix;
     private final int maxLength;
     private final boolean caseSensitiveFiles;
     private final Map<String, String> shadowedBuiltins;
@@ -376,6 +385,7 @@ public final class ModelDescriptor {
     private final String mapDefaultValue;
     private final Set<String> numericTypes;
     private final boolean nestsInlineEnums;
+    private final String nestingSeparator;
     private final String packageDefault;
     private final boolean followsReferencedDefaults;
     private final Map<TypeNode.ScalarKind, String> scalars;
@@ -412,6 +422,10 @@ public final class ModelDescriptor {
     private final String defaultSeparator;
     private final String modelFieldSeparator;
     private final StringEscape stringEscape;
+    @Nullable
+    private final String controlStringPattern;
+    private final int groupMinDigits;
+    private final String groupSeparator;
     private final Map<Literal.Kind, String> enumRawTypes;
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
@@ -483,9 +497,18 @@ public final class ModelDescriptor {
         this.escapeText = b.escapeText;
         this.typeEscapePrefix = b.typeEscapePrefix;
         this.uppercaseNames = b.uppercaseNames;
+        this.escapeByKind = Collections.unmodifiableMap(new EnumMap<>(b.escapeByKind));
+        this.escapeTextByKind = Collections.unmodifiableMap(new EnumMap<>(b.escapeTextByKind));
+        this.takenByKind = Collections.unmodifiableMap(new EnumMap<>(b.takenByKind));
         this.unescaped = b.unescaped.isEmpty() ? Collections.<CasingKind>emptySet()
                 : Collections.unmodifiableSet(EnumSet.copyOf(b.unescaped));
         this.digitPrefix = b.digitPrefix;
+        this.invalidTypeStart = b.invalidTypeStart;
+        this.numberMemberPrefix = b.numberMemberPrefix;
+        this.memberDigitWord = b.memberDigitWord;
+        this.typeEscapeWord = b.typeEscapeWord;
+        this.typeClashPrefix = b.typeClashPrefix;
+        this.runtimeClashSuffix = b.runtimeClashSuffix;
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
         this.shadowedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.shadowedBuiltins));
@@ -510,6 +533,7 @@ public final class ModelDescriptor {
         this.mapDefaultValue = b.mapDefaultValue;
         this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
         this.nestsInlineEnums = b.nestsInlineEnums;
+        this.nestingSeparator = b.nestingSeparator;
         this.packageDefault = b.packageDefault;
         this.followsReferencedDefaults = b.followsReferencedDefaults;
         this.scalars = Collections.unmodifiableMap(new EnumMap<>(b.scalars));
@@ -543,6 +567,9 @@ public final class ModelDescriptor {
         this.defaultSeparator = b.defaultSeparator;
         this.modelFieldSeparator = b.modelFieldSeparator;
         this.stringEscape = b.stringEscape;
+        this.controlStringPattern = b.controlStringPattern;
+        this.groupMinDigits = b.groupMinDigits;
+        this.groupSeparator = b.groupSeparator;
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
@@ -748,6 +775,25 @@ public final class ModelDescriptor {
         return typeEscapePrefix;
     }
 
+    /** The escape rule of one identifier kind: its own when declared, otherwise {@link #escape()}. */
+    public EscapeRule escape(CasingKind kind) {
+        return escapeByKind.getOrDefault(kind, escape);
+    }
+
+    /** The escape text of one identifier kind: its own when declared, otherwise {@link #escapeText()}. */
+    public String escapeText(CasingKind kind) {
+        return escapeTextByKind.getOrDefault(kind, escapeText);
+    }
+
+    /**
+     * The names the generated declaration of one kind already holds (an enum's own {@code VALUES}
+     * constant). A name of that kind equal to one of them is not escaped: it takes the next number,
+     * as a collision does. Empty unless the language declares the kind.
+     */
+    public Set<String> taken(CasingKind kind) {
+        return takenByKind.getOrDefault(kind, Collections.<String>emptySet());
+    }
+
     /** How a field name written only in capitals is cased. */
     public UppercaseNames uppercaseNames() {
         return uppercaseNames;
@@ -763,6 +809,48 @@ public final class ModelDescriptor {
 
     public String digitPrefix() {
         return digitPrefix;
+    }
+
+    /**
+     * A start a field name may have that a type name may not (a Ruby constant cannot start with
+     * {@code _}), or the empty string. A type named from such a field is cased as a type.
+     */
+    public String invalidTypeStart() {
+        return invalidTypeStart;
+    }
+
+    /**
+     * The word a member of a numeric enum starts with, followed by its value ({@code NUMBER_2},
+     * {@code NUMBER_MINUS_1}). The name is not cased.
+     */
+    public String numberMemberPrefix() {
+        return numberMemberPrefix;
+    }
+
+    /**
+     * The word put before a member or field name that starts with a digit ({@code 2xx} gives
+     * {@code N2XX} for a member, {@code n2xx} for a field); a member's is cased like the member.
+     */
+    public String memberDigitWord() {
+        return memberDigitWord;
+    }
+
+    /**
+     * The word put before a type's raw name when the name is a reserved word, compared without
+     * regard to case, or starts with a digit ({@code class} gives {@code ModelClass}).
+     */
+    public String typeEscapeWord() {
+        return typeEscapeWord;
+    }
+
+    /** The prefix of a type name equal to a primitive of the language, or the empty string. */
+    public String typeClashPrefix() {
+        return typeClashPrefix;
+    }
+
+    /** The suffix of a type name the generated runtime already declares ({@code ArrayModel}). */
+    public String runtimeClashSuffix() {
+        return runtimeClashSuffix;
     }
 
     public int maxLength() {
@@ -889,6 +977,11 @@ public final class ModelDescriptor {
     /** True when an inline enum is nested in its model, so a default names it through the model. */
     public boolean nestsInlineEnums() {
         return nestsInlineEnums;
+    }
+
+    /** The text between a model's name and a type nested in it: {@code .} unless declared ({@code ::} in Ruby). */
+    public String nestingSeparator() {
+        return nestingSeparator;
     }
 
     /** The package a layout placeholder takes when none is configured. */
@@ -1162,9 +1255,95 @@ public final class ModelDescriptor {
         return pattern == null || pattern.isEmpty() || pattern.startsWith("{0}") ? '"' : pattern.charAt(0);
     }
 
-    /** Escapes a string for the body of a string literal by the descriptor's rule. */
+    /** Escapes a string for the literal of the language's {@code STRING} pattern by the descriptor's rule. */
     public String escapeString(String text) {
-        final char quote = stringEscape == StringEscape.ECMASCRIPT ? quoteChar() : '"';
+        return escapeString(text, stringEscape == StringEscape.ECMASCRIPT ? quoteChar() : quoteOf(literal(Literal.Kind.STRING)));
+    }
+
+    /** The quote a string literal pattern wraps its value in: the character before the hole. */
+    private static char quoteOf(@Nullable String pattern) {
+        if (pattern == null) {
+            return '"';
+        }
+        int hole = pattern.indexOf("{0}");
+        return hole > 0 && pattern.charAt(hole - 1) == '\'' ? '\'' : '"';
+    }
+
+    /**
+     * The whole literal of a string value: the {@code STRING} pattern with the value escaped, or the
+     * control pattern with the value escaped as control characters when the value holds one and the
+     * language declares a control pattern (a Ruby single-quoted string cannot spell a newline escape).
+     */
+    public String stringLiteral(String value) {
+        String pattern = literal(Literal.Kind.STRING);
+        if (controlStringPattern != null && hasControlCharacter(value)) {
+            return controlStringPattern.replace("{0}", escapeControl(value, quoteOf(controlStringPattern)));
+        }
+        return pattern == null ? "\"" + escapeString(value) + "\"" : pattern.replace("{0}", escapeString(value));
+    }
+
+    /** True when the language writes a value that holds a control character in a pattern of its own. */
+    public boolean hasControlStringPattern() {
+        return controlStringPattern != null;
+    }
+
+    private static boolean hasControlCharacter(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            if (text.charAt(i) < 0x20 || text.charAt(i) == 0x7F) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String escapeControl(String text, char quote) {
+        StringBuilder out = new StringBuilder(text.length() + 8);
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\\') {
+                out.append("\\\\");
+            } else if (c == quote) {
+                out.append('\\').append(quote);
+            } else if (c == '\n') {
+                out.append("\\n");
+            } else if (c == '\r') {
+                out.append("\\r");
+            } else if (c == '\t') {
+                out.append("\\t");
+            } else if (c < 0x20 || c == 0x7F) {
+                out.append(String.format(java.util.Locale.ROOT, "\\u%04X", (int) c));
+            } else if (c == '#' && quote == '"' && i + 1 < text.length() && "{$@".indexOf(text.charAt(i + 1)) >= 0) {
+                out.append("\\#");
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
+    }
+
+    /**
+     * The text of a whole-number literal with its digits grouped by the language's rule: a run of
+     * at least {@link Builder#digitGrouping} digits is written in groups of three joined by the
+     * separator ({@code 9_000_000_000}); any other text is returned as it is.
+     */
+    public String groupDigits(String text) {
+        if (groupMinDigits <= 0 || !text.matches("-?\\d+") || text.replace("-", "").length() < groupMinDigits) {
+            return text;
+        }
+        StringBuilder grouped = new StringBuilder(text.length() + text.length() / 3);
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            grouped.append(c);
+            int digitsAfter = text.length() - 1 - i;
+            if (c >= '0' && c <= '9' && digitsAfter > 0 && digitsAfter % 3 == 0) {
+                grouped.append(groupSeparator);
+            }
+        }
+        return grouped.toString();
+    }
+
+    /** Escapes a string for a literal quoted with {@code quote} by the descriptor's rule. */
+    public String escapeString(String text, char quote) {
         StringBuilder out = new StringBuilder(text.length());
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
@@ -1173,7 +1352,7 @@ public final class ModelDescriptor {
             if (c == '\\') {
                 out.append("\\\\");
             } else if (c == quote) {
-                out.append('\\').append(c);
+                out.append('\\').append(quote);
             } else if (stringEscape != StringEscape.QUOTE_AND_BACKSLASH && c == '\n') {
                 out.append("\\n");
             } else if (stringEscape != StringEscape.QUOTE_AND_BACKSLASH && c == '\r') {
@@ -1440,7 +1619,16 @@ public final class ModelDescriptor {
         private String typeEscapePrefix;
         private UppercaseNames uppercaseNames = UppercaseNames.APPLY_CASING;
         private final Set<CasingKind> unescaped = EnumSet.noneOf(CasingKind.class);
+        private final Map<CasingKind, EscapeRule> escapeByKind = new EnumMap<>(CasingKind.class);
+        private final Map<CasingKind, String> escapeTextByKind = new EnumMap<>(CasingKind.class);
+        private final Map<CasingKind, Set<String>> takenByKind = new EnumMap<>(CasingKind.class);
         private String digitPrefix = "_";
+        private String invalidTypeStart = "";
+        private String numberMemberPrefix = "NUMBER_";
+        private String memberDigitWord = "n";
+        private String typeEscapeWord = "model_";
+        private String typeClashPrefix = "";
+        private String runtimeClashSuffix = "Model";
         private int maxLength = 255;
         private boolean caseSensitiveFiles = true;
         private final Map<String, String> shadowedBuiltins = new HashMap<>();
@@ -1471,6 +1659,7 @@ public final class ModelDescriptor {
         private String mapDefaultValue;
         private final Set<String> numericTypes = new HashSet<>();
         private boolean nestsInlineEnums;
+        private String nestingSeparator = ".";
         private String packageDefault = "";
         private boolean followsReferencedDefaults;
         private final Map<TypeNode.ScalarKind, String> scalars = new EnumMap<>(TypeNode.ScalarKind.class);
@@ -1507,6 +1696,10 @@ public final class ModelDescriptor {
         private String defaultSeparator = ", ";
         private String modelFieldSeparator = "";
         private StringEscape stringEscape = StringEscape.QUOTE_AND_BACKSLASH;
+        @Nullable
+        private String controlStringPattern;
+        private int groupMinDigits;
+        private String groupSeparator = "_";
         private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
@@ -1567,6 +1760,23 @@ public final class ModelDescriptor {
         /** Declares the reserved words of one identifier kind, in place of the shared set for that kind. */
         public Builder reservedFor(CasingKind kind, Set<String> words) {
             reservedByKind.put(kind, new HashSet<>(words));
+            return this;
+        }
+
+        /**
+         * Declares the reserved words of one identifier kind with an escape of its own, in place of
+         * the language-wide {@link #escape(EscapeRule, String)}.
+         */
+        public Builder reservedFor(CasingKind kind, Set<String> words, EscapeRule rule, String text) {
+            reservedByKind.put(kind, new HashSet<>(words));
+            escapeByKind.put(kind, rule);
+            escapeTextByKind.put(kind, Objects.requireNonNull(text, "text"));
+            return this;
+        }
+
+        /** Declares the names the generated declaration of one kind already holds. */
+        public Builder taken(CasingKind kind, Set<String> names) {
+            takenByKind.put(kind, new HashSet<>(names));
             return this;
         }
 
@@ -1659,6 +1869,36 @@ public final class ModelDescriptor {
         /** Declares that a reserved word of {@code kind} is used as it is, without the escape. */
         public Builder unescaped(CasingKind kind) {
             unescaped.add(kind);
+            return this;
+        }
+
+        public Builder invalidTypeStart(String start) {
+            this.invalidTypeStart = Objects.requireNonNull(start, "start");
+            return this;
+        }
+
+        public Builder numberMemberPrefix(String prefix) {
+            this.numberMemberPrefix = Objects.requireNonNull(prefix, "prefix");
+            return this;
+        }
+
+        public Builder typeEscapeWord(String word) {
+            this.typeEscapeWord = Objects.requireNonNull(word, "word");
+            return this;
+        }
+
+        public Builder typeClashPrefix(String prefix) {
+            this.typeClashPrefix = Objects.requireNonNull(prefix, "prefix");
+            return this;
+        }
+
+        public Builder runtimeClashSuffix(String suffix) {
+            this.runtimeClashSuffix = Objects.requireNonNull(suffix, "suffix");
+            return this;
+        }
+
+        public Builder memberDigitWord(String word) {
+            this.memberDigitWord = Objects.requireNonNull(word, "word");
             return this;
         }
 
@@ -1774,6 +2014,12 @@ public final class ModelDescriptor {
 
         public Builder nestsInlineEnums(boolean nested) {
             this.nestsInlineEnums = nested;
+            return this;
+        }
+
+        /** Declares the text between a model's name and a type nested in it. */
+        public Builder nestingSeparator(String separator) {
+            this.nestingSeparator = Objects.requireNonNull(separator, "separator");
             return this;
         }
 
@@ -1938,6 +2184,23 @@ public final class ModelDescriptor {
         /** Declares that an array of an inline enum is a list of that enum, named after its owner. */
         public Builder typesInlineEnumArrays(boolean types) {
             this.typesInlineEnumArrays = types;
+            return this;
+        }
+
+        /**
+         * Declares the pattern a string value that holds a control character is written in, with its
+         * control characters escaped: the ordinary pattern cannot spell them (a Ruby single-quoted
+         * string has no escape).
+         */
+        public Builder controlStringPattern(String pattern) {
+            this.controlStringPattern = Objects.requireNonNull(pattern, "pattern");
+            return this;
+        }
+
+        /** Declares that a whole number of at least {@code minDigits} digits is grouped by thousands. */
+        public Builder digitGrouping(int minDigits, String separator) {
+            this.groupMinDigits = minDigits;
+            this.groupSeparator = Objects.requireNonNull(separator, "separator");
             return this;
         }
 
@@ -2138,6 +2401,9 @@ public final class ModelDescriptor {
                 requireText(forbiddenTypePrefix, "forbiddenTypePrefix");
             }
             requireText(escapeText, "escapeText");
+            for (Map.Entry<CasingKind, String> e : escapeTextByKind.entrySet()) {
+                requireText(e.getValue(), "escapeText of " + e.getKey());
+            }
             for (TypeNode.ScalarKind kind : TypeNode.ScalarKind.values()) {
                 if (kind.fallback() == null && !kind.optional()) {
                     requireText(scalars.get(kind), "scalar " + kind);

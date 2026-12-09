@@ -214,4 +214,24 @@ class ModelInvariantsTest {
         ModelDecisions decisions = ModelDecisions.decide(g, d);
         assertEquals(Collections.<String>emptyList(), ModelInvariants.violations(g, decisions, d));
     }
+
+    @Test
+    void i2ChecksAFieldNameAgainstTheFieldKindsOwnReservedWords() {
+        ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet",
+                Collections.singletonList(field("class", TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING), Presence.REQUIRED)))),
+                Collections.emptyList());
+        Map<ModelId, String> types = Collections.singletonMap(ModelId.of("Pet"), "Pet");
+        Map<ModelId, String> files = Collections.singletonMap(ModelId.of("Pet"), "Pet");
+        Map<ModelId, List<String>> fields = new HashMap<>();
+        fields.put(ModelId.of("Pet"), Collections.singletonList("class"));
+        ModelDecisions d = new ModelDecisions(types, files, fields,
+                new HashMap<ModelId, List<String>>(), new HashMap<ModelId, List<String>>(),
+                new HashSet<ModelId>(), new HashSet<ModelId>(), new HashSet<String>());
+        ModelDescriptor ownFieldWords = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .reservedFor(ModelDescriptor.CasingKind.FIELD, Collections.singleton("send"),
+                        ModelDescriptor.EscapeRule.PREFIX, "_")
+                .build();
+        assertTrue(ModelInvariants.violations(g, d, ownFieldWords).isEmpty());
+        assertViolation(ModelInvariants.violations(g, d, java()), "I2");
+    }
 }

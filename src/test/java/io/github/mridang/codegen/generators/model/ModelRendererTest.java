@@ -89,6 +89,19 @@ class ModelRendererTest {
     }
 
     @Test
+    void memberLiteralEscapesTheBackslashControlCharactersAndItsQuote() {
+        EnumModel clock = new EnumModel(ModelId.of("Clock"), null, Arrays.asList(new Model.Member("o\"clock"),
+                new Model.Member("a\\b\n")), null);
+        ModelDescriptor escaping = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS).build();
+        DecidedModel d = render(graph(clock), escaping, ModelId.of("Clock"));
+        assertEquals("\"o\\\"clock\"", d.members().get(0).literal());
+        assertEquals("\"a\\\\b\\n\"", d.members().get(1).literal());
+        ModelDescriptor raw = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder().build();
+        assertEquals("\"a\\\\b\n\"", render(graph(clock), raw, ModelId.of("Clock")).members().get(1).literal());
+    }
+
+    @Test
     void javaUnionPrintsVariantsWithTheirDiscriminatorValues() {
         ObjectModel dog = new ObjectModel(ModelId.of("Dog"), null, Collections.<Model.Field>emptyList(), null, null, null);
         ObjectModel cat = new ObjectModel(ModelId.of("Cat"), null, Collections.<Model.Field>emptyList(), null, null, null);

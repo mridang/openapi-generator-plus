@@ -96,8 +96,8 @@ public abstract class TypeNode {
     }
 
     /**
-     * Where a scalar came from: a declared type, an integer the normalizer widened (#270), or a number
-     * that declares no format.
+     * Where a scalar came from: a declared type, an integer the normalizer widened (#270), or a
+     * number declared with no format, which a language may spell apart from a declared double.
      */
     public enum Origin {
         DECLARED,

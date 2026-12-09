@@ -219,8 +219,11 @@ public final class ModelInvariants {
                 out.add("I8 " + en.id() + " has two members named " + name);
             }
         }
-        if (en.rawKind() != EnumModel.rawKindOf(en.members())) {
-            out.add("I8 " + en.id() + " has a raw kind that does not follow its members");
+        for (Model.Member member : en.members()) {
+            if (!Literal.fits(en.rawKind(), member.wireValue())) {
+                out.add("I8 " + en.id() + " has a raw kind that does not follow its members");
+                break;
+            }
         }
         if (en.defaultValue() != null && (en.defaultValue().kind() != en.rawKind()
                 || !memberValues(en).contains(en.defaultValue().value()))) {

@@ -79,9 +79,9 @@ public final class ModelRenderer {
             }
             printed.add(literalPattern(en.rawKind()));
             for (int i = 0; i < en.members().size(); i++) {
-                String wire = en.members().get(i).wireValue();
+                Model.Member member = en.members().get(i);
                 members.add(new DecidedModel.Member(decisions.memberName(id, i),
-                        literal(Literal.of(en.rawKind(), wire))));
+                        literal(Literal.of(en.rawKind(), member.wireValue())), member.doc()));
             }
         } else {
             UnionModel u = (UnionModel) m;
@@ -97,9 +97,32 @@ public final class ModelRenderer {
             }
         }
         String fileName = decisions.fileName(id);
-        return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form, m.doc(),
-                parent, discriminator, additional, defaultText, decisions.equatable(id),
-                decisions.hashable(id), imports(printed), fields, members, variants);
+        String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
+        return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
+                m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
+                decisions.hashable(id), imports(printed), fields, members, variants, rawType);
+    }
+
+    /** The descriptor's enum raw type text for a raw kind: its own, otherwise the scalar's. */
+    private String rawTypeText(Literal.Kind kind) {
+        String own = descriptor.enumRawType(kind);
+        if (own != null) {
+            return own;
+        }
+        switch (kind) {
+            case BOOL:
+                return descriptor.scalarText(TypeNode.ScalarKind.BOOL);
+            case INT32:
+                return descriptor.scalarText(TypeNode.ScalarKind.INT32);
+            case INT64:
+                return descriptor.scalarText(TypeNode.ScalarKind.INT64);
+            case FLOAT64:
+                return descriptor.scalarText(TypeNode.ScalarKind.FLOAT64);
+            case DECIMAL:
+                return descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
+            default:
+                return descriptor.scalarText(TypeNode.ScalarKind.STRING);
+        }
     }
 
     private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed) {
@@ -322,7 +345,11 @@ public final class ModelRenderer {
     private String literal(Literal lit) {
         String value = lit.value();
         if (lit.kind() == Literal.Kind.STRING) {
-            value = escape(value);
+            literalPattern(lit.kind());
+            return descriptor.stringLiteral(value);
+        }
+        if (lit.kind() == Literal.Kind.INT32 || lit.kind() == Literal.Kind.INT64) {
+            value = descriptor.groupDigits(value);
         } else if (lit.kind() == Literal.Kind.BOOL) {
             value = Boolean.parseBoolean(value) ? descriptor.trueLiteral() : descriptor.falseLiteral();
         }

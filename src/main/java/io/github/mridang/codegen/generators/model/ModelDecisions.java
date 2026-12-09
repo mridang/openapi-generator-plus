@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 /**
  * Every fact that depends on the whole graph, computed once: the type, file, field, member and
@@ -42,18 +43,28 @@ public final class ModelDecisions {
         this.boxedEdges = boxedEdges;
     }
 
-    /** Decides every graph-wide fact of {@code graph} for {@code descriptor}. */
+    /** Decides every graph-wide fact of {@code graph} for {@code descriptor} with the default input. */
     public static ModelDecisions decide(ModelGraph graph, ModelDescriptor descriptor) {
-        Map<String, String> typeCandidates = new HashMap<>();
+        return decide(graph, descriptor, PipelineInput.DEFAULT);
+    }
+
+    /** Decides every graph-wide fact of {@code graph} for {@code descriptor} and one run's input. */
+    public static ModelDecisions decide(ModelGraph graph, ModelDescriptor descriptor, PipelineInput input) {
+        List<String> typeBases = new ArrayList<>();
         Map<String, String> fileCandidates = new HashMap<>();
+        for (ModelId id : graph.declaredOrder()) {
+            typeBases.add(NamePipeline.typeName(rawTypeName(id, graph.models().get(id), descriptor), descriptor, input));
+        }
+        List<String> uniqueTypes = NamePipeline.uniqueTypes(typeBases);
+        Map<String, String> resolvedTypes = new HashMap<>();
+        for (int i = 0; i < uniqueTypes.size(); i++) {
+            resolvedTypes.put(graph.declaredOrder().get(i).key(), uniqueTypes.get(i));
+        }
         for (ModelId id : graph.models().keySet()) {
             String raw = rawTypeName(id, graph.models().get(id), descriptor);
-            typeCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.TYPE,
-                    descriptor, id.key()));
             fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
                     descriptor, id.key()));
         }
-        Map<String, String> resolvedTypes = NamePipeline.resolveCollisions(typeCandidates, descriptor, false);
         Map<String, String> resolvedFiles = NamePipeline.resolveCollisions(fileCandidates, descriptor,
                 !descriptor.caseSensitiveFiles());
         Map<ModelId, String> typeNames = new LinkedHashMap<>();
@@ -73,18 +84,20 @@ public final class ModelDecisions {
                 List<Model.Field> fields = ((ObjectModel) m).fields();
                 List<String> bases = new ArrayList<>(fields.size());
                 for (Model.Field f : fields) {
-                    bases.add(NamePipeline.apply(f.wireName(), CasingKind.FIELD, descriptor,
-                            id.key() + "." + f.wireName()));
+                    bases.add(NamePipeline.fieldName(f.wireName(), descriptor, input));
                 }
-                fieldNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
+                List<String> composed = new ArrayList<>();
+                for (String name : ((ObjectModel) m).composedNames()) {
+                    composed.add(NamePipeline.fieldName(name, descriptor, input));
+                }
+                List<Boolean> inherited = new ArrayList<>(fields.size());
+                for (Model.Field f : fields) {
+                    inherited.add(((ObjectModel) m).inheritedWires().contains(f.wireName()));
+                }
+                fieldNames.put(id, NamePipeline.resolveFields(bases, inherited, composed, descriptor));
             } else if (m instanceof EnumModel) {
-                List<Model.Member> members = ((EnumModel) m).members();
-                List<String> bases = new ArrayList<>(members.size());
-                for (Model.Member mem : members) {
-                    bases.add(NamePipeline.apply(mem.wireValue(), CasingKind.ENUM_MEMBER,
-                            descriptor, id.key() + "." + mem.wireValue()));
-                }
-                memberNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
+                EnumModel en = (EnumModel) m;
+                memberNames.put(id, NamePipeline.enumMembers(en.members(), en.numeric(), descriptor, input));
             } else if (m instanceof UnionModel) {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
                 List<String> bases = new ArrayList<>(variants.size());
@@ -110,7 +123,7 @@ public final class ModelDecisions {
      * owner's name, its field's name and the suffix, the name a list field's item enum shares with
      * the list; any other model is its key.
      */
-    private static String rawTypeName(ModelId id, Model model, ModelDescriptor descriptor) {
+    private static String rawTypeName(ModelId id, @Nullable Model model, ModelDescriptor descriptor) {
         String key = id.key();
         int hash = key.indexOf('#');
         if (hash > 0 && model instanceof EnumModel && descriptor.inlineEnumTypeSuffix() != null) {

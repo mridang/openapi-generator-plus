@@ -113,7 +113,7 @@ class AbstractBetterCodegenTest {
         for (final String lang : List.of("python", "dart", "node")) {
             rows.add(List.of(lang, "a\nb", "'a\\nb'"));
         }
-        rows.add(List.of("ruby", "a\nb", "'a\nb'"));
+        rows.add(List.of("ruby", "a\nb", "\"a\\nb\""));
         rows.add(List.of("php", "a\nb", "'a\nb'"));
         rows.add(List.of("csharp", "o'clock", "o'clock"));
         rows.add(List.of("csharp", "a\\b", "a\\\\b"));
