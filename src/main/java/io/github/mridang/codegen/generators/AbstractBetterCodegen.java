@@ -6,6 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import io.swagger.v3.oas.models.OpenAPI;
@@ -2979,7 +2980,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return {@code false} unless the language overrides it
      */
     protected boolean rendersInlineEnumDefaults() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.inlineEnumDefaults();
     }
 
     /**
@@ -3276,6 +3278,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     @SuppressWarnings("rawtypes")
     protected String formatDecimalDefault(final java.math.BigDecimal value) {
+        final String decimal = fillDefault(DefaultForm.DECIMAL, value.toPlainString());
+        if (decimal != null) {
+            return decimal;
+        }
         final Schema leaf = new Schema<>();
         leaf.setType("number");
         leaf.setFormat("decimal");
@@ -3339,8 +3345,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatEnumDefault(final String enumType, final String member) {
-        return null;
+        return fillDefault(DefaultForm.ENUM_MEMBER, enumType, member);
     }
+
+    /**
+     * Fills the descriptor's pattern of a default form, or returns null for a language without a
+     * descriptor or without a pattern for the form.
+     */
+    @Nullable
+    private String fillDefault(final DefaultForm form, final String... arguments) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? null : descriptor.fillDefault(form, arguments);
+    }
+
+    /** The separator a default form's list of elements, entries or arguments is joined with. */
+    private static final String DEFAULT_LIST_SEPARATOR = ", ";
 
     /**
      * Renders a {@code date} default as the language's native date value.
@@ -3350,7 +3369,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatDateDefault(final java.time.LocalDate date) {
-        return null;
+        return fillDefault(DefaultForm.DATE, date.toString());
     }
 
     /**
@@ -3361,7 +3380,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return null;
+        return fillDefault(DefaultForm.DATE_TIME, dateTime.toString());
     }
 
     /**
@@ -3376,7 +3395,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatModelDefault(
             final String modelType, final List<ModelDefaultField> fields) {
-        return null;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || descriptor.defaultForm(DefaultForm.OBJECT) == null) {
+            return null;
+        }
+        final List<String> arguments = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            arguments.add(descriptor.fillDefault(DefaultForm.OBJECT_ARGUMENT, field.varName, field.literal));
+        }
+        return descriptor.fillDefault(DefaultForm.OBJECT, modelType, String.join(DEFAULT_LIST_SEPARATOR, arguments));
     }
 
     /** One property of a model written inside a container default (D225). */
@@ -3409,7 +3436,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
-        return null;
+        final DefaultForm form = Boolean.TRUE.equals(schema.getUniqueItems()) ? DefaultForm.SET : DefaultForm.LIST;
+        return fillDefault(form, itemType, String.join(DEFAULT_LIST_SEPARATOR, elements));
     }
 
     /**
@@ -3427,7 +3455,15 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Schema schema,
             final String valueType,
             final List<Map.Entry<String, String>> entries) {
-        return null;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || descriptor.defaultForm(DefaultForm.MAP) == null) {
+            return null;
+        }
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> entry : entries) {
+            pairs.add(descriptor.fillDefault(DefaultForm.MAP_ENTRY, entry.getKey(), entry.getValue()));
+        }
+        return descriptor.fillDefault(DefaultForm.MAP, valueType, String.join(DEFAULT_LIST_SEPARATOR, pairs));
     }
 
     /**
@@ -12729,7 +12765,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * is {@code false}.
      */
     protected boolean setsDiscriminatorDefaultOnChildren() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.discriminatorDefaultOnChildren();
     }
 
     /**
@@ -12742,7 +12779,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * similar languages.
      */
     protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "\"" + mappingName + "\"";
+        final String literal = fillDefault(DefaultForm.DISCRIMINATOR, mappingName);
+        return literal != null ? literal : "\"" + mappingName + "\"";
     }
 
     /**

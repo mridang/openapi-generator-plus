@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
@@ -107,6 +108,23 @@ public final class DartModelDescriptor {
             .literal(Literal.Kind.INT64, "{0}")
             .literal(Literal.Kind.FLOAT64, "{0}")
             .literal(Literal.Kind.DECIMAL, "Decimal.parse('{0}')")
+            // A date, date-time or decimal default is parsed from its wire text as the decoder does, so
+            // the default equals a decoded value; a container default is a typed literal (D225), and a
+            // model in one calls the model's const constructor with the fields it sets.
+            .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
+            .defaultForm(DefaultForm.DATE, "DateTime.parse('{0}')")
+            .defaultForm(DefaultForm.DATE_TIME, "DateTime.parse('{0}')")
+            .defaultForm(DefaultForm.DECIMAL, "Decimal.parse('{0}')")
+            .defaultForm(DefaultForm.LIST, "<{0}>[{1}]")
+            .defaultForm(DefaultForm.SET, "<{0}>{{1}}")
+            .defaultForm(DefaultForm.MAP, "<String, {0}>{{1}}")
+            .defaultForm(DefaultForm.MAP_ENTRY, "{0}: {1}")
+            .defaultForm(DefaultForm.OBJECT, "{0}({1})")
+            .defaultForm(DefaultForm.OBJECT_ARGUMENT, "{0}: {1}")
+            .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
+            // A subtype class defaults its discriminator: DryFood({this.foodType = 'dry', ...}).
+            .discriminatorDefaultOnChildren(true)
+            .inlineEnumDefaults(true)
             .layout("lib/src/models", "{Name}.dart")
             // The api template's imports loop needs the SDK import of Uint8List.
             .importFor("Uint8List", "dart:typed_data")

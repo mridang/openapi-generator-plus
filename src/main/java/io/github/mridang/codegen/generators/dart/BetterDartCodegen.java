@@ -623,35 +623,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 + branchType.substring(1) + "(" + literal + ")";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "." + member;
-    }
-
-    /** Parses the wire text as the decoder does, so the default equals a decoded value. */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return DATE_TIME_PARSE + "'" + date + "')";
-    }
-
-    /** Parses the wire text as the decoder does, so the default equals a decoded value. */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return DATE_TIME_PARSE + "'" + dateTime + "')";
-    }
-
-    /** Calls the model's const constructor with the properties the default sets. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            arguments.add(field.varName + ": " + field.literal);
-        }
-        return modelType + "(" + String.join(", ", arguments) + ")";
-    }
-
     /**
      * Hands the decoder the literal of a default (D225) as {@code vendorExtensions.decodeDefault}.
      * A Dart parameter default must be a constant and {@code DateTime} has no const
@@ -667,31 +638,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         if (literal.contains(DATE_TIME_PARSE) || literal.contains(DECIMAL_PARSE)) {
             property.defaultValue = null;
         }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String body = String.join(", ", elements);
-        return Boolean.TRUE.equals(schema.getUniqueItems())
-                ? "<" + itemType + ">{" + body + "}"
-                : "<" + itemType + ">[" + body + "]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + ": " + entry.getValue());
-        }
-        return "<String, " + valueType + ">{" + String.join(", ", pairs) + "}";
     }
 
     /**
@@ -780,19 +726,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 enumType,
                 t -> (unique ? "Set<" : "List<") + t + ">",
                 t -> "List<" + t + ">");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDecimalDefault(final java.math.BigDecimal value) {
-        /* A Decimal is parsed from its text, so the element keeps the digits the spec wrote. */
-        return DECIMAL_PARSE + "'" + value.toPlainString() + "')";
     }
 
     /** {@inheritDoc} */
@@ -1395,23 +1328,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected boolean clearsEnumOnPrimitives() {
         return false;
-    }
-
-    /**
-     * Enables Gap K (auto-inject discriminator on serialise) for
-     * Dart. The Dart constructor template branches on
-     * {@code defaultValue} per field, so subtype classes gain
-     * {@code DryFood({this.foodType = 'dry', required this.weightKg})}.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /** Dart string literals use single quotes by convention. */
-    @Override
-    protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "'" + mappingName + "'";
     }
 
     /** {@inheritDoc} */

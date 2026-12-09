@@ -81,6 +81,30 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aDefaultFormWithoutTheFirstHoleIsRejected() {
+        assertRejected(javaBuilder().defaultForm(ModelDescriptor.DefaultForm.DATE, "parse()"), "default DATE");
+    }
+
+    @Test
+    void aDefaultFormFillsItsPlaceholdersAndKeepsOtherBraces() {
+        ModelDescriptor d = javaBuilder().defaultForm(ModelDescriptor.DefaultForm.SET, "<{0}>{{1}}").build();
+        assertEquals("<int>{1, 2}", d.fillDefault(ModelDescriptor.DefaultForm.SET, "int", "1, 2"));
+    }
+
+    @Test
+    void aDefaultFormFillsAnArgumentThatHoldsAPlaceholderVerbatim() {
+        ModelDescriptor d = javaBuilder().defaultForm(ModelDescriptor.DefaultForm.MAP_ENTRY, "{0}: {1}").build();
+        assertEquals("'{1}': 'x'", d.fillDefault(ModelDescriptor.DefaultForm.MAP_ENTRY, "'{1}'", "'x'"));
+    }
+
+    @Test
+    void anUndeclaredDefaultFormIsNull() {
+        assertNull(java().fillDefault(ModelDescriptor.DefaultForm.DATE, "2024-01-01"));
+        assertFalse(java().discriminatorDefaultOnChildren());
+        assertFalse(java().inlineEnumDefaults());
+    }
+
+    @Test
     void theTypeVocabularyDefaultsToEmpty() {
         assertEquals("", java().setPattern());
         assertTrue(java().typeKeys().isEmpty());

@@ -83,6 +83,36 @@ public final class ModelDescriptor {
         TAGGED_DISPATCH
     }
 
+    /**
+     * The forms of a default value the language writes with a pattern. The placeholders are
+     * {@code {0}} and {@code {1}}; a list of elements, entries or arguments is joined with
+     * {@code ", "} before it fills its placeholder.
+     */
+    public enum DefaultForm {
+        /** {@code {0}} the enum type, {@code {1}} the member. */
+        ENUM_MEMBER,
+        /** {@code {0}} the ISO date. */
+        DATE,
+        /** {@code {0}} the ISO date-time with its offset. */
+        DATE_TIME,
+        /** {@code {0}} the plain decimal digits. */
+        DECIMAL,
+        /** {@code {0}} the item type, {@code {1}} the elements. */
+        LIST,
+        /** {@code {0}} the item type, {@code {1}} the elements of a {@code uniqueItems} array. */
+        SET,
+        /** {@code {0}} the value type, {@code {1}} the entries. */
+        MAP,
+        /** {@code {0}} the key literal, {@code {1}} the value literal. */
+        MAP_ENTRY,
+        /** {@code {0}} the model type, {@code {1}} the arguments. */
+        OBJECT,
+        /** {@code {0}} the field name, {@code {1}} the value literal. */
+        OBJECT_ARGUMENT,
+        /** {@code {0}} the discriminator value a child model defaults to. */
+        DISCRIMINATOR
+    }
+
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
     public static final class FieldCell {
         private final String type;
@@ -151,6 +181,9 @@ public final class ModelDescriptor {
     private final Map<String, String> typeKeys;
     private final Set<String> primitives;
     private final Set<String> numericTypes;
+    private final Map<DefaultForm, String> defaultForms;
+    private final boolean discriminatorDefaultOnChildren;
+    private final boolean inlineEnumDefaults;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -193,6 +226,9 @@ public final class ModelDescriptor {
         this.typeKeys = Collections.unmodifiableMap(new HashMap<>(b.typeKeys));
         this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
         this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
+        this.defaultForms = Collections.unmodifiableMap(new EnumMap<>(b.defaultForms));
+        this.discriminatorDefaultOnChildren = b.discriminatorDefaultOnChildren;
+        this.inlineEnumDefaults = b.inlineEnumDefaults;
     }
 
     public String language() {
@@ -398,6 +434,50 @@ public final class ModelDescriptor {
         return numericTypes;
     }
 
+    /** The pattern of a default form, or null when the language writes no default of that form. */
+    @Nullable
+    public String defaultForm(DefaultForm form) {
+        return defaultForms.get(form);
+    }
+
+    /**
+     * Fills a default form's pattern: each {@code {n}} is replaced by argument {@code n} in one pass,
+     * so a brace that is not a placeholder (a Dart set literal's {@code {}}) is printed as it is.
+     *
+     * @return the filled pattern, or null when the language declares no pattern for the form
+     */
+    @Nullable
+    public String fillDefault(DefaultForm form, String... arguments) {
+        String pattern = defaultForms.get(form);
+        if (pattern == null) {
+            return null;
+        }
+        StringBuilder out = new StringBuilder(pattern.length());
+        int i = 0;
+        while (i < pattern.length()) {
+            char c = pattern.charAt(i);
+            int close = pattern.indexOf('}', i);
+            if (c == '{' && close == i + 2 && Character.isDigit(pattern.charAt(i + 1))) {
+                out.append(arguments[pattern.charAt(i + 1) - '0']);
+                i = close + 1;
+            } else {
+                out.append(c);
+                i++;
+            }
+        }
+        return out.toString();
+    }
+
+    /** True when a child of a discriminated parent defaults its discriminator to its own value. */
+    public boolean discriminatorDefaultOnChildren() {
+        return discriminatorDefaultOnChildren;
+    }
+
+    /** True when an element of a container default may name a member of an inline enum. */
+    public boolean inlineEnumDefaults() {
+        return inlineEnumDefaults;
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -448,6 +528,9 @@ public final class ModelDescriptor {
         private final Map<String, String> typeKeys = new HashMap<>();
         private final Set<String> primitives = new HashSet<>();
         private final Set<String> numericTypes = new HashSet<>();
+        private final Map<DefaultForm, String> defaultForms = new EnumMap<>(DefaultForm.class);
+        private boolean discriminatorDefaultOnChildren;
+        private boolean inlineEnumDefaults;
 
         private Builder(String language) {
             this.language = language;
@@ -617,6 +700,21 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder defaultForm(DefaultForm form, String pattern) {
+            defaultForms.put(form, pattern);
+            return this;
+        }
+
+        public Builder discriminatorDefaultOnChildren(boolean onChildren) {
+            this.discriminatorDefaultOnChildren = onChildren;
+            return this;
+        }
+
+        public Builder inlineEnumDefaults(boolean rendered) {
+            this.inlineEnumDefaults = rendered;
+            return this;
+        }
+
         /** Checks completeness (I14) and returns the descriptor. */
         public ModelDescriptor build() {
             requireText(language, "language");
@@ -661,6 +759,9 @@ public final class ModelDescriptor {
             }
             if (!enumMemberClashes.isEmpty()) {
                 requireText(enumMemberClashSuffix, "enumMemberClashSuffix");
+            }
+            for (Map.Entry<DefaultForm, String> e : defaultForms.entrySet()) {
+                requireHole(e.getValue(), "default " + e.getKey());
             }
             if (!file.contains("{Name}")) {
                 throw new IllegalStateException(language + ": file pattern must contain {Name}");

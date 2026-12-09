@@ -4312,6 +4312,29 @@ class AbstractBetterCodegenTest {
                 () -> assertEquals("String", dart.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false)));
     }
 
+    /** A migrated language writes each default form through its descriptor's pattern. */
+    @Test
+    void theDefaultHooksOfAMigratedLanguageReadItsDescriptor() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        final Schema<Object> unique = new Schema<>();
+        unique.setUniqueItems(true);
+        assertAll(
+                () -> assertEquals("Status.active", dart.formatEnumDefault("Status", "active")),
+                () -> assertEquals("DateTime.parse('2024-01-02')",
+                        dart.formatDateDefault(java.time.LocalDate.of(2024, 1, 2))),
+                () -> assertEquals("DateTime.parse('2024-01-02T03:04Z')",
+                        dart.formatDateTimeDefault(java.time.OffsetDateTime.of(2024, 1, 2, 3, 4, 0, 0,
+                                java.time.ZoneOffset.UTC))),
+                () -> assertEquals("Decimal.parse('1.50')", dart.formatDecimalDefault(new BigDecimal("1.50"))),
+                () -> assertEquals("<int>[1, 2]", dart.formatArrayDefault(new Schema<>(), "int", List.of("1", "2"))),
+                () -> assertEquals("<int>{1, 2}", dart.formatArrayDefault(unique, "int", List.of("1", "2"))),
+                () -> assertEquals("<String, int>{'a': 1}",
+                        dart.formatMapDefault(new Schema<>(), "int", List.of(Map.entry("'a'", "1")))),
+                () -> assertEquals("'dry'", dart.formatDiscriminatorDefaultValue("dry")),
+                () -> assertTrue(dart.setsDiscriminatorDefaultOnChildren()),
+                () -> assertTrue(dart.rendersInlineEnumDefaults()));
+    }
+
     /** A language that declares no descriptor keeps the shared defaults of every naming hook. */
     @Test
     void aLanguageWithoutADescriptorKeepsTheSharedNaming() {
