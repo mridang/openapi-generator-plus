@@ -675,6 +675,15 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
+  @DisplayName("a string default holding a tab and a newline is written with their escapes")
+  void aStringDefaultWithControlCharactersIsEscaped() {
+    final io.swagger.v3.oas.models.media.StringSchema text =
+        new io.swagger.v3.oas.models.media.StringSchema();
+    text.setDefault("a\tb\nc");
+    assertEquals("\"a\\tb\\nc\"", new BetterCSharpCodegen().toDefaultValue(text));
+  }
+
+  @Test
   @DisplayName("a uri default is a System.Uri, and a null default is the null literal")
   void aUriDefaultIsAUriAndANullDefaultIsNull() {
     final BetterCSharpCodegen codegen = new BetterCSharpCodegen();

@@ -3063,7 +3063,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final String escaped = escapeStringDefault(String.valueOf(value));
             final String uri = "uri".equals(unaliased.getFormat())
                     ? defaultForm(ModelDescriptor.DefaultForm.URI, escaped) : null;
-            return uri != null ? uri : descriptor.stringLiteral(String.valueOf(value));
+            if (uri != null) {
+                return uri;
+            }
+            final String quoted = descriptor.literal(Literal.Kind.STRING);
+            // A language with no control pattern escapes the controls through its own string escape.
+            return quoted != null && !descriptor.hasControlStringPattern()
+                    ? quoted.replace("{0}", escaped)
+                    : descriptor.stringLiteral(String.valueOf(value));
         }
         if (ModelUtils.isLongSchema(unaliased)) {
             // An unformatted integer keeps the 32-bit literal when the language types it apart (#270).
