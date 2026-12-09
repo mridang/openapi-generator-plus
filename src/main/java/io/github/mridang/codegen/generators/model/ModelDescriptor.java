@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -108,18 +109,8 @@ public final class ModelDescriptor {
         UNION,
         /** The default of a discriminator on a variant: {@code {0}} is the mapping value. */
         DISCRIMINATOR,
-        /** The default of an empty set: written whole, no elements to take. */
+        /** An empty {@code uniqueItems} list, printed as it is. */
         EMPTY_SET
-    }
-
-    /** How a model-only type replaces the type text of a format on a model field. */
-    public enum ModelFormatRule {
-        /** The operation text is a word of the field's type; every occurrence is replaced. */
-        TOKEN,
-        /** The field's whole type is the operation text; it is replaced when it matches. */
-        WHOLE_TYPE,
-        /** The field has the format; its whole type is replaced. */
-        FORMAT
     }
 
     /** How a string literal escapes its text. */
@@ -266,6 +257,19 @@ public final class ModelDescriptor {
         STRUCT_DEFAULT_LAST
     }
 
+    /** How a model-only format type replaces the type an operation prints. */
+    public enum ModelFormatRule {
+        /**
+         * A field whose format, or whose list items' format, is the format has the operation's
+         * text replaced as a word by the model text, in the field type and in the items type.
+         */
+        TOKEN,
+        /** A field whose type is exactly the operation's text has the model text as its type. */
+        WHOLE_TYPE,
+        /** A field of the format has the model text as its type, whatever its type was. */
+        FORMAT
+    }
+
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
     public static final class FieldCell {
         private final String type;
@@ -389,8 +393,6 @@ public final class ModelDescriptor {
     private final String modelImport;
     private final String enumClause;
     private final String enumClauseWithoutRawType;
-    @Nullable
-    private final String dateTimeFormat;
     private final Map<String, String> modelFormatSources;
     private final Map<String, String> modelFormatTypes;
     private final Map<String, ModelFormatRule> modelFormatRules;
@@ -446,7 +448,7 @@ public final class ModelDescriptor {
         this.listPattern = b.listPattern;
         this.mapPattern = b.mapPattern;
         this.setPattern = b.setPattern;
-        this.extraTypes = Collections.unmodifiableMap(new HashMap<>(b.extraTypes));
+        this.extraTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.extraTypes));
         this.boxing = b.boxing;
         this.boxingPattern = b.boxingPattern;
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
@@ -493,9 +495,8 @@ public final class ModelDescriptor {
         this.modelImport = b.modelImport;
         this.enumClause = b.enumClause;
         this.enumClauseWithoutRawType = b.enumClauseWithoutRawType;
-        this.dateTimeFormat = b.dateTimeFormat;
-        this.modelFormatSources = Collections.unmodifiableMap(new java.util.LinkedHashMap<>(b.modelFormatSources));
-        this.modelFormatTypes = Collections.unmodifiableMap(new java.util.LinkedHashMap<>(b.modelFormatTypes));
+        this.modelFormatSources = Collections.unmodifiableMap(new LinkedHashMap<>(b.modelFormatSources));
+        this.modelFormatTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.modelFormatTypes));
         this.modelFormatRules = Collections.unmodifiableMap(new HashMap<>(b.modelFormatRules));
     }
 
@@ -1057,7 +1058,7 @@ public final class ModelDescriptor {
         return ownTypeNames;
     }
 
-    /** The null literal of the language. */
+    /** The null literal. */
     public String nullLiteral() {
         return nullLiteral;
     }
@@ -1080,22 +1081,31 @@ public final class ModelDescriptor {
         return modelImport;
     }
 
-    /** The base clause of an enum class of {@code kind}: the raw type mixed in, or the plain one. */
+    /**
+     * The imports of {@link #importFor()} with the layout placeholder {@code {base}} replaced by the
+     * base package of one generation.
+     */
+    public Map<String, String> importsFor(String base) {
+        Map<String, String> out = new HashMap<>();
+        for (Map.Entry<String, String> e : importFor.entrySet()) {
+            out.put(e.getKey(), e.getValue().replace("{base}", base));
+        }
+        return out;
+    }
+
+    /**
+     * The base clause of an enum declaration: the {@code enumClause} pattern with the raw type as
+     * {@code {0}}, or the clause without a raw type when the kind declares none.
+     */
     public String enumClause(Literal.Kind kind) {
         String raw = enumRawType(kind);
         return raw == null || raw.isEmpty() ? enumClauseWithoutRawType : enumClause.replace("{0}", raw);
     }
 
     /**
-     * The {@link java.time.format.DateTimeFormatter} pattern a date-time default is written with, or
-     * null for the ISO-8601 text of {@link java.time.OffsetDateTime#toString()}.
+     * The formats a model field spells with a model-only type, in declared order: a field of the
+     * format prints the model text where an operation prints the type key's text.
      */
-    @Nullable
-    public String dateTimeFormat() {
-        return dateTimeFormat;
-    }
-
-    /** The formats that have a model-only type, in declared order. */
     public Set<String> modelFormats() {
         return modelFormatTypes.keySet();
     }
@@ -1173,7 +1183,7 @@ public final class ModelDescriptor {
         private String mapPattern = "";
         @Nullable
         private String setPattern;
-        private final Map<String, String> extraTypes = new HashMap<>();
+        private final Map<String, String> extraTypes = new LinkedHashMap<>();
         private Boxing boxing = Boxing.NONE;
         @Nullable
         private String boxingPattern;
@@ -1221,10 +1231,8 @@ public final class ModelDescriptor {
         private String modelImport = "";
         private String enumClause = "{0}";
         private String enumClauseWithoutRawType = "";
-        @Nullable
-        private String dateTimeFormat;
-        private final Map<String, String> modelFormatSources = new java.util.LinkedHashMap<>();
-        private final Map<String, String> modelFormatTypes = new java.util.LinkedHashMap<>();
+        private final Map<String, String> modelFormatSources = new LinkedHashMap<>();
+        private final Map<String, String> modelFormatTypes = new LinkedHashMap<>();
         private final Map<String, ModelFormatRule> modelFormatRules = new HashMap<>();
 
         private Builder(String language) {
@@ -1378,7 +1386,7 @@ public final class ModelDescriptor {
          * and the value type of a map that declares none.
          */
         public Builder generatorContainers(
-                String array, String map, @Nullable String key, @Nullable String defaultValue) {
+                @Nullable String array, @Nullable String map, @Nullable String key, @Nullable String defaultValue) {
             this.arrayTemplate = array;
             this.mapTemplate = map;
             this.mapKey = key;
@@ -1620,6 +1628,7 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the null, true and false literals. */
         public Builder keywords(String nullText, String trueText, String falseText) {
             this.nullLiteral = nullText;
             this.trueLiteral = trueText;
@@ -1632,19 +1641,17 @@ public final class ModelDescriptor {
             return this;
         }
 
-        /** Declares the base clause of an enum class: {@code withRawType} has a {@code {0}} hole. */
+        /** Declares the enum base clause, with ({@code {0}} the raw type) and without a raw type. */
         public Builder enumClause(String withRawType, String withoutRawType) {
             this.enumClause = withRawType;
             this.enumClauseWithoutRawType = withoutRawType;
             return this;
         }
 
-        public Builder dateTimeFormat(String pattern) {
-            this.dateTimeFormat = pattern;
-            return this;
-        }
-
-        /** Declares the model-only type of a format and how it replaces the operation type. */
+        /**
+         * Declares a model-only type of a format: a model field of {@code format} prints {@code
+         * modelText} in place of the {@code operationText} an operation prints, as {@code rule} says.
+         */
         public Builder modelFormat(String format, ModelFormatRule rule, String operationText, String modelText) {
             modelFormatSources.put(format, operationText);
             modelFormatTypes.put(format, modelText);
@@ -1693,6 +1700,13 @@ public final class ModelDescriptor {
             requireText(emptyEnumMember, "emptyEnumMember");
             if (setPattern != null) {
                 requireHole(setPattern, "set");
+            }
+            requireText(nullLiteral, "nullLiteral");
+            requireText(trueLiteral, "trueLiteral");
+            requireText(falseLiteral, "falseLiteral");
+            requireHole(enumClause, "enum clause");
+            if (!modelImport.isEmpty() && !modelImport.contains("{Name}")) {
+                throw new IllegalStateException(language + ": model import pattern must contain {Name}");
             }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");

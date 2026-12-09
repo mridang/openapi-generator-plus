@@ -68,15 +68,30 @@ public final class PythonModelDescriptor {
             // names would be defined beside that import (set.py: class Set next to from typing import
             // Set), so it takes the Model suffix like the other SDK-owned names.
             .ownTypeNames(Set.of("List", "Dict", "Set", "Optional", "Any", "Union", "Decimal"))
-            // The operation-side spelling of a key whose model spelling differs (the model-only
-            // formats below), and the keys that are not a scalar.
-            .extraType("decimal", "Decimal")
+            .extraType("integer", "StrictInt")
+            .extraType("long", "StrictInt")
+            .extraType("float", "LaxFloat")
+            .extraType("double", "LaxFloat")
+            .extraType("number", "JsonNumber")
+            .extraType("boolean", "StrictBool")
+            .extraType("string", "StrictStr")
+            .extraType("byte", "bytes")
+            .extraType("binary", "bytes")
+            .extraType("ByteArray", "bytes")
+            .extraType("date", "date")
             .extraType("DateTime", "AwareDatetime")
             .extraType("time", "datetime.time")
-            .extraType("File", "bytes")
+            .extraType("duration", "ProtobufDuration")
+            .extraType("UUID", "uuid.UUID")
+            .extraType("URI", "UrlStr")
+            .extraType("object", "object")
+            .extraType("AnyType", "object")
             .extraType("array", "List")
             .extraType("set", "Set")
             .extraType("map", "Dict")
+            .extraType("file", "bytes")
+            .extraType("File", "bytes")
+            .extraType("decimal", "Decimal")
             .extraType("ipv4", "Ipv4Address")
             .extraType("ipv6", "Ipv6Address")
             // The language's own type names, never a generated model, so no model import is written
@@ -137,7 +152,14 @@ public final class PythonModelDescriptor {
             .enumRawType(Literal.Kind.INT32, "int")
             .enumRawType(Literal.Kind.INT64, "int")
             .enumRawType(Literal.Kind.FLOAT64, "float")
+            /* A bool cannot be subclassed, so a boolean enum has no raw type. */
+            .enumRawType(Literal.Kind.BOOL, "")
             .enumClause("{0}, Enum", "Enum")
+            // An inline enum is its own class, <Model><Field>Enum, and an array of it is a list of
+            // that class, so an element default names a member of it.
+            .inlineEnumsNamedByOwner(true)
+            .inlineEnumDefaults(true)
+            .generatorContainers(null, null, null, "object")
             .defaultForm(DefaultForm.LIST, "[{0}]")
             .defaultForm(DefaultForm.SET, "{{0}}")
             .defaultForm(DefaultForm.EMPTY_SET, "set()")
@@ -146,25 +168,13 @@ public final class PythonModelDescriptor {
             // A model default is built with keyword arguments named after its fields.
             .defaultForm(DefaultForm.MODEL, "{0}({1})")
             .defaultForm(DefaultForm.MODEL_FIELD, "{0}={1}")
-            .modelFieldSeparator(", ")
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
             .defaultForm(DefaultForm.UNION, "{0}({1})")
-            // A default of a union is wrapped in the union class whichever scalar branch it matches.
-            .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
-                    ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.DECIMAL, ScalarKind.NUMBER))
-            .defaultForm(DefaultForm.DATE, "datetime.date.fromisoformat(\"{0}\")")
-            .defaultForm(DefaultForm.DATE_TIME, "datetime.datetime.fromisoformat(\"{0}\")")
-            .dateTimeFormat("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")
-            // Each variant of a discriminated union defaults its tag to its own mapping value, so a
-            // caller passing only the other fields does not fail on the missing tag. An inline enum
-            // is its own class, <Model><Field>Enum, and an array of it is a list of that class, so an
-            // element default names a member of it.
-            .defaultRules(true, true, false)
-            .inlineEnumsNamedByOwner(true)
-            .refSiblingEnumDefaultIsMember(true)
-            .inlineEnumArrays(true)
-            .lazyDefaults(true)
-            .declaredVariantOrder(true)
+            .defaultSeparator(", ")
+            .modelFieldSeparator(", ")
+            // A variant of a discriminated union defaults its tag to its own mapping value, so a
+            // caller passing only the other fields does not fail on the missing tag.
+            .discriminatorOnVariant(true)
             // Model-only types. A string with format decimal is DecimalStr, which reads only a
             // string and writes plain notation. format: byte (and contentEncoding: base64) carries
             // base64 on the wire: the package's Base64Bytes decodes and encodes it, where plain bytes

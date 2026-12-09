@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.python;
 
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -107,6 +108,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** The typed response-header classes written so far (D168), exported by the options barrel. */
     private final Set<String> responseHeadersClasses = new TreeSet<>();
+
+    /** The Python model descriptor: names, scalar and format types, primitives, containers and literals are data. */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return PythonModelDescriptor.DESCRIPTOR;
+    }
 
     /**
      * Initializes the Python codegen with type mappings,
@@ -1501,6 +1508,164 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     @Override
     protected boolean sanitizesExampleValues() {
         return true;
+    }
+
+    /** {@inheritDoc} */
+    @Override
+    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
+        /* A $ref to an enum component that declares its own default (and has
+         * none beside the reference) starts at that member as well (D60); the
+         * shared pass hands it over as siblingDefault. */
+        if (prop.defaultValue == null
+                && Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
+                && prop.vendorExtensions.get("siblingDefaultEnumType") != null) {
+            prop.defaultValue = prop.vendorExtensions.get("siblingDefaultEnumType") + "("
+                    + quoteEnumValue(escapeEnumStringValue(
+                            String.valueOf(prop.vendorExtensions.get("siblingDefault")))) + ")";
+        }
+        // Only an inline enum's reference ({@code ModeEnum.MEDIUM}) is
+        // qualified; a number default such as 1.5 also contains a dot.
+        if (prop.defaultValue != null
+                && prop.isEnum
+                && prop.defaultValue.contains(".")
+                && !prop.defaultValue.startsWith("'")
+                && !prop.defaultValue.startsWith(model.classname)) {
+            prop.defaultValue = model.classname + prop.defaultValue;
+        }
+        /* A bare type: number field is JsonNumber (a Decimal alias). pydantic
+         * does not validate defaults, so a float literal would leave a float in
+         * a Decimal field; build the Decimal from the spec text instead. */
+        if (prop.defaultValue != null
+                && "JsonNumber".equals(prop.dataType)
+                && isNumericLiteral(prop.defaultValue)) {
+            prop.defaultValue = "Decimal(\"" + prop.defaultValue + "\")";
+        }
+    }
+
+    /**
+     * A discriminator default is rendered as a quoted string (the mapping name). On an enum-typed
+     * discriminator that string is a str and mypy rejects it, so the default is the enum member
+     * whose wire value matches. A value no member carries gives no default: the enum cannot hold
+     * it, and the field stays required.
+     *
+     * <p>Kept in the language class, not moved to the shared model generator: its member match
+     * unquotes only a double-quoted value, and a Python string member is single-quoted, so a
+     * string enum discriminator never gets a default today. The shared lookup matches it, which
+     * changes the svix output; that is a defect fix for step 7 of the shared design, not migration.
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(CodegenProperty prop, String literal) {
+        if (!prop.isEnum || !isQuotedLiteral(literal)) {
+            return literal;
+        }
+        final String member = enumMemberNameForWire(
+                prop, literal.substring(1, literal.length() - 1));
+        if (member == null) {
+            return null;
+        }
+        final String enumClass = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
+        return enumClass + "." + member;
+    }
+
+    /**
+     * The discriminator default of one child model: Python keeps its own member lookup above, not
+     * the shared lookup for languages that name an inline enum after its owner.
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(CodegenModel child, CodegenProperty prop, String literal) {
+        return discriminatorDefaultFor(prop, literal);
+    }
+
+    /**
+     * Whether a rendered default is a double-quoted string literal.
+     *
+     * @param value the rendered default
+     * @return true when it starts and ends with a double quote and is at least two characters
+     */
+    private static boolean isQuotedLiteral(String value) {
+        return value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"");
+    }
+
+    /**
+     * The name of the enum member whose wire value is {@code wire}.
+     *
+     * @param prop the enum-typed property
+     * @param wire the wire value, without quotes
+     * @return the member name, or null when no member carries the value
+     */
+    @Nullable
+    private static String enumMemberNameForWire(CodegenProperty prop, String wire) {
+        final Object vars = prop.allowableValues == null
+                ? null
+                : prop.allowableValues.get("enumVars");
+        if (!(vars instanceof List)) {
+            return null;
+        }
+        for (final Object entry : (List<?>) vars) {
+            if (!(entry instanceof Map)) {
+                continue;
+            }
+            final Map<?, ?> member = (Map<?, ?>) entry;
+            final String value = String.valueOf(member.get("value"));
+            final String unquoted = isQuotedLiteral(value)
+                    ? value.substring(1, value.length() - 1)
+                    : value;
+            if (wire.equals(unquoted)) {
+                return String.valueOf(member.get("name"));
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Whether a default value is a plain number literal.
+     *
+     * @param value the rendered default
+     * @return true when it parses as a decimal number
+     */
+    private static boolean isNumericLiteral(String value) {
+        try {
+            new java.math.BigDecimal(value);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    /*
+     * Overrides the base class to resolve Python-specific type
+     * imports ({@code from datetime import datetime}, etc.).
+     * The base class handles this via {@link #buildsFqnModelImports()} and
+     * {@link #getPropertyTypeImportMap()}.
+     */
+
+    /**
+     * Imports the {@code datetime} module into a model whose default builds a date or a
+     * date-time (D225), after the shared pass that turns every import into a model import.
+     */
+    @Override
+    public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
+        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null) {
+                    continue;
+                }
+                if (model.vars == null) {
+                    continue;
+                }
+                for (final CodegenProperty prop : model.vars) {
+                    if (prop.defaultValue != null && prop.defaultValue.contains("datetime.")) {
+                        model.imports.add("import datetime");
+                        break;
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     /** {@inheritDoc} */

@@ -130,8 +130,14 @@ public final class DescriptorTypes {
         return d.modelReference().replace("{package}", modelPackage).replace("{0}", modelName);
     }
 
-    /** True when a union default may wrap a variant of the printed type {@code branchType}. */
+    /**
+     * True when a union default may wrap a variant of the printed type {@code branchType}: any
+     * variant when the descriptor declares no restricting scalars.
+     */
     public static boolean wrapsUnionDefault(ModelDescriptor d, String branchType) {
+        if (d.unionDefaultScalars().isEmpty()) {
+            return true;
+        }
         for (ScalarKind kind : d.unionDefaultScalars()) {
             if (d.scalarText(kind).equals(branchType)) {
                 return true;
