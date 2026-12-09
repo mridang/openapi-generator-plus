@@ -245,6 +245,11 @@ class ModelDescriptorTest {
         assertRejected(javaBuilder().inlineEnumName("Enum"), "inline enum name pattern must contain {0}");
     }
 
+    void aSingleQuotedStringPatternEscapesTheSingleQuoteAndLeavesTheDoubleQuote() {
+        ModelDescriptor d = javaBuilder().stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS).literal(Literal.Kind.STRING, "'{0}'").build();
+        assertEquals("it\\'s \"q\" \\\\ \\n", d.escapeString("it's \"q\" \\ \n"));
+    }
+
     @Test
     void anUndeclaredDefaultFormIsAbsent() {
         org.junit.jupiter.api.Assertions.assertNull(java().defaultForm(ModelDescriptor.DefaultForm.MODEL));
@@ -497,13 +502,12 @@ class ModelDescriptorTest {
     void theNameSetsAreKeptAsDeclared() {
         ModelDescriptor d = javaBuilder()
                 .inheritedMembers(Set.of("hashCode"))
-                .classScopeNames(Set.of("String"))
                 .ownTypeNames(Set.of("ApiClient"))
                 .primitives(Set.of("String"))
                 .numericTypes(Set.of("Integer"))
                 .build();
-        assertEquals(List.of(Set.of("hashCode"), Set.of("String"), Set.of("ApiClient"), Set.of("String"),
-                Set.of("Integer")), List.of(d.inheritedMembers(), d.classScopeNames(), d.ownTypeNames(),
+        assertEquals(List.of(Set.of("hashCode"), Set.of("ApiClient"), Set.of("String"),
+                Set.of("Integer")), List.of(d.inheritedMembers(), d.ownTypeNames(),
                 d.primitives(), d.numericTypes()));
     }
 

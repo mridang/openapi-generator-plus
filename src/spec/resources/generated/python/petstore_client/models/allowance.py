@@ -55,7 +55,7 @@ class AllowanceWeightEnum(float, Enum):
 class AllowanceConfirmedEnum(Enum):
     """Allowance - confirmed"""
 
-    TRUE_ = True
+    TRUE = True
 
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""

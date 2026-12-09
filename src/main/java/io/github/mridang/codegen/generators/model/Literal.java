@@ -51,6 +51,7 @@ public final class Literal {
             case URI:
             case BYTES:
             case BINARY:
+            case PASSWORD:
             case IPV4:
             case IPV6:
                 return Optional.of(Kind.STRING);
@@ -64,6 +65,7 @@ public final class Literal {
             case FLOAT64:
                 return Optional.of(Kind.FLOAT64);
             case DECIMAL:
+            case NUMBER:
                 return Optional.of(Kind.DECIMAL);
             default:
                 return Optional.empty();

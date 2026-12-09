@@ -421,12 +421,20 @@ public final class DecidedModel {
         @Nullable
         private final String discriminatorValue;
         private final String typeText;
+        private final boolean reference;
 
-        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText) {
+        Variant(String name, String wireName, @Nullable String discriminatorValue, String typeText,
+                boolean reference) {
             this.name = name;
             this.wireName = wireName;
             this.discriminatorValue = discriminatorValue;
             this.typeText = typeText;
+            this.reference = reference;
+        }
+
+        /** True when the variant is a reference to a model of the document, so it names a class. */
+        public boolean reference() {
+            return reference;
         }
 
         public String name() {
@@ -471,12 +479,14 @@ public final class DecidedModel {
     private final List<Variant> variants;
     @Nullable
     private final String rawType;
+    @Nullable
+    private final String enumClause;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
             boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
-            List<Variant> variants, @Nullable String rawType) {
+            List<Variant> variants, @Nullable String rawType, @Nullable String enumClause) {
         this.id = Objects.requireNonNull(id, "id");
         this.kind = kind;
         this.typeName = typeName;
@@ -495,6 +505,16 @@ public final class DecidedModel {
         this.members = Collections.unmodifiableList(members);
         this.variants = Collections.unmodifiableList(variants);
         this.rawType = rawType;
+        this.enumClause = enumClause;
+    }
+
+    /**
+     * The base clause of an enum's declaration, from the descriptor's enum clause pattern and the
+     * raw type of its values ({@code str, Enum}); null for an object or a union.
+     */
+    @Nullable
+    public String enumClause() {
+        return enumClause;
     }
 
     /**
@@ -581,7 +601,7 @@ public final class DecidedModel {
     public DecidedModel withFields(List<Field> replaced) {
         return new DecidedModel(id, kind, typeName, fileName, path, form, doc, parent, discriminator,
                 additionalPropertiesType, defaultText, equatable, hashable, imports, new java.util.ArrayList<>(replaced),
-                members, variants, rawType);
+                members, variants, rawType, enumClause);
     }
 
     /** True when a field the model declares itself has its null refused at decode (see {@link Field#guarded()}). */

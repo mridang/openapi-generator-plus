@@ -53,7 +53,7 @@ class PythonModelDescriptorTest {
             new String[] {"string", "date-time", "OffsetDateTime"},
             new String[] {"string", "uuid", "uuid.UUID"},
             new String[] {"string", "uri", "UrlStr"},
-            new String[] {"string", "byte", "bytes"},
+            new String[] {"string", "byte", "Base64Bytes"},
             new String[] {"integer", "int32", "StrictInt"},
             new String[] {"integer", "int64", "StrictInt"},
             new String[] {"number", "float", "LaxFloat"},
@@ -65,6 +65,15 @@ class PythonModelDescriptorTest {
         assertAll(SCALARS.stream().map(row -> () -> assertEquals(row[2],
                 onlyField(primitive(row[0], row[1].isEmpty() ? null : row[1]), true).typeText(),
                 row[0] + " " + row[1])));
+    }
+
+    @Test
+    void onlyAnInt32FieldCarriesTheInt32Bounds() {
+        assertAll(
+                () -> assertEquals(List.of("ge=-2147483648, le=2147483647"),
+                        onlyField(primitive("integer", "int32"), true).annotationLines()),
+                () -> assertEquals(List.of(), onlyField(primitive("integer", "int64"), true).annotationLines()),
+                () -> assertEquals(List.of(), onlyField(primitive("integer", "uint32"), true).annotationLines()));
     }
 
     @Test
@@ -109,7 +118,7 @@ class PythonModelDescriptorTest {
         assertEquals("PetStatus", status.typeName());
         assertEquals("pet_status", status.fileName());
         assertEquals("IN_STOCK", status.members().get(0).name());
-        assertEquals("\"in-stock\"", status.members().get(0).literal());
+        assertEquals("'in-stock'", status.members().get(0).literal());
     }
 
     @Test
@@ -128,7 +137,7 @@ class PythonModelDescriptorTest {
     void theFileIsTheSnakeCaseModuleUnderTheModelsPackage() {
         Map<String, Schema<?>> components = new LinkedHashMap<>();
         components.put("PetOwner", named());
-        assertEquals("{base}/models/pet_owner.py", render(components, "PetOwner").path());
+        assertEquals("{packageName}/models/pet_owner.py", render(components, "PetOwner").path());
     }
 
     @Test
@@ -139,7 +148,7 @@ class PythonModelDescriptorTest {
     @Test
     void aPackagePrivateAliasIsImportedFromTheTypesModule() {
         assertEquals("from shop._types import OffsetDateTime",
-                PythonModelDescriptor.DESCRIPTOR.importsFor("shop").get("OffsetDateTime"));
+                PythonModelDescriptor.DESCRIPTOR.importFor().get("OffsetDateTime").replace("{base}", "shop"));
     }
 
     @Test

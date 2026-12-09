@@ -7,10 +7,14 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ModelFormatRule;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import io.github.mridang.codegen.generators.model.TypeNode.Wire;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -57,7 +61,7 @@ public final class PythonModelDescriptor {
                     "parse_raw", "schema", "schema_json", "update_forward_refs", "validate"))
             // A field named like one of these binds the name in the class scope, so the annotation
             // after it (Optional[int]) fails to type-check; such a field takes a numeric suffix.
-            .classScopeNames(Set.of(
+            .reservedMembers(Set.of(
                     "int", "float", "str", "bool", "bytes", "list", "dict", "date", "datetime",
                     "Decimal", "UUID", "Any", "Optional", "List", "Dict", "Union", "Set"))
             // The typing names the modules import, and the stdlib Decimal: a model of one of these
@@ -106,6 +110,9 @@ public final class PythonModelDescriptor {
             .scalar(ScalarKind.BOOL, "StrictBool")
             .scalar(ScalarKind.INT32, "StrictInt")
             .scalar(ScalarKind.INT64, "StrictInt")
+            .scalar(ScalarKind.NUMBER, "JsonNumber")
+            .scalar(ScalarKind.TIME, "TimeOfDay")
+            .scalar(ScalarKind.DURATION, "ProtobufDuration")
             .scalar(ScalarKind.FLOAT32, "LaxFloat")
             .scalar(ScalarKind.FLOAT64, "LaxFloat")
             .scalar(ScalarKind.DECIMAL, "DecimalStr")
@@ -113,21 +120,49 @@ public final class PythonModelDescriptor {
             .scalar(ScalarKind.DATE_TIME, "OffsetDateTime")
             .scalar(ScalarKind.UUID, "uuid.UUID")
             .scalar(ScalarKind.URI, "UrlStr")
-            .scalar(ScalarKind.BYTES, "bytes")
+            .scalar(ScalarKind.BYTES, "Base64Bytes")
+            .scalar(ScalarKind.BINARY, "bytes")
+            .scalar(ScalarKind.IPV4, "Ipv4Address")
+            .scalar(ScalarKind.IPV6, "Ipv6Address")
+            .scalar(ScalarKind.PASSWORD, "PasswordStr")
             .scalar(ScalarKind.ANY, "object")
             .scalar(ScalarKind.NULL, "None")
+            // A model field of these formats is a kind of its own, so its type is the model-only
+            // alias; an operation parameter keeps the text of its type key (extraType above).
+            .modelFormatScalar("string", "binary", ScalarKind.BINARY)
+            .modelFormatScalar("string", "password", ScalarKind.PASSWORD)
+            .modelFormatScalar("string", "ipv4", ScalarKind.IPV4)
+            .modelFormatScalar("string", "ipv6", ScalarKind.IPV6)
+            // A bare number written as an exact decimal is still a JSON number on the wire.
+            .formatScalar("number", "decimal", ScalarKind.NUMBER)
+            // The runtime resolves a union variant by the name of its type, and knows the operation
+            // spelling of a model-only type: a variant is written as an operation parameter is.
+            .variantScalar(ScalarKind.BYTES, "bytes")
+            .variantScalar(ScalarKind.DATE_TIME, "AwareDatetime")
+            .variantScalar(ScalarKind.TIME, "datetime.time")
+            .variantScalar(ScalarKind.PASSWORD, "StrictStr")
+            .variantScalar(ScalarKind.DECIMAL, "Decimal")
+            .inlineEnumVariantsAsScalars(true)
+            // An object that declares no property and no value type is the bare object type.
+            .freeFormObject("object")
+            .inlineEnumTypeSuffix("Enum")
             .list("List[{0}]")
             .set("Set[{0}]")
             .map("Dict[str, {0}]")
+            // A 32-bit integer field is bounded by pydantic's Field arguments, since StrictInt alone
+            // accepts any Python int.
+            .fieldAnnotation(ScalarKind.INT32, Wire.JSON_NUMBER, "ge=-2147483648, le=2147483647")
             .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
             .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
             .keywords("None", "True", "False")
-            .literal(Literal.Kind.STRING, "\"{0}\"")
+            .literal(Literal.Kind.STRING, "'{0}'")
+            .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
             .literal(Literal.Kind.BOOL, "{0}")
             .literal(Literal.Kind.INT32, "{0}")
             .literal(Literal.Kind.INT64, "{0}")
+            .literal(Literal.Kind.FLOAT32, "{0}")
             .literal(Literal.Kind.FLOAT64, "{0}")
             .literal(Literal.Kind.DECIMAL, "Decimal(\"{0}\")")
             // A date or date-time default is parsed from its text; the module imports datetime for it.
@@ -147,6 +182,8 @@ public final class PythonModelDescriptor {
             // that class, so an element default names a member of it.
             .inlineEnumsNamedByOwner(true)
             .inlineEnumDefaults(true)
+            .enumDefaultIsMember(true)
+            .decidedDefaults(true)
             .generatorContainers(null, null, null, "object")
             .defaultForm(DefaultForm.LIST, "[{0}]")
             .defaultForm(DefaultForm.SET, "{{0}}")
@@ -163,6 +200,15 @@ public final class PythonModelDescriptor {
             // A variant of a discriminated union defaults its tag to its own mapping value, so a
             // caller passing only the other fields does not fail on the missing tag.
             .discriminatorOnVariant(true)
+            // A $ref to an enum that declares a default starts at that member; an array of an inline
+            // enum is a list of the owner's enum class; a default that builds a value is built when
+            // the model is created, because the names it uses are imported after the class body.
+            .refSiblingEnumDefaultIsMember(true)
+            .inlineEnumArrays(true)
+            .lazyDefaults(true)
+            // A default of a union is wrapped in the union class whichever scalar branch it matches.
+            .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
+                    ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.DECIMAL, ScalarKind.NUMBER))
             // Model-only types. A string with format decimal is DecimalStr, which reads only a
             // string and writes plain notation. format: byte (and contentEncoding: base64) carries
             // base64 on the wire: the package's Base64Bytes decodes and encodes it, where plain bytes
@@ -176,8 +222,11 @@ public final class PythonModelDescriptor {
             .modelFormat("date-time", ModelFormatRule.TOKEN, "AwareDatetime", "OffsetDateTime")
             .modelFormat("time", ModelFormatRule.TOKEN, "datetime.time", "TimeOfDay")
             .modelFormat("password", ModelFormatRule.FORMAT, "StrictStr", "PasswordStr")
-            .layout("{base}/models", "{Name}.py")
+            .packageDefault("openapi_client")
+            .layout("{packageName}/models", "{Name}.py")
             .modelImport("from {package}.{file} import {Name}")
+            // A date or date-time default is parsed through the datetime module.
+            .imports(ModelDescriptor.ImportRole.DATE_DEFAULT, List.of("import datetime"))
             .importFor("date", "from datetime import date")
             // Emitted module-qualified (datetime.time, datetime.timedelta), so the module itself is
             // imported: a from-import would bind the bare name and leave datetime.time unresolved.
@@ -205,7 +254,7 @@ public final class PythonModelDescriptor {
             .importFor("Base64Bytes", TYPES_MODULE + "Base64Bytes")
             .importFor("TimeOfDay", TYPES_MODULE + "TimeOfDay")
             .importFor("PasswordStr", TYPES_MODULE + "PasswordStr")
-            .capabilities(ModelDescriptor.Equality.DERIVE, ModelDescriptor.Hashing.HASH_METHOD)
+            .capabilities(Equality.DERIVE, Hashing.HASH_METHOD)
             .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                     ModelDescriptor.UnionForm.UNION_TYPE)
             .build();

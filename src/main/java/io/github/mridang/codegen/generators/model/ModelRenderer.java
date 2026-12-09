@@ -106,17 +106,23 @@ public final class ModelRenderer {
             discriminator = u.discriminator();
             for (int i = 0; i < u.variants().size(); i++) {
                 Model.Variant v = u.variants().get(i);
-                String type = boxedText(typeText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
+                String type = boxedText(variantTypeText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
+                if (descriptor.unionForm() == ModelDescriptor.UnionForm.UNION_TYPE
+                        && variants.stream().anyMatch(earlier -> earlier.typeText().equals(type))) {
+                    // A union of types names a type once; a variant that prints as an earlier one adds nothing.
+                    continue;
+                }
                 printed.add(type);
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
-                        v.discriminatorValue(), type));
+                        v.discriminatorValue(), type, v.type() instanceof TypeNode.Ref));
             }
         }
         String fileName = decisions.fileName(id);
         String rawType = m instanceof EnumModel ? rawTypeText(((EnumModel) m).rawKind()) : null;
         return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form,
                 m.doc(), parent, discriminator, additional, defaultText, decisions.equatable(id),
-                decisions.hashable(id), imports(printed), fields, members, variants, rawType);
+                decisions.hashable(id), imports(printed), fields, members, variants, rawType,
+                m instanceof EnumModel ? descriptor.enumClause(((EnumModel) m).rawKind()) : null);
     }
 
     /** The descriptor's enum raw type text for a raw kind: its own, otherwise the scalar's. */
@@ -147,9 +153,17 @@ public final class ModelRenderer {
         printed.add(type);
         String def = null;
         if (f.defaultValue() != null) {
-            Literal typed = typedLiteral(f.type(), f.defaultValue());
-            def = literal(typed);
-            printed.add(literalPattern(typed.kind()));
+            def = enumMemberDefault(f);
+            if (def == null) {
+                def = temporalDefault(f);
+            }
+            if (def == null) {
+                Literal typed = typedLiteral(f.type(), f.defaultValue());
+                def = literal(typed);
+                printed.add(literalPattern(typed.kind()));
+            } else {
+                printed.add(def);
+            }
         }
         FieldCell cell = descriptor.fieldCell(f.presence());
         String name = decisions.fieldName(owner, index);
@@ -261,6 +275,58 @@ public final class ModelRenderer {
             out = out.replace("{" + e.getKey() + "}", e.getValue());
         }
         return out;
+    }
+
+    /**
+     * The default of a date or date-time field, written with the descriptor's date or date-time
+     * literal pattern when it declares one; null otherwise, or when the text is no date.
+     */
+    @Nullable
+    private String temporalDefault(Model.Field f) {
+        Literal value = f.defaultValue();
+        if (value == null || !(f.type() instanceof TypeNode.Scalar)) {
+            return null;
+        }
+        TypeNode.ScalarKind kind = ((TypeNode.Scalar) f.type()).kind();
+        try {
+            if (kind == TypeNode.ScalarKind.DATE && descriptor.literal(Literal.Kind.DATE) != null) {
+                java.time.LocalDate date = java.time.LocalDate.parse(value.value());
+                return literal(Literal.of(Literal.Kind.DATE, date.toString()));
+            }
+            if (kind == TypeNode.ScalarKind.DATE_TIME && descriptor.literal(Literal.Kind.DATE_TIME) != null) {
+                java.time.OffsetDateTime dateTime = java.time.OffsetDateTime.parse(value.value());
+                return literal(Literal.of(Literal.Kind.DATE_TIME, dateTime.format(
+                        java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"))));
+            }
+        } catch (java.time.format.DateTimeParseException e) {
+            return null;
+        }
+        return null;
+    }
+
+    /**
+     * The default of a field that holds an enum, written as the member of the enum when the
+     * language's enum default is a member and declares the member form; null otherwise.
+     */
+    @Nullable
+    private String enumMemberDefault(Model.Field f) {
+        String form = descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER);
+        Literal value = f.defaultValue();
+        if (form == null || value == null || !descriptor.enumDefaultIsMember() || !(f.type() instanceof TypeNode.Ref)) {
+            return null;
+        }
+        ModelId target = ((TypeNode.Ref) f.type()).target();
+        Model model = graph.models().get(target);
+        if (!(model instanceof EnumModel)) {
+            return null;
+        }
+        List<Model.Member> members = ((EnumModel) model).members();
+        for (int i = 0; i < members.size(); i++) {
+            if (members.get(i).wireValue().equals(value.value())) {
+                return form.replace("{0}", decisions.typeName(target)).replace("{1}", decisions.memberName(target, i));
+            }
+        }
+        return null;
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
@@ -449,6 +515,28 @@ public final class ModelRenderer {
                     .replace(HOLE, typeText(((TypeNode.ListOf) f.type()).item()));
         }
         return boxedText(printed, decisions.boxed(owner, index), owner + " field " + index);
+    }
+
+    /**
+     * The printed type of a union variant. A language whose runtime resolves a variant by the name
+     * of its type declares a text for a scalar kind that differs from the field's
+     * ({@link ModelDescriptor.Builder#variantScalar}); every other node is printed as a field's.
+     */
+    private String variantTypeText(TypeNode t) {
+        if (t instanceof TypeNode.Scalar) {
+            String own = descriptor.variantScalarText(((TypeNode.Scalar) t).kind());
+            if (own != null) {
+                return own;
+            }
+        } else if (t instanceof TypeNode.ListOf) {
+            TypeNode.ListOf list = (TypeNode.ListOf) t;
+            String pattern = list.unique() && descriptor.setPattern() != null
+                    ? descriptor.setPattern() : descriptor.listPattern();
+            return pattern.replace(HOLE, variantTypeText(list.item()));
+        } else if (t instanceof TypeNode.MapOf && !((TypeNode.MapOf) t).freeForm()) {
+            return descriptor.mapPattern().replace(HOLE, variantTypeText(((TypeNode.MapOf) t).value()));
+        }
+        return typeText(t);
     }
 
     /** The printed type of a type node, without any presence cell. */

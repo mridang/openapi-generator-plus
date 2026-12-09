@@ -68,6 +68,8 @@ public final class ModelDescriptor {
         SET_PROPERTY,
         /** A property that is a map. */
         MAP_PROPERTY,
+        /** A property whose default is built from a date or a date-time form. */
+        DATE_DEFAULT,
         /** An enum model, and an object model with an inline enum property. */
         ENUM_MODEL,
         /** A model that is a oneOf or an anyOf union. */
@@ -481,6 +483,10 @@ public final class ModelDescriptor {
     private final Map<Literal.Kind, String> enumRawTypes;
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
+    private final boolean refSiblingEnumDefaultIsMember;
+    private final boolean lazyDefaults;
+    private final boolean decidedDefaults;
+    private final boolean inlineEnumArrays;
     private final boolean typedEnumLiterals;
     private final boolean enumValuesQuotedByTemplate;
     @Nullable
@@ -498,7 +504,6 @@ public final class ModelDescriptor {
     private final EnumForm enumForm;
     private final UnionForm unionForm;
     private final Set<String> inheritedMembers;
-    private final Set<String> classScopeNames;
     private final Set<String> ownTypeNames;
     private final String nullLiteral;
     private final String trueLiteral;
@@ -510,6 +515,9 @@ public final class ModelDescriptor {
     private final Map<String, String> modelFormatTypes;
     private final Map<String, ModelFormatRule> modelFormatRules;
     private final Map<String, TypeNode.ScalarKind> formatScalars;
+    private final Map<String, TypeNode.ScalarKind> modelFormatScalars;
+    private final Map<TypeNode.ScalarKind, String> variantScalars;
+    private final boolean inlineEnumVariantsAsScalars;
     @Nullable
     private final String uniqueItemsField;
     private final boolean requiredArgumentsFirst;
@@ -646,6 +654,10 @@ public final class ModelDescriptor {
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
+        this.refSiblingEnumDefaultIsMember = b.refSiblingEnumDefaultIsMember;
+        this.lazyDefaults = b.lazyDefaults;
+        this.decidedDefaults = b.decidedDefaults;
+        this.inlineEnumArrays = b.inlineEnumArrays;
         this.typedEnumLiterals = b.typedEnumLiterals;
         this.enumValuesQuotedByTemplate = b.enumValuesQuotedByTemplate;
         this.zeroFloat = b.zeroFloat;
@@ -662,7 +674,6 @@ public final class ModelDescriptor {
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
         this.inheritedMembers = Collections.unmodifiableSet(new HashSet<>(b.inheritedMembers));
-        this.classScopeNames = Collections.unmodifiableSet(new HashSet<>(b.classScopeNames));
         this.ownTypeNames = Collections.unmodifiableSet(new HashSet<>(b.ownTypeNames));
         this.nullLiteral = b.nullLiteral;
         this.trueLiteral = b.trueLiteral;
@@ -674,6 +685,9 @@ public final class ModelDescriptor {
         this.modelFormatTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.modelFormatTypes));
         this.modelFormatRules = Collections.unmodifiableMap(new HashMap<>(b.modelFormatRules));
         this.formatScalars = Collections.unmodifiableMap(new HashMap<>(b.formatScalars));
+        this.modelFormatScalars = Collections.unmodifiableMap(new HashMap<>(b.modelFormatScalars));
+        this.variantScalars = Collections.unmodifiableMap(new java.util.EnumMap<>(b.variantScalars));
+        this.inlineEnumVariantsAsScalars = b.inlineEnumVariantsAsScalars;
         this.uniqueItemsField = b.uniqueItemsField;
         this.requiredArgumentsFirst = b.requiredArgumentsFirst;
         this.rawEnumDefaults = b.rawEnumDefaults;
@@ -1516,6 +1530,33 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when a default written beside a {@code $ref} to an enum (the reference has no default of
+     * its own) is the member of that enum the default names.
+     */
+    public boolean refSiblingEnumDefaultIsMember() {
+        return refSiblingEnumDefaultIsMember;
+    }
+
+    /**
+     * True when the field default the model template prints is the one the shared generator decided
+     * (a scalar or an enum member), which replaces the default the base class builds; a container, a
+     * model or a union default is still the base class's.
+     */
+    public boolean decidedDefaults() {
+        return decidedDefaults;
+    }
+
+    /** True when a default that builds a value (a container, a union, a date) is built when the model is created, because the names it uses are imported after the class body. */
+    public boolean lazyDefaults() {
+        return lazyDefaults;
+    }
+
+    /** True when an array of an inline enum is typed as a list (or set) of the model's enum class and is no enum itself, and a property that is an enum is marked to be declared as its own enum class. */
+    public boolean inlineEnumArrays() {
+        return inlineEnumArrays;
+    }
+
+    /**
      * True when a 64-bit integer enum member is written with the {@code INT64} literal pattern
      * ({@code 1L}); false when the member is the bare number.
      */
@@ -1686,23 +1727,15 @@ public final class ModelDescriptor {
     }
 
     /**
-     * The members a model inherits from the language's base type, plus any name its class body uses
-     * as a type: a field of one of these names is escaped like a reserved word, and its wire name is
-     * kept by the field's own mapping.
+     * The member names a model class inherits from its base class (pydantic's deprecated methods),
+     * plus names its body uses as a type: a field of one of these names is escaped like a reserved
+     * word, the wire name kept.
      */
     public Set<String> inheritedMembers() {
         return inheritedMembers;
     }
 
-    /**
-     * The names a model's class scope binds for its annotations (a field named {@code int} would hide
-     * the type of every annotation after it): a field of one of these names takes a numeric suffix.
-     */
-    public Set<String> classScopeNames() {
-        return classScopeNames;
-    }
-
-    /** The type names the language's SDK declares itself; a model of one of these names takes a suffix. */
+    /** The type names the language's SDK declares, which a model of the same name must not take. */
     public Set<String> ownTypeNames() {
         return ownTypeNames;
     }
@@ -1712,19 +1745,19 @@ public final class ModelDescriptor {
         return nullLiteral;
     }
 
-    /** The true literal. */
+    /** The true literal of the language. */
     public String trueLiteral() {
         return trueLiteral;
     }
 
-    /** The false literal. */
+    /** The false literal of the language. */
     public String falseLiteral() {
         return falseLiteral;
     }
 
     /**
-     * The statement that imports a model into another file, with {@code {package}}, {@code {file}}
-     * and {@code {Name}} as placeholders, or the empty string when the language imports by name.
+     * The pattern of a model import statement ({@code {package}}, {@code {file}}, {@code {Name}}),
+     * or empty when the language keeps the generator's own import.
      */
     public String modelImport() {
         return modelImport;
@@ -1759,17 +1792,17 @@ public final class ModelDescriptor {
         return modelFormatTypes.keySet();
     }
 
-    /** The type text an operation prints for a model format, which a model field replaces. */
+    /** The type text operations keep for {@code format}. */
     public String modelFormatSource(String format) {
         return Objects.requireNonNull(modelFormatSources.get(format), "no model format " + format);
     }
 
-    /** The type text a model field of a model format prints. */
+    /** The type text a model field of {@code format} takes. */
     public String modelFormatType(String format) {
         return Objects.requireNonNull(modelFormatTypes.get(format), "no model format " + format);
     }
 
-    /** How a model format replaces the operation's text. */
+    /** How {@code format}'s model type replaces the operation type. */
     public ModelFormatRule modelFormatRule(String format) {
         return Objects.requireNonNull(modelFormatRules.get(format), "no model format " + format);
     }
@@ -1782,6 +1815,30 @@ public final class ModelDescriptor {
     @Nullable
     public TypeNode.ScalarKind formatScalar(String typeKey, @Nullable String format) {
         return format == null ? null : formatScalars.get(typeKey + "/" + format);
+    }
+
+    /**
+     * The scalar kind the shared model resolver gives a schema of {@code typeKey} with {@code format},
+     * or null when the format keeps the kind its type gives it. Only a model reads it: an operation
+     * parameter of the same format keeps the text of its type key.
+     */
+    @Nullable
+    public String variantScalarText(TypeNode.ScalarKind kind) {
+        return variantScalars.get(kind);
+    }
+
+    /**
+     * True when an inline enum that is a member of a union is written as the scalar of its values,
+     * because the language's runtime resolves a variant by the name of its type and the union's file
+     * declares no class for it.
+     */
+    public boolean inlineEnumVariantsAsScalars() {
+        return inlineEnumVariantsAsScalars;
+    }
+
+    @Nullable
+    public TypeNode.ScalarKind modelFormatScalar(@Nullable String typeKey, @Nullable String format) {
+        return format == null || typeKey == null ? null : modelFormatScalars.get(typeKey + "/" + format);
     }
 
     /**
@@ -1998,6 +2055,10 @@ public final class ModelDescriptor {
         private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
+        private boolean refSiblingEnumDefaultIsMember;
+        private boolean lazyDefaults;
+        private boolean decidedDefaults;
+        private boolean inlineEnumArrays;
         private boolean typedEnumLiterals;
         private boolean enumValuesQuotedByTemplate;
         @Nullable
@@ -2016,7 +2077,6 @@ public final class ModelDescriptor {
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
         private final Set<String> inheritedMembers = new HashSet<>();
-        private final Set<String> classScopeNames = new HashSet<>();
         private final Set<String> ownTypeNames = new HashSet<>();
         private String nullLiteral = "null";
         private String trueLiteral = "true";
@@ -2028,6 +2088,9 @@ public final class ModelDescriptor {
         private final Map<String, String> modelFormatTypes = new LinkedHashMap<>();
         private final Map<String, ModelFormatRule> modelFormatRules = new HashMap<>();
         private final Map<String, TypeNode.ScalarKind> formatScalars = new HashMap<>();
+        private final Map<String, TypeNode.ScalarKind> modelFormatScalars = new HashMap<>();
+        private final Map<TypeNode.ScalarKind, String> variantScalars = new java.util.EnumMap<>(TypeNode.ScalarKind.class);
+        private boolean inlineEnumVariantsAsScalars;
         @Nullable
         private String uniqueItemsField;
         private boolean requiredArgumentsFirst;
@@ -2615,6 +2678,26 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder inlineEnumArrays(boolean value) {
+            this.inlineEnumArrays = value;
+            return this;
+        }
+
+        public Builder lazyDefaults(boolean value) {
+            this.lazyDefaults = value;
+            return this;
+        }
+
+        public Builder decidedDefaults(boolean value) {
+            this.decidedDefaults = value;
+            return this;
+        }
+
+        public Builder refSiblingEnumDefaultIsMember(boolean value) {
+            this.refSiblingEnumDefaultIsMember = value;
+            return this;
+        }
+
         public Builder enumDefaultIsMember(boolean value) {
             this.enumDefaultIsMember = value;
             return this;
@@ -2689,26 +2772,11 @@ public final class ModelDescriptor {
             return this;
         }
 
-        public Builder forms(ObjectForm object, EnumForm enumeration, UnionForm union) {
-            this.objectForm = object;
-            this.enumForm = enumeration;
-            this.unionForm = union;
-            return this;
-        }
-
-        /** Declares the members a model inherits; a field of one of these names is escaped. */
         public Builder inheritedMembers(Set<String> names) {
             inheritedMembers.addAll(names);
             return this;
         }
 
-        /** Declares the names a model's class scope binds; a field of one of these names takes a suffix. */
-        public Builder classScopeNames(Set<String> names) {
-            classScopeNames.addAll(names);
-            return this;
-        }
-
-        /** Declares the type names the SDK declares itself; a model of one of these names takes a suffix. */
         public Builder ownTypeNames(Set<String> names) {
             ownTypeNames.addAll(names);
             return this;
@@ -2722,7 +2790,6 @@ public final class ModelDescriptor {
             return this;
         }
 
-        /** Declares the statement that imports a model ({@code {package}}, {@code {file}}, {@code {Name}}). */
         public Builder modelImport(String pattern) {
             this.modelImport = pattern;
             return this;
@@ -2746,9 +2813,36 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder forms(ObjectForm object, EnumForm enumeration, UnionForm union) {
+            this.objectForm = object;
+            this.enumForm = enumeration;
+            this.unionForm = union;
+            return this;
+        }
+
         /** Declares that a schema of {@code typeKey} with {@code format} is a {@code kind}. */
         public Builder formatScalar(String typeKey, String format, TypeNode.ScalarKind kind) {
             formatScalars.put(typeKey + "/" + format, kind);
+            return this;
+        }
+
+        /** Declares that a model field of {@code typeKey} with {@code format} is a {@code kind}; operations keep their text. */
+        public Builder modelFormatScalar(String typeKey, String format, TypeNode.ScalarKind kind) {
+            modelFormatScalars.put(typeKey + "/" + format, kind);
+            return this;
+        }
+
+        /**
+         * Declares the text a union variant of scalar {@code kind} prints, when it differs from the
+         * text of a field of that kind (the runtime resolves a variant by its type name).
+         */
+        public Builder variantScalar(TypeNode.ScalarKind kind, String text) {
+            variantScalars.put(kind, text);
+            return this;
+        }
+
+        public Builder inlineEnumVariantsAsScalars(boolean value) {
+            this.inlineEnumVariantsAsScalars = value;
             return this;
         }
 
@@ -2909,6 +3003,10 @@ public final class ModelDescriptor {
                     requireAnyHole(e.getValue(), "default form " + e.getKey());
                 }
             }
+            requireHole(enumClause, "enum clause");
+            if (!modelImport.isEmpty() && !modelImport.contains("{Name}")) {
+                throw new IllegalStateException(language + ": model import pattern must contain {Name}");
+        }
             if (uniqueItemsField != null) {
                 requireHole(uniqueItemsField, "unique items field");
             }

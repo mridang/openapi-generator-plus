@@ -39,6 +39,8 @@ public abstract class TypeNode {
         IPV4,
         /** An IPv6 address ({@code format: ipv6}); optional, see {@link #optional()}. */
         IPV6,
+        /** A password ({@code format: password}); a language that declares no text writes its {@code STRING}. */
+        PASSWORD,
         /**
          * A free-form object ({@code type: object} with no properties); a language that declares no
          * text writes its {@code ANY}.
@@ -61,6 +63,7 @@ public abstract class TypeNode {
                 case DURATION:
                 case IPV4:
                 case IPV6:
+                case PASSWORD:
                     return STRING;
                 case BINARY:
                     return BYTES;

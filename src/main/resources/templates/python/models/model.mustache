@@ -9,23 +9,23 @@ from enum import Enum
 {{! An integer-backed enum mixes in `int` (not `str`) so its members compare
     and serialize as JSON numbers; pydantic/json then emit `1` rather than the
     quoted `"1"` that `str, Enum` would produce. String enums keep `str`. }}
-class {{classname}}({{{vendorExtensions.enumBaseClause}}}):
+{{#vendorExtensions.decided}}
+class {{typeName}}({{{enumClause}}}):
     """
     {{#description}}{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{/description}}{{^description}}{{{classname}}}{{/description}}
     """
 
-    {{#allowableValues}}
-    {{#enumVars}}
-    {{#enumDescription}}
+    {{#members}}
+    {{#doc}}
     #: {{#lambda.docCommentLine}}{{#lambda.rstText}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rstText}}{{/lambda.docCommentLine}}
-    {{/enumDescription}}
-    {{{name}}} = {{{value}}}
-    {{/enumVars}}
-    {{/allowableValues}}
+    {{/doc}}
+    {{{name}}} = {{{literal}}}
+    {{/members}}
 
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""
         return str(self.value)
+{{/vendorExtensions.decided}}
 {{/isEnum}}
 {{^isEnum}}
 {{#vendorExtensions.isTuple}}
@@ -79,12 +79,12 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
     # `get_discriminator_value` in `ObjectSerializer._deserialize_composed`,
     # which gives us the same explicit-error guarantee as the native form
     # without needing a template-level overhaul of the child models.
-    actual_instance: Optional[Union[{{#oneOf}}{{{.}}}{{^-last}}, {{/-last}}{{/oneOf}}]] = None
+    actual_instance: Optional[Union[{{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}]] = None
     # Declared-order tuple (NOT a set): the serializer trials these candidate
     # schemas in order and the model validators promise "first declared
     # variant wins". A set literal would iterate in hash order and break that
     # contract, so we preserve the oneOf declaration order here.
-    one_of_schemas: ClassVar[Tuple[str, ...]] = ( {{#oneOf}}'{{.}}', {{/oneOf}})
+    one_of_schemas: ClassVar[Tuple[str, ...]] = ( {{#vendorExtensions.decided.variants}}'{{{typeText}}}', {{/vendorExtensions.decided.variants}})
 
     # Pydantic default mode (lenient) is kept here. strict=True was tried
     # for Gap S but it rejects legitimate JSON-to-Python coercions like
@@ -201,31 +201,22 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         # the other 11 SDKs all resolve it to the first declared variant, so
         # Python matches that behaviour for cross-SDK parity. The no-match
         # case is still an error.
-        {{#composedSchemas.oneOf}}
-        {{#isContainer}}
+        {{#vendorExtensions.decided.variants}}
+        {{#reference}}
+        if isinstance(v, {{{typeText}}}):
+            return v
+        error_messages.append(f'Error! Input type `{type(v)}` is not `{{{typeText}}}`')
+        {{/reference}}
+        {{^reference}}
         try:
-            TypeAdapter({{{dataType}}}).validate_python(v)
+            TypeAdapter({{{typeText}}}).validate_python(v)
             return v
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
-        {{/isContainer}}
-        {{^isContainer}}
-        {{#isPrimitiveType}}
-        try:
-            TypeAdapter({{{dataType}}}).validate_python(v)
-            return v
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
-        {{/isPrimitiveType}}
-        {{^isPrimitiveType}}
-        if isinstance(v, {{{dataType}}}):
-            return v
-        error_messages.append(f'Error! Input type `{type(v)}` is not `{{{dataType}}}`')
-        {{/isPrimitiveType}}
-        {{/isContainer}}
-        {{/composedSchemas.oneOf}}
+        {{/reference}}
+        {{/vendorExtensions.decided.variants}}
         raise ValueError(
-            'No match found when setting `actual_instance` in {{{classname}}} with oneOf schemas: {{#oneOf}}{{{.}}}{{^-last}}, {{/-last}}{{/oneOf}}. Details: '
+            'No match found when setting `actual_instance` in {{{classname}}} with oneOf schemas: {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}. Details: '
             + ', '.join(error_messages)
         )
 {{/discriminator}}
@@ -262,7 +253,7 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{/externalDocumentation}}
     """
 
-    actual_instance: Optional[Union[{{#anyOf}}{{{.}}}{{^-last}}, {{/-last}}{{/anyOf}}]] = None
+    actual_instance: Optional[Union[{{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}]] = None
     # Retain-all (lossless) semantics: an anyOf payload may satisfy MORE than
     # one variant at once (the schema is documented as matching one variant,
     # another, OR BOTH). `matched_instances` holds EVERY variant the payload
@@ -270,12 +261,12 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
     # never silently dropped. `actual_instance` keeps pointing at the first
     # match for backward compatibility with single-variant callers and the
     # ObjectSerializer `hasattr(obj, 'actual_instance')` dispatch.
-    matched_instances: List[Union[{{#anyOf}}{{{.}}}{{^-last}}, {{/-last}}{{/anyOf}}]] = Field(default_factory=list)
+    matched_instances: List[Union[{{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}]] = Field(default_factory=list)
     # Declared-order tuple (NOT a set): the serializer trials these candidate
     # schemas in order so retained variants follow the declared order. A set
     # literal would iterate in hash order and make variant resolution
     # non-deterministic.
-    any_of_schemas: ClassVar[Tuple[str, ...]] = ( {{#anyOf}}'{{.}}', {{/anyOf}})
+    any_of_schemas: ClassVar[Tuple[str, ...]] = ( {{#vendorExtensions.decided.variants}}'{{{typeText}}}', {{/vendorExtensions.decided.variants}})
 
     # Pydantic default mode (lenient) is kept here. strict=True was tried
     # for Gap S but it rejects legitimate JSON-to-Python coercions like
@@ -339,23 +330,23 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
         if v is None:
             return v
         match = 0
-        {{#composedSchemas.anyOf}}
-        {{#isModel}}
-        if isinstance(v, {{{dataType}}}):
+        {{#vendorExtensions.decided.variants}}
+        {{#reference}}
+        if isinstance(v, {{{typeText}}}):
             match += 1
-        {{/isModel}}
-        {{^isModel}}
+        {{/reference}}
+        {{^reference}}
         {{! A scalar or container member is a typing alias that isinstance cannot check. }}
         try:
-            TypeAdapter({{{dataType}}}).validate_python(v, strict=True)
+            TypeAdapter({{{typeText}}}).validate_python(v, strict=True)
             match += 1
         except ValidationError:
             pass
-        {{/isModel}}
-        {{/composedSchemas.anyOf}}
+        {{/reference}}
+        {{/vendorExtensions.decided.variants}}
         if match == 0:
             raise ValueError(
-                'No match found when setting `actual_instance` in {{{classname}}} with anyOf schemas: {{#anyOf}}{{{.}}}{{^-last}}, {{/-last}}{{/anyOf}}'
+                'No match found when setting `actual_instance` in {{{classname}}} with anyOf schemas: {{#vendorExtensions.decided.variants}}{{{typeText}}}{{^-last}}, {{/-last}}{{/vendorExtensions.decided.variants}}'
             )
         return v
 
@@ -435,21 +426,21 @@ if TYPE_CHECKING:
 {{#vendorExtensions.enumClass}}
 
 
-class {{classname}}{{enumName}}({{{vendorExtensions.enumBaseClause}}}):
+{{#vendorExtensions.decidedEnum}}
+class {{typeName}}({{{enumClause}}}):
     """{{classname}} - {{{vendorExtensions.wireLiteralDouble}}}"""
 
-    {{#allowableValues}}
-    {{#enumVars}}
-    {{#enumDescription}}
+    {{#members}}
+    {{#doc}}
     #: {{#lambda.docCommentLine}}{{#lambda.rstText}}{{#lambda.unescapeDocComment}}{{{.}}}{{/lambda.unescapeDocComment}}{{/lambda.rstText}}{{/lambda.docCommentLine}}
-    {{/enumDescription}}
-    {{{name}}} = {{{value}}}
-    {{/enumVars}}
-    {{/allowableValues}}
+    {{/doc}}
+    {{{name}}} = {{{literal}}}
+    {{/members}}
 
     def __str__(self) -> str:
         """The wire value, so interpolating a member gives the text the server sees."""
         return str(self.value)
+{{/vendorExtensions.decidedEnum}}
 {{/vendorExtensions.enumClass}}
 {{/vars}}
 {{/hasEnums}}
@@ -484,18 +475,18 @@ class {{classname}}({{#parent}}{{{.}}}{{/parent}}{{^parent}}ApiModel{{/parent}})
 {{/deprecated}}
 {{#required}}
 {{#isEnum}}
-    {{name}}: {{#isNullable}}Optional[{{/isNullable}}{{classname}}{{enumName}}{{#isNullable}}]{{/isNullable}} = Field(alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+    {{name}}: {{{vendorExtensions.decided.typeText}}} = Field(alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{^isEnum}}
-    {{name}}: {{#isNullable}}Optional[{{/isNullable}}{{{dataType}}}{{#isNullable}}]{{/isNullable}} = Field(alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#isInteger}}{{^isArray}}{{^isMap}}, ge=-2147483648, le=2147483647{{/isMap}}{{/isArray}}{{/isInteger}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+    {{name}}: {{{vendorExtensions.decided.typeText}}} = Field(alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#defaultValue}}, default={{{.}}}{{/defaultValue}}{{#vendorExtensions.decided.annotationLines}}, {{{.}}}{{/vendorExtensions.decided.annotationLines}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{/required}}
 {{^required}}
 {{#isEnum}}
-    {{name}}: Optional[{{classname}}{{enumName}}] = Field(default={{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}None{{/defaultValue}}, alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+    {{name}}: {{{vendorExtensions.decided.typeText}}} = Field(default={{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}None{{/defaultValue}}, alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{^isEnum}}
-    {{name}}: Optional[{{{dataType}}}] = Field({{#defaultValue}}{{#isEnumRef}}default_factory=lambda: {{{.}}}{{/isEnumRef}}{{^isEnumRef}}{{#vendorExtensions.defaultFactory}}default_factory=lambda: {{{defaultValue}}}{{/vendorExtensions.defaultFactory}}{{^vendorExtensions.defaultFactory}}default={{{.}}}{{/vendorExtensions.defaultFactory}}{{/isEnumRef}}{{/defaultValue}}{{^defaultValue}}default=None{{/defaultValue}}, alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#isInteger}}{{^isArray}}{{^isMap}}, ge=-2147483648, le=2147483647{{/isMap}}{{/isArray}}{{/isInteger}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
+    {{name}}: {{{vendorExtensions.decided.typeText}}} = Field({{#defaultValue}}{{#isEnumRef}}default_factory=lambda: {{{.}}}{{/isEnumRef}}{{^isEnumRef}}{{#vendorExtensions.defaultFactory}}default_factory=lambda: {{{defaultValue}}}{{/vendorExtensions.defaultFactory}}{{^vendorExtensions.defaultFactory}}default={{{.}}}{{/vendorExtensions.defaultFactory}}{{/isEnumRef}}{{/defaultValue}}{{^defaultValue}}default=None{{/defaultValue}}, alias='{{{vendorExtensions.wireLiteral}}}'{{#description}}, description="{{{.}}}"{{/description}}{{#isReadOnly}}, json_schema_extra={"readOnly": True{{#isWriteOnly}}, "writeOnly": True{{/isWriteOnly}}}{{/isReadOnly}}{{^isReadOnly}}{{#isWriteOnly}}, json_schema_extra={"writeOnly": True}{{/isWriteOnly}}{{/isReadOnly}}{{#vendorExtensions.decided.annotationLines}}, {{{.}}}{{/vendorExtensions.decided.annotationLines}}{{#deprecated}}, deprecated="field '{{{name}}}' on {{classname}} is deprecated"{{/deprecated}})
 {{/isEnum}}
 {{/required}}
 {{/vars}}

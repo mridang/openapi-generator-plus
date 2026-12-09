@@ -1366,6 +1366,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The stock generator writes no file for a schema whose name is a type key (a schema named
+     * {@code DateTime}) when the mapped type (the language's date-time text) has an import mapping,
+     * for it takes the schema as a type to replace by an external one. A schema the document
+     * declares is a model of its own, so such an import mapping is dropped; the language still
+     * resolves the import of the type text through its own import table.
+     */
+    private void generateModelsNamedLikeTypeKeys(final OpenAPI openAPI) {
+        if (openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
+            return;
+        }
+        for (final String name : openAPI.getComponents().getSchemas().keySet()) {
+            final String mapped = typeMapping.get(name);
+            if (mapped != null && importMapping.containsKey(mapped)) {
+                importMapping.remove(mapped);
+            }
+        }
+    }
+
+    /**
      * Processes the parsed OpenAPI document after it is loaded.
      * Detects all security scheme types, registers supporting
      * files for auth, generates per-scheme authenticator
@@ -1376,6 +1395,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public void processOpenAPI(OpenAPI openAPI) {
         super.processOpenAPI(openAPI);
         generating = true;
+        generateModelsNamedLikeTypeKeys(openAPI);
         resolveServerUrls(openAPI);
         // Before any normalisation rule synthesises a oneOf: the warning is about
         // the spec as written, not about the unions the generator adds itself.
@@ -2826,7 +2846,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     private String mappedSchemaType(Schema schema) {
         final ModelDescriptor descriptor = modelDescriptor();
         if (descriptor != null && isDecimalNumber(schema)) {
-            return descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
+            final TypeNode.ScalarKind declared = descriptor.formatScalar("number", "decimal");
+            return descriptor.scalarText(declared != null ? declared : TypeNode.ScalarKind.DECIMAL);
         }
         if (descriptor != null && descriptor.referencesNameTheModel() && schema != null && schema.get$ref() != null) {
             return toModelName(ModelUtils.getSimpleRef(schema.get$ref()));
@@ -3109,7 +3130,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return literalOf(descriptor, Literal.Kind.INT32, descriptor.groupDigits(value.toString()));
         }
         if (ModelUtils.isBooleanSchema(unaliased)) {
-            return literalOf(descriptor, Literal.Kind.BOOL, value.toString());
+            return literalOf(descriptor, Literal.Kind.BOOL,
+                    Boolean.parseBoolean(value.toString()) ? getTrueLiteral() : getFalseLiteral());
         }
         return null;
     }
@@ -5194,6 +5216,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * A language whose string type is not the generator's plain {@code String} (pydantic's
+     * {@code StrictStr}) is not recognised as a string by the upstream matcher, which then compares
+     * the raw default with the quoted enum values and finds no member. The default is quoted as an
+     * enum value is, so the member it names is found.
+     */
+    @Override
+    protected String getEnumDefaultValue(String defaultValue, String dataType) {
+        final String matched = super.getEnumDefaultValue(defaultValue, dataType);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (matched.equals(defaultValue) && !isQuotedLiteral(defaultValue) && descriptor != null && dataType != null
+                && dataType.equals(descriptor.scalarText(TypeNode.ScalarKind.STRING))) {
+            return toEnumValue(defaultValue, "String");
+        }
+        return matched;
+    }
+
+    /**
      * Fixes a property's default value when the base class has set it to a
      * Java-style enum reference (e.g. {@code "StatusEnum.Placed"}). The default
      * implementation strips the prefix, lowercases the remaining value, and
@@ -5210,6 +5249,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
         final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.refSiblingEnumDefaultIsMember() && prop.defaultValue == null
+                && Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
+                && prop.vendorExtensions.get("siblingDefaultEnumType") != null) {
+            prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
+                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumType")),
+                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumVar")));
+        }
         if (descriptor != null && descriptor.rawEnumDefaults()
                 && !descriptor.enumDefaultIsMember()
                 && prop.isEnum
@@ -5551,7 +5597,83 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             applyModelFormats(descriptor, property);
             markDescriptorProperty(model, property, descriptor);
         }
+        if (descriptor != null) {
+            if (descriptor.inlineEnumArrays()) {
+                typeInlineEnumArray(descriptor, model, property);
+            }
+            if (descriptor.lazyDefaults() && buildsDefaultValue(descriptor, property)) {
+                property.vendorExtensions.put("defaultFactory", true);
+            }
+            if (writesNull(property)) {
+                model.vendorExtensions.put("hasRequiredNullable", true);
+            }
+        }
     }
+
+    /**
+     * Marks an enum property for its own enum class and, for an array of an inline enum, types the
+     * array as a list (or set) of the model's enum class, which is no enum itself, so its field is
+     * the container one.
+     */
+    private void typeInlineEnumArray(
+            final ModelDescriptor descriptor, final CodegenModel model, final CodegenProperty property) {
+        if (!property.isEnum) {
+            return;
+        }
+        property.vendorExtensions.put("enumClass", true);
+        model.hasEnums = true;
+        final CodegenProperty items = property.items;
+        if (!property.isContainer || items == null || items.allowableValues == null
+                || property.enumName == null) {
+            return;
+        }
+        if (property.allowableValues == null) {
+            property.allowableValues = items.allowableValues;
+        }
+        property.isEnum = false;
+        items.isEnum = false;
+        final String setPattern = descriptor.setPattern();
+        final boolean unique = setPattern != null && property.dataType != null
+                && property.dataType.startsWith(setPattern.substring(0, setPattern.indexOf("{0}")));
+        final String outerPattern = unique && setPattern != null ? setPattern : descriptor.listPattern();
+        property.dataType = inlineEnumArrayType(
+                property,
+                model.classname + property.enumName,
+                t -> ModelDescriptor.fill(outerPattern, t),
+                t -> ModelDescriptor.fill(descriptor.listPattern(), t));
+    }
+
+    /** Whether a property's default builds a value: a container, a union or a date. */
+    private static boolean buildsDefaultValue(final ModelDescriptor descriptor, final CodegenProperty property) {
+        if (property.defaultValue == null) {
+            return false;
+        }
+        if (Boolean.TRUE.equals(property.vendorExtensions.get("containerDefault"))
+                || Boolean.TRUE.equals(property.vendorExtensions.get("unionDefault"))) {
+            return true;
+        }
+        return buildsDateDefault(descriptor, property);
+    }
+
+    /** Whether a property's default is written with the descriptor's date or date-time form. */
+    private static boolean buildsDateDefault(final ModelDescriptor descriptor, final CodegenProperty property) {
+        if (property.defaultValue == null) {
+            return false;
+        }
+        final List<String> patterns = new ArrayList<>();
+        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE));
+        patterns.add(descriptor.defaultForm(ModelDescriptor.DefaultForm.DATE_TIME));
+        patterns.add(descriptor.literal(Literal.Kind.DATE));
+        patterns.add(descriptor.literal(Literal.Kind.DATE_TIME));
+        for (final String pattern : patterns) {
+            if (pattern != null && pattern.contains("{0}") && !pattern.startsWith("{0}")
+                    && property.defaultValue.startsWith(pattern.substring(0, pattern.indexOf("{0}")))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 
     /**
      * Spells a model field of a format the descriptor gives a model-only type with that type, by the
@@ -5983,9 +6105,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (descriptor == null) {
             return Set.of();
         }
-        final Set<String> names = new HashSet<>(descriptor.reservedMembers());
-        names.addAll(descriptor.classScopeNames());
-        return names;
+        return new HashSet<>(descriptor.reservedMembers());
     }
 
     /** Resolves the identifiers of one model's properties, unique without regard to case. */
@@ -14321,6 +14441,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     continue;
                 }
                 model.vendorExtensions.put("decided", view);
+                final ModelId owner = ModelId.of(model.name);
                 final Map<String, DecidedModel.Field> byWire = new HashMap<>();
                 for (final DecidedModel.Field field : view.fields()) {
                     byWire.putIfAbsent(field.wireName(), field);
@@ -14351,6 +14472,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                         final DecidedModel.Field field = byWire.get(prop.baseName);
                         if (field != null) {
                             prop.vendorExtensions.put("decided", field);
+                            if (descriptor.decidedDefaults() && field.defaultText() != null) {
+                                prop.defaultValue = field.defaultText();
+                            }
+                            final DecidedModel inlineEnum = inlineEnumOf(decided, owner, prop.baseName);
+                            if (inlineEnum != null) {
+                                prop.vendorExtensions.put("decidedEnum", inlineEnum);
+                            }
                         }
                     }
                 }
@@ -14385,6 +14513,51 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     final Schema<?> target = components.get(ModelUtils.getSimpleRef(member.get$ref()));
                     if (target != null) {
                         composedVariantNames(components, target, names, depth + 1);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The decided enum an inline enum property of {@code owner} is: the enum at the property's
+     * location, or, for an array of an inline enum, at the location of its item (one {@code Item}
+     * per nesting level). Null when the property is no inline enum.
+     */
+    @Nullable
+    private static DecidedModel inlineEnumOf(
+            final Map<ModelId, DecidedModel> decided, final ModelId owner, final String wireName) {
+        String location = wireName;
+        for (int depth = 0; depth < 8; depth++) {
+            final DecidedModel candidate = decided.get(ModelId.inline(owner, location));
+            if (candidate != null && candidate.kind() == DecidedModel.Kind.ENUM) {
+                return candidate;
+            }
+            location = location + "Item";
+        }
+        return null;
+    }
+
+    /**
+     * Imports the module a date or date-time default is parsed through (the descriptor's
+     * {@code DATE_DEFAULT} imports) into a model that has such a default, after the pass that turns
+     * every import into a model import.
+     */
+    private void importDateDefaultModules(final Map<String, ModelsMap> models) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || descriptor.imports(ModelDescriptor.ImportRole.DATE_DEFAULT).isEmpty()) {
+            return;
+        }
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                if (model == null || model.vars == null) {
+                    continue;
+                }
+                for (final CodegenProperty prop : model.vars) {
+                    if (buildsDateDefault(descriptor, prop)) {
+                        model.imports.addAll(descriptor.imports(ModelDescriptor.ImportRole.DATE_DEFAULT));
+                        break;
                     }
                 }
             }
@@ -14553,6 +14726,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
         overlaySpelledDefaults(result);
+        importDateDefaultModules(result);
         final ModelDescriptor unionDescriptor = modelDescriptor();
         if (unionDescriptor != null && unionDescriptor.parentForm() == ModelDescriptor.ParentForm.UNION) {
             for (final ModelsMap modelsMap : result.values()) {
