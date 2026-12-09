@@ -2646,14 +2646,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         if ("password".equals(property.dataFormat)) {
             property.vendorExtensions.put("isPasswordFormat", true);
         }
-        // 2.3 — revert `uri-reference` / `uri-template` back to plain `string`;
-        // only `format: uri` retains the branded URI alias.
-        keepStringForUriSubformats(property, "string");
-        // 2.4 — `format: email` becomes a branded Email alias.
-        if ("email".equals(property.dataFormat)) {
-            property.dataType = "Email";
-            property.datatypeWithEnum = "Email";
-        }
         // 2.5 — `type: number` (no numeric format or `format: decimal`) and
         // `type: string, format: decimal` become decimal.js's `Decimal`. The
         // `number` schema type defaults to the `number` JS primitive at

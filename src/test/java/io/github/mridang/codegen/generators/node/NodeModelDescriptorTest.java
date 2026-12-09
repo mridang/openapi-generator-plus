@@ -215,10 +215,8 @@ class NodeModelDescriptorTest {
         assertEquals("{ a: 1 }", d.defaultLiteral(DefaultForm.MAP,
                 d.defaultLiteral(DefaultForm.MAP_ENTRY, "a", "1")));
         assertEquals("new Shape(3)", d.defaultLiteral(DefaultForm.UNION, "Shape", "3"));
-        assertEquals("new Date('2024-01-02T03:04:05.000+00:00')", d.defaultLiteral(
-                DefaultForm.DATE_TIME, "2024-01-02T03:04:05.000+00:00"));
-        assertEquals("uuuu-MM-dd'T'HH:mm:ss.SSSxxx", d.dateTimeWire());
-        assertEquals(null, d.defaultLiteral(DefaultForm.DECIMAL_ELEMENT, "1.5"));
+        assertEquals("new Date('2024-01-02T03:04:05.000+00:00')", d.literal(Literal.Kind.DATE_TIME)
+                .replace("{0}", "2024-01-02T03:04:05.000+00:00"));
     }
 
     @Test
@@ -270,7 +268,7 @@ class NodeModelDescriptorTest {
 
     @Test
     void aUnionDefaultWrapsAnyBranchAndADiscriminatorDefaultStaysTheLiteral() {
-        org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.unionDefaultWrapsAll());
+        org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.unionDefaultScalars().isEmpty());
         org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.discriminatorDefaultIsLiteral());
         assertEquals("'{0}'", NodeModelDescriptor.DESCRIPTOR.defaultForm(DefaultForm.DISCRIMINATOR));
     }

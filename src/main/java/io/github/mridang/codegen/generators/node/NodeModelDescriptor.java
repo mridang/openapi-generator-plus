@@ -90,6 +90,8 @@ public final class NodeModelDescriptor {
             // A free-form object (no properties, no typed additional properties) is `object`.
             .freeFormObject("object")
             .format("email", "Email")
+            // A model field of `format: email` is the branded Email type.
+            .modelFormat("email", ModelDescriptor.ModelFormatRule.FORMAT, "string", "Email")
             .scalar(ScalarKind.TIME, "Temporal.PlainTime")
             .scalar(ScalarKind.DURATION, "Temporal.Duration")
             .container(Container.LIST, "Array", null)
@@ -116,7 +118,6 @@ public final class NodeModelDescriptor {
             .defaultForm(DefaultForm.NULL, "null")
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
             .defaultForm(DefaultForm.UNION, "new {0}({1})")
-            .unionDefaultWrapsAll(true)
             // A discriminator default is the single-quoted wire value; an enum-typed one is turned
             // into the member of its own enum afterwards.
             .discriminatorDefaultIsLiteral(true)
@@ -124,8 +125,7 @@ public final class NodeModelDescriptor {
             // A date is a plain string; a date-time is a Date parsed from RFC 3339 text with
             // milliseconds and a numeric offset.
             .defaultForm(DefaultForm.DATE, "'{0}'")
-            .defaultForm(DefaultForm.DATE_TIME, "new Date('{0}')")
-            .dateTimeWire("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")
+            .literal(Literal.Kind.DATE_TIME, "new Date('{0}')")
             // A model default is built through its constructor from the fields it sets.
             .defaultForm(DefaultForm.MODEL, "new {0}({ {1} })")
             .defaultForm(DefaultForm.MODEL_EMPTY, "new {0}()")

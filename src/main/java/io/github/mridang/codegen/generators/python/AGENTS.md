@@ -11,11 +11,33 @@ This generator emits a Python client package: pydantic v2 models, an `async` ope
 - Spec classes: [src/spec/java/io/github/mridang/codegen/spec/python/](../../../../../../../../spec/java/io/github/mridang/codegen/spec/python/) (`PythonSpec` shared config, `PythonClientSpec`, `PythonFormattingSpec`, `PythonLintingSpec`, `PythonTypeCheckSpec`, `PythonReservedWordsSpec`)
 - Golden: [src/spec/resources/generated/python/](../../../../../../../../spec/resources/generated/python/) (never hand-edit; regenerate)
 
+## Model descriptor
+
+The shared model generator makes the model decisions for Python. `BetterPythonCodegen` calls `useModelDescriptor(PythonModelDescriptor.DESCRIPTOR)`, and the shared hooks in `AbstractBetterCodegen` read the descriptor. Add a model decision to the descriptor, not to `BetterPythonCodegen`. If the descriptor cannot say it, add a general field to `ModelDescriptor` with a test, and keep the Python class free of the override.
+
+These decisions read the descriptor:
+
+- Names: field, enum member and file casing, reserved words, the `_` suffix and `n` digit prefix, the `BaseModel` members, the class-scope names and the SDK's own type names.
+- Types: the type mappings, primitives, numeric types, scalar texts, the `List`, `Set` and `Dict` patterns, and the model import line.
+- Defaults: `None`, `True` and `False`, the string, decimal, date and date-time literals, and the list, set, map, model, union and enum-member default forms.
+- Enums: the raw type per enum kind and the base clause (`str, Enum`) that the model template prints through `enumBaseClause`.
+- Model-only types: `DecimalStr`, `Base64Bytes`, `OffsetDateTime`, `TimeOfDay` and `PasswordStr`, each with its replacement rule. The uri-reference guard and the declared order of union variants are shared too.
+- Variants of a discriminated union carry their tag as a default.
+
+These decisions stay in `BetterPythonCodegen`, with the reason:
+
+- `discriminatorDefaultFor`: it matches an enum member only by a double-quoted wire value, and a Python string member is single-quoted. So a string-enum tag gets no default today. The shared lookup matches it and changes the svix output. That is a defect fix for a later step, not part of a byte-identical migration.
+- `toDefaultValue`, `toContainerDefaultValue` and `fixEnumDefaultValue`: they branch on Python schema shapes (a `datetime.` prefix, a decimal list, a nullable default) that the shared default forms do not cover yet.
+- `postProcessModelProperty`: it keeps the `default_factory` flag (D225) and the explicit-null serializer flag (S5, D222). Both are template wiring and not a type or name decision.
+- `typeInlineEnumArray`, `postProcessAllModels`, `toModelName` and `quoteEnumValue`: inline enum arrays, the recursive and union bookkeeping, the model-name collision rule and single-quoted enum values still depend on Python-only state.
+- Nullability, derives, boxing and the union form beyond the variant order: not migrated in this step.
+
 ## Layout
 
 | Path (under `templates/python/` unless noted) | What lives there | Edit this to change |
 |---|---|---|
-| `BetterPythonCodegen.java` | type mapping, reserved words, enum and default rendering, formatter commands, supporting-file list | a Python type, a default literal, escaping, the ruff formatter step |
+| `PythonModelDescriptor.java` | the model decisions as data: names, casing, reserved words, type mappings, scalar and container patterns, literals, default spellings, enum base clauses, model imports, model-only format types, the variant tag rule | a Python type, a default literal, escaping, a model-only type |
+| `BetterPythonCodegen.java` | the model decisions that are not data yet (see Model descriptor below), formatter commands, supporting-file list, operation code | the ruff formatter step, operation rendering |
 | `models/model.mustache` | one pydantic `BaseModel` per schema, oneOf/anyOf `RootModel` wrappers, discriminator maps | model fields, constraints, composed schemas |
 | `_types.mustache`, `_duration.mustache` | package-qualified `Annotated` aliases (`OffsetDateTime`, `JsonNumber`, `LaxFloat`, `UrlStr`, `ProtobufDuration`, `PasswordStr`, `Int*`) | the wire form or validation of a scalar format |
 | `object_serializer.mustache` | JSON parse, serialize, deserialize, `stringify`, strict leaf checks | decode strictness, depth cap, base64, date and uuid forms |

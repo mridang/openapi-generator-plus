@@ -220,7 +220,13 @@ class NamePipelineTest {
     }
 
     @Test
-    void escapeAppliesTheDescriptorRule() {
+    void escapeReservedAppliesThePrefixRule() {
+        ModelDescriptor prefixed = ModelFixtures.javaBuilder().escape(ModelDescriptor.EscapeRule.PREFIX, "r#").build();
+        assertEquals("r#type", NamePipeline.escapeReserved("type", prefixed));
+    }
+
+    @Test
+    void escapeReservedAppliesTheSuffixRule() {
         assertEquals("class_", NamePipeline.escapeReserved("class", JAVA));
     }
 
