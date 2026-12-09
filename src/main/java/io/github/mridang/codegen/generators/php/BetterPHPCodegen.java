@@ -144,12 +144,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return "spec";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
     /** The PHP model names and identifier rules, declared as data (see {@link PhpModelDescriptor}). */
     @Override
     protected ModelDescriptor modelDescriptor() {
@@ -1281,12 +1275,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getSourceFolder() {
         return "src";
     }
@@ -1396,26 +1384,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".php");
-    }
-
-    /**
-     * An enum-typed discriminator default is the backed enum case with the mapping's wire value,
-     * because a string does not satisfy the enum parameter type.
-     */
-    @Nullable
-    @Override
-    protected String discriminatorDefaultFor(
-            final CodegenModel child, final CodegenProperty prop, final String literal) {
-        if (!prop.isEnum && !prop.isEnumRef) {
-            return literal;
-        }
-        final String member = enumMemberForQuotedLiteral(prop, literal);
-        if (member == null) {
-            return null;
-        }
-        /* An inline enum is named after its owning model, as the property type is. */
-        final String enumType = prop.isEnumRef ? prop.dataType : child.classname + prop.enumName;
-        return enumType + "::" + member;
     }
 
     /**
@@ -2081,68 +2049,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             return wire;
         }
         return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")) {
-            // Fix enum defaults: "StatusEnum.PLACED" → "OrderStatusEnum::PLACED"
-            final String[] parts = prop.defaultValue.split("\\s*\\.\\s*", 2);
-            if (parts.length == 2) {
-                prop.defaultValue = model.classname + parts[0] + "::" + parts[1];
-            }
-        }
-    }
-
-    /**
-     * Enables Gap K so polymorphic subtypes auto-emit their
-     * discriminator field on serialization. The PHP model template
-     * honours {@code defaultValue} on required constructor
-     * parameters via {@code string ${{name}} = 'mapped',}, so the
-     * caller can omit the discriminator when constructing a subtype.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /**
-     * Returns a single-quoted PHP string literal for the
-     * discriminator default value, matching PHP's idiomatic
-     * convention for non-interpolated string constants.
-     */
-    @Override
-    protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "'" + mappingName + "'";
-    }
-
-    /**
-     * Sort vars so properties carrying a default value (including
-     * the auto-injected discriminator default from Gap K) come
-     * last. PHP forbids non-defaulted parameters after defaulted
-     * parameters in a function signature (deprecated since 8.0,
-     * error in 9.0).
-     */
-    @Override
-    protected boolean sortVarsByDefaultValue() {
-        return true;
-    }
-
-    /**
-     * Move the discriminator property out of {@code requiredVars}
-     * and into {@code optionalVars} after defaulting. PHP's
-     * constructor template iterates {@code requiredVars} first
-     * then {@code optionalVars}, and a defaulted parameter
-     * (the discriminator) cannot precede a non-defaulted required
-     * parameter (other required fields) in the same parameter list.
-     * Demotion guarantees the discriminator is rendered after all
-     * non-defaulted required params, satisfying PHP's signature
-     * ordering rule.
-     */
-    @Override
-    protected boolean demotesDiscriminatorFromRequiredVars() {
-        return true;
     }
 
     /**

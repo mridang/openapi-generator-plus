@@ -210,4 +210,25 @@ class PhpModelDescriptorTest {
         assertEquals("bool", io.github.mridang.codegen.generators.DescriptorTypes.enumRawType(PHP,
                 io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
     }
+
+    @Test
+    void fieldsWithADefaultComeLast() {
+        assertEquals(ModelDescriptor.FieldOrder.DEFAULT_VALUE_LAST, PHP.fieldOrder());
+    }
+
+    @Test
+    void aSubtypeCarriesAnOptionalDiscriminatorDefault() {
+        assertEquals(java.util.List.of(true, true),
+                java.util.List.of(PHP.discriminatorOnVariant(), PHP.discriminatorDefaultOptional()));
+    }
+
+    @Test
+    void aDiscriminatorDefaultIsSingleQuoted() {
+        assertEquals("'dog'", form(ModelDescriptor.DefaultForm.DISCRIMINATOR, "dog"));
+    }
+
+    @Test
+    void anInlineEnumIsNamedByItsOwner() {
+        assertEquals(true, PHP.inlineEnumsNamedByOwner());
+    }
 }

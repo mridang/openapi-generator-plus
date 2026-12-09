@@ -21,8 +21,9 @@ import java.util.Set;
  * ({@code $this}), the type names PHP refuses as a class name in any letter case and the prefix that
  * frees them, the clean-up rules of a type name, the scalar, extra and collection type texts the
  * openapi-generator type registrations are derived from ({@code DescriptorTypes}), the type
- * declarations (bare collections, fully qualified model references), the enum raw types and the
- * default forms. The container patterns, field cells, literals and layout are declared for the
+ * declarations (bare collections, fully qualified model references), the enum raw types, the
+ * default forms, the field order, the discriminator on a variant and the naming of inline enums.
+ * The container patterns, field cells, literals and layout are declared for the
  * shared pipeline ({@code SharedModelGenerator}), which the PHP model templates do not read yet.
  */
 public final class PhpModelDescriptor {
@@ -102,6 +103,16 @@ public final class PhpModelDescriptor {
                 .defaultForm(DefaultForm.UNION, "new {0}([{1}])")
                 .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT64))
                 .inlineEnumDefaults(true)
+                /* A discriminator default is a single-quoted string. */
+                .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
+                /* PHP forbids a parameter without a default after one with a default (deprecated in
+                 * 8.0), so fields with a default come last; each subtype carries its mapping value as
+                 * the discriminator default, which is then an optional parameter. */
+                .fieldOrder(ModelDescriptor.FieldOrder.DEFAULT_VALUE_LAST)
+                .discriminator(true, true)
+                /* An inline enum is its own class file, named after its owning model
+                 * (OrderStatusEnum), so its default and its discriminator default name it so. */
+                .inlineEnumsNamedByOwner(true)
                 .list("\\Ds\\Vector<{0}>")
                 .map("\\Ds\\Map<string, {0}>")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))

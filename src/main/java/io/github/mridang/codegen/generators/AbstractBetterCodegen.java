@@ -2946,6 +2946,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the type name, {@code datatypeWithEnum} unless a language names it otherwise
      */
     protected String inlineEnumType(final CodegenProperty items) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.inlineEnumsNamedByOwner()) {
+            return currentModelClassname() + items.datatypeWithEnum;
+        }
         return items.datatypeWithEnum;
     }
 
@@ -4425,6 +4429,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param model the enclosing model (provides {@code classname})
      */
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.inlineEnumsNamedByOwner()) {
+            // The base sets an enum REFERENCE ("StatusEnum.PLACED"); an inline enum is named after
+            // its owner, so the member is written as the descriptor's member of OrderStatusEnum.
+            if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")) {
+                final String[] parts = prop.defaultValue.split("\\s*\\.\\s*", 2);
+                if (parts.length == 2) {
+                    prop.defaultValue = DescriptorTypes.fill(
+                            Objects.requireNonNull(descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER)),
+                            model.classname + parts[0], parts[1]);
+                }
+            }
+            return;
+        }
         if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
                 && !isNonStringEnum(prop)) {
             final String varName = prop.defaultValue.substring(
@@ -6383,7 +6401,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Default is {@code false}.
      */
     protected boolean sortVarsByDefaultValue() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.fieldOrder() == ModelDescriptor.FieldOrder.DEFAULT_VALUE_LAST;
     }
 
     // =========================================================================
@@ -12694,7 +12713,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * is {@code false}.
      */
     protected boolean setsDiscriminatorDefaultOnChildren() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.discriminatorOnVariant();
     }
 
     /**
@@ -12707,7 +12727,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * similar languages.
      */
     protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "\"" + mappingName + "\"";
+        final String pattern = defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR);
+        return pattern != null ? DescriptorTypes.fill(pattern, mappingName) : "\"" + mappingName + "\"";
     }
 
     /**
@@ -12750,7 +12771,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String discriminatorDefaultFor(CodegenModel child, CodegenProperty prop, String literal) {
-        return discriminatorDefaultFor(prop, literal);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || !descriptor.inlineEnumsNamedByOwner()) {
+            return discriminatorDefaultFor(prop, literal);
+        }
+        // An enum-typed discriminator defaults to the member with the mapping's wire value, because
+        // a string does not satisfy the enum parameter type.
+        if (!prop.isEnum && !prop.isEnumRef) {
+            return literal;
+        }
+        final String member = enumMemberForQuotedLiteral(prop, literal);
+        if (member == null) {
+            return null;
+        }
+        // An inline enum is named after its owning model, as the property type is.
+        final String enumType = prop.isEnumRef ? prop.dataType : child.classname + prop.enumName;
+        return DescriptorTypes.fill(Objects.requireNonNull(descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER)), enumType, member);
     }
 
     /** Whether a rendered literal is a string in double or single quotes. */
@@ -12806,7 +12842,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * signature.
      */
     protected boolean demotesDiscriminatorFromRequiredVars() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.discriminatorDefaultOptional();
     }
 
     /**
