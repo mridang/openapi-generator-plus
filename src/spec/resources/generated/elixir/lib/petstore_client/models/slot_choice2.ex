@@ -19,7 +19,7 @@ defmodule PetstoreClient.Models.SlotChoice2 do
   def openapi_any_of do
     [
       "SlotChoice",
-      "map()"
+      "%{String.t() => any()}"
     ]
   end
 

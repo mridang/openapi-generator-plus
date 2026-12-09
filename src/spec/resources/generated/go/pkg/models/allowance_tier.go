@@ -19,7 +19,7 @@ import (
 type AllowanceTier struct {
 	Level  *int32             `json:"level,omitempty"`
 	Name   *string            `json:"name,omitempty"`
-	Meta   *any               `json:"meta,omitempty"`
+	Meta   *MapStringany      `json:"meta,omitempty"`
 	Serial *int64             `json:"serial,omitempty"`
 	Note   *string            `json:"note,omitempty"`
 	Tags   *[]string          `json:"tags,omitempty"`
@@ -79,7 +79,7 @@ func (o AllowanceTier) WithoutName() AllowanceTier {
 }
 
 // WithMeta returns a copy of the model with Meta replaced; the receiver is unchanged.
-func (o AllowanceTier) WithMeta(value any) AllowanceTier {
+func (o AllowanceTier) WithMeta(value MapStringany) AllowanceTier {
 	o.Meta = &value
 	return o
 }

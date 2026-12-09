@@ -50,7 +50,8 @@ public struct Order: Codable, Sendable, Equatable, Hashable {
   /// Creates a new Order instance.
   public init(
     id: Int64? = nil, petId: Int64? = nil, quantity: Int? = nil, trackingId: UUID? = nil,
-    shipDate: Date? = nil, status: OrderStatusEnum? = OrderStatusEnum(rawValue: "placed"),
+    shipDate: Date? = nil,
+    status: OrderStatusEnum? = OrderStatusEnum(rawValue: OrderStatusEnum.placed),
     complete: Bool? = nil
   ) {
     self.id = id
@@ -97,7 +98,7 @@ public struct Order: Codable, Sendable, Equatable, Hashable {
     self.status =
       container.contains(.status)
       ? try container.decodeIfPresent(OrderStatusEnum.self, forKey: .status)
-      : OrderStatusEnum(rawValue: "placed")
+      : OrderStatusEnum(rawValue: OrderStatusEnum.placed)
     self.complete = try container.decodeIfPresent(Bool.self, forKey: .complete)
   }
 

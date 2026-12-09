@@ -41,7 +41,7 @@ module Petstore::Client
       OPENAPI_TYPES = {
         level: 'Integer',
         name: 'String',
-        meta: 'Object',
+        meta: 'Hash<String, Object>',
         serial: 'Integer',
         note: 'String',
         tags: 'Array<String>',

@@ -158,7 +158,7 @@ module Petstore::Client
       attribute :ship_date, Types::Any.optional.meta(omittable: true)
       # Order Status
       # @example approved
-      attribute :status, Types::Any.optional.meta(omittable: true).default('placed')
+      attribute :status, Types::Any.optional.meta(omittable: true).default(OrderStatusEnum::PLACED)
       attribute :complete, Types::Any.optional.meta(omittable: true)
     end
   end

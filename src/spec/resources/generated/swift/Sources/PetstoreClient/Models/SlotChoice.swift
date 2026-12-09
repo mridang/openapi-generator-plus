@@ -13,15 +13,15 @@ import Foundation
 public struct SlotChoice: Codable, @unchecked Sendable {
   private let _value: Any
 
-  /// Wraps a `NumberChoice` as this union's value, so a request body can be
-  /// built in code and not only decoded from JSON.
-  public init(_ value: NumberChoice) {
-    self._value = value
-  }
-
   /// Wraps a `TextChoice` as this union's value, so a request body can be
   /// built in code and not only decoded from JSON.
   public init(_ value: TextChoice) {
+    self._value = value
+  }
+
+  /// Wraps a `NumberChoice` as this union's value, so a request body can be
+  /// built in code and not only decoded from JSON.
+  public init(_ value: NumberChoice) {
     self._value = value
   }
 

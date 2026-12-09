@@ -17,7 +17,7 @@ class AllowanceTier {
 
   final String? name;
 
-  final Object? meta;
+  final Map<String, Object>? meta;
 
   final int? serial;
 
@@ -45,7 +45,9 @@ class AllowanceTier {
 
         name: json['name'] as String?,
 
-        meta: json['meta'] as Object?,
+        meta: json['meta'] != null
+            ? Map<String, Object>.fromJson(json['meta'] as Map<String, dynamic>)
+            : null,
 
         serial: readInt64OrNull(json['serial']),
 
@@ -72,7 +74,7 @@ class AllowanceTier {
       json['name'] = name;
     }
     if (meta != null) {
-      json['meta'] = meta;
+      json['meta'] = meta?.toJson();
     }
     if (serial != null) {
       json['serial'] = serial;
@@ -106,7 +108,7 @@ class AllowanceTier {
     return AllowanceTier(
       level: copyField<int>(level, this.level),
       name: copyField<String>(name, this.name),
-      meta: copyField<Object>(meta, this.meta),
+      meta: copyField<Map<String, Object>>(meta, this.meta),
       serial: copyField<int>(serial, this.serial),
       note: copyField<String>(note, this.note),
       tags: copyField<List<String>>(tags, this.tags),

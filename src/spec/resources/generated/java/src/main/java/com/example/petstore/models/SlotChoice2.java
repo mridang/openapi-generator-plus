@@ -11,6 +11,7 @@
 package com.example.petstore.models;
 
 import com.fasterxml.jackson.annotation.JsonValue;
+import java.util.Map;
 import javax.annotation.Nullable;
 
 /** SlotChoice2. */
@@ -25,7 +26,7 @@ public class SlotChoice2 {
       ANY_OF_SCHEMAS =
           java.util.List.of(
               new com.fasterxml.jackson.core.type.TypeReference<SlotChoice>() {},
-              new com.fasterxml.jackson.core.type.TypeReference<Object>() {});
+              new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
 
   private static final java.util.List<Class<?>> ANY_OF_CLASSES =
       ANY_OF_SCHEMAS.stream()
@@ -157,37 +158,14 @@ public class SlotChoice2 {
   }
 
   /**
-   * Wraps a {@code Object} as this union.
+   * Wraps a {@code Map<String, Object>} as this union.
    *
-   * @param value the {@code Object} variant
+   * @param value the {@code Map<String, Object>} variant
    * @return the union holding {@code value}
    */
-  public static SlotChoice2 ofObject(Object value) {
+  public static SlotChoice2 ofMapOfStringObject(Map<String, Object> value) {
     Object variant = value;
     return new SlotChoice2(variant);
-  }
-
-  /**
-   * Tells whether this union retained a {@code Object}.
-   *
-   * @return {@code true} when a retained variant is a {@code Object}
-   */
-  public boolean isObject() {
-    return matchedInstances.stream().anyMatch(instance -> instance != null);
-  }
-
-  /**
-   * Returns the first retained variant that is a {@code Object}.
-   *
-   * @return the variant, or empty when no retained variant is a {@code Object}
-   */
-  public java.util.Optional<Object> asObject() {
-    for (Object instance : matchedInstances) {
-      if (instance != null) {
-        return java.util.Optional.of(instance);
-      }
-    }
-    return java.util.Optional.empty();
   }
 
   /* Value equality on the retained variants, in order, so two unions decoded

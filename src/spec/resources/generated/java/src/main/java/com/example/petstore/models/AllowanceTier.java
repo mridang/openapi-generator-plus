@@ -32,7 +32,7 @@ public class AllowanceTier {
   /** The {@code meta} property. */
   @JsonProperty("meta")
   @Nullable
-  public final Object meta;
+  public final Map<String, Object> meta;
 
   /** The {@code serial} property. */
   @JsonProperty("serial")
@@ -66,7 +66,10 @@ public class AllowanceTier {
     builder.requireNullableProperties();
     this.level = builder.level;
     this.name = builder.name;
-    this.meta = builder.meta;
+    this.meta =
+        builder.meta == null
+            ? null
+            : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(builder.meta));
     this.serial = builder.serial;
     this.note = builder.note;
     this.tags =
@@ -117,7 +120,7 @@ public class AllowanceTier {
   public static final class Builder {
     @Nullable private Integer level;
     @Nullable private String name;
-    @Nullable private Object meta;
+    @Nullable private Map<String, Object> meta;
     @Nullable private Long serial;
     @Nullable private String note;
     @Nullable private List<String> tags;
@@ -156,8 +159,11 @@ public class AllowanceTier {
      * @return this builder
      */
     @JsonProperty("meta")
-    public Builder meta(@Nullable Object meta) {
-      this.meta = meta;
+    public Builder meta(@Nullable Map<String, Object> meta) {
+      this.meta =
+          meta == null
+              ? null
+              : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(meta));
       return this;
     }
 

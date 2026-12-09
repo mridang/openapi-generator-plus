@@ -14,7 +14,7 @@ public struct NullableContainers: Codable, Sendable, Equatable, Hashable {
   public let labels: [String: String]?
   public let tags: [String]?
   public let aliases: [String: String]?
-  public let counters: [String: Int64]
+  public let counters: [String: Int]
 
   enum CodingKeys: String, CodingKey, CaseIterable {
     case labels = "labels"
@@ -25,7 +25,7 @@ public struct NullableContainers: Codable, Sendable, Equatable, Hashable {
 
   /// Creates a new NullableContainers instance.
   public init(
-    labels: [String: String]?, counters: [String: Int64] = [:], tags: [String]? = nil,
+    labels: [String: String]?, counters: [String: Int] = [:], tags: [String]? = nil,
     aliases: [String: String]? = nil
   ) {
     self.labels = labels
@@ -38,7 +38,7 @@ public struct NullableContainers: Codable, Sendable, Equatable, Hashable {
   /// property left out keeps its value; to clear an optional property pass
   /// `.some(nil)`, since a bare `nil` also means "keep".
   public func copy(
-    labels: [String: String]?? = nil, counters: [String: Int64]? = nil, tags: [String]?? = .none,
+    labels: [String: String]?? = nil, counters: [String: Int]? = nil, tags: [String]?? = .none,
     aliases: [String: String]?? = .none
   ) -> NullableContainers {
     return NullableContainers(
@@ -65,7 +65,7 @@ public struct NullableContainers: Codable, Sendable, Equatable, Hashable {
        one) is filled with that default when the key is absent. */
     self.counters =
       container.contains(.counters)
-      ? try container.decode([String: Int64].self, forKey: .counters)
+      ? try container.decode([String: Int].self, forKey: .counters)
       : [:]
   }
 

@@ -11,7 +11,7 @@ module Petstore::Client::Models
     def with: (**untyped) -> AllowanceTier
     attr_reader level: Integer?
     attr_reader name: String?
-    attr_reader meta: untyped?
+    attr_reader meta: Hash[String, untyped]?
     attr_reader serial: Integer?
     attr_reader note: String?
     attr_reader tags: Array[String]?

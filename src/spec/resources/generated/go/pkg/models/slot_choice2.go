@@ -56,25 +56,25 @@ func (o SlotChoice2) IsSlotChoice() bool {
 	return ok
 }
 
-// NewAnySlotChoice2 builds the union from a any variant.
-func NewAnySlotChoice2(value any) SlotChoice2 {
+// NewMapStringanySlotChoice2 builds the union from a MapStringany variant.
+func NewMapStringanySlotChoice2(value MapStringany) SlotChoice2 {
 	return SlotChoice2{matchedInstances: []any{value}}
 }
 
-// AsAny returns the first retained any variant, and false when the union holds none.
-func (o SlotChoice2) AsAny() (any, bool) {
+// AsMapStringany returns the first retained MapStringany variant, and false when the union holds none.
+func (o SlotChoice2) AsMapStringany() (MapStringany, bool) {
 	for _, instance := range o.matchedInstances {
-		if value, ok := instance.(any); ok {
+		if value, ok := instance.(MapStringany); ok {
 			return value, true
 		}
 	}
-	var none any
+	var none MapStringany
 	return none, false
 }
 
-// IsAny reports whether the union holds a any variant.
-func (o SlotChoice2) IsAny() bool {
-	_, ok := o.AsAny()
+// IsMapStringany reports whether the union holds a MapStringany variant.
+func (o SlotChoice2) IsMapStringany() bool {
+	_, ok := o.AsMapStringany()
 	return ok
 }
 
@@ -87,7 +87,7 @@ func (o SlotChoice2) IsAny() bool {
 func (o SlotChoice2) MarshalJSON() ([]byte, error) {
 	for _, instance := range o.matchedInstances {
 		switch instance.(type) {
-		case SlotChoice, any:
+		case SlotChoice, MapStringany:
 		default:
 			return nil, fmt.Errorf("%T is not a variant of SlotChoice2", instance)
 		}
@@ -121,9 +121,9 @@ func (o *SlotChoice2) UnmarshalJSON(data []byte) error {
 	if err := unmarshalValue(data, &slotChoice); err == nil {
 		matched = append(matched, slotChoice)
 	}
-	var anyValue any
-	if err := unmarshalValue(data, &anyValue); err == nil {
-		matched = append(matched, anyValue)
+	var mapStringany MapStringany
+	if err := unmarshalValue(data, &mapStringany); err == nil {
+		matched = append(matched, mapStringany)
 	}
 	if len(matched) == 0 {
 		return fmt.Errorf("data does not match any anyOf schemas for SlotChoice2")

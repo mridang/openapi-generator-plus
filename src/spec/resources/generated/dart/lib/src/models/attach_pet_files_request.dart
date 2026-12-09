@@ -9,6 +9,8 @@
 
 import 'dart:typed_data';
 
+import 'package:collection/collection.dart';
+
 import '../object_serializer.dart';
 
 /// AttachPetFilesRequest is a model class generated from the OpenAPI schema.
@@ -80,7 +82,7 @@ class AttachPetFilesRequest {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     return other is AttachPetFilesRequest &&
-        file == other.file &&
+        const DeepCollectionEquality().equals(file, other.file) &&
         caption == other.caption;
   }
 
@@ -90,7 +92,8 @@ class AttachPetFilesRequest {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([file, caption]);
+  int get hashCode =>
+      Object.hashAll([const DeepCollectionEquality().hash(file), caption]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.

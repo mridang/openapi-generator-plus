@@ -87,7 +87,7 @@ func (o ReadingInlineLevel) IsInt64() bool {
 func (o ReadingInlineLevel) MarshalJSON() ([]byte, error) {
 	for _, instance := range o.matchedInstances {
 		switch instance.(type) {
-		case int64, string:
+		case string, int64:
 		default:
 			return nil, fmt.Errorf("%T is not a variant of ReadingInlineLevel", instance)
 		}

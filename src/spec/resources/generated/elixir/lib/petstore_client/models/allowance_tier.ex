@@ -17,7 +17,7 @@ defmodule PetstoreClient.Models.AllowanceTier do
   @type t :: %__MODULE__{
           level: integer() | nil,
           name: String.t() | nil,
-          meta: map() | nil,
+          meta: %{String.t() => any()} | nil,
           serial: integer() | nil,
           note: String.t() | nil,
           tags: [String.t()] | nil,
@@ -116,7 +116,7 @@ defmodule PetstoreClient.Models.AllowanceTier do
     %{
       level: "integer()",
       name: "String.t()",
-      meta: "map()",
+      meta: "%{String.t() => any()}",
       serial: "integer()",
       note: "String.t()",
       tags: "[String.t()]",

@@ -150,7 +150,7 @@ class Defaults {
     ],
     this.amounts,
     this.measure = const DefaultsMeasure.int(7),
-    this.readings = const <ReadingLevel>[ReadingLevel.string('high')],
+    this.readings = const <ReadingLevel>[ReadingLevel.String('high')],
   });
 
   /// Creates a [Defaults] from a JSON map.
@@ -324,7 +324,7 @@ class Defaults {
                       (Object? e) => ReadingLevel.fromJson(e),
                     )
                   : null)
-            : const <ReadingLevel>[ReadingLevel.string('high')],
+            : const <ReadingLevel>[ReadingLevel.String('high')],
       );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Defaults: $e', e);

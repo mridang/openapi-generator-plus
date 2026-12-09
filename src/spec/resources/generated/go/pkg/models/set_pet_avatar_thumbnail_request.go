@@ -27,11 +27,11 @@ func NewSetPetAvatarThumbnailRequest(actualInstance any) SetPetAvatarThumbnailRe
 	 * too: a type switch on ActualInstance then sees the same type however the union
 	 * was built. */
 	switch v := actualInstance.(type) {
-	case *[][]byte:
+	case *[]byte:
 		if v != nil {
 			actualInstance = *v
 		}
-	case *[]byte:
+	case *[][]byte:
 		if v != nil {
 			actualInstance = *v
 		}
@@ -77,7 +77,7 @@ func (o SetPetAvatarThumbnailRequest) IsByteSliceSlice() bool {
 // of the declared variants is rejected rather than sent.
 func (o SetPetAvatarThumbnailRequest) MarshalJSON() ([]byte, error) {
 	switch o.value.(type) {
-	case [][]byte, []byte:
+	case []byte, [][]byte:
 		return marshalJSON(o.value)
 	}
 	return nil, fmt.Errorf("%T is not a variant of SetPetAvatarThumbnailRequest", o.value)

@@ -89,8 +89,8 @@ class SlotChoice2(
         /** Wraps a [SlotChoice] as this union. */
         fun fromSlotChoice(value: SlotChoice): SlotChoice2 = SlotChoice2(value)
 
-        /** Wraps a [Any] as this union. */
-        fun fromAny(value: Any): SlotChoice2 = SlotChoice2(value)
+        /** Wraps a [Map<String, Any>] as this union. */
+        fun fromMapOfStringAny(value: Map<String, Any>): SlotChoice2 = SlotChoice2(value)
     }
 
     internal object Serializer : kotlinx.serialization.KSerializer<SlotChoice2> {

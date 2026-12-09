@@ -14,6 +14,7 @@ namespace PetstoreClient.Models;
 
 public record Defaults
 {
+    
     [JsonConverter(typeof(ModeEnumConverter))]
     public enum ModeEnum
     {
@@ -31,46 +32,27 @@ public record Defaults
     /// </summary>
     private sealed class ModeEnumConverter : JsonConverter<ModeEnum>
     {
-        public override ModeEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
-        )
+        public override ModeEnum Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
-            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
             return value switch
             {
                 "low" => ModeEnum.Low,
                 "medium" => ModeEnum.Medium,
                 "high" => ModeEnum.High,
-                _ => throw new System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ModeEnum."
-                ),
+                _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum ModeEnum.")
             };
         }
 
-        public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
-            ModeEnum value,
-            System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(System.Text.Json.Utf8JsonWriter writer, ModeEnum value, System.Text.Json.JsonSerializerOptions options)
         {
-            System.Text.Json.JsonSerializer.Serialize(
-                writer,
-                value switch
-                {
-                    ModeEnum.Low => "low",
-                    ModeEnum.Medium => "medium",
-                    ModeEnum.High => "high",
-                    _ => throw new System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ModeEnum."
-                    ),
-                },
-                options
-            );
+            System.Text.Json.JsonSerializer.Serialize(writer, value switch
+            {
+                ModeEnum.Low => "low",
+                ModeEnum.Medium => "medium",
+                ModeEnum.High => "high",
+                _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum ModeEnum.")
+            }, options);
         }
     }
 
@@ -91,46 +73,27 @@ public record Defaults
     /// </summary>
     private sealed class ModesEnumConverter : JsonConverter<ModesEnum>
     {
-        public override ModesEnum Read(
-            ref System.Text.Json.Utf8JsonReader reader,
-            Type typeToConvert,
-            System.Text.Json.JsonSerializerOptions options
-        )
+        public override ModesEnum Read(ref System.Text.Json.Utf8JsonReader reader, Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
         {
-            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(
-                ref reader,
-                options
-            );
+            string? value = System.Text.Json.JsonSerializer.Deserialize<string>(ref reader, options);
             return value switch
             {
                 "low" => ModesEnum.Low,
                 "medium" => ModesEnum.Medium,
                 "high" => ModesEnum.High,
-                _ => throw new System.Text.Json.JsonException(
-                    $"Unknown value '{value}' for enum ModesEnum."
-                ),
+                _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum ModesEnum.")
             };
         }
 
-        public override void Write(
-            System.Text.Json.Utf8JsonWriter writer,
-            ModesEnum value,
-            System.Text.Json.JsonSerializerOptions options
-        )
+        public override void Write(System.Text.Json.Utf8JsonWriter writer, ModesEnum value, System.Text.Json.JsonSerializerOptions options)
         {
-            System.Text.Json.JsonSerializer.Serialize(
-                writer,
-                value switch
-                {
-                    ModesEnum.Low => "low",
-                    ModesEnum.Medium => "medium",
-                    ModesEnum.High => "high",
-                    _ => throw new System.Text.Json.JsonException(
-                        $"Unknown value '{value}' for enum ModesEnum."
-                    ),
-                },
-                options
-            );
+            System.Text.Json.JsonSerializer.Serialize(writer, value switch
+            {
+                ModesEnum.Low => "low",
+                ModesEnum.Medium => "medium",
+                ModesEnum.High => "high",
+                _ => throw new System.Text.Json.JsonException($"Unknown value '{value}' for enum ModesEnum.")
+            }, options);
         }
     }
 
@@ -145,7 +108,8 @@ public record Defaults
     public string? Label { get; init; } = "untitled";
 
     [JsonPropertyName("greeting")]
-    public string? Greeting { get; init; } = "it's \"quoted\" \\ back\tslash\nnext $USD #{x} a*/b";
+    public string? Greeting { get; init; } = "it's \"quoted\" \\ back	slash
+next $USD #{x} a*/b";
 
     [JsonPropertyName("swatch")]
     public Swatch? Swatch { get; init; } = global::PetstoreClient.Models.Swatch.Green;
@@ -172,48 +136,22 @@ public record Defaults
     public Dictionary<string, int>? Limits { get; init; } = new() { ["low"] = 1, ["high"] = 9 };
 
     [JsonPropertyName("since")]
-    public DateOnly? Since { get; init; } =
-        global::System.DateOnly.Parse(
-            "2024-01-02",
-            global::System.Globalization.CultureInfo.InvariantCulture
-        );
+    public DateOnly? Since { get; init; } = global::System.DateOnly.Parse("2024-01-02", global::System.Globalization.CultureInfo.InvariantCulture);
 
     [JsonPropertyName("swatches")]
-    public List<Swatch>? Swatches { get; init; } =
-    [global::PetstoreClient.Models.Swatch.Red, global::PetstoreClient.Models.Swatch.Blue];
+    public List<Swatch>? Swatches { get; init; } = [global::PetstoreClient.Models.Swatch.Red, global::PetstoreClient.Models.Swatch.Blue];
 
     [JsonPropertyName("dates")]
-    public List<DateOnly>? Dates { get; init; } =
-    [
-        global::System.DateOnly.Parse(
-            "2024-01-02",
-            global::System.Globalization.CultureInfo.InvariantCulture
-        ),
-        global::System.DateOnly.Parse(
-            "2024-03-04",
-            global::System.Globalization.CultureInfo.InvariantCulture
-        ),
-    ];
+    public List<DateOnly>? Dates { get; init; } = [global::System.DateOnly.Parse("2024-01-02", global::System.Globalization.CultureInfo.InvariantCulture), global::System.DateOnly.Parse("2024-03-04", global::System.Globalization.CultureInfo.InvariantCulture)];
 
     [JsonPropertyName("stamps")]
-    public List<DateTimeOffset>? Stamps { get; init; } =
-    [
-        global::System.DateTimeOffset.Parse(
-            "2024-01-02T03:04:05Z",
-            global::System.Globalization.CultureInfo.InvariantCulture
-        ),
-    ];
+    public List<DateTimeOffset>? Stamps { get; init; } = [global::System.DateTimeOffset.Parse("2024-01-02T03:04:05Z", global::System.Globalization.CultureInfo.InvariantCulture)];
 
     [JsonPropertyName("categories")]
-    public List<Category>? Categories { get; init; } =
-    [new global::PetstoreClient.Models.Category { Id = 1, Name = "first" }];
+    public List<Category>? Categories { get; init; } = [new global::PetstoreClient.Models.Category { Id = 1, Name = "first" }];
 
     [JsonPropertyName("modes")]
-    public List<ModesEnum>? Modes { get; init; } =
-    [
-        global::PetstoreClient.Models.Defaults.ModesEnum.Low,
-        global::PetstoreClient.Models.Defaults.ModesEnum.High,
-    ];
+    public List<ModesEnum>? Modes { get; init; } = [global::PetstoreClient.Models.Defaults.ModesEnum.Low, global::PetstoreClient.Models.Defaults.ModesEnum.High];
 
     [JsonPropertyName("amounts")]
     public List<decimal>? Amounts { get; init; } = [1.5m, 2.25m];
@@ -223,13 +161,12 @@ public record Defaults
 
     [JsonPropertyName("readings")]
     public List<ReadingLevel>? Readings { get; init; } = [new ReadingLevel((object)"high")];
-
+    
     /// <summary>Value-equality based on all declared fields.</summary>
     public virtual bool Equals(Defaults? other)
     {
         return other is not null
-            && (
-                ReferenceEquals(this, other)
+            && (ReferenceEquals(this, other)
                 || EqualityComparer<int?>.Default.Equals(this.Retries, other.Retries)
                     && EqualityComparer<ModeEnum?>.Default.Equals(this.Mode, other.Mode)
                     && EqualityComparer<string?>.Default.Equals(this.Label, other.Label)
@@ -240,48 +177,17 @@ public record Defaults
                     && EqualityComparer<double?>.Default.Equals(this.Weight, other.Weight)
                     && EqualityComparer<long?>.Default.Equals(this.Ceiling, other.Ceiling)
                     && EqualityComparer<bool?>.Default.Equals(this.Enabled, other.Enabled)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Tags,
-                        other.Tags
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Limits,
-                        other.Limits
-                    )
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Tags, other.Tags)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Limits, other.Limits)
                     && EqualityComparer<DateOnly?>.Default.Equals(this.Since, other.Since)
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Swatches,
-                        other.Swatches
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Dates,
-                        other.Dates
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Stamps,
-                        other.Stamps
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Categories,
-                        other.Categories
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Modes,
-                        other.Modes
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Amounts,
-                        other.Amounts
-                    )
-                    && EqualityComparer<DefaultsMeasure?>.Default.Equals(
-                        this.Measure,
-                        other.Measure
-                    )
-                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(
-                        this.Readings,
-                        other.Readings
-                    )
-            );
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Swatches, other.Swatches)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Dates, other.Dates)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Stamps, other.Stamps)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Categories, other.Categories)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Modes, other.Modes)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Amounts, other.Amounts)
+                    && EqualityComparer<DefaultsMeasure?>.Default.Equals(this.Measure, other.Measure)
+                    && global::PetstoreClient.ObjectSerializer.StructuralEquals(this.Readings, other.Readings));
     }
 
     public override int GetHashCode()
@@ -316,40 +222,27 @@ public record Defaults
     {
         global::System.Text.StringBuilder sb = new();
         sb.Append(this.GetType().Name).Append('{');
-        sb.Append("Retries=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Retries));
+        sb.Append("Retries=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Retries));
         sb.Append(", Mode=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Mode));
         sb.Append(", Label=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Label));
-        sb.Append(", Greeting=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Greeting));
-        sb.Append(", Swatch=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Swatch));
+        sb.Append(", Greeting=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Greeting));
+        sb.Append(", Swatch=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Swatch));
         sb.Append(", Ratio=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ratio));
         sb.Append(", Scale=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Scale));
-        sb.Append(", Weight=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Weight));
-        sb.Append(", Ceiling=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ceiling));
-        sb.Append(", Enabled=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Enabled));
+        sb.Append(", Weight=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Weight));
+        sb.Append(", Ceiling=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Ceiling));
+        sb.Append(", Enabled=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Enabled));
         sb.Append(", Tags=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Tags));
-        sb.Append(", Limits=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
+        sb.Append(", Limits=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Limits));
         sb.Append(", Since=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Since));
-        sb.Append(", Swatches=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Swatches));
+        sb.Append(", Swatches=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Swatches));
         sb.Append(", Dates=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Dates));
-        sb.Append(", Stamps=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Stamps));
-        sb.Append(", Categories=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Categories));
+        sb.Append(", Stamps=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Stamps));
+        sb.Append(", Categories=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Categories));
         sb.Append(", Modes=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Modes));
-        sb.Append(", Amounts=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Amounts));
-        sb.Append(", Measure=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Measure));
-        sb.Append(", Readings=")
-            .Append(global::PetstoreClient.ObjectSerializer.Describe(this.Readings));
+        sb.Append(", Amounts=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Amounts));
+        sb.Append(", Measure=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Measure));
+        sb.Append(", Readings=").Append(global::PetstoreClient.ObjectSerializer.Describe(this.Readings));
         sb.Append('}');
         return sb.ToString();
     }

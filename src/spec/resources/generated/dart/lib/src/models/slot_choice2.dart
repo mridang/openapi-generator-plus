@@ -44,14 +44,14 @@ class SlotChoice2 {
   /// The retained [SlotChoice], or null when no variant is one.
   SlotChoice? get asSlotChoice => valueOf<SlotChoice>();
 
-  /// Wraps a [Object] as this union.
-  SlotChoice2.object(Object value) : _values = [value];
+  /// Wraps a [Map<String, Object>] as this union.
+  SlotChoice2.mapStringObject(Map<String, Object> value) : _values = [value];
 
-  /// Whether a retained variant of this union is a [Object].
-  bool get isObject => valueOf<Object>() != null;
+  /// Whether a retained variant of this union is a [Map<String, Object>].
+  bool get isMapStringObject => valueOf<Map<String, Object>>() != null;
 
-  /// The retained [Object], or null when no variant is one.
-  Object? get asObject => valueOf<Object>();
+  /// The retained [Map<String, Object>], or null when no variant is one.
+  Map<String, Object>? get asMapStringObject => valueOf<Map<String, Object>>();
 
   /// Returns every variant that successfully decoded from the wire payload.
   /// For a co-satisfied anyOf this holds more than one element.
