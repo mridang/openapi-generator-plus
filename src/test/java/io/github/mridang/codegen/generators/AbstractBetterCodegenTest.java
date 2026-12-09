@@ -4243,4 +4243,62 @@ class AbstractBetterCodegenTest {
             ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
                 .getAdditionalProperties()).get$ref());
     }
+
+    @Test
+    void swiftUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+        final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
+        assertEquals("ReadingLevel.fromString(\"high\")",
+                codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
+        assertEquals("ReadingLevel.fromInt64(7)", codegen.formatUnionDefault("ReadingLevel", 1, "Int64", "7"));
+    }
+
+    @Test
+    void swiftUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+        assertNull(new BetterSwiftCodegen().formatUnionDefault("ReadingLevel", 0, "Medication", "nil"));
+    }
+
+    @Test
+    void swiftPropertyMayNotShareTheNameOfItsModel() {
+        assertFalse(new BetterSwiftCodegen().memberMayShareTypeName());
+    }
+
+    @Test
+    void swiftTaskIsQualifiedByItsConcurrencyModule() {
+        assertEquals(Map.of("Task", "_Concurrency.Task"), new BetterSwiftCodegen().shadowableBuiltinTypes());
+    }
+
+    @Test
+    void swiftEnumKindsMapToTheirRawTypes() {
+        final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
+        assertEquals("Int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+        assertEquals("Int", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+        assertEquals("Double", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+        assertEquals("", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+        assertEquals("String", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    }
+
+    @Test
+    void swiftDefaultsAreWrittenInItsDescriptorForms() {
+        final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
+        assertEquals("nil", codegen.getNullLiteral());
+        assertEquals("[1, 2]", codegen.formatArrayDefault(new io.swagger.v3.oas.models.media.ArraySchema(), "Int", List.of("1", "2")));
+        assertEquals("[:]", codegen.formatMapDefault(new io.swagger.v3.oas.models.media.MapSchema(), "Int", List.of()));
+        assertEquals("[a: 1]", codegen.formatMapDefault(new io.swagger.v3.oas.models.media.MapSchema(), "Int", List.of(Map.entry("a", "1"))));
+        assertEquals("Status.sold", codegen.formatEnumDefault("Status", "sold"));
+        assertEquals("DateComponents(year: 2024, month: 1, day: 5)",
+                codegen.formatDateDefault(java.time.LocalDate.of(2024, 1, 5)));
+        assertEquals("Date(timeIntervalSince1970: 1.5)",
+                codegen.formatDateTimeDefault(java.time.OffsetDateTime.parse("1970-01-01T00:00:01.5Z")));
+        assertNull(codegen.formatDecimalDefault(new BigDecimal("1.5")));
+        assertTrue(codegen.rendersInlineEnumDefaults());
+        assertTrue(codegen.setsDiscriminatorDefaultOnChildren());
+    }
+
+    @Test
+    void swiftModelDefaultTakesTheRequiredArgumentsFirst() {
+        final List<AbstractBetterCodegen.ModelDefaultField> fields = List.of(
+                new AbstractBetterCodegen.ModelDefaultField("nick", false, "\"x\""),
+                new AbstractBetterCodegen.ModelDefaultField("name", true, "\"y\""));
+        assertEquals("Pet(name: \"y\", nick: \"x\")", new BetterSwiftCodegen().formatModelDefault("Pet", fields));
+    }
 }

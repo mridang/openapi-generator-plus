@@ -6,6 +6,7 @@ import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
@@ -115,6 +116,34 @@ public final class SwiftModelDescriptor {
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}")
                 .literal(Literal.Kind.FLOAT64, "{0}")
+                // Defaults are Swift literals; Swift has no decimal literal of a bare number, so a
+                // decimal element default is not written (D225).
+                .literalDefaults(true)
+                .defaultPattern(DefaultForm.NULL, "nil")
+                .defaultPattern(DefaultForm.ENUM_MEMBER, "{type}.{member}")
+                .defaultPattern(DefaultForm.ENUM_RAW_VALUE, "{type}(rawValue: {0})")
+                // A date is the year, month and day, and a date-time the instant in seconds since
+                // the Unix epoch, as the SDK decodes them.
+                .defaultPattern(DefaultForm.DATE, "DateComponents(year: {year}, month: {month}, day: {day})")
+                .defaultPattern(DefaultForm.DATE_TIME, "Date(timeIntervalSince1970: {epochSeconds})")
+                .defaultPattern(DefaultForm.ARRAY, "[{0}]")
+                .defaultPattern(DefaultForm.MAP, "[{0}]")
+                .defaultPattern(DefaultForm.MAP_ENTRY, "{key}: {0}")
+                .defaultPattern(DefaultForm.EMPTY_MAP, "[:]")
+                // A model is built with its memberwise initializer, which takes the required
+                // properties first and then the optional ones, each in declaration order.
+                .defaultPattern(DefaultForm.MODEL, "{type}({0})")
+                .defaultPattern(DefaultForm.MODEL_ARGUMENT, "{name}: {0}")
+                .requiredArgumentsFirst(true)
+                // A union is built from its variants as values of Any, so each is typed first.
+                .defaultPattern(DefaultForm.UNION_VARIANT, "{type}.from{branch}({0})")
+                .unionDefaultBranches(Set.of("String", "Int64", "Double", "Bool"))
+                // An inline enum element of a container default is the case of the enum its model
+                // declares; a number or integer enum field takes its raw value, a boolean one its
+                // case; each child of a discriminated parent defaults its discriminator.
+                .inlineEnumsInModel(true)
+                .rawEnumDefaults(true)
+                .defaultRules(true, true, false)
                 .layout("Sources/{package}/Models", "{Name}.swift")
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)
                 .forms(ModelDescriptor.ObjectForm.STRUCT, ModelDescriptor.EnumForm.NATIVE_ENUM,

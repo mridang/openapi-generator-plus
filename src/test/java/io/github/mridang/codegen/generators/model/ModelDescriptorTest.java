@@ -142,6 +142,30 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void theDefaultRulesAreOffUnlessDeclared() {
+        assertFalse(java().literalDefaults());
+        assertFalse(java().rawEnumDefaults());
+        assertFalse(java().requiredArgumentsFirst());
+        assertFalse(java().inlineEnumsInModel());
+        assertTrue(java().unionDefaultBranches().isEmpty());
+    }
+
+    @Test
+    void aDatePatternMayNameItsPartsAndAConstantFormNeedsNoHole() {
+        ModelDescriptor d = javaBuilder()
+                .defaultPattern(ModelDescriptor.DefaultForm.DATE, "D(y: {year}, m: {month}, d: {day})")
+                .defaultPattern(ModelDescriptor.DefaultForm.DATE_TIME, "T({epochSeconds})")
+                .defaultPattern(ModelDescriptor.DefaultForm.NULL, "nil")
+                .defaultPattern(ModelDescriptor.DefaultForm.EMPTY_MAP, "[:]")
+                .build();
+        assertEquals("nil", d.defaultPattern(ModelDescriptor.DefaultForm.NULL));
+        assertThrows(IllegalStateException.class,
+                () -> javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.DATE, "D({year})").build());
+        assertThrows(IllegalStateException.class,
+                () -> javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.ARRAY, "[]").build());
+    }
+
+    @Test
     void everyKindIsEscapedAndNoNameIsAPrimitiveUnlessDeclared() {
         for (ModelDescriptor.CasingKind kind : ModelDescriptor.CasingKind.values()) {
             assertTrue(java().escapes(kind), kind.name());

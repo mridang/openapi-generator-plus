@@ -43,12 +43,6 @@ class BetterSwiftCodegenTest {
     }
 
     /* Security mints an options argument, which must come after the server. */
-    @Test
-  @DisplayName("a property may not share the name of its model (#308)")
-  void memberMayNotShareItsTypeName() {
-    assertFalse(SwiftModelDescriptor.DESCRIPTOR.fieldMayShareTypeName());
-  }
-
   @Test
     void serverComesBeforeOptions() {
         final List<Map<String, Object>> in = List.of(arg("path"), arg("options"), arg("server"));
@@ -250,21 +244,6 @@ class BetterSwiftCodegenTest {
   }
 
   @Test
-  void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel.fromString(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "ReadingLevel.fromInt64(7)", codegen.formatUnionDefault("ReadingLevel", 1, "Int64", "7"));
-  }
-
-  @Test
-  void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
-    org.junit.jupiter.api.Assertions.assertNull(
-        new BetterSwiftCodegen().formatUnionDefault("ReadingLevel", 0, "Medication", "nil"));
-  }
-
-  @Test
   void thePetTestFakeIsTheOperationsOfThePetGroupWhereverItSitsInTheSpec() {
     final Map<String, Object> pet = Map.of("classname", "PetApi");
     final Map<String, Object> store = Map.of("classname", "StoreApi");
@@ -425,11 +404,6 @@ class BetterSwiftCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
-    assertEquals("Int", SwiftModelDescriptor.DESCRIPTOR.enumRawText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.INT32));
-    assertEquals("Int", SwiftModelDescriptor.DESCRIPTOR.enumRawText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.INT64));
-    assertEquals("Double", SwiftModelDescriptor.DESCRIPTOR.enumRawText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.FLOAT64));
-    assertEquals("", SwiftModelDescriptor.DESCRIPTOR.enumRawText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.BOOL));
-    assertEquals("String", SwiftModelDescriptor.DESCRIPTOR.enumRawText(io.github.mridang.codegen.generators.model.TypeNode.ScalarKind.STRING));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
@@ -470,11 +444,6 @@ class BetterSwiftCodegenTest {
         final org.openapitools.codegen.model.ModelsMap modelsMap = new org.openapitools.codegen.model.ModelsMap();
         modelsMap.setModels(List.of(modelMap));
         new BetterSwiftCodegen().postProcessAllModels(Map.of("Union", modelsMap));
-    }
-
-    @Test
-    void taskIsQualifiedByItsConcurrencyModule() {
-        assertEquals(Map.of("Task", "_Concurrency.Task"), SwiftModelDescriptor.DESCRIPTOR.qualifiedBuiltins());
     }
 
     @Test

@@ -58,8 +58,17 @@ public final class ModelDescriptor {
         MODEL,
         MODEL_ARGUMENT,
         MAP,
-        MAP_ENTRY
+        MAP_ENTRY,
+        ARRAY,
+        EMPTY_MAP,
+        NULL,
+        ENUM_RAW_VALUE,
+        UNION_VARIANT
     }
+
+    /** The default forms written with no value, so they hold no {@code {0}}. */
+    private static final Set<DefaultForm> CONSTANT_FORMS =
+            EnumSet.of(DefaultForm.ENUM_MEMBER, DefaultForm.EMPTY_MAP, DefaultForm.NULL);
 
     /** Whether a recursive edge needs an indirection. */
     public enum Boxing {
@@ -181,6 +190,11 @@ public final class ModelDescriptor {
     private final Map<String, String> qualifiedBuiltins;
     private final Set<String> suffixedTypeNames;
     private final boolean fieldMayShareTypeName;
+    private final boolean literalDefaults;
+    private final boolean rawEnumDefaults;
+    private final boolean requiredArgumentsFirst;
+    private final boolean inlineEnumsInModel;
+    private final Set<String> unionDefaultBranches;
     private final Map<String, TypeNode.ScalarKind> formatScalars;
     private final Map<TypeNode.ScalarKind, String> enumRawTexts;
     @Nullable
@@ -231,6 +245,11 @@ public final class ModelDescriptor {
         this.qualifiedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.qualifiedBuiltins));
         this.suffixedTypeNames = Collections.unmodifiableSet(new HashSet<>(b.suffixedTypeNames));
         this.fieldMayShareTypeName = b.fieldMayShareTypeName;
+        this.literalDefaults = b.literalDefaults;
+        this.rawEnumDefaults = b.rawEnumDefaults;
+        this.requiredArgumentsFirst = b.requiredArgumentsFirst;
+        this.inlineEnumsInModel = b.inlineEnumsInModel;
+        this.unionDefaultBranches = Collections.unmodifiableSet(new HashSet<>(b.unionDefaultBranches));
         this.formatScalars = Collections.unmodifiableMap(new HashMap<>(b.formatScalars));
         this.enumRawTexts = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTexts));
         this.uniqueItemsField = b.uniqueItemsField;
@@ -457,6 +476,39 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when a scalar default is the descriptor's literal of its kind: a string literal of the
+     * escaped value, a number or boolean as written, a date in the date forms, a container in the
+     * container forms and a string default of a referenced enum in {@code ENUM_RAW_VALUE}.
+     */
+    public boolean literalDefaults() {
+        return literalDefaults;
+    }
+
+    /**
+     * True when the default of a non-string inline enum is its raw literal, which the enum
+     * initialiser takes; an enum with no raw type (an empty {@link #enumRawText}) is given its
+     * member instead, in {@code ENUM_MEMBER}.
+     */
+    public boolean rawEnumDefaults() {
+        return rawEnumDefaults;
+    }
+
+    /** True when a model default lists the required arguments first, then the optional ones. */
+    public boolean requiredArgumentsFirst() {
+        return requiredArgumentsFirst;
+    }
+
+    /** True when an inline enum is declared inside its model, so its type is the model's name and its own. */
+    public boolean inlineEnumsInModel() {
+        return inlineEnumsInModel;
+    }
+
+    /** The variant types a union default can be built from in {@code UNION_VARIANT}; empty means any. */
+    public Set<String> unionDefaultBranches() {
+        return unionDefaultBranches;
+    }
+
+    /**
      * The scalar kind a generator type key takes when its schema has {@code format}, or null when
      * the format does not change the type (a {@code number} with {@code format: decimal} is the
      * exact decimal in a language whose bare number is a double).
@@ -536,6 +588,11 @@ public final class ModelDescriptor {
         private final Map<String, String> qualifiedBuiltins = new HashMap<>();
         private final Set<String> suffixedTypeNames = new HashSet<>();
         private boolean fieldMayShareTypeName = true;
+        private boolean literalDefaults;
+        private boolean rawEnumDefaults;
+        private boolean requiredArgumentsFirst;
+        private boolean inlineEnumsInModel;
+        private final Set<String> unionDefaultBranches = new HashSet<>();
         private final Map<String, TypeNode.ScalarKind> formatScalars = new HashMap<>();
         private final Map<TypeNode.ScalarKind, String> enumRawTexts = new EnumMap<>(TypeNode.ScalarKind.class);
         @Nullable
@@ -725,6 +782,31 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder literalDefaults(boolean literal) {
+            this.literalDefaults = literal;
+            return this;
+        }
+
+        public Builder rawEnumDefaults(boolean raw) {
+            this.rawEnumDefaults = raw;
+            return this;
+        }
+
+        public Builder requiredArgumentsFirst(boolean first) {
+            this.requiredArgumentsFirst = first;
+            return this;
+        }
+
+        public Builder inlineEnumsInModel(boolean nested) {
+            this.inlineEnumsInModel = nested;
+            return this;
+        }
+
+        public Builder unionDefaultBranches(Set<String> types) {
+            unionDefaultBranches.addAll(types);
+            return this;
+        }
+
         /** Declares that a schema of {@code typeKey} with {@code format} is a {@code kind}. */
         public Builder formatScalar(String typeKey, String format, TypeNode.ScalarKind kind) {
             formatScalars.put(typeKey + "/" + format, kind);
@@ -785,7 +867,7 @@ public final class ModelDescriptor {
                 requireHole(e.getValue(), "literal " + e.getKey());
             }
             for (Map.Entry<DefaultForm, String> e : defaultPatterns.entrySet()) {
-                if (e.getKey() != DefaultForm.ENUM_MEMBER) {
+                if (!CONSTANT_FORMS.contains(e.getKey()) && !hasDatePart(e.getKey(), e.getValue())) {
                     requireHole(e.getValue(), "default " + e.getKey());
                 }
             }
@@ -799,6 +881,17 @@ public final class ModelDescriptor {
             if (value == null || value.isEmpty()) {
                 throw new IllegalStateException(language + ": " + what + " is missing");
             }
+        }
+
+        /**
+         * True when a date pattern names its parts instead of the whole value: {@code {year}},
+         * {@code {month}} and {@code {day}} for a date, {@code {epochSeconds}} for a date-time.
+         */
+        private static boolean hasDatePart(DefaultForm form, String pattern) {
+            if (form == DefaultForm.DATE) {
+                return pattern.contains("{year}") && pattern.contains("{month}") && pattern.contains("{day}");
+            }
+            return form == DefaultForm.DATE_TIME && pattern.contains("{epochSeconds}");
         }
 
         private void requireHole(@Nullable String pattern, String what) {
