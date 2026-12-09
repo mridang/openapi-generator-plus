@@ -38,7 +38,7 @@ public final class NamePipeline {
      */
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
-        return finish(convention.apply(raw), descriptor, canonicalKey, true);
+        return finish(convention.apply(raw), descriptor, canonicalKey, descriptor.reserved(), true);
     }
 
     /**
@@ -48,9 +48,30 @@ public final class NamePipeline {
      * kept as it is.
      */
     public static String apply(String raw, CasingKind kind, ModelDescriptor descriptor, String canonicalKey) {
-        String cased = kind == CasingKind.FIELD ? caseField(raw, descriptor)
-                : descriptor.casing(kind).apply(raw);
-        return finish(cased, descriptor, canonicalKey, descriptor.escapes(kind));
+        boolean typeLike = kind == CasingKind.TYPE || kind == CasingKind.FILE;
+        String cleaned = typeLike ? sanitizeTypeName(raw, descriptor) : raw;
+        String cased = kind == CasingKind.FIELD ? caseField(cleaned, descriptor)
+                : descriptor.casing(kind).apply(cleaned);
+        String name = finish(cased, descriptor, canonicalKey, descriptor.reserved(kind), descriptor.escapes(kind));
+        return typeLike ? freeForbiddenTypeName(name, descriptor) : name;
+    }
+
+    /** Applies the descriptor's type-name clean-up rules, in order, to a raw type name. */
+    public static String sanitizeTypeName(String raw, ModelDescriptor descriptor) {
+        String name = raw;
+        for (Map.Entry<String, String> rule : descriptor.typeNameSanitizers().entrySet()) {
+            name = name.replaceAll(rule.getKey(), rule.getValue());
+        }
+        return name;
+    }
+
+    /**
+     * Prefixes a type name the language refuses in any letter case ({@code String} in PHP) with the
+     * descriptor's prefix; any other name is returned as it is.
+     */
+    public static String freeForbiddenTypeName(String name, ModelDescriptor descriptor) {
+        return descriptor.forbiddenTypeNames().contains(name.toLowerCase(Locale.ROOT))
+                ? descriptor.forbiddenTypePrefix() + name : name;
     }
 
     /**
@@ -73,7 +94,7 @@ public final class NamePipeline {
 
     /** Steps 3 to 6 on a cased name. */
     private static String finish(String cased, ModelDescriptor descriptor, String canonicalKey,
-            boolean escapes) {
+            Set<String> reserved, boolean escapes) {
         String name = cased;
         // Step 3: replace each character the language cannot use.
         name = name.replaceAll(INVALID, "_");
@@ -88,7 +109,7 @@ public final class NamePipeline {
         String qualified = descriptor.shadowedBuiltins().get(name);
         if (qualified != null) {
             name = qualified;
-        } else if (escapes && descriptor.reserved().contains(name)) {
+        } else if (escapes && reserved.contains(name)) {
             name = escapeReserved(name, descriptor);
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.

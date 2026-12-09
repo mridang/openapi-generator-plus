@@ -163,7 +163,7 @@ public final class RustModelDescriptor {
                 .defaultForm(DefaultForm.LIST, "vec![{0}]")
                 .defaultForm(DefaultForm.SET, "std::collections::HashSet::from([{0}])")
                 // The union holds one Option field per branch, named after the branch's type.
-                .defaultForm(DefaultForm.UNION, "{0} { {1}: Some({2}), ..Default::default() }")
+                .defaultForm(DefaultForm.UNION_BRANCH, "{0} { {1}: Some({2}), ..Default::default() }")
                 // Inline enum elements and an enum field's default are written as the member.
                 .inlineEnumDefaults(true)
                 .enumDefaultIsMember(true)
@@ -172,7 +172,7 @@ public final class RustModelDescriptor {
                 // defaulted discriminator is optional and new() does not take it.
                 .discriminator(true, true)
                 // An inline enum is named after its model and property (PetStatusEnum).
-                .qualifiesInlineEnums(true)
+                .inlineEnumsNamedByOwner(true)
                 // The discriminator field is a String, so its default is the wire literal.
                 .discriminatorAsWireLiteral(true)
                 .layout("src/models", "{Name}.rs")

@@ -7,6 +7,8 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -98,8 +100,11 @@ public final class ModelDescriptor {
         MODEL_FIELD,
         /** A string default of {@code format: uri}, written as the language's URI value. */
         URI,
-        /** A union default: takes the union type, the branch name and the branch value. */
-        UNION,
+        /**
+         * A union default of a language that holds one optional field per branch: takes the union
+         * type, the branch's field name and the branch value.
+         */
+        UNION_BRANCH,
         /**
          * An optional field of a model default, chained after the {@code MODEL} call (a builder
          * method); takes the field name without its escape and the value. A required field uses
@@ -107,7 +112,11 @@ public final class ModelDescriptor {
          */
         MODEL_OPTIONAL_FIELD,
         /** An enum-typed discriminator default; takes the enum type and the member, like {@code ENUM_MEMBER}. */
-        DISCRIMINATOR_MEMBER
+        DISCRIMINATOR_MEMBER,
+        /** A union default: {@code {0}} is the union type and {@code {1}} the variant's literal. */
+        UNION,
+        /** The default of a discriminator on a variant: {@code {0}} is the mapping value. */
+        DISCRIMINATOR
     }
 
     /** How a string literal escapes its text. */
@@ -246,6 +255,13 @@ public final class ModelDescriptor {
         TAGGED_DISPATCH
     }
 
+    /** The order of an object's fields (catalogue row 25). */
+    public enum FieldOrder {
+        DECLARED,
+        DEFAULT_VALUE_LAST,
+        STRUCT_DEFAULT_LAST
+    }
+
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
     public static final class FieldCell {
         private final String type;
@@ -274,6 +290,20 @@ public final class ModelDescriptor {
     private final String language;
     private final Map<CasingKind, NamingConvention> casing;
     private final Set<String> reserved;
+    private final Map<CasingKind, Set<String>> reservedByKind;
+    private final Set<String> forbiddenTypeNames;
+    private final String forbiddenTypePrefix;
+    private final Map<String, String> typeNameSanitizers;
+    private final String listName;
+    private final String setName;
+    private final String mapName;
+    private final Set<String> primitiveKeywords;
+    private final boolean declaresTypes;
+    private final Set<TypeNode.ScalarKind> unionDefaultScalars;
+    private final FieldOrder fieldOrder;
+    private final boolean inlineEnumsNamedByOwner;
+    private final boolean erasesContainerItems;
+    private final String modelReference;
     private final EscapeRule escape;
     private final String escapeText;
     private final UppercaseNames uppercaseNames;
@@ -299,7 +329,6 @@ public final class ModelDescriptor {
     private final String mapDefaultValue;
     private final Set<String> numericTypes;
     private final boolean nestsInlineEnums;
-    private final boolean qualifiesInlineEnums;
     private final boolean discriminatorAsWireLiteral;
     @Nullable
     private final String escapeFallback;
@@ -357,6 +386,25 @@ public final class ModelDescriptor {
         this.language = b.language;
         this.casing = Collections.unmodifiableMap(new EnumMap<>(b.casing));
         this.reserved = Collections.unmodifiableSet(new HashSet<>(b.reserved));
+        Map<CasingKind, Set<String>> byKind = new EnumMap<>(CasingKind.class);
+        for (Map.Entry<CasingKind, Set<String>> e : b.reservedByKind.entrySet()) {
+            byKind.put(e.getKey(), Collections.unmodifiableSet(new HashSet<>(e.getValue())));
+        }
+        this.reservedByKind = Collections.unmodifiableMap(byKind);
+        this.forbiddenTypeNames = Collections.unmodifiableSet(new HashSet<>(b.forbiddenTypeNames));
+        this.forbiddenTypePrefix = b.forbiddenTypePrefix;
+        this.typeNameSanitizers = Collections.unmodifiableMap(new LinkedHashMap<>(b.typeNameSanitizers));
+        this.listName = b.listName;
+        this.setName = b.setName;
+        this.mapName = b.mapName;
+        this.primitiveKeywords = Collections.unmodifiableSet(new HashSet<>(b.primitiveKeywords));
+        this.declaresTypes = b.declaresTypes;
+        this.unionDefaultScalars = Collections.unmodifiableSet(b.unionDefaultScalars.isEmpty()
+                ? EnumSet.noneOf(TypeNode.ScalarKind.class) : EnumSet.copyOf(b.unionDefaultScalars));
+        this.fieldOrder = b.fieldOrder;
+        this.inlineEnumsNamedByOwner = b.inlineEnumsNamedByOwner;
+        this.erasesContainerItems = b.erasesContainerItems;
+        this.modelReference = b.modelReference;
         this.escape = b.escape;
         this.escapeText = b.escapeText;
         this.uppercaseNames = b.uppercaseNames;
@@ -378,7 +426,6 @@ public final class ModelDescriptor {
         this.mapDefaultValue = b.mapDefaultValue;
         this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
         this.nestsInlineEnums = b.nestsInlineEnums;
-        this.qualifiesInlineEnums = b.qualifiesInlineEnums;
         this.discriminatorAsWireLiteral = b.discriminatorAsWireLiteral;
         this.escapeFallback = b.escapeFallback;
         this.escapeFallbackWords = Collections.unmodifiableSet(new HashSet<>(b.escapeFallbackWords));
@@ -439,6 +486,98 @@ public final class ModelDescriptor {
 
     public Set<String> reserved() {
         return reserved;
+    }
+
+    /**
+     * The words a name of {@code kind} may not take: the kind's own set when the descriptor declares
+     * one, otherwise {@link #reserved()}.
+     */
+    public Set<String> reserved(CasingKind kind) {
+        Set<String> own = reservedByKind.get(kind);
+        return own != null ? own : reserved;
+    }
+
+    /** True when the descriptor declares its own reserved words for {@code kind}. */
+    public boolean declaresReserved(CasingKind kind) {
+        return reservedByKind.containsKey(kind);
+    }
+
+    /** Type names the language refuses in any letter case, lower-cased; a type that takes one is prefixed. */
+    public Set<String> forbiddenTypeNames() {
+        return forbiddenTypeNames;
+    }
+
+    /** The prefix that frees a forbidden type name, or the empty string when none is declared. */
+    public String forbiddenTypePrefix() {
+        return forbiddenTypePrefix;
+    }
+
+    /**
+     * The clean-up rules of a raw type name, applied in order before any other step: each key is a
+     * regular expression and its value the replacement.
+     */
+    public Map<String, String> typeNameSanitizers() {
+        return typeNameSanitizers;
+    }
+
+    /** The bare name of the list type, without its item, or the empty string. */
+    public String listName() {
+        return listName;
+    }
+
+    /** The bare name of the set type (a list with unique items), or the empty string. */
+    public String setName() {
+        return setName;
+    }
+
+    /** The bare name of the map type, without its value, or the empty string. */
+    public String mapName() {
+        return mapName;
+    }
+
+    /**
+     * Source type names the language treats as built in besides the texts it prints (for example
+     * {@code integer}), so a name of this set is never taken for a model.
+     */
+    public Set<String> primitiveKeywords() {
+        return primitiveKeywords;
+    }
+
+    /** The scalar kinds whose variant default a union default may wrap with {@link DefaultForm#UNION}. */
+    public Set<TypeNode.ScalarKind> unionDefaultScalars() {
+        return unionDefaultScalars;
+    }
+
+    /** The order of an object's fields. */
+    public FieldOrder fieldOrder() {
+        return fieldOrder;
+    }
+
+    /** True when an inline enum's type name is its owner's type name followed by the enum's name. */
+    public boolean inlineEnumsNamedByOwner() {
+        return inlineEnumsNamedByOwner;
+    }
+
+    /** True when the shared code declares the language's types from this descriptor. */
+    public boolean declaresTypes() {
+        return declaresTypes;
+    }
+
+    /**
+     * True when a declared container type is the bare collection name ({@link #listName()},
+     * {@link #setName()}, {@link #mapName()}) and the item type lives only in documentation, as in a
+     * PHP property type.
+     */
+    public boolean erasesContainerItems() {
+        return erasesContainerItems;
+    }
+
+    /**
+     * The pattern a reference to a model is written with: {@code {0}} is the model name and
+     * {@code {package}} the model package. The default {@code {0}} writes the bare name.
+     */
+    public String modelReference() {
+        return modelReference;
     }
 
     public EscapeRule escape() {
@@ -544,11 +683,6 @@ public final class ModelDescriptor {
     /** The type texts whose enum values are numbers; empty when they derive from the numeric scalars. */
     public Set<String> numericTypes() {
         return numericTypes;
-    }
-
-    /** True when an inline enum is named after its model as well as its property ({@code PetStatusEnum}). */
-    public boolean qualifiesInlineEnums() {
-        return qualifiesInlineEnums;
     }
 
     /**
@@ -912,6 +1046,20 @@ public final class ModelDescriptor {
         private final String language;
         private final Map<CasingKind, NamingConvention> casing = new EnumMap<>(CasingKind.class);
         private final Set<String> reserved = new HashSet<>();
+        private final Map<CasingKind, Set<String>> reservedByKind = new EnumMap<>(CasingKind.class);
+        private final Set<String> forbiddenTypeNames = new HashSet<>();
+        private String forbiddenTypePrefix = "";
+        private final Map<String, String> typeNameSanitizers = new LinkedHashMap<>();
+        private String listName = "";
+        private String setName = "";
+        private String mapName = "";
+        private final Set<String> primitiveKeywords = new HashSet<>();
+        private boolean declaresTypes;
+        private final Set<TypeNode.ScalarKind> unionDefaultScalars = new HashSet<>();
+        private FieldOrder fieldOrder = FieldOrder.DECLARED;
+        private boolean inlineEnumsNamedByOwner;
+        private boolean erasesContainerItems;
+        private String modelReference = "{0}";
         private EscapeRule escape = EscapeRule.SUFFIX;
         private String escapeText = "_";
         private UppercaseNames uppercaseNames = UppercaseNames.APPLY_CASING;
@@ -937,7 +1085,6 @@ public final class ModelDescriptor {
         private String mapDefaultValue;
         private final Set<String> numericTypes = new HashSet<>();
         private boolean nestsInlineEnums;
-        private boolean qualifiesInlineEnums;
         private boolean discriminatorAsWireLiteral;
         @Nullable
         private String escapeFallback;
@@ -1003,6 +1150,70 @@ public final class ModelDescriptor {
 
         public Builder reserved(Set<String> words) {
             reserved.addAll(words);
+            return this;
+        }
+
+        /** Declares the reserved words of one identifier kind, in place of the shared set for that kind. */
+        public Builder reservedFor(CasingKind kind, Set<String> words) {
+            reservedByKind.put(kind, new HashSet<>(words));
+            return this;
+        }
+
+        /** Declares the type names refused in any letter case and the prefix that frees them. */
+        public Builder forbiddenTypeNames(Set<String> names, String prefix) {
+            for (String name : names) {
+                forbiddenTypeNames.add(name.toLowerCase(Locale.ROOT));
+            }
+            this.forbiddenTypePrefix = prefix;
+            return this;
+        }
+
+        /** Adds a clean-up rule of a raw type name; rules run in the order they are added. */
+        public Builder typeNameSanitizer(String regex, String replacement) {
+            typeNameSanitizers.put(regex, replacement);
+            return this;
+        }
+
+        /** Declares the bare names of the list, set and map types. */
+        public Builder collections(String list, String set, String map) {
+            this.listName = list;
+            this.setName = set;
+            this.mapName = map;
+            return this;
+        }
+
+        /** Declares source type names the language treats as built in. */
+        public Builder primitiveKeywords(Set<String> names) {
+            primitiveKeywords.addAll(names);
+            return this;
+        }
+
+        /**
+         * Declares that the shared code writes the language's type declarations from this
+         * descriptor, with {@code erasesContainerItems} and a model reference pattern.
+         */
+        public Builder declaresTypes(boolean erasesContainerItems, String modelReference) {
+            this.declaresTypes = true;
+            this.erasesContainerItems = erasesContainerItems;
+            this.modelReference = modelReference;
+            return this;
+        }
+
+        /** Declares the scalar kinds whose variant default a union default may wrap. */
+        public Builder unionDefaultScalars(Set<TypeNode.ScalarKind> kinds) {
+            unionDefaultScalars.addAll(kinds);
+            return this;
+        }
+
+        /** Declares the order of an object's fields. */
+        public Builder fieldOrder(FieldOrder order) {
+            this.fieldOrder = Objects.requireNonNull(order, "order");
+            return this;
+        }
+
+        /** Declares that an inline enum is named after its owner. */
+        public Builder inlineEnumsNamedByOwner(boolean enabled) {
+            this.inlineEnumsNamedByOwner = enabled;
             return this;
         }
 
@@ -1078,7 +1289,8 @@ public final class ModelDescriptor {
          * Declares the {@link String#format} templates of the legacy type builder, the map key type
          * and the value type of a map that declares none.
          */
-        public Builder generatorContainers(String array, String map, String key, String defaultValue) {
+        public Builder generatorContainers(
+                String array, String map, @Nullable String key, @Nullable String defaultValue) {
             this.arrayTemplate = array;
             this.mapTemplate = map;
             this.mapKey = key;
@@ -1088,12 +1300,6 @@ public final class ModelDescriptor {
 
         public Builder numericTypes(Set<String> texts) {
             numericTypes.addAll(texts);
-            return this;
-        }
-
-        /** Declares that an inline enum is named after its model as well as its property. */
-        public Builder qualifiesInlineEnums(boolean qualified) {
-            this.qualifiesInlineEnums = qualified;
             return this;
         }
 
@@ -1346,6 +1552,9 @@ public final class ModelDescriptor {
                 throw new IllegalStateException(language + ": maxLength must be at least 16");
             }
             requireText(digitPrefix, "digitPrefix");
+            if (!forbiddenTypeNames.isEmpty()) {
+                requireText(forbiddenTypePrefix, "forbiddenTypePrefix");
+            }
             requireText(escapeText, "escapeText");
             for (TypeNode.ScalarKind kind : TypeNode.ScalarKind.values()) {
                 if (kind.fallback() == null) {
@@ -1383,6 +1592,18 @@ public final class ModelDescriptor {
                 for (Presence presence : Presence.values()) {
                     requireHole(ifNilableContainer.get(presence), "nilable container " + presence);
                 }
+            }
+            requireHole(modelReference, "modelReference");
+            if (erasesContainerItems) {
+                requireText(listName, "listName");
+                requireText(setName, "setName");
+                requireText(mapName, "mapName");
+            }
+            if (inlineEnumsNamedByOwner && !defaultForms.containsKey(DefaultForm.ENUM_MEMBER)) {
+                throw new IllegalStateException(language + ": inlineEnumsNamedByOwner needs the ENUM_MEMBER default form");
+            }
+            if (!unionDefaultScalars.isEmpty() && !defaultForms.containsKey(DefaultForm.UNION)) {
+                throw new IllegalStateException(language + ": unionDefaultScalars needs the UNION default form");
             }
             for (Map.Entry<Literal.Kind, String> e : literals.entrySet()) {
                 requireHole(e.getValue(), "literal " + e.getKey());
