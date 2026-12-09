@@ -50,6 +50,19 @@ public final class RustModelDescriptor {
      */
     private static final Set<String> NON_RAW_KEYWORDS = Set.of("crate", "self", "super", "Self");
 
+    /**
+     * The Rust types that derive both {@code Hash} and {@code Eq}. Floats, JSON values, maps and
+     * sets are not here, so a model holding one derives neither.
+     */
+    private static final Set<String> HASHABLE = Set.of(
+            "String", "bool", "char",
+            "i8", "i16", "i32", "i64", "i128", "isize",
+            "u8", "u16", "u32", "u64", "u128", "usize",
+            "uuid::Uuid", "rust_decimal::Decimal",
+            "chrono::NaiveTime", "chrono::TimeDelta",
+            "std::net::Ipv4Addr", "std::net::Ipv6Addr",
+            "crate::date_time::DateTime");
+
     /** The Rust descriptor. */
     public static final ModelDescriptor DESCRIPTOR = build();
 
@@ -108,7 +121,13 @@ public final class RustModelDescriptor {
                 .extraType("map", "std::collections::HashMap")
                 // Only an integer enum has a raw type in the code (its serde_repr discriminant).
                 .enumIntegerRaw(ScalarKind.INT64)
+                // A struct holding itself has no size: a recursive field is boxed (Box is
+                // transparent to serde). A union holds its variants by value, so a cycle through
+                // a union is boxed as well.
                 .boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
+                .boxesUnionCycles(true)
+                // Structs cannot be extended, so a classic allOf base is a union of its subtypes.
+                .parent(ModelDescriptor.ParentForm.UNION_OF_SUBTYPES)
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.WRAP))
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("Option<{0}>", "", IfIndirect.WRAP))
                 .fieldCell(Presence.OPTIONAL, new FieldCell("Option<{0}>", "", IfIndirect.WRAP))
@@ -148,6 +167,7 @@ public final class RustModelDescriptor {
                 .discriminatorAsWireLiteral(true)
                 .layout("src/models", "{Name}.rs")
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)
+                .hashableTypes(HASHABLE)
                 .forms(ModelDescriptor.ObjectForm.STRUCT, ModelDescriptor.EnumForm.NATIVE_ENUM,
                         ModelDescriptor.UnionForm.ENUM_WITH_PAYLOAD);
         b.primitives(PRIMITIVES);

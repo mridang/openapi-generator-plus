@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -4322,5 +4323,100 @@ class AbstractBetterCodegenTest {
         type.dataType = "String";
         assertEquals("\"dry\".to_string()",
                 new BetterRustCodegen().discriminatorDefaultFor(type, "\"dry\".to_string()"));
+    }
+
+  private static final io.github.mridang.codegen.generators.model.ModelDescriptor RUST =
+      io.github.mridang.codegen.generators.rust.RustModelDescriptor.DESCRIPTOR;
+
+  // Hardening (#311): a HashSet needs Hash and Eq on its item, and a model derives them only when every field does.
+  @Test
+  void aModelOfStringsIsHashableAndAModelHoldingAFloatIsNot() {
+    final Set<String> hashable =
+        AbstractBetterCodegen.hashableModelNames(
+            List.of(
+                modelOf("Label", typed("text", "String")),
+                modelOf("Measurement", typed("value", "f64"))), RUST);
+
+    assertThat(hashable).containsExactly("Label");
+  }
+
+  @Test
+  void aUniqueItemsArrayOfAModelWithAFloatBecomesAVecAndOneOfStringsStaysASet() {
+    final List<org.openapitools.codegen.CodegenModel> models =
+        List.of(
+            modelOf("Label", typed("text", "String")),
+            modelOf("Measurement", typed("value", "f64")));
+    final Set<String> hashable = AbstractBetterCodegen.hashableModelNames(models, RUST);
+    final org.openapitools.codegen.CodegenProperty measurements =
+        uniqueArrayOf("measurements", "Measurement", "std::collections::HashSet<Measurement>");
+    final org.openapitools.codegen.CodegenProperty labels =
+        uniqueArrayOf("labels", "Label", "std::collections::HashSet<Label>");
+
+    AbstractBetterCodegen.keepUniqueSetOnlyIfHashable(measurements, hashable, RUST);
+    AbstractBetterCodegen.keepUniqueSetOnlyIfHashable(labels, hashable, RUST);
+
+    assertThat(measurements.dataType).isEqualTo("Vec<Measurement>");
+    assertThat(labels.dataType).isEqualTo("std::collections::HashSet<Label>");
+  }
+
+  @Test
+  void aModelHoldingAUniqueItemsArrayDerivesNeitherHashNorEq() {
+    final List<org.openapitools.codegen.CodegenModel> models =
+        List.of(
+            modelOf("Label", typed("text", "String")),
+            modelOf(
+                "Ranking",
+                uniqueArrayOf("labels", "Label", "std::collections::HashSet<Label>")));
+
+    assertThat(AbstractBetterCodegen.hashableModelNames(models, RUST)).containsExactly("Label");
+  }
+
+  @Test
+  void aUnionOfHashableMembersIsHashableEvenWhenItsSchemaAllowsOtherProperties() {
+    final org.openapitools.codegen.CodegenModel union = modelOf("AdoptionResult");
+    union.oneOf = Set.of("Label");
+    union.isAdditionalPropertiesTrue = true;
+    final List<org.openapitools.codegen.CodegenModel> models =
+        List.of(modelOf("Label", typed("text", "String")), union);
+
+    assertThat(AbstractBetterCodegen.hashableModelNames(models, RUST))
+        .containsExactlyInAnyOrder("Label", "AdoptionResult");
+  }
+
+  private static org.openapitools.codegen.CodegenModel modelOf(
+      final String name, final org.openapitools.codegen.CodegenProperty... vars) {
+    final org.openapitools.codegen.CodegenModel model = new org.openapitools.codegen.CodegenModel();
+    model.classname = name;
+    model.vars.addAll(List.of(vars));
+    return model;
+  }
+
+  private static org.openapitools.codegen.CodegenProperty typed(final String name, final String dataType) {
+    final org.openapitools.codegen.CodegenProperty property = new org.openapitools.codegen.CodegenProperty();
+    property.name = name;
+    property.dataType = dataType;
+    return property;
+  }
+
+  private static org.openapitools.codegen.CodegenProperty uniqueArrayOf(
+      final String name, final String item, final String dataType) {
+    final org.openapitools.codegen.CodegenProperty property = typed(name, dataType);
+    property.isArray = true;
+    property.setUniqueItems(true);
+    property.items = typed(name + "Item", item);
+    return property;
+  }
+
+
+    @Test
+    void aRecursivePropertyIsBoxedOnceWithTheDescriptorsPattern() {
+        final BetterRustCodegen rust = new BetterRustCodegen();
+        final org.openapitools.codegen.CodegenProperty child = typed("child", "Node");
+        rust.markRecursiveProperty(child);
+        rust.markRecursiveProperty(child);
+        assertAll(
+                () -> assertEquals("Box<Node>", child.dataType),
+                () -> assertTrue(rust.indirectsRecursiveProperties()),
+                () -> assertTrue(rust.recursesThroughUnionVariants()));
     }
 }

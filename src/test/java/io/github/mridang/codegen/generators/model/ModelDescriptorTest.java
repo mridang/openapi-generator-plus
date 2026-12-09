@@ -106,6 +106,8 @@ class ModelDescriptorTest {
         assertTrue(!java().casesNumericMembers());
         assertTrue(!java().qualifiesInlineEnums() && !java().demotesDiscriminator()
                 && !java().discriminatorAsWireLiteral());
+        assertTrue(!java().boxesUnionCycles() && java().hashableTypes().isEmpty());
+        assertEquals(ModelDescriptor.ParentForm.EXTENDS, java().parentForm());
     }
 
     @Test

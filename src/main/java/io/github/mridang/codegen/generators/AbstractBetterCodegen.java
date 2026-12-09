@@ -90,6 +90,7 @@ import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
@@ -13132,7 +13133,223 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            applyDescriptorShapes(result, descriptor);
+        }
         return result;
+    }
+
+    /**
+     * Applies the model shapes a descriptor declares once every model is known: an
+     * {@code allOf} base written as a union of its subtypes, and the hashing closure with the
+     * {@code uniqueItems} set it allows.
+     *
+     * @param result     every model of the document
+     * @param descriptor the language's descriptor
+     */
+    private static void applyDescriptorShapes(
+            final Map<String, ModelsMap> result, final ModelDescriptor descriptor) {
+        final List<CodegenModel> all = new ArrayList<>();
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                all.add(modelMap.getModel());
+            }
+        }
+        if (descriptor.parentForm() == ModelDescriptor.ParentForm.UNION_OF_SUBTYPES) {
+            all.forEach(AbstractBetterCodegen::makeBaseAUnionOfSubtypes);
+        }
+        if (descriptor.hashableTypes().isEmpty()) {
+            return;
+        }
+        final Set<String> hashable = hashableModelNames(all, descriptor);
+        for (final ModelsMap modelsMap : result.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                modelMap.put("isHashable", hashable.contains(modelMap.getModel().classname));
+            }
+        }
+        for (final CodegenModel model : all) {
+            for (final List<CodegenProperty> properties : List.of(model.vars, model.allVars,
+                    model.optionalVars, model.requiredVars, model.readOnlyVars, model.readWriteVars)) {
+                properties.forEach(property -> keepUniqueSetOnlyIfHashable(property, hashable, descriptor));
+            }
+            if (model.getComposedSchemas() != null) {
+                final List<CodegenProperty> variants = new ArrayList<>();
+                variants.addAll(orEmpty(model.getComposedSchemas().getOneOf()));
+                variants.addAll(orEmpty(model.getComposedSchemas().getAnyOf()));
+                variants.forEach(variant -> keepUniqueSetOnlyIfHashable(variant, hashable, descriptor));
+            }
+        }
+    }
+
+    /**
+     * Writes a classic {@code allOf} base as a discriminated union of its subtypes, as a
+     * {@code oneOf} with a discriminator is: a language whose structs cannot be extended could not
+     * hold the subtype a discriminator names in a flat base. Once the shared pass has marked the
+     * base, its mapped subtypes become its {@code oneOf} set, so the union template emits the enum,
+     * the payload per subtype and the dispatch that rejects an unknown or missing discriminator
+     * (S4, issue #104). Each subtype keeps every field, including the discriminator, which its own
+     * constructor sets to the mapping value.
+     */
+    private static void makeBaseAUnionOfSubtypes(final CodegenModel model) {
+        if (!Boolean.TRUE.equals(model.vendorExtensions.get("x-allof-base"))) {
+            return;
+        }
+        final Set<String> variants = new LinkedHashSet<>();
+        for (final CodegenDiscriminator.MappedModel mapped : model.discriminator.getMappedModels()) {
+            variants.add(mapped.getModelName());
+        }
+        model.oneOf = variants;
+    }
+
+    private static <T> List<T> orEmpty(@Nullable final List<T> items) {
+        return items == null ? List.of() : items;
+    }
+
+    /**
+     * The names of the models whose type derives hashing and equality, so a {@code uniqueItems}
+     * array of them can be a set. This one rule decides both the derive list (the template reads
+     * {@code isHashable}) and the set-or-list choice ({@link #keepUniqueSetOnlyIfHashable}), so the
+     * two cannot disagree.
+     *
+     * <p>The set is the greatest fixpoint: every model starts hashable and a model is dropped
+     * while one of its fields is not, so a recursive model (through the box or the optional cell)
+     * stays hashable when its non-recursive fields are.
+     *
+     * @param all        every model of the spec, enums and unions included
+     * @param descriptor the language's descriptor, which names the hashable types
+     * @return the names of the hashable models
+     */
+    static Set<String> hashableModelNames(final List<CodegenModel> all, final ModelDescriptor descriptor) {
+        final Set<String> hashable = new HashSet<>();
+        for (final CodegenModel model : all) {
+            hashable.add(model.classname);
+        }
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (final CodegenModel model : all) {
+                if (hashable.contains(model.classname) && !isHashableModel(model, hashable, descriptor)) {
+                    hashable.remove(model.classname);
+                    changed = true;
+                }
+            }
+        }
+        return hashable;
+    }
+
+    /**
+     * Whether one model's own type derives hashing, given the models currently assumed hashable.
+     * A typed or integer enum always does; a raw enum does not. A struct with
+     * {@code additionalProperties} holds a map, which is not hashable. A union or an
+     * {@code anyOf} composite is hashable when each of its variants is.
+     */
+    private static boolean isHashableModel(
+            final CodegenModel model, final Set<String> hashable, final ModelDescriptor descriptor) {
+        if (model.isEnum) {
+            return Boolean.TRUE.equals(model.vendorExtensions.get("enumIsString"))
+                    || Boolean.TRUE.equals(model.vendorExtensions.get("enumIsInteger"));
+        }
+        if (Boolean.TRUE.equals(model.vendorExtensions.get("isTuple"))) {
+            return false;
+        }
+        final List<CodegenProperty> oneOfVariants = model.getComposedSchemas() == null
+                ? List.of() : orEmpty(model.getComposedSchemas().getOneOf());
+        final List<CodegenProperty> anyOfMembers = model.getComposedSchemas() == null
+                ? List.of() : orEmpty(model.getComposedSchemas().getAnyOf());
+        final boolean union = (model.oneOf != null && !model.oneOf.isEmpty())
+                || !oneOfVariants.isEmpty() || model.discriminator != null;
+        if (union) {
+            final boolean namesHashable =
+                    (model.oneOf == null || model.oneOf.stream().allMatch(hashable::contains))
+                            && (model.discriminator == null
+                                    || model.discriminator.getMappedModels().stream()
+                                            .allMatch(mapped -> hashable.contains(mapped.getModelName())));
+            return namesHashable
+                    && oneOfVariants.stream().allMatch(variant -> isHashableProperty(variant, hashable, descriptor));
+        }
+        if (!anyOfMembers.isEmpty()) {
+            return anyOfMembers.stream().allMatch(member -> isHashableProperty(member, hashable, descriptor));
+        }
+        if (model.isAdditionalPropertiesTrue) {
+            return false;
+        }
+        return model.vars == null
+                || model.vars.stream().allMatch(var -> isHashableProperty(var, hashable, descriptor));
+    }
+
+    /**
+     * Whether a field's type derives hashing. A {@code uniqueItems} array is never hashable: as a
+     * set it is not, and as a list of a non-hashable item it is not either, so a model holding one
+     * is not hashable.
+     */
+    private static boolean isHashableProperty(@Nullable final CodegenProperty property,
+            final Set<String> hashable, final ModelDescriptor descriptor) {
+        if (property == null) {
+            return false;
+        }
+        if (property.isArray) {
+            return !property.getUniqueItems()
+                    && property.items != null
+                    && isHashableProperty(property.items, hashable, descriptor);
+        }
+        if (property.isEnum
+                && (Boolean.TRUE.equals(property.vendorExtensions.get("enumIsString"))
+                        || Boolean.TRUE.equals(property.vendorExtensions.get("enumIsInteger")))) {
+            return true;
+        }
+        return isHashableTypeName(property.dataType, hashable, descriptor);
+    }
+
+    /**
+     * Whether a type text derives hashing, after the optional cell, the box and the list the
+     * descriptor spells are peeled off. A set, a map, a float or a JSON value is not in the
+     * descriptor's hashable types, so it is not hashable.
+     */
+    private static boolean isHashableTypeName(@Nullable final String type, final Set<String> hashable,
+            final ModelDescriptor descriptor) {
+        final String name = type == null ? "" : type.trim();
+        final List<String> wrappers = new ArrayList<>();
+        wrappers.add(descriptor.fieldCell(Presence.OPTIONAL).type());
+        if (descriptor.boxingPattern() != null) {
+            wrappers.add(descriptor.boxingPattern());
+        }
+        wrappers.add(descriptor.listPattern());
+        for (final String wrapper : wrappers) {
+            final int hole = wrapper.indexOf("{0}");
+            final String open = wrapper.substring(0, hole);
+            final String close = wrapper.substring(hole + "{0}".length());
+            if (!open.isEmpty() && name.startsWith(open) && name.endsWith(close)
+                    && name.length() >= open.length() + close.length()) {
+                return isHashableTypeName(
+                        name.substring(open.length(), name.length() - close.length()), hashable, descriptor);
+            }
+        }
+        return descriptor.hashableTypes().contains(name) || hashable.contains(name);
+    }
+
+    /**
+     * Turns a {@code uniqueItems} array back into a list when its item is not hashable, so a set
+     * never holds an item that cannot be hashed. A set whose item is hashable stays a set, and its
+     * model then derives no hashing: a set is not hashable.
+     */
+    static void keepUniqueSetOnlyIfHashable(final CodegenProperty property, final Set<String> hashable,
+            final ModelDescriptor descriptor) {
+        final String unique = descriptor.uniqueItemsPattern();
+        if (unique == null || !property.isArray || !property.getUniqueItems()) {
+            return;
+        }
+        if (isHashableProperty(property.items, hashable, descriptor)) {
+            return;
+        }
+        final String list = descriptor.listPattern().substring(0, descriptor.listPattern().indexOf("{0}"));
+        final String set = unique.substring(0, unique.indexOf("{0}"));
+        if (property.dataType != null && property.dataType.startsWith(set)) {
+            property.dataType = list + property.dataType.substring(set.length());
+        }
+        if (property.datatypeWithEnum != null && property.datatypeWithEnum.startsWith(set)) {
+            property.datatypeWithEnum = list + property.datatypeWithEnum.substring(set.length());
+        }
     }
 
     // =========================================================================
@@ -13518,7 +13735,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * type has infinite size and fails to compile. Default {@code false}.
      */
     protected boolean indirectsRecursiveProperties() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION;
     }
 
     /**
@@ -13529,7 +13747,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@link #indirectsRecursiveProperties()} is {@code true}. Default no-op.
      */
     protected void markRecursiveProperty(CodegenProperty prop) {
-        // no-op; value-type languages override.
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || descriptor.boxing() != ModelDescriptor.Boxing.INDIRECTION
+                || descriptor.boxingPattern() == null) {
+            return;
+        }
+        // Idempotent: a property already boxed (it appears in several var lists) is left as it is.
+        final String pattern = descriptor.boxingPattern();
+        final String open = pattern.substring(0, pattern.indexOf("{0}"));
+        if (prop.dataType != null && !prop.dataType.startsWith(open)) {
+            prop.dataType = pattern.replace("{0}", prop.dataType);
+        }
     }
 
     /**
@@ -13611,7 +13839,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@code false}.
      */
     protected boolean recursesThroughUnionVariants() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.boxesUnionCycles();
     }
 
     private static Set<String> unionVariantsOf(final @Nullable Set<String> variants) {

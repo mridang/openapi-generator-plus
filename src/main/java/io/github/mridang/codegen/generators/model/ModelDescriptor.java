@@ -77,6 +77,19 @@ public final class ModelDescriptor {
         UNION
     }
 
+    /**
+     * How a schema that other schemas extend through {@code allOf} with a discriminator is
+     * written. {@code UNION_OF_SUBTYPES} writes the base as a discriminated union of its mapped
+     * subtypes, for a language whose structs cannot be extended (Rust); the others keep the base
+     * as a type of its own.
+     */
+    public enum ParentForm {
+        EXTENDS,
+        SEALED_SUBTYPE,
+        COMPOSITION,
+        UNION_OF_SUBTYPES
+    }
+
     /** Whether a recursive edge needs an indirection. */
     public enum Boxing {
         NONE,
@@ -166,6 +179,9 @@ public final class ModelDescriptor {
     private final boolean qualifiesInlineEnums;
     private final boolean demotesDiscriminator;
     private final boolean discriminatorAsWireLiteral;
+    private final boolean boxesUnionCycles;
+    private final Set<String> hashableTypes;
+    private final ParentForm parentForm;
     @Nullable
     private final TypeNode.ScalarKind enumIntegerRaw;
     @Nullable
@@ -217,6 +233,9 @@ public final class ModelDescriptor {
         this.qualifiesInlineEnums = b.qualifiesInlineEnums;
         this.demotesDiscriminator = b.demotesDiscriminator;
         this.discriminatorAsWireLiteral = b.discriminatorAsWireLiteral;
+        this.boxesUnionCycles = b.boxesUnionCycles;
+        this.hashableTypes = Collections.unmodifiableSet(new HashSet<>(b.hashableTypes));
+        this.parentForm = b.parentForm;
         this.enumIntegerRaw = b.enumIntegerRaw;
         this.uniqueItemsPattern = b.uniqueItemsPattern;
         this.digitPrefix = b.digitPrefix;
@@ -331,6 +350,28 @@ public final class ModelDescriptor {
      */
     public boolean discriminatorAsWireLiteral() {
         return discriminatorAsWireLiteral;
+    }
+
+    /**
+     * True when a cycle through a union is boxed on its fields too, because the union holds its
+     * variants by value (a Rust enum), so the union and the struct it holds would have no size.
+     */
+    public boolean boxesUnionCycles() {
+        return boxesUnionCycles;
+    }
+
+    /**
+     * The scalar and library type texts whose values can be hashed and compared, for a language
+     * that derives hashing ({@link Hashing#DERIVE}); empty when no hashing closure is computed.
+     * A model is hashable when every field type reachable from it is (the closure of row 21).
+     */
+    public Set<String> hashableTypes() {
+        return hashableTypes;
+    }
+
+    /** How an {@code allOf} base with a discriminator is written. */
+    public ParentForm parentForm() {
+        return parentForm;
     }
 
     /**
@@ -524,6 +565,9 @@ public final class ModelDescriptor {
         private boolean qualifiesInlineEnums;
         private boolean demotesDiscriminator;
         private boolean discriminatorAsWireLiteral;
+        private boolean boxesUnionCycles;
+        private final Set<String> hashableTypes = new HashSet<>();
+        private ParentForm parentForm = ParentForm.EXTENDS;
         @Nullable
         private TypeNode.ScalarKind enumIntegerRaw;
         @Nullable
@@ -629,6 +673,24 @@ public final class ModelDescriptor {
         /** Declares that a discriminator default is the wire literal, even for an enum property. */
         public Builder discriminatorAsWireLiteral(boolean literal) {
             this.discriminatorAsWireLiteral = literal;
+            return this;
+        }
+
+        /** Declares that a cycle through a union is boxed on its fields too. */
+        public Builder boxesUnionCycles(boolean boxes) {
+            this.boxesUnionCycles = boxes;
+            return this;
+        }
+
+        /** Declares the type texts whose values can be hashed and compared. */
+        public Builder hashableTypes(Set<String> types) {
+            hashableTypes.addAll(types);
+            return this;
+        }
+
+        /** Declares how an {@code allOf} base with a discriminator is written. */
+        public Builder parent(ParentForm form) {
+            this.parentForm = form;
             return this;
         }
 

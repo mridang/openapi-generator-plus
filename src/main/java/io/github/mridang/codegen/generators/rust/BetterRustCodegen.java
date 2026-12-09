@@ -23,7 +23,6 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -36,7 +35,6 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import org.openapitools.codegen.CliOption;
 import org.openapitools.codegen.CodegenConstants;
-import org.openapitools.codegen.CodegenDiscriminator;
 import org.openapitools.codegen.CodegenOperation;
 import org.openapitools.codegen.CodegenParameter;
 import org.openapitools.codegen.CodegenProperty;
@@ -196,44 +194,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected String[] getFormatterCommands() {
         return new String[] {"rustup component add rustfmt", "cargo fmt"};
-    }
-
-    /**
-     * Rust value types have a fixed, statically-known size, so a struct that
-     * contains a field whose type can transitively reach the struct again — a
-     * direct self-reference (a tree node whose {@code child} is a node) or
-     * mutual recursion (Department -> Employee -> Department) — would have
-     * infinite size and fail to compile (E0072). Opt in to the shared
-     * cycle-detection pass in {@code postProcessAllModels}, which boxes the
-     * recursive members. A {@code Vec} or {@code HashMap} of the type is already
-     * heap-indirected and is not boxed.
-     */
-    @Override
-    protected boolean indirectsRecursiveProperties() {
-        return true;
-    }
-
-    /**
-     * A union is an enum that holds its variants by value, so a cycle that passes through a union needs the
-     * indirection on the cycle's property too (the enum and the struct it holds would otherwise have no size).
-     */
-    @Override
-    protected boolean recursesThroughUnionVariants() {
-        return true;
-    }
-
-    /**
-     * Boxes a recursive model property so the struct has a known, finite size.
-     * {@code Box<T>} is transparent to serde, so (de)serialization is
-     * unaffected. Idempotent: a property already boxed (it appears in several
-     * var lists) is left untouched. Containers ({@code Vec}, {@code HashMap})
-     * are already heap-indirected and are never passed here.
-     */
-    @Override
-    protected void markRecursiveProperty(org.openapitools.codegen.CodegenProperty property) {
-        if (property.dataType != null && !property.dataType.startsWith("Box<")) {
-            property.dataType = "Box<" + property.dataType + ">";
-        }
     }
 
     /**
@@ -908,29 +868,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * A classic allOf base is realised as a discriminated union of its
-     * subtypes, as a oneOf with a discriminator is: Rust structs cannot be
-     * subclassed, and a flat base struct could not hold the subtype a
-     * discriminator names. Once the shared pass has marked the base, its mapped
-     * subtypes become its {@code oneOf} set, so the union template emits the
-     * enum, the payload per subtype and the hand-written dispatch that rejects
-     * an unknown or missing discriminator (S4, issue #104). Each subtype struct
-     * keeps every field, including the discriminator, which its own constructor
-     * sets to the mapping value, so a subtype serializes its discriminator.
-     */
-    private static void makeClassicBaseUnion(final org.openapitools.codegen.CodegenModel model) {
-        if (!Boolean.TRUE.equals(model.vendorExtensions.get("x-allof-base"))) {
-            return;
-        }
-        final Set<String> variants = new LinkedHashSet<>();
-        for (final CodegenDiscriminator.MappedModel mapped :
-                model.discriminator.getMappedModels()) {
-            variants.add(mapped.getModelName());
-        }
-        model.oneOf = variants;
-    }
-
-    /**
      * Recomputes {@code hasDefaultedOptionalVars} once the discriminator
      * defaults have been injected. {@link #postProcessModels} runs per model,
      * before the base class's {@code postProcessAllModels} marks the
@@ -945,11 +882,10 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 // A model enum is named by its class; the integer enum partial writes that name.
                 modelMap.getModel().vendorExtensions.put(
                         "enumTypeName", modelMap.getModel().classname);
-                makeClassicBaseUnion(modelMap.getModel());
                 modelMap.put(
                         "hasDefaultedOptionalVars", hasDefaultedOptionalVars(modelMap.getModel()));
             }
-            /* The classic base's union members are set just above, so the glob
+            /* The classic base's union members are set by the shared pass, so the glob
              * decision is taken again here, once they are known. */
             modelsMap.put("hasModelImports", hasSiblingModelReference(modelsMap));
         }
@@ -960,198 +896,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                         "noDefaultDerive", withoutDefault.contains(modelMap.getModel().classname));
             }
         }
-        final List<org.openapitools.codegen.CodegenModel> all = new ArrayList<>();
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                all.add(modelMap.getModel());
-            }
-        }
-        final Set<String> hashable = hashableModelNames(all);
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                modelMap.put("isHashable", hashable.contains(modelMap.getModel().classname));
-            }
-        }
-        for (final org.openapitools.codegen.CodegenModel model : all) {
-            for (final List<CodegenProperty> properties :
-                    List.of(
-                            model.vars,
-                            model.allVars,
-                            model.optionalVars,
-                            model.requiredVars,
-                            model.readOnlyVars,
-                            model.readWriteVars)) {
-                properties.forEach(property -> keepUniqueSetOnlyIfHashable(property, hashable));
-            }
-            if (model.getComposedSchemas() != null) {
-                final List<CodegenProperty> variants = new ArrayList<>();
-                variants.addAll(orEmpty(model.getComposedSchemas().getOneOf()));
-                variants.addAll(orEmpty(model.getComposedSchemas().getAnyOf()));
-                variants.forEach(variant -> keepUniqueSetOnlyIfHashable(variant, hashable));
-            }
-        }
         return result;
-    }
-
-    /** Rust types that derive both {@code Hash} and {@code Eq}. Floats, JSON values and maps are not here. */
-    private static final Set<String> HASHABLE_TYPES =
-            Set.of(
-                    "String", "bool", "char",
-                    "i8", "i16", "i32", "i64", "i128", "isize",
-                    "u8", "u16", "u32", "u64", "u128", "usize",
-                    "uuid::Uuid", "rust_decimal::Decimal",
-                    "chrono::NaiveTime", "chrono::TimeDelta",
-                    "std::net::Ipv4Addr", "std::net::Ipv6Addr",
-                    "crate::date_time::DateTime");
-
-    private static <T> List<T> orEmpty(@Nullable final List<T> items) {
-        return items == null ? List.of() : items;
-    }
-
-    /**
-     * The names of the models whose Rust type derives {@code Hash} and {@code Eq}, so a
-     * {@code uniqueItems} array of them can be a {@code HashSet}. This is the one rule that
-     * decides both the derive list (the template reads {@code vendorExtensions.isHashable}) and
-     * the set-or-vec choice ({@link #keepUniqueSetOnlyIfHashable}), so the two cannot disagree.
-     *
-     * <p>The set is the greatest fixpoint: every model starts hashable and a model is dropped
-     * while one of its fields is not, so a recursive model (through {@code Box} or {@code Option})
-     * stays hashable when its non-recursive fields are.
-     *
-     * @param all every model of the spec, enums and unions included
-     * @return the names of the hashable models
-     */
-    static Set<String> hashableModelNames(final List<org.openapitools.codegen.CodegenModel> all) {
-        final Set<String> hashable = new HashSet<>();
-        for (final org.openapitools.codegen.CodegenModel model : all) {
-            hashable.add(model.classname);
-        }
-        boolean changed = true;
-        while (changed) {
-            changed = false;
-            for (final org.openapitools.codegen.CodegenModel model : all) {
-                if (hashable.contains(model.classname) && !isHashableModel(model, hashable)) {
-                    hashable.remove(model.classname);
-                    changed = true;
-                }
-            }
-        }
-        return hashable;
-    }
-
-    /**
-     * Whether one model's own Rust type derives {@code Hash} and {@code Eq}, given the models
-     * currently assumed hashable. A typed or integer enum always does; a raw enum does not. A
-     * struct with {@code additionalProperties} holds a {@code HashMap}, which is not {@code Hash}.
-     * A union or an {@code anyOf} composite is hashable when each of its variants is.
-     */
-    private static boolean isHashableModel(
-            final org.openapitools.codegen.CodegenModel model, final Set<String> hashable) {
-        if (model.isEnum) {
-            return isTrue(model.vendorExtensions.get("enumIsString"))
-                    || isTrue(model.vendorExtensions.get("enumIsInteger"));
-        }
-        if (isTrue(model.vendorExtensions.get("isTuple"))) {
-            return false;
-        }
-        final List<CodegenProperty> oneOfVariants =
-                model.getComposedSchemas() == null
-                        ? List.of()
-                        : orEmpty(model.getComposedSchemas().getOneOf());
-        final List<CodegenProperty> anyOfMembers =
-                model.getComposedSchemas() == null
-                        ? List.of()
-                        : orEmpty(model.getComposedSchemas().getAnyOf());
-        final boolean union =
-                !isEmptySet(model.oneOf) || !oneOfVariants.isEmpty() || model.discriminator != null;
-        if (union) {
-            final boolean namesHashable =
-                    (model.oneOf == null || model.oneOf.stream().allMatch(hashable::contains))
-                            && (model.discriminator == null
-                                    || model.discriminator.getMappedModels().stream()
-                                            .allMatch(
-                                                    mapped ->
-                                                            hashable.contains(
-                                                                    mapped.getModelName())));
-            return namesHashable
-                    && oneOfVariants.stream()
-                            .allMatch(variant -> isHashableProperty(variant, hashable));
-        }
-        if (!anyOfMembers.isEmpty()) {
-            return anyOfMembers.stream().allMatch(member -> isHashableProperty(member, hashable));
-        }
-        if (model.isAdditionalPropertiesTrue) {
-            return false;
-        }
-        return model.vars == null
-                || model.vars.stream().allMatch(var -> isHashableProperty(var, hashable));
-    }
-
-    /**
-     * Whether a field's Rust type derives {@code Hash} and {@code Eq}. A {@code uniqueItems} array
-     * is never hashable: as a {@code HashSet} it is not {@code Hash}, and as a {@code Vec} of a
-     * non-hashable item it is not either, so a model holding one is not hashable.
-     */
-    private static boolean isHashableProperty(
-            @Nullable final CodegenProperty property, final Set<String> hashable) {
-        if (property == null) {
-            return false;
-        }
-        if (property.isArray) {
-            return !property.getUniqueItems()
-                    && property.items != null
-                    && isHashableProperty(property.items, hashable);
-        }
-        if (property.isEnum
-                && (isTrue(property.vendorExtensions.get("enumIsString"))
-                        || isTrue(property.vendorExtensions.get("enumIsInteger")))) {
-            return true;
-        }
-        return isHashableTypeName(property.dataType, hashable);
-    }
-
-    /**
-     * Whether a Rust type name derives {@code Hash} and {@code Eq}, after the {@code Option},
-     * {@code Box} and {@code Vec} wrappers are peeled off. A {@code HashSet}, a {@code HashMap},
-     * a float or a JSON value is not in the list, so it is not hashable.
-     */
-    private static boolean isHashableTypeName(@Nullable final String type, final Set<String> hashable) {
-        final String name = type == null ? "" : type.trim();
-        for (final String wrapper : List.of("Option<", "Box<", "Vec<")) {
-            if (name.startsWith(wrapper) && name.endsWith(">")) {
-                return isHashableTypeName(
-                        name.substring(wrapper.length(), name.length() - 1), hashable);
-            }
-        }
-        return HASHABLE_TYPES.contains(name) || hashable.contains(name);
-    }
-
-    /**
-     * Turns a {@code uniqueItems} array back into a {@code Vec} when its item is not hashable, so a
-     * {@code HashSet} never holds an item that cannot be hashed. A set whose item is hashable stays
-     * a {@code HashSet}, and its model then derives no {@code Hash}: {@code HashSet} is not
-     * {@code Hash}.
-     */
-    static void keepUniqueSetOnlyIfHashable(
-            final CodegenProperty property, final Set<String> hashable) {
-        if (!property.isArray || !property.getUniqueItems()) {
-            return;
-        }
-        if (isHashableProperty(property.items, hashable)) {
-            return;
-        }
-        final String vec = "Vec<";
-        final String set = "std::collections::HashSet<";
-        if (property.dataType != null && property.dataType.startsWith(set)) {
-            property.dataType = vec + property.dataType.substring(set.length());
-        }
-        if (property.datatypeWithEnum != null && property.datatypeWithEnum.startsWith(set)) {
-            property.datatypeWithEnum = vec + property.datatypeWithEnum.substring(set.length());
-        }
-    }
-
-    private static boolean isTrue(@Nullable final Object flag) {
-        return Boolean.TRUE.equals(flag);
     }
 
     /**
@@ -1310,7 +1055,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      * True when a union's enum names one of its members as a generated model. A oneOf
      * or anyOf of primitives ({@code Vec<u8>}) names no model and needs no glob, so only
      * members flagged {@code isModel} count. A classic allOf base names its mapped
-     * subtypes, which {@link #makeClassicBaseUnion} sets before this check runs.
+     * subtypes, which the shared pass sets before this check runs (parent form UNION_OF_SUBTYPES).
      */
     private static boolean namesAModelMember(final org.openapitools.codegen.CodegenModel model) {
         if (model.getComposedSchemas() != null) {
