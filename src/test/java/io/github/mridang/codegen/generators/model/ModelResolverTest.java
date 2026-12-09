@@ -164,6 +164,18 @@ class ModelResolverTest {
     }
 
     @Test
+    void integerWithAnUnknownFormatIsTheDefaultIntegerKind() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("wait", primitive("integer", "uint16"), "size", primitive("integer", "uint64"))));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        for (String name : new String[] {"wait", "size"}) {
+            TypeNode.Scalar t = assertInstanceOf(TypeNode.Scalar.class, field(pet, name).type());
+            assertEquals(TypeNode.ScalarKind.INT32, t.kind());
+            assertEquals(TypeNode.Origin.DECLARED, t.origin());
+        }
+    }
+
+    @Test
     void integerWithoutFormatIsUnformattedWithoutTheNormalizer() {
         Map<String, Schema<?>> c = components();
         c.put("Pet", object(props("count", primitive("integer", null))));

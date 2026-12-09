@@ -35,7 +35,6 @@ import org.openapitools.codegen.SupportingFile;
 import org.openapitools.codegen.model.ModelMap;
 import org.openapitools.codegen.model.ModelsMap;
 import org.openapitools.codegen.model.OperationsMap;
-import org.openapitools.codegen.utils.ModelUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -826,76 +825,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         }
     }
 
-    /**
-     * Returns the default value expression for a schema type.
-     * Arrays default to empty mutableListOf or mutableSetOf;
-     * maps default to empty mutableMapOf. All other types
-     * return null to let the language default apply.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
-        if (hasJsonNullDefault(unaliased)) {
-            return "null";
-        }
-        final String dateDefault = toDateDefaultValue(unaliased);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(unaliased) || ModelUtils.isMapSchema(unaliased)) {
-            final String containerDefault = toContainerDefaultValue(unaliased);
-            if (containerDefault != null) {
-                return containerDefault;
-            }
-        }
-        if (ModelUtils.isArraySchema(unaliased)) {
-            if (Boolean.TRUE.equals(unaliased.getUniqueItems())) {
-                return "mutableSetOf()";
-            }
-            return "mutableListOf()";
-        } else if (ModelUtils.isMapSchema(unaliased)) {
-            return "mutableMapOf()";
-        }
-        if (ModelUtils.isStringSchema(unaliased)
-                && unaliased.getDefault() != null
-                && unaliased.getEnum() != null
-                && !unaliased.getEnum().isEmpty()) {
-            return unaliased.getDefault().toString();
-        }
-        if (unaliased.getDefault() != null) {
-            // A non-enum scalar default must be materialised on deserialize: an
-            // absent property is populated with this value while an explicit JSON
-            // null is preserved by kotlinx-serialization (the default applies only
-            // when the key is missing). String defaults become quoted literals;
-            // numeric and boolean defaults are emitted verbatim.
-            if (ModelUtils.isStringSchema(unaliased)) {
-                return "\"" + escapeKotlinString(String.valueOf(unaliased.getDefault())) + "\"";
-            }
-            final String raw = String.valueOf(unaliased.getDefault());
-            if (ModelUtils.isLongSchema(unaliased)) {
-                return raw + "L";
-            }
-            // Each numeric default is a literal of the field's exact type:
-            // Float needs the f suffix, Double a decimal point, and the
-            // format-less number (BigDecimal) an exact-text constructor.
-            if (ModelUtils.isFloatSchema(unaliased)) {
-                return withDecimalPoint(raw) + "f";
-            }
-            if (ModelUtils.isDoubleSchema(unaliased)) {
-                return withDecimalPoint(raw);
-            }
-            if (ModelUtils.isNumberSchema(unaliased)) {
-                return "java.math.BigDecimal(\"" + raw + "\")";
-            }
-            if (ModelUtils.isIntegerSchema(unaliased) || ModelUtils.isBooleanSchema(unaliased)) {
-                return raw;
-            }
-        }
-        return null;
-    }
-
     /** {@inheritDoc} */
     @Override
     @Nullable
@@ -925,11 +854,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             return wrapped.append("    )").toString();
         }
         return factory + String.join(", ", elements) + ")";
-    }
-
-    /** Appends {@code .0} to an integral numeric literal. */
-    private static String withDecimalPoint(String raw) {
-        return raw.contains(".") || raw.contains("e") || raw.contains("E") ? raw : raw + ".0";
     }
 
     /** {@inheritDoc} */

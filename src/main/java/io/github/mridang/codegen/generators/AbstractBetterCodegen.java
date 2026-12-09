@@ -89,8 +89,11 @@ import org.openapitools.codegen.utils.ModelUtils;
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
 import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelId;
+import io.github.mridang.codegen.generators.model.ModelRenderer;
+import io.github.mridang.codegen.generators.model.ModelResolver;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
@@ -2638,12 +2641,71 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (schema == null) {
             return null;
         }
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return descriptorDefault(descriptor, schema);
+        }
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
         if (ModelUtils.isBooleanSchema(resolved) && resolved.getDefault() != null) {
             return Boolean.parseBoolean(resolved.getDefault().toString())
                     ? getTrueLiteral() : getFalseLiteral();
         }
         return null;
+    }
+
+    /**
+     * The default of a schema for a language that declares a {@link #modelDescriptor()}, spelled
+     * from the descriptor only: a JSON null default is the {@code NULL} form; a date and a date-time
+     * go through their default patterns; an array or map default is the container literal, and an
+     * array or map without one starts empty (the {@code EMPTY_LIST}, {@code EMPTY_SET} and
+     * {@code EMPTY_MAP} forms); a string enum keeps its raw value for the enum default; any other
+     * scalar default is the literal of its kind ({@link ModelRenderer#literalText}).
+     *
+     * @param descriptor the language's descriptor
+     * @param schema the property schema
+     * @return the default, or null when the schema has none
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private String descriptorDefault(final ModelDescriptor descriptor, final Schema schema) {
+        final Schema unaliased = ModelUtils.unaliasSchema(this.openAPI, schema);
+        if (hasJsonNullDefault(unaliased)) {
+            return descriptor.defaultPattern(ModelDescriptor.DefaultForm.NULL);
+        }
+        final String dateDefault = toDateDefaultValue(unaliased);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
+        final boolean array = ModelUtils.isArraySchema(unaliased);
+        if (array || ModelUtils.isMapSchema(unaliased)) {
+            final String containerDefault = toContainerDefaultValue(unaliased);
+            if (containerDefault != null) {
+                return containerDefault;
+            }
+            if (!array) {
+                return descriptor.defaultPattern(ModelDescriptor.DefaultForm.EMPTY_MAP);
+            }
+            return descriptor.defaultPattern(Boolean.TRUE.equals(unaliased.getUniqueItems())
+                    ? ModelDescriptor.DefaultForm.EMPTY_SET : ModelDescriptor.DefaultForm.EMPTY_LIST);
+        }
+        final Object value = unaliased.getDefault();
+        if (value == null) {
+            return null;
+        }
+        if (ModelUtils.isStringSchema(unaliased)) {
+            if (unaliased.getEnum() != null && !unaliased.getEnum().isEmpty()) {
+                return value.toString();
+            }
+            return ModelRenderer.literalText(descriptor,
+                    TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING),
+                    Literal.of(Literal.Kind.STRING, String.valueOf(value)));
+        }
+        final TypeNode.Scalar scalar = ModelResolver.scalarOf((Schema<?>) unaliased);
+        final Literal.Kind kind = Literal.forScalar(scalar.kind()).orElse(null);
+        if (kind == null || kind == Literal.Kind.STRING) {
+            return null;
+        }
+        return ModelRenderer.literalText(descriptor, scalar, Literal.of(kind, String.valueOf(value)));
     }
 
     /**

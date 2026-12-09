@@ -253,7 +253,7 @@ public final class ModelResolver {
     }
 
     /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */
-    static TypeNode.Scalar scalarOf(Schema<?> s) {
+    public static TypeNode.Scalar scalarOf(Schema<?> s) {
         String declared = typeOf(s);
         String type = declared == null ? "" : declared;
         String format = s.getFormat();
@@ -261,7 +261,9 @@ public final class ModelResolver {
             case "string":
                 return scalar(stringKind(format), TypeNode.Wire.JSON_STRING, TypeNode.Origin.DECLARED);
             case "integer":
-                if ("int32".equals(format)) {
+                // A format other than int64 (int32, or one the codegen does not know, such as uint16 or
+                // uint64) is the codegen's default integer type, which is 32 bits wide.
+                if (format != null && !"int64".equals(format)) {
                     return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
                 }
                 // The normalizer gives an unformatted integer the int64 format, so only its record tells that

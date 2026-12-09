@@ -287,6 +287,10 @@ public final class ModelRenderer {
 
     /** The pattern of a literal kind. Its identifiers are imports; its value is data and is not. */
     private String literalPattern(Literal.Kind kind) {
+        return literalPattern(descriptor, kind);
+    }
+
+    private static String literalPattern(ModelDescriptor descriptor, Literal.Kind kind) {
         String pattern = descriptor.literal(kind);
         if (pattern == null) {
             throw new IllegalStateException(descriptor.language() + " has no literal pattern for " + kind);
@@ -294,13 +298,30 @@ public final class ModelRenderer {
         return pattern;
     }
 
+    /**
+     * The text of a default literal of a scalar field, as {@link DecidedModel.Field#defaultText()}
+     * spells it: the literal is typed as the field ({@code 1.5f} for a {@code FLOAT32}), escaped and
+     * printed through the descriptor's pattern. The shared codegen spells a schema default with it.
+     */
+    public static String literalText(ModelDescriptor descriptor, TypeNode.Scalar type, Literal lit) {
+        return literal(descriptor, typedLiteral(descriptor, type, lit));
+    }
+
     private String literal(Literal lit) {
-        String value = lit.kind() == Literal.Kind.STRING ? escape(lit.value()) : lit.value();
+        return literal(descriptor, lit);
+    }
+
+    private static String literal(ModelDescriptor descriptor, Literal lit) {
+        String value = lit.kind() == Literal.Kind.STRING ? escape(lit.value(), descriptor) : lit.value();
         if (descriptor.decimalPoint(lit.kind()) && !value.contains(".") && !value.contains("e")
                 && !value.contains("E")) {
             value = value + ".0";
         }
-        return literalPattern(lit.kind()).replace(HOLE, value);
+        return literalPattern(descriptor, lit.kind()).replace(HOLE, value);
+    }
+
+    private Literal typedLiteral(TypeNode type, Literal lit) {
+        return typedLiteral(descriptor, type, lit);
     }
 
     /**
@@ -308,7 +329,7 @@ public final class ModelRenderer {
      * {@code FLOAT64} literal, and a {@code FLOAT32} field of a language that spells single precision
      * differently ({@code 1.5f}) takes the {@code FLOAT32} kind.
      */
-    private Literal typedLiteral(TypeNode type, Literal lit) {
+    private static Literal typedLiteral(ModelDescriptor descriptor, TypeNode type, Literal lit) {
         if (lit.kind() == Literal.Kind.FLOAT64 && type instanceof TypeNode.Scalar
                 && ((TypeNode.Scalar) type).kind() == TypeNode.ScalarKind.FLOAT32
                 && descriptor.literal(Literal.Kind.FLOAT32) != null) {
@@ -320,6 +341,20 @@ public final class ModelRenderer {
     /** Escapes a string for a double-quoted literal: a backslash and a quote are the only cases. */
     static String escape(String value) {
         return value.replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    /** Escapes a string with the descriptor's escapes, character by character, or as {@link #escape}. */
+    static String escape(String value, ModelDescriptor descriptor) {
+        Map<String, String> escapes = descriptor.stringEscapes();
+        if (escapes.isEmpty()) {
+            return escape(value);
+        }
+        StringBuilder sb = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            String c = String.valueOf(value.charAt(i));
+            sb.append(escapes.getOrDefault(c, c));
+        }
+        return sb.toString();
     }
 
     private String path(String fileName) {

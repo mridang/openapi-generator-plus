@@ -109,6 +109,20 @@ public final class KotlinModelDescriptor {
                 .defaultPattern(DefaultForm.MODEL_ARGUMENT, "{name} = {0}")
                 .defaultPattern(DefaultForm.MAP, "mapOf({0})")
                 .defaultPattern(DefaultForm.MAP_ENTRY, "{key} to {0}")
+                // A property whose default is JSON null keeps null; an array or map without a default
+                // starts empty, so an absent key decodes to an empty container.
+                .defaultPattern(DefaultForm.NULL, "null")
+                .defaultPattern(DefaultForm.EMPTY_LIST, "mutableListOf()")
+                .defaultPattern(DefaultForm.EMPTY_SET, "mutableSetOf()")
+                .defaultPattern(DefaultForm.EMPTY_MAP, "mutableMapOf()")
+                // A string literal escapes the backslash, the quote, the template sigil and the
+                // newline, carriage return and tab.
+                .stringEscape('\\', "\\\\")
+                .stringEscape('"', "\\\"")
+                .stringEscape('$', "\\$")
+                .stringEscape('\n', "\\n")
+                .stringEscape('\r', "\\r")
+                .stringEscape('\t', "\\t")
                 // Inline enum elements and an enum field's default are written as the entry
                 // (StatusEnum.PLACED); each child of a discriminated parent defaults its discriminator.
                 .defaultRules(true, true, true)

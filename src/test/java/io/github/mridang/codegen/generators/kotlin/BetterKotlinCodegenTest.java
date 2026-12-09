@@ -152,6 +152,39 @@ class BetterKotlinCodegenTest {
         assertEquals(List.of(true, true), codegen.defaultRules());
     }
 
+    private static Schema<Object> schema(String type, @javax.annotation.Nullable String format,
+            @javax.annotation.Nullable Object value) {
+        Schema<Object> s = new Schema<>();
+        s.setType(type);
+        s.setFormat(format);
+        s.setDefault(value);
+        return s;
+    }
+
+    /* Scalar defaults are literals of the field type; containers without a default start empty. */
+    @Test
+    void schemaDefaultsAreLiteralsOfTheirKotlinType() {
+        BetterKotlinCodegen codegen = new BetterKotlinCodegen();
+        codegen.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI());
+        assertEquals("2.0f", codegen.toDefaultValue(schema("number", "float", 2)));
+        assertEquals("3.0", codegen.toDefaultValue(schema("number", "double", 3)));
+        assertEquals("java.math.BigDecimal(\"1.5\")",
+                codegen.toDefaultValue(schema("number", null, new java.math.BigDecimal("1.5"))));
+        assertEquals("5L", codegen.toDefaultValue(schema("integer", "int64", 5)));
+        assertEquals("5", codegen.toDefaultValue(schema("integer", "int32", 5)));
+        assertEquals("true", codegen.toDefaultValue(schema("boolean", null, true)));
+        assertEquals("\"a\\$b\\n\\\"c\\\\\"", codegen.toDefaultValue(schema("string", null, "a$b\n\"c\\")));
+        Schema<Object> list = schema("array", null, null);
+        list.setItems(schema("string", null, null));
+        assertEquals("mutableListOf()", codegen.toDefaultValue(list));
+        list.setUniqueItems(true);
+        assertEquals("mutableSetOf()", codegen.toDefaultValue(list));
+        Schema<Object> map = schema("object", null, null);
+        map.setAdditionalProperties(schema("integer", "int32", null));
+        assertEquals("mutableMapOf()", codegen.toDefaultValue(map));
+        assertEquals(null, codegen.toDefaultValue(schema("string", null, null)));
+    }
+
     @Test
     void keywordEnumEntriesDropTheEscapeUnderscore() {
         BetterKotlinCodegen codegen = new BetterKotlinCodegen();

@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -18,6 +19,11 @@ import javax.annotation.Nullable;
  * before any model is generated.
  */
 public final class ModelDescriptor {
+
+    /** The default forms that are constants (no {@code {0}} placeholder). */
+    private static final Set<DefaultForm> CONSTANT_FORMS = Collections.unmodifiableSet(EnumSet.of(
+            DefaultForm.ENUM_MEMBER, DefaultForm.NULL, DefaultForm.EMPTY_LIST, DefaultForm.EMPTY_SET,
+            DefaultForm.EMPTY_MAP));
 
     /** The scalar kinds a language may leave undeclared; they print with the {@code STRING} text. */
     private static final Set<TypeNode.ScalarKind> OPTIONAL_SCALARS =
@@ -62,7 +68,13 @@ public final class ModelDescriptor {
         MODEL,
         MODEL_ARGUMENT,
         MAP,
-        MAP_ENTRY
+        MAP_ENTRY,
+        /** The default of a property whose schema default is JSON null. */
+        NULL,
+        /** The default of a list, a set and a map property that declares no default of its own. */
+        EMPTY_LIST,
+        EMPTY_SET,
+        EMPTY_MAP
     }
 
     /** Whether a recursive edge needs an indirection. */
@@ -232,6 +244,7 @@ public final class ModelDescriptor {
     private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality;
     private final Map<EqualityRole, String> equalityPatterns;
     private final Map<String, String> fieldAnnotations;
+    private final Map<String, String> stringEscapes;
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
@@ -275,6 +288,7 @@ public final class ModelDescriptor {
         this.contentEquality = Collections.unmodifiableMap(new EnumMap<>(b.contentEquality));
         this.equalityPatterns = Collections.unmodifiableMap(new EnumMap<>(b.equalityPatterns));
         this.fieldAnnotations = Collections.unmodifiableMap(new HashMap<>(b.fieldAnnotations));
+        this.stringEscapes = Collections.unmodifiableMap(new LinkedHashMap<>(b.stringEscapes));
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
@@ -368,6 +382,14 @@ public final class ModelDescriptor {
     @Nullable
     public String fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
         return fieldAnnotations.get(kind + "/" + wire);
+    }
+
+    /**
+     * The escape of each character a string literal cannot hold as it is, or an empty map when the
+     * language escapes only the backslash and the double quote.
+     */
+    public Map<String, String> stringEscapes() {
+        return stringEscapes;
     }
 
     /** The expression pattern of an equality role, or null when the language declares none. */
@@ -549,6 +571,7 @@ public final class ModelDescriptor {
                 new EnumMap<>(TypeNode.ScalarKind.class);
         private final Map<EqualityRole, String> equalityPatterns = new EnumMap<>(EqualityRole.class);
         private final Map<String, String> fieldAnnotations = new HashMap<>();
+        private final Map<String, String> stringEscapes = new LinkedHashMap<>();
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
@@ -711,6 +734,12 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the escape of one character in a string literal. */
+        public Builder stringEscape(char raw, String escaped) {
+            stringEscapes.put(String.valueOf(raw), escaped);
+            return this;
+        }
+
         /** Declares the expression pattern of an equality role. */
         public Builder equalityPattern(EqualityRole role, String pattern) {
             equalityPatterns.put(role, pattern);
@@ -777,7 +806,7 @@ public final class ModelDescriptor {
                 requireHole(e.getValue(), "literal " + e.getKey());
             }
             for (Map.Entry<DefaultForm, String> e : defaultPatterns.entrySet()) {
-                if (e.getKey() != DefaultForm.ENUM_MEMBER) {
+                if (!CONSTANT_FORMS.contains(e.getKey())) {
                     requireHole(e.getValue(), "default " + e.getKey());
                 }
             }
