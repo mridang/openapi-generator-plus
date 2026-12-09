@@ -70,7 +70,7 @@ public final class ModelResolver {
             diagnostics.add("component " + name + " is not a schema; treated as any");
             return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
         }
-        if (isModel(s)) {
+        if (isModel(s) && !wrapsAliasOnly(s)) {
             ModelId id = ModelId.of(name);
             if (inlineSources.containsKey(id)) {
                 throw collision(id);
@@ -94,6 +94,21 @@ public final class ModelResolver {
         building.remove(name);
         aliases.put(name, resolved);
         return resolved;
+    }
+
+    /**
+     * True when a schema only wraps one reference (a description beside a {@code $ref}, which the
+     * normalizer turns into a single-member {@code allOf}) and the reference is itself an alias, so
+     * the wrapper stands for the same type and declares no model of its own.
+     */
+    private boolean wrapsAliasOnly(Schema<?> s) {
+        Schema<?> wrapped = singleReference(s);
+        if (wrapped == null) {
+            return false;
+        }
+        String target = refName(wrapped.get$ref());
+        Schema<?> targetSchema = target == null ? null : components.get(target);
+        return targetSchema != null && (!isModel(targetSchema) || wrapsAliasOnly(targetSchema));
     }
 
     private Model buildModel(ModelId id, Schema<?> s) {

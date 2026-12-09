@@ -66,6 +66,21 @@ class ModelResolverTest {
     }
 
     @Test
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    void aWrapperOfAScalarAliasDeclaresNoModel() {
+        Map<String, Schema<?>> c = components();
+        c.put("Anchor", string(null));
+        Schema<Object> wrapper = new Schema<>();
+        wrapper.setAllOf(new java.util.ArrayList<>(Arrays.asList((Schema) ref("Anchor"))));
+        c.put("Wrapped", wrapper);
+        c.put("Choice", oneOf(null, ref("Wrapped"), ref("Anchor")));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertNull(g.models().get(ModelId.of("Wrapped")));
+        UnionModel choice = assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Choice")));
+        assertInstanceOf(TypeNode.Scalar.class, choice.variants().get(0).type());
+    }
+
+    @Test
     void stringEnumOfDigitsKeepsTextRawKind() {
         Map<String, Schema<?>> c = components();
         c.put("Pin", enumOf("0000", "1234"));
