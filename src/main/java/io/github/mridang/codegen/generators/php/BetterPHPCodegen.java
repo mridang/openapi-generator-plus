@@ -1259,87 +1259,30 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
         return null;
     }
 
-    /** {@inheritDoc} */
+    /**
+     * Decided by the shared code from {@code PhpModelDescriptor} (the UNION default form). Kept as a
+     * delegation only so the existing {@code BetterPHPCodegenTest} reaches it from this package.
+     */
     @Override
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
-        if (!"string".equals(branchType) && !"int".equals(branchType)) {
-            return null;
-        }
-        return "new " + unionType + "([" + literal + "])";
+        return super.formatUnionDefault(unionType, branch, branchType, literal);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * Decided by the shared code from the scalars of {@code PhpModelDescriptor}. Kept as a delegation
+     * only so the existing {@code BetterPHPCodegenTest} reaches it from this package.
+     */
     @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return "\\" + modelPackage + "\\" + enumType + "::" + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
+    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
+        return super.enumRawType(kind, isLong);
     }
 
     /** {@inheritDoc} */
     @Override
     protected String inlineEnumType(final CodegenProperty items) {
         return currentModelClassname() + items.datatypeWithEnum;
-    }
-
-    /**
-     * Writes a date as a {@code new \DateTime} at midnight UTC, the value the decoder reads a
-     * full-date as; {@code new} is allowed in a parameter default since PHP 8.1 (D225).
-     */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "new \\DateTime('" + date + "T00:00:00+00:00')";
-    }
-
-    /** Writes a date-time as a {@code new \DateTime} with its offset (D225). */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "new \\DateTime('" + dateTime + "')";
-    }
-
-    /** Calls the model's constructor with a named argument per property the default sets. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            arguments.add(field.varName + ": " + field.literal);
-        }
-        return "new \\" + modelPackage + "\\" + modelType
-                + "(" + String.join(", ", arguments) + ")";
-    }
-
-    /**
-     * Writes an array default as a {@code new} expression, which PHP allows in a parameter
-     * default (D225); a set is a {@code \Ds\Set}, any other array a {@code \Ds\Vector}.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String type = Boolean.TRUE.equals(schema.getUniqueItems())
-                ? "\\Ds\\Set" : "\\Ds\\Vector";
-        return "new " + type + "([" + String.join(", ", elements) + "])";
-    }
-
-    /** Writes a map default as a {@code new \Ds\Map} expression (D225). */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + " => " + entry.getValue());
-        }
-        return "new \\Ds\\Map([" + String.join(", ", pairs) + "])";
     }
 
     /** {@inheritDoc} */
@@ -1363,27 +1306,6 @@ public class BetterPHPCodegen extends AbstractBetterCodegen {
             return "int";
         }
         return Boolean.TRUE.equals(var.vendorExtensions.get("enumIsString")) ? "string" : "";
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>A PHP backed enum takes only {@code int} or {@code string}. A number or boolean enum therefore
-     * has no backing type of its own and falls back to {@code string}; that is a known limit, not a fix.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "int";
-            case NUMBER:
-                return "float";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "string";
-        }
     }
 
     /** {@inheritDoc} */

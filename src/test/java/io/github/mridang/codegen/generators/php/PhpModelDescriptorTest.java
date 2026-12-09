@@ -166,4 +166,48 @@ class PhpModelDescriptorTest {
     void theNumericTypesAreIntAndFloat() {
         assertEquals(java.util.Set.of("int", "float"), io.github.mridang.codegen.generators.DescriptorTypes.numericTypes(PHP));
     }
+
+    private static String form(ModelDescriptor.DefaultForm form, String... args) {
+        return io.github.mridang.codegen.generators.DescriptorTypes.fill(PHP.defaultForm(form), args);
+    }
+
+    @Test
+    void aDateDefaultIsMidnightUtc() {
+        assertEquals("new \\DateTime('2024-01-02T00:00:00+00:00')", form(ModelDescriptor.DefaultForm.DATE, "2024-01-02"));
+    }
+
+    @Test
+    void aSetDefaultIsADsSet() {
+        assertEquals("new \\Ds\\Set([1, 2])", form(ModelDescriptor.DefaultForm.SET, "1, 2"));
+    }
+
+    @Test
+    void aMapEntryIsAnArrow() {
+        assertEquals("'a' => 1", form(ModelDescriptor.DefaultForm.MAP_ENTRY, "'a'", "1"));
+    }
+
+    @Test
+    void aModelDefaultUsesNamedArguments() {
+        assertEquals("new \\M\\Pet(name: 'x')", form(ModelDescriptor.DefaultForm.MODEL, "\\M\\Pet",
+                form(ModelDescriptor.DefaultForm.MODEL_ARGUMENT, "name", "'x'")));
+    }
+
+    @Test
+    void anEnumDefaultIsAMemberOfTheEnum() {
+        assertEquals("\\M\\Status::ON", form(ModelDescriptor.DefaultForm.ENUM_MEMBER, "\\M\\Status", "ON"));
+    }
+
+    @Test
+    void aUnionDefaultWrapsAStringOrAnInt() {
+        assertEquals(java.util.List.of(true, true, false), java.util.List.of(
+                io.github.mridang.codegen.generators.DescriptorTypes.wrapsUnionDefault(PHP, "string"),
+                io.github.mridang.codegen.generators.DescriptorTypes.wrapsUnionDefault(PHP, "int"),
+                io.github.mridang.codegen.generators.DescriptorTypes.wrapsUnionDefault(PHP, "float")));
+    }
+
+    @Test
+    void aBooleanEnumHasTheBoolRawType() {
+        assertEquals("bool", io.github.mridang.codegen.generators.DescriptorTypes.enumRawType(PHP,
+                io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+    }
 }

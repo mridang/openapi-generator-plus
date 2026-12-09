@@ -2919,7 +2919,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return {@code false} unless the language overrides it
      */
     protected boolean rendersInlineEnumDefaults() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.inlineEnumDefaults();
+    }
+
+    /**
+     * The pattern of a default form of the language's descriptor, or null when the language has
+     * no descriptor or writes no such default.
+     */
+    @Nullable
+    private String defaultForm(final ModelDescriptor.DefaultForm form) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? null : descriptor.defaultForm(form);
+    }
+
+    /** A model named in a default: its reference when the descriptor declares types, else its name. */
+    private String defaultTypeReference(final String type) {
+        final ModelDescriptor descriptor = requireModelDescriptor();
+        return descriptor.declaresTypes() ? DescriptorTypes.modelReference(type, descriptor, modelPackage) : type;
     }
 
     /**
@@ -3125,7 +3142,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
-        return null;
+        final String pattern = defaultForm(ModelDescriptor.DefaultForm.UNION);
+        if (pattern == null || !DescriptorTypes.wrapsUnionDefault(requireModelDescriptor(), branchType)) {
+            return null;
+        }
+        return DescriptorTypes.fill(pattern, unionType, literal);
     }
 
     /**
@@ -3279,7 +3300,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatEnumDefault(final String enumType, final String member) {
-        return null;
+        final String pattern = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER);
+        return pattern == null ? null : DescriptorTypes.fill(pattern, defaultTypeReference(enumType), member);
     }
 
     /**
@@ -3290,7 +3312,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatDateDefault(final java.time.LocalDate date) {
-        return null;
+        final String pattern = defaultForm(ModelDescriptor.DefaultForm.DATE);
+        return pattern == null ? null : DescriptorTypes.fill(pattern, date.toString());
     }
 
     /**
@@ -3301,7 +3324,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return null;
+        final String pattern = defaultForm(ModelDescriptor.DefaultForm.DATE_TIME);
+        return pattern == null ? null : DescriptorTypes.fill(pattern, dateTime.toString());
     }
 
     /**
@@ -3316,7 +3340,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatModelDefault(
             final String modelType, final List<ModelDefaultField> fields) {
-        return null;
+        final String pattern = defaultForm(ModelDescriptor.DefaultForm.MODEL);
+        final String argument = defaultForm(ModelDescriptor.DefaultForm.MODEL_ARGUMENT);
+        if (pattern == null || argument == null) {
+            return null;
+        }
+        final List<String> arguments = new ArrayList<>();
+        for (final ModelDefaultField field : fields) {
+            arguments.add(DescriptorTypes.fill(argument, field.varName, field.literal));
+        }
+        return DescriptorTypes.fill(pattern, defaultTypeReference(modelType), String.join(", ", arguments));
     }
 
     /** One property of a model written inside a container default (D225). */
@@ -3349,7 +3382,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
-        return null;
+        final String pattern = defaultForm(Boolean.TRUE.equals(schema.getUniqueItems())
+                ? ModelDescriptor.DefaultForm.SET : ModelDescriptor.DefaultForm.LIST);
+        return pattern == null ? null : DescriptorTypes.fill(pattern, String.join(", ", elements));
     }
 
     /**
@@ -3367,7 +3402,16 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             final Schema schema,
             final String valueType,
             final List<Map.Entry<String, String>> entries) {
-        return null;
+        final String pattern = defaultForm(ModelDescriptor.DefaultForm.MAP);
+        final String entry = defaultForm(ModelDescriptor.DefaultForm.MAP_ENTRY);
+        if (pattern == null || entry == null) {
+            return null;
+        }
+        final List<String> pairs = new ArrayList<>();
+        for (final Map.Entry<String, String> e : entries) {
+            pairs.add(DescriptorTypes.fill(entry, e.getKey(), e.getValue()));
+        }
+        return DescriptorTypes.fill(pattern, String.join(", ", pairs));
     }
 
     /**
@@ -5276,7 +5320,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param isLong whether the integer is 64-bit (the schema is int64 or an unformatted integer)
      * @return the raw type
      */
-    protected abstract String enumRawType(EnumValueKind kind, boolean isLong);
+    protected String enumRawType(EnumValueKind kind, boolean isLong) {
+        return DescriptorTypes.enumRawType(requireModelDescriptor(), kind, isLong);
+    }
 
     /**
      * Resolves the kind of an enum property once and records it for the templates: the kind and the raw

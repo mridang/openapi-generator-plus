@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.Presence;
@@ -18,11 +19,11 @@ import java.util.Set;
  * <p>Wired today (the shared code reads it on every generation): the casing of each identifier
  * kind, the reserved words and their trailing-underscore escape, the one name a field cannot take
  * ({@code $this}), the type names PHP refuses as a class name in any letter case and the prefix that
- * frees them, the clean-up rules of a type name, and the scalar, extra and collection type texts
- * the openapi-generator type mapping, the language primitives and the instantiation types are
- * derived from ({@code DescriptorTypes}). The remaining parts (container patterns, field cells,
- * literals, layout) are declared for the shared pipeline and are read by it once the type
- * declaration, default and nullability steps of the PHP migration land.
+ * frees them, the clean-up rules of a type name, the scalar, extra and collection type texts the
+ * openapi-generator type registrations are derived from ({@code DescriptorTypes}), the type
+ * declarations (bare collections, fully qualified model references), the enum raw types and the
+ * default forms. The container patterns, field cells, literals and layout are declared for the
+ * shared pipeline ({@code SharedModelGenerator}), which the PHP model templates do not read yet.
  */
 public final class PhpModelDescriptor {
 
@@ -85,6 +86,22 @@ public final class PhpModelDescriptor {
                  * \\Ds collection and its items are written in the docblock. A model is referenced
                  * by its fully qualified name, which needs no use statement. */
                 .declaresTypes(true, "\\{package}\\{0}")
+                /* Defaults that are not a plain literal (D225, D235): PHP allows new in a parameter
+                 * default since 8.1, so a date, a collection and a model are new expressions; a date
+                 * is midnight UTC, the value the decoder reads a full-date as. A union default wraps a
+                 * string or int variant. An inline enum's element default is a member of the enum. */
+                .defaultForm(DefaultForm.ENUM_MEMBER, "{0}::{1}")
+                .defaultForm(DefaultForm.DATE, "new \\DateTime('{0}T00:00:00+00:00')")
+                .defaultForm(DefaultForm.DATE_TIME, "new \\DateTime('{0}')")
+                .defaultForm(DefaultForm.LIST, "new \\Ds\\Vector([{0}])")
+                .defaultForm(DefaultForm.SET, "new \\Ds\\Set([{0}])")
+                .defaultForm(DefaultForm.MAP, "new \\Ds\\Map([{0}])")
+                .defaultForm(DefaultForm.MAP_ENTRY, "{0} => {1}")
+                .defaultForm(DefaultForm.MODEL, "new {0}({1})")
+                .defaultForm(DefaultForm.MODEL_ARGUMENT, "{0}: {1}")
+                .defaultForm(DefaultForm.UNION, "new {0}([{1}])")
+                .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT64))
+                .inlineEnumDefaults(true)
                 .list("\\Ds\\Vector<{0}>")
                 .map("\\Ds\\Map<string, {0}>")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
