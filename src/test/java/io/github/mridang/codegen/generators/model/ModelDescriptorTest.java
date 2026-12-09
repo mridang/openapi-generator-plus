@@ -89,6 +89,17 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aUniqueItemsPatternWithoutTheItemHoleIsRejected() {
+        assertRejected(javaBuilder().uniqueItems("Set"), "unique items");
+    }
+
+    @Test
+    void noIntegerEnumRawKindOrUniqueItemsPatternUnlessDeclared() {
+        assertEquals(null, java().enumIntegerRaw());
+        assertEquals(null, java().uniqueItemsPattern());
+    }
+
+    @Test
     void noEscapeFallbackOrNumericMemberCasingUnlessDeclared() {
         assertEquals(null, java().escapeFallback());
         assertTrue(java().escapeFallbackWords().isEmpty());

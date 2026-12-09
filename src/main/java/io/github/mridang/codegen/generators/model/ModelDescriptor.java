@@ -147,6 +147,10 @@ public final class ModelDescriptor {
     private final String escapeFallback;
     private final Set<String> escapeFallbackWords;
     private final boolean casesNumericMembers;
+    @Nullable
+    private final TypeNode.ScalarKind enumIntegerRaw;
+    @Nullable
+    private final String uniqueItemsPattern;
     private final String digitPrefix;
     private final int maxLength;
     private final boolean caseSensitiveFiles;
@@ -191,6 +195,8 @@ public final class ModelDescriptor {
         this.escapeFallback = b.escapeFallback;
         this.escapeFallbackWords = Collections.unmodifiableSet(new HashSet<>(b.escapeFallbackWords));
         this.casesNumericMembers = b.casesNumericMembers;
+        this.enumIntegerRaw = b.enumIntegerRaw;
+        this.uniqueItemsPattern = b.uniqueItemsPattern;
         this.digitPrefix = b.digitPrefix;
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
@@ -278,6 +284,27 @@ public final class ModelDescriptor {
      */
     public boolean casesNumericMembers() {
         return casesNumericMembers;
+    }
+
+    /**
+     * The scalar kind whose text is the raw type of every integer enum, whatever the width of its
+     * values, or null when the raw type follows the width ({@code INT32}, or {@code INT64} for a
+     * long enum).
+     */
+    @Nullable
+    public TypeNode.ScalarKind enumIntegerRaw() {
+        return enumIntegerRaw;
+    }
+
+    /**
+     * The pattern a {@code uniqueItems} array field of a model is spelled with, {@code {0}} the
+     * item, or null when it is spelled as a list. It applies to the outer array of a model field
+     * only, so an operation parameter stays a list; {@link #setPattern()} instead applies to every
+     * declaration.
+     */
+    @Nullable
+    public String uniqueItemsPattern() {
+        return uniqueItemsPattern;
     }
 
     public String digitPrefix() {
@@ -447,6 +474,10 @@ public final class ModelDescriptor {
         private String escapeFallback;
         private final Set<String> escapeFallbackWords = new HashSet<>();
         private boolean casesNumericMembers;
+        @Nullable
+        private TypeNode.ScalarKind enumIntegerRaw;
+        @Nullable
+        private String uniqueItemsPattern;
         private String digitPrefix = "_";
         private int maxLength = 255;
         private boolean caseSensitiveFiles = true;
@@ -518,6 +549,18 @@ public final class ModelDescriptor {
         public Builder escapeFallback(String text, Set<String> words) {
             this.escapeFallback = text;
             escapeFallbackWords.addAll(words);
+            return this;
+        }
+
+        /** Declares the scalar kind every integer enum's raw type is, whatever its width. */
+        public Builder enumIntegerRaw(TypeNode.ScalarKind kind) {
+            this.enumIntegerRaw = kind;
+            return this;
+        }
+
+        /** Declares the pattern of a model field that is a {@code uniqueItems} array. */
+        public Builder uniqueItems(String pattern) {
+            this.uniqueItemsPattern = pattern;
             return this;
         }
 
@@ -667,6 +710,9 @@ public final class ModelDescriptor {
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");
+            if (uniqueItemsPattern != null) {
+                requireHole(uniqueItemsPattern, "unique items");
+            }
             if (setPattern != null) {
                 requireHole(setPattern, "set");
             }

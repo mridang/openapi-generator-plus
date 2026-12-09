@@ -90,6 +90,23 @@ public final class RustModelDescriptor {
                 .scalar(ScalarKind.NULL, "()")
                 .list("Vec<{0}>")
                 .map("std::collections::HashMap<String, {0}>")
+                // A uniqueItems model field is a set; an operation parameter stays a Vec.
+                .uniqueItems("std::collections::HashSet<{0}>")
+                // A bare number is a float; only format: decimal is the exact decimal.
+                .extraType("number", "f64")
+                .extraType("short", "i16")
+                // format: time is written HH:MM:SS[.fff]; format: duration goes through the
+                // protobuf-JSON adapter (crate::proto_duration) the template applies.
+                .extraType("time", "chrono::NaiveTime")
+                .extraType("duration", "chrono::TimeDelta")
+                .extraType("ipv4", "std::net::Ipv4Addr")
+                .extraType("ipv6", "std::net::Ipv6Addr")
+                .extraType("array", "Vec")
+                .extraType("List", "Vec")
+                .extraType("set", "std::collections::HashSet")
+                .extraType("map", "std::collections::HashMap")
+                // Only an integer enum has a raw type in the code (its serde_repr discriminant).
+                .enumIntegerRaw(ScalarKind.INT64)
                 .boxing(ModelDescriptor.Boxing.INDIRECTION, "Box<{0}>")
                 .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.WRAP))
                 .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("Option<{0}>", "", IfIndirect.WRAP))

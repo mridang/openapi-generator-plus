@@ -84,12 +84,8 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     protected String packageVersion = "1.0.0";
 
     /**
-     * Initializes type mappings, template paths, and reserved
-     * words for the Rust language. Type mappings convert OpenAPI
-     * types to their Rust equivalents (e.g. integer to i32,
-     * string to String). Reserved words are loaded from a
-     * bundled word-list to avoid generating identifiers that
-     * clash with Rust keywords.
+     * Initializes the template paths and the crate options for the Rust language. The type
+     * mappings, primitives and reserved words come from {@link RustModelDescriptor}.
      */
     public BetterRustCodegen() {
         outputFolder = Path.of("generated-code", "rust").toString();
@@ -100,70 +96,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
 
         modelPackage = "models";
         apiPackage = "api";
-
-        typeMapping.put("string", "String");
-        typeMapping.put("boolean", "bool");
-        typeMapping.put("int", "i32");
-        typeMapping.put("integer", "i32");
-        typeMapping.put("long", "i64");
-        typeMapping.put("short", "i16");
-        typeMapping.put("float", "f32");
-        typeMapping.put("double", "f64");
-        typeMapping.put("number", "f64");
-        // `format: decimal` is exact (D135): `rust_decimal::Decimal`, read from the
-        // JSON text through object_serializer::decimal_number or decimal_string,
-        // never through an f64. A `type: string` decimal reaches this key; a
-        // `type: number` one is "number" and is mapped in getSchemaType.
-        typeMapping.put("decimal", "rust_decimal::Decimal");
-        // Use chrono for proper date / date-time semantics in
-        // generated structs. The previous String mapping forced
-        // callers to parse manually and lost serde validation on
-        // wire payloads.
-        typeMapping.put("date", "chrono::NaiveDate");
-        // `format: date-time` maps to the SDK-owned `DateTime` newtype
-        // (src/date_time.rs) over `chrono::DateTime<chrono::FixedOffset>`.
-        // chrono's own serde impl emits a UTC value with the `Z` designator
-        // and a variable-width fraction, which is not the canonical wire form
-        // (`YYYY-MM-DDTHH:MM:SS.mmm+00:00`: numeric offset, fixed 3-digit
-        // milliseconds). The newtype owns its `Serialize`/`Deserialize`, so
-        // the canonical form is emitted in every position (fields, Option,
-        // Vec, HashSet, map values, oneOf/anyOf variants and top-level bodies)
-        // with no per-field `serde(with = ...)` attribute.
-        typeMapping.put("DateTime", "crate::date_time::DateTime");
-        // Gap 4.8: `format: time` maps to `chrono::NaiveTime`, which serde-
-        // serialises as an RFC-3339 partial-time string ("HH:MM:SS[.fff]")
-        // out of the box (via the `serde` feature already enabled on
-        // chrono). `format: duration` maps to `chrono::Duration`; chrono's
-        // built-in serde impl writes Durations as integer milliseconds —
-        // not the protobuf-JSON duration shape — so the generated model
-        // template applies `#[serde(with = "crate::proto_duration")]` to
-        // fields whose {{isDuration}} is truthy, routing them through the
-        // hand-rolled helper in src/proto_duration.rs that emits the
-        // google.protobuf.Duration form ("<seconds>s", e.g. "3600s")
-        // Zitadel's API requires.
-        typeMapping.put("time", "chrono::NaiveTime");
-        typeMapping.put("duration", "chrono::TimeDelta");
-        typeMapping.put("ipv4", "std::net::Ipv4Addr");
-        typeMapping.put("ipv6", "std::net::Ipv6Addr");
-        typeMapping.put("array", "Vec");
-        typeMapping.put("List", "Vec");
-        typeMapping.put("set", "std::collections::HashSet");
-        typeMapping.put("map", "std::collections::HashMap");
-        // Free-form ("any") JSON values map to the SDK-owned `JsonValue`
-        // wrapper rather than `serde_json::Value`, so no serde_json type leaks
-        // into a public model field or signature.
-        typeMapping.put("object", "crate::json_value::JsonValue");
-        typeMapping.put("AnyType", "crate::json_value::JsonValue");
-        typeMapping.put("file", "Vec<u8>");
-        typeMapping.put("binary", "Vec<u8>");
-        typeMapping.put("ByteArray", "Vec<u8>");
-        // `format: uuid` maps to the `uuid` crate's strongly-typed `Uuid`
-        // type rather than a raw `String`. The `serde` feature on the
-        // `uuid` crate (declared in cargo_toml.mustache) provides
-        // transparent (de)serialization to/from the RFC-4122 string form,
-        // so derived `Serialize`/`Deserialize` impls "just work".
-        typeMapping.put("UUID", "uuid::Uuid");
-        typeMapping.put("URI", "String");
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
@@ -267,48 +199,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Types a {@code type: number} with {@code format: decimal} as the exact
-     * {@code rust_decimal::Decimal} (D135); the shared mapping gives every other
-     * number {@code f64}.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        if ("f64".equals(type) && schema != null && "decimal".equals(schema.getFormat())) {
-            return "rust_decimal::Decimal";
-        }
-        return type;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("i32", "i64", "f32", "f64");
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>Only an integer enum has a raw type in the generated code (its {@code serde_repr} discriminant);
-     * the other kinds name the Rust type their decoder reads.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "i64";
-            case NUMBER:
-                return "f64";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "String";
-        }
-    }
-
-    /**
      * Rust value types have a fixed, statically-known size, so a struct that
      * contains a field whose type can transitively reach the struct again — a
      * direct self-reference (a tree node whose {@code child} is a node) or
@@ -344,49 +234,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         if (property.dataType != null && !property.dataType.startsWith("Box<")) {
             property.dataType = "Box<" + property.dataType + ">";
         }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "std::collections::HashSet<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^Vec<";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "Vec<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "std::collections::HashMap<%2$s, %3$s>";
-    }
-
-    /**
-     * Returns {@code String} as the map key type because Rust
-     * HashMaps use String keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "String";
-    }
-
-    /**
-     * Returns the SDK-owned {@code JsonValue} wrapper as the default map value
-     * type for free-form JSON, so {@code serde_json} never leaks into a public
-     * map-valued model field.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "crate::json_value::JsonValue";
     }
 
     /**

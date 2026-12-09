@@ -647,6 +647,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * types.
      */
     @Nullable protected String getUniqueItemsSetType() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.uniqueItemsPattern() != null) {
+            final String pattern = descriptor.uniqueItemsPattern();
+            return pattern.substring(0, pattern.indexOf("{0}"));
+        }
         return null;
     }
 
@@ -656,6 +661,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * with set types for unique-item properties.
      */
     protected String getArrayContainerPattern() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            final String list = descriptor.listPattern();
+            return "^" + java.util.regex.Pattern.quote(list.substring(0, list.indexOf("{0}")));
+        }
         return "^List<";
     }
 
@@ -2530,7 +2540,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             }
         }
         if (typeMapping.containsKey(type)) {
-            return typeMapping.get(type);
+            final String mapped = typeMapping.get(type);
+            if (descriptor != null && schema != null && "decimal".equals(schema.getFormat())
+                    && mapped.equals(descriptor.scalarText(TypeNode.ScalarKind.FLOAT64))) {
+                // A number with format decimal is exact (D135): the decimal scalar, never a float.
+                return descriptor.scalarText(TypeNode.ScalarKind.DECIMAL);
+            }
+            return mapped;
         }
         if (schema != null && schema.get$ref() != null && type != null) {
             // A reference names a model by its component name; the model is declared under
@@ -3537,7 +3553,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * languages use {@code Object} but subclasses can override.
      */
     protected String getMapDefaultValueType() {
-        return "Object";
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : "Object";
     }
 
     /**
@@ -5352,6 +5369,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = requireModelDescriptor("enum raw type");
         switch (kind) {
             case INTEGER:
+                if (descriptor.enumIntegerRaw() != null) {
+                    return descriptor.scalarText(descriptor.enumIntegerRaw());
+                }
                 return descriptor.scalarText(isLong ? TypeNode.ScalarKind.INT64 : TypeNode.ScalarKind.INT32);
             case NUMBER:
                 return descriptor.scalarText(TypeNode.ScalarKind.FLOAT64);

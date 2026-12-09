@@ -4250,4 +4250,28 @@ class AbstractBetterCodegenTest {
         assertEquals("NumberMinus1", AbstractBetterCodegen.casedByWords("NUMBER_MINUS_1"));
         assertEquals("Number1Dot5", AbstractBetterCodegen.casedByWords("NUMBER_1__DOT_5"));
     }
+
+    @Test
+    void aDescriptorDeclaresTheTypeSyntaxTheSharedCodeSpells() {
+        final BetterRustCodegen rust = new BetterRustCodegen();
+        rust.setOpenAPI(new io.swagger.v3.oas.models.OpenAPI()
+                .components(new io.swagger.v3.oas.models.Components()));
+        final io.swagger.v3.oas.models.media.Schema<Object> decimal = new io.swagger.v3.oas.models.media.Schema<>();
+        decimal.setType("number");
+        decimal.setFormat("decimal");
+        final io.swagger.v3.oas.models.media.Schema<Object> number = new io.swagger.v3.oas.models.media.Schema<>();
+        number.setType("number");
+        assertAll(
+                () -> assertEquals("rust_decimal::Decimal", rust.getSchemaType(decimal)),
+                () -> assertEquals("f64", rust.getSchemaType(number)),
+                () -> assertEquals("i64", rust.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false)),
+                () -> assertEquals("i64", rust.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true)),
+                () -> assertEquals("f64", rust.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false)),
+                () -> assertEquals("bool", rust.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false)),
+                () -> assertEquals("String", rust.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false)),
+                () -> assertEquals("std::collections::HashSet<", rust.getUniqueItemsSetType()),
+                () -> assertEquals("std::collections::HashSet<i32>",
+                        "Vec<i32>".replaceFirst(rust.getArrayContainerPattern(), rust.getUniqueItemsSetType())),
+                () -> assertEquals("crate::json_value::JsonValue", rust.getMapDefaultValueType()));
+    }
 }
