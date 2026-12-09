@@ -46,17 +46,32 @@ import org.junit.jupiter.api.io.TempDir;
  *
  * <p>The per-language rules are data in {@link ModelOutputRules}. A generation that throws is a
  * {@code generation} violation, not a failure of the test, so one language that crashes does not hide
- * the others. The check reports and passes unless the system property {@code shapeMatrix.strict} is
- * true, which is how the shared generator refactor turns it into a failing gate.
+ * the others. The rules {@code file-name}, {@code declared-type}, {@code declared-member},
+ * {@code generation} and {@code bare-container} fail the build. {@code undeclared-type} is reported
+ * only, unless the system property {@code shapeMatrix.strict} is true.
  */
 class AbstractBetterCodegenOutputTest {
 
   /** The number of examples printed per rule and language. */
   private static final int EXAMPLES = 2;
 
+  /**
+   * Words that are statement keywords and also reserved words. The member heuristics of
+   * {@link ModelOutputRules} capture them from statements ({@code else:}, {@code def self.x},
+   * {@code case let}, {@code for (final v in}), where they are not declared names, so a hit on
+   * one of them is not a declared member. {@code left}, {@code right} and {@code type} are
+   * contextual keywords that a language allows as a name.
+   */
+  private static final Set<String> STATEMENT_WORDS =
+      Set.of("case", "else", "elif", "self", "let", "in", "is", "for", "if", "while", "try",
+          "except", "finally", "with", "as", "mod", "left", "right", "type");
+
+  /** A type test or cast written before a container word, as in {@code x instanceof Set}. */
+  private static final Pattern TYPE_TEST = Pattern.compile("(?:instanceof|\\bis!?|\\bas)\\s+$");
+
   private static final Pattern MARKER = Pattern.compile("\\[matrix row \\d+ feature \\d+ slot \\d+ name \\d+\\]");
 
-  private static final Pattern STRING_LITERAL = Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'");
+  private static final Pattern STRING_LITERAL = Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|`[^`]*`");
 
   private static final Pattern CAPITALISED = Pattern.compile("\\b[A-Z][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*\\b");
 
@@ -124,10 +139,15 @@ class AbstractBetterCodegenOutputTest {
     }
 
     print(found);
-    if (Boolean.getBoolean("shapeMatrix.strict")) {
-      long total = found.values().stream().mapToLong(List::size).sum();
-      assertEquals(0L, total, "model output violations, see the summary above");
-    }
+    // The clean rules fail the build. undeclared-type stays report-only, because its capitalised-word
+    // heuristic also reads type names that a language provides without a declaration; it fails only
+    // under -DshapeMatrix.strict=true.
+    boolean strict = Boolean.getBoolean("shapeMatrix.strict");
+    long total = found.values().stream()
+        .flatMap(List::stream)
+        .filter(v -> strict || !v.rule.equals("undeclared-type"))
+        .count();
+    assertEquals(0L, total, "model output violations, see the summary above");
   }
 
   /** Runs the three rules over one language's model files. */
@@ -144,7 +164,7 @@ class AbstractBetterCodegenOutputTest {
       String marker = "none";
       List<String> lines = entry.getValue();
       String stem = stem(entry.getKey().getFileName().toString(), language.extension);
-      if (!FILE_STEM.matcher(stem).matches() || reserved.contains(stem)) {
+      if (!FILE_STEM.matcher(stem).matches() || (reserved.contains(stem) && !STATEMENT_WORDS.contains(stem))) {
         violations.add(new Violation("file-name", where, stem, marker));
       }
       for (int i = 0; i < lines.size(); i++) {
@@ -154,7 +174,8 @@ class AbstractBetterCodegenOutputTest {
           marker = mark.group();
         }
         String at = where + ":" + (i + 1);
-        Matcher type = Pattern.compile(language.typeDeclaration).matcher(line);
+        Matcher type = Pattern.compile(language.typeDeclaration)
+            .matcher(STRING_LITERAL.matcher(line).replaceAll("\"\""));
         while (isCode(language, line) && type.find()) {
           for (String name : Splitter.on('.').split(type.group(1))) {
             if (!name.matches(language.typeGrammar) || reserved.contains(name)) {
@@ -166,7 +187,7 @@ class AbstractBetterCodegenOutputTest {
           Matcher member = Pattern.compile(language.memberDeclaration).matcher(line);
           while (member.find()) {
             String name = member.group(1);
-            if (!name.matches(IDENTIFIER) || reserved.contains(name)) {
+            if (!name.matches(IDENTIFIER) || (reserved.contains(name) && !STATEMENT_WORDS.contains(name) && !language.name.equals("php"))) {
               violations.add(new Violation("declared-member", at, name, marker));
             }
           }
@@ -192,7 +213,11 @@ class AbstractBetterCodegenOutputTest {
             while (container.find()) {
               int end = container.end();
               char next = end < code.length() ? code.charAt(end) : ' ';
-              if (language.containerOpeners.indexOf(next) < 0 && next != '(' && next != '.') {
+              String before = code.substring(0, container.start());
+              boolean typeTest = TYPE_TEST.matcher(before).find();
+              boolean memberName = code.substring(end).matches("\\s*\\{\\s*get.*|\\??:.*");
+              if (language.containerOpeners.indexOf(next) < 0
+                  && next != '(' && next != '.' && next != ':' && !typeTest && !memberName) {
                 violations.add(new Violation("bare-container", at, container.group(), marker));
               }
             }

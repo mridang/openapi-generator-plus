@@ -120,7 +120,7 @@ public final class ModelOutputRules {
               ".php",
               IDENT,
               "\\b(?:class|interface|enum|trait)\\s+(" + IDENT + ")",
-              "\\$(" + IDENT + ")",
+              "\\b(?:public|protected|private)\\s+(?:readonly\\s+)?(?:[\\w\\\\|?]+\\s+)?\\$(" + IDENT + ")",
               "^\\s*(?://|/?\\*|#)",
               "^\\s*use\\s|^\\s*namespace\\s",
               List.of("Exception", "Stringable", "Hashable", "Map", "Set", "Vector", "Pair",
@@ -222,7 +222,7 @@ public final class ModelOutputRules {
           new Language(
               "elixir",
               ".ex",
-              "[A-Z][A-Za-z0-9]*",
+              "[A-Z][A-Za-z0-9_]*",
               "defmodule\\s+([A-Z][A-Za-z0-9_.]*)",
               "\\bdef\\s+(" + IDENT + ")",
               "^\\s*#",
