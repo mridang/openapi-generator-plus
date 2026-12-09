@@ -142,4 +142,12 @@ class CSharpModelDescriptorTest {
         String entry = CSHARP.defaultLiteral(DefaultForm.MAP_ENTRY, "\"a\"", "1");
         assertEquals("new() { [\"a\"] = 1 }", CSHARP.defaultLiteral(DefaultForm.MAP, entry));
     }
+
+    @Test
+    void aUriDefaultIsASystemUriAndAFloatDefaultTakesTheFloatSuffix() {
+        assertEquals(List.of("new global::System.Uri(\"https://x\")", "1.5f", "TypeEnum.Sqs"),
+                List.of(CSHARP.defaultLiteral(DefaultForm.URI, "https://x"),
+                        CSHARP.defaultLiteral(DefaultForm.FLOAT32, "1.5"),
+                        CSHARP.defaultLiteral(DefaultForm.DISCRIMINATOR_MEMBER, "TypeEnum", "Sqs")));
+    }
 }

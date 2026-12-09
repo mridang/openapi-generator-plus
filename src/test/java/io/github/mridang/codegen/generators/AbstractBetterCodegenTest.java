@@ -4281,4 +4281,17 @@ class AbstractBetterCodegenTest {
                         codegen.getMapKeyType(), codegen.getMapDefaultValueType(),
                         codegen.getUniqueItemsSetType()));
     }
+
+    @Test
+    @DisplayName("a C# discriminator default on an enum property is the enum member, never a string")
+    void aCSharpDiscriminatorDefaultOnAnEnumIsTheMember() {
+        final CodegenProperty type = new CodegenProperty();
+        type.isEnum = true;
+        type.datatypeWithEnum = "TypeEnum";
+        type.allowableValues = new HashMap<>();
+        type.allowableValues.put("enumVars", List.of(Map.of("name", "Sqs", "value", "\"sqs\"")));
+        final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
+        assertEquals("TypeEnum.Sqs", codegen.discriminatorDefaultFor(type, "\"sqs\""));
+        assertNull(codegen.discriminatorDefaultFor(type, "\"other\""));
+    }
 }

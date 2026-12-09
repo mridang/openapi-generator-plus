@@ -655,19 +655,6 @@ class BetterCSharpCodegenTest {
   }
 
   @Test
-  @DisplayName("a discriminator default on an enum property is the enum member, never a string")
-  void aDiscriminatorDefaultOnAnEnumIsTheMember() {
-    final CodegenProperty type = new CodegenProperty();
-    type.isEnum = true;
-    type.datatypeWithEnum = "TypeEnum";
-    type.allowableValues = new HashMap<>();
-    type.allowableValues.put("enumVars", List.of(Map.of("name", "Sqs", "value", "\"sqs\"")));
-    final BetterCSharpCodegen codegen = new BetterCSharpCodegen();
-    assertEquals("TypeEnum.Sqs", codegen.discriminatorDefaultFor(type, "\"sqs\""));
-    assertNull(codegen.discriminatorDefaultFor(type, "\"other\""));
-  }
-
-  @Test
   @DisplayName("the client reads the environment through System, because a group named Environment shadows it")
   void theClientNamesSystemEnvironmentWhenAGroupIsNamedEnvironment(@TempDir Path dir)
       throws IOException {

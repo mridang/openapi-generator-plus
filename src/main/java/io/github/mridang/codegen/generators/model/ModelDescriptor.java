@@ -114,7 +114,16 @@ public final class ModelDescriptor {
         /** {@code {0}} is the joined {@link #MAP_ENTRY} parts. */
         MAP,
         /** {@code {0}} is the key literal, {@code {1}} the value literal. */
-        MAP_ENTRY
+        MAP_ENTRY,
+        /** {@code {0}} is the escaped text of a {@code format: uri} string. */
+        URI,
+        /** {@code {0}} is the plain digits of a {@code format: float} number. */
+        FLOAT32,
+        /**
+         * {@code {0}} is the enum type of a discriminator field, {@code {1}} the member whose wire
+         * value is the child's mapping name; without it the discriminator default stays a string.
+         */
+        DISCRIMINATOR_MEMBER
     }
 
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
@@ -198,6 +207,8 @@ public final class ModelDescriptor {
     private final boolean discriminatorDefaults;
     private final boolean discriminatorOptional;
     private final boolean keepsEnumMemberDefaults;
+    private final boolean nestsInlineEnums;
+    private final String packageDefault;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -248,6 +259,8 @@ public final class ModelDescriptor {
         this.discriminatorDefaults = b.discriminatorDefaults;
         this.discriminatorOptional = b.discriminatorOptional;
         this.keepsEnumMemberDefaults = b.keepsEnumMemberDefaults;
+        this.nestsInlineEnums = b.nestsInlineEnums;
+        this.packageDefault = b.packageDefault;
     }
 
     public String language() {
@@ -502,6 +515,16 @@ public final class ModelDescriptor {
         return keepsEnumMemberDefaults;
     }
 
+    /** True when an inline enum is declared inside its model, so it is named through the model. */
+    public boolean nestsInlineEnums() {
+        return nestsInlineEnums;
+    }
+
+    /** The package the {@code {package}} placeholder names when none is configured. */
+    public String packageDefault() {
+        return packageDefault;
+    }
+
     /** Replaces {@code {0}}, {@code {1}} and so on in one pass; any other text is kept. */
     public static String fill(String pattern, String... parts) {
         StringBuilder out = new StringBuilder(pattern.length());
@@ -586,6 +609,8 @@ public final class ModelDescriptor {
         private boolean discriminatorDefaults;
         private boolean discriminatorOptional;
         private boolean keepsEnumMemberDefaults;
+        private boolean nestsInlineEnums;
+        private String packageDefault = "";
 
         private Builder(String language) {
             this.language = language;
@@ -785,6 +810,17 @@ public final class ModelDescriptor {
         public Builder discriminatorDefaults(boolean optional) {
             this.discriminatorDefaults = true;
             this.discriminatorOptional = optional;
+            return this;
+        }
+
+        public Builder packageDefault(String name) {
+            this.packageDefault = name;
+            return this;
+        }
+
+        /** Declares an inline enum inside its model, so a reference names it through the model. */
+        public Builder nestsInlineEnums() {
+            this.nestsInlineEnums = true;
             return this;
         }
 

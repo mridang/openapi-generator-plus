@@ -120,17 +120,25 @@ public final class CSharpModelDescriptor {
                     + " global::System.Globalization.CultureInfo.InvariantCulture)")
             .defaultPattern(DefaultForm.DATE_TIME, "global::System.DateTimeOffset.Parse(\"{0}\","
                     + " global::System.Globalization.CultureInfo.InvariantCulture)")
-            .defaultPattern(DefaultForm.ENUM_MEMBER, "global::{package}.{modelPackage}.{0}.{1}")
-            .defaultPattern(DefaultForm.MODEL, "new global::{package}.{modelPackage}.{0} { {1} }")
+            .defaultPattern(DefaultForm.ENUM_MEMBER, "global::{package}.Models.{0}.{1}")
+            .defaultPattern(DefaultForm.MODEL, "new global::{package}.Models.{0} { {1} }")
             .defaultPattern(DefaultForm.MODEL_FIELD, "{0} = {1}")
             .defaultPattern(DefaultForm.ARRAY, "[{0}]")
             .defaultPattern(DefaultForm.MAP, "new() { {0} }")
             .defaultPattern(DefaultForm.MAP_ENTRY, "[{0}] = {1}")
+            // A uri property is a System.Uri, so its default is one, not a string (CS0029).
+            .defaultPattern(DefaultForm.URI, "new global::System.Uri(\"{0}\")")
+            // The literal has the field's exact type: a double does not convert to float (CS0664).
+            .defaultPattern(DefaultForm.FLOAT32, "{0}f")
+            // An enum-typed discriminator defaults to its member, not the mapping string (CS0029).
+            .defaultPattern(DefaultForm.DISCRIMINATOR_MEMBER, "{0}.{1}")
             .defaultSeparator(", ")
             .inlineEnumDefaults()
             .discriminatorDefaults(true)
             .keepsEnumMemberDefaults()
+            .nestsInlineEnums()
             .parent(ParentForm.EXTENDS)
+            .packageDefault("OpenApi")
             .layout("{sourceFolder}/{packagePath}/{modelPackage}", "{Name}.cs")
             .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)
             .forms(ObjectForm.CLASS, EnumForm.NATIVE_ENUM, UnionForm.SEALED_INTERFACE)
