@@ -61,17 +61,19 @@ class ReadingInlineLevel {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory ReadingInlineLevel.fromJson(Object? json) {
     try {
-      return ReadingInlineLevel(json as String);
+      return ReadingInlineLevel(
+        json as String,
+      );
     } catch (_) {}
     try {
-      return ReadingInlineLevel(json as int);
+      return ReadingInlineLevel(
+        json as int,
+      );
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape — surface a SerializationException rather than
        a silently-empty union that drops the payload. */
-    throw SerializationException(
-      'Data does not match any anyOf schemas for ReadingInlineLevel',
-    );
+    throw SerializationException('Data does not match any anyOf schemas for ReadingInlineLevel');
   }
 
   /// Re-encodes a decoded value to its JSON wire form. Byte values are

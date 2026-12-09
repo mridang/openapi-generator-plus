@@ -13,10 +13,7 @@ import 'package:test/test.dart';
 import 'package:petstore_client/petstore_client.dart';
 
 void main() {
-  test(
-    'a trace propagator the caller registers injects trace context and keeps existing headers',
-    tags: ['misc002'],
-    () {
+    test('a trace propagator the caller registers injects trace context and keeps existing headers', tags: ['misc002'], () {
       final previous = TraceContextUtil.propagator;
       addTearDown(() => TraceContextUtil.propagator = previous);
       TraceContextUtil.propagator = (headers) {
@@ -28,8 +25,7 @@ void main() {
 
       expect(headers['traceparent'], equals('00-abc-def-01'));
       expect(headers['x-keep'], equals('yes'));
-    },
-  );
+    });
 
   group('TraceContextUtil', () {
     tearDown(() {
@@ -126,79 +122,67 @@ void main() {
       expect(exporter.spans.map((s) => s.name), equals(['request']));
     });
 
-    test(
-      'includes tracestate when present on the active span',
-      tags: ['tracing005'],
-      () {
-        final tracer = _sdkTracer(_InMemorySpanExporter());
-        final headers = <String, String>{};
+    test('includes tracestate when present on the active span', tags: ['tracing005'], () {
+      final tracer = _sdkTracer(_InMemorySpanExporter());
+      final headers = <String, String>{};
 
-        final span = tracer.startSpan(
-          'request',
-          context: _remoteParent('vendor=value'),
-        );
-        _propagateFrom(otel.contextWithSpan(otel.Context.root, span));
-        TraceContextUtil.injectTraceContext(headers);
-        span.end();
+      final span = tracer.startSpan(
+        'request',
+        context: _remoteParent('vendor=value'),
+      );
+      _propagateFrom(otel.contextWithSpan(otel.Context.root, span));
+      TraceContextUtil.injectTraceContext(headers);
+      span.end();
 
-        expect(headers['tracestate'], equals('vendor=value'));
-      },
-    );
+      expect(headers['tracestate'], equals('vendor=value'));
+    });
 
-    test(
-      'omits tracestate when empty on the active span',
-      tags: ['tracing008'],
-      () {
-        final tracer = _sdkTracer(_InMemorySpanExporter());
-        final headers = <String, String>{};
+    test('omits tracestate when empty on the active span', tags: ['tracing008'], () {
+      final tracer = _sdkTracer(_InMemorySpanExporter());
+      final headers = <String, String>{};
 
-        final span = tracer.startSpan('request');
-        _propagateFrom(otel.contextWithSpan(otel.Context.root, span));
-        TraceContextUtil.injectTraceContext(headers);
-        span.end();
+      final span = tracer.startSpan('request');
+      _propagateFrom(otel.contextWithSpan(otel.Context.root, span));
+      TraceContextUtil.injectTraceContext(headers);
+      span.end();
 
-        expect(headers['traceparent'], isNotNull);
-        expect(headers.containsKey('tracestate'), isFalse);
-      },
-    );
+      expect(headers['traceparent'], isNotNull);
+      expect(headers.containsKey('tracestate'), isFalse);
+    });
 
-    test(
-      'formats trace flags correctly on the active span',
-      tags: ['tracing004'],
-      () {
-        final sampled = _sdkTracer(_InMemorySpanExporter());
-        final unsampled = _sdkTracer(
-          _InMemorySpanExporter(),
-          sampler: const otel_sdk.AlwaysOffSampler(),
-        );
-        final sampledHeaders = <String, String>{};
-        final unsampledHeaders = <String, String>{};
+    test('formats trace flags correctly on the active span', tags: ['tracing004'], () {
+      final sampled = _sdkTracer(_InMemorySpanExporter());
+      final unsampled = _sdkTracer(
+        _InMemorySpanExporter(),
+        sampler: const otel_sdk.AlwaysOffSampler(),
+      );
+      final sampledHeaders = <String, String>{};
+      final unsampledHeaders = <String, String>{};
 
-        final sampledSpan = sampled.startSpan('sampled');
-        _propagateFrom(otel.contextWithSpan(otel.Context.root, sampledSpan));
-        TraceContextUtil.injectTraceContext(sampledHeaders);
-        sampledSpan.end();
+      final sampledSpan = sampled.startSpan('sampled');
+      _propagateFrom(otel.contextWithSpan(otel.Context.root, sampledSpan));
+      TraceContextUtil.injectTraceContext(sampledHeaders);
+      sampledSpan.end();
 
-        final unsampledSpan = unsampled.startSpan('unsampled');
-        _propagateFrom(otel.contextWithSpan(otel.Context.root, unsampledSpan));
-        TraceContextUtil.injectTraceContext(unsampledHeaders);
-        unsampledSpan.end();
+      final unsampledSpan = unsampled.startSpan('unsampled');
+      _propagateFrom(otel.contextWithSpan(otel.Context.root, unsampledSpan));
+      TraceContextUtil.injectTraceContext(unsampledHeaders);
+      unsampledSpan.end();
 
-        final sampledFlags = sampledHeaders['traceparent']!.split('-')[3];
-        final unsampledFlags = unsampledHeaders['traceparent']!.split('-')[3];
-        /* Two lowercase hex digits; the low bit is the sampled flag. */
-        expect(sampledFlags, matches(r'^[0-9a-f]{2}$'));
-        expect(unsampledFlags, matches(r'^[0-9a-f]{2}$'));
-        expect(
-          int.parse(sampledFlags, radix: 16) & otel.TraceFlags.sampled,
-          equals(otel.TraceFlags.sampled),
-        );
-        expect(
-          int.parse(unsampledFlags, radix: 16) & otel.TraceFlags.sampled,
-          equals(0),
-        );
-      },
-    );
+      final sampledFlags = sampledHeaders['traceparent']!.split('-')[3];
+      final unsampledFlags = unsampledHeaders['traceparent']!.split('-')[3];
+      /* Two lowercase hex digits; the low bit is the sampled flag. */
+      expect(sampledFlags, matches(r'^[0-9a-f]{2}$'));
+      expect(unsampledFlags, matches(r'^[0-9a-f]{2}$'));
+      expect(
+        int.parse(sampledFlags, radix: 16) & otel.TraceFlags.sampled,
+        equals(otel.TraceFlags.sampled),
+      );
+      expect(
+        int.parse(unsampledFlags, radix: 16) & otel.TraceFlags.sampled,
+        equals(0),
+      );
+    });
   });
 }
 
@@ -222,22 +206,23 @@ void _propagateFrom(otel.Context context) {
 otel.Tracer _sdkTracer(
   _InMemorySpanExporter exporter, {
   otel_sdk.Sampler sampler = const otel_sdk.AlwaysOnSampler(),
-}) => otel_sdk.TracerProviderBase(
-  processors: [otel_sdk.SimpleSpanProcessor(exporter)],
-  sampler: sampler,
-).getTracer('trace-context-test');
+}) =>
+    otel_sdk.TracerProviderBase(
+      processors: [otel_sdk.SimpleSpanProcessor(exporter)],
+      sampler: sampler,
+    ).getTracer('trace-context-test');
 
 /// A context whose active span is a sampled remote parent carrying the given
 /// tracestate.
 otel.Context _remoteParent(String traceState) => otel.contextWithSpanContext(
-  otel.Context.root,
-  otel.SpanContext.remote(
-    otel.TraceId.fromString('0af7651916cd43dd8448eb211c80319c'),
-    otel.SpanId.fromString('b7ad6b7169203331'),
-    otel.TraceFlags.sampled,
-    otel.TraceState.fromString(traceState),
-  ),
-);
+      otel.Context.root,
+      otel.SpanContext.remote(
+        otel.TraceId.fromString('0af7651916cd43dd8448eb211c80319c'),
+        otel.SpanId.fromString('b7ad6b7169203331'),
+        otel.TraceFlags.sampled,
+        otel.TraceState.fromString(traceState),
+      ),
+    );
 
 /// Writes the propagated fields into a plain header map.
 class _MapSetter implements otel.TextMapSetter<Map<String, String>> {

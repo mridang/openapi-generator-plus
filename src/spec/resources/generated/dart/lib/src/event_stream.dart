@@ -40,8 +40,8 @@ class OverLimit implements Exception {
 class LineReader {
   /// Reads lines of at most [maxBytes] bytes from [source].
   LineReader(Stream<List<int>> source, this.maxBytes)
-    : _source = source,
-      _iterator = StreamIterator<List<int>>(source);
+      : _source = source,
+        _iterator = StreamIterator<List<int>>(source);
 
   /// The longest a line may be, in bytes.
   final int maxBytes;
@@ -159,8 +159,8 @@ class SseParser {
   /// Parses [source], giving up on an event of more than [maxEventBytes], with
   /// [lastEventId] as the id the stream starts from.
   SseParser(Stream<List<int>> source, this.maxEventBytes, [String? lastEventId])
-    : _lines = LineReader(source, maxEventBytes),
-      lastEventId = lastEventId ?? '';
+      : _lines = LineReader(source, maxEventBytes),
+        lastEventId = lastEventId ?? '';
 
   /// The longest an event may be, in bytes.
   final int maxEventBytes;

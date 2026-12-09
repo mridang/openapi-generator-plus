@@ -70,9 +70,7 @@ class LabelFilter {
   /// Creates a [LabelFilter] from a JSON value.
   factory LabelFilter.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw SerializationException(
-        'Data does not match any oneOf schemas for LabelFilter',
-      );
+      throw SerializationException('Data does not match any oneOf schemas for LabelFilter');
     }
     try {
       return LabelFilter(LabelMatch.fromJson(json));
@@ -84,9 +82,7 @@ class LabelFilter {
        matched the wire shape. Throw a SerializationException (the same family
        as the discriminator no-match above) so the caller sees a wire-shape
        failure instead of a silently-empty union. */
-    throw SerializationException(
-      'Data does not match any oneOf schemas for LabelFilter',
-    );
+    throw SerializationException('Data does not match any oneOf schemas for LabelFilter');
   }
 
   /// Value equality on the held variant, element-wise for lists and bytes, so

@@ -15,7 +15,11 @@ import 'shape.dart';
 class Circle extends Shape {
   final double radius;
 
-  const Circle({super.shapeType = 'Circle', super.label, required this.radius});
+  const Circle({
+    super.shapeType = 'Circle',
+    super.label,
+    required this.radius,
+  });
 
   /// Creates a [Circle] from a JSON map.
   factory Circle.fromJson(Map<String, dynamic> json) {
@@ -33,8 +37,7 @@ class Circle extends Shape {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['shapeType'] == null) {
       throw SerializationException(
-        "Missing required field 'shapeType' for Circle",
-      );
+          "Missing required field 'shapeType' for Circle");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -43,17 +46,18 @@ class Circle extends Shape {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['radius'] == null) {
       throw SerializationException(
-        "Missing required field 'radius' for Circle",
-      );
+          "Missing required field 'radius' for Circle");
     }
     try {
-      return Circle(
-        shapeType: json['shapeType'] as String,
+    return Circle(
 
-        label: json['label'] as String?,
+      shapeType: json['shapeType'] as String,
 
-        radius: readDouble(json['radius']),
-      );
+      label: json['label'] as String?,
+
+      radius: readDouble(json['radius']),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Circle: $e', e);
     }
@@ -67,7 +71,9 @@ class Circle extends Shape {
     json['shapeType'] = shapeType;
 
     if (label != null) {
+
       json['label'] = label;
+
     }
 
     json['radius'] = radius;
@@ -118,6 +124,5 @@ class Circle extends Shape {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Circle(shapeType: $shapeType, label: $label, radius: $radius)';
+  String toString() => 'Circle(shapeType: $shapeType, label: $label, radius: $radius)';
 }

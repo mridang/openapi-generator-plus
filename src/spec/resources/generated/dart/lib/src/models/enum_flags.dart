@@ -13,7 +13,8 @@ import '../object_serializer.dart';
 /// Typed enum for EnumFlags.flag.
 enum EnumFlagsFlagEnum {
   /// Represents the value true.
-  true_(true);
+  true_(true),
+  ;
 
   final bool value;
   const EnumFlagsFlagEnum(this.value);
@@ -22,8 +23,7 @@ enum EnumFlagsFlagEnum {
   static EnumFlagsFlagEnum fromJson(bool value) {
     return EnumFlagsFlagEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown EnumFlagsFlagEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown EnumFlagsFlagEnum value: $value'),
     );
   }
 
@@ -36,10 +36,10 @@ enum EnumFlagsFlagEnum {
 /// Typed enum for EnumFlags.ratio.
 enum EnumFlagsRatioEnum {
   /// Represents the value 1.5.
-  number1dot5(1.5),
-
+  number1_dot_5(1.5),
   /// Represents the value 2.5.
-  number2dot5(2.5);
+  number2_dot_5(2.5),
+  ;
 
   final double value;
   const EnumFlagsRatioEnum(this.value);
@@ -48,8 +48,7 @@ enum EnumFlagsRatioEnum {
   static EnumFlagsRatioEnum fromJson(double value) {
     return EnumFlagsRatioEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown EnumFlagsRatioEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown EnumFlagsRatioEnum value: $value'),
     );
   }
 
@@ -66,7 +65,11 @@ class EnumFlags {
 
   final String? name;
 
-  const EnumFlags({required this.flag, this.ratio, this.name});
+  const EnumFlags({
+    required this.flag,
+    this.ratio,
+    this.name,
+  });
 
   /// Creates a [EnumFlags] from a JSON map.
   factory EnumFlags.fromJson(Map<String, dynamic> json) {
@@ -77,20 +80,16 @@ class EnumFlags {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['flag'] == null) {
       throw SerializationException(
-        "Missing required field 'flag' for EnumFlags",
-      );
+          "Missing required field 'flag' for EnumFlags");
     }
     try {
-      return EnumFlags(
-        flag: json['flag'] != null
-            ? EnumFlagsFlagEnum.fromJson(json['flag'] as bool)
-            : throw ArgumentError('Missing required enum field flag'),
-        ratio: json['ratio'] != null
-            ? EnumFlagsRatioEnum.fromJson(json['ratio'] as double)
-            : null,
+    return EnumFlags(
+      flag: json['flag'] != null ? EnumFlagsFlagEnum.fromJson(json['flag'] as bool) : throw ArgumentError('Missing required enum field flag'),
+      ratio: json['ratio'] != null ? EnumFlagsRatioEnum.fromJson(json['ratio'] as double) : null,
 
-        name: json['name'] as String?,
-      );
+      name: json['name'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for EnumFlags: $e', e);
     }
@@ -104,7 +103,9 @@ class EnumFlags {
       json['ratio'] = ratio?.toJson();
     }
     if (name != null) {
+
       json['name'] = name;
+
     }
     return json;
   }

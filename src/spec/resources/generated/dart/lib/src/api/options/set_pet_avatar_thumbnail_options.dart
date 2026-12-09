@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import '../../cancellation_token.dart';
+import '../../object_serializer.dart';
 
 /// Options for the setPetAvatarThumbnail operation.
 class SetPetAvatarThumbnailOptions {

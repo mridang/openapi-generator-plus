@@ -13,7 +13,9 @@ import '../object_serializer.dart';
 class PriceBounds {
   final Decimal amount;
 
-  const PriceBounds({required this.amount});
+  const PriceBounds({
+    required this.amount,
+  });
 
   /// Creates a [PriceBounds] from a JSON map.
   factory PriceBounds.fromJson(Map<String, dynamic> json) {
@@ -24,11 +26,13 @@ class PriceBounds {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['amount'] == null) {
       throw SerializationException(
-        "Missing required field 'amount' for PriceBounds",
-      );
+          "Missing required field 'amount' for PriceBounds");
     }
     try {
-      return PriceBounds(amount: readDecimal(json, 'amount'));
+    return PriceBounds(
+      amount: readDecimal(json, 'amount'),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for PriceBounds: $e', e);
     }
@@ -48,8 +52,12 @@ class PriceBounds {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  PriceBounds copyWith({Decimal? amount}) {
-    return PriceBounds(amount: amount ?? this.amount);
+  PriceBounds copyWith({
+    Decimal? amount,
+  }) {
+    return PriceBounds(
+      amount: amount ?? this.amount,
+    );
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -59,7 +67,8 @@ class PriceBounds {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is PriceBounds && amount == other.amount;
+    return other is PriceBounds &&
+        amount == other.amount;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

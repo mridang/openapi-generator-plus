@@ -13,7 +13,8 @@ import '../object_serializer.dart';
 /// Typed enum for ConstChildB.object.
 enum ConstChildBObjectEnum {
   /// Represents the value 'other_item'.
-  otheritem('other_item');
+  otheritem('other_item'),
+  ;
 
   final String value;
   const ConstChildBObjectEnum(this.value);
@@ -22,8 +23,7 @@ enum ConstChildBObjectEnum {
   static ConstChildBObjectEnum fromJson(String value) {
     return ConstChildBObjectEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown ConstChildBObjectEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown ConstChildBObjectEnum value: $value'),
     );
   }
 
@@ -36,7 +36,9 @@ enum ConstChildBObjectEnum {
 class ConstChildB {
   final ConstChildBObjectEnum object;
 
-  const ConstChildB({required this.object});
+  const ConstChildB({
+    required this.object,
+  });
 
   /// Creates a [ConstChildB] from a JSON map.
   factory ConstChildB.fromJson(Map<String, dynamic> json) {
@@ -47,15 +49,12 @@ class ConstChildB {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['object'] == null) {
       throw SerializationException(
-        "Missing required field 'object' for ConstChildB",
-      );
+          "Missing required field 'object' for ConstChildB");
     }
     try {
-      return ConstChildB(
-        object: json['object'] != null
-            ? ConstChildBObjectEnum.fromJson(json['object'] as String)
-            : throw ArgumentError('Missing required enum field object'),
-      );
+    return ConstChildB(
+      object: json['object'] != null ? ConstChildBObjectEnum.fromJson(json['object'] as String) : throw ArgumentError('Missing required enum field object'),
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for ConstChildB: $e', e);
     }
@@ -73,8 +72,12 @@ class ConstChildB {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  ConstChildB copyWith({ConstChildBObjectEnum? object}) {
-    return ConstChildB(object: object ?? this.object);
+  ConstChildB copyWith({
+    ConstChildBObjectEnum? object,
+  }) {
+    return ConstChildB(
+      object: object ?? this.object,
+    );
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -84,7 +87,8 @@ class ConstChildB {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is ConstChildB && object == other.object;
+    return other is ConstChildB &&
+        object == other.object;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

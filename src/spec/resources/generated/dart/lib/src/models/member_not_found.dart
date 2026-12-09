@@ -15,16 +15,21 @@ class MemberNotFound {
 
   final String? detail;
 
-  const MemberNotFound({this.code, this.detail});
+  const MemberNotFound({
+    this.code,
+    this.detail,
+  });
 
   /// Creates a [MemberNotFound] from a JSON map.
   factory MemberNotFound.fromJson(Map<String, dynamic> json) {
     try {
-      return MemberNotFound(
-        code: readInt32OrNull(json['code']),
+    return MemberNotFound(
 
-        detail: json['detail'] as String?,
-      );
+      code: readInt32OrNull(json['code']),
+
+      detail: json['detail'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for MemberNotFound: $e', e);
     }
@@ -34,10 +39,14 @@ class MemberNotFound {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
+
       json['code'] = code;
+
     }
     if (detail != null) {
+
       json['detail'] = detail;
+
     }
     return json;
   }

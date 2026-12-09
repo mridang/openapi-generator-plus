@@ -38,8 +38,7 @@ class ReserveStockResponse {
   }
 
   /// Wraps a [ReservationReceipt] as this union.
-  const ReserveStockResponse.reservationReceipt(ReservationReceipt value)
-    : _value = value;
+  const ReserveStockResponse.reservationReceipt(ReservationReceipt value) : _value = value;
 
   /// Whether this union holds a [ReservationReceipt].
   bool get isReservationReceipt => _value is ReservationReceipt;
@@ -71,9 +70,7 @@ class ReserveStockResponse {
   /// Creates a [ReserveStockResponse] from a JSON value.
   factory ReserveStockResponse.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw SerializationException(
-        'Data does not match any oneOf schemas for ReserveStockResponse',
-      );
+      throw SerializationException('Data does not match any oneOf schemas for ReserveStockResponse');
     }
     try {
       return ReserveStockResponse(Reservation.fromJson(json));
@@ -85,9 +82,7 @@ class ReserveStockResponse {
        matched the wire shape. Throw a SerializationException (the same family
        as the discriminator no-match above) so the caller sees a wire-shape
        failure instead of a silently-empty union. */
-    throw SerializationException(
-      'Data does not match any oneOf schemas for ReserveStockResponse',
-    );
+    throw SerializationException('Data does not match any oneOf schemas for ReserveStockResponse');
   }
 
   /// Value equality on the held variant, element-wise for lists and bytes, so

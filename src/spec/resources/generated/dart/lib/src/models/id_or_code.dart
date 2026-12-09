@@ -61,17 +61,19 @@ class IdOrCode {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory IdOrCode.fromJson(Object? json) {
     try {
-      return IdOrCode(json as String);
+      return IdOrCode(
+        json as String,
+      );
     } catch (_) {}
     try {
-      return IdOrCode(json as String);
+      return IdOrCode(
+        json as String,
+      );
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than
        returning a silently-empty union that drops the payload. */
-    throw SerializationException(
-      'Data does not match any oneOf schemas for IdOrCode',
-    );
+    throw SerializationException('Data does not match any oneOf schemas for IdOrCode');
   }
 
   /// Re-encodes a decoded value to its JSON wire form. Byte values are

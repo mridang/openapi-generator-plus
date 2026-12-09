@@ -23,23 +23,23 @@ class PetAfterPage {
   /// The id of the last pet on this page
   final String? lastId;
 
-  const PetAfterPage({this.data, this.hasMore, this.lastId});
+  const PetAfterPage({
+    this.data,
+    this.hasMore,
+    this.lastId,
+  });
 
   /// Creates a [PetAfterPage] from a JSON map.
   factory PetAfterPage.fromJson(Map<String, dynamic> json) {
     try {
-      return PetAfterPage(
-        data: json['data'] != null
-            ? deserializeArray(
-                json['data'] as List,
-                (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
+    return PetAfterPage(
+      data: json['data'] != null ? deserializeArray(json['data'] as List, (Object? e) => Pet.fromJson(e as Map<String, dynamic>)) : null,
 
-        hasMore: json['has_more'] as bool?,
+      hasMore: json['has_more'] as bool?,
 
-        lastId: json['last_id'] as String?,
-      );
+      lastId: json['last_id'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for PetAfterPage: $e', e);
     }
@@ -52,10 +52,14 @@ class PetAfterPage {
       json['data'] = wireListOrNull(data, data?.map((e) => e.toJson()));
     }
     if (hasMore != null) {
+
       json['has_more'] = hasMore;
+
     }
     if (lastId != null) {
+
       json['last_id'] = lastId;
+
     }
     return json;
   }
@@ -96,17 +100,12 @@ class PetAfterPage {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    const DeepCollectionEquality().hash(data),
-    hasMore,
-    lastId,
-  ]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(data), hasMore, lastId]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'PetAfterPage(data: $data, hasMore: $hasMore, lastId: $lastId)';
+  String toString() => 'PetAfterPage(data: $data, hasMore: $hasMore, lastId: $lastId)';
 }

@@ -62,36 +62,20 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
     String? refreshUrl,
     ClientAuthMethod clientAuthMethod = ClientAuthMethod.body,
     Map<String, String>? environment,
-  }) : _host = host,
-       _clientId = requireCredential(
-         clientId,
-         clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
-         'clientId',
-         environment,
-       ),
-       _clientSecret = requireCredential(
-         clientSecret,
-         clientSecretVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET',
-         'clientSecret',
-         environment,
-       ),
-       _tokenUrl = tokenUrl,
-       _refreshUrl = refreshUrl ?? tokenUrl,
-       _username = requireCredential(
-         username,
-         usernameVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME',
-         'username',
-         environment,
-       ),
-       _password = requireCredential(
-         password,
-         passwordVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD',
-         'password',
-         environment,
-       ),
-       _scopes = scopes,
-       _clientAuthMethod = clientAuthMethod,
-       _tokenManager = OAuth2TokenManager();
+  })  : _host = host,
+        _clientId = requireCredential(clientId,
+            clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID', 'clientId', environment),
+        _clientSecret = requireCredential(clientSecret,
+            clientSecretVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET', 'clientSecret', environment),
+        _tokenUrl = tokenUrl,
+        _refreshUrl = refreshUrl ?? tokenUrl,
+        _username = requireCredential(username,
+            usernameVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_USERNAME', 'username', environment),
+        _password = requireCredential(password,
+            passwordVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_PASSWORD', 'password', environment),
+        _scopes = scopes,
+        _clientAuthMethod = clientAuthMethod,
+        _tokenManager = OAuth2TokenManager();
 
   @override
   String host() => _host;
@@ -106,15 +90,13 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
     /* The password flow needs an async token exchange; an empty map would
      * send the request unauthenticated without any error. */
     throw StateError(
-      'OAuth2 authenticators require async token exchange; use authHeadersAsync() instead.',
-    );
+        'OAuth2 authenticators require async token exchange; use authHeadersAsync() instead.');
   }
 
   /// Asynchronously retrieves auth headers with a valid access token.
   @override
-  Future<Map<String, String>> authHeadersAsync({
-    CancellationToken? cancellationToken,
-  }) async {
+  Future<Map<String, String>> authHeadersAsync(
+      {CancellationToken? cancellationToken}) async {
     final extraHeaders = <String, String>{};
     if (_clientAuthMethod == ClientAuthMethod.basic) {
       /* RFC 6749 §2.3.1: application/x-www-form-urlencode the client_id and
@@ -122,17 +104,9 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
        * with ':' and base64-encoding. Uri.encodeQueryComponent applies the
        * form-encoding the spec calls for; Uri.encodeComponent would emit
        * '%20' and diverge from the other SDKs for a space-bearing credential. */
-      final encodedId = encodeRfc3986QueryComponent(
-        _clientId,
-        spaceToPlus: true,
-      );
-      final encodedSecret = encodeRfc3986QueryComponent(
-        _clientSecret,
-        spaceToPlus: true,
-      );
-      final credentials = base64.encode(
-        utf8.encode('$encodedId:$encodedSecret'),
-      );
+      final encodedId = encodeRfc3986QueryComponent(_clientId, spaceToPlus: true);
+      final encodedSecret = encodeRfc3986QueryComponent(_clientSecret, spaceToPlus: true);
+      final credentials = base64.encode(utf8.encode('$encodedId:$encodedSecret'));
       extraHeaders['Authorization'] = 'Basic $credentials';
     }
 
@@ -154,12 +128,7 @@ class OAuth2PasswordAuthenticator extends BaseAuthenticator
     }
 
     final token = await _tokenManager.getAccessToken(
-      _tokenUrl,
-      params,
-      extraHeaders,
-      _refreshUrl,
-      cancellationToken,
-    );
+        _tokenUrl, params, extraHeaders, _refreshUrl, cancellationToken);
     return {'Authorization': 'Bearer $token'};
   }
 

@@ -42,14 +42,13 @@ import 'unsupported_media_type_exception.dart';
 /// operation hands the factories of its own declared error responses to
 /// [ApiException.fromResponse], which picks the one for the status that
 /// arrived.
-typedef ErrorFactory =
-    ApiException Function({
-      required int statusCode,
-      ResponseHeaders? responseHeaders,
-      String? responseBody,
-      String? requestMethod,
-      String? requestPath,
-    });
+typedef ErrorFactory = ApiException Function({
+  required int statusCode,
+  ResponseHeaders? responseHeaders,
+  String? responseBody,
+  String? requestMethod,
+  String? requestPath,
+});
 
 /// Exception thrown when an API call fails.
 ///
@@ -395,9 +394,7 @@ class ApiException extends OpenAPIException {
   /// The factory of [errorSchemas] for [statusCode]: the exact status, then
   /// the `4XX` or `5XX` range, then `default`; null when there is none.
   static ErrorFactory? _factoryFor(
-    Map<String, ErrorFactory>? errorSchemas,
-    int statusCode,
-  ) {
+      Map<String, ErrorFactory>? errorSchemas, int statusCode) {
     if (errorSchemas == null) {
       return null;
     }
@@ -516,9 +513,9 @@ class ApiException extends OpenAPIException {
   /// captured, one labelled field per line.
   @override
   String toString() {
-    final buf = StringBuffer(
-      message.isEmpty ? 'Error message: the server returns an error' : message,
-    );
+    final buf = StringBuffer(message.isEmpty
+        ? 'Error message: the server returns an error'
+        : message);
     if (statusCode != 0) {
       buf.write('\nHTTP status code: $statusCode');
     }
@@ -555,9 +552,7 @@ class ApiException extends OpenAPIException {
   /// The rendered value of the header [name]: every value masked when it is a
   /// credential, one string for a header sent once and a list for a repeated one.
   static Object _renderedHeader(String name, List<String> values) {
-    final lines = [
-      for (final value in values) _isSecretHeader(name) ? '***' : value,
-    ];
+    final lines = [for (final value in values) _isSecretHeader(name) ? '***' : value];
     return lines.length == 1 ? lines.first : lines;
   }
 
@@ -585,9 +580,7 @@ class ApiException extends OpenAPIException {
         end--;
       }
     }
-    final shown = end == bytes.length
-        ? body
-        : utf8.decode(bytes.sublist(0, end));
+    final shown = end == bytes.length ? body : utf8.decode(bytes.sublist(0, end));
     final out = StringBuffer();
     for (final unit in shown.runes) {
       if (unit < 0x20 || unit == 0x7F) {

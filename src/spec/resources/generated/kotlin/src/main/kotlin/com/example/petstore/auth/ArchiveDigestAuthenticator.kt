@@ -13,7 +13,6 @@ class ArchiveDigestAuthenticator : DigestAuthenticator {
      * @param password the password credential; left out, it is read once from `SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD` (an empty value counts as unset)
      * @throws IllegalArgumentException if a credential is neither passed nor set in its variable
      */
-    @Suppress("ktlint:standard:max-line-length")
     constructor(
         host: String,
         username: String? = null,

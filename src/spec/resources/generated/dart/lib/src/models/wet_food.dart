@@ -15,7 +15,10 @@ class WetFood {
 
   final int volumeMl;
 
-  const WetFood({this.foodType = 'wet', required this.volumeMl});
+  const WetFood({
+    this.foodType = 'wet',
+    required this.volumeMl,
+  });
 
   /// Creates a [WetFood] from a JSON map.
   factory WetFood.fromJson(Map<String, dynamic> json) {
@@ -33,8 +36,7 @@ class WetFood {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['foodType'] == null) {
       throw SerializationException(
-        "Missing required field 'foodType' for WetFood",
-      );
+          "Missing required field 'foodType' for WetFood");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -43,15 +45,16 @@ class WetFood {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['volumeMl'] == null) {
       throw SerializationException(
-        "Missing required field 'volumeMl' for WetFood",
-      );
+          "Missing required field 'volumeMl' for WetFood");
     }
     try {
-      return WetFood(
-        foodType: json['foodType'] as String,
+    return WetFood(
 
-        volumeMl: readInt32(json['volumeMl']),
-      );
+      foodType: json['foodType'] as String,
+
+      volumeMl: readInt32(json['volumeMl']),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for WetFood: $e', e);
     }
@@ -73,7 +76,10 @@ class WetFood {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  WetFood copyWith({String? foodType, int? volumeMl}) {
+  WetFood copyWith({
+    String? foodType,
+    int? volumeMl,
+  }) {
     return WetFood(
       foodType: foodType ?? this.foodType,
       volumeMl: volumeMl ?? this.volumeMl,

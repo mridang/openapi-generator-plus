@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import '../../cancellation_token.dart';
+import '../../object_serializer.dart';
 
 /// Options for the listPetNotes operation.
 class ListPetNotesOptions {
@@ -44,11 +47,11 @@ class ListPetNotesOptions {
   /// each page with
   /// its own cursor.
   ListPetNotesOptions withCursor(String cursor) => ListPetNotesOptions(
-    pos: cursor,
-    timeout: timeout,
-    headers: headers,
-    maxRetries: maxRetries,
-    rawQuery: rawQuery,
-    cancellationToken: cancellationToken,
-  );
+        pos: cursor,
+        timeout: timeout,
+        headers: headers,
+        maxRetries: maxRetries,
+        rawQuery: rawQuery,
+        cancellationToken: cancellationToken,
+      );
 }

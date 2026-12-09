@@ -10,25 +10,14 @@
 import 'oauth2_authorization_code_authenticator.dart';
 
 /// Authenticator for the `adoptionAuth` security scheme.
-class AdoptionAuthAuthorizationCodeAuthenticator
-    extends OAuth2AuthorizationCodeAuthenticator {
+class AdoptionAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator {
   /// Creates an authenticator for the `adoptionAuth` security scheme.
   AdoptionAuthAuthorizationCodeAuthenticator({
-    required super.host,
-    super.clientId,
-    super.clientSecret,
-    super.redirectUri,
-    super.environment,
+    required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment,
   }) : super(
-         authorizationUrl: 'https://auth.example.com/authorize',
-         tokenUrl: 'https://auth.example.com/oauth/token',
-         scopes: ['adoptions:read', 'adoptions:write'],
-         refreshUrl: 'https://auth.example.com/oauth/refresh',
-         clientIdVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID',
-         clientSecretVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET',
-         redirectUriVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI',
+         host: host, clientId: clientId, clientSecret: clientSecret, authorizationUrl: 'https://auth.example.com/authorize', tokenUrl: 'https://auth.example.com/oauth/token', redirectUri: redirectUri, scopes: ['adoptions:read', 'adoptions:write'], refreshUrl: 'https://auth.example.com/oauth/refresh', environment: environment,
+         clientIdVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_ID',
+         clientSecretVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_CLIENT_SECRET',
+         redirectUriVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_ADOPTION_AUTH_REDIRECT_URI',
        );
 }

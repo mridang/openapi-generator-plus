@@ -15,16 +15,21 @@ class ModelError {
 
   final String? message;
 
-  const ModelError({this.code, this.message});
+  const ModelError({
+    this.code,
+    this.message,
+  });
 
   /// Creates a [ModelError] from a JSON map.
   factory ModelError.fromJson(Map<String, dynamic> json) {
     try {
-      return ModelError(
-        code: readInt32OrNull(json['code']),
+    return ModelError(
 
-        message: json['message'] as String?,
-      );
+      code: readInt32OrNull(json['code']),
+
+      message: json['message'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for ModelError: $e', e);
     }
@@ -34,10 +39,14 @@ class ModelError {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
+
       json['code'] = code;
+
     }
     if (message != null) {
+
       json['message'] = message;
+
     }
     return json;
   }
@@ -47,7 +56,10 @@ class ModelError {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  ModelError copyWith({Object? code = copyUnset, Object? message = copyUnset}) {
+  ModelError copyWith({
+    Object? code = copyUnset,
+    Object? message = copyUnset,
+  }) {
     return ModelError(
       code: copyField<int>(code, this.code),
       message: copyField<String>(message, this.message),

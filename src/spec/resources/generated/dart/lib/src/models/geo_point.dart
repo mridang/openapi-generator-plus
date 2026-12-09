@@ -29,5 +29,9 @@ Object? geoPointToJson(GeoPoint? value) {
   if (value == null) {
     return null;
   }
-  return [value.$1, value.$2, value.$3];
+  return [
+    value.$1,
+    value.$2,
+    value.$3,
+  ];
 }

@@ -64,14 +64,8 @@ class DeviceAuthorization {
       other.interval == interval;
 
   @override
-  int get hashCode => Object.hash(
-    deviceCode,
-    userCode,
-    verificationUri,
-    verificationUriComplete,
-    expiresIn,
-    interval,
-  );
+  int get hashCode => Object.hash(deviceCode, userCode, verificationUri,
+      verificationUriComplete, expiresIn, interval);
 
   @override
   String toString() =>
@@ -129,20 +123,15 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
     List<String> scopes = const [],
     String? refreshUrl,
     Map<String, String>? environment,
-  }) : _host = host,
-       _clientId = requireCredential(
-         clientId,
-         clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
-         'clientId',
-         environment,
-       ),
-       _deviceAuthorizationUrl = deviceAuthorizationUrl,
-       _tokenUrl = tokenUrl,
-       _refreshUrl = refreshUrl == null || refreshUrl.isEmpty
-           ? tokenUrl
-           : refreshUrl,
-       _scopes = scopes,
-       _tokenManager = OAuth2TokenManager();
+  })  : _host = host,
+        _clientId = requireCredential(clientId,
+            clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID', 'clientId', environment),
+        _deviceAuthorizationUrl = deviceAuthorizationUrl,
+        _tokenUrl = tokenUrl,
+        _refreshUrl =
+            refreshUrl == null || refreshUrl.isEmpty ? tokenUrl : refreshUrl,
+        _scopes = scopes,
+        _tokenManager = OAuth2TokenManager();
 
   @override
   String host() => _host;
@@ -189,8 +178,7 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
       if (monotonicMilliseconds() - started + interval * 1000 >
           authorization.expiresIn * 1000) {
         throw OAuth2TokenException(
-          'Device authorization expired before the user approved it',
-        );
+            'Device authorization expired before the user approved it');
       }
       await sleepBeforePoll(Duration(seconds: interval));
       try {
@@ -226,21 +214,18 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
       decoded = jsonDecode(body);
     } on FormatException {
       throw OAuth2TokenException(
-        'Device authorization response is not valid JSON',
-      );
+          'Device authorization response is not valid JSON');
     }
     if (decoded is! Map<String, dynamic>) {
       throw OAuth2TokenException(
-        'Device authorization response is not a JSON object',
-      );
+          'Device authorization response is not a JSON object');
     }
     final parsed = decoded;
     String requireField(String field) {
       final value = parsed[field];
       if (value is! String || value.isEmpty) {
         throw OAuth2TokenException(
-          'Device authorization response missing or empty $field field',
-        );
+            'Device authorization response missing or empty $field field');
       }
       return value;
     }
@@ -254,9 +239,8 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
       deviceCode: deviceCode,
       userCode: userCode,
       verificationUri: verificationUri,
-      verificationUriComplete: complete is String && complete.isNotEmpty
-          ? complete
-          : null,
+      verificationUriComplete:
+          complete is String && complete.isNotEmpty ? complete : null,
       expiresIn: OAuth2TokenManager.lifetimeSeconds(parsed['expires_in']),
       interval: interval == null
           ? _defaultIntervalSeconds
@@ -272,15 +256,13 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
     /* A valid token may need an async refresh; an empty map would send the
      * request unauthenticated without any error. */
     throw StateError(
-      'OAuth2 authenticators require async token exchange; use authHeadersAsync() instead.',
-    );
+        'OAuth2 authenticators require async token exchange; use authHeadersAsync() instead.');
   }
 
   /// Asynchronously retrieves auth headers with a valid access token.
   @override
-  Future<Map<String, String>> authHeadersAsync({
-    CancellationToken? cancellationToken,
-  }) async {
+  Future<Map<String, String>> authHeadersAsync(
+      {CancellationToken? cancellationToken}) async {
     if (!_tokenObtained) {
       throw StateError('Must call pollForToken() before making API requests');
     }
@@ -290,12 +272,7 @@ class OAuth2DeviceAuthorizationAuthenticator extends BaseAuthenticator
       'client_id': _clientId,
     };
     final token = await _tokenManager.getAccessToken(
-      _refreshUrl,
-      params,
-      const {},
-      null,
-      cancellationToken,
-    );
+        _refreshUrl, params, const {}, null, cancellationToken);
     return {'Authorization': 'Bearer $token'};
   }
 

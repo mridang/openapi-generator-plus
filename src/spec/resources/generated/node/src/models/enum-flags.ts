@@ -55,7 +55,7 @@ export class EnumFlags {
   static readonly __requiredNullableFields: ReadonlySet<string> = new Set([]);
 
   @Expose({ name: "flag" })
-  readonly flag: EnumFlagsFlagEnum = EnumFlagsFlagEnum._True;
+  readonly flag: EnumFlagsFlagEnum = EnumFlagsFlagEnum.True;
   @Expose({ name: "ratio" })
   /* A bare `type: number` is a JSON number: decode keeps its exact text (no
    * float coercion) and rejects a quoted string. */
@@ -74,7 +74,7 @@ export class EnumFlags {
       ),
     );
     if (this.flag === undefined) {
-      this.flag = EnumFlagsFlagEnum._True;
+      this.flag = EnumFlagsFlagEnum.True;
     }
   }
 
@@ -244,7 +244,7 @@ export class EnumFlags {
 }
 
 export const EnumFlagsFlagEnum = {
-  _True: true,
+  True: true,
 } as const;
 export type EnumFlagsFlagEnum =
   (typeof EnumFlagsFlagEnum)[keyof typeof EnumFlagsFlagEnum];

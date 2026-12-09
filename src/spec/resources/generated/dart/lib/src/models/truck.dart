@@ -37,8 +37,7 @@ class Truck extends Vehicle {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['vehicleType'] == null) {
       throw SerializationException(
-        "Missing required field 'vehicleType' for Truck",
-      );
+          "Missing required field 'vehicleType' for Truck");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -46,16 +45,19 @@ class Truck extends Vehicle {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['plate'] == null) {
-      throw SerializationException("Missing required field 'plate' for Truck");
+      throw SerializationException(
+          "Missing required field 'plate' for Truck");
     }
     try {
-      return Truck(
-        vehicleType: json['vehicleType'] as String,
+    return Truck(
 
-        plate: json['plate'] as String,
+      vehicleType: json['vehicleType'] as String,
 
-        payloadKg: readInt32OrNull(json['payloadKg']),
-      );
+      plate: json['plate'] as String,
+
+      payloadKg: readInt32OrNull(json['payloadKg']),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Truck: $e', e);
     }
@@ -71,7 +73,9 @@ class Truck extends Vehicle {
     json['plate'] = plate;
 
     if (payloadKg != null) {
+
       json['payloadKg'] = payloadKg;
+
     }
     return json;
   }
@@ -119,6 +123,5 @@ class Truck extends Vehicle {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Truck(vehicleType: $vehicleType, plate: $plate, payloadKg: $payloadKg)';
+  String toString() => 'Truck(vehicleType: $vehicleType, plate: $plate, payloadKg: $payloadKg)';
 }

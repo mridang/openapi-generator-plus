@@ -61,17 +61,19 @@ class ReadingLevel {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory ReadingLevel.fromJson(Object? json) {
     try {
-      return ReadingLevel(json as String);
+      return ReadingLevel(
+        json as String,
+      );
     } catch (_) {}
     try {
-      return ReadingLevel(json as int);
+      return ReadingLevel(
+        json as int,
+      );
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape — surface a SerializationException rather than
        a silently-empty union that drops the payload. */
-    throw SerializationException(
-      'Data does not match any anyOf schemas for ReadingLevel',
-    );
+    throw SerializationException('Data does not match any anyOf schemas for ReadingLevel');
   }
 
   /// Re-encodes a decoded value to its JSON wire form. Byte values are

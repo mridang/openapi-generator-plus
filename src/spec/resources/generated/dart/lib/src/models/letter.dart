@@ -19,7 +19,11 @@ class Letter {
 
   final LetterRoute? route;
 
-  const Letter({this.kind = 'letter', this.pages, this.route});
+  const Letter({
+    this.kind = 'letter',
+    this.pages,
+    this.route,
+  });
 
   /// Creates a [Letter] from a JSON map.
   factory Letter.fromJson(Map<String, dynamic> json) {
@@ -36,18 +40,18 @@ class Letter {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['kind'] == null) {
-      throw SerializationException("Missing required field 'kind' for Letter");
+      throw SerializationException(
+          "Missing required field 'kind' for Letter");
     }
     try {
-      return Letter(
-        kind: json['kind'] as String,
+    return Letter(
 
-        pages: readInt32OrNull(json['pages']),
+      kind: json['kind'] as String,
 
-        route: json['route'] != null
-            ? letterRouteFromJson(json['route'])
-            : null,
-      );
+      pages: readInt32OrNull(json['pages']),
+
+      route: json['route'] != null ? letterRouteFromJson(json['route']) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Letter: $e', e);
     }
@@ -60,7 +64,9 @@ class Letter {
     json['kind'] = kind;
 
     if (pages != null) {
+
       json['pages'] = pages;
+
     }
     if (route != null) {
       json['route'] = letterRouteToJson(route);

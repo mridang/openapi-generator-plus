@@ -38,27 +38,17 @@ class StockItem {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['priority'] == null) {
       throw SerializationException(
-        "Missing required field 'priority' for StockItem",
-      );
+          "Missing required field 'priority' for StockItem");
     }
     try {
-      return StockItem(
-        priority: Priority.fromJson(json['priority'] as int),
-        /* Cross-cutting `default-applies-only-when-absent`: apply the default
+    return StockItem(
+      priority: Priority.fromJson(json['priority'] as int),
+      /* Cross-cutting `default-applies-only-when-absent`: apply the default
          solely when the key is OMITTED; an explicit `null` is preserved as
          null per the JSON-Schema contract. */
-        availability: json.containsKey('availability')
-            ? (json['availability'] != null
-                  ? Availability.fromJson(json['availability'] as String)
-                  : null)
-            : Availability.onHold,
-        matrix: json['matrix'] != null
-            ? deserializeArray(
-                json['matrix'] as List,
-                (Object? e) => deserializeArray(e, (Object? e) => readInt32(e)),
-              )
-            : null,
-      );
+      availability: json.containsKey('availability') ? (json['availability'] != null ? Availability.fromJson(json['availability'] as String) : null) : Availability.onHold,
+      matrix: json['matrix'] != null ? deserializeArray(json['matrix'] as List, (Object? e) => deserializeArray(e, (Object? e) => readInt32(e))) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for StockItem: $e', e);
     }
@@ -113,17 +103,12 @@ class StockItem {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    priority,
-    availability,
-    const DeepCollectionEquality().hash(matrix),
-  ]);
+  int get hashCode => Object.hashAll([priority, availability, const DeepCollectionEquality().hash(matrix)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'StockItem(priority: $priority, availability: $availability, matrix: $matrix)';
+  String toString() => 'StockItem(priority: $priority, availability: $availability, matrix: $matrix)';
 }

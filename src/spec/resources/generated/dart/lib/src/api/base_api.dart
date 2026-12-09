@@ -65,13 +65,11 @@ class BaseApi {
     Configuration? config,
     Authenticator? authenticator,
     Map<String, Authenticator>? schemeAuthenticators,
-  }) : apiClient = apiClient ?? DefaultApiClient(),
-       config = config ?? Configuration.defaultConfiguration(),
-       _headerSelector = HeaderSelector(),
-       _authenticator = authenticator,
-       _schemes = Map<String, Authenticator>.of(
-         schemeAuthenticators ?? const {},
-       ) {
+  })  : apiClient = apiClient ?? DefaultApiClient(),
+        config = config ?? Configuration.defaultConfiguration(),
+        _headerSelector = HeaderSelector(),
+        _authenticator = authenticator,
+        _schemes = Map<String, Authenticator>.of(schemeAuthenticators ?? const {}) {
     /* A scheme credential that sends HTTP requests of its own (token exchange,
        discovery) is given this API's transport as soon as the client is built,
        so it never reaches a request without one. */
@@ -130,9 +128,7 @@ class BaseApi {
     if (partial == null) {
       return null;
     }
-    return partial.length == 1
-        ? partial.first
-        : _AllOfAuthenticator.of(partial);
+    return partial.length == 1 ? partial.first : _AllOfAuthenticator.of(partial);
   }
 
   /// Optional authenticator for request-level auth when not passed per-call.
@@ -257,19 +253,16 @@ class BaseApi {
     }
     if (timeout != null && timeout < 1) {
       throw ArgumentError(
-        'Invalid timeout: must be a positive number of milliseconds (got $timeout)',
-      );
+          'Invalid timeout: must be a positive number of milliseconds (got $timeout)');
     }
     if (maxRetries != null && maxRetries < 0) {
       throw ArgumentError(
-        'Invalid maxRetries: must be zero or a positive number (got $maxRetries)',
-      );
+          'Invalid maxRetries: must be zero or a positive number (got $maxRetries)');
     }
     if (rawQuery != null && !_rawQueryPattern.hasMatch(rawQuery)) {
       /* The value is never echoed: it can hold a secret. */
       throw ArgumentError(
-        'Invalid raw query: must hold only URL query characters and complete percent-encodings',
-      );
+          'Invalid raw query: must hold only URL query characters and complete percent-encodings');
     }
     final targetUrl = _urlFor(config.baseUrl, path);
     final multipartType = _multipartTypeOf(contentType);
@@ -281,8 +274,7 @@ class BaseApi {
      * no request. */
     final transportClient = apiClient;
     final tokens = <CancellationToken?>[
-      if (transportClient is AbstractApiClient)
-        transportClient.cancellationToken,
+      if (transportClient is AbstractApiClient) transportClient.cancellationToken,
       cancellationToken,
     ];
     throwIfCancelled(tokens);
@@ -295,9 +287,8 @@ class BaseApi {
      *   - auth is null                   -> no per-call override; fall
      *     back to the configured client authenticator (secured op).
      *   - auth is a real authenticator   -> per-call override; use it. */
-    final Authenticator? effectiveAuth = identical(auth, noAuth)
-        ? null
-        : (auth ?? _authenticator);
+    final Authenticator? effectiveAuth =
+        identical(auth, noAuth) ? null : (auth ?? _authenticator);
     /* Only the client-level authenticator is injected by the Client
      * constructor. A per-call OAuth2 or OIDC authenticator would otherwise
      * fail with 'API client has not been injected', so it gets the transport
@@ -321,9 +312,7 @@ class BaseApi {
     final budgetMs =
         timeout ?? (client is RetryingApiClient ? client.timeoutMillis : null);
     final timeSource = _clock;
-    final jitter = apiClient is ClockedApiClient
-        ? (apiClient as ClockedApiClient).jitter
-        : true;
+    final jitter = apiClient is ClockedApiClient ? (apiClient as ClockedApiClient).jitter : true;
     final started = timeSource.elapsed();
     int elapsedMs() => (timeSource.elapsed() - started).inMilliseconds;
     /* One attempt: everything that depends on the credentials (query
@@ -348,11 +337,7 @@ class BaseApi {
       requestUrl = _appendRawQuery(requestUrl, rawQuery);
 
       final isMultipart = multipartType != null && body is Map<String, Object?>;
-      final headers = _headerSelector.selectHeaders(
-        accepts,
-        contentType,
-        isMultipart,
-      );
+      final headers = _headerSelector.selectHeaders(accepts, contentType, isMultipart);
 
       /* A default or operation header replaces a negotiated header of the same
        * name whatever its case, so `accept` never sits beside `Accept`. */
@@ -375,18 +360,15 @@ class BaseApi {
            and contribute a real Authorization header; non-token schemes fall
            through to the synchronous authHeaders via the default implementation. */
         final authHeaders = await raceCancellation(
-          effectiveAuth.authHeadersAsync(cancellationToken: cancellationToken),
-          tokens,
-        );
+            effectiveAuth.authHeadersAsync(cancellationToken: cancellationToken),
+            tokens);
         headers.addAll(authHeaders);
         authNames.addAll(authHeaders.keys.map((name) => name.toLowerCase()));
         /* HTTP Digest (D192): the answer to the remembered challenge, for
          * this method and request target, once the authenticator has one. */
         if (effectiveAuth is DigestAuthenticator) {
           final answer = effectiveAuth.authorization(
-            method.toUpperCase(),
-            _requestTargetOf(requestUrl),
-          );
+              method.toUpperCase(), _requestTargetOf(requestUrl));
           if (answer != null) {
             _mergeHeaders(headers, {'Authorization': answer});
             authNames.add('authorization');
@@ -400,19 +382,13 @@ class BaseApi {
              arrive as literal `%3D` and break JWT/session cookies.
              Validate and pass through raw instead. */
           final cookieNameRe = RegExp(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$");
-          final cookieValueRe = RegExp(
-            r'^[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*$',
-          );
+          final cookieValueRe = RegExp(r'^[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*$');
           final cookieParts = cookies.entries.map((e) {
             if (!cookieNameRe.hasMatch(e.key)) {
-              throw ArgumentError(
-                "Cookie name '${e.key}' contains characters forbidden by RFC 6265",
-              );
+              throw ArgumentError("Cookie name '${e.key}' contains characters forbidden by RFC 6265");
             }
             if (!cookieValueRe.hasMatch(e.value)) {
-              throw ArgumentError(
-                "Cookie value for '${e.key}' contains characters forbidden by RFC 6265",
-              );
+              throw ArgumentError("Cookie value for '${e.key}' contains characters forbidden by RFC 6265");
             }
             return '${e.key}=${e.value}';
           }).toList();
@@ -443,9 +419,7 @@ class BaseApi {
       /* A deadline that passed while the credentials were being obtained is a
        * timeout, and the request never reaches the transport. */
       if (budgetMs != null && elapsedMs() >= budgetMs) {
-        throw NetworkTimeoutException(
-          message: 'The call timed out before it was sent',
-        );
+        throw NetworkTimeoutException(message: 'The call timed out before it was sent');
       }
       if (stream) {
         return _openStream(
@@ -482,9 +456,8 @@ class BaseApi {
     var retries = 0;
     var reauthenticated = false;
     final Object? credential = effectiveAuth;
-    final invalidating = credential is AccessTokenInvalidating
-        ? credential
-        : null;
+    final invalidating =
+        credential is AccessTokenInvalidating ? credential : null;
     try {
       while (true) {
         ApiHttpResponse? response;
@@ -505,8 +478,7 @@ class BaseApi {
                   timeSource,
                   _budgetLeft(budgetMs, elapsedMs),
                   () => NetworkTimeoutException(
-                    message: 'Request timed out after $budgetMs ms',
-                  ),
+                      message: 'Request timed out after $budgetMs ms'),
                   /* A stream that opens after the budget is gone is never
                    * handed out, so its connection is dropped. */
                   (ApiHttpResponse opened) async {
@@ -546,11 +518,9 @@ class BaseApi {
             invalidating.invalidateAccessToken();
             try {
               await raceCancellation(
-                effectiveAuth!.authHeadersAsync(
-                  cancellationToken: cancellationToken,
-                ),
-                tokens,
-              );
+                  effectiveAuth!
+                      .authHeadersAsync(cancellationToken: cancellationToken),
+                  tokens);
               continue;
             } on CancelledException {
               /* A cancelled re-authentication is the caller's cancellation. */
@@ -573,12 +543,7 @@ class BaseApi {
           } else if (replayable &&
               retries < maxRetriesLeft &&
               _isRetryableStatus(response.statusCode)) {
-            final delay = _retryDelay(
-              retries,
-              response.headers,
-              timeSource.now(),
-              jitter,
-            );
+            final delay = _retryDelay(retries, response.headers, timeSource.now(), jitter);
             if (_withinBudget(delay, budgetMs, elapsedMs)) {
               retries++;
               await raceCancellation(sleepBeforeRetry(delay), tokens);
@@ -600,24 +565,12 @@ class BaseApi {
          * non-idempotent method is not sent a second time, because the first send
          * may already have changed the server. */
         if (replayable &&
-            const {
-              'GET',
-              'HEAD',
-              'OPTIONS',
-              'TRACE',
-              'PUT',
-              'DELETE',
-              'QUERY',
-            }.contains(method.toUpperCase()) &&
+            const {'GET', 'HEAD', 'OPTIONS', 'TRACE', 'PUT', 'DELETE', 'QUERY'}
+                .contains(method.toUpperCase()) &&
             retries < maxRetriesLeft &&
             failure is! NetworkTimeoutException &&
             !_isTlsFailure(failure!)) {
-          final delay = _retryDelay(
-            retries,
-            ResponseHeaders.empty,
-            timeSource.now(),
-            jitter,
-          );
+          final delay = _retryDelay(retries, ResponseHeaders.empty, timeSource.now(), jitter);
           if (_withinBudget(delay, budgetMs, elapsedMs)) {
             retries++;
             await raceCancellation(sleepBeforeRetry(delay), tokens);
@@ -648,33 +601,20 @@ class BaseApi {
     final transport = apiClient;
     if (transport is! StreamingApiClient) {
       throw UnsupportedError(
-        '${transport.runtimeType} cannot stream: it does not implement '
-        'sendStreaming, so an operation that returns a stream cannot be '
-        'called through it',
-      );
+          '${transport.runtimeType} cannot stream: it does not implement '
+          'sendStreaming, so an operation that returns a stream cannot be '
+          'called through it');
     }
-    final admitting = transport is AdmittingStreamingApiClient
-        ? transport
-        : null;
+    final admitting = transport is AdmittingStreamingApiClient ? transport : null;
     final reply = admitted && admitting != null
-        ? await admitting.sendAdmittedStreaming(
-            method,
-            url,
-            headers,
-            body,
+        ? await admitting.sendAdmittedStreaming(method, url, headers, body,
             timeout: timeout,
             idleTimeout: idleTimeout,
-            cancellationToken: cancellationToken,
-          )
-        : await transport.sendStreaming(
-            method,
-            url,
-            headers,
-            body,
+            cancellationToken: cancellationToken)
+        : await transport.sendStreaming(method, url, headers, body,
             timeout: timeout,
             idleTimeout: idleTimeout,
-            cancellationToken: cancellationToken,
-          );
+            cancellationToken: cancellationToken);
     if (reply.statusCode >= 200 && reply.statusCode < 300) {
       return _StreamReply(reply);
     }
@@ -729,39 +669,42 @@ class BaseApi {
     CancellationToken? cancellationToken,
   }) {
     final run = _CallRun(config.callHook, operationId, urlTemplate, _clock);
-    return run.observe<ApiResult<ByteStream>>(() async {
-      final response = await _send(
-        run: run,
-        method: method,
-        path: path,
-        queryParams: queryParams,
-        headerParams: headerParams,
-        body: body,
-        accepts: accepts,
-        contentType: contentType,
-        auth: auth,
-        rawBody: rawBody,
-        timeout: timeout,
-        callHeaders: callHeaders,
-        maxRetries: maxRetries,
-        rawQuery: rawQuery,
-        errorSchemas: errorSchemas,
-        stream: true,
-        idleTimeout: idleTimeout,
-        cancellationToken: cancellationToken,
-      );
-      final opened = (response as _StreamReply).stream;
-      return ApiResult<ByteStream>(
-        statusCode: opened.statusCode,
-        data: ByteStream(
+    return run.observe<ApiResult<ByteStream>>(
+      () async {
+        final response = await _send(
+          run: run,
+          method: method,
+          path: path,
+          queryParams: queryParams,
+          headerParams: headerParams,
+          body: body,
+          accepts: accepts,
+          contentType: contentType,
+          auth: auth,
+          rawBody: rawBody,
+          timeout: timeout,
+          callHeaders: callHeaders,
+          maxRetries: maxRetries,
+          rawQuery: rawQuery,
+          errorSchemas: errorSchemas,
+          stream: true,
+          idleTimeout: idleTimeout,
+          cancellationToken: cancellationToken,
+        );
+        final opened = (response as _StreamReply).stream;
+        return ApiResult<ByteStream>(
           statusCode: opened.statusCode,
+          data: ByteStream(
+            statusCode: opened.statusCode,
+            headers: opened.headers,
+            source: opened.body,
+          ),
+          rawBody: '',
           headers: opened.headers,
-          source: opened.body,
-        ),
-        rawBody: '',
-        headers: opened.headers,
-      );
-    }, (result) => (result.statusCode, result.headers));
+        );
+      },
+      (result) => (result.statusCode, result.headers),
+    );
   }
 
   /// Invoke an operation whose success response is a JSON Lines body and return
@@ -913,9 +856,7 @@ class BaseApi {
       method: method,
       path: _requestPathOf(_urlFor(config.baseUrl, path)),
       clock: _clock,
-      jitter: apiClient is ClockedApiClient
-          ? (apiClient as ClockedApiClient).jitter
-          : true,
+      jitter: apiClient is ClockedApiClient ? (apiClient as ClockedApiClient).jitter : true,
     );
   }
 
@@ -933,9 +874,8 @@ class BaseApi {
 
   /// RFC 3986 query characters, and `%` only as the start of a complete
   /// percent-encoding.
-  static final RegExp _rawQueryPattern = RegExp(
-    r"^(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*$",
-  );
+  static final RegExp _rawQueryPattern =
+      RegExp(r"^(?:[A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*$");
 
   /// [url] with [rawQuery] appended exactly as written: after `&` when the
   /// URL already has a non-empty query, after `?` when it has none, and not at
@@ -951,8 +891,8 @@ class BaseApi {
   /// with no scheme, host, query or fragment.
   static String _requestPathOf(String url) =>
       url.startsWith('http://') || url.startsWith('https://')
-      ? ApiException.stripQuery(Uri.parse(url).path)
-      : ApiException.stripQuery(url);
+          ? ApiException.stripQuery(Uri.parse(url).path)
+          : ApiException.stripQuery(url);
 
   /// The request target of [url]: its path and query, without the scheme, the
   /// host or a fragment.
@@ -969,16 +909,12 @@ class BaseApi {
   Future<void> sleepBeforeRetry(Duration delay) => _clock.sleep(delay);
 
   /// The clock of the client's transport: the system clock unless the transport carries another.
-  Clock get _clock => apiClient is ClockedApiClient
-      ? (apiClient as ClockedApiClient).clock
-      : const SystemClock();
+  Clock get _clock =>
+      apiClient is ClockedApiClient ? (apiClient as ClockedApiClient).clock : const SystemClock();
 
   /// Merges [extra] into [headers]: a header replaces one of the same name in
   /// any letter case instead of being sent beside it.
-  static void _mergeHeaders(
-    Map<String, String> headers,
-    Map<String, String> extra,
-  ) {
+  static void _mergeHeaders(Map<String, String> headers, Map<String, String> extra) {
     extra.forEach((name, value) {
       headers.removeWhere((k, _) => k.toLowerCase() == name.toLowerCase());
       headers[name] = value;
@@ -1014,30 +950,20 @@ class BaseApi {
 
   /// Whether a retry after [delay] still fits in the end-to-end timeout of
   /// [budgetMs] milliseconds (null: no timeout). The retries never extend it.
-  static bool _withinBudget(
-    Duration delay,
-    int? budgetMs,
-    int Function() elapsedMs,
-  ) =>
+  static bool _withinBudget(Duration delay, int? budgetMs, int Function() elapsedMs) =>
       budgetMs == null ||
       delay.inMilliseconds < _budgetLeft(budgetMs, elapsedMs).inMilliseconds;
 
   /// The wait before retry number [retries] (0 for the first): the server's
   /// `Retry-After` (seconds or an HTTP date) capped at 60 s, else 0.5 s doubling
   /// to 8 s less up to 25% jitter.
-  static Duration _retryDelay(
-    int retries,
-    ResponseHeaders headers,
-    DateTime now,
-    bool jitter,
-  ) {
+  static Duration _retryDelay(int retries, ResponseHeaders headers, DateTime now, bool jitter) {
     final retryAfter = retryAfterOf(headers, now);
     if (retryAfter != null) {
       return retryAfter;
     }
     final seconds = min(0.5 * pow(2, retries).toDouble(), 8.0);
-    final jittered =
-        seconds * (1 - 0.25 * (jitter ? Random().nextDouble() : 0));
+    final jittered = seconds * (1 - 0.25 * (jitter ? Random().nextDouble() : 0));
     return Duration(milliseconds: (jittered * 1000).round());
   }
 
@@ -1149,8 +1075,7 @@ class BaseApi {
       cancellationToken: cancellationToken,
     );
 
-    final T Function(String body)? decode =
-        deserialize ??
+    final T Function(String body)? decode = deserialize ??
         (deserializeByStatus == null
             ? null
             : (String body) => deserializeByStatus(body, response.statusCode));
@@ -1158,18 +1083,15 @@ class BaseApi {
     T? data;
     try {
       if (returnType.isNotEmpty && response.body.isNotEmpty) {
-        final responseContentType =
-            response.headers.value('content-type') ?? '';
+        final responseContentType = response.headers.value('content-type') ?? '';
         /* Binary response handling: DefaultApiClient encodes non-text
          * response bodies as base64. When the SDK method expects bytes
          * (`List<int>` / `Uint8List`), decode the base64 back to raw
          * bytes here rather than handing the caller a base64 string.
          * Detect binary by either the returnType signature or a binary
          * content-type (octet-stream, image, audio, video media types). */
-        final returnsBytes =
-            returnType == 'List<int>' || returnType == 'Uint8List';
-        final isJsonBody =
-            _headerSelector.isJsonMime(responseContentType) ||
+        final returnsBytes = returnType == 'List<int>' || returnType == 'Uint8List';
+        final isJsonBody = _headerSelector.isJsonMime(responseContentType) ||
             (responseContentType.isEmpty && !returnsBytes);
         if (isJsonBody && response.body.trim() == 'null') {
           /* A bare JSON `null` is an absent body, not a value: leave data null
@@ -1177,8 +1099,7 @@ class BaseApi {
            * ApiException, instead of the generated deserializer casting null
            * to the return type and surfacing a raw TypeError. */
           data = null;
-        } else if (returnsBytes &&
-            _headerSelector.isJsonMime(responseContentType)) {
+        } else if (returnsBytes && _headerSelector.isJsonMime(responseContentType)) {
           /* Top-level `format: byte` response carried as application/json: the
            * body is a JSON string LITERAL, e.g. `"dGVzdC1pbWFnZQ=="` (quotes
            * included). JSON-parse it first to recover the inner base64 string,
@@ -1211,17 +1132,14 @@ class BaseApi {
            * content-type defaults to JSON deserialization rather than dropping
            * the body, matching swift/node and the other SDKs. */
           data = decode(response.body);
-        } else if (returnType == 'String' &&
-            _isTextContentType(responseContentType)) {
+        } else if (returnType == 'String' && _isTextContentType(responseContentType)) {
           data = response.body as T?;
         } else if (returnType == 'String') {
           /* A string result under a binary content type: the transport carries
            * the bytes as base64 text, which is an internal carrier and never
            * reaches the caller; return the decoded bytes as text. */
           try {
-            data =
-                utf8.decode(base64Decode(response.body), allowMalformed: true)
-                    as T?;
+            data = utf8.decode(base64Decode(response.body), allowMalformed: true) as T?;
           } on FormatException {
             data = response.body as T?;
           }
@@ -1267,10 +1185,10 @@ class BaseApi {
   /// be returned verbatim as a String.
   bool _isTextContentType(String contentType) {
     final mediaType = contentType.split(';').first.trim().toLowerCase();
-    return mediaType.startsWith('text/') ||
-        mediaType == 'application/xml' ||
-        mediaType == 'application/javascript' ||
-        mediaType.endsWith('+xml');
+    return mediaType.startsWith('text/')
+        || mediaType == 'application/xml'
+        || mediaType == 'application/javascript'
+        || mediaType.endsWith('+xml');
   }
 
   /// Encodes a form field key or value.
@@ -1302,10 +1220,8 @@ class BaseApi {
 
       if (value is ExplodedObject) {
         for (final (name, text) in value.entries) {
-          parts.add(
-            '${encodeRfc3986QueryComponent(name)}='
-            '${_encodeQueryValue(text, allowReserved)}',
-          );
+          parts.add('${encodeRfc3986QueryComponent(name)}='
+              '${_encodeQueryValue(text, allowReserved)}');
         }
         continue;
       }
@@ -1318,9 +1234,7 @@ class BaseApi {
       } else if (value is String) {
         parts.add('$encodedKey=${_encodeQueryValue(value, allowReserved)}');
       } else {
-        parts.add(
-          '$encodedKey=${_encodeQueryValue(stringify(value), allowReserved)}',
-        );
+        parts.add('$encodedKey=${_encodeQueryValue(stringify(value), allowReserved)}');
       }
     }
 
@@ -1364,11 +1278,7 @@ class BaseApi {
   /// binary`, so caller-supplied bytes go out verbatim whatever content type
   /// was selected (including `application/json`); the selector only changes
   /// the Content-Type header and the bytes are never JSON-encoded.
-  Object? _serializeBody(
-    Object? body,
-    String contentType, {
-    bool rawBody = false,
-  }) {
+  Object? _serializeBody(Object? body, String contentType, {bool rawBody = false}) {
     if (body == null) return null;
 
     /* A body source is sent as it is read, never serialized or buffered. */
@@ -1381,13 +1291,11 @@ class BaseApi {
     }
 
     if (contentType == 'multipart/form-data' ||
-        (_multipartTypeOf(contentType) != null &&
-            body is Map<String, Object?>)) {
+        (_multipartTypeOf(contentType) != null && body is Map<String, Object?>)) {
       return null;
     }
 
-    if (contentType.startsWith('image/') ||
-        contentType == 'application/octet-stream') {
+    if (contentType.startsWith('image/') || contentType == 'application/octet-stream') {
       if (body is Uint8List) return body;
       if (body is List<int>) return Uint8List.fromList(body);
       if (body is String) return Uint8List.fromList(utf8.encode(body));
@@ -1457,8 +1365,7 @@ class BaseApi {
   void _requireFormScalar(String name, Object value) {
     if (!_isScalar(value)) {
       throw SerializationException(
-        'form-urlencoded field $name must be a scalar or array of scalars',
-      );
+          'form-urlencoded field $name must be a scalar or array of scalars');
     }
   }
 
@@ -1480,10 +1387,7 @@ class BaseApi {
   /// Each entry value may be a `List<int>` (binary), a `List` (repeated
   /// field), or any other value which is converted to its string
   /// representation.
-  BodySource _buildMultipartBody(
-    Map<String, Object?> formFields,
-    String boundary,
-  ) {
+  BodySource _buildMultipartBody(Map<String, Object?> formFields, String boundary) {
     final parts = <Object>[];
 
     for (final entry in formFields.entries) {
@@ -1505,24 +1409,12 @@ class BaseApi {
       }
       if (value is List && value is! List<int>) {
         for (final item in value) {
-          _appendMultipartField(
-            parts,
-            boundary,
-            name,
-            item,
-            contentType: contentType,
-            headers: partHeaders,
-          );
+          _appendMultipartField(parts, boundary, name, item,
+              contentType: contentType, headers: partHeaders);
         }
       } else {
-        _appendMultipartField(
-          parts,
-          boundary,
-          name,
-          value,
-          contentType: contentType,
-          headers: partHeaders,
-        );
+        _appendMultipartField(parts, boundary, name, value,
+            contentType: contentType, headers: partHeaders);
       }
     }
     parts.add(utf8.encode('--$boundary--\r\n'));
@@ -1572,9 +1464,8 @@ class BaseApi {
      * the `name="..."` parameter. */
     validateMultipartFieldName(name);
     final safeName = escapeMultipartFieldName(name);
-    final extraHeaders = headers.entries
-        .map((h) => '${h.key}: ${h.value}\r\n')
-        .join();
+    final extraHeaders =
+        headers.entries.map((h) => '${h.key}: ${h.value}\r\n').join();
     if (value is BodySource || value is List<int>) {
       /* Derive the part's Content-Type from the filename extension
        * (`.png` -> `image/png`), falling back to `application/octet-stream`
@@ -1591,11 +1482,9 @@ class BaseApi {
        * parsers. buildFilenameDirective emits the plain `filename="..."` for
        * ASCII names and adds `filename*` only when needed. */
       final filenameDirective = buildFilenameDirective(name);
-      parts.add(
-        utf8.encode(
-          '--$boundary\r\nContent-Disposition: form-data; name="$safeName"; $filenameDirective\r\nContent-Type: $mimeType\r\n$extraHeaders\r\n',
-        ),
-      );
+      parts.add(utf8.encode(
+        '--$boundary\r\nContent-Disposition: form-data; name="$safeName"; $filenameDirective\r\nContent-Type: $mimeType\r\n$extraHeaders\r\n',
+      ));
       /* A file part is the bytes it holds, or a BodySource read as it is sent. */
       parts.add(value!);
       parts.add(utf8.encode('\r\n'));
@@ -1604,28 +1493,21 @@ class BaseApi {
        * enum) is a text part with no part Content-Type unless the Encoding
        * Object declares one, carrying the canonical [stringify] form; only
        * maps and models are JSON parts. */
-      final typeHeader = contentType == null
-          ? ''
-          : 'Content-Type: $contentType\r\n';
-      parts.add(
-        utf8.encode(
-          '--$boundary\r\nContent-Disposition: form-data; name="$safeName"\r\n$typeHeader$extraHeaders\r\n${stringify(value)}\r\n',
-        ),
-      );
+      final typeHeader =
+          contentType == null ? '' : 'Content-Type: $contentType\r\n';
+      parts.add(utf8.encode(
+        '--$boundary\r\nContent-Disposition: form-data; name="$safeName"\r\n$typeHeader$extraHeaders\r\n${stringify(value)}\r\n',
+      ));
     } else if (value is Map) {
       final json = serialize(value);
-      parts.add(
-        utf8.encode(
-          '--$boundary\r\nContent-Disposition: form-data; name="$safeName"\r\nContent-Type: ${contentType ?? 'application/json'}\r\n$extraHeaders\r\n$json\r\n',
-        ),
-      );
+      parts.add(utf8.encode(
+        '--$boundary\r\nContent-Disposition: form-data; name="$safeName"\r\nContent-Type: ${contentType ?? 'application/json'}\r\n$extraHeaders\r\n$json\r\n',
+      ));
     } else if (value != null) {
       final serialized = serialize(value);
-      parts.add(
-        utf8.encode(
-          '--$boundary\r\nContent-Disposition: form-data; name="$safeName"\r\nContent-Type: ${contentType ?? 'application/json'}\r\n$extraHeaders\r\n$serialized\r\n',
-        ),
-      );
+      parts.add(utf8.encode(
+        '--$boundary\r\nContent-Disposition: form-data; name="$safeName"\r\nContent-Type: ${contentType ?? 'application/json'}\r\n$extraHeaders\r\n$serialized\r\n',
+      ));
     }
   }
 
@@ -1646,7 +1528,7 @@ class BaseApi {
 /// body that carries the open [ApiStreamResponse] through the send loop.
 class _StreamReply extends ApiHttpResponse {
   _StreamReply(this.stream)
-    : super(statusCode: stream.statusCode, body: '', headers: stream.headers);
+      : super(statusCode: stream.statusCode, body: '', headers: stream.headers);
 
   final ApiStreamResponse stream;
 }
@@ -1759,14 +1641,12 @@ class _CallRun {
       rethrow;
     }
     final (status, headers) = describe(result);
-    _finish(
-      CallOutcome(
-        statusCode: status,
-        headers: headers,
-        error: null,
-        duration: _duration(),
-      ),
-    );
+    _finish(CallOutcome(
+      statusCode: status,
+      headers: headers,
+      error: null,
+      duration: _duration(),
+    ));
     return result;
   }
 
@@ -1803,12 +1683,9 @@ class _CallRun {
       );
     }
     return CallOutcome(
-      statusCode: 0,
-      headers: null,
-      error: error,
-      duration: _duration(),
-    );
+        statusCode: 0, headers: null, error: error, duration: _duration());
   }
+
 }
 
 /* The credentials of every scheme one security requirement names together:
@@ -1818,9 +1695,10 @@ class _AllOfAuthenticator implements Authenticator, HttpAwareAuthenticator {
 
   /// The composite of [parts]; one that can drop a cached access token is
   /// returned as such, so a 401 replays the request only when a part holds one.
-  static Authenticator of(List<Authenticator> parts) => parts.any(_invalidates)
-      ? _AllOfInvalidatingAuthenticator(parts)
-      : _AllOfAuthenticator(parts);
+  static Authenticator of(List<Authenticator> parts) =>
+      parts.any(_invalidates)
+          ? _AllOfInvalidatingAuthenticator(parts)
+          : _AllOfAuthenticator(parts);
 
   static bool _invalidates(Authenticator part) {
     final Object candidate = part;
@@ -1833,32 +1711,27 @@ class _AllOfAuthenticator implements Authenticator, HttpAwareAuthenticator {
   String host() => _parts.first.host();
 
   @override
-  Map<String, String> authHeaders() => {
-    for (final part in _parts) ...part.authHeaders(),
-  };
+  Map<String, String> authHeaders() =>
+      {for (final part in _parts) ...part.authHeaders()};
 
   @override
-  Future<Map<String, String>> authHeadersAsync({
-    CancellationToken? cancellationToken,
-  }) async {
+  Future<Map<String, String>> authHeadersAsync(
+      {CancellationToken? cancellationToken}) async {
     final merged = <String, String>{};
     for (final part in _parts) {
       merged.addAll(
-        await part.authHeadersAsync(cancellationToken: cancellationToken),
-      );
+          await part.authHeadersAsync(cancellationToken: cancellationToken));
     }
     return merged;
   }
 
   @override
-  Map<String, String> queryParams() => {
-    for (final part in _parts) ...part.queryParams(),
-  };
+  Map<String, String> queryParams() =>
+      {for (final part in _parts) ...part.queryParams()};
 
   @override
-  Map<String, String> cookieParams() => {
-    for (final part in _parts) ...part.cookieParams(),
-  };
+  Map<String, String> cookieParams() =>
+      {for (final part in _parts) ...part.cookieParams()};
 
   @override
   void setApiClient(ApiClient client) {
@@ -1868,6 +1741,7 @@ class _AllOfAuthenticator implements Authenticator, HttpAwareAuthenticator {
       }
     }
   }
+
 }
 
 class _AllOfInvalidatingAuthenticator extends _AllOfAuthenticator

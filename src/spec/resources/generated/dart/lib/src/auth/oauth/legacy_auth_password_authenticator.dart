@@ -13,20 +13,11 @@ import 'oauth2_password_authenticator.dart';
 class LegacyAuthPasswordAuthenticator extends OAuth2PasswordAuthenticator {
   /// Creates an authenticator for the `legacyAuth` security scheme.
   LegacyAuthPasswordAuthenticator({
-    required super.host,
-    super.clientId,
-    super.clientSecret,
-    super.username,
-    super.password,
-    super.environment,
+    required String host, String? clientId, String? clientSecret, String? username, String? password, Map<String, String>? environment,
   }) : super(
-         tokenUrl: 'https://auth.example.com/oauth/token',
-         refreshUrl: 'https://auth.example.com/oauth/refresh',
-         scopes: ['read'],
-         clientIdVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID',
-         clientSecretVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET',
+         host: host, clientId: clientId, clientSecret: clientSecret, tokenUrl: 'https://auth.example.com/oauth/token', refreshUrl: 'https://auth.example.com/oauth/refresh', username: username, password: password, scopes: ['read'], environment: environment,
+         clientIdVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_ID',
+         clientSecretVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_CLIENT_SECRET',
          usernameVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_USERNAME',
          passwordVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_LEGACY_AUTH_PASSWORD',
        );

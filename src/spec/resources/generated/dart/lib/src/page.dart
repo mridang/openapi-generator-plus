@@ -18,7 +18,7 @@ final class Page<T, C> {
   /// Creates a page. The [items] are copied, so the page cannot be changed
   /// after it was built.
   Page(Iterable<T> items, this.nextCursor, this.result)
-    : items = List<T>.unmodifiable(items);
+      : items = List<T>.unmodifiable(items);
 
   /// The items of this page, in order (an unmodifiable list).
   final List<T> items;

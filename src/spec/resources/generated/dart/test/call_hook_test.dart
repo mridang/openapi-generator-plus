@@ -36,107 +36,66 @@ class _StepObserver implements CallObserver {
   }
 }
 
-final _outcome = CallOutcome(
-  statusCode: 200,
-  headers: ResponseHeaders.fromMap({}),
-  error: null,
-);
+final _outcome = CallOutcome(statusCode: 200, headers: ResponseHeaders.fromMap({}), error: null);
 
 CallInfo _info() => CallInfo.of(
-  operationId: 'listItems',
-  method: 'get',
-  urlTemplate: '/items',
-  target: 'https://api.example.com/items',
-  clock: const SystemClock(),
-);
+      operationId: 'listItems',
+      method: 'get',
+      urlTemplate: '/items',
+      target: 'https://api.example.com/items',
+      clock: const SystemClock(),
+    );
 
 void main() {
   group('chainCallHooks', () {
-    test(
-      'chained hooks start in order finish their observers in reverse and skip a no op hook',
-      tags: ['hooks020'],
-      () {
-        final log = <String>[];
-        final hook = chainCallHooks([
-          _Step('a', log),
-          _Step('b', log),
-          _Step('c', log),
-        ]);
+    test('chained hooks start in order finish their observers in reverse and skip a no op hook', tags: ['hooks020'], () {
+      final log = <String>[];
+      final hook = chainCallHooks([_Step('a', log), _Step('b', log), _Step('c', log)]);
 
-        hook.start(_info(), <String, String>{})!.finish(_outcome);
+      hook.start(_info(), <String, String>{})!.finish(_outcome);
 
-        expect(
-          log,
-          equals([
-            'start a',
-            'start b',
-            'start c',
-            'finish c',
-            'finish b',
-            'finish a',
-          ]),
-        );
+      expect(
+        log,
+        equals(['start a', 'start b', 'start c', 'finish c', 'finish b', 'finish a']),
+      );
 
-        final skipped = <String>[];
-        final skipping = chainCallHooks([
-          _Step('a', skipped),
-          _Step('silent', skipped, observes: false),
-          _Step('b', skipped),
-        ]);
+      final skipped = <String>[];
+      final skipping = chainCallHooks([
+        _Step('a', skipped),
+        _Step('silent', skipped, observes: false),
+        _Step('b', skipped),
+      ]);
 
-        skipping.start(_info(), <String, String>{})!.finish(_outcome);
+      skipping.start(_info(), <String, String>{})!.finish(_outcome);
 
-        expect(
-          skipped,
-          equals([
-            'start a',
-            'start silent',
-            'start b',
-            'finish b',
-            'finish a',
-          ]),
-        );
-        expect(
-          chainCallHooks([
-            _Step('a', <String>[], observes: false),
-          ]).start(_info(), <String, String>{}),
-          isNull,
-        );
-      },
-    );
+      expect(
+        skipped,
+        equals(['start a', 'start silent', 'start b', 'finish b', 'finish a']),
+      );
+      expect(
+        chainCallHooks([_Step('a', <String>[], observes: false)])
+            .start(_info(), <String, String>{}),
+        isNull,
+      );
+    });
 
-    test(
-      'a failing observer does not stop the others and its error is rethrown afterwards',
-      tags: ['langdart026'],
-      () {
-        final log = <String>[];
-        final hook = chainCallHooks([
-          _Step('a', log),
-          _ThrowingStep(),
-          _Step('b', log),
-        ]);
-        final observer = hook.start(_info(), <String, String>{})!;
+    test('a failing observer does not stop the others and its error is rethrown afterwards', tags: ['langdart026'], () {
+      final log = <String>[];
+      final hook = chainCallHooks([_Step('a', log), _ThrowingStep(), _Step('b', log)]);
+      final observer = hook.start(_info(), <String, String>{})!;
 
-        expect(() => observer.finish(_outcome), throwsStateError);
-        expect(log, equals(['start a', 'start b', 'finish b', 'finish a']));
-      },
-    );
+      expect(() => observer.finish(_outcome), throwsStateError);
+      expect(log, equals(['start a', 'start b', 'finish b', 'finish a']));
+    });
 
-    test(
-      'each observer receives a header map that carries the edits made by the observers before it',
-      tags: ['langdart027'],
-      () {
-        final headers = <String, String>{};
-        final hook = chainCallHooks([
-          _Setter('X-One', '1'),
-          _Setter('X-Two', '2'),
-        ]);
+    test('each observer receives a header map that carries the edits made by the observers before it', tags: ['langdart027'], () {
+      final headers = <String, String>{};
+      final hook = chainCallHooks([_Setter('X-One', '1'), _Setter('X-Two', '2')]);
 
-        hook.start(_info(), headers);
+      hook.start(_info(), headers);
 
-        expect(headers, equals({'X-One': '1', 'X-Two': '2'}));
-      },
-    );
+      expect(headers, equals({'X-One': '1', 'X-Two': '2'}));
+    });
   });
 }
 

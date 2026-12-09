@@ -16,9 +16,9 @@ import '../object_serializer.dart';
 enum TaggedModesEnum {
   /// Represents the value 'low'.
   low('low'),
-
   /// Represents the value 'high'.
-  high('high');
+  high('high'),
+  ;
 
   final String value;
   const TaggedModesEnum(this.value);
@@ -27,8 +27,7 @@ enum TaggedModesEnum {
   static TaggedModesEnum fromJson(String value) {
     return TaggedModesEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown TaggedModesEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown TaggedModesEnum value: $value'),
     );
   }
 
@@ -41,19 +40,16 @@ enum TaggedModesEnum {
 class Tagged {
   final List<TaggedModesEnum>? modes;
 
-  const Tagged({this.modes});
+  const Tagged({
+    this.modes,
+  });
 
   /// Creates a [Tagged] from a JSON map.
   factory Tagged.fromJson(Map<String, dynamic> json) {
     try {
-      return Tagged(
-        modes: json['modes'] != null
-            ? deserializeArray(
-                json['modes'] as List,
-                (Object? e) => TaggedModesEnum.fromJson(e as String),
-              )
-            : null,
-      );
+    return Tagged(
+      modes: json['modes'] != null ? deserializeArray(json['modes'] as List, (Object? e) => TaggedModesEnum.fromJson(e as String)) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Tagged: $e', e);
     }
@@ -73,8 +69,12 @@ class Tagged {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Tagged copyWith({Object? modes = copyUnset}) {
-    return Tagged(modes: copyField<List<TaggedModesEnum>>(modes, this.modes));
+  Tagged copyWith({
+    Object? modes = copyUnset,
+  }) {
+    return Tagged(
+      modes: copyField<List<TaggedModesEnum>>(modes, this.modes),
+    );
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -94,8 +94,7 @@ class Tagged {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode =>
-      Object.hashAll([const DeepCollectionEquality().hash(modes)]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(modes)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.

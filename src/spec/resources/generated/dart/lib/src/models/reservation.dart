@@ -17,7 +17,10 @@ class Reservation {
   /// Example: `4`
   final int quantity;
 
-  const Reservation({required this.reservationId, required this.quantity});
+  const Reservation({
+    required this.reservationId,
+    required this.quantity,
+  });
 
   /// Creates a [Reservation] from a JSON map.
   factory Reservation.fromJson(Map<String, dynamic> json) {
@@ -28,8 +31,7 @@ class Reservation {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['reservationId'] == null) {
       throw SerializationException(
-        "Missing required field 'reservationId' for Reservation",
-      );
+          "Missing required field 'reservationId' for Reservation");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -38,15 +40,16 @@ class Reservation {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['quantity'] == null) {
       throw SerializationException(
-        "Missing required field 'quantity' for Reservation",
-      );
+          "Missing required field 'quantity' for Reservation");
     }
     try {
-      return Reservation(
-        reservationId: readInt64(json['reservationId']),
+    return Reservation(
 
-        quantity: readInt32(json['quantity']),
-      );
+      reservationId: readInt64(json['reservationId']),
+
+      quantity: readInt32(json['quantity']),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Reservation: $e', e);
     }
@@ -68,7 +71,10 @@ class Reservation {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Reservation copyWith({int? reservationId, int? quantity}) {
+  Reservation copyWith({
+    int? reservationId,
+    int? quantity,
+  }) {
     return Reservation(
       reservationId: reservationId ?? this.reservationId,
       quantity: quantity ?? this.quantity,
@@ -100,6 +106,5 @@ class Reservation {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Reservation(reservationId: $reservationId, quantity: $quantity)';
+  String toString() => 'Reservation(reservationId: $reservationId, quantity: $quantity)';
 }

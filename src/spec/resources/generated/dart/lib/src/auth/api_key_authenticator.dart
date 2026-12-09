@@ -27,8 +27,7 @@ bool _isAsciiBlank(String value) =>
 class ApiKeyAuthenticator extends BaseAuthenticator {
   /// The environment variable read when neither [apiKey] nor [apiKeyProvider]
   /// is given and no [environmentVariable] names another one.
-  static const String defaultEnvironmentVariable =
-      'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY';
+  static const String defaultEnvironmentVariable = 'SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY';
 
   final String _host;
   final String _keyParamName;
@@ -59,17 +58,17 @@ class ApiKeyAuthenticator extends BaseAuthenticator {
     required ApiKeyLocation location,
     String? environmentVariable,
     Map<String, String>? environment,
-  }) : _host = host,
-       _keyParamName = keyParamName,
-       _apiKeyProvider = apiKeyProvider,
-       _apiKey = _resolve(
-         apiKey,
-         apiKeyProvider,
-         keyParamName,
-         environmentVariable ?? defaultEnvironmentVariable,
-         environment,
-       ),
-       _location = location {
+  })  : _host = host,
+        _keyParamName = keyParamName,
+        _apiKeyProvider = apiKeyProvider,
+        _apiKey = _resolve(
+          apiKey,
+          apiKeyProvider,
+          keyParamName,
+          environmentVariable ?? defaultEnvironmentVariable,
+          environment,
+        ),
+        _location = location {
     final fixed = _apiKey;
     if (fixed != null) {
       _validate(fixed, keyParamName, location);
@@ -92,10 +91,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator {
     if (apiKeyProvider != null) {
       return null;
     }
-    final fromEnvironment = readEnvironmentVariable(
-      environmentVariable,
-      environment,
-    );
+    final fromEnvironment = readEnvironmentVariable(environmentVariable, environment);
     if (fromEnvironment != null) {
       return fromEnvironment;
     }
@@ -105,11 +101,7 @@ class ApiKeyAuthenticator extends BaseAuthenticator {
     );
   }
 
-  static void _validate(
-    String apiKey,
-    String keyParamName,
-    ApiKeyLocation location,
-  ) {
+  static void _validate(String apiKey, String keyParamName, ApiKeyLocation location) {
     /* Validation applies to ALL locations: empty/whitespace API keys
      * and CR/LF/NUL are always programmer errors. RFC 7230 §3.2.6
      * printable-ASCII rule still applies to HEADER values. */

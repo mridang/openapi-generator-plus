@@ -75,55 +75,24 @@ String encodePathSegment(String s) {
   final bytes = utf8.encode(s);
   final out = StringBuffer();
   for (final b in bytes) {
-    final isUnreserved =
-        (b >= 0x41 && b <= 0x5A) // A-Z
-        ||
-        (b >= 0x61 && b <= 0x7A) // a-z
-        ||
-        (b >= 0x30 && b <= 0x39) // 0-9
-        ||
-        b ==
-            0x2D // -
-            ||
-        b ==
-            0x2E // .
-            ||
-        b ==
-            0x5F // _
-            ||
-        b == 0x7E; // ~
-    final isSubDelim =
-        b ==
-            0x21 // !
-            ||
-        b ==
-            0x24 // $
-            ||
-        b ==
-            0x26 // &
-            ||
-        b ==
-            0x27 // '
-            ||
-        b ==
-            0x28 // (
-            ||
-        b ==
-            0x29 // )
-            ||
-        b ==
-            0x2A // *
-            ||
-        b ==
-            0x2B // +
-            ||
-        b ==
-            0x2C // ,
-            ||
-        b ==
-            0x3B // ;
-            ||
-        b == 0x3D; // =
+    final isUnreserved = (b >= 0x41 && b <= 0x5A) // A-Z
+        || (b >= 0x61 && b <= 0x7A) // a-z
+        || (b >= 0x30 && b <= 0x39) // 0-9
+        || b == 0x2D // -
+        || b == 0x2E // .
+        || b == 0x5F // _
+        || b == 0x7E; // ~
+    final isSubDelim = b == 0x21 // !
+        || b == 0x24 // $
+        || b == 0x26 // &
+        || b == 0x27 // '
+        || b == 0x28 // (
+        || b == 0x29 // )
+        || b == 0x2A // *
+        || b == 0x2B // +
+        || b == 0x2C // ,
+        || b == 0x3B // ;
+        || b == 0x3D; // =
     final isPchar = b == 0x3A /* : */ || b == 0x40 /* @ */;
     if (isUnreserved || isSubDelim || isPchar) {
       out.writeCharCode(b);
@@ -189,10 +158,7 @@ class EncodedPart {
 /// Returns null for a null value (the field is omitted), the wrapper
 /// otherwise.
 Object? encodedPart(
-  Object? value,
-  String? contentType,
-  Map<String, String> headers,
-) {
+    Object? value, String? contentType, Map<String, String> headers) {
   if (value == null) {
     return null;
   }
@@ -201,17 +167,13 @@ Object? encodedPart(
 
 /// The RFC 6265 cookie-octet set, the same grammar the operation cookie block
 /// applies to a cookie value.
-final RegExp _cookieOctets = RegExp(
-  r'^[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*$',
-);
+final RegExp _cookieOctets = RegExp(r'^[!\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]*$');
 
 /// Throws the operation cookie error naming [name] unless [text] consists only
 /// of RFC 6265 cookie-octets; returns [text] otherwise.
 String _cookieOctetsOf(String name, String text) {
   if (!_cookieOctets.hasMatch(text)) {
-    throw ArgumentError(
-      "Cookie value for '$name' contains characters forbidden by RFC 6265",
-    );
+    throw ArgumentError("Cookie value for '$name' contains characters forbidden by RFC 6265");
   }
   return text;
 }
@@ -319,67 +281,28 @@ String encodeQueryAllowingReserved(String s) {
   final bytes = utf8.encode(s);
   final out = StringBuffer();
   for (final b in bytes) {
-    final isUnreserved =
-        (b >= 0x41 && b <= 0x5A) // A-Z
-        ||
-        (b >= 0x61 && b <= 0x7A) // a-z
-        ||
-        (b >= 0x30 && b <= 0x39) // 0-9
-        ||
-        b ==
-            0x2D // -
-            ||
-        b ==
-            0x2E // .
-            ||
-        b ==
-            0x5F // _
-            ||
-        b == 0x7E; // ~
-    final isReserved =
-        b ==
-            0x3A // :
-            ||
-        b ==
-            0x2F // /
-            ||
-        b ==
-            0x3F // ?
-            ||
-        b ==
-            0x40 // @
-            ||
-        b ==
-            0x21 // !
-            ||
-        b ==
-            0x24 // $
-            ||
-        b ==
-            0x26 // &
-            ||
-        b ==
-            0x27 // '
-            ||
-        b ==
-            0x28 // (
-            ||
-        b ==
-            0x29 // )
-            ||
-        b ==
-            0x2A // *
-            ||
-        b ==
-            0x2B // +
-            ||
-        b ==
-            0x2C // ,
-            ||
-        b ==
-            0x3B // ;
-            ||
-        b == 0x3D; // =
+    final isUnreserved = (b >= 0x41 && b <= 0x5A) // A-Z
+        || (b >= 0x61 && b <= 0x7A) // a-z
+        || (b >= 0x30 && b <= 0x39) // 0-9
+        || b == 0x2D // -
+        || b == 0x2E // .
+        || b == 0x5F // _
+        || b == 0x7E; // ~
+    final isReserved = b == 0x3A // :
+        || b == 0x2F // /
+        || b == 0x3F // ?
+        || b == 0x40 // @
+        || b == 0x21 // !
+        || b == 0x24 // $
+        || b == 0x26 // &
+        || b == 0x27 // '
+        || b == 0x28 // (
+        || b == 0x29 // )
+        || b == 0x2A // *
+        || b == 0x2B // +
+        || b == 0x2C // ,
+        || b == 0x3B // ;
+        || b == 0x3D; // =
     if (isUnreserved || isReserved) {
       out.writeCharCode(b);
     } else {
@@ -455,9 +378,8 @@ Map<String, String> _flatProperties(
   return pairs;
 }
 
-List<(String, String)> _entriesOf(Map<String, String> pairs) => [
-  for (final e in pairs.entries) (e.key, e.value),
-];
+List<(String, String)> _entriesOf(Map<String, String> pairs) =>
+    [for (final e in pairs.entries) (e.key, e.value)];
 
 Object? _serializeStyledObject(
   String paramName,
@@ -468,9 +390,8 @@ Object? _serializeStyledObject(
 ) {
   final pairs = _flatProperties(paramName, properties);
   final enc = location == 'path' ? encodePathSegment : (String x) => x;
-  final flat = pairs.entries
-      .expand((e) => [enc(e.key), enc(e.value)])
-      .join(',');
+  final flat =
+      pairs.entries.expand((e) => [enc(e.key), enc(e.value)]).join(',');
   final keyed = pairs.entries.map((e) => '${enc(e.key)}=${enc(e.value)}');
   switch (style) {
     case 'matrix':
@@ -488,9 +409,7 @@ Object? _serializeStyledObject(
           ? ExplodedObject(_entriesOf(pairs))
           : pairs.entries.expand((e) => [e.key, e.value]).join('|');
     default:
-      return explode && location == 'query'
-          ? ExplodedObject(_entriesOf(pairs))
-          : flat;
+      return explode && location == 'query' ? ExplodedObject(_entriesOf(pairs)) : flat;
   }
 }
 
@@ -543,12 +462,7 @@ Object? serializeStyled(
   final properties = parameterObject(value);
   if (properties != null) {
     return _serializeStyledObject(
-      paramName,
-      properties,
-      location,
-      style,
-      explode,
-    );
+        paramName, properties, location, style, explode);
   }
 
   final rawItems = _toStringList(value);
@@ -564,8 +478,8 @@ Object? serializeStyled(
   final scalarString = value == null
       ? ''
       : (location == 'path'
-            ? encodePathSegment(stringify(value))
-            : stringify(value));
+          ? encodePathSegment(stringify(value))
+          : stringify(value));
 
   switch (style) {
     case 'matrix':

@@ -21,20 +21,17 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
   });
 
   /// Creates a [PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields] from a JSON map.
-  factory PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.fromJson(Map<String, dynamic> json) {
     try {
-      return PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
-        label: json['label'] as String?,
+    return PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
 
-        note: json['note'] as String?,
-      );
+      label: json['label'] as String?,
+
+      note: json['note'] as String?,
+
+    );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields: $e', e);
     }
   }
 
@@ -42,10 +39,14 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (label != null) {
+
       json['label'] = label;
+
     }
     if (note != null) {
+
       json['note'] = note;
+
     }
     return json;
   }
@@ -55,8 +56,10 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-  copyWith({Object? label = copyUnset, Object? note = copyUnset}) {
+  PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields copyWith({
+    Object? label = copyUnset,
+    Object? note = copyUnset,
+  }) {
     return PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(
       label: copyField<String>(label, this.label),
       note: copyField<String>(note, this.note),
@@ -70,8 +73,7 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other
-            is PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields &&
+    return other is PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields &&
         label == other.label &&
         note == other.note;
   }
@@ -89,6 +91,5 @@ class PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorW
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(label: $label, note: $note)';
+  String toString() => 'PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields(label: $label, note: $note)';
 }

@@ -15,16 +15,16 @@ import 'slot_choice2.dart';
 class Slot {
   final SlotChoice2? choice;
 
-  const Slot({this.choice});
+  const Slot({
+    this.choice,
+  });
 
   /// Creates a [Slot] from a JSON map.
   factory Slot.fromJson(Map<String, dynamic> json) {
     try {
-      return Slot(
-        choice: json['choice'] != null
-            ? SlotChoice2.fromJson(json['choice'])
-            : null,
-      );
+    return Slot(
+      choice: json['choice'] != null ? SlotChoice2.fromJson(json['choice']) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Slot: $e', e);
     }
@@ -44,8 +44,12 @@ class Slot {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Slot copyWith({Object? choice = copyUnset}) {
-    return Slot(choice: copyField<SlotChoice2>(choice, this.choice));
+  Slot copyWith({
+    Object? choice = copyUnset,
+  }) {
+    return Slot(
+      choice: copyField<SlotChoice2>(choice, this.choice),
+    );
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -55,7 +59,8 @@ class Slot {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is Slot && choice == other.choice;
+    return other is Slot &&
+        choice == other.choice;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

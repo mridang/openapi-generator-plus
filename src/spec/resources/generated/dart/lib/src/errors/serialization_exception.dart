@@ -41,11 +41,11 @@ class SerializationException extends OpenAPIException {
 
   /// Creates an exception with a detail message and an optional cause.
   const SerializationException(this.message, [this.cause])
-    : statusCode = null,
-      responseHeaders = null,
-      responseBody = null,
-      requestMethod = null,
-      requestPath = null;
+      : statusCode = null,
+        responseHeaders = null,
+        responseBody = null,
+        requestMethod = null,
+        requestPath = null;
 
   const SerializationException._withResponse(
     this.message,

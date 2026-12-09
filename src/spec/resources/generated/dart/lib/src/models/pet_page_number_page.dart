@@ -20,26 +20,22 @@ class PetPageNumberPage {
   /// Whether a further page follows
   final bool? hasMore;
 
-  const PetPageNumberPage({this.items, this.hasMore});
+  const PetPageNumberPage({
+    this.items,
+    this.hasMore,
+  });
 
   /// Creates a [PetPageNumberPage] from a JSON map.
   factory PetPageNumberPage.fromJson(Map<String, dynamic> json) {
     try {
-      return PetPageNumberPage(
-        items: json['items'] != null
-            ? deserializeArray(
-                json['items'] as List,
-                (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
+    return PetPageNumberPage(
+      items: json['items'] != null ? deserializeArray(json['items'] as List, (Object? e) => Pet.fromJson(e as Map<String, dynamic>)) : null,
 
-        hasMore: json['has_more'] as bool?,
-      );
+      hasMore: json['has_more'] as bool?,
+
+    );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for PetPageNumberPage: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for PetPageNumberPage: $e', e);
     }
   }
 
@@ -50,7 +46,9 @@ class PetPageNumberPage {
       json['items'] = wireListOrNull(items, items?.map((e) => e.toJson()));
     }
     if (hasMore != null) {
+
       json['has_more'] = hasMore;
+
     }
     return json;
   }
@@ -88,8 +86,7 @@ class PetPageNumberPage {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode =>
-      Object.hashAll([const DeepCollectionEquality().hash(items), hasMore]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(items), hasMore]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.

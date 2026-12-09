@@ -20,8 +20,7 @@ class TitledDiscriminatedMembers {
 
   /// Wraps a variant value, so a oneOf body can be built in code and not
   /// only decoded from JSON.
-  const TitledDiscriminatedMembers(Object? actualInstance)
-    : _value = actualInstance;
+  const TitledDiscriminatedMembers(Object? actualInstance) : _value = actualInstance;
 
   /// Returns the resolved variant of the union.
   Object? get actualInstance => _value;
@@ -71,15 +70,12 @@ class TitledDiscriminatedMembers {
   /// Creates a [TitledDiscriminatedMembers] from a JSON value.
   factory TitledDiscriminatedMembers.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw SerializationException(
-        'Data does not match any oneOf schemas for TitledDiscriminatedMembers',
-      );
+      throw SerializationException('Data does not match any oneOf schemas for TitledDiscriminatedMembers');
     }
     final disc = json['foodType'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'foodType' in payload for TitledDiscriminatedMembers",
-      );
+          "Missing discriminator property 'foodType' in payload for TitledDiscriminatedMembers");
     }
     switch (disc) {
       default:
@@ -88,8 +84,7 @@ class TitledDiscriminatedMembers {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          'Unknown discriminator value for TitledDiscriminatedMembers: $disc',
-        );
+            'Unknown discriminator value for TitledDiscriminatedMembers: $disc');
     }
   }
 

@@ -38,13 +38,11 @@ abstract class Clock {
   /// clocks the SDK ships override it.
   void Function() schedule(Duration duration, void Function() action) {
     var cancelled = false;
-    unawaited(
-      sleep(duration).then((_) {
-        if (!cancelled) {
-          action();
-        }
-      }),
-    );
+    unawaited(sleep(duration).then((_) {
+      if (!cancelled) {
+        action();
+      }
+    }));
     return () {
       cancelled = true;
     };

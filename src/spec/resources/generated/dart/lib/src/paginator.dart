@@ -55,16 +55,16 @@ final class Paginator<T, C> {
     required C? Function(B body) next,
     bool? Function(B body)? hasMore,
     required String requestPath,
-  }) => Paginator<T, C>._(
-    () => _cursorPages<T, C, B>(
-      start,
-      fetch,
-      items,
-      (sent, body) =>
-          hasMore != null && hasMore(body) == false ? null : next(body),
-      requestPath,
-    ),
-  );
+  }) =>
+      Paginator<T, C>._(
+        () => _cursorPages<T, C, B>(
+          start,
+          fetch,
+          items,
+          (sent, body) => hasMore != null && hasMore(body) == false ? null : next(body),
+          requestPath,
+        ),
+      );
 
   /// Creates a paginator that follows an offset: the next offset is the offset
   /// sent plus the items received, and the list ends on an empty page or when
@@ -82,12 +82,19 @@ final class Paginator<T, C> {
     required Iterable<T>? Function(B body) items,
     bool? Function(B body)? hasMore,
     required String requestPath,
-  }) => Paginator<T, int>._(
-    () => _cursorPages<T, int, B>(start, fetch, items, (sent, body) {
-      final count = _continuingCount(items, hasMore, body);
-      return count == 0 ? null : (sent ?? 0) + count;
-    }, requestPath),
-  );
+  }) =>
+      Paginator<T, int>._(
+        () => _cursorPages<T, int, B>(
+          start,
+          fetch,
+          items,
+          (sent, body) {
+            final count = _continuingCount(items, hasMore, body);
+            return count == 0 ? null : (sent ?? 0) + count;
+          },
+          requestPath,
+        ),
+      );
 
   /// Creates a paginator that counts pages: the first request sends the page
   /// number given, or none (page 1 is the first), and each next request sends
@@ -102,16 +109,17 @@ final class Paginator<T, C> {
     required Iterable<T>? Function(B body) items,
     bool? Function(B body)? hasMore,
     required String requestPath,
-  }) => Paginator<T, int>._(
-    () => _cursorPages<T, int, B>(
-      start,
-      fetch,
-      items,
-      (sent, body) =>
-          _continuingCount(items, hasMore, body) == 0 ? null : (sent ?? 1) + 1,
-      requestPath,
-    ),
-  );
+  }) =>
+      Paginator<T, int>._(
+        () => _cursorPages<T, int, B>(
+          start,
+          fetch,
+          items,
+          (sent, body) =>
+              _continuingCount(items, hasMore, body) == 0 ? null : (sent ?? 1) + 1,
+          requestPath,
+        ),
+      );
 
   /// Creates a paginator that follows the `rel="next"` link of the `Link`
   /// header. Used by the generated `...Pages` methods.
@@ -125,17 +133,24 @@ final class Paginator<T, C> {
     required Future<ApiResult<B>> Function(String? url) fetch,
     required Iterable<T>? Function(B body) items,
     required String requestPath,
-  }) => Paginator<T, void>._(
-    () => _linkPages<T, B>(baseUrl, fetch, items, (result) {
-      for (final line in result.headers.values('link')) {
-        final next = LinkHeader.next(line);
-        if (next != null) {
-          return next;
-        }
-      }
-      return null;
-    }, requestPath),
-  );
+  }) =>
+      Paginator<T, void>._(
+        () => _linkPages<T, B>(
+          baseUrl,
+          fetch,
+          items,
+          (result) {
+            for (final line in result.headers.values('link')) {
+              final next = LinkHeader.next(line);
+              if (next != null) {
+                return next;
+              }
+            }
+            return null;
+          },
+          requestPath,
+        ),
+      );
 
   /// Creates a paginator that follows a next URL in the body of each page.
   /// Used by the generated `...Pages` methods. The URL is followed exactly as
@@ -149,12 +164,19 @@ final class Paginator<T, C> {
     required Iterable<T>? Function(B body) items,
     required String? Function(B body) next,
     required String requestPath,
-  }) => Paginator<T, void>._(
-    () => _linkPages<T, B>(baseUrl, fetch, items, (result) {
-      final body = result.data;
-      return body == null ? null : next(body);
-    }, requestPath),
-  );
+  }) =>
+      Paginator<T, void>._(
+        () => _linkPages<T, B>(
+          baseUrl,
+          fetch,
+          items,
+          (result) {
+            final body = result.data;
+            return body == null ? null : next(body);
+          },
+          requestPath,
+        ),
+      );
 
   /// The items, one after the other, starting at the starting position.
   Stream<T> items() async* {
@@ -178,9 +200,7 @@ int _continuingCount<T, B>(
   B body,
 ) {
   final list = items(body);
-  if (list == null ||
-      list.isEmpty ||
-      (hasMore != null && hasMore(body) == false)) {
+  if (list == null || list.isEmpty || (hasMore != null && hasMore(body) == false)) {
     return 0;
   }
   return list.length;

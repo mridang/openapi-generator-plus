@@ -15,7 +15,9 @@ class PetLabel {
   /// Example: `vaccinated`
   final String label;
 
-  const PetLabel({required this.label});
+  const PetLabel({
+    required this.label,
+  });
 
   /// Creates a [PetLabel] from a JSON map.
   factory PetLabel.fromJson(Map<String, dynamic> json) {
@@ -26,11 +28,14 @@ class PetLabel {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['label'] == null) {
       throw SerializationException(
-        "Missing required field 'label' for PetLabel",
-      );
+          "Missing required field 'label' for PetLabel");
     }
     try {
-      return PetLabel(label: json['label'] as String);
+    return PetLabel(
+
+      label: json['label'] as String,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for PetLabel: $e', e);
     }
@@ -50,8 +55,12 @@ class PetLabel {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  PetLabel copyWith({String? label}) {
-    return PetLabel(label: label ?? this.label);
+  PetLabel copyWith({
+    String? label,
+  }) {
+    return PetLabel(
+      label: label ?? this.label,
+    );
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -61,7 +70,8 @@ class PetLabel {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is PetLabel && label == other.label;
+    return other is PetLabel &&
+        label == other.label;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

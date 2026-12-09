@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import '../../cancellation_token.dart';
+import '../../object_serializer.dart';
 
 /// Options for the listPetOffsets operation.
 class ListPetOffsetsOptions {
@@ -49,12 +52,12 @@ class ListPetOffsetsOptions {
   /// each page with
   /// its own cursor.
   ListPetOffsetsOptions withCursor(int cursor) => ListPetOffsetsOptions(
-    offset: cursor,
-    limit: limit,
-    timeout: timeout,
-    headers: headers,
-    maxRetries: maxRetries,
-    rawQuery: rawQuery,
-    cancellationToken: cancellationToken,
-  );
+        offset: cursor,
+        limit: limit,
+        timeout: timeout,
+        headers: headers,
+        maxRetries: maxRetries,
+        rawQuery: rawQuery,
+        cancellationToken: cancellationToken,
+      );
 }

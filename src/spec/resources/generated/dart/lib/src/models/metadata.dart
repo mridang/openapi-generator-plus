@@ -28,7 +28,9 @@ class Metadata {
 
   /// Creates a [Metadata] from a JSON map.
   factory Metadata.fromJson(Map<String, dynamic> json) {
-    final knownKeys = <String>{'createdAt'};
+    final knownKeys = <String>{
+      'createdAt',
+    };
     final additionalPropertyEntries = <String, dynamic>{};
     for (final entry in json.entries) {
       if (!knownKeys.contains(entry.key)) {
@@ -38,18 +40,13 @@ class Metadata {
     /* A typed extra is decoded like an element of a map of the same type, so a
      * wrong JSON type fails with a SerializationException and a null is
      * rejected unless the value schema is nullable. */
-    final additionalProperties = deserializeMap(
-      additionalPropertyEntries,
-      (Object? e) => e as String,
-    );
+    final additionalProperties = deserializeMap(additionalPropertyEntries, (Object? e) => e as String);
     try {
-      return Metadata(
-        createdAt: json['createdAt'] != null
-            ? parseDateTime(json['createdAt'] as String)
-            : null,
+    return Metadata(
+      createdAt: json['createdAt'] != null ? parseDateTime(json['createdAt'] as String) : null,
 
-        additionalProperties: additionalProperties,
-      );
+      additionalProperties: additionalProperties,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Metadata: $e', e);
     }
@@ -60,6 +57,7 @@ class Metadata {
     final json = <String, dynamic>{};
     if (createdAt != null) {
       json['createdAt'] = formatDateTimeOffset(createdAt!);
+
     }
     /* A declared property is authoritative: an additionalProperties entry
      * whose key equals a declared wire name is dropped, so no key is written
@@ -95,10 +93,7 @@ class Metadata {
     if (identical(this, other)) return true;
     return other is Metadata &&
         createdAt == other.createdAt &&
-        const DeepCollectionEquality().equals(
-          additionalProperties,
-          other.additionalProperties,
-        );
+        const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties);
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -107,16 +102,12 @@ class Metadata {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    createdAt,
-    const DeepCollectionEquality().hash(additionalProperties),
-  ]);
+  int get hashCode => Object.hashAll([createdAt, const DeepCollectionEquality().hash(additionalProperties)]);
 
   /// Dumps every field and the additionalProperties map; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Metadata(createdAt: $createdAt, additionalProperties: $additionalProperties)';
+  String toString() => 'Metadata(createdAt: $createdAt, additionalProperties: $additionalProperties)';
 }

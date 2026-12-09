@@ -44,15 +44,11 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator
     required String authorizationUrl,
     List<String> scopes = const [],
     Map<String, String>? environment,
-  }) : _host = host,
-       _clientId = requireCredential(
-         clientId,
-         clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
-         'clientId',
-         environment,
-       ),
-       _authorizationUrl = authorizationUrl,
-       _scopes = scopes;
+  })  : _host = host,
+        _clientId = requireCredential(clientId,
+            clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID', 'clientId', environment),
+        _authorizationUrl = authorizationUrl,
+        _scopes = scopes;
 
   @override
   String host() => _host;
@@ -96,10 +92,8 @@ class OAuth2ImplicitAuthenticator extends BaseAuthenticator
     /* Uri.encodeQueryComponent encodes a space as '+'; RFC 3986 requires %20
      * in a query component (a strict server reads '+' as a literal plus). */
     final query = params.entries
-        .map(
-          (e) =>
-              '${encodeRfc3986QueryComponent(e.key)}=${encodeRfc3986QueryComponent(e.value)}',
-        )
+        .map((e) =>
+            '${encodeRfc3986QueryComponent(e.key)}=${encodeRfc3986QueryComponent(e.value)}')
         .join('&');
     /* RFC 6749 §3.1: the authorization endpoint URI MAY already include
      * a query component. Use '&' as the separator when one is already

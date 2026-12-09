@@ -67,7 +67,7 @@ export class DecimalContainers {
   @Transform(({ obj }) => decodePlainNumberArray(obj, "uniqueAmounts"), {
     toClassOnly: true,
   })
-  readonly uniqueAmounts?: Array<Decimal>;
+  readonly uniqueAmounts?: Set<Decimal>;
   @Expose({ name: "amountsByName" })
   readonly amountsByName?: { [key: string]: Decimal };
 

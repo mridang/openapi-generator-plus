@@ -70,15 +70,12 @@ class ConstUnion {
   /// Creates a [ConstUnion] from a JSON value.
   factory ConstUnion.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw SerializationException(
-        'Data does not match any oneOf schemas for ConstUnion',
-      );
+      throw SerializationException('Data does not match any oneOf schemas for ConstUnion');
     }
     final disc = json['object'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'object' in payload for ConstUnion",
-      );
+          "Missing discriminator property 'object' in payload for ConstUnion");
     }
     switch (disc) {
       case 'other_item':
@@ -91,8 +88,7 @@ class ConstUnion {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          'Unknown discriminator value for ConstUnion: $disc',
-        );
+            'Unknown discriminator value for ConstUnion: $disc');
     }
   }
 

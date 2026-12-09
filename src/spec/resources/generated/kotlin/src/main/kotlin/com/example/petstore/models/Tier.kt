@@ -35,7 +35,6 @@ enum class Tier(
     ;
 
     /** The wire value, so an enum interpolated into a string reads as it does on the wire. */
-    @Suppress("ktlint:standard:max-line-length")
     override fun toString(): String = value.toString()
 
     companion object {

@@ -7,8 +7,8 @@ import '../../object_serializer.dart' show parseDateTime;
 /// `...WithHttpInfo` call returns in `ApiResult.headers`.
 class PatchMemoResponseHeaders {
   /// The revision of the memo
-  /// # A line that starts with a hash mark, which a comment reads as a marker.
-  /// A line that closes */ early, and one that holds """ triple quotes.
+/// # A line that starts with a hash mark, which a comment reads as a marker.
+/// A line that closes */ early, and one that holds """ triple quotes.
   final int? xRevision;
 
   /// The labels of the memo
@@ -34,8 +34,7 @@ class PatchMemoResponseHeaders {
   /// header leaves its field null; a value that does not parse as the declared
   /// type raises [SerializationException]. A `Set-Cookie` field is the list of
   /// every line the response carried, never a joined string.
-  factory PatchMemoResponseHeaders.from(ResponseHeaders headers) =>
-      PatchMemoResponseHeaders(
+  factory PatchMemoResponseHeaders.from(ResponseHeaders headers) => PatchMemoResponseHeaders(
         xRevision: _read(
           headers,
           'X-Revision',
@@ -91,8 +90,7 @@ class PatchMemoResponseHeaders {
         : null;
     if (parsed == null) {
       throw SerializationException(
-        "Response header '$name' is not a valid $kind: '$value'",
-      );
+          "Response header '$name' is not a valid $kind: '$value'");
     }
     return parsed;
   }
@@ -106,8 +104,7 @@ class PatchMemoResponseHeaders {
       return false;
     }
     throw SerializationException(
-      "Response header '$name' is not a valid boolean: '$value'",
-    );
+        "Response header '$name' is not a valid boolean: '$value'");
   }
 
   /// [value] read as an RFC 3339 date-time with an offset, as a date-time
@@ -117,8 +114,7 @@ class PatchMemoResponseHeaders {
       return parseDateTime(value);
     } on SerializationException {
       throw SerializationException(
-        "Response header '$name' is not a valid date-time: '$value'",
-      );
+          "Response header '$name' is not a valid date-time: '$value'");
     }
   }
 }

@@ -15,16 +15,21 @@ class ProjectNotFound {
 
   final String? message;
 
-  const ProjectNotFound({this.code, this.message});
+  const ProjectNotFound({
+    this.code,
+    this.message,
+  });
 
   /// Creates a [ProjectNotFound] from a JSON map.
   factory ProjectNotFound.fromJson(Map<String, dynamic> json) {
     try {
-      return ProjectNotFound(
-        code: readInt32OrNull(json['code']),
+    return ProjectNotFound(
 
-        message: json['message'] as String?,
-      );
+      code: readInt32OrNull(json['code']),
+
+      message: json['message'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for ProjectNotFound: $e', e);
     }
@@ -34,10 +39,14 @@ class ProjectNotFound {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
+
       json['code'] = code;
+
     }
     if (message != null) {
+
       json['message'] = message;
+
     }
     return json;
   }

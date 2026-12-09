@@ -44,12 +44,12 @@ final class BodySource {
     Stream<List<int>>? stream,
     int? length,
     List<Object>? parts,
-  }) : _bytes = bytes,
-       _path = path,
-       _factory = factory,
-       _stream = stream,
-       _length = length,
-       _parts = parts;
+  })  : _bytes = bytes,
+        _path = path,
+        _factory = factory,
+        _stream = stream,
+        _length = length,
+        _parts = parts;
 
   /// A replayable body of bytes held in memory; its length is known. The
   /// bytes are copied.
@@ -71,7 +71,9 @@ final class BodySource {
   factory BodySource.fromFactory(
     Stream<List<int>> Function() factory, {
     int? length,
-  }) => BodySource._(_Kind.factory, factory: factory, length: _checked(length));
+  }) =>
+      BodySource._(_Kind.factory,
+          factory: factory, length: _checked(length));
 
   /// A single-use body made of [stream], which is read once, never buffered
   /// and never closed by the SDK. Pass [length], the number of bytes the stream
@@ -89,8 +91,7 @@ final class BodySource {
     for (final part in parts) {
       if (part is! List<int> && part is! BodySource) {
         throw ArgumentError(
-          'A multipart part is a list of bytes or a BodySource',
-        );
+            'A multipart part is a list of bytes or a BodySource');
       }
     }
     return BodySource._(_Kind.multipart, parts: List<Object>.of(parts));

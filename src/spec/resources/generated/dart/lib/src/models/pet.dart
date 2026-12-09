@@ -21,12 +21,11 @@ import 'tag.dart';
 enum PetStatusEnum {
   /// Represents the value 'available'.
   available('available'),
-
   /// Represents the value 'pending'.
   pending('pending'),
-
   /// Represents the value 'sold'.
-  sold('sold');
+  sold('sold'),
+  ;
 
   final String value;
   const PetStatusEnum(this.value);
@@ -117,7 +116,8 @@ class Pet {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['name'] == null) {
-      throw SerializationException("Missing required field 'name' for Pet");
+      throw SerializationException(
+          "Missing required field 'name' for Pet");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -126,51 +126,36 @@ class Pet {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['photoUrls'] == null) {
       throw SerializationException(
-        "Missing required field 'photoUrls' for Pet",
-      );
+          "Missing required field 'photoUrls' for Pet");
     }
     try {
-      return Pet(
-        id: readInt64OrNull(json['id']),
+    return Pet(
 
-        microchipId: readInt64OrNull(json['microchipId']),
+      id: readInt64OrNull(json['id']),
 
-        name: json['name'] as String,
+      microchipId: readInt64OrNull(json['microchipId']),
 
-        category: json['category'] != null
-            ? Category.fromJson(json['category'] as Map<String, dynamic>)
-            : null,
-        photoUrls: deserializeArray(
-          json['photoUrls'] as List,
-          (Object? e) => e as String,
-        ).toSet(),
-        tags: json['tags'] != null
-            ? deserializeArray(
-                json['tags'] as List,
-                (Object? e) => Tag.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        status: json['status'] != null
-            ? PetStatusEnum.fromJson(json['status'] as String)
-            : null,
-        location: json['location'] != null
-            ? geoPointFromJson(json['location'])
-            : null,
+      name: json['name'] as String,
 
-        homepageUrl: json['homepageUrl'] != null
-            ? parseUri(json['homepageUrl'] as String)
-            : null,
+      category: json['category'] != null ? Category.fromJson(json['category'] as Map<String, dynamic>) : null,
+      photoUrls: deserializeArray(json['photoUrls'] as List, (Object? e) => e as String).toSet(),
+      tags: json['tags'] != null ? deserializeArray(json['tags'] as List, (Object? e) => Tag.fromJson(e as Map<String, dynamic>)) : null,
+      status: json['status'] != null ? PetStatusEnum.fromJson(json['status'] as String) : null,
+      location: json['location'] != null ? geoPointFromJson(json['location']) : null,
 
-        thumbnailRef: json['thumbnailRef'] as String?,
+      homepageUrl: json['homepageUrl'] != null ? parseUri(json['homepageUrl'] as String) : null,
 
-        linkTemplate: json['linkTemplate'] as String?,
+      thumbnailRef: json['thumbnailRef'] as String?,
 
-        ownerEmail: json['ownerEmail'] as String?,
+      linkTemplate: json['linkTemplate'] as String?,
 
-        weightKg: readDoubleOrNull(json['weightKg']),
+      ownerEmail: json['ownerEmail'] as String?,
 
-        nickname: json['nickname'] as String?,
-      );
+      weightKg: readDoubleOrNull(json['weightKg']),
+
+      nickname: json['nickname'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Pet: $e', e);
     }
@@ -180,10 +165,14 @@ class Pet {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
+
       json['id'] = id;
+
     }
     if (microchipId != null) {
+
       json['microchipId'] = microchipId;
+
     }
 
     json['name'] = name;
@@ -204,22 +193,34 @@ class Pet {
       json['location'] = geoPointToJson(location);
     }
     if (homepageUrl != null) {
+
       json['homepageUrl'] = homepageUrl;
+
     }
     if (thumbnailRef != null) {
+
       json['thumbnailRef'] = thumbnailRef;
+
     }
     if (linkTemplate != null) {
+
       json['linkTemplate'] = linkTemplate;
+
     }
     if (ownerEmail != null) {
+
       json['ownerEmail'] = ownerEmail;
+
     }
     if (weightKg != null) {
+
       json['weightKg'] = weightKg;
+
     }
     if (nickname != null) {
+
       json['nickname'] = nickname;
+
     }
     return json;
   }
@@ -293,28 +294,12 @@ class Pet {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    id,
-    microchipId,
-    name,
-    category,
-    const DeepCollectionEquality().hash(photoUrls),
-    const DeepCollectionEquality().hash(tags),
-    status,
-    location,
-    homepageUrl,
-    thumbnailRef,
-    linkTemplate,
-    ownerEmail,
-    weightKg,
-    nickname,
-  ]);
+  int get hashCode => Object.hashAll([id, microchipId, name, category, const DeepCollectionEquality().hash(photoUrls), const DeepCollectionEquality().hash(tags), status, location, homepageUrl, thumbnailRef, linkTemplate, ownerEmail, weightKg, nickname]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Pet(id: $id, microchipId: $microchipId, name: $name, category: $category, photoUrls: $photoUrls, tags: $tags, status: $status, location: $location, homepageUrl: $homepageUrl, thumbnailRef: $thumbnailRef, linkTemplate: $linkTemplate, ownerEmail: $ownerEmail, weightKg: $weightKg, nickname: $nickname)';
+  String toString() => 'Pet(id: $id, microchipId: $microchipId, name: $name, category: $category, photoUrls: $photoUrls, tags: $tags, status: $status, location: $location, homepageUrl: $homepageUrl, thumbnailRef: $thumbnailRef, linkTemplate: $linkTemplate, ownerEmail: $ownerEmail, weightKg: $weightKg, nickname: $nickname)';
 }

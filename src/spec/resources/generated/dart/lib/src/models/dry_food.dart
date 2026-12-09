@@ -39,8 +39,7 @@ class DryFood {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['foodType'] == null) {
       throw SerializationException(
-        "Missing required field 'foodType' for DryFood",
-      );
+          "Missing required field 'foodType' for DryFood");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -49,17 +48,18 @@ class DryFood {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['weightKg'] == null) {
       throw SerializationException(
-        "Missing required field 'weightKg' for DryFood",
-      );
+          "Missing required field 'weightKg' for DryFood");
     }
     try {
-      return DryFood(
-        foodType: json['foodType'] as String,
+    return DryFood(
 
-        weightKg: readDouble(json['weightKg']),
+      foodType: json['foodType'] as String,
 
-        pricePerKg: readDecimalOrNull(json, 'pricePerKg'),
-      );
+      weightKg: readDouble(json['weightKg']),
+
+      pricePerKg: readDecimalOrNull(json, 'pricePerKg'),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for DryFood: $e', e);
     }
@@ -74,7 +74,9 @@ class DryFood {
     json['weightKg'] = weightKg;
 
     if (pricePerKg != null) {
+
       json['pricePerKg'] = pricePerKg;
+
     }
     return json;
   }
@@ -122,6 +124,5 @@ class DryFood {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'DryFood(foodType: $foodType, weightKg: $weightKg, pricePerKg: $pricePerKg)';
+  String toString() => 'DryFood(foodType: $foodType, weightKg: $weightKg, pricePerKg: $pricePerKg)';
 }

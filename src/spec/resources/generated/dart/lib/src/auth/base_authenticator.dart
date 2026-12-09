@@ -25,7 +25,7 @@ abstract class BaseAuthenticator implements Authenticator {
   /// token-exchange OAuth authenticators override this to perform the token
   /// fetch and return a valid `Authorization: Bearer` header.
   @override
-  Future<Map<String, String>> authHeadersAsync({
-    CancellationToken? cancellationToken,
-  }) async => authHeaders();
+  Future<Map<String, String>> authHeadersAsync(
+          {CancellationToken? cancellationToken}) async =>
+      authHeaders();
 }

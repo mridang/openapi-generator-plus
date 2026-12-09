@@ -10,24 +10,16 @@
 import 'oauth2_client_credentials_authenticator.dart';
 
 /// Authenticator for the `machineAuth` security scheme.
-class MachineAuthClientCredentialsAuthenticator
-    extends OAuth2ClientCredentialsAuthenticator {
+class MachineAuthClientCredentialsAuthenticator extends OAuth2ClientCredentialsAuthenticator {
   /// The OAuth 2.0 authorization server metadata URL (RFC 8414) the API declares for this scheme.
-  static const String metadataUrl =
-      'https://auth.example.com/.well-known/oauth-authorization-server';
+  static const String metadataUrl = 'https://auth.example.com/.well-known/oauth-authorization-server';
 
   /// Creates an authenticator for the `machineAuth` security scheme.
   MachineAuthClientCredentialsAuthenticator({
-    required super.host,
-    super.clientId,
-    super.clientSecret,
-    super.environment,
+    required String host, String? clientId, String? clientSecret, Map<String, String>? environment,
   }) : super(
-         tokenUrl: 'https://auth.example.com/oauth/token',
-         scopes: ['pets:read', 'pets:write'],
-         clientIdVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID',
-         clientSecretVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET',
+         host: host, clientId: clientId, clientSecret: clientSecret, tokenUrl: 'https://auth.example.com/oauth/token', scopes: ['pets:read', 'pets:write'], environment: environment,
+         clientIdVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_ID',
+         clientSecretVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_MACHINE_AUTH_CLIENT_SECRET',
        );
 }

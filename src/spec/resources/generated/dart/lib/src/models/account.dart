@@ -24,7 +24,11 @@ class Account {
   /// other property.
   final String? password;
 
-  const Account({this.id, required this.username, this.password});
+  const Account({
+    this.id,
+    required this.username,
+    this.password,
+  });
 
   /// Creates a [Account] from a JSON map.
   factory Account.fromJson(Map<String, dynamic> json) {
@@ -35,17 +39,18 @@ class Account {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['username'] == null) {
       throw SerializationException(
-        "Missing required field 'username' for Account",
-      );
+          "Missing required field 'username' for Account");
     }
     try {
-      return Account(
-        id: readInt64OrNull(json['id']),
+    return Account(
 
-        username: json['username'] as String,
+      id: readInt64OrNull(json['id']),
 
-        password: json['password'] as String?,
-      );
+      username: json['username'] as String,
+
+      password: json['password'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Account: $e', e);
     }
@@ -55,13 +60,17 @@ class Account {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
+
       json['id'] = id;
+
     }
 
     json['username'] = username;
 
     if (password != null) {
+
       json['password'] = password;
+
     }
     return json;
   }

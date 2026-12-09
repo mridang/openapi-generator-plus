@@ -42,10 +42,7 @@ class DefaultApiClient extends AbstractApiClient {
   /// failure to read/load/parse a caller-supplied custom CA certificate
   /// is caught and rethrown as an [ArgumentError] instead of leaking a raw
   /// `dart:io` FileSystemException / TlsException.
-  factory DefaultApiClient({
-    TransportOptions? transportOptions,
-    Clock clock = const SystemClock(),
-  }) {
+  factory DefaultApiClient({TransportOptions? transportOptions, Clock clock = const SystemClock()}) {
     final options = transportOptions ?? TransportOptionsBuilder().build();
     return DefaultApiClient._(
       options,
@@ -200,7 +197,8 @@ class DefaultApiClient extends AbstractApiClient {
     Uint8List bytes,
     String contentEncoding,
     int maxBytes,
-  ) => _decompress(bytes, contentEncoding, maxBytes);
+  ) =>
+      _decompress(bytes, contentEncoding, maxBytes);
 
   Uint8List _decompress(
     Uint8List bytes,
@@ -223,7 +221,8 @@ class DefaultApiClient extends AbstractApiClient {
         } catch (e) {
           throw ApiException(
             statusCode: 0,
-            message: 'Failed to decompress gzip response body: $e',
+            message:
+                'Failed to decompress gzip response body: $e',
             cause: e,
           );
         }
@@ -238,7 +237,8 @@ class DefaultApiClient extends AbstractApiClient {
         } catch (e) {
           throw ApiException(
             statusCode: 0,
-            message: 'Failed to decompress deflate response body: $e',
+            message:
+                'Failed to decompress deflate response body: $e',
             cause: e,
           );
         }
@@ -334,9 +334,8 @@ final class _SplitLinesClient extends http.BaseClient {
       return _SplitLinesStreamedResponse(
         response,
         response.statusCode,
-        contentLength: response.contentLength == -1
-            ? null
-            : response.contentLength,
+        contentLength:
+            response.contentLength == -1 ? null : response.contentLength,
         request: request,
         headers: headers,
         isRedirect: response.isRedirect,

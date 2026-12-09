@@ -26,8 +26,7 @@ class AdoptionResult {
   Object? get actualInstance => _value;
 
   /// Wraps a [ApprovedAdoption] as this union.
-  const AdoptionResult.approvedAdoption(ApprovedAdoption value)
-    : _value = value;
+  const AdoptionResult.approvedAdoption(ApprovedAdoption value) : _value = value;
 
   /// Whether this union holds a [ApprovedAdoption].
   bool get isApprovedAdoption => _value is ApprovedAdoption;
@@ -39,8 +38,7 @@ class AdoptionResult {
   }
 
   /// Wraps a [RejectedAdoption] as this union.
-  const AdoptionResult.rejectedAdoption(RejectedAdoption value)
-    : _value = value;
+  const AdoptionResult.rejectedAdoption(RejectedAdoption value) : _value = value;
 
   /// Whether this union holds a [RejectedAdoption].
   bool get isRejectedAdoption => _value is RejectedAdoption;
@@ -72,15 +70,12 @@ class AdoptionResult {
   /// Creates a [AdoptionResult] from a JSON value.
   factory AdoptionResult.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw SerializationException(
-        'Data does not match any oneOf schemas for AdoptionResult',
-      );
+      throw SerializationException('Data does not match any oneOf schemas for AdoptionResult');
     }
     final disc = json['outcome'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'outcome' in payload for AdoptionResult",
-      );
+          "Missing discriminator property 'outcome' in payload for AdoptionResult");
     }
     switch (disc) {
       case 'approved':
@@ -93,8 +88,7 @@ class AdoptionResult {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          'Unknown discriminator value for AdoptionResult: $disc',
-        );
+            'Unknown discriminator value for AdoptionResult: $disc');
     }
   }
 

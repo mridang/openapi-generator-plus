@@ -37,8 +37,7 @@ class Car extends Vehicle {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['vehicleType'] == null) {
       throw SerializationException(
-        "Missing required field 'vehicleType' for Car",
-      );
+          "Missing required field 'vehicleType' for Car");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -46,7 +45,8 @@ class Car extends Vehicle {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['plate'] == null) {
-      throw SerializationException("Missing required field 'plate' for Car");
+      throw SerializationException(
+          "Missing required field 'plate' for Car");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -55,17 +55,18 @@ class Car extends Vehicle {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['doorCount'] == null) {
       throw SerializationException(
-        "Missing required field 'doorCount' for Car",
-      );
+          "Missing required field 'doorCount' for Car");
     }
     try {
-      return Car(
-        vehicleType: json['vehicleType'] as String,
+    return Car(
 
-        plate: json['plate'] as String,
+      vehicleType: json['vehicleType'] as String,
 
-        doorCount: readInt32(json['doorCount']),
-      );
+      plate: json['plate'] as String,
+
+      doorCount: readInt32(json['doorCount']),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Car: $e', e);
     }
@@ -90,7 +91,11 @@ class Car extends Vehicle {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Car copyWith({String? vehicleType, String? plate, int? doorCount}) {
+  Car copyWith({
+    String? vehicleType,
+    String? plate,
+    int? doorCount,
+  }) {
     return Car(
       vehicleType: vehicleType ?? this.vehicleType,
       plate: plate ?? this.plate,
@@ -124,6 +129,5 @@ class Car extends Vehicle {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Car(vehicleType: $vehicleType, plate: $plate, doorCount: $doorCount)';
+  String toString() => 'Car(vehicleType: $vehicleType, plate: $plate, doorCount: $doorCount)';
 }

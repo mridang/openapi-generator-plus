@@ -24,13 +24,9 @@ class AliasContainers(ApiModel):
     unique_ids: Optional[Set[StrictStr]] = Field(default=None, alias="uniqueIds")
     ids_by_name: Optional[Dict[str, StrictStr]] = Field(default=None, alias="idsByName")
     sessions: Optional[List[uuid.UUID]] = Field(default=None, alias="sessions")
-    bags: Optional[List[Dict[str, object]]] = Field(default=None, alias="bags")
-    bags_by_name: Optional[Dict[str, Dict[str, object]]] = Field(
-        default=None, alias="bagsByName"
-    )
-    bags_or_none: Optional[List[Dict[str, object]]] = Field(
-        alias="bagsOrNone", default=[]
-    )
+    bags: Optional[List[object]] = Field(default=None, alias="bags")
+    bags_by_name: Optional[Dict[str, object]] = Field(default=None, alias="bagsByName")
+    bags_or_none: Optional[List[object]] = Field(alias="bagsOrNone", default=[])
 
     @model_serializer(mode="wrap")
     def _write_required_nullable(

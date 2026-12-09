@@ -15,16 +15,16 @@ import 'wrapper_inner.dart';
 class Wrapper {
   final WrapperInner? inner;
 
-  const Wrapper({this.inner});
+  const Wrapper({
+    this.inner,
+  });
 
   /// Creates a [Wrapper] from a JSON map.
   factory Wrapper.fromJson(Map<String, dynamic> json) {
     try {
-      return Wrapper(
-        inner: json['inner'] != null
-            ? WrapperInner.fromJson(json['inner'] as Map<String, dynamic>)
-            : null,
-      );
+    return Wrapper(
+      inner: json['inner'] != null ? WrapperInner.fromJson(json['inner'] as Map<String, dynamic>) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Wrapper: $e', e);
     }
@@ -44,8 +44,12 @@ class Wrapper {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Wrapper copyWith({Object? inner = copyUnset}) {
-    return Wrapper(inner: copyField<WrapperInner>(inner, this.inner));
+  Wrapper copyWith({
+    Object? inner = copyUnset,
+  }) {
+    return Wrapper(
+      inner: copyField<WrapperInner>(inner, this.inner),
+    );
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -55,7 +59,8 @@ class Wrapper {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is Wrapper && inner == other.inner;
+    return other is Wrapper &&
+        inner == other.inner;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

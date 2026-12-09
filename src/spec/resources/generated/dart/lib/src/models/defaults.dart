@@ -21,12 +21,11 @@ import 'swatch.dart';
 enum DefaultsModeEnum {
   /// Represents the value 'low'.
   low('low'),
-
   /// Represents the value 'medium'.
   medium('medium'),
-
   /// Represents the value 'high'.
-  high('high');
+  high('high'),
+  ;
 
   final String value;
   const DefaultsModeEnum(this.value);
@@ -35,8 +34,7 @@ enum DefaultsModeEnum {
   static DefaultsModeEnum fromJson(String value) {
     return DefaultsModeEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown DefaultsModeEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown DefaultsModeEnum value: $value'),
     );
   }
 
@@ -50,12 +48,11 @@ enum DefaultsModeEnum {
 enum DefaultsModesEnum {
   /// Represents the value 'low'.
   low('low'),
-
   /// Represents the value 'medium'.
   medium('medium'),
-
   /// Represents the value 'high'.
-  high('high');
+  high('high'),
+  ;
 
   final String value;
   const DefaultsModesEnum(this.value);
@@ -64,8 +61,7 @@ enum DefaultsModesEnum {
   static DefaultsModesEnum fromJson(String value) {
     return DefaultsModesEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown DefaultsModesEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown DefaultsModesEnum value: $value'),
     );
   }
 
@@ -144,10 +140,7 @@ class Defaults {
     this.dates,
     this.stamps,
     this.categories = const <Category>[Category(id: 1, name: 'first')],
-    this.modes = const <DefaultsModesEnum>[
-      DefaultsModesEnum.low,
-      DefaultsModesEnum.high,
-    ],
+    this.modes = const <DefaultsModesEnum>[DefaultsModesEnum.low, DefaultsModesEnum.high],
     this.amounts,
     this.measure = const DefaultsMeasure.int(7),
     this.readings = const <ReadingLevel>[ReadingLevel.string('high')],
@@ -156,176 +149,82 @@ class Defaults {
   /// Creates a [Defaults] from a JSON map.
   factory Defaults.fromJson(Map<String, dynamic> json) {
     try {
-      return Defaults(
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+    return Defaults(
+
+      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
          fills in only when the key is OMITTED from the payload. An explicit
          JSON `null` is a provided value and is preserved as null (not replaced
          by the default), matching the JSON-Schema contract. */
-        retries: json.containsKey('retries')
-            ? readInt32OrNull(json['retries'])
-            : 3,
+      retries: json.containsKey('retries') ? readInt32OrNull(json['retries']) : 3,
 
-        /* Cross-cutting `default-applies-only-when-absent`: apply the enum
+      /* Cross-cutting `default-applies-only-when-absent`: apply the enum
          default solely when the key is OMITTED; an explicit `null` is
          preserved as null per the JSON-Schema contract. */
-        mode: json.containsKey('mode')
-            ? (json['mode'] != null
-                  ? DefaultsModeEnum.fromJson(json['mode'] as String)
-                  : null)
-            : DefaultsModeEnum.medium,
+      mode: json.containsKey('mode') ? (json['mode'] != null ? DefaultsModeEnum.fromJson(json['mode'] as String) : null) : DefaultsModeEnum.medium,
 
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
          fills in only when the key is OMITTED from the payload. An explicit
          JSON `null` is a provided value and is preserved as null (not replaced
          by the default), matching the JSON-Schema contract. */
-        label: json.containsKey('label')
-            ? json['label'] as String?
-            : 'untitled',
+      label: json.containsKey('label') ? json['label'] as String? : 'untitled',
 
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
          fills in only when the key is OMITTED from the payload. An explicit
          JSON `null` is a provided value and is preserved as null (not replaced
          by the default), matching the JSON-Schema contract. */
-        greeting: json.containsKey('greeting')
-            ? json['greeting'] as String?
-            : 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b',
+      greeting: json.containsKey('greeting') ? json['greeting'] as String? : 'it\'s "quoted" \\ back\tslash\nnext \$USD #{x} a*/b',
 
-        /* Cross-cutting `default-applies-only-when-absent`: apply the default
+      /* Cross-cutting `default-applies-only-when-absent`: apply the default
          solely when the key is OMITTED; an explicit `null` is preserved as
          null per the JSON-Schema contract. */
-        swatch: json.containsKey('swatch')
-            ? (json['swatch'] != null
-                  ? Swatch.fromJson(json['swatch'] as String)
-                  : null)
-            : Swatch.green,
+      swatch: json.containsKey('swatch') ? (json['swatch'] != null ? Swatch.fromJson(json['swatch'] as String) : null) : Swatch.green,
 
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
          fills in only when the key is OMITTED from the payload. An explicit
          JSON `null` is a provided value and is preserved as null (not replaced
          by the default), matching the JSON-Schema contract. */
-        ratio: json.containsKey('ratio')
-            ? readDoubleOrNull(json['ratio'])
-            : 1.5,
+      ratio: json.containsKey('ratio') ? readDoubleOrNull(json['ratio']) : 1.5,
 
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
          fills in only when the key is OMITTED from the payload. An explicit
          JSON `null` is a provided value and is preserved as null (not replaced
          by the default), matching the JSON-Schema contract. */
-        scale: json.containsKey('scale')
-            ? readDoubleOrNull(json['scale'])
-            : 0.25,
+      scale: json.containsKey('scale') ? readDoubleOrNull(json['scale']) : 0.25,
 
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
          fills in only when the key is OMITTED from the payload. An explicit
          JSON `null` is a provided value and is preserved as null (not replaced
          by the default), matching the JSON-Schema contract. */
-        weight: json.containsKey('weight')
-            ? readDoubleOrNull(json['weight'])
-            : 2,
+      weight: json.containsKey('weight') ? readDoubleOrNull(json['weight']) : 2,
 
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
          fills in only when the key is OMITTED from the payload. An explicit
          JSON `null` is a provided value and is preserved as null (not replaced
          by the default), matching the JSON-Schema contract. */
-        ceiling: json.containsKey('ceiling')
-            ? readInt64OrNull(json['ceiling'])
-            : 9000000000,
+      ceiling: json.containsKey('ceiling') ? readInt64OrNull(json['ceiling']) : 9000000000,
 
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
          fills in only when the key is OMITTED from the payload. An explicit
          JSON `null` is a provided value and is preserved as null (not replaced
          by the default), matching the JSON-Schema contract. */
-        enabled: json.containsKey('enabled') ? json['enabled'] as bool? : true,
+      enabled: json.containsKey('enabled') ? json['enabled'] as bool? : true,
 
-        tags: json.containsKey('tags')
-            ? (json['tags'] != null
-                  ? deserializeArray(
-                      json['tags'] as List,
-                      (Object? e) => e as String,
-                    )
-                  : null)
-            : const <String>['alpha', 'beta'],
-        limits: json.containsKey('limits')
-            ? ((json['limits'] as Map<String, dynamic>?)?.cast<String, int>())
-            : const <String, int>{'low': 1, 'high': 9},
-        since: json.containsKey('since')
-            ? (json['since'] != null
-                  ? DateTime.parse(json['since'] as String)
-                  : null)
-            : DateTime.parse('2024-01-02'),
+      tags: json.containsKey('tags') ? (json['tags'] != null ? deserializeArray(json['tags'] as List, (Object? e) => e as String) : null) : const <String>['alpha', 'beta'],
+      limits: json.containsKey('limits') ? ((json['limits'] as Map<String, dynamic>?)?.cast<String, int>()) : const <String, int>{'low': 1, 'high': 9},
+      since: json.containsKey('since') ? (json['since'] != null ? DateTime.parse(json['since'] as String) : null) : DateTime.parse('2024-01-02'),
 
-        swatches: json.containsKey('swatches')
-            ? (json['swatches'] != null
-                  ? deserializeArray(
-                      json['swatches'] as List,
-                      (Object? e) => Swatch.fromJson(e as String),
-                    )
-                  : null)
-            : const <Swatch>[Swatch.red, Swatch.blue],
-        dates: json.containsKey('dates')
-            ? (json['dates'] != null
-                  ? deserializeArray(
-                      json['dates'] as List,
-                      (Object? e) => DateTime.parse(e as String),
-                    )
-                  : null)
-            : <DateTime>[
-                DateTime.parse('2024-01-02'),
-                DateTime.parse('2024-03-04'),
-              ],
-        stamps: json.containsKey('stamps')
-            ? (json['stamps'] != null
-                  ? deserializeArray(
-                      json['stamps'] as List,
-                      (Object? e) => parseDateTime(e as String),
-                    )
-                  : null)
-            : <DateTime>[DateTime.parse('2024-01-02T03:04:05Z')],
-        categories: json.containsKey('categories')
-            ? (json['categories'] != null
-                  ? deserializeArray(
-                      json['categories'] as List,
-                      (Object? e) =>
-                          Category.fromJson(e as Map<String, dynamic>),
-                    )
-                  : null)
-            : const <Category>[Category(id: 1, name: 'first')],
-        modes: json.containsKey('modes')
-            ? (json['modes'] != null
-                  ? deserializeArray(
-                      json['modes'] as List,
-                      (Object? e) => DefaultsModesEnum.fromJson(e as String),
-                    )
-                  : null)
-            : const <DefaultsModesEnum>[
-                DefaultsModesEnum.low,
-                DefaultsModesEnum.high,
-              ],
-        amounts: json.containsKey('amounts')
-            ? (json['amounts'] != null
-                  ? deserializeArray(
-                      json['amounts'] as List,
-                      (Object? e) => readDecimalValue(e),
-                    )
-                  : null)
-            : <Decimal>[Decimal.parse('1.5'), Decimal.parse('2.25')],
-        /* Cross-cutting `default-applies-only-when-absent`: apply the default
+      swatches: json.containsKey('swatches') ? (json['swatches'] != null ? deserializeArray(json['swatches'] as List, (Object? e) => Swatch.fromJson(e as String)) : null) : const <Swatch>[Swatch.red, Swatch.blue],
+      dates: json.containsKey('dates') ? (json['dates'] != null ? deserializeArray(json['dates'] as List, (Object? e) => DateTime.parse(e as String)) : null) : <DateTime>[DateTime.parse('2024-01-02'), DateTime.parse('2024-03-04')],
+      stamps: json.containsKey('stamps') ? (json['stamps'] != null ? deserializeArray(json['stamps'] as List, (Object? e) => parseDateTime(e as String)) : null) : <DateTime>[DateTime.parse('2024-01-02T03:04:05Z')],
+      categories: json.containsKey('categories') ? (json['categories'] != null ? deserializeArray(json['categories'] as List, (Object? e) => Category.fromJson(e as Map<String, dynamic>)) : null) : const <Category>[Category(id: 1, name: 'first')],
+      modes: json.containsKey('modes') ? (json['modes'] != null ? deserializeArray(json['modes'] as List, (Object? e) => DefaultsModesEnum.fromJson(e as String)) : null) : const <DefaultsModesEnum>[DefaultsModesEnum.low, DefaultsModesEnum.high],
+      amounts: json.containsKey('amounts') ? (json['amounts'] != null ? deserializeArray(json['amounts'] as List, (Object? e) => readDecimalValue(e)) : null) : <Decimal>[Decimal.parse('1.5'), Decimal.parse('2.25')],
+      /* Cross-cutting `default-applies-only-when-absent`: apply the default
          solely when the key is OMITTED; an explicit `null` is preserved as
          null per the JSON-Schema contract. */
-        measure: json.containsKey('measure')
-            ? (json['measure'] != null
-                  ? DefaultsMeasure.fromJson(json['measure'])
-                  : null)
-            : const DefaultsMeasure.int(7),
-        readings: json.containsKey('readings')
-            ? (json['readings'] != null
-                  ? deserializeArray(
-                      json['readings'] as List,
-                      (Object? e) => ReadingLevel.fromJson(e),
-                    )
-                  : null)
-            : const <ReadingLevel>[ReadingLevel.string('high')],
-      );
+      measure: json.containsKey('measure') ? (json['measure'] != null ? DefaultsMeasure.fromJson(json['measure']) : null) : const DefaultsMeasure.int(7),
+      readings: json.containsKey('readings') ? (json['readings'] != null ? deserializeArray(json['readings'] as List, (Object? e) => ReadingLevel.fromJson(e)) : null) : const <ReadingLevel>[ReadingLevel.string('high')],
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Defaults: $e', e);
     }
@@ -335,7 +234,9 @@ class Defaults {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (retries != null) {
+
       json['retries'] = retries;
+
     }
     if (mode != null) {
       json['mode'] = mode?.toJson();
@@ -344,76 +245,84 @@ class Defaults {
       json['label'] = null;
     }
     if (label != null) {
+
       json['label'] = label;
+
     }
     if (greeting != null) {
+
       json['greeting'] = greeting;
+
     }
     if (swatch != null) {
       json['swatch'] = swatch?.toJson();
     }
     if (ratio != null) {
+
       json['ratio'] = ratio;
+
     }
     if (scale != null) {
+
       json['scale'] = scale;
+
     }
     if (weight != null) {
+
       json['weight'] = weight;
+
     }
     if (ceiling != null) {
+
       json['ceiling'] = ceiling;
+
     }
     if (enabled != null) {
+
       json['enabled'] = enabled;
+
     }
     if (tags != null) {
+
       json['tags'] = wireListOrNull(tags, tags);
+
     }
     if (limits != null) {
+
       json['limits'] = limits;
+
     }
     if (since != null) {
       json['since'] = since!.toIso8601String().substring(0, 10);
+
     }
     if (swatches != null) {
-      json['swatches'] = wireListOrNull(
-        swatches,
-        swatches?.map((e) => e.toJson()),
-      );
+      json['swatches'] = wireListOrNull(swatches, swatches?.map((e) => e.toJson()));
     }
     if (dates != null) {
-      json['dates'] = wireListOrNull(
-        dates,
-        dates?.map((e) => e.toIso8601String().substring(0, 10)),
-      );
+      json['dates'] = wireListOrNull(dates, dates?.map((e) => e.toIso8601String().substring(0, 10)));
+
     }
     if (stamps != null) {
-      json['stamps'] = wireListOrNull(
-        stamps,
-        stamps?.map((e) => formatDateTimeOffset(e)),
-      );
+      json['stamps'] = wireListOrNull(stamps, stamps?.map((e) => formatDateTimeOffset(e)));
+
     }
     if (categories != null) {
-      json['categories'] = wireListOrNull(
-        categories,
-        categories?.map((e) => e.toJson()),
-      );
+      json['categories'] = wireListOrNull(categories, categories?.map((e) => e.toJson()));
     }
     if (modes != null) {
       json['modes'] = wireListOrNull(modes, modes?.map((e) => e.toJson()));
     }
     if (amounts != null) {
+
       json['amounts'] = wireListOrNull(amounts, amounts);
+
     }
     if (measure != null) {
       json['measure'] = measure?.toJson();
     }
     if (readings != null) {
-      json['readings'] = wireListOrNull(
-        readings,
-        readings?.map((e) => e.toJson()),
-      );
+      json['readings'] = wireListOrNull(readings, readings?.map((e) => e.toJson()));
     }
     return json;
   }
@@ -508,35 +417,12 @@ class Defaults {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    retries,
-    mode,
-    label,
-    greeting,
-    swatch,
-    ratio,
-    scale,
-    weight,
-    ceiling,
-    enabled,
-    const DeepCollectionEquality().hash(tags),
-    const DeepCollectionEquality().hash(limits),
-    since,
-    const DeepCollectionEquality().hash(swatches),
-    const DeepCollectionEquality().hash(dates),
-    const DeepCollectionEquality().hash(stamps),
-    const DeepCollectionEquality().hash(categories),
-    const DeepCollectionEquality().hash(modes),
-    const DeepCollectionEquality().hash(amounts),
-    measure,
-    const DeepCollectionEquality().hash(readings),
-  ]);
+  int get hashCode => Object.hashAll([retries, mode, label, greeting, swatch, ratio, scale, weight, ceiling, enabled, const DeepCollectionEquality().hash(tags), const DeepCollectionEquality().hash(limits), since, const DeepCollectionEquality().hash(swatches), const DeepCollectionEquality().hash(dates), const DeepCollectionEquality().hash(stamps), const DeepCollectionEquality().hash(categories), const DeepCollectionEquality().hash(modes), const DeepCollectionEquality().hash(amounts), measure, const DeepCollectionEquality().hash(readings)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Defaults(retries: $retries, mode: $mode, label: $label, greeting: $greeting, swatch: $swatch, ratio: $ratio, scale: $scale, weight: $weight, ceiling: $ceiling, enabled: $enabled, tags: $tags, limits: $limits, since: $since, swatches: $swatches, dates: $dates, stamps: $stamps, categories: $categories, modes: $modes, amounts: $amounts, measure: $measure, readings: $readings)';
+  String toString() => 'Defaults(retries: $retries, mode: $mode, label: $label, greeting: $greeting, swatch: $swatch, ratio: $ratio, scale: $scale, weight: $weight, ceiling: $ceiling, enabled: $enabled, tags: $tags, limits: $limits, since: $since, swatches: $swatches, dates: $dates, stamps: $stamps, categories: $categories, modes: $modes, amounts: $amounts, measure: $measure, readings: $readings)';
 }

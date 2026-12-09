@@ -68,11 +68,11 @@ export class AliasContainers {
   @Expose({ name: "sessions" })
   readonly sessions?: Array<UUID>;
   @Expose({ name: "bags" })
-  readonly bags?: Array<{ [key: string]: unknown }>;
+  readonly bags?: Array<object>;
   @Expose({ name: "bagsByName" })
-  readonly bagsByName?: { [key: string]: { [key: string]: unknown } };
+  readonly bagsByName?: { [key: string]: object };
   @Expose({ name: "bagsOrNone" })
-  readonly bagsOrNone: Array<{ [key: string]: unknown }> | null = [];
+  readonly bagsOrNone: Array<object> | null = [];
 
   constructor(data?: Partial<AliasContainers>) {
     Object.assign(

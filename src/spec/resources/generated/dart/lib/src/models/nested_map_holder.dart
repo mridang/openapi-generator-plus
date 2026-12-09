@@ -17,22 +17,16 @@ import 'tag.dart';
 class NestedMapHolder {
   final Map<String, Map<String, Tag>>? scopes;
 
-  const NestedMapHolder({this.scopes});
+  const NestedMapHolder({
+    this.scopes,
+  });
 
   /// Creates a [NestedMapHolder] from a JSON map.
   factory NestedMapHolder.fromJson(Map<String, dynamic> json) {
     try {
-      return NestedMapHolder(
-        scopes: json['scopes'] != null
-            ? deserializeMap(
-                json['scopes'] as Map<String, dynamic>,
-                (Object? e) => deserializeMap(
-                  e,
-                  (Object? e) => Tag.fromJson(e as Map<String, dynamic>),
-                ),
-              )
-            : null,
-      );
+    return NestedMapHolder(
+      scopes: json['scopes'] != null ? deserializeMap(json['scopes'] as Map<String, dynamic>, (Object? e) => deserializeMap(e, (Object? e) => Tag.fromJson(e as Map<String, dynamic>))) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for NestedMapHolder: $e', e);
     }
@@ -42,7 +36,9 @@ class NestedMapHolder {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (scopes != null) {
+
       json['scopes'] = scopes;
+
     }
     return json;
   }
@@ -52,7 +48,9 @@ class NestedMapHolder {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  NestedMapHolder copyWith({Object? scopes = copyUnset}) {
+  NestedMapHolder copyWith({
+    Object? scopes = copyUnset,
+  }) {
     return NestedMapHolder(
       scopes: copyField<Map<String, Map<String, Tag>>>(scopes, this.scopes),
     );
@@ -75,8 +73,7 @@ class NestedMapHolder {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode =>
-      Object.hashAll([const DeepCollectionEquality().hash(scopes)]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(scopes)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.

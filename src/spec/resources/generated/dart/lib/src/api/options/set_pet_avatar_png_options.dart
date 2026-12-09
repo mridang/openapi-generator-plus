@@ -1,4 +1,8 @@
+import 'dart:typed_data';
+
 import '../../cancellation_token.dart';
+import '../../object_serializer.dart';
+import '../../body_source.dart';
 
 /// Options for the setPetAvatarPng operation.
 class SetPetAvatarPngOptions {

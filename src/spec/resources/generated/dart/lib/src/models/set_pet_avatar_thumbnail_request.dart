@@ -23,8 +23,7 @@ class SetPetAvatarThumbnailRequest {
 
   /// Wraps an already-decoded value. The value must match one of the
   /// declared oneOf variants; it is re-encoded verbatim by [toJson].
-  const SetPetAvatarThumbnailRequest(Object? actualInstance)
-    : _value = actualInstance;
+  const SetPetAvatarThumbnailRequest(Object? actualInstance) : _value = actualInstance;
 
   /// Returns the resolved variant of the union.
   Object? get actualInstance => _value;
@@ -38,7 +37,9 @@ class SetPetAvatarThumbnailRequest {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory SetPetAvatarThumbnailRequest.fromJson(Object? json) {
     try {
-      return SetPetAvatarThumbnailRequest(decodeBase64(json as String));
+      return SetPetAvatarThumbnailRequest(
+        decodeBase64(json as String),
+      );
     } catch (_) {}
     try {
       return SetPetAvatarThumbnailRequest(
@@ -48,9 +49,7 @@ class SetPetAvatarThumbnailRequest {
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than
        returning a silently-empty union that drops the payload. */
-    throw SerializationException(
-      'Data does not match any oneOf schemas for SetPetAvatarThumbnailRequest',
-    );
+    throw SerializationException('Data does not match any oneOf schemas for SetPetAvatarThumbnailRequest');
   }
 
   /// Re-encodes a decoded value to its JSON wire form. Byte values are

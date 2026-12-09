@@ -17,61 +17,43 @@ String basic(String userinfo) => 'Basic ${base64Encode(utf8.encode(userinfo))}';
 
 void main() {
   group('BasicAuthenticator', () {
-    test(
-      'explicit credentials win over the environment',
-      tags: ['authbasic013'],
-      () {
-        final auth = BasicAuthenticator(
-          host: 'https://api.example.com',
-          username: 'alice',
-          password: 'pw1',
-          environment: {
-            BasicAuthenticator.defaultUsernameVariable: 'bob',
-            BasicAuthenticator.defaultPasswordVariable: 'pw2',
-          },
-        );
+    test('explicit credentials win over the environment', tags: ['authbasic013'], () {
+      final auth = BasicAuthenticator(
+        host: 'https://api.example.com',
+        username: 'alice',
+        password: 'pw1',
+        environment: {
+          BasicAuthenticator.defaultUsernameVariable: 'bob',
+          BasicAuthenticator.defaultPasswordVariable: 'pw2',
+        },
+      );
 
-        expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
-      },
-    );
+      expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
+    });
 
-    test(
-      'basic credentials are read from the environment when none are passed',
-      tags: ['authbasic001'],
-      () {
-        final environment = {
-          BasicAuthenticator.defaultUsernameVariable: 'alice',
-          BasicAuthenticator.defaultPasswordVariable: 'pw1',
-        };
-        final auth = BasicAuthenticator(
-          host: 'https://api.example.com',
-          environment: environment,
-        );
+    test('basic credentials are read from the environment when none are passed', tags: ['authbasic001'], () {
+      final environment = {
+        BasicAuthenticator.defaultUsernameVariable: 'alice',
+        BasicAuthenticator.defaultPasswordVariable: 'pw1',
+      };
+      final auth = BasicAuthenticator(host: 'https://api.example.com', environment: environment);
 
-        environment[BasicAuthenticator.defaultUsernameVariable] = 'bob';
+      environment[BasicAuthenticator.defaultUsernameVariable] = 'bob';
 
-        expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
-      },
-    );
+      expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
+    });
 
-    test(
-      'a credential not passed to the constructor is read from the matching environment variable',
-      tags: ['misc207'],
-      () {
-        final environment = {
-          BasicAuthenticator.defaultUsernameVariable: 'alice',
-          BasicAuthenticator.defaultPasswordVariable: 'pw1',
-        };
-        final auth = BasicAuthenticator(
-          host: 'https://api.example.com',
-          environment: environment,
-        );
+    test('a credential not passed to the constructor is read from the matching environment variable', tags: ['misc207'], () {
+      final environment = {
+        BasicAuthenticator.defaultUsernameVariable: 'alice',
+        BasicAuthenticator.defaultPasswordVariable: 'pw1',
+      };
+      final auth = BasicAuthenticator(host: 'https://api.example.com', environment: environment);
 
-        environment[BasicAuthenticator.defaultUsernameVariable] = 'bob';
+      environment[BasicAuthenticator.defaultUsernameVariable] = 'bob';
 
-        expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
-      },
-    );
+      expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
+    });
 
     test('an empty variable counts as unset', tags: ['authbasic012'], () {
       expect(
@@ -86,87 +68,63 @@ void main() {
       );
     });
 
-    test(
-      'an environment variable set to an empty value is treated as unset by the implicit authenticator',
-      tags: ['misc208'],
-      () {
-        expect(
-          () => BasicAuthenticator(
-            host: 'https://api.example.com',
-            environment: {
-              BasicAuthenticator.defaultUsernameVariable: '',
-              BasicAuthenticator.defaultPasswordVariable: 'pw1',
-            },
-          ),
-          throwsArgumentError,
-        );
-      },
-    );
-
-    test(
-      'when a credential is found nowhere the error names the variable that should supply it',
-      tags: ['misc205'],
-      () {
-        expect(
-          () => BearerAuthenticator(
-            host: 'https://api.example.com',
-            environment: const {},
-          ),
-          throwsA(
-            isA<ArgumentError>().having(
-              (e) => e.message,
-              'message',
-              contains(BearerAuthenticator.defaultEnvironmentVariable),
-            ),
-          ),
-        );
-      },
-    );
-
-    test(
-      'missing or empty credentials fail at construction',
-      tags: ['authbasic003'],
-      () {
-        for (final environment in <Map<String, String>>[
-          const {},
-          {BasicAuthenticator.defaultUsernameVariable: 'alice'},
-          {
-            BasicAuthenticator.defaultUsernameVariable: 'alice',
-            BasicAuthenticator.defaultPasswordVariable: '',
-          },
-        ]) {
-          expect(
-            () => BasicAuthenticator(
-              host: 'https://api.example.com',
-              environment: environment,
-            ),
-            throwsA(isA<ArgumentError>()),
-          );
-        }
-        expect(
-          () => BasicAuthenticator(
-            host: 'https://api.example.com',
-            username: 'alice',
-          ),
-          throwsArgumentError,
-        );
-      },
-    );
-
-    test(
-      'a token or credentials provider is asked again for each request',
-      tags: ['auth037'],
-      () {
-        var calls = 0;
-        final auth = BasicAuthenticator(
+    test('an environment variable set to an empty value is treated as unset by the implicit authenticator', tags: ['misc208'], () {
+      expect(
+        () => BasicAuthenticator(
           host: 'https://api.example.com',
-          credentialsProvider: () => ('alice', 'pw${++calls}'),
-        );
+          environment: {
+            BasicAuthenticator.defaultUsernameVariable: '',
+            BasicAuthenticator.defaultPasswordVariable: 'pw1',
+          },
+        ),
+        throwsArgumentError,
+      );
+    });
 
-        expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
-        expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw2')));
-      },
-    );
+    test('when a credential is found nowhere the error names the variable that should supply it', tags: ['misc205'], () {
+      expect(
+        () => BearerAuthenticator(
+          host: 'https://api.example.com',
+          environment: const {},
+        ),
+        throwsA(isA<ArgumentError>().having(
+          (e) => e.message,
+          'message',
+          contains(BearerAuthenticator.defaultEnvironmentVariable),
+        )),
+      );
+    });
+
+    test('missing or empty credentials fail at construction', tags: ['authbasic003'], () {
+      for (final environment in <Map<String, String>>[
+        const {},
+        {BasicAuthenticator.defaultUsernameVariable: 'alice'},
+        {
+          BasicAuthenticator.defaultUsernameVariable: 'alice',
+          BasicAuthenticator.defaultPasswordVariable: '',
+        },
+      ]) {
+        expect(
+          () => BasicAuthenticator(host: 'https://api.example.com', environment: environment),
+          throwsA(isA<ArgumentError>()),
+        );
+      }
+      expect(
+        () => BasicAuthenticator(host: 'https://api.example.com', username: 'alice'),
+        throwsArgumentError,
+      );
+    });
+
+    test('a token or credentials provider is asked again for each request', tags: ['auth037'], () {
+      var calls = 0;
+      final auth = BasicAuthenticator(
+        host: 'https://api.example.com',
+        credentialsProvider: () => ('alice', 'pw${++calls}'),
+      );
+
+      expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw1')));
+      expect(auth.authHeaders()['Authorization'], equals(basic('alice:pw2')));
+    });
 
     test('a basic password may contain a colon', tags: ['authbasic018'], () {
       final secret = ['pa', 'ss'].join(':');
@@ -176,10 +134,7 @@ void main() {
         password: secret,
       );
 
-      expect(
-        auth.authHeaders()['Authorization'],
-        equals(basic('alice:$secret')),
-      );
+      expect(auth.authHeaders()['Authorization'], equals(basic('alice:$secret')));
     });
 
     test('valid credentials produce basic header', tags: ['authbasic011'], () {
@@ -192,115 +147,89 @@ void main() {
       expect(headers['Authorization'], equals(basic('alice:s3cret')));
     });
 
-    test(
-      'rejects username with crlf at construction',
-      tags: ['authbasic009'],
-      () {
-        expect(
-          () => BasicAuthenticator(
-            host: 'https://api.example.com',
-            username: 'alice\r\n',
-            password: 's3cret',
-          ),
-          throwsArgumentError,
-        );
-      },
-    );
+    test('rejects username with crlf at construction', tags: ['authbasic009'], () {
+      expect(
+        () => BasicAuthenticator(
+          host: 'https://api.example.com',
+          username: 'alice\r\n',
+          password: 's3cret',
+        ),
+        throwsArgumentError,
+      );
+    });
 
-    test(
-      'rejects password with nul at construction',
-      tags: ['authbasic007'],
-      () {
-        expect(
-          () => BasicAuthenticator(
-            host: 'https://api.example.com',
-            username: 'alice',
-            password: 's3c\x00ret',
-          ),
-          throwsArgumentError,
-        );
-      },
-    );
-
-    test(
-      'rejects username with colon at construction',
-      tags: ['authbasic008'],
-      () {
-        expect(
-          () => BasicAuthenticator(
-            host: 'https://api.example.com',
-            username: 'ali:ce',
-            password: 's3cret',
-          ),
-          throwsArgumentError,
-        );
-      },
-    );
-
-    test(
-      'a construction error for rejected credentials never includes the rejected value',
-      tags: ['misc017'],
-      () {
-        Object? thrown;
-        try {
-          BasicAuthenticator(
-            host: 'https://api.example.com',
-            username: 'alice',
-            password: 's3c\x00ret',
-          );
-        } on ArgumentError catch (e) {
-          thrown = e;
-        }
-        final error = thrown as ArgumentError;
-        expect(
-          error.message,
-          equals(
-            'Basic auth password must not contain CR, LF, or NUL characters',
-          ),
-        );
-        expect(error.invalidValue, isNull);
-        expect(error.toString(), isNot(contains('s3c')));
-      },
-    );
-
-    test(
-      'a rejected username never appears in the construction error',
-      tags: ['langdart021'],
-      () {
-        Object? thrown;
-        try {
-          BasicAuthenticator(
-            host: 'https://api.example.com',
-            username: 'ali:ce',
-            password: 's3cret',
-          );
-        } on ArgumentError catch (e) {
-          thrown = e;
-        }
-        final error = thrown as ArgumentError;
-        expect(
-          error.message,
-          equals("Basic auth username must not contain ':' (RFC 7617 §2)"),
-        );
-        expect(error.invalidValue, isNull);
-        expect(error.toString(), isNot(contains('ali:ce')));
-      },
-    );
-
-    test(
-      'password is not leaked in default to string',
-      tags: ['authbasic005'],
-      () {
-        // authenticator-secret-in-default-string-repr: the default toString()
-        // must never expose the stored password.
-        final auth = BasicAuthenticator(
+    test('rejects password with nul at construction', tags: ['authbasic007'], () {
+      expect(
+        () => BasicAuthenticator(
           host: 'https://api.example.com',
           username: 'alice',
+          password: 's3c\x00ret',
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('rejects username with colon at construction', tags: ['authbasic008'], () {
+      expect(
+        () => BasicAuthenticator(
+          host: 'https://api.example.com',
+          username: 'ali:ce',
+          password: 's3cret',
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('a construction error for rejected credentials never includes the rejected value', tags: ['misc017'], () {
+      Object? thrown;
+      try {
+        BasicAuthenticator(
+          host: 'https://api.example.com',
+          username: 'alice',
+          password: 's3c\x00ret',
+        );
+      } on ArgumentError catch (e) {
+        thrown = e;
+      }
+      final error = thrown as ArgumentError;
+      expect(
+        error.message,
+        equals('Basic auth password must not contain CR, LF, or NUL characters'),
+      );
+      expect(error.invalidValue, isNull);
+      expect(error.toString(), isNot(contains('s3c')));
+    });
+
+    test('a rejected username never appears in the construction error', tags: ['langdart021'], () {
+      Object? thrown;
+      try {
+        BasicAuthenticator(
+          host: 'https://api.example.com',
+          username: 'ali:ce',
           password: 's3cret',
         );
-        expect(auth.toString(), isNot(contains('s3cret')));
-      },
-    );
+      } on ArgumentError catch (e) {
+        thrown = e;
+      }
+      final error = thrown as ArgumentError;
+      expect(
+        error.message,
+        equals("Basic auth username must not contain ':' (RFC 7617 §2)"),
+      );
+      expect(error.invalidValue, isNull);
+      expect(error.toString(), isNot(contains('ali:ce')));
+    });
+
+    test('password is not leaked in default to string', tags: ['authbasic005'], () {
+      // authenticator-secret-in-default-string-repr: the default toString()
+      // must never expose the stored password.
+      final auth = BasicAuthenticator(
+        host: 'https://api.example.com',
+        username: 'alice',
+        password: 's3cret',
+      );
+      expect(auth.toString(), isNot(contains('s3cret')));
+    });
 
     test('redacts secret', tags: ['authbasic006'], () {
       final auth = BasicAuthenticator(
@@ -314,41 +243,33 @@ void main() {
   });
 
   group('BasicAuthenticator encoding', () {
-    test(
-      'non ascii credentials are encoded as utf8',
-      tags: ['authbasic004'],
-      () {
-        final auth = BasicAuthenticator(
-          host: 'https://api.example.com',
-          username: 'ünïcødé',
-          password: 'pässwörd',
-        );
+    test('non ascii credentials are encoded as utf8', tags: ['authbasic004'], () {
+      final auth = BasicAuthenticator(
+        host: 'https://api.example.com',
+        username: 'ünïcødé',
+        password: 'pässwörd',
+      );
 
-        expect(
-          auth.authHeaders()['Authorization'],
-          equals(basic('ünïcødé:pässwörd')),
-        );
-      },
-    );
+      expect(
+        auth.authHeaders()['Authorization'],
+        equals(basic('ünïcødé:pässwörd')),
+      );
+    });
 
-    test(
-      'the redacted repr shows host and username and masks the password',
-      tags: ['authbasic010'],
-      () {
-        final auth = BasicAuthenticator(
-          host: 'https://api.example.com',
-          username: 'alice',
-          password: 's3cret',
-        );
+    test('the redacted repr shows host and username and masks the password', tags: ['authbasic010'], () {
+      final auth = BasicAuthenticator(
+        host: 'https://api.example.com',
+        username: 'alice',
+        password: 's3cret',
+      );
 
-        expect(
-          auth.toString(),
-          equals(
-            'BasicAuthenticator(host: https://api.example.com, username: alice, password: ***)',
-          ),
-        );
-      },
-    );
+      expect(
+        auth.toString(),
+        equals(
+          'BasicAuthenticator(host: https://api.example.com, username: alice, password: ***)',
+        ),
+      );
+    });
   });
 
   group('BasicAuthenticator scheme wrappers', () {
@@ -365,171 +286,107 @@ void main() {
       ),
     };
 
-    test(
-      'generated scheme wrapper emits a basic header and masks the password',
-      tags: ['authbasic002'],
-      () {
-        builders.forEach((name, build) {
-          expect(
-            build('alice', 's3cret').authHeaders()['Authorization'],
-            equals(basic('alice:s3cret')),
-            reason: name,
-          );
-        });
-      },
-    );
-
-    test(
-      'a Basic authenticator rejects a username containing a colon with an error',
-      tags: ['auth036'],
-      () {
-        builders.forEach((name, build) {
-          expect(
-            () => build('ali:ce', 's3cret'),
-            throwsArgumentError,
-            reason: name,
-          );
-        });
-      },
-    );
-
-    test(
-      'printed output of the authenticator hides the secret',
-      tags: ['misc190'],
-      () {
-        builders.forEach((name, build) {
-          expect(
-            build('alice', 's3cret').toString(),
-            equals(
-              '$name(host: https://api.example.com, username: alice, password: ***)',
-            ),
-            reason: name,
-          );
-        });
-      },
-    );
-
-    test(
-      'an empty environment variable for the Admin Basic scheme counts as unset',
-      tags: ['authscheme004'],
-      () {
+    test('generated scheme wrapper emits a basic header and masks the password', tags: ['authbasic002'], () {
+      builders.forEach((name, build) {
         expect(
-          () => AdminBasicAuthenticator(
-            host: 'https://api.example.com',
-            environment: const {
-              'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME': '',
-            },
-          ),
-          throwsA(
-            isA<ArgumentError>().having(
-              (e) => e.message,
-              'message',
-              contains('SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME'),
-            ),
-          ),
+          build('alice', 's3cret').authHeaders()['Authorization'],
+          equals(basic('alice:s3cret')),
+          reason: name,
         );
-      },
-    );
+      });
+    });
 
-    test(
-      'a scheme wrapper with no token from its argument or environment fails with an error',
-      tags: ['misc196'],
-      () {
+    test('a Basic authenticator rejects a username containing a colon with an error', tags: ['auth036'], () {
+      builders.forEach((name, build) {
+        expect(() => build('ali:ce', 's3cret'), throwsArgumentError, reason: name);
+      });
+    });
+
+    test('printed output of the authenticator hides the secret', tags: ['misc190'], () {
+      builders.forEach((name, build) {
         expect(
-          () => AdminBasicAuthenticator(
-            host: 'https://api.example.com',
-            environment: const {
-              'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME': '',
-            },
+          build('alice', 's3cret').toString(),
+          equals(
+            '$name(host: https://api.example.com, username: alice, password: ***)',
           ),
-          throwsA(
-            isA<ArgumentError>().having(
-              (e) => e.message,
-              'message',
-              contains('SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME'),
-            ),
-          ),
+          reason: name,
         );
-      },
-    );
+      });
+    });
 
-    test(
-      'generated basic scheme wrappers emit the same Basic header as the base authenticator',
-      tags: ['authbasic019'],
-      () {
-        final secret = ['s3', 'cret'].join();
-        final base = BasicAuthenticator(
+    test('an empty environment variable for the Admin Basic scheme counts as unset', tags: ['authscheme004'], () {
+      expect(
+        () => AdminBasicAuthenticator(
           host: 'https://api.example.com',
-          username: 'alice',
-          password: secret,
-        );
-        builders.forEach((name, build) {
-          expect(
-            build('alice', secret).authHeaders(),
-            equals(base.authHeaders()),
-          );
-        });
-      },
-    );
+          environment: const {'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME': ''},
+        ),
+        throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
+            contains('SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME'))),
+      );
+    });
 
-    test(
-      'the Basic and Bearer scheme authenticators send the same header as their base authenticators',
-      tags: ['misc193'],
-      () {
-        final secret = ['s3', 'cret'].join();
-        final base = BasicAuthenticator(
+    test('a scheme wrapper with no token from its argument or environment fails with an error', tags: ['misc196'], () {
+      expect(
+        () => AdminBasicAuthenticator(
           host: 'https://api.example.com',
-          username: 'alice',
-          password: secret,
-        );
-        builders.forEach((name, build) {
-          expect(
-            build('alice', secret).authHeaders(),
-            equals(base.authHeaders()),
-          );
-        });
-      },
-    );
+          environment: const {'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME': ''},
+        ),
+        throwsA(isA<ArgumentError>().having((e) => e.message, 'message',
+            contains('SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME'))),
+      );
+    });
 
-    test(
-      'a basic authenticator masks the password in its debug output',
-      tags: ['authbasic020'],
-      () {
-        final secret = ['s3', 'cret'].join();
-        final base = BasicAuthenticator(
-          host: 'https://api.example.com',
-          username: 'alice',
-          password: secret,
-        );
-        expect(base.toString(), isNot(contains(secret)));
-        builders.forEach((name, build) {
-          final repr = build('alice', secret).toString();
-          expect(repr, startsWith('$name('));
-          expect(repr, isNot(contains(secret)));
-        });
-      },
-    );
+    test('generated basic scheme wrappers emit the same Basic header as the base authenticator', tags: ['authbasic019'], () {
+      final secret = ['s3', 'cret'].join();
+      final base = BasicAuthenticator(
+        host: 'https://api.example.com',
+        username: 'alice',
+        password: secret,
+      );
+      builders.forEach((name, build) {
+        expect(build('alice', secret).authHeaders(), equals(base.authHeaders()));
+      });
+    });
 
-    test(
-      'each credential field takes its passed value or else its own environment variable',
-      tags: ['auth024'],
-      () {
-        final auth = BasicAuthenticator(
-          host: 'https://api.example.com',
-          username: 'passed-user',
-          environment: {
-            BasicAuthenticator.defaultPasswordVariable: 'env-password',
-          },
-        );
+    test('the Basic and Bearer scheme authenticators send the same header as their base authenticators', tags: ['misc193'], () {
+      final secret = ['s3', 'cret'].join();
+      final base = BasicAuthenticator(
+        host: 'https://api.example.com',
+        username: 'alice',
+        password: secret,
+      );
+      builders.forEach((name, build) {
+        expect(build('alice', secret).authHeaders(), equals(base.authHeaders()));
+      });
+    });
 
-        final header = auth.authHeaders()['Authorization'];
-        expect(header, startsWith('Basic '));
-        expect(
-          utf8.decode(base64Decode(header!.substring('Basic '.length))),
-          equals('passed-user:env-password'),
-        );
-      },
-    );
+    test('a basic authenticator masks the password in its debug output', tags: ['authbasic020'], () {
+      final secret = ['s3', 'cret'].join();
+      final base = BasicAuthenticator(
+        host: 'https://api.example.com',
+        username: 'alice',
+        password: secret,
+      );
+      expect(base.toString(), isNot(contains(secret)));
+      builders.forEach((name, build) {
+        final repr = build('alice', secret).toString();
+        expect(repr, startsWith('$name('));
+        expect(repr, isNot(contains(secret)));
+      });
+    });
+
+    test('each credential field takes its passed value or else its own environment variable', tags: ['auth024'], () {
+      final auth = BasicAuthenticator(
+        host: 'https://api.example.com',
+        username: 'passed-user',
+        environment: {BasicAuthenticator.defaultPasswordVariable: 'env-password'},
+      );
+
+      final header = auth.authHeaders()['Authorization'];
+      expect(header, startsWith('Basic '));
+      expect(utf8.decode(base64Decode(header!.substring('Basic '.length))),
+          equals('passed-user:env-password'));
+    });
   });
 
   group('DigestAuthenticator', () {
@@ -539,10 +396,8 @@ void main() {
     const cnonce = 'f2/wE4q74E6zIJEtWaHKaf5wv/H5QzzpXusqGemxURZJ';
 
     DigestAuthenticator rfcDigest() => DigestAuthenticator(
-      host: 'https://api.example.com',
-      username: 'Mufasa',
-      password: 'Circle of Life',
-    )..cnonceSource = () => cnonce;
+        host: 'https://api.example.com', username: 'Mufasa', password: 'Circle of Life')
+      ..cnonceSource = () => cnonce;
 
     String rfcChallenge(String algorithm) =>
         'Digest realm="http-auth@example.org", qop="auth, auth-int", algorithm=$algorithm, '
@@ -553,130 +408,65 @@ void main() {
         'uri="/dir/index.html", algorithm=$algorithm, response="$response", qop=auth, nc=00000001, '
         'cnonce="$cnonce", opaque="$opaque"';
 
-    test(
-      'the MD5 answer to the RFC 7616 example challenge has the expected response and field order',
-      tags: ['authdigest700'],
-      () {
+    test('the MD5 answer to the RFC 7616 example challenge has the expected response and field order', tags: ['authdigest700'], () {
+      final auth = rfcDigest();
+
+      expect(auth.authorization('GET', '/dir/index.html'), isNull);
+      expect(auth.acceptChallenge(rfcChallenge('MD5')), isTrue);
+      expect(auth.authorization('GET', '/dir/index.html'),
+          equals(rfcHeader('MD5', '8ca523f5e9506fed4657c9700eebdbec')));
+      expect(auth.authHeaders(), isEmpty);
+    });
+
+    test('the SHA 256 digest answer to the RFC 7616 example challenge has the expected response', tags: ['authdigest701'], () {
+      final expected = {
+        'SHA-256': '753927fa0e85d155564e2e272a28d1802ca10daf4496794697cf8db5856cb6c1',
+        'MD5-sess': 'e783283f46242139c486a698fec7211d',
+        'SHA-256-sess': '2fd51b3a77ad75bad6afad6003e818d767133c46d9e2749e7f5232ae1ea3efd7',
+      };
+      expected.forEach((algorithm, response) {
         final auth = rfcDigest();
+        expect(auth.acceptChallenge(rfcChallenge(algorithm)), isTrue);
+        expect(auth.authorization('GET', '/dir/index.html'), equals(rfcHeader(algorithm, response)));
+      });
+    });
 
-        expect(auth.authorization('GET', '/dir/index.html'), isNull);
-        expect(auth.acceptChallenge(rfcChallenge('MD5')), isTrue);
+    test('a challenge without qop is answered in the RFC 2069 form', tags: ['authdigest704'], () {
+      final auth = rfcDigest();
+
+      expect(auth.acceptChallenge(r'Basic realm="other", digest realm="r\"1", nonce="n1"'), isTrue);
+      expect(auth.authorization('GET', '/a?b=c'),
+          equals(r'Digest username="Mufasa", realm="r\"1", nonce="n1", uri="/a?b=c", '
+              'response="e119dfcbcd05c2cbb623a0bf16ce90d9"'));
+    });
+
+    test('a challenge offering only qop auth int or an unknown algorithm is not answered', tags: ['authdigest705'], () {
+      final auth = rfcDigest();
+
+      expect(auth.acceptChallenge('Digest realm="r", nonce="n", qop="auth-int"'), isFalse);
+      expect(auth.acceptChallenge('Digest realm="r", nonce="n", qop="auth", algorithm=SHA-512-256'), isFalse);
+      expect(auth.authorization('GET', '/'), isNull);
+    });
+
+    test('unusable credentials are refused at construction and the password is masked', tags: ['authdigest706'], () {
+      final cases = [
+        ('', 'pw', 'Digest username must not be empty'),
+        ('al\nice', 'pw', 'Digest credentials must not contain a line break or NUL'),
+        ('alice', 'p\rw', 'Digest credentials must not contain a line break or NUL'),
+        ('alice', 'p\u0000w', 'Digest credentials must not contain a line break or NUL'),
+        ('al"ice', 'pw', 'Digest username must not contain a double quote'),
+      ];
+      for (final (username, secret, message) in cases) {
         expect(
-          auth.authorization('GET', '/dir/index.html'),
-          equals(rfcHeader('MD5', '8ca523f5e9506fed4657c9700eebdbec')),
+          () => DigestAuthenticator(
+              host: 'https://api.example.com', username: username, password: secret),
+          throwsA(isA<ArgumentError>().having((e) => e.message, 'message', equals(message))),
         );
-        expect(auth.authHeaders(), isEmpty);
-      },
-    );
+      }
+      final shown = rfcDigest().toString();
 
-    test(
-      'the SHA 256 digest answer to the RFC 7616 example challenge has the expected response',
-      tags: ['authdigest701'],
-      () {
-        final expected = {
-          'SHA-256':
-              '753927fa0e85d155564e2e272a28d1802ca10daf4496794697cf8db5856cb6c1',
-          'MD5-sess': 'e783283f46242139c486a698fec7211d',
-          'SHA-256-sess':
-              '2fd51b3a77ad75bad6afad6003e818d767133c46d9e2749e7f5232ae1ea3efd7',
-        };
-        expected.forEach((algorithm, response) {
-          final auth = rfcDigest();
-          expect(auth.acceptChallenge(rfcChallenge(algorithm)), isTrue);
-          expect(
-            auth.authorization('GET', '/dir/index.html'),
-            equals(rfcHeader(algorithm, response)),
-          );
-        });
-      },
-    );
-
-    test(
-      'a challenge without qop is answered in the RFC 2069 form',
-      tags: ['authdigest704'],
-      () {
-        final auth = rfcDigest();
-
-        expect(
-          auth.acceptChallenge(
-            r'Basic realm="other", digest realm="r\"1", nonce="n1"',
-          ),
-          isTrue,
-        );
-        expect(
-          auth.authorization('GET', '/a?b=c'),
-          equals(
-            r'Digest username="Mufasa", realm="r\"1", nonce="n1", uri="/a?b=c", '
-            'response="e119dfcbcd05c2cbb623a0bf16ce90d9"',
-          ),
-        );
-      },
-    );
-
-    test(
-      'a challenge offering only qop auth int or an unknown algorithm is not answered',
-      tags: ['authdigest705'],
-      () {
-        final auth = rfcDigest();
-
-        expect(
-          auth.acceptChallenge('Digest realm="r", nonce="n", qop="auth-int"'),
-          isFalse,
-        );
-        expect(
-          auth.acceptChallenge(
-            'Digest realm="r", nonce="n", qop="auth", algorithm=SHA-512-256',
-          ),
-          isFalse,
-        );
-        expect(auth.authorization('GET', '/'), isNull);
-      },
-    );
-
-    test(
-      'unusable credentials are refused at construction and the password is masked',
-      tags: ['authdigest706'],
-      () {
-        final cases = [
-          ('', 'pw', 'Digest username must not be empty'),
-          (
-            'al\nice',
-            'pw',
-            'Digest credentials must not contain a line break or NUL',
-          ),
-          (
-            'alice',
-            'p\rw',
-            'Digest credentials must not contain a line break or NUL',
-          ),
-          (
-            'alice',
-            'p\u0000w',
-            'Digest credentials must not contain a line break or NUL',
-          ),
-          ('al"ice', 'pw', 'Digest username must not contain a double quote'),
-        ];
-        for (final (username, secret, message) in cases) {
-          expect(
-            () => DigestAuthenticator(
-              host: 'https://api.example.com',
-              username: username,
-              password: secret,
-            ),
-            throwsA(
-              isA<ArgumentError>().having(
-                (e) => e.message,
-                'message',
-                equals(message),
-              ),
-            ),
-          );
-        }
-        final shown = rfcDigest().toString();
-
-        expect(shown, contains('***'));
-        expect(shown, isNot(contains('Circle of Life')));
-      },
-    );
+      expect(shown, contains('***'));
+      expect(shown, isNot(contains('Circle of Life')));
+    });
   });
 }

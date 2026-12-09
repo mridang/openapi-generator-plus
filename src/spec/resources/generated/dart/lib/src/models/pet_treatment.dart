@@ -120,9 +120,7 @@ class PetTreatment {
       /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
          matched the wire shape — surface a SerializationException rather than
          a silently-empty union. */
-      throw SerializationException(
-        'Data does not match any anyOf schemas for PetTreatment',
-      );
+      throw SerializationException('Data does not match any anyOf schemas for PetTreatment');
     }
     return PetTreatment._(decoded);
   }

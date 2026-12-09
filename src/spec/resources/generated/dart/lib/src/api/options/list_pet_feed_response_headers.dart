@@ -9,14 +9,15 @@ class ListPetFeedResponseHeaders {
   final String? link;
 
   /// Creates the headers from values already parsed.
-  const ListPetFeedResponseHeaders({this.link});
+  const ListPetFeedResponseHeaders({
+    this.link,
+  });
 
   /// Reads each declared header from [headers] by name, in any case. An absent
   /// header leaves its field null; a value that does not parse as the declared
   /// type raises [SerializationException]. A `Set-Cookie` field is the list of
   /// every line the response carried, never a joined string.
-  factory ListPetFeedResponseHeaders.from(ResponseHeaders headers) =>
-      ListPetFeedResponseHeaders(
+  factory ListPetFeedResponseHeaders.from(ResponseHeaders headers) => ListPetFeedResponseHeaders(
         link: _read(headers, 'Link', (value) => value),
       );
 

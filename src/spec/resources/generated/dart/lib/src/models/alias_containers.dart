@@ -43,42 +43,18 @@ class AliasContainers {
        explicit null is a legal value and is kept. */
     if (!json.containsKey('bagsOrNone')) {
       throw SerializationException(
-        "Missing required field 'bagsOrNone' for AliasContainers",
-      );
+          "Missing required field 'bagsOrNone' for AliasContainers");
     }
     try {
-      return AliasContainers(
-        ids: json['ids'] != null
-            ? deserializeArray(json['ids'] as List, (Object? e) => e as String)
-            : null,
-        uniqueIds: json['uniqueIds'] != null
-            ? deserializeArray(
-                json['uniqueIds'] as List,
-                (Object? e) => e as String,
-              ).toSet()
-            : null,
-        idsByName: (json['idsByName'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
-        sessions: json['sessions'] != null
-            ? deserializeArray(
-                json['sessions'] as List,
-                (Object? e) => UuidValue.fromString(e as String),
-              )
-            : null,
-        bags: json['bags'] != null
-            ? deserializeArray(json['bags'] as List, (Object? e) => e as Object)
-            : null,
-        bagsByName: (json['bagsByName'] as Map<String, dynamic>?)
-            ?.cast<String, Object>(),
-        bagsOrNone: json.containsKey('bagsOrNone')
-            ? (json['bagsOrNone'] != null
-                  ? deserializeArray(
-                      json['bagsOrNone'] as List,
-                      (Object? e) => e as Object,
-                    )
-                  : null)
-            : const <Map<String, Object>>[],
-      );
+    return AliasContainers(
+      ids: json['ids'] != null ? deserializeArray(json['ids'] as List, (Object? e) => e as String) : null,
+      uniqueIds: json['uniqueIds'] != null ? deserializeArray(json['uniqueIds'] as List, (Object? e) => e as String).toSet() : null,
+      idsByName: (json['idsByName'] as Map<String, dynamic>?)?.cast<String, String>(),
+      sessions: json['sessions'] != null ? deserializeArray(json['sessions'] as List, (Object? e) => UuidValue.fromString(e as String)) : null,
+      bags: json['bags'] != null ? deserializeArray(json['bags'] as List, (Object? e) => e as Object) : null,
+      bagsByName: (json['bagsByName'] as Map<String, dynamic>?)?.cast<String, Object>(),
+      bagsOrNone: json.containsKey('bagsOrNone') ? (json['bagsOrNone'] != null ? deserializeArray(json['bagsOrNone'] as List, (Object? e) => e as Object) : null) : const <Map<String, Object>>[],
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for AliasContainers: $e', e);
     }
@@ -88,31 +64,41 @@ class AliasContainers {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (ids != null) {
+
       json['ids'] = wireListOrNull(ids, ids);
+
     }
     if (uniqueIds != null) {
+
       json['uniqueIds'] = wireListOrNull(uniqueIds, uniqueIds);
+
     }
     if (idsByName != null) {
+
       json['idsByName'] = idsByName;
+
     }
     if (sessions != null) {
-      json['sessions'] = wireListOrNull(
-        sessions,
-        sessions?.map((e) => e.toString()),
-      );
+      json['sessions'] = wireListOrNull(sessions, sessions?.map((e) => e.toString()));
+
     }
     if (bags != null) {
+
       json['bags'] = wireListOrNull(bags, bags);
+
     }
     if (bagsByName != null) {
+
       json['bagsByName'] = bagsByName;
+
     }
     if (bagsOrNone == null) {
       json['bagsOrNone'] = null;
     }
     if (bagsOrNone != null) {
+
       json['bagsOrNone'] = wireListOrNull(bagsOrNone, bagsOrNone);
+
     }
     return json;
   }
@@ -165,21 +151,12 @@ class AliasContainers {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    const DeepCollectionEquality().hash(ids),
-    const DeepCollectionEquality().hash(uniqueIds),
-    const DeepCollectionEquality().hash(idsByName),
-    const DeepCollectionEquality().hash(sessions),
-    const DeepCollectionEquality().hash(bags),
-    const DeepCollectionEquality().hash(bagsByName),
-    const DeepCollectionEquality().hash(bagsOrNone),
-  ]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(ids), const DeepCollectionEquality().hash(uniqueIds), const DeepCollectionEquality().hash(idsByName), const DeepCollectionEquality().hash(sessions), const DeepCollectionEquality().hash(bags), const DeepCollectionEquality().hash(bagsByName), const DeepCollectionEquality().hash(bagsOrNone)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'AliasContainers(ids: $ids, uniqueIds: $uniqueIds, idsByName: $idsByName, sessions: $sessions, bags: $bags, bagsByName: $bagsByName, bagsOrNone: $bagsOrNone)';
+  String toString() => 'AliasContainers(ids: $ids, uniqueIds: $uniqueIds, idsByName: $idsByName, sessions: $sessions, bags: $bags, bagsByName: $bagsByName, bagsOrNone: $bagsOrNone)';
 }

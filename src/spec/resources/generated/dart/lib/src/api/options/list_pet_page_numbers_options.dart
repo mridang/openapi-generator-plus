@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import '../../cancellation_token.dart';
+import '../../object_serializer.dart';
 
 /// Options for the listPetPageNumbers operation.
 class ListPetPageNumbersOptions {
@@ -49,12 +52,12 @@ class ListPetPageNumbersOptions {
   /// each page with
   /// its own cursor.
   ListPetPageNumbersOptions withCursor(int cursor) => ListPetPageNumbersOptions(
-    page: cursor,
-    perPage: perPage,
-    timeout: timeout,
-    headers: headers,
-    maxRetries: maxRetries,
-    rawQuery: rawQuery,
-    cancellationToken: cancellationToken,
-  );
+        page: cursor,
+        perPage: perPage,
+        timeout: timeout,
+        headers: headers,
+        maxRetries: maxRetries,
+        rawQuery: rawQuery,
+        cancellationToken: cancellationToken,
+      );
 }

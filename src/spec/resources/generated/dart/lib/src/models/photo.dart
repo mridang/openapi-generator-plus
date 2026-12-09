@@ -19,20 +19,27 @@ class Photo {
 
   final String? url;
 
-  const Photo({this.id, this.caption, this.isPrimary, this.url});
+  const Photo({
+    this.id,
+    this.caption,
+    this.isPrimary,
+    this.url,
+  });
 
   /// Creates a [Photo] from a JSON map.
   factory Photo.fromJson(Map<String, dynamic> json) {
     try {
-      return Photo(
-        id: readInt64OrNull(json['id']),
+    return Photo(
 
-        caption: json['caption'] as String?,
+      id: readInt64OrNull(json['id']),
 
-        isPrimary: json['isPrimary'] as bool?,
+      caption: json['caption'] as String?,
 
-        url: json['url'] as String?,
-      );
+      isPrimary: json['isPrimary'] as bool?,
+
+      url: json['url'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Photo: $e', e);
     }
@@ -42,16 +49,24 @@ class Photo {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
+
       json['id'] = id;
+
     }
     if (caption != null) {
+
       json['caption'] = caption;
+
     }
     if (isPrimary != null) {
+
       json['isPrimary'] = isPrimary;
+
     }
     if (url != null) {
+
       json['url'] = url;
+
     }
     return json;
   }
@@ -102,6 +117,5 @@ class Photo {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Photo(id: $id, caption: $caption, isPrimary: $isPrimary, url: $url)';
+  String toString() => 'Photo(id: $id, caption: $caption, isPrimary: $isPrimary, url: $url)';
 }

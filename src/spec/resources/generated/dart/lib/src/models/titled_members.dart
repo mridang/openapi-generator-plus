@@ -70,9 +70,7 @@ class TitledMembers {
   /// Creates a [TitledMembers] from a JSON value.
   factory TitledMembers.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw SerializationException(
-        'Data does not match any oneOf schemas for TitledMembers',
-      );
+      throw SerializationException('Data does not match any oneOf schemas for TitledMembers');
     }
     try {
       return TitledMembers(Note.fromJson(json));
@@ -84,9 +82,7 @@ class TitledMembers {
        matched the wire shape. Throw a SerializationException (the same family
        as the discriminator no-match above) so the caller sees a wire-shape
        failure instead of a silently-empty union. */
-    throw SerializationException(
-      'Data does not match any oneOf schemas for TitledMembers',
-    );
+    throw SerializationException('Data does not match any oneOf schemas for TitledMembers');
   }
 
   /// Value equality on the held variant, element-wise for lists and bytes, so

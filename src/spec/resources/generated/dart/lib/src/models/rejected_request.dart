@@ -15,16 +15,21 @@ class RejectedRequest {
 
   final String? message;
 
-  const RejectedRequest({this.code, this.message});
+  const RejectedRequest({
+    this.code,
+    this.message,
+  });
 
   /// Creates a [RejectedRequest] from a JSON map.
   factory RejectedRequest.fromJson(Map<String, dynamic> json) {
     try {
-      return RejectedRequest(
-        code: readInt32OrNull(json['code']),
+    return RejectedRequest(
 
-        message: json['message'] as String?,
-      );
+      code: readInt32OrNull(json['code']),
+
+      message: json['message'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for RejectedRequest: $e', e);
     }
@@ -34,10 +39,14 @@ class RejectedRequest {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
+
       json['code'] = code;
+
     }
     if (message != null) {
+
       json['message'] = message;
+
     }
     return json;
   }

@@ -34,24 +34,31 @@ class Category {
 
   final String? type;
 
-  const Category({this.id, this.name, this.annotation, this.type = 'standard'});
+  const Category({
+    this.id,
+    this.name,
+    this.annotation,
+    this.type = 'standard',
+  });
 
   /// Creates a [Category] from a JSON map.
   factory Category.fromJson(Map<String, dynamic> json) {
     try {
-      return Category(
-        id: readInt64OrNull(json['id']),
+    return Category(
 
-        name: json['name'] as String?,
+      id: readInt64OrNull(json['id']),
 
-        annotation: json['annotation'] as Object?,
+      name: json['name'] as String?,
 
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+      annotation: json['annotation'] as Object?,
+
+      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
          fills in only when the key is OMITTED from the payload. An explicit
          JSON `null` is a provided value and is preserved as null (not replaced
          by the default), matching the JSON-Schema contract. */
-        type: json.containsKey('type') ? json['type'] as String? : 'standard',
-      );
+      type: json.containsKey('type') ? json['type'] as String? : 'standard',
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Category: $e', e);
     }
@@ -61,16 +68,24 @@ class Category {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
+
       json['id'] = id;
+
     }
     if (name != null) {
+
       json['name'] = name;
+
     }
     if (annotation != null) {
+
       json['annotation'] = annotation;
+
     }
     if (type != null) {
+
       json['type'] = type;
+
     }
     return json;
   }
@@ -114,18 +129,12 @@ class Category {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    id,
-    name,
-    const DeepCollectionEquality().hash(annotation),
-    type,
-  ]);
+  int get hashCode => Object.hashAll([id, name, const DeepCollectionEquality().hash(annotation), type]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Category(id: $id, name: $name, annotation: $annotation, type: $type)';
+  String toString() => 'Category(id: $id, name: $name, annotation: $annotation, type: $type)';
 }

@@ -15,7 +15,10 @@ class ReservedWordRequired {
 
   final String event;
 
-  const ReservedWordRequired({required this.type, required this.event});
+  const ReservedWordRequired({
+    required this.type,
+    required this.event,
+  });
 
   /// Creates a [ReservedWordRequired] from a JSON map.
   factory ReservedWordRequired.fromJson(Map<String, dynamic> json) {
@@ -26,8 +29,7 @@ class ReservedWordRequired {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['type'] == null) {
       throw SerializationException(
-        "Missing required field 'type' for ReservedWordRequired",
-      );
+          "Missing required field 'type' for ReservedWordRequired");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -36,20 +38,18 @@ class ReservedWordRequired {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['event'] == null) {
       throw SerializationException(
-        "Missing required field 'event' for ReservedWordRequired",
-      );
+          "Missing required field 'event' for ReservedWordRequired");
     }
     try {
-      return ReservedWordRequired(
-        type: json['type'] as String,
+    return ReservedWordRequired(
 
-        event: json['event'] as String,
-      );
+      type: json['type'] as String,
+
+      event: json['event'] as String,
+
+    );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for ReservedWordRequired: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for ReservedWordRequired: $e', e);
     }
   }
 
@@ -69,7 +69,10 @@ class ReservedWordRequired {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  ReservedWordRequired copyWith({String? type, String? event}) {
+  ReservedWordRequired copyWith({
+    String? type,
+    String? event,
+  }) {
     return ReservedWordRequired(
       type: type ?? this.type,
       event: event ?? this.event,

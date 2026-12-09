@@ -15,20 +15,14 @@ String _readme() => io.File('README.md').readAsStringSync();
 
 void main() {
   group('README', () {
-    test(
-      'the README has a Testing your code section that names the interfaces and shows a fake',
-      tags: ['mocking009'],
-      () {
-        final readme = _readme();
-        final start = readme.indexOf('\n### Testing your code\n');
-        expect(start, greaterThanOrEqualTo(0));
-        final end = readme.indexOf('\n### ', start + 4);
-        final section = end < 0
-            ? readme.substring(start)
-            : readme.substring(start, end);
-        expect(section, contains('AdoptionsApiInterface'));
-        expect(section, contains('ClientInterface'));
-      },
-    );
+    test('the README has a Testing your code section that names the interfaces and shows a fake', tags: ['mocking009'], () {
+      final readme = _readme();
+      final start = readme.indexOf('\n### Testing your code\n');
+      expect(start, greaterThanOrEqualTo(0));
+      final end = readme.indexOf('\n### ', start + 4);
+      final section = end < 0 ? readme.substring(start) : readme.substring(start, end);
+      expect(section, contains('AdoptionsApiInterface'));
+      expect(section, contains('ClientInterface'));
+    });
   });
 }

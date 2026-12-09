@@ -39,9 +39,8 @@ Future<HttpServer> _serveJson(String body) async {
 }
 
 StoreApi _storeApiFor(HttpServer server) {
-  final config = ConfigurationBuilder()
-      .baseUrl('http://localhost:${server.port}')
-      .build();
+  final config =
+      ConfigurationBuilder().baseUrl('http://localhost:${server.port}').build();
   return StoreApi(apiClient: DefaultApiClient(), config: config);
 }
 
@@ -82,9 +81,8 @@ class _RecordingApiClient implements ApiClient {
 }
 
 StoreApi _recordingStoreApi(_RecordingApiClient client) {
-  final config = ConfigurationBuilder()
-      .baseUrl('https://client-base.example.com')
-      .build();
+  final config =
+      ConfigurationBuilder().baseUrl('https://client-base.example.com').build();
   return StoreApi(apiClient: client, config: config);
 }
 
@@ -99,71 +97,25 @@ StoreApi _validatingStoreApi(_RecordingApiClient client) {
 /// One row per validation keyword of `Allowance`: a body that breaks it and
 /// the rule the error names.
 final List<(String, Allowance, String)> _constraintRows = [
-  (
-    'minLength',
-    const Allowance(label: 'a'),
-    'label must be at least 2 characters long',
-  ),
-  (
-    'maxLength',
-    const Allowance(label: 'abcdef'),
-    'label must be at most 5 characters long',
-  ),
-  (
-    'pattern',
-    const Allowance(label: 'AB'),
-    'label must match the pattern ^[a-z]+\$',
-  ),
-  (
-    'minimum',
-    const Allowance(count: 0),
-    'count must be greater than or equal to 1',
-  ),
-  (
-    'maximum',
-    const Allowance(count: 11),
-    'count must be less than or equal to 10',
-  ),
-  (
-    'exclusiveMinimum',
-    const Allowance(ratio: 0.0),
-    'ratio must be greater than 0',
-  ),
-  (
-    'exclusiveMaximum',
-    const Allowance(ratio: 1.0),
-    'ratio must be less than 1',
-  ),
+  ('minLength', const Allowance(label: 'a'), 'label must be at least 2 characters long'),
+  ('maxLength', const Allowance(label: 'abcdef'), 'label must be at most 5 characters long'),
+  ('pattern', const Allowance(label: 'AB'), 'label must match the pattern ^[a-z]+\$'),
+  ('minimum', const Allowance(count: 0), 'count must be greater than or equal to 1'),
+  ('maximum', const Allowance(count: 11), 'count must be less than or equal to 10'),
+  ('exclusiveMinimum', const Allowance(ratio: 0.0), 'ratio must be greater than 0'),
+  ('exclusiveMaximum', const Allowance(ratio: 1.0), 'ratio must be less than 1'),
   ('multipleOf', const Allowance(step: 7), 'step must be a multiple of 5'),
   ('minItems', const Allowance(codes: []), 'codes must have at least 1 items'),
-  (
-    'maxItems',
-    const Allowance(codes: ['a', 'b', 'c', 'd']),
-    'codes must have at most 3 items',
-  ),
-  (
-    'minProperties',
-    const Allowance(limits: {}),
-    'limits must have at least 1 properties',
-  ),
-  (
-    'maxProperties',
-    const Allowance(limits: {'a': 1, 'b': 2, 'c': 3}),
-    'limits must have at most 2 properties',
-  ),
+  ('maxItems', const Allowance(codes: ['a', 'b', 'c', 'd']), 'codes must have at most 3 items'),
+  ('minProperties', const Allowance(limits: {}), 'limits must have at least 1 properties'),
+  ('maxProperties', const Allowance(limits: {'a': 1, 'b': 2, 'c': 3}), 'limits must have at most 2 properties'),
 ];
 
 /// Bodies whose violation sits inside a held model or a list of models, and
 /// the path and rule the error names.
 final List<(Allowance, String)> _nestedConstraintRows = [
-  (
-    const Allowance(tier: AllowanceTier(level: -1)),
-    'tier.level must be greater than or equal to 0',
-  ),
-  (
-    const Allowance(tier: AllowanceTier(name: 'abcd')),
-    'tier.name must be at most 3 characters long',
-  ),
+  (const Allowance(tier: AllowanceTier(level: -1)), 'tier.level must be greater than or equal to 0'),
+  (const Allowance(tier: AllowanceTier(name: 'abcd')), 'tier.name must be at most 3 characters long'),
   (
     const Allowance(parts: [AllowanceTier(level: 0), AllowanceTier(level: -1)]),
     'parts[1].level must be greater than or equal to 0',
@@ -180,438 +132,350 @@ void main() {
   });
 
   group('StoreApi', () {
-    test(
-      'a streaming media type gets a stream method and a JSON Lines only operation gets no buffered one',
-      tags: ['streaming028'],
-      () {
-        final api = _newStoreApiForIntegration();
-        final dynamic untyped = api;
-        expect(
-          api.exportOrdersStream,
-          isA<
-            Future<JsonLinesStream<Order>> Function(
-              ExportOrdersOptions?, [
-              StreamOptions?,
-            ])
-          >(),
+    test('a streaming media type gets a stream method and a JSON Lines only operation gets no buffered one', tags: ['streaming028'], () {
+      final api = _newStoreApiForIntegration();
+      final dynamic untyped = api;
+      expect(api.exportOrdersStream, isA<Future<JsonLinesStream<Order>> Function(ExportOrdersOptions?, [StreamOptions?])>());
+      expect(api.watchOrdersStream, isA<Function>());
+      expect(api.watchNoticesStream, isA<Function>());
+      for (final buffered in <Function>[
+        () => untyped.exportOrders(null),
+        () => untyped.exportOrdersWithHttpInfo(null),
+        () => untyped.watchOrders(null),
+        () => untyped.watchOrdersWithHttpInfo(null),
+        () => untyped.watchNotices(null),
+        () => untyped.watchNoticesWithHttpInfo(null),
+      ]) {
+        expect(buffered, throwsA(isA<NoSuchMethodError>()));
+      }
+    });
+
+    test('an alternative whose requirement names two schemes sends the credentials of both', tags: ['misc074'], () async {
+      final received = <String, String>{};
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        request.headers.forEach((name, values) => received[name] = values.join(','));
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{}')
+          ..close();
+      });
+
+      try {
+        final config =
+            ConfigurationBuilder().baseUrl('http://localhost:${server.port}').build();
+        final api = StoreApi(
+          apiClient: DefaultApiClient(),
+          config: config,
+          schemeAuthenticators: {
+            'petStoreBearer':
+                BearerAuthenticator(host: 'localhost', token: 'bearer-token'),
+            'apiKeyHeader': ApiKeyAuthenticator(
+              host: 'localhost',
+              keyParamName: 'X-API-Key',
+              apiKey: 'key-token',
+              location: ApiKeyLocation.header,
+            ),
+          },
         );
-        expect(api.watchOrdersStream, isA<Function>());
-        expect(api.watchNoticesStream, isA<Function>());
-        for (final buffered in <Function>[
-          () => untyped.exportOrders(null),
-          () => untyped.exportOrdersWithHttpInfo(null),
-          () => untyped.watchOrders(null),
-          () => untyped.watchOrdersWithHttpInfo(null),
-          () => untyped.watchNotices(null),
-          () => untyped.watchNoticesWithHttpInfo(null),
-        ]) {
-          expect(buffered, throwsA(isA<NoSuchMethodError>()));
-        }
-      },
-    );
 
-    test(
-      'an alternative whose requirement names two schemes sends the credentials of both',
-      tags: ['misc074'],
-      () async {
-        final received = <String, String>{};
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          request.headers.forEach(
-            (name, values) => received[name] = values.join(','),
-          );
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('{}')
-            ..close();
-        });
+        await api.getAuditTrail(null);
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(
-            apiClient: DefaultApiClient(),
-            config: config,
-            schemeAuthenticators: {
-              'petStoreBearer': BearerAuthenticator(
-                host: 'localhost',
-                token: 'bearer-token',
-              ),
-              'apiKeyHeader': ApiKeyAuthenticator(
-                host: 'localhost',
-                keyParamName: 'X-API-Key',
-                apiKey: 'key-token',
-                location: ApiKeyLocation.header,
-              ),
-            },
-          );
+        expect(received['authorization'], equals('Bearer bearer-token'));
+        expect(received['x-api-key'], equals('key-token'));
+      } finally {
+        await server.close();
+      }
+    });
 
-          await api.getAuditTrail(null);
+    test('a query array with unique items is sent as repeated key pairs in the order given', tags: ['langdart004'], () async {
+      String? query;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        query = request.uri.query;
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('[]')
+          ..close();
+      });
 
-          expect(received['authorization'], equals('Bearer bearer-token'));
-          expect(received['x-api-key'], equals('key-token'));
-        } finally {
-          await server.close();
-        }
-      },
-    );
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-    test(
-      'a query array with unique items is sent as repeated key pairs in the order given',
-      tags: ['langdart004'],
-      () async {
-        String? query;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          query = request.uri.query;
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('[]')
-            ..close();
-        });
+        await api.searchStore(
+          const SearchStoreOptions(labels: ['red', 'blue']),
+        );
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+        expect(query!.split('&'), unorderedEquals(['labels=red', 'labels=blue']));
+      } finally {
+        await server.close();
+      }
+    });
 
-          await api.searchStore(
-            const SearchStoreOptions(labels: ['red', 'blue']),
-          );
+    test('search Store sends the content header X Filter as the Object Serializer JSON', tags: ['operations121'], () async {
+      String? header;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        header = request.headers.value('X-Filter');
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('[]')
+          ..close();
+      });
 
-          expect(
-            query!.split('&'),
-            unorderedEquals(['labels=red', 'labels=blue']),
-          );
-        } finally {
-          await server.close();
-        }
-      },
-    );
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-    test(
-      'search Store sends the content header X Filter as the Object Serializer JSON',
-      tags: ['operations121'],
-      () async {
-        String? header;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          header = request.headers.value('X-Filter');
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('[]')
-            ..close();
-        });
+        await api.searchStore(const SearchStoreOptions(xFilter: {'k': 'v'}));
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+        expect(header, equals('{"k":"v"}'));
+      } finally {
+        await server.close();
+      }
+    });
 
-          await api.searchStore(const SearchStoreOptions(xFilter: {'k': 'v'}));
+    test('content json query param is the object serializer output', tags: ['operations097'], () async {
+      String? query;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        query = request.uri.query;
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('[]')
+          ..close();
+      });
 
-          expect(header, equals('{"k":"v"}'));
-        } finally {
-          await server.close();
-        }
-      },
-    );
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-    test(
-      'content json query param is the object serializer output',
-      tags: ['operations097'],
-      () async {
-        String? query;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          query = request.uri.query;
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('[]')
-            ..close();
-        });
+        await api.searchStore(
+          SearchStoreOptions(q: PhotoMetadata(caption: 'x')),
+        );
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+        expect(Uri.decodeQueryComponent(query ?? ''), contains('"caption":"x"'));
+      } finally {
+        await server.close();
+      }
+    });
 
-          await api.searchStore(
-            SearchStoreOptions(q: PhotoMetadata(caption: 'x')),
-          );
+    test('a content query parameter that cannot be serialized raises a serialization error sending nothing', tags: ['operations128'], () async {
+      var requests = 0;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        requests++;
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('[]')
+          ..close();
+      });
 
-          expect(
-            Uri.decodeQueryComponent(query ?? ''),
-            contains('"caption":"x"'),
-          );
-        } finally {
-          await server.close();
-        }
-      },
-    );
+      try {
+        final api = _storeApiFor(server);
 
-    test(
-      'a content query parameter that cannot be serialized raises a serialization error sending nothing',
-      tags: ['operations128'],
-      () async {
-        var requests = 0;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          requests++;
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('[]')
-            ..close();
-        });
-
-        try {
-          final api = _storeApiFor(server);
-
-          await expectLater(
-            api.searchStore(
-              SearchStoreOptions(
-                q: PhotoMetadata(
-                  location: PhotoMetadataLocation(lat: double.nan),
-                ),
+        await expectLater(
+          api.searchStore(
+            SearchStoreOptions(
+              q: PhotoMetadata(
+                location: PhotoMetadataLocation(lat: double.nan),
               ),
             ),
-            throwsA(isA<SerializationException>()),
-          );
-          expect(requests, equals(0));
-        } finally {
-          await server.close(force: true);
-        }
-      },
-    );
+          ),
+          throwsA(isA<SerializationException>()),
+        );
+        expect(requests, equals(0));
+      } finally {
+        await server.close(force: true);
+      }
+    });
 
-    test(
-      'a time query parameter keeps its fractional seconds when non zero',
-      tags: ['operations139'],
-      () async {
-        String? query;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          query = request.uri.query;
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('[]')
-            ..close();
-        });
+    test('a time query parameter keeps its fractional seconds when non zero', tags: ['operations139'], () async {
+      String? query;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        query = request.uri.query;
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('[]')
+          ..close();
+      });
 
-        try {
-          final api = _storeApiFor(server);
+      try {
+        final api = _storeApiFor(server);
 
-          await api.searchStore(SearchStoreOptions(at: '10:30:00.123'));
+        await api.searchStore(SearchStoreOptions(at: '10:30:00.123'));
 
-          expect(
-            Uri.decodeQueryComponent(query ?? ''),
-            contains('at=10:30:00.123'),
-          );
-        } finally {
-          await server.close(force: true);
-        }
-      },
-    );
+        expect(Uri.decodeQueryComponent(query ?? ''), contains('at=10:30:00.123'));
+      } finally {
+        await server.close(force: true);
+      }
+    });
 
-    test(
-      'an enum value given in a path query or header parameter is sent as its wire value',
-      tags: ['misc082'],
-      () async {
-        String? path;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          path = request.uri.path;
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('{"id":1,"name":"sample"}')
-            ..close();
-        });
+    test('an enum value given in a path query or header parameter is sent as its wire value', tags: ['misc082'], () async {
+      String? path;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        path = request.uri.path;
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"id":1,"name":"sample"}')
+          ..close();
+      });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getBySwatch(Swatch.red, null);
+        await api.getBySwatch(Swatch.red, null);
 
-          expect(path, endsWith('/red'));
-        } finally {
-          await server.close();
-        }
-      },
-    );
+        expect(path, endsWith('/red'));
+      } finally {
+        await server.close();
+      }
+    });
 
-    test(
-      'get By Swatch omits the optional query parameter and header when they are not set',
-      tags: ['operations107'],
-      () async {
-        String? query;
-        String? header;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          query = request.uri.query;
-          header = request.headers.value('preferred-swatch');
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('{"id":1,"name":"sample"}')
-            ..close();
-        });
+    test('get By Swatch omits the optional query parameter and header when they are not set', tags: ['operations107'], () async {
+      String? query;
+      String? header;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        query = request.uri.query;
+        header = request.headers.value('preferred-swatch');
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"id":1,"name":"sample"}')
+          ..close();
+      });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getBySwatch(Swatch.red, null);
+        await api.getBySwatch(Swatch.red, null);
 
-          expect(query, equals(''));
-          expect(header, isNull);
-        } finally {
-          await server.close();
-        }
-      },
-    );
+        expect(query, equals(''));
+        expect(header, isNull);
+      } finally {
+        await server.close();
+      }
+    });
 
-    test(
-      'create Account sends the write Only password and decodes the read Only id',
-      tags: ['operations098'],
-      () async {
-        String? requestBody;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
-          requestBody = await utf8.decoder.bind(request).join();
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('{"id":7,"username":"u"}')
-            ..close();
-        });
+    test('create Account sends the write Only password and decodes the read Only id', tags: ['operations098'], () async {
+      String? requestBody;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        requestBody = await utf8.decoder.bind(request).join();
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"id":7,"username":"u"}')
+          ..close();
+      });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          final created = await api.createAccount(
-            const Account(username: 'u', password: 'p'),
-            null,
-          );
+        final created =
+            await api.createAccount(const Account(username: 'u', password: 'p'), null);
 
-          expect(requestBody, contains('"password":"p"'));
-          expect(created.id, equals(7));
-          expect(created.username, equals('u'));
-        } finally {
-          await server.close();
-        }
-      },
-    );
+        expect(requestBody, contains('"password":"p"'));
+        expect(created.id, equals(7));
+        expect(created.username, equals('u'));
+      } finally {
+        await server.close();
+      }
+    });
 
-    test(
-      'test get order by tracking id puts the lowercase uuid in the path',
-      tags: ['operations124'],
-      () async {
-        String? path;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          path = request.uri.path;
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('{"id":1}')
-            ..close();
-        });
+    test('test get order by tracking id puts the lowercase uuid in the path', tags: ['operations124'], () async {
+      String? path;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        path = request.uri.path;
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"id":1}')
+          ..close();
+      });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getOrderByTrackingId(
+        await api.getOrderByTrackingId(
             UuidValue.fromString('E621E1F8-C36C-495A-93FC-0C247A3E6E5F'),
             GetOrderByTrackingIdOptions(
-              sessionId: UuidValue.fromString(
-                '1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED',
-              ),
-              since: DateTime.parse('2026-01-01T00:00:00Z'),
-            ),
-          );
+                sessionId: UuidValue.fromString('1B9D6BCD-BBFD-4B2D-9B5D-AB8DFBBD4BED'),
+                since: DateTime.parse('2026-01-01T00:00:00Z')));
 
-          expect(
-            path,
-            equals(
-              '/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f',
-            ),
-          );
-        } finally {
-          await server.close();
-        }
-      },
-    );
+        expect(path,
+            equals('/store/order/by-tracking/e621e1f8-c36c-495a-93fc-0c247a3e6e5f'));
+      } finally {
+        await server.close();
+      }
+    });
 
-    test(
-      'get Order By Tracking Id rejects a malformed uuid before sending a request',
-      tags: ['operations111'],
-      () {
-        expect(() => UuidValue.fromString('not-a-uuid'), throwsArgumentError);
-      },
-    );
+    test('get Order By Tracking Id rejects a malformed uuid before sending a request', tags: ['operations111'], () {
+      expect(() => UuidValue.fromString('not-a-uuid'), throwsArgumentError);
+    });
 
-    test(
-      'placing an order returns the placed order',
-      tags: ['operations117'],
-      () async {
-        final api = _newStoreApiForIntegration();
+    test('placing an order returns the placed order', tags: ['operations117'], () async {
+      final api = _newStoreApiForIntegration();
 
-        final result = await api.placeOrder(Order(), null);
-        expect(result, isNotNull);
-      },
-    );
+      final result = await api.placeOrder(Order(), null);
+      expect(result, isNotNull);
+    });
 
-    test(
-      'place order without an argument sends no body',
-      tags: ['operations126'],
-      () async {
-        var bodyLength = -1;
-        String? contentType = 'unset';
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) async {
-          bodyLength = (await utf8.decoder.bind(request).join()).length;
-          contentType = request.headers.value('content-type');
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('{"id":1}')
-            ..close();
-        });
+    test('place order without an argument sends no body', tags: ['operations126'], () async {
+      var bodyLength = -1;
+      String? contentType = 'unset';
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) async {
+        bodyLength = (await utf8.decoder.bind(request).join()).length;
+        contentType = request.headers.value('content-type');
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"id":1}')
+          ..close();
+      });
 
-        try {
-          final api = _storeApiFor(server);
+      try {
+        final api = _storeApiFor(server);
 
-          await api.placeOrder(null, null);
+        await api.placeOrder(null, null);
 
-          expect(bodyLength, equals(0));
-          expect(contentType, isNull);
-        } finally {
-          await server.close(force: true);
-        }
-      },
-    );
+        expect(bodyLength, equals(0));
+        expect(contentType, isNull);
+      } finally {
+        await server.close(force: true);
+      }
+    });
 
     test('place order with http info', tags: ['operations119'], () async {
       final api = _newStoreApiForIntegration();
@@ -627,94 +491,53 @@ void main() {
      * `default` must be initialised to that default variant, so a
      * default-constructed model serialises the default on the wire
      * (`"status":"placed"`) like the other SDKs — rather than omitting it. */
-    test(
-      'a model built without arguments serializes its default enum value',
-      tags: ['langdart005'],
-      () {
-        final json = Order().toJson();
-        expect(json['status'], equals('placed'));
-      },
-    );
+    test('a model built without arguments serializes its default enum value', tags: ['langdart005'], () {
+      final json = Order().toJson();
+      expect(json['status'], equals('placed'));
+    });
 
-    test(
-      'typed response headers read each declared header in its type leaving absent ones empty',
-      tags: ['headers501'],
-      () {
-        final headers = GetMemoResponseHeaders.from(
-          ResponseHeaders.fromMap({'x-revision': '7', 'X-LABELS': 'a, b'}),
-        );
+    test('typed response headers read each declared header in its type leaving absent ones empty', tags: ['headers501'], () {
+      final headers = GetMemoResponseHeaders.from(ResponseHeaders.fromMap({'x-revision': '7', 'X-LABELS': 'a, b'}));
 
-        expect(headers.xRevision, equals(7));
-        expect(headers.xLabels, equals(['a', 'b']));
-        expect(headers.xArchived, isNull);
-      },
-    );
+      expect(headers.xRevision, equals(7));
+      expect(headers.xLabels, equals(['a', 'b']));
+      expect(headers.xArchived, isNull);
+    });
 
-    test(
-      'a response header that does not parse as its declared type raises a serialization error',
-      tags: ['headers502'],
-      () {
-        expect(
-          () => GetMemoResponseHeaders.from(
-            ResponseHeaders.fromMap({'x-revision': 'seven'}),
-          ),
-          throwsA(
-            isA<SerializationException>().having(
-              (error) => error.message,
-              'message',
-              "Response header 'X-Revision' is not a valid integer: 'seven'",
-            ),
-          ),
-        );
-      },
-    );
+    test('a response header that does not parse as its declared type raises a serialization error', tags: ['headers502'], () {
+      expect(
+        () => GetMemoResponseHeaders.from(ResponseHeaders.fromMap({'x-revision': 'seven'})),
+        throwsA(isA<SerializationException>().having(
+          (error) => error.message,
+          'message',
+          "Response header 'X-Revision' is not a valid integer: 'seven'",
+        )),
+      );
+    });
 
-    test(
-      'a date-time response header is read into the date-time type',
-      tags: ['headers800'],
-      () {
-        final headers = GetMemoResponseHeaders.from(
-          ResponseHeaders.fromMap({
-            'x-expires-at': '2024-05-06T07:08:09.123+02:00',
-          }),
-        );
+    test('a date-time response header is read into the date-time type', tags: ['headers800'], () {
+      final headers = GetMemoResponseHeaders.from(ResponseHeaders.fromMap({'x-expires-at': '2024-05-06T07:08:09.123+02:00'}));
 
-        expect(
-          headers.xExpiresAt?.millisecondsSinceEpoch,
-          equals(1714972089123),
-        );
-      },
-    );
+      expect(headers.xExpiresAt?.millisecondsSinceEpoch, equals(1714972089123));
+    });
 
-    test(
-      'a date-time response header that is not rfc3339 raises a serialization error',
-      tags: ['headers801'],
-      () {
-        expect(
-          () => GetMemoResponseHeaders.from(
-            ResponseHeaders.fromMap({'x-expires-at': 'soon'}),
-          ),
-          throwsA(
-            isA<SerializationException>().having(
-              (error) => error.message,
-              'message',
-              "Response header 'X-Expires-At' is not a valid date-time: 'soon'",
-            ),
-          ),
-        );
-      },
-    );
+    test('a date-time response header that is not rfc3339 raises a serialization error', tags: ['headers801'], () {
+      expect(
+        () => GetMemoResponseHeaders.from(ResponseHeaders.fromMap({'x-expires-at': 'soon'})),
+        throwsA(isA<SerializationException>().having(
+          (error) => error.message,
+          'message',
+          "Response header 'X-Expires-At' is not a valid date-time: 'soon'",
+        )),
+      );
+    });
 
-    test(
-      'getting the inventory returns the counts by status',
-      tags: ['operations102'],
-      () async {
-        final api = _newStoreApiForIntegration();
+    test('getting the inventory returns the counts by status', tags: ['operations102'], () async {
+      final api = _newStoreApiForIntegration();
 
-        final result = await api.getInventory(null);
-        expect(result, isNotNull);
-      },
-    );
+      final result = await api.getInventory(null);
+      expect(result, isNotNull);
+    });
 
     test('get inventory with http info', tags: ['operations103'], () async {
       final api = _newStoreApiForIntegration();
@@ -724,111 +547,93 @@ void main() {
       expect(result.data, isNotNull);
     });
 
-    test(
-      'an operation called without an options object sends none of the per call headers',
-      tags: ['misc009'],
-      () async {
-        String? perCall;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          perCall = request.headers.value('X-Per-Call');
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('{"available":1}')
-            ..close();
-        });
+    test('an operation called without an options object sends none of the per call headers', tags: ['misc009'], () async {
+      String? perCall;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        perCall = request.headers.value('X-Per-Call');
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"available":1}')
+          ..close();
+      });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.getInventory(null);
+        await api.getInventory(null);
 
-          expect(perCall, isNull);
-        } finally {
-          await server.close();
-        }
-      },
-    );
+        expect(perCall, isNull);
+      } finally {
+        await server.close();
+      }
+    });
 
-    test(
-      'an options object for an operation with no parameters accepts timeout headers and retries',
-      tags: ['misc011'],
-      () async {
-        String? perCall;
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          perCall = request.headers.value('X-Per-Call');
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('{"available":1}')
-            ..close();
-        });
+    test('an options object for an operation with no parameters accepts timeout headers and retries', tags: ['misc011'], () async {
+      String? perCall;
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        perCall = request.headers.value('X-Per-Call');
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"available":1}')
+          ..close();
+      });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          final inventory = await api.getInventory(
-            GetInventoryOptions(
-              timeout: 1000,
-              headers: {'X-Per-Call': 'yes'},
-              maxRetries: 0,
-            ),
-          );
+        final inventory = await api.getInventory(GetInventoryOptions(
+          timeout: 1000,
+          headers: {'X-Per-Call': 'yes'},
+          maxRetries: 0,
+        ));
 
-          expect(perCall, equals('yes'));
-          expect(inventory['available'], equals(1));
-        } finally {
-          await server.close();
-        }
-      },
-    );
+        expect(perCall, equals('yes'));
+        expect(inventory['available'], equals(1));
+      } finally {
+        await server.close();
+      }
+    });
 
-    test(
-      'an operation with no parameters can be called with no argument and returns its result',
-      tags: ['misc013'],
-      () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('{"available":3}')
-            ..close();
-        });
+    test('an operation with no parameters can be called with no argument and returns its result', tags: ['misc013'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('{"available":3}')
+          ..close();
+      });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          final inventory = await api.getInventory(null);
+        final inventory = await api.getInventory(null);
 
-          expect(inventory['available'], equals(3));
-        } finally {
-          await server.close();
-        }
-      },
-    );
+        expect(inventory['available'], equals(3));
+      } finally {
+        await server.close();
+      }
+    });
 
-    test(
-      'getting an order by id returns that order',
-      tags: ['operations104'],
-      () async {
-        final api = _newStoreApiForIntegration();
+    test('getting an order by id returns that order', tags: ['operations104'], () async {
+      final api = _newStoreApiForIntegration();
 
-        final result = await api.getOrderById(1, null);
-        expect(result, isNotNull);
-      },
-    );
+      final result = await api.getOrderById(1, null);
+      expect(result, isNotNull);
+    });
 
     test('get order by id with http info', tags: ['operations105'], () async {
       final api = _newStoreApiForIntegration();
@@ -838,427 +643,152 @@ void main() {
       expect(result.headers, isNotNull);
     });
 
-    test(
-      'deleting an order sends the delete request',
-      tags: ['operations099'],
-      () async {
-        final api = _newStoreApiForIntegration();
-        await api.deleteOrder(1, null);
-      },
-    );
+    test('deleting an order sends the delete request', tags: ['operations099'], () async {
+      final api = _newStoreApiForIntegration();
+      await api.deleteOrder(1, null);
+    });
 
-    test(
-      'getting an order that is not found raises the not found error',
-      tags: ['operations106'],
-      () async {
+    test('getting an order that is not found raises the not found error', tags: ['operations106'], () async {
+      final config = ConfigurationBuilder()
+          .baseUrl('$chasmHttpUrl/test/status/404')
+          .build();
+      final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+
+      try {
+        await api.getOrderById(99999, null);
+        fail('Expected error for non-existent order');
+      } on NotFoundException {
+        // Expected
+      }
+    });
+
+    test('get Order By Id picks the status specific error class for each typed status route', tags: ['operations110'], () async {
+      final config = ConfigurationBuilder()
+          .baseUrl('$chasmHttpUrl/test/status/500')
+          .build();
+      final api = StoreApi(
+          apiClient: DefaultApiClient(
+              transportOptions: TransportOptions.builder().maxRetries(0).build()),
+          config: config);
+
+      try {
+        await api.getOrderById(1, null);
+        fail('Expected error for server error response');
+      } on InternalServerErrorException {
+        // Expected
+      }
+    });
+
+    test('placing an order that fails with a server error raises the server error', tags: ['operations118'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        request.response
+          ..statusCode = 500
+          ..headers.contentType = ContentType.json
+          ..write('{"message":"Internal server error"}')
+          ..close();
+      });
+
+      try {
         final config = ConfigurationBuilder()
-            .baseUrl('$chasmHttpUrl/test/status/404')
-            .build();
-        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
-
-        try {
-          await api.getOrderById(99999, null);
-          fail('Expected error for non-existent order');
-        } on NotFoundException {
-          // Expected
-        }
-      },
-    );
-
-    test(
-      'get Order By Id picks the status specific error class for each typed status route',
-      tags: ['operations110'],
-      () async {
-        final config = ConfigurationBuilder()
-            .baseUrl('$chasmHttpUrl/test/status/500')
+            .baseUrl('http://localhost:${server.port}')
             .build();
         final api = StoreApi(
-          apiClient: DefaultApiClient(
-            transportOptions: TransportOptions.builder().maxRetries(0).build(),
-          ),
-          config: config,
-        );
-
-        try {
-          await api.getOrderById(1, null);
-          fail('Expected error for server error response');
-        } on InternalServerErrorException {
-          // Expected
-        }
-      },
-    );
-
-    test(
-      'placing an order that fails with a server error raises the server error',
-      tags: ['operations118'],
-      () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          request.response
-            ..statusCode = 500
-            ..headers.contentType = ContentType.json
-            ..write('{"message":"Internal server error"}')
-            ..close();
-        });
-
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(
             apiClient: DefaultApiClient(
-              transportOptions: TransportOptions.builder()
-                  .maxRetries(0)
-                  .build(),
-            ),
-            config: config,
-          );
+                transportOptions: TransportOptions.builder().maxRetries(0).build()),
+            config: config);
 
-          await api.placeOrder(Order(), null);
-          fail('Expected error for server error response');
-        } on InternalServerErrorException {
-          // Expected
-        } finally {
-          await server.close();
-        }
-      },
-    );
+        await api.placeOrder(Order(), null);
+        fail('Expected error for server error response');
+      } on InternalServerErrorException {
+        // Expected
+      } finally {
+        await server.close();
+      }
+    });
 
     /* recursive-container-deserialize: getGroupedCategories returns a nested
      * generic container (List<Map<String, Category>>). The deserializer must
      * descend every container level so the innermost values are TYPED Category
      * instances, not raw maps. Drive the generated operation against a local
      * echo server returning the nested body and assert the leaf types. */
-    test(
-      'get grouped categories deserializes nested leaves to typed models',
-      tags: ['operations101'],
-      () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write(
-              '[{"a":{"id":1,"name":"Dogs"}},{"b":{"id":2,"name":"Cats"}}]',
-            )
-            ..close();
-        });
+    test('get grouped categories deserializes nested leaves to typed models', tags: ['operations101'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('[{"a":{"id":1,"name":"Dogs"}},{"b":{"id":2,"name":"Cats"}}]')
+          ..close();
+      });
 
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
-
-          final result = await api.getGroupedCategories(null);
-          expect(result, hasLength(2));
-
-          final first = result[0]['a'];
-          expect(first, isA<Category>());
-          expect(first!.id, equals(1));
-          expect(first.name, equals('Dogs'));
-
-          final second = result[1]['b'];
-          expect(second, isA<Category>());
-          expect(second!.id, equals(2));
-          expect(second.name, equals('Cats'));
-        } finally {
-          await server.close();
-        }
-      },
-    );
-
-    /* recursive-container-deserialize: getMatrix returns List<List<int>>, a
-     * nested array whose leaves are NOT maps. The top-level deserializer must
-     * not hard-cast each outer element to a Map. */
-    test(
-      'get Matrix decodes an array of integer arrays',
-      tags: ['operations109'],
-      () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('[[1,2],[3,4]]')
-            ..close();
-        });
-
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
-
-          final result = await api.getMatrix(null);
-          expect(
-            result,
-            equals([
-              [1, 2],
-              [3, 4],
-            ]),
-          );
-          expect(result[0][0], isA<int>());
-        } finally {
-          await server.close();
-        }
-      },
-    );
-
-    /* Strict containers: a container of primitives is checked element by
-     * element like a single primitive; a quoted number, a fractional for an
-     * integer or a null raises the SDK SerializationException. */
-    test(
-      'an array response with an element of the wrong type raises a serialization error',
-      tags: ['langdart006'],
-      () async {
-        for (final bad in const [
-          '{"available":"abc"}',
-          '{"available":"5"}',
-          '{"available":1.9}',
-          '{"available":null}',
-          '{"available":true}',
-        ]) {
-          final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          server.listen((request) {
-            request.response
-              ..statusCode = 200
-              ..headers.contentType = ContentType.json
-              ..write(bad)
-              ..close();
-          });
-
-          try {
-            final config = ConfigurationBuilder()
-                .baseUrl('http://localhost:${server.port}')
-                .build();
-            final api = StoreApi(apiClient: DefaultApiClient(), config: config);
-
-            await expectLater(
-              api.getInventory(null),
-              throwsA(isA<SerializationException>()),
-              reason: bad,
-            );
-          } finally {
-            await server.close();
-          }
-        }
-      },
-    );
-
-    test(
-      'a map of arrays response with an element of the wrong type raises a serialization error',
-      tags: ['langdart007'],
-      () async {
-        for (final bad in const ['[[1,"2"]]', '[[1.5]]', '[[null]]']) {
-          final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          server.listen((request) {
-            request.response
-              ..statusCode = 200
-              ..headers.contentType = ContentType.json
-              ..write(bad)
-              ..close();
-          });
-
-          try {
-            final config = ConfigurationBuilder()
-                .baseUrl('http://localhost:${server.port}')
-                .build();
-            final api = StoreApi(apiClient: DefaultApiClient(), config: config);
-
-            await expectLater(
-              api.getMatrix(null),
-              throwsA(isA<SerializationException>()),
-              reason: bad,
-            );
-          } finally {
-            await server.close();
-          }
-        }
-      },
-    );
-
-    /* recursive-container-deserialize: getSwatchGroups returns
-     * List<Map<String, Swatch>> — an enum leaf. The leaf must go through the
-     * enum's String fromJson, not the model fromJson(Map) path. */
-    test(
-      'get Swatch Groups decodes enum leaves into Swatch',
-      tags: ['operations114'],
-      () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('[{"a":"red"},{"b":"blue"}]')
-            ..close();
-        });
-
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
-
-          final result = await api.getSwatchGroups(null);
-          expect(result, hasLength(2));
-          expect(result[0]['a'], equals(Swatch.red));
-          expect(result[1]['b'], equals(Swatch.blue));
-        } finally {
-          await server.close();
-        }
-      },
-    );
-
-    /* recursive-container-deserialize: getTimestampGroups returns
-     * List<Map<String, DateTime>> — a date-time leaf must be parsed into a
-     * DateTime, not left as a raw String. */
-    test(
-      'get Timestamp Groups decodes date time leaves into Date',
-      tags: ['operations115'],
-      () async {
-        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        server.listen((request) {
-          request.response
-            ..statusCode = 200
-            ..headers.contentType = ContentType.json
-            ..write('[{"t":"2020-01-02T03:04:05Z"}]')
-            ..close();
-        });
-
-        try {
-          final config = ConfigurationBuilder()
-              .baseUrl('http://localhost:${server.port}')
-              .build();
-          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
-
-          final result = await api.getTimestampGroups(null);
-          expect(result, hasLength(1));
-          final ts = result[0]['t'];
-          expect(ts, isA<DateTime>());
-          expect(ts!.toUtc().year, equals(2020));
-        } finally {
-          await server.close();
-        }
-      },
-    );
-
-    test('get Swatch decodes a bare enum', tags: ['operations113'], () async {
-      final server = await _serveJson('"green"');
       try {
-        expect(
-          await _storeApiFor(server).getSwatch(null),
-          equals(Swatch.green),
-        );
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+
+        final result = await api.getGroupedCategories(null);
+        expect(result, hasLength(2));
+
+        final first = result[0]['a'];
+        expect(first, isA<Category>());
+        expect(first!.id, equals(1));
+        expect(first.name, equals('Dogs'));
+
+        final second = result[1]['b'];
+        expect(second, isA<Category>());
+        expect(second!.id, equals(2));
+        expect(second.name, equals('Cats'));
       } finally {
         await server.close();
       }
     });
 
-    test(
-      'get Tree decodes the self recursive model',
-      tags: ['operations116'],
-      () async {
-        final server = await _serveJson(
-          '{"value":"a","child":{"value":"b","child":{"value":"c"}}}',
-        );
-        try {
-          final tree = await _storeApiFor(server).getTree(null);
-          expect(tree.value, equals('a'));
-          expect(tree.child?.value, equals('b'));
-          expect(tree.child?.child?.value, equals('c'));
-          expect(tree.child?.child?.child, isNull);
-        } finally {
-          await server.close();
-        }
-      },
-    );
+    /* recursive-container-deserialize: getMatrix returns List<List<int>>, a
+     * nested array whose leaves are NOT maps. The top-level deserializer must
+     * not hard-cast each outer element to a Map. */
+    test('get Matrix decodes an array of integer arrays', tags: ['operations109'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('[[1,2],[3,4]]')
+          ..close();
+      });
 
-    test(
-      'get Department decodes the mutually recursive models',
-      tags: ['operations108'],
-      () async {
-        final server = await _serveJson(
-          '{"name":"d","lead":{"name":"e","department":{"name":"d2"}}}',
-        );
-        try {
-          final department = await _storeApiFor(server).getDepartment(null);
-          expect(department.name, equals('d'));
-          expect(department.lead?.name, equals('e'));
-          expect(department.lead?.department?.name, equals('d2'));
-        } finally {
-          await server.close();
-        }
-      },
-    );
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-    test(
-      'an input object with no fields is filled with every declared default value',
-      tags: ['misc215'],
-      () async {
-        final server = await _serveJson('{}');
-        try {
-          final defaults = await _storeApiFor(server).getDefaults(null);
-          expect(defaults.retries, equals(3));
-          expect(defaults.label, equals('untitled'));
-          expect(defaults.scale, equals(0.25));
-        } finally {
-          await server.close();
-        }
-      },
-    );
+        final result = await api.getMatrix(null);
+        expect(result, equals([[1, 2], [3, 4]]));
+        expect(result[0][0], isA<int>());
+      } finally {
+        await server.close();
+      }
+    });
 
-    test(
-      'test get defaults applies the schema defaults to missing fields',
-      tags: ['operations123'],
-      () async {
-        final server = await _serveJson('{}');
-        try {
-          final defaults = await _storeApiFor(server).getDefaults(null);
-          expect(defaults.retries, equals(3));
-          expect(defaults.label, equals('untitled'));
-          expect(defaults.ratio, equals(1.5));
-          expect(defaults.scale, equals(0.25));
-          expect(defaults.weight, equals(2.0));
-          expect(defaults.ceiling, equals(9000000000));
-          expect(defaults.swatch, equals(Swatch.green));
-        } finally {
-          await server.close();
-        }
-      },
-    );
-
-    test(
-      'get Stock Item decodes the int enum and the nested arrays',
-      tags: ['operations112'],
-      () async {
-        final server = await _serveJson('{"priority":2,"matrix":[[1,2],[3]]}');
-        try {
-          final item = await _storeApiFor(server).getStockItem(null);
-          expect(item.priority, equals(Priority.number2));
-          expect(
-            item.matrix,
-            equals([
-              [1, 2],
-              [3],
-            ]),
-          );
-        } finally {
-          await server.close();
-        }
-      },
-    );
-
-    test(
-      'deleting an order that is not found raises the not found error',
-      tags: ['operations100'],
-      () async {
+    /* Strict containers: a container of primitives is checked element by
+     * element like a single primitive; a quoted number, a fractional for an
+     * integer or a null raises the SDK SerializationException. */
+    test('an array response with an element of the wrong type raises a serialization error', tags: ['langdart006'], () async {
+      for (final bad in const [
+        '{"available":"abc"}',
+        '{"available":"5"}',
+        '{"available":1.9}',
+        '{"available":null}',
+        '{"available":true}',
+      ]) {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
         server.listen((request) {
           request.response
-            ..statusCode = 404
+            ..statusCode = 200
             ..headers.contentType = ContentType.json
-            ..write('{"message":"Order not found"}')
+            ..write(bad)
             ..close();
         });
 
@@ -1268,144 +798,277 @@ void main() {
               .build();
           final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-          await api.deleteOrder(99999, null);
-          fail('Expected error for deleting non-existent order');
-        } on NotFoundException {
-          // Expected
+          await expectLater(api.getInventory(null), throwsA(isA<SerializationException>()), reason: bad);
         } finally {
           await server.close();
         }
-      },
-    );
+      }
+    });
 
-    test(
-      'an operation under a path item with its own servers is sent to a server chosen from them',
-      tags: ['servers031'],
-      () async {
-        final client = _RecordingApiClient();
+    test('a map of arrays response with an element of the wrong type raises a serialization error', tags: ['langdart007'], () async {
+      for (final bad in const ['[[1,"2"]]', '[[1.5]]', '[[null]]']) {
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        server.listen((request) {
+          request.response
+            ..statusCode = 200
+            ..headers.contentType = ContentType.json
+            ..write(bad)
+            ..close();
+        });
 
-        await _recordingStoreApi(
-          client,
-        ).getMemo('m1', GetMemoServerMemos(), null);
+        try {
+          final config = ConfigurationBuilder()
+              .baseUrl('http://localhost:${server.port}')
+              .build();
+          final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-        expect(client.urls, hasLength(1));
-        expect(
-          client.urls.single,
-          startsWith('https://memos.example.com/v1/store/memos/m1'),
-        );
-      },
-    );
+          await expectLater(api.getMatrix(null), throwsA(isA<SerializationException>()), reason: bad);
+        } finally {
+          await server.close();
+        }
+      }
+    });
 
-    test(
-      'a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method',
-      tags: ['operations166'],
-      () async {
-        final client = _RecordingApiClient();
-        final api = _recordingStoreApi(client);
+    /* recursive-container-deserialize: getSwatchGroups returns
+     * List<Map<String, Swatch>> — an enum leaf. The leaf must go through the
+     * enum's String fromJson, not the model fromJson(Map) path. */
+    test('get Swatch Groups decodes enum leaves into Swatch', tags: ['operations114'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('[{"a":"red"},{"b":"blue"}]')
+          ..close();
+      });
 
-        await api.patchMemo('m1', const Memo(memoId: 'm1'), null);
-        await api.headMemo('m1', null);
-        await api.optionsMemo('m1', null);
-        await api.traceMemo('m1', null);
-
-        expect(client.methods, equals(['PATCH', 'HEAD', 'OPTIONS', 'TRACE']));
-      },
-    );
-
-    test(
-      'constraint validation is off by default so a body breaking a keyword is sent unchanged',
-      tags: ['models706'],
-      () async {
-        final client = _RecordingApiClient();
+      try {
         final config = ConfigurationBuilder()
-            .baseUrl('https://client-base.example.com')
+            .baseUrl('http://localhost:${server.port}')
             .build();
-        final api = StoreApi(apiClient: client, config: config);
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
 
-        await api.submitAllowance(const Allowance(label: 'a', count: 0), null);
+        final result = await api.getSwatchGroups(null);
+        expect(result, hasLength(2));
+        expect(result[0]['a'], equals(Swatch.red));
+        expect(result[1]['b'], equals(Swatch.blue));
+      } finally {
+        await server.close();
+      }
+    });
 
-        expect(config.validateConstraints, isFalse);
-        expect(client.methods, equals(['POST']));
-        // The body also carries the schema defaults of weight (1) and confirmed (true), which an absent property takes.
-        expect(
-          jsonDecode(utf8.decode(client.bodies.single! as List<int>)),
-          equals({'label': 'a', 'count': 0, 'weight': 1.0, 'confirmed': true}),
-        );
-      },
-    );
+    /* recursive-container-deserialize: getTimestampGroups returns
+     * List<Map<String, DateTime>> — a date-time leaf must be parsed into a
+     * DateTime, not left as a raw String. */
+    test('get Timestamp Groups decodes date time leaves into Date', tags: ['operations115'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        request.response
+          ..statusCode = 200
+          ..headers.contentType = ContentType.json
+          ..write('[{"t":"2020-01-02T03:04:05Z"}]')
+          ..close();
+      });
+
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+
+        final result = await api.getTimestampGroups(null);
+        expect(result, hasLength(1));
+        final ts = result[0]['t'];
+        expect(ts, isA<DateTime>());
+        expect(ts!.toUtc().year, equals(2020));
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('get Swatch decodes a bare enum', tags: ['operations113'], () async {
+      final server = await _serveJson('"green"');
+      try {
+        expect(await _storeApiFor(server).getSwatch(null), equals(Swatch.green));
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('get Tree decodes the self recursive model', tags: ['operations116'], () async {
+      final server = await _serveJson(
+          '{"value":"a","child":{"value":"b","child":{"value":"c"}}}');
+      try {
+        final tree = await _storeApiFor(server).getTree(null);
+        expect(tree.value, equals('a'));
+        expect(tree.child?.value, equals('b'));
+        expect(tree.child?.child?.value, equals('c'));
+        expect(tree.child?.child?.child, isNull);
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('get Department decodes the mutually recursive models', tags: ['operations108'], () async {
+      final server = await _serveJson(
+          '{"name":"d","lead":{"name":"e","department":{"name":"d2"}}}');
+      try {
+        final department = await _storeApiFor(server).getDepartment(null);
+        expect(department.name, equals('d'));
+        expect(department.lead?.name, equals('e'));
+        expect(department.lead?.department?.name, equals('d2'));
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('an input object with no fields is filled with every declared default value', tags: ['misc215'], () async {
+      final server = await _serveJson('{}');
+      try {
+        final defaults = await _storeApiFor(server).getDefaults(null);
+        expect(defaults.retries, equals(3));
+        expect(defaults.label, equals('untitled'));
+        expect(defaults.scale, equals(0.25));
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('test get defaults applies the schema defaults to missing fields', tags: ['operations123'], () async {
+      final server = await _serveJson('{}');
+      try {
+        final defaults = await _storeApiFor(server).getDefaults(null);
+        expect(defaults.retries, equals(3));
+        expect(defaults.label, equals('untitled'));
+        expect(defaults.ratio, equals(1.5));
+        expect(defaults.scale, equals(0.25));
+        expect(defaults.weight, equals(2.0));
+        expect(defaults.ceiling, equals(9000000000));
+        expect(defaults.swatch, equals(Swatch.green));
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('get Stock Item decodes the int enum and the nested arrays', tags: ['operations112'], () async {
+      final server =
+          await _serveJson('{"priority":2,"matrix":[[1,2],[3]]}');
+      try {
+        final item = await _storeApiFor(server).getStockItem(null);
+        expect(item.priority, equals(Priority.number2));
+        expect(item.matrix, equals([[1, 2], [3]]));
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('deleting an order that is not found raises the not found error', tags: ['operations100'], () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      server.listen((request) {
+        request.response
+          ..statusCode = 404
+          ..headers.contentType = ContentType.json
+          ..write('{"message":"Order not found"}')
+          ..close();
+      });
+
+      try {
+        final config = ConfigurationBuilder()
+            .baseUrl('http://localhost:${server.port}')
+            .build();
+        final api = StoreApi(apiClient: DefaultApiClient(), config: config);
+
+        await api.deleteOrder(99999, null);
+        fail('Expected error for deleting non-existent order');
+      } on NotFoundException {
+        // Expected
+      } finally {
+        await server.close();
+      }
+    });
+
+    test('an operation under a path item with its own servers is sent to a server chosen from them', tags: ['servers031'], () async {
+      final client = _RecordingApiClient();
+
+      await _recordingStoreApi(client).getMemo('m1', GetMemoServerMemos(), null);
+
+      expect(client.urls, hasLength(1));
+      expect(client.urls.single, startsWith('https://memos.example.com/v1/store/memos/m1'));
+    });
+
+    test('a PATCH HEAD OPTIONS or TRACE operation is sent with its own HTTP method', tags: ['operations166'], () async {
+      final client = _RecordingApiClient();
+      final api = _recordingStoreApi(client);
+
+      await api.patchMemo('m1', const Memo(memoId: 'm1'), null);
+      await api.headMemo('m1', null);
+      await api.optionsMemo('m1', null);
+      await api.traceMemo('m1', null);
+
+      expect(client.methods, equals(['PATCH', 'HEAD', 'OPTIONS', 'TRACE']));
+    });
+
+    test('constraint validation is off by default so a body breaking a keyword is sent unchanged', tags: ['models706'], () async {
+      final client = _RecordingApiClient();
+      final config = ConfigurationBuilder().baseUrl('https://client-base.example.com').build();
+      final api = StoreApi(apiClient: client, config: config);
+
+      await api.submitAllowance(const Allowance(label: 'a', count: 0), null);
+
+      expect(config.validateConstraints, isFalse);
+      expect(client.methods, equals(['POST']));
+      // The body also carries the schema defaults of weight (1) and confirmed (true), which an absent property takes.
+      expect(jsonDecode(utf8.decode(client.bodies.single! as List<int>)), equals({'label': 'a', 'count': 0, 'weight': 1.0, 'confirmed': true}));
+    });
 
     for (final (keyword, body, message) in _constraintRows) {
-      test(
-        'a body that breaks $keyword is refused before it is sent',
-        tags: ['models707'],
-        () async {
-          final client = _RecordingApiClient();
+      test('a body that breaks $keyword is refused before it is sent', tags: ['models707'], () async {
+        final client = _RecordingApiClient();
 
-          await expectLater(
-            _validatingStoreApi(client).submitAllowance(body, null),
-            throwsA(
-              isA<ArgumentError>()
-                  .having((e) => e.runtimeType, 'type', ArgumentError)
-                  .having(
-                    (e) => '${e.message}',
-                    'message',
-                    'Invalid request body: $message',
-                  ),
-            ),
-          );
-          expect(client.methods, isEmpty);
-        },
-      );
+        await expectLater(
+          _validatingStoreApi(client).submitAllowance(body, null),
+          throwsA(isA<ArgumentError>()
+              .having((e) => e.runtimeType, 'type', ArgumentError)
+              .having((e) => '${e.message}', 'message', 'Invalid request body: $message')),
+        );
+        expect(client.methods, isEmpty);
+      });
     }
 
     for (final (body, message) in _nestedConstraintRows) {
-      test(
-        'a violation inside a held model names its path: $message',
-        tags: ['models708'],
-        () async {
-          final client = _RecordingApiClient();
+      test('a violation inside a held model names its path: $message', tags: ['models708'], () async {
+        final client = _RecordingApiClient();
 
-          await expectLater(
-            _validatingStoreApi(client).submitAllowance(body, null),
-            throwsA(
-              isA<ArgumentError>()
-                  .having((e) => e.runtimeType, 'type', ArgumentError)
-                  .having(
-                    (e) => '${e.message}',
-                    'message',
-                    'Invalid request body: $message',
-                  ),
-            ),
-          );
-          expect(client.methods, isEmpty);
-        },
-      );
+        await expectLater(
+          _validatingStoreApi(client).submitAllowance(body, null),
+          throwsA(isA<ArgumentError>()
+              .having((e) => e.runtimeType, 'type', ArgumentError)
+              .having((e) => '${e.message}', 'message', 'Invalid request body: $message')),
+        );
+        expect(client.methods, isEmpty);
+      });
     }
 
-    test(
-      'a body within every constraint is sent and null or absent values are not checked',
-      tags: ['models709'],
-      () async {
-        final client = _RecordingApiClient();
-        final api = _validatingStoreApi(client);
+    test('a body within every constraint is sent and null or absent values are not checked', tags: ['models709'], () async {
+      final client = _RecordingApiClient();
+      final api = _validatingStoreApi(client);
 
-        await api.submitAllowance(
-          const Allowance(
-            label: 'abc',
-            count: 10,
-            ratio: 0.5,
-            step: 15,
-            codes: ['a', 'b', 'c'],
-            limits: {'a': 1, 'b': 2},
-            tier: AllowanceTier(level: 0, name: 'abc'),
-            parts: [AllowanceTier(level: 1), AllowanceTier()],
-          ),
-          null,
-        );
-        await api.submitAllowance(const Allowance(tier: AllowanceTier()), null);
+      await api.submitAllowance(
+        const Allowance(
+          label: 'abc',
+          count: 10,
+          ratio: 0.5,
+          step: 15,
+          codes: ['a', 'b', 'c'],
+          limits: {'a': 1, 'b': 2},
+          tier: AllowanceTier(level: 0, name: 'abc'),
+          parts: [AllowanceTier(level: 1), AllowanceTier()],
+        ),
+        null,
+      );
+      await api.submitAllowance(const Allowance(tier: AllowanceTier()), null);
 
-        expect(client.methods, equals(['POST', 'POST']));
-      },
-    );
+      expect(client.methods, equals(['POST', 'POST']));
+    });
   });
 }

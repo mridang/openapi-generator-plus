@@ -20,12 +20,11 @@ import 'tag.dart';
 enum PetWithOwnerStatusEnum {
   /// Represents the value 'available'.
   available('available'),
-
   /// Represents the value 'pending'.
   pending('pending'),
-
   /// Represents the value 'sold'.
-  sold('sold');
+  sold('sold'),
+  ;
 
   final String value;
   const PetWithOwnerStatusEnum(this.value);
@@ -34,8 +33,7 @@ enum PetWithOwnerStatusEnum {
   static PetWithOwnerStatusEnum fromJson(String value) {
     return PetWithOwnerStatusEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown PetWithOwnerStatusEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown PetWithOwnerStatusEnum value: $value'),
     );
   }
 
@@ -119,8 +117,7 @@ class PetWithOwner {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['name'] == null) {
       throw SerializationException(
-        "Missing required field 'name' for PetWithOwner",
-      );
+          "Missing required field 'name' for PetWithOwner");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -129,8 +126,7 @@ class PetWithOwner {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['photoUrls'] == null) {
       throw SerializationException(
-        "Missing required field 'photoUrls' for PetWithOwner",
-      );
+          "Missing required field 'photoUrls' for PetWithOwner");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -139,53 +135,38 @@ class PetWithOwner {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['ownerName'] == null) {
       throw SerializationException(
-        "Missing required field 'ownerName' for PetWithOwner",
-      );
+          "Missing required field 'ownerName' for PetWithOwner");
     }
     try {
-      return PetWithOwner(
-        id: readInt64OrNull(json['id']),
+    return PetWithOwner(
 
-        microchipId: readInt64OrNull(json['microchipId']),
+      id: readInt64OrNull(json['id']),
 
-        name: json['name'] as String,
+      microchipId: readInt64OrNull(json['microchipId']),
 
-        category: json['category'] != null
-            ? Category.fromJson(json['category'] as Map<String, dynamic>)
-            : null,
-        photoUrls: deserializeArray(
-          json['photoUrls'] as List,
-          (Object? e) => e as String,
-        ).toSet(),
-        tags: json['tags'] != null
-            ? deserializeArray(
-                json['tags'] as List,
-                (Object? e) => Tag.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        status: json['status'] != null
-            ? PetWithOwnerStatusEnum.fromJson(json['status'] as String)
-            : null,
-        location: json['location'] != null
-            ? geoPointFromJson(json['location'])
-            : null,
+      name: json['name'] as String,
 
-        homepageUrl: json['homepageUrl'] != null
-            ? parseUri(json['homepageUrl'] as String)
-            : null,
+      category: json['category'] != null ? Category.fromJson(json['category'] as Map<String, dynamic>) : null,
+      photoUrls: deserializeArray(json['photoUrls'] as List, (Object? e) => e as String).toSet(),
+      tags: json['tags'] != null ? deserializeArray(json['tags'] as List, (Object? e) => Tag.fromJson(e as Map<String, dynamic>)) : null,
+      status: json['status'] != null ? PetWithOwnerStatusEnum.fromJson(json['status'] as String) : null,
+      location: json['location'] != null ? geoPointFromJson(json['location']) : null,
 
-        thumbnailRef: json['thumbnailRef'] as String?,
+      homepageUrl: json['homepageUrl'] != null ? parseUri(json['homepageUrl'] as String) : null,
 
-        linkTemplate: json['linkTemplate'] as String?,
+      thumbnailRef: json['thumbnailRef'] as String?,
 
-        ownerEmail: json['ownerEmail'] as String?,
+      linkTemplate: json['linkTemplate'] as String?,
 
-        weightKg: readDoubleOrNull(json['weightKg']),
+      ownerEmail: json['ownerEmail'] as String?,
 
-        nickname: json['nickname'] as String?,
+      weightKg: readDoubleOrNull(json['weightKg']),
 
-        ownerName: json['ownerName'] as String,
-      );
+      nickname: json['nickname'] as String?,
+
+      ownerName: json['ownerName'] as String,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for PetWithOwner: $e', e);
     }
@@ -195,10 +176,14 @@ class PetWithOwner {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
+
       json['id'] = id;
+
     }
     if (microchipId != null) {
+
       json['microchipId'] = microchipId;
+
     }
 
     json['name'] = name;
@@ -219,22 +204,34 @@ class PetWithOwner {
       json['location'] = geoPointToJson(location);
     }
     if (homepageUrl != null) {
+
       json['homepageUrl'] = homepageUrl;
+
     }
     if (thumbnailRef != null) {
+
       json['thumbnailRef'] = thumbnailRef;
+
     }
     if (linkTemplate != null) {
+
       json['linkTemplate'] = linkTemplate;
+
     }
     if (ownerEmail != null) {
+
       json['ownerEmail'] = ownerEmail;
+
     }
     if (weightKg != null) {
+
       json['weightKg'] = weightKg;
+
     }
     if (nickname != null) {
+
       json['nickname'] = nickname;
+
     }
 
     json['ownerName'] = ownerName;
@@ -314,29 +311,12 @@ class PetWithOwner {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    id,
-    microchipId,
-    name,
-    category,
-    const DeepCollectionEquality().hash(photoUrls),
-    const DeepCollectionEquality().hash(tags),
-    status,
-    location,
-    homepageUrl,
-    thumbnailRef,
-    linkTemplate,
-    ownerEmail,
-    weightKg,
-    nickname,
-    ownerName,
-  ]);
+  int get hashCode => Object.hashAll([id, microchipId, name, category, const DeepCollectionEquality().hash(photoUrls), const DeepCollectionEquality().hash(tags), status, location, homepageUrl, thumbnailRef, linkTemplate, ownerEmail, weightKg, nickname, ownerName]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'PetWithOwner(id: $id, microchipId: $microchipId, name: $name, category: $category, photoUrls: $photoUrls, tags: $tags, status: $status, location: $location, homepageUrl: $homepageUrl, thumbnailRef: $thumbnailRef, linkTemplate: $linkTemplate, ownerEmail: $ownerEmail, weightKg: $weightKg, nickname: $nickname, ownerName: $ownerName)';
+  String toString() => 'PetWithOwner(id: $id, microchipId: $microchipId, name: $name, category: $category, photoUrls: $photoUrls, tags: $tags, status: $status, location: $location, homepageUrl: $homepageUrl, thumbnailRef: $thumbnailRef, linkTemplate: $linkTemplate, ownerEmail: $ownerEmail, weightKg: $weightKg, nickname: $nickname, ownerName: $ownerName)';
 }

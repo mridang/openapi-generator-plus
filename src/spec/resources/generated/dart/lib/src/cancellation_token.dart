@@ -100,30 +100,26 @@ Future<T> raceClockTimeout<T>(
     done.completeError(onTimeout());
     final releasing = release;
     if (releasing != null) {
-      unawaited(
-        work.then<void>(
-          (T late) => releasing(late),
-          onError: (Object _, StackTrace __) {},
-        ),
-      );
+      unawaited(work.then<void>(
+        (T late) => releasing(late),
+        onError: (Object _, StackTrace __) {},
+      ));
     }
   });
-  unawaited(
-    work.then<void>(
-      (T value) {
-        cancelTimer();
-        if (!done.isCompleted) {
-          done.complete(value);
-        }
-      },
-      onError: (Object error, StackTrace stack) {
-        cancelTimer();
-        if (!done.isCompleted) {
-          done.completeError(error, stack);
-        }
-      },
-    ),
-  );
+  unawaited(work.then<void>(
+    (T value) {
+      cancelTimer();
+      if (!done.isCompleted) {
+        done.complete(value);
+      }
+    },
+    onError: (Object error, StackTrace stack) {
+      cancelTimer();
+      if (!done.isCompleted) {
+        done.completeError(error, stack);
+      }
+    },
+  ));
   return done.future;
 }
 
@@ -194,38 +190,34 @@ Future<T> raceCancellation<T>(
     removers.clear();
   }
 
-  unawaited(
-    work.then<void>(
-      (T value) async {
-        if (done.isCompleted) {
-          final releasing = release;
-          if (releasing != null) {
-            await releasing(value);
-          }
-          return;
+  unawaited(work.then<void>(
+    (T value) async {
+      if (done.isCompleted) {
+        final releasing = release;
+        if (releasing != null) {
+          await releasing(value);
         }
-        stopWaiting();
-        done.complete(value);
-      },
-      onError: (Object error, StackTrace stack) {
-        if (done.isCompleted) {
-          return;
-        }
-        stopWaiting();
-        done.completeError(error, stack);
-      },
-    ),
-  );
+        return;
+      }
+      stopWaiting();
+      done.complete(value);
+    },
+    onError: (Object error, StackTrace stack) {
+      if (done.isCompleted) {
+        return;
+      }
+      stopWaiting();
+      done.completeError(error, stack);
+    },
+  ));
   for (final token in active) {
-    removers.add(
-      onCancelled(token, () {
-        if (done.isCompleted) {
-          return;
-        }
-        stopWaiting();
-        done.completeError(const CancelledException());
-      }),
-    );
+    removers.add(onCancelled(token, () {
+      if (done.isCompleted) {
+        return;
+      }
+      stopWaiting();
+      done.completeError(const CancelledException());
+    }));
     if (done.isCompleted) {
       break;
     }

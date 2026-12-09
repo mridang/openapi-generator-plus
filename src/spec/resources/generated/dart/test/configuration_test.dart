@@ -26,48 +26,30 @@ void main() {
       expect(config.defaultHeaders, isEmpty);
     });
 
-    test(
-      'there is no process-wide default configuration to set',
-      tags: ['config024'],
-      () {
-        ConfigurationBuilder().baseUrl('https://elsewhere.example.com').build();
+    test('there is no process-wide default configuration to set', tags: ['config024'], () {
+      ConfigurationBuilder().baseUrl('https://elsewhere.example.com').build();
 
-        expect(Configuration.defaultConfiguration().baseUrl, equals('/api/v3'));
-      },
-    );
+      expect(Configuration.defaultConfiguration().baseUrl, equals('/api/v3'));
+    });
 
-    test(
-      'builder returns configuration builder instance',
-      tags: ['config007'],
-      () {
-        final builder = Configuration.builder();
-        expect(builder, isA<ConfigurationBuilder>());
-      },
-    );
+    test('builder returns configuration builder instance', tags: ['config007'], () {
+      final builder = Configuration.builder();
+      expect(builder, isA<ConfigurationBuilder>());
+    });
 
-    test(
-      'the configuration builder is reachable as a static entry point',
-      tags: ['langdart034'],
-      () {
-        final config = Configuration.builder()
-            .baseUrl('https://static.example.com')
-            .build();
+    test('the configuration builder is reachable as a static entry point', tags: ['langdart034'], () {
+      final config = Configuration.builder()
+          .baseUrl('https://static.example.com')
+          .build();
 
-        expect(config.baseUrl, equals('https://static.example.com'));
-      },
-    );
+      expect(config.baseUrl, equals('https://static.example.com'));
+    });
 
-    test(
-      'a configuration built through the builder returns the base URL set on the builder',
-      tags: ['config026'],
-      () {
-        final config = ConfigurationBuilder()
-            .baseUrl('https://builder.example.com')
-            .build();
+    test('a configuration built through the builder returns the base URL set on the builder', tags: ['config026'], () {
+      final config = ConfigurationBuilder().baseUrl('https://builder.example.com').build();
 
-        expect(config.baseUrl, equals('https://builder.example.com'));
-      },
-    );
+      expect(config.baseUrl, equals('https://builder.example.com'));
+    });
 
     test('builder sets base url', tags: ['config011'], () {
       final config = ConfigurationBuilder()
@@ -87,29 +69,27 @@ void main() {
     });
 
     test('builder sets multiple default headers', tags: ['config012'], () {
-      final config = ConfigurationBuilder().defaultHeaders({
-        'X-First': 'one',
-        'X-Second': 'two',
-      }).build();
+      final config = ConfigurationBuilder()
+          .defaultHeaders({
+            'X-First': 'one',
+            'X-Second': 'two',
+          })
+          .build();
 
       final headers = config.defaultHeaders;
       expect(headers['X-First'], equals('one'));
       expect(headers['X-Second'], equals('two'));
     });
 
-    test(
-      'a configuration builder chain sets the base URL and default headers in one configuration',
-      tags: ['config020'],
-      () {
-        final config = ConfigurationBuilder()
-            .baseUrl('https://api.example.com')
-            .defaultHeader('Authorization', 'Bearer token')
-            .build();
+    test('a configuration builder chain sets the base URL and default headers in one configuration', tags: ['config020'], () {
+      final config = ConfigurationBuilder()
+          .baseUrl('https://api.example.com')
+          .defaultHeader('Authorization', 'Bearer token')
+          .build();
 
-        expect(config.baseUrl, equals('https://api.example.com'));
-        expect(config.defaultHeaders['Authorization'], equals('Bearer token'));
-      },
-    );
+      expect(config.baseUrl, equals('https://api.example.com'));
+      expect(config.defaultHeaders['Authorization'], equals('Bearer token'));
+    });
 
     test('builder server resolves url', tags: ['config008'], () {
       final server = ServerConfiguration(
@@ -127,37 +107,35 @@ void main() {
         },
       );
 
-      final config = ConfigurationBuilder().server(server, {
-        'env': 'staging',
-      }).build();
+      final config = ConfigurationBuilder()
+          .server(server, {'env': 'staging'})
+          .build();
 
       expect(config.baseUrl, equals('https://staging.example.com/api/v3'));
     });
 
-    test(
-      'a server URL template resolves its variables to their defaults',
-      tags: ['config021'],
-      () {
-        final server = ServerConfiguration(
-          urlTemplate: 'https://{env}.example.com/api/{version}',
-          description: 'Test server',
-          variables: {
-            'env': const ServerVariable(
-              defaultValue: 'api',
-              enumValues: ['api', 'staging'],
-            ),
-            'version': const ServerVariable(
-              defaultValue: 'v3',
-              enumValues: ['v2', 'v3'],
-            ),
-          },
-        );
+    test('a server URL template resolves its variables to their defaults', tags: ['config021'], () {
+      final server = ServerConfiguration(
+        urlTemplate: 'https://{env}.example.com/api/{version}',
+        description: 'Test server',
+        variables: {
+          'env': const ServerVariable(
+            defaultValue: 'api',
+            enumValues: ['api', 'staging'],
+          ),
+          'version': const ServerVariable(
+            defaultValue: 'v3',
+            enumValues: ['v2', 'v3'],
+          ),
+        },
+      );
 
-        final config = ConfigurationBuilder().server(server).build();
+      final config = ConfigurationBuilder()
+          .server(server)
+          .build();
 
-        expect(config.baseUrl, equals('https://api.example.com/api/v3'));
-      },
-    );
+      expect(config.baseUrl, equals('https://api.example.com/api/v3'));
+    });
 
     test('base Url overrides server', tags: ['config001'], () {
       final config = ConfigurationBuilder()
@@ -168,36 +146,28 @@ void main() {
       expect(config.baseUrl, equals('https://override.example.com'));
     });
 
-    test(
-      'the configurations debug text shows the base URL and the non sensitive default headers',
-      tags: ['misc136'],
-      () {
-        final text = Configuration.builder()
-            .baseUrl('https://api.example.com')
-            .defaultHeader('Accept', 'text/plain')
-            .build()
-            .toString();
+    test('the configurations debug text shows the base URL and the non sensitive default headers', tags: ['misc136'], () {
+      final text = Configuration.builder()
+          .baseUrl('https://api.example.com')
+          .defaultHeader('Accept', 'text/plain')
+          .build()
+          .toString();
 
-        expect(text, contains('https://api.example.com'));
-        expect(text, contains('text/plain'));
-      },
-    );
+      expect(text, contains('https://api.example.com'));
+      expect(text, contains('text/plain'));
+    });
 
-    test(
-      'mutating the returned default headers does not change the configuration',
-      tags: ['config022'],
-      () {
-        final config = ConfigurationBuilder()
-            .defaultHeader('X-Test', 'value')
-            .build();
+    test('mutating the returned default headers does not change the configuration', tags: ['config022'], () {
+      final config = ConfigurationBuilder()
+          .defaultHeader('X-Test', 'value')
+          .build();
 
-        final headers = config.defaultHeaders;
-        headers['X-Mutated'] = 'should-not-affect-config';
+      final headers = config.defaultHeaders;
+      headers['X-Mutated'] = 'should-not-affect-config';
 
-        final original = config.defaultHeaders;
-        expect(original.containsKey('X-Mutated'), isFalse);
-      },
-    );
+      final original = config.defaultHeaders;
+      expect(original.containsKey('X-Mutated'), isFalse);
+    });
 
     test('builder accumulates headers', tags: ['config002'], () {
       final config = ConfigurationBuilder()
@@ -241,10 +211,9 @@ void main() {
         },
       );
 
-      final config = ConfigurationBuilder().server(server, {
-        'env': 'staging',
-        'version': 'v2',
-      }).build();
+      final config = ConfigurationBuilder()
+          .server(server, {'env': 'staging', 'version': 'v2'})
+          .build();
 
       expect(config.baseUrl, equals('https://staging.example.com/api/v2'));
     });
@@ -296,18 +265,9 @@ void main() {
       final builder = ConfigurationBuilder();
       final server = ServerConfiguration(urlTemplate: 'https://example.com');
 
-      expect(
-        identical(builder.baseUrl('https://example.com'), builder),
-        isTrue,
-      );
-      expect(
-        identical(builder.defaultHeader('X-Key', 'value'), builder),
-        isTrue,
-      );
-      expect(
-        identical(builder.defaultHeaders({'X-Other': 'val'}), builder),
-        isTrue,
-      );
+      expect(identical(builder.baseUrl('https://example.com'), builder), isTrue);
+      expect(identical(builder.defaultHeader('X-Key', 'value'), builder), isTrue);
+      expect(identical(builder.defaultHeaders({'X-Other': 'val'}), builder), isTrue);
       expect(identical(builder.server(server), builder), isTrue);
     });
 
@@ -321,40 +281,28 @@ void main() {
       expect(config.defaultHeaders, equals({'X-Key': 'value'}));
     });
 
-    test(
-      'a default constructed or built configuration uses the base URL from the spec',
-      tags: ['config018'],
-      () {
-        final built = ConfigurationBuilder().build();
-        final defaults = Configuration.defaultConfiguration();
+    test('a default constructed or built configuration uses the base URL from the spec', tags: ['config018'], () {
+      final built = ConfigurationBuilder().build();
+      final defaults = Configuration.defaultConfiguration();
 
-        expect(built.baseUrl, equals('/api/v3'));
-        expect(defaults.baseUrl, equals('/api/v3'));
-      },
-    );
+      expect(built.baseUrl, equals('/api/v3'));
+      expect(defaults.baseUrl, equals('/api/v3'));
+    });
 
-    test(
-      'the default configuration factory returns the spec base URL',
-      tags: ['config019'],
-      () {
-        final config = Configuration.defaultConfiguration();
+    test('the default configuration factory returns the spec base URL', tags: ['config019'], () {
+      final config = Configuration.defaultConfiguration();
 
-        expect(config.baseUrl, equals('/api/v3'));
-        expect(config.defaultHeaders, isEmpty);
-      },
-    );
+      expect(config.baseUrl, equals('/api/v3'));
+      expect(config.defaultHeaders, isEmpty);
+    });
 
-    test(
-      'repeated calls to the default configuration factory return the same base URL',
-      tags: ['config023'],
-      () {
-        final first = Configuration.defaultConfiguration();
-        final second = Configuration.defaultConfiguration();
+    test('repeated calls to the default configuration factory return the same base URL', tags: ['config023'], () {
+      final first = Configuration.defaultConfiguration();
+      final second = Configuration.defaultConfiguration();
 
-        expect(identical(first, second), isFalse);
-        expect(first.baseUrl, equals(second.baseUrl));
-      },
-    );
+      expect(identical(first, second), isFalse);
+      expect(first.baseUrl, equals(second.baseUrl));
+    });
 
     test('builder produces independent instances', tags: ['config006'], () {
       final builder = ConfigurationBuilder().baseUrl('https://example.com');
@@ -369,78 +317,44 @@ void main() {
       expect(ConfigurationBuilder().build().callHook, isNull);
     });
 
-    test(
-      'the builder stores the call hook and returns the builder',
-      tags: ['langdart036'],
-      () {
-        final hook = _NoopHook();
-        final builder = ConfigurationBuilder();
+    test('the builder stores the call hook and returns the builder', tags: ['langdart036'], () {
+      final hook = _NoopHook();
+      final builder = ConfigurationBuilder();
 
-        expect(identical(builder.callHook(hook), builder), isTrue);
-        expect(identical(builder.build().callHook, hook), isTrue);
-      },
-    );
+      expect(identical(builder.callHook(hook), builder), isTrue);
+      expect(identical(builder.build().callHook, hook), isTrue);
+    });
 
-    test(
-      'the builder clears the call hook when given null',
-      tags: ['langdart037'],
-      () {
-        final config = ConfigurationBuilder()
-            .callHook(_NoopHook())
-            .callHook(null)
-            .build();
+    test('the builder clears the call hook when given null', tags: ['langdart037'], () {
+      final config =
+          ConfigurationBuilder().callHook(_NoopHook()).callHook(null).build();
 
-        expect(config.callHook, isNull);
-      },
-    );
+      expect(config.callHook, isNull);
+    });
 
-    test(
-      'the string form of a configuration omits the call hook',
-      tags: ['langdart038'],
-      () {
-        final config = ConfigurationBuilder().callHook(_NoopHook()).build();
+    test('the string form of a configuration omits the call hook', tags: ['langdart038'], () {
+      final config = ConfigurationBuilder().callHook(_NoopHook()).build();
 
-        expect(config.toString(), isNot(contains('_NoopHook')));
-      },
-    );
-    test(
-      'the default configuration and builder both use the base URL declared in the specification',
-      tags: ['misc276'],
-      () {
-        expect(Configuration.defaultConfiguration().baseUrl, equals('/api/v3'));
-        expect(Configuration.builder().build().baseUrl, equals('/api/v3'));
-      },
-    );
+      expect(config.toString(), isNot(contains('_NoopHook')));
+    });
+    test('the default configuration and builder both use the base URL declared in the specification', tags: ['misc276'], () {
+      expect(Configuration.defaultConfiguration().baseUrl, equals('/api/v3'));
+      expect(Configuration.builder().build().baseUrl, equals('/api/v3'));
+    });
 
-    test(
-      'each call to the default configuration returns a distinct configuration object',
-      tags: ['misc277'],
-      () {
-        expect(
-          identical(
-            Configuration.defaultConfiguration(),
-            Configuration.defaultConfiguration(),
-          ),
-          isFalse,
-        );
-      },
-    );
+    test('each call to the default configuration returns a distinct configuration object', tags: ['misc277'], () {
+      expect(identical(Configuration.defaultConfiguration(), Configuration.defaultConfiguration()), isFalse);
+    });
 
-    test(
-      'changing the headers returned from a configuration does not change the headers it holds',
-      tags: ['misc279'],
-      () {
-        final config = Configuration.builder()
-            .defaultHeader('X-Keep', 'yes')
-            .build();
+    test('changing the headers returned from a configuration does not change the headers it holds', tags: ['misc279'], () {
+      final config = Configuration.builder().defaultHeader('X-Keep', 'yes').build();
 
-        final headers = config.defaultHeaders;
-        headers['X-New'] = 'no';
+      final headers = config.defaultHeaders;
+      headers['X-New'] = 'no';
 
-        expect(config.defaultHeaders.containsKey('X-New'), isFalse);
-        expect(config.defaultHeaders, containsPair('X-Keep', 'yes'));
-      },
-    );
+      expect(config.defaultHeaders.containsKey('X-New'), isFalse);
+      expect(config.defaultHeaders, containsPair('X-Keep', 'yes'));
+    });
   });
 }
 

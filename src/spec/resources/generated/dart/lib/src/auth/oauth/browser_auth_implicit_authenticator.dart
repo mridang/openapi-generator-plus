@@ -13,13 +13,9 @@ import 'oauth2_implicit_authenticator.dart';
 class BrowserAuthImplicitAuthenticator extends OAuth2ImplicitAuthenticator {
   /// Creates an authenticator for the `browserAuth` security scheme.
   BrowserAuthImplicitAuthenticator({
-    required super.host,
-    super.clientId,
-    super.environment,
+    required String host, String? clientId, Map<String, String>? environment,
   }) : super(
-         authorizationUrl: 'https://auth.example.com/authorize',
-         scopes: ['read'],
-         clientIdVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID',
+         host: host, clientId: clientId, authorizationUrl: 'https://auth.example.com/authorize', scopes: ['read'], environment: environment,
+         clientIdVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_BROWSER_AUTH_CLIENT_ID',
        );
 }

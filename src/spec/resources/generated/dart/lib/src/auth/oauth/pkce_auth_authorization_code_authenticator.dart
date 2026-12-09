@@ -10,23 +10,14 @@
 import 'oauth2_authorization_code_authenticator.dart';
 
 /// Authenticator for the `pkceAuth` security scheme.
-class PkceAuthAuthorizationCodeAuthenticator
-    extends OAuth2AuthorizationCodeAuthenticator {
+class PkceAuthAuthorizationCodeAuthenticator extends OAuth2AuthorizationCodeAuthenticator {
   /// Creates an authenticator for the `pkceAuth` security scheme.
   PkceAuthAuthorizationCodeAuthenticator({
-    required super.host,
-    super.clientId,
-    super.clientSecret,
-    super.redirectUri,
-    super.environment,
+    required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment,
   }) : super(
-         authorizationUrl: 'https://auth.example.com/authorize',
-         tokenUrl: 'https://auth.example.com/oauth/token',
-         scopes: ['pets:read'],
+         host: host, clientId: clientId, clientSecret: clientSecret, authorizationUrl: 'https://auth.example.com/authorize', tokenUrl: 'https://auth.example.com/oauth/token', redirectUri: redirectUri, scopes: ['pets:read'], environment: environment,
          clientIdVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_ID',
-         clientSecretVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET',
-         redirectUriVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI',
+         clientSecretVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_CLIENT_SECRET',
+         redirectUriVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_PKCE_AUTH_REDIRECT_URI',
        );
 }

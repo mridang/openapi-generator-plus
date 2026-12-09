@@ -23,7 +23,10 @@ export 'errors/serialization_exception.dart';
  * models and the package barrel name it without a second import. */
 export 'package:decimal/decimal.dart' show Decimal;
 export 'iso8601_duration.dart'
-    show formatProtobufDuration, parseProtobufDuration, validatePartialTime;
+    show
+        formatProtobufDuration,
+        parseProtobufDuration,
+        validatePartialTime;
 
 /// Reads [value], a decoded JSON number, as a finite [double].
 ///
@@ -272,9 +275,8 @@ class _NumberSourceWalker {
     }
     var index = 0;
     while (true) {
-      final child = holder != null && index < holder.length
-          ? holder[index]
-          : null;
+      final child =
+          holder != null && index < holder.length ? holder[index] : null;
       final token = value(child);
       if (holder != null) _record(holder, index, token, child);
       index++;
@@ -465,8 +467,7 @@ Object _encodeNonJsonValue(Object? value) {
 /// Windows-generated payloads often include one and jsonDecode rejects it.
 /// Strip silently for parity with Java Jackson / C# System.Text.Json which
 /// strip transparently.
-String _stripBom(String data) =>
-    data.startsWith('﻿') ? data.substring(1) : data;
+String _stripBom(String data) => data.startsWith('﻿') ? data.substring(1) : data;
 
 /// Maximum allowed JSON nesting depth. Dart's jsonDecode has no built-in cap
 /// and recurses through the Dart VM call stack, so a malicious 100k-deep
@@ -489,19 +490,19 @@ int _jsonMaxDepth(String s) {
     if (inString) {
       if (escaped) {
         escaped = false;
-      } else if (c == 0x5C /* \ */ ) {
+      } else if (c == 0x5C /* \ */) {
         escaped = true;
-      } else if (c == 0x22 /* " */ ) {
+      } else if (c == 0x22 /* " */) {
         inString = false;
       }
       continue;
     }
     if (c == 0x22) {
       inString = true;
-    } else if (c == 0x7B /* { */ || c == 0x5B /* [ */ ) {
+    } else if (c == 0x7B /* { */ || c == 0x5B /* [ */) {
       depth++;
       if (depth > max) max = depth;
-    } else if (c == 0x7D /* } */ || c == 0x5D /* ] */ ) {
+    } else if (c == 0x7D /* } */ || c == 0x5D /* ] */) {
       if (depth > 0) depth--;
     }
   }
@@ -551,9 +552,7 @@ T? deserialize<T>(String data, T Function(Map<String, dynamic>) fromJson) {
     if (decoded is Map<String, dynamic>) {
       return fromJson(decoded);
     }
-    throw SerializationException(
-      'Expected JSON object, got ${decoded.runtimeType}',
-    );
+    throw SerializationException('Expected JSON object, got ${decoded.runtimeType}');
   } catch (e) {
     if (e is SerializationException) rethrow;
     throw SerializationException('Failed to deserialize JSON: $e', e);
@@ -564,10 +563,7 @@ T? deserialize<T>(String data, T Function(Map<String, dynamic>) fromJson) {
 ///
 /// Returns null if [data] is empty. Throws [SerializationException] if
 /// deserialization fails.
-List<T>? deserializeList<T>(
-  String data,
-  T Function(Map<String, dynamic>) fromJson,
-) {
+List<T>? deserializeList<T>(String data, T Function(Map<String, dynamic>) fromJson) {
   data = _stripBom(data);
   if (data.isEmpty) {
     return null;
@@ -580,9 +576,7 @@ List<T>? deserializeList<T>(
           .map((item) => fromJson(item as Map<String, dynamic>))
           .toList();
     }
-    throw SerializationException(
-      'Expected JSON array, got ${decoded.runtimeType}',
-    );
+    throw SerializationException('Expected JSON array, got ${decoded.runtimeType}');
   } catch (e) {
     if (e is SerializationException) rethrow;
     throw SerializationException('Failed to deserialize JSON: $e', e);
@@ -599,10 +593,7 @@ List<T>? deserializeList<T>(
 /// [deserializeMap], so the innermost models of a type like
 /// `List<Map<String, Category>>` are decoded into typed instances rather than
 /// left as raw maps.
-List<T> deserializeArray<T>(
-  Object? json,
-  T Function(dynamic) deserializeElement,
-) {
+List<T> deserializeArray<T>(Object? json, T Function(dynamic) deserializeElement) {
   if (json is! List) {
     throw SerializationException(
       'Expected JSON array, got ${json.runtimeType}',
@@ -675,9 +666,7 @@ Object? wireJson(Object? value) {
     return value;
   }
   if (value is Map) {
-    return {
-      for (final entry in value.entries) entry.key: wireJson(entry.value),
-    };
+    return {for (final entry in value.entries) entry.key: wireJson(entry.value)};
   }
   if (value is Iterable) {
     return wireList(value, value.map(wireJson));
@@ -697,10 +686,7 @@ List<E>? wireListOrNull<E>(Iterable<Object?>? source, Iterable<E>? encoded) {
 /// The value deserializer may itself re-enter [deserializeArray] /
 /// [deserializeMap], so the leaves of a nested generic container become typed
 /// instances instead of raw maps.
-Map<String, T> deserializeMap<T>(
-  Object? json,
-  T Function(dynamic) deserializeValue,
-) {
+Map<String, T> deserializeMap<T>(Object? json, T Function(dynamic) deserializeValue) {
   if (json is! Map) {
     throw SerializationException(
       'Expected JSON object, got ${json.runtimeType}',
@@ -780,8 +766,7 @@ dynamic deserializeRaw(String data) {
 }
 
 final RegExp _rfc3339DateTime = RegExp(
-  r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$',
-);
+    r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d+)?(Z|([+-])(\d{2}):(\d{2}))$');
 
 /// Decodes a `format: date-time` value.
 ///
@@ -817,9 +802,8 @@ bool _dateTimeFieldsInRange(RegExpMatch match) {
   return int.parse(match[10]!) <= 23 && int.parse(match[11]!) <= 59;
 }
 
-final RegExp _base64Standard = RegExp(
-  r'^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$',
-);
+final RegExp _base64Standard =
+    RegExp(r'^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$');
 
 /// Decodes a `format: byte` value.
 ///
@@ -829,16 +813,12 @@ final RegExp _base64Standard = RegExp(
 /// [SerializationException].
 Uint8List decodeBase64(String text) {
   if (!_base64Standard.hasMatch(text)) {
-    throw SerializationException(
-      'Invalid base64 (RFC 4648 standard alphabet): $text',
-    );
+    throw SerializationException('Invalid base64 (RFC 4648 standard alphabet): $text');
   }
   return base64Decode(text);
 }
 
-final RegExp _absoluteUri = RegExp(
-  r'^[A-Za-z][A-Za-z0-9+.-]*:[^\s\x00-\x1F\x7F]*$',
-);
+final RegExp _absoluteUri = RegExp(r'^[A-Za-z][A-Za-z0-9+.-]*:[^\s\x00-\x1F\x7F]*$');
 
 /// Validates a `format: uri` value.
 ///
@@ -854,8 +834,7 @@ String parseUri(String text) {
 }
 
 final RegExp _ipv4Address = RegExp(
-  r'^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$',
-);
+    r'^((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])$');
 
 final RegExp _ipv6Characters = RegExp(r'^[0-9A-Fa-f:.]+$');
 
@@ -893,9 +872,7 @@ bool _isIpv6Address(String text) {
   if (gap >= 0 && text.indexOf('::', gap + 1) >= 0) {
     return false;
   }
-  final halves = gap >= 0
-      ? [text.substring(0, gap), text.substring(gap + 2)]
-      : [text];
+  final halves = gap >= 0 ? [text.substring(0, gap), text.substring(gap + 2)] : [text];
   var groups = 0;
   for (var half = 0; half < halves.length; half++) {
     if (halves[half].isEmpty) {
@@ -1011,8 +988,7 @@ String toCookieValue(Object? value) {
 String encodeContentCookie(String value) {
   final out = StringBuffer();
   for (final b in utf8.encode(value)) {
-    final unreserved =
-        (b >= 0x41 && b <= 0x5A) ||
+    final unreserved = (b >= 0x41 && b <= 0x5A) ||
         (b >= 0x61 && b <= 0x7A) ||
         (b >= 0x30 && b <= 0x39) ||
         b == 0x2D ||
@@ -1043,10 +1019,7 @@ String toFormValue(Object? value) {
 /// Throws [SerializationException] if no candidate matches the JSON — a
 /// payload satisfying none of the declared variants is a contract violation
 /// and must fail loudly rather than be silently dropped to null.
-T resolveOneOf<T>(
-  Map<String, dynamic> data,
-  List<T Function(Map<String, dynamic>)> fromJsonCandidates,
-) {
+T resolveOneOf<T>(Map<String, dynamic> data, List<T Function(Map<String, dynamic>)> fromJsonCandidates) {
   for (final fromJson in fromJsonCandidates) {
     try {
       return fromJson(data);
@@ -1063,10 +1036,7 @@ T resolveOneOf<T>(
 ///
 /// Returns the first successful result. Throws [SerializationException] if no
 /// candidate matches the JSON.
-T resolveAnyOf<T>(
-  Map<String, dynamic> data,
-  List<T Function(Map<String, dynamic>)> fromJsonCandidates,
-) {
+T resolveAnyOf<T>(Map<String, dynamic> data, List<T Function(Map<String, dynamic>)> fromJsonCandidates) {
   return resolveOneOf(data, fromJsonCandidates);
 }
 

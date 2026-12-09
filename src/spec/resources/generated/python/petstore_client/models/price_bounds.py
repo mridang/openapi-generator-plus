@@ -10,7 +10,7 @@
 from __future__ import annotations
 from pydantic import ConfigDict, Field
 
-from petstore_client._types import ApiModel, DecimalStr, hash_model
+from petstore_client._types import ApiModel, JsonNumber, hash_model
 
 
 class PriceBounds(ApiModel):
@@ -18,7 +18,7 @@ class PriceBounds(ApiModel):
     PriceBounds
     """
 
-    amount: DecimalStr = Field(alias="amount")
+    amount: JsonNumber = Field(alias="amount")
 
     # Strict primitives (Item 8 — StrictInt/StrictStr/...) carry the
     # per-field strictness, so the model-wide ConfigDict no longer needs

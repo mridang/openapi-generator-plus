@@ -18,6 +18,7 @@ from petstore_client._types import (
     DecimalStr,
     Ipv4Address,
     Ipv6Address,
+    JsonNumber,
     UrlStr,
     hash_model,
 )
@@ -36,8 +37,8 @@ class NativeValues(ApiModel):
     # Example: 'https://example.com/a'
     homepage: Optional[UrlStr] = Field(default=None, alias="homepage")
     # Example: 12.345678901234567
-    amount: Optional[DecimalStr] = Field(default=None, alias="amount")
-    amounts: Optional[List[DecimalStr]] = Field(default=None, alias="amounts")
+    amount: Optional[JsonNumber] = Field(default=None, alias="amount")
+    amounts: Optional[List[JsonNumber]] = Field(default=None, alias="amounts")
     # Example: '12.50'
     ledger: Optional[DecimalStr] = Field(default=None, alias="ledger")
     # Example: '3600s'

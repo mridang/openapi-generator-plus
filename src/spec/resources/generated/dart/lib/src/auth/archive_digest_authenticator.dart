@@ -13,14 +13,10 @@ import 'digest_authenticator.dart';
 class ArchiveDigestAuthenticator extends DigestAuthenticator {
   /// Creates an authenticator for the `archiveDigest` security scheme.
   ArchiveDigestAuthenticator({
-    required super.host,
-    super.username,
-    super.password,
-    super.environment,
+    required String host, String? username, String? password, Map<String, String>? environment,
   }) : super(
-         usernameVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME',
-         passwordVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD',
+         host: host, username: username, password: password, environment: environment,
+         usernameVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_USERNAME',
+         passwordVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_ARCHIVE_DIGEST_PASSWORD',
        );
 }

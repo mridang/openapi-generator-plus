@@ -28,31 +28,13 @@ class DecimalContainers {
   /// Creates a [DecimalContainers] from a JSON map.
   factory DecimalContainers.fromJson(Map<String, dynamic> json) {
     try {
-      return DecimalContainers(
-        amounts: json['amounts'] != null
-            ? deserializeArray(
-                json['amounts'] as List,
-                (Object? e) => readDecimalValue(e),
-              )
-            : null,
-        uniqueAmounts: json['uniqueAmounts'] != null
-            ? deserializeArray(
-                json['uniqueAmounts'] as List,
-                (Object? e) => readDecimalValue(e),
-              ).toSet()
-            : null,
-        amountsByName: json['amountsByName'] != null
-            ? deserializeMap(
-                json['amountsByName'] as Map<String, dynamic>,
-                (Object? e) => readDecimalValue(e),
-              )
-            : null,
-      );
+    return DecimalContainers(
+      amounts: json['amounts'] != null ? deserializeArray(json['amounts'] as List, (Object? e) => readDecimalValue(e)) : null,
+      uniqueAmounts: json['uniqueAmounts'] != null ? deserializeArray(json['uniqueAmounts'] as List, (Object? e) => readDecimalValue(e)).toSet() : null,
+      amountsByName: json['amountsByName'] != null ? deserializeMap(json['amountsByName'] as Map<String, dynamic>, (Object? e) => readDecimalValue(e)) : null,
+    );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for DecimalContainers: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for DecimalContainers: $e', e);
     }
   }
 
@@ -60,13 +42,19 @@ class DecimalContainers {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (amounts != null) {
+
       json['amounts'] = wireListOrNull(amounts, amounts);
+
     }
     if (uniqueAmounts != null) {
+
       json['uniqueAmounts'] = wireListOrNull(uniqueAmounts, uniqueAmounts);
+
     }
     if (amountsByName != null) {
+
       json['amountsByName'] = amountsByName;
+
     }
     return json;
   }
@@ -84,10 +72,7 @@ class DecimalContainers {
     return DecimalContainers(
       amounts: copyField<List<Decimal>>(amounts, this.amounts),
       uniqueAmounts: copyField<Set<Decimal>>(uniqueAmounts, this.uniqueAmounts),
-      amountsByName: copyField<Map<String, Decimal>>(
-        amountsByName,
-        this.amountsByName,
-      ),
+      amountsByName: copyField<Map<String, Decimal>>(amountsByName, this.amountsByName),
     );
   }
 
@@ -100,14 +85,8 @@ class DecimalContainers {
     if (identical(this, other)) return true;
     return other is DecimalContainers &&
         const DeepCollectionEquality().equals(amounts, other.amounts) &&
-        const DeepCollectionEquality().equals(
-          uniqueAmounts,
-          other.uniqueAmounts,
-        ) &&
-        const DeepCollectionEquality().equals(
-          amountsByName,
-          other.amountsByName,
-        );
+        const DeepCollectionEquality().equals(uniqueAmounts, other.uniqueAmounts) &&
+        const DeepCollectionEquality().equals(amountsByName, other.amountsByName);
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -116,17 +95,12 @@ class DecimalContainers {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    const DeepCollectionEquality().hash(amounts),
-    const DeepCollectionEquality().hash(uniqueAmounts),
-    const DeepCollectionEquality().hash(amountsByName),
-  ]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(amounts), const DeepCollectionEquality().hash(uniqueAmounts), const DeepCollectionEquality().hash(amountsByName)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'DecimalContainers(amounts: $amounts, uniqueAmounts: $uniqueAmounts, amountsByName: $amountsByName)';
+  String toString() => 'DecimalContainers(amounts: $amounts, uniqueAmounts: $uniqueAmounts, amountsByName: $amountsByName)';
 }

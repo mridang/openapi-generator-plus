@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import '../../cancellation_token.dart';
+import '../../object_serializer.dart';
 
 import '../../models/bucket.dart';
 
@@ -55,13 +58,13 @@ class ListPetCatalogOptions {
   /// each page with
   /// its own cursor.
   ListPetCatalogOptions withCursor(String cursor) => ListPetCatalogOptions(
-    bucket: bucket,
-    limit: limit,
-    cursor: cursor,
-    timeout: timeout,
-    headers: headers,
-    maxRetries: maxRetries,
-    rawQuery: rawQuery,
-    cancellationToken: cancellationToken,
-  );
+        bucket: bucket,
+        limit: limit,
+        cursor: cursor,
+        timeout: timeout,
+        headers: headers,
+        maxRetries: maxRetries,
+        rawQuery: rawQuery,
+        cancellationToken: cancellationToken,
+      );
 }

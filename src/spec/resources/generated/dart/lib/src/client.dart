@@ -83,27 +83,21 @@ class Client implements ClientInterface {
   /// API operations for the AdoptionsApi group.
   @override
   final AdoptionsApi adoptions;
-
   /// API operations for the DocumentsApi group.
   @override
   final DocumentsApi documents;
-
   /// API operations for the HealthApi group.
   @override
   final HealthApi health;
-
   /// API operations for the PetApi group.
   @override
   final PetApi pet;
-
   /// API operations for the ProblemsApi group.
   @override
   final ProblemsApi problems;
-
   /// API operations for the StoreApi group.
   @override
   final StoreApi store;
-
   /// API operations for the TasksApi group.
   @override
   final TasksApi tasks;
@@ -117,49 +111,13 @@ class Client implements ClientInterface {
     required DefaultApiClient apiClient,
     CallHook? callHook,
   }) : _apiClient = apiClient,
-       adoptions = _createAdoptionsApi(
-         host,
-         authenticator,
-         schemes,
-         apiClient,
-         callHook,
-       ),
-       documents = _createDocumentsApi(
-         host,
-         authenticator,
-         schemes,
-         apiClient,
-         callHook,
-       ),
-       health = _createHealthApi(
-         host,
-         authenticator,
-         schemes,
-         apiClient,
-         callHook,
-       ),
+       adoptions = _createAdoptionsApi(host, authenticator, schemes, apiClient, callHook),
+       documents = _createDocumentsApi(host, authenticator, schemes, apiClient, callHook),
+       health = _createHealthApi(host, authenticator, schemes, apiClient, callHook),
        pet = _createPetApi(host, authenticator, schemes, apiClient, callHook),
-       problems = _createProblemsApi(
-         host,
-         authenticator,
-         schemes,
-         apiClient,
-         callHook,
-       ),
-       store = _createStoreApi(
-         host,
-         authenticator,
-         schemes,
-         apiClient,
-         callHook,
-       ),
-       tasks = _createTasksApi(
-         host,
-         authenticator,
-         schemes,
-         apiClient,
-         callHook,
-       );
+       problems = _createProblemsApi(host, authenticator, schemes, apiClient, callHook),
+       store = _createStoreApi(host, authenticator, schemes, apiClient, callHook),
+       tasks = _createTasksApi(host, authenticator, schemes, apiClient, callHook);
 
   /// Creates a new client from its credentials and transport options.
   ///
@@ -227,8 +185,7 @@ class Client implements ClientInterface {
       if (adoptionClientAuth != null) 'adoptionClientAuth': adoptionClientAuth,
       if (ssoAuth != null) 'ssoAuth': ssoAuth,
     };
-    final host =
-        authenticator ?? (schemes.isEmpty ? null : schemes.values.first);
+    final host = authenticator ?? (schemes.isEmpty ? null : schemes.values.first);
     if (host == null) {
       throw ArgumentError('At least one credential is required');
     }
@@ -236,10 +193,7 @@ class Client implements ClientInterface {
       transportOptions: transportOptions,
       clock: clock ?? const SystemClock(),
     );
-    for (final credential in [
-      if (authenticator != null) authenticator,
-      ...schemes.values,
-    ]) {
+    for (final credential in [if (authenticator != null) authenticator, ...schemes.values]) {
       if (credential is HttpAwareAuthenticator) {
         credential.setApiClient(apiClient);
       }
@@ -260,10 +214,8 @@ class Client implements ClientInterface {
     DefaultApiClient apiClient,
     CallHook? callHook,
   ) {
-    final config = ConfigurationBuilder()
-        .baseUrl(host.host())
-        .callHook(callHook)
-        .build();
+    final config =
+        ConfigurationBuilder().baseUrl(host.host()).callHook(callHook).build();
     return AdoptionsApi(
       apiClient: apiClient,
       config: config,
@@ -271,7 +223,6 @@ class Client implements ClientInterface {
       schemeAuthenticators: schemes,
     );
   }
-
   static DocumentsApi _createDocumentsApi(
     Authenticator host,
     Authenticator? authenticator,
@@ -279,10 +230,8 @@ class Client implements ClientInterface {
     DefaultApiClient apiClient,
     CallHook? callHook,
   ) {
-    final config = ConfigurationBuilder()
-        .baseUrl(host.host())
-        .callHook(callHook)
-        .build();
+    final config =
+        ConfigurationBuilder().baseUrl(host.host()).callHook(callHook).build();
     return DocumentsApi(
       apiClient: apiClient,
       config: config,
@@ -290,7 +239,6 @@ class Client implements ClientInterface {
       schemeAuthenticators: schemes,
     );
   }
-
   static HealthApi _createHealthApi(
     Authenticator host,
     Authenticator? authenticator,
@@ -298,10 +246,8 @@ class Client implements ClientInterface {
     DefaultApiClient apiClient,
     CallHook? callHook,
   ) {
-    final config = ConfigurationBuilder()
-        .baseUrl(host.host())
-        .callHook(callHook)
-        .build();
+    final config =
+        ConfigurationBuilder().baseUrl(host.host()).callHook(callHook).build();
     return HealthApi(
       apiClient: apiClient,
       config: config,
@@ -309,7 +255,6 @@ class Client implements ClientInterface {
       schemeAuthenticators: schemes,
     );
   }
-
   static PetApi _createPetApi(
     Authenticator host,
     Authenticator? authenticator,
@@ -317,10 +262,8 @@ class Client implements ClientInterface {
     DefaultApiClient apiClient,
     CallHook? callHook,
   ) {
-    final config = ConfigurationBuilder()
-        .baseUrl(host.host())
-        .callHook(callHook)
-        .build();
+    final config =
+        ConfigurationBuilder().baseUrl(host.host()).callHook(callHook).build();
     return PetApi(
       apiClient: apiClient,
       config: config,
@@ -328,7 +271,6 @@ class Client implements ClientInterface {
       schemeAuthenticators: schemes,
     );
   }
-
   static ProblemsApi _createProblemsApi(
     Authenticator host,
     Authenticator? authenticator,
@@ -336,10 +278,8 @@ class Client implements ClientInterface {
     DefaultApiClient apiClient,
     CallHook? callHook,
   ) {
-    final config = ConfigurationBuilder()
-        .baseUrl(host.host())
-        .callHook(callHook)
-        .build();
+    final config =
+        ConfigurationBuilder().baseUrl(host.host()).callHook(callHook).build();
     return ProblemsApi(
       apiClient: apiClient,
       config: config,
@@ -347,7 +287,6 @@ class Client implements ClientInterface {
       schemeAuthenticators: schemes,
     );
   }
-
   static StoreApi _createStoreApi(
     Authenticator host,
     Authenticator? authenticator,
@@ -355,10 +294,8 @@ class Client implements ClientInterface {
     DefaultApiClient apiClient,
     CallHook? callHook,
   ) {
-    final config = ConfigurationBuilder()
-        .baseUrl(host.host())
-        .callHook(callHook)
-        .build();
+    final config =
+        ConfigurationBuilder().baseUrl(host.host()).callHook(callHook).build();
     return StoreApi(
       apiClient: apiClient,
       config: config,
@@ -366,7 +303,6 @@ class Client implements ClientInterface {
       schemeAuthenticators: schemes,
     );
   }
-
   static TasksApi _createTasksApi(
     Authenticator host,
     Authenticator? authenticator,
@@ -374,10 +310,8 @@ class Client implements ClientInterface {
     DefaultApiClient apiClient,
     CallHook? callHook,
   ) {
-    final config = ConfigurationBuilder()
-        .baseUrl(host.host())
-        .callHook(callHook)
-        .build();
+    final config =
+        ConfigurationBuilder().baseUrl(host.host()).callHook(callHook).build();
     return TasksApi(
       apiClient: apiClient,
       config: config,

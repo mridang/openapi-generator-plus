@@ -96,9 +96,7 @@ final class LinkHeader {
           }
         }
         if (name == 'rel' && relations.isEmpty) {
-          for (final relation in value.toString().trim().split(
-            RegExp(r'\s+'),
-          )) {
+          for (final relation in value.toString().trim().split(RegExp(r'\s+'))) {
             if (relation.isNotEmpty) {
               relations.add(relation.toLowerCase());
             }

@@ -15,7 +15,11 @@ import 'shape.dart';
 class Square extends Shape {
   final double side;
 
-  const Square({super.shapeType = 'Square', super.label, required this.side});
+  const Square({
+    super.shapeType = 'Square',
+    super.label,
+    required this.side,
+  });
 
   /// Creates a [Square] from a JSON map.
   factory Square.fromJson(Map<String, dynamic> json) {
@@ -33,8 +37,7 @@ class Square extends Shape {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['shapeType'] == null) {
       throw SerializationException(
-        "Missing required field 'shapeType' for Square",
-      );
+          "Missing required field 'shapeType' for Square");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -42,16 +45,19 @@ class Square extends Shape {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['side'] == null) {
-      throw SerializationException("Missing required field 'side' for Square");
+      throw SerializationException(
+          "Missing required field 'side' for Square");
     }
     try {
-      return Square(
-        shapeType: json['shapeType'] as String,
+    return Square(
 
-        label: json['label'] as String?,
+      shapeType: json['shapeType'] as String,
 
-        side: readDouble(json['side']),
-      );
+      label: json['label'] as String?,
+
+      side: readDouble(json['side']),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Square: $e', e);
     }
@@ -65,7 +71,9 @@ class Square extends Shape {
     json['shapeType'] = shapeType;
 
     if (label != null) {
+
       json['label'] = label;
+
     }
 
     json['side'] = side;
@@ -116,6 +124,5 @@ class Square extends Shape {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Square(shapeType: $shapeType, label: $label, side: $side)';
+  String toString() => 'Square(shapeType: $shapeType, label: $label, side: $side)';
 }

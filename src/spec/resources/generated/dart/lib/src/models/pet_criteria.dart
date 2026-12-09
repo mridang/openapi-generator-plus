@@ -15,16 +15,21 @@ class PetCriteria {
 
   final int? minAge;
 
-  const PetCriteria({this.breed, this.minAge});
+  const PetCriteria({
+    this.breed,
+    this.minAge,
+  });
 
   /// Creates a [PetCriteria] from a JSON map.
   factory PetCriteria.fromJson(Map<String, dynamic> json) {
     try {
-      return PetCriteria(
-        breed: json['breed'] as String?,
+    return PetCriteria(
 
-        minAge: readInt32OrNull(json['min_age']),
-      );
+      breed: json['breed'] as String?,
+
+      minAge: readInt32OrNull(json['min_age']),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for PetCriteria: $e', e);
     }
@@ -34,10 +39,14 @@ class PetCriteria {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (breed != null) {
+
       json['breed'] = breed;
+
     }
     if (minAge != null) {
+
       json['min_age'] = minAge;
+
     }
     return json;
   }

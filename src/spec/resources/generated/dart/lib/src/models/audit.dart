@@ -20,20 +20,23 @@ class Audit {
   /// Content media type: application/json
   final String? payload;
 
-  const Audit({this.tags, this.score, this.payload});
+  const Audit({
+    this.tags,
+    this.score,
+    this.payload,
+  });
 
   /// Creates a [Audit] from a JSON map.
   factory Audit.fromJson(Map<String, dynamic> json) {
     try {
-      return Audit(
-        tags: json['tags'] != null
-            ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
-            : null,
+    return Audit(
+      tags: json['tags'] != null ? deserializeArray(json['tags'] as List, (Object? e) => e as String) : null,
 
-        score: readInt32OrNull(json['score']),
+      score: readInt32OrNull(json['score']),
 
-        payload: json['payload'] as String?,
-      );
+      payload: json['payload'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Audit: $e', e);
     }
@@ -43,13 +46,19 @@ class Audit {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (tags != null) {
+
       json['tags'] = wireListOrNull(tags, tags);
+
     }
     if (score != null) {
+
       json['score'] = score;
+
     }
     if (payload != null) {
+
       json['payload'] = payload;
+
     }
     return json;
   }
@@ -90,11 +99,7 @@ class Audit {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    const DeepCollectionEquality().hash(tags),
-    score,
-    payload,
-  ]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(tags), score, payload]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.

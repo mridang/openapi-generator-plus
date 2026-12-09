@@ -15,16 +15,21 @@ class StateConflict {
 
   final String? message;
 
-  const StateConflict({this.code, this.message});
+  const StateConflict({
+    this.code,
+    this.message,
+  });
 
   /// Creates a [StateConflict] from a JSON map.
   factory StateConflict.fromJson(Map<String, dynamic> json) {
     try {
-      return StateConflict(
-        code: readInt32OrNull(json['code']),
+    return StateConflict(
 
-        message: json['message'] as String?,
-      );
+      code: readInt32OrNull(json['code']),
+
+      message: json['message'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for StateConflict: $e', e);
     }
@@ -34,10 +39,14 @@ class StateConflict {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
+
       json['code'] = code;
+
     }
     if (message != null) {
+
       json['message'] = message;
+
     }
     return json;
   }

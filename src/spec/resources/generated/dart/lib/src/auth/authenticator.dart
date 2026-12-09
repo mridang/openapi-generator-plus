@@ -32,9 +32,8 @@ abstract class Authenticator {
   /// null when it has none: an authenticator that sends a request (a token
   /// request) passes it on, so cancelling the call cancels that request too.
   /// The call itself stops waiting for the headers as soon as it is cancelled.
-  Future<Map<String, String>> authHeadersAsync({
-    CancellationToken? cancellationToken,
-  });
+  Future<Map<String, String>> authHeadersAsync(
+      {CancellationToken? cancellationToken});
 
   /// Returns query parameters to include for authentication.
   Map<String, String> queryParams();
@@ -68,9 +67,9 @@ class NoAuthAuthenticator implements Authenticator {
   Map<String, String> authHeaders() => const {};
 
   @override
-  Future<Map<String, String>> authHeadersAsync({
-    CancellationToken? cancellationToken,
-  }) async => const {};
+  Future<Map<String, String>> authHeadersAsync(
+          {CancellationToken? cancellationToken}) async =>
+      const {};
 
   @override
   Map<String, String> queryParams() => const {};

@@ -30,8 +30,7 @@ class Model2faSettingsValueValue {
   /// the multi-instance constructors the other SDKs expose (e.g. Java's
   /// `List<Object>` form) so a co-satisfying value can be built in code, not
   /// only decoded.
-  factory Model2faSettingsValueValue.ofValues(List<Object?> values) =
-      Model2faSettingsValueValue._;
+  factory Model2faSettingsValueValue.ofValues(List<Object?> values) = Model2faSettingsValueValue._;
 
   /// Returns the first decoded variant, for single-variant callers. Use
   /// [matchedInstances] or [valueOf] to reach every retained variant.
@@ -121,9 +120,7 @@ class Model2faSettingsValueValue {
       /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
          matched the wire shape — surface a SerializationException rather than
          a silently-empty union. */
-      throw SerializationException(
-        'Data does not match any anyOf schemas for Model2faSettingsValueValue',
-      );
+      throw SerializationException('Data does not match any anyOf schemas for Model2faSettingsValueValue');
     }
     return Model2faSettingsValueValue._(decoded);
   }

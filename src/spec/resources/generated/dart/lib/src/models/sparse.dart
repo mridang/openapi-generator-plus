@@ -17,8 +17,7 @@ class Sparse {
 
   /// Additional properties not defined in the schema. Reading them returns a
   /// copy, so changing it leaves this model unchanged.
-  Map<String, String?> get additionalProperties =>
-      Map.of(_additionalProperties);
+  Map<String, String?> get additionalProperties => Map.of(_additionalProperties);
 
   final Map<String, String?> _additionalProperties;
 
@@ -29,7 +28,9 @@ class Sparse {
 
   /// Creates a [Sparse] from a JSON map.
   factory Sparse.fromJson(Map<String, dynamic> json) {
-    final knownKeys = <String>{'label'};
+    final knownKeys = <String>{
+      'label',
+    };
     final additionalPropertyEntries = <String, dynamic>{};
     for (final entry in json.entries) {
       if (!knownKeys.contains(entry.key)) {
@@ -39,16 +40,14 @@ class Sparse {
     /* A typed extra is decoded like an element of a map of the same type, so a
      * wrong JSON type fails with a SerializationException and a null is
      * rejected unless the value schema is nullable. */
-    final additionalProperties = deserializeMap(
-      additionalPropertyEntries,
-      (Object? e) => deserializeNullable(e, (Object? e) => e as String),
-    );
+    final additionalProperties = deserializeMap(additionalPropertyEntries, (Object? e) => deserializeNullable(e, (Object? e) => e as String));
     try {
-      return Sparse(
-        label: json['label'] as String?,
+    return Sparse(
 
-        additionalProperties: additionalProperties,
-      );
+      label: json['label'] as String?,
+
+      additionalProperties: additionalProperties,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Sparse: $e', e);
     }
@@ -58,7 +57,9 @@ class Sparse {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (label != null) {
+
       json['label'] = label;
+
     }
     /* A declared property is authoritative: an additionalProperties entry
      * whose key equals a declared wire name is dropped, so no key is written
@@ -94,10 +95,7 @@ class Sparse {
     if (identical(this, other)) return true;
     return other is Sparse &&
         label == other.label &&
-        const DeepCollectionEquality().equals(
-          additionalProperties,
-          other.additionalProperties,
-        );
+        const DeepCollectionEquality().equals(additionalProperties, other.additionalProperties);
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -106,16 +104,12 @@ class Sparse {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    label,
-    const DeepCollectionEquality().hash(additionalProperties),
-  ]);
+  int get hashCode => Object.hashAll([label, const DeepCollectionEquality().hash(additionalProperties)]);
 
   /// Dumps every field and the additionalProperties map; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Sparse(label: $label, additionalProperties: $additionalProperties)';
+  String toString() => 'Sparse(label: $label, additionalProperties: $additionalProperties)';
 }

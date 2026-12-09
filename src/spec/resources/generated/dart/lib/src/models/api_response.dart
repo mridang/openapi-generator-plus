@@ -17,18 +17,24 @@ class ApiResponse {
 
   final String? message;
 
-  const ApiResponse({this.code, this.type, this.message});
+  const ApiResponse({
+    this.code,
+    this.type,
+    this.message,
+  });
 
   /// Creates a [ApiResponse] from a JSON map.
   factory ApiResponse.fromJson(Map<String, dynamic> json) {
     try {
-      return ApiResponse(
-        code: readInt32OrNull(json['code']),
+    return ApiResponse(
 
-        type: json['type'] as String?,
+      code: readInt32OrNull(json['code']),
 
-        message: json['message'] as String?,
-      );
+      type: json['type'] as String?,
+
+      message: json['message'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for ApiResponse: $e', e);
     }
@@ -38,13 +44,19 @@ class ApiResponse {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
+
       json['code'] = code;
+
     }
     if (type != null) {
+
       json['type'] = type;
+
     }
     if (message != null) {
+
       json['message'] = message;
+
     }
     return json;
   }
@@ -92,6 +104,5 @@ class ApiResponse {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'ApiResponse(code: $code, type: $type, message: $message)';
+  String toString() => 'ApiResponse(code: $code, type: $type, message: $message)';
 }

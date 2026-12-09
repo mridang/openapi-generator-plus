@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../../cancellation_token.dart';
+import '../../object_serializer.dart';
 
 import '../../models/pet_criteria.dart';
 

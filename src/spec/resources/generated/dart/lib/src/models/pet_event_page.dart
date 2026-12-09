@@ -17,21 +17,20 @@ class PetEventPage {
 
   final String? upto;
 
-  const PetEventPage({this.events, this.upto});
+  const PetEventPage({
+    this.events,
+    this.upto,
+  });
 
   /// Creates a [PetEventPage] from a JSON map.
   factory PetEventPage.fromJson(Map<String, dynamic> json) {
     try {
-      return PetEventPage(
-        events: json['events'] != null
-            ? deserializeArray(
-                json['events'] as List,
-                (Object? e) => e as String,
-              )
-            : null,
+    return PetEventPage(
+      events: json['events'] != null ? deserializeArray(json['events'] as List, (Object? e) => e as String) : null,
 
-        upto: json['upto'] as String?,
-      );
+      upto: json['upto'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for PetEventPage: $e', e);
     }
@@ -41,10 +40,14 @@ class PetEventPage {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (events != null) {
+
       json['events'] = wireListOrNull(events, events);
+
     }
     if (upto != null) {
+
       json['upto'] = upto;
+
     }
     return json;
   }
@@ -82,8 +85,7 @@ class PetEventPage {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode =>
-      Object.hashAll([const DeepCollectionEquality().hash(events), upto]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(events), upto]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.

@@ -74,7 +74,7 @@ public final class DartModelDescriptor {
             .reservedEnumMembers(Set.of("value"))
             // A numeric member is lowerCamelCase like every Dart enum member; NUMBER_1 fails the
             // analyzer's constant_identifier_names.
-            .casesNumericMembers(true)
+            .numericMemberPrefix("number")
             // format: decimal is the exact Decimal of package:decimal (#157). format: date is a DateTime
             // serialized date-only: Dart has no civil-date type. UUIDs are UuidValue from package:uuid,
             // which validates on construction. Binary is Uint8List, which IS-A List<int>.

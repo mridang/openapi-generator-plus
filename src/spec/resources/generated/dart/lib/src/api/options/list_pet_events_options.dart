@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import '../../cancellation_token.dart';
+import '../../object_serializer.dart';
 
 /// Options for the listPetEvents operation.
 class ListPetEventsOptions {
@@ -44,11 +47,11 @@ class ListPetEventsOptions {
   /// each page with
   /// its own cursor.
   ListPetEventsOptions withCursor(String cursor) => ListPetEventsOptions(
-    since: cursor,
-    timeout: timeout,
-    headers: headers,
-    maxRetries: maxRetries,
-    rawQuery: rawQuery,
-    cancellationToken: cancellationToken,
-  );
+        since: cursor,
+        timeout: timeout,
+        headers: headers,
+        maxRetries: maxRetries,
+        rawQuery: rawQuery,
+        cancellationToken: cancellationToken,
+      );
 }

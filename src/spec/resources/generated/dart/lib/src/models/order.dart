@@ -14,12 +14,11 @@ import '../object_serializer.dart';
 enum OrderStatusEnum {
   /// Represents the value 'placed'.
   placed('placed'),
-
   /// Represents the value 'approved'.
   approved('approved'),
-
   /// Represents the value 'delivered'.
-  delivered('delivered');
+  delivered('delivered'),
+  ;
 
   final String value;
   const OrderStatusEnum(this.value);
@@ -28,8 +27,7 @@ enum OrderStatusEnum {
   static OrderStatusEnum fromJson(String value) {
     return OrderStatusEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown OrderStatusEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown OrderStatusEnum value: $value'),
     );
   }
 
@@ -80,32 +78,26 @@ class Order {
   /// Creates a [Order] from a JSON map.
   factory Order.fromJson(Map<String, dynamic> json) {
     try {
-      return Order(
-        id: readInt64OrNull(json['id']),
+    return Order(
 
-        petId: readInt64OrNull(json['petId']),
+      id: readInt64OrNull(json['id']),
 
-        quantity: readInt32OrNull(json['quantity']),
+      petId: readInt64OrNull(json['petId']),
 
-        trackingId: json['trackingId'] != null
-            ? UuidValue.fromString(json['trackingId'] as String)
-            : null,
+      quantity: readInt32OrNull(json['quantity']),
 
-        shipDate: json['shipDate'] != null
-            ? parseDateTime(json['shipDate'] as String)
-            : null,
+      trackingId: json['trackingId'] != null ? UuidValue.fromString(json['trackingId'] as String) : null,
 
-        /* Cross-cutting `default-applies-only-when-absent`: apply the enum
+      shipDate: json['shipDate'] != null ? parseDateTime(json['shipDate'] as String) : null,
+
+      /* Cross-cutting `default-applies-only-when-absent`: apply the enum
          default solely when the key is OMITTED; an explicit `null` is
          preserved as null per the JSON-Schema contract. */
-        status: json.containsKey('status')
-            ? (json['status'] != null
-                  ? OrderStatusEnum.fromJson(json['status'] as String)
-                  : null)
-            : OrderStatusEnum.placed,
+      status: json.containsKey('status') ? (json['status'] != null ? OrderStatusEnum.fromJson(json['status'] as String) : null) : OrderStatusEnum.placed,
 
-        complete: json['complete'] as bool?,
-      );
+      complete: json['complete'] as bool?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Order: $e', e);
     }
@@ -115,25 +107,35 @@ class Order {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (id != null) {
+
       json['id'] = id;
+
     }
     if (petId != null) {
+
       json['petId'] = petId;
+
     }
     if (quantity != null) {
+
       json['quantity'] = quantity;
+
     }
     if (trackingId != null) {
       json['trackingId'] = trackingId?.toString();
+
     }
     if (shipDate != null) {
       json['shipDate'] = formatDateTimeOffset(shipDate!);
+
     }
     if (status != null) {
       json['status'] = status?.toJson();
     }
     if (complete != null) {
+
       json['complete'] = complete;
+
     }
     return json;
   }
@@ -186,21 +188,12 @@ class Order {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    id,
-    petId,
-    quantity,
-    trackingId,
-    shipDate,
-    status,
-    complete,
-  ]);
+  int get hashCode => Object.hashAll([id, petId, quantity, trackingId, shipDate, status, complete]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Order(id: $id, petId: $petId, quantity: $quantity, trackingId: $trackingId, shipDate: $shipDate, status: $status, complete: $complete)';
+  String toString() => 'Order(id: $id, petId: $petId, quantity: $quantity, trackingId: $trackingId, shipDate: $shipDate, status: $status, complete: $complete)';
 }

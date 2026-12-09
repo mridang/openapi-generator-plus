@@ -70,10 +70,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   /// Ceiling applied to a parsed discovery `max-age` (one year, the same in
   /// every SDK), so a huge value cannot overflow the expiry arithmetic.
   static const int _maxDiscoveryMaxAgeSeconds = 31536000;
-  static final RegExp _maxAgePattern = RegExp(
-    r'max-age=(\d+)',
-    caseSensitive: false,
-  );
+  static final RegExp _maxAgePattern =
+      RegExp(r'max-age=(\d+)', caseSensitive: false);
 
   /// Creates a new OpenID Connect authenticator.
   ///
@@ -92,27 +90,15 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     String? redirectUriVariable,
     List<String> scopes = const [],
     Map<String, String>? environment,
-  }) : _host = host,
-       _openIdConnectUrl = openIdConnectUrl,
-       _clientId = requireCredential(
-         clientId,
-         clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID',
-         'clientId',
-         environment,
-       ),
-       _clientSecret = requireCredential(
-         clientSecret,
-         clientSecretVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET',
-         'clientSecret',
-         environment,
-       ),
-       _redirectUri = requireCredential(
-         redirectUri,
-         redirectUriVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI',
-         'redirectUri',
-         environment,
-       ),
-       _scopes = ['openid', ...scopes.where((s) => s != 'openid')];
+  })  : _host = host,
+        _openIdConnectUrl = openIdConnectUrl,
+        _clientId = requireCredential(clientId,
+            clientIdVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_ID', 'clientId', environment),
+        _clientSecret = requireCredential(clientSecret,
+            clientSecretVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_CLIENT_SECRET', 'clientSecret', environment),
+        _redirectUri = requireCredential(redirectUri,
+            redirectUriVariable ?? 'SWAGGER_PETSTORE_OPEN_API_3_0_REDIRECT_URI', 'redirectUri', environment),
+        _scopes = ['openid', ...scopes.where((s) => s != 'openid')];
 
   @override
   String host() => _host;
@@ -143,10 +129,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     final nonce = _pendingNonce;
     _pendingNonce = null;
     final issuer = _discoveredIssuer;
-    await delegate.exchangeCode(
-      code,
-      idTokenCheck: (idToken) => _validateIdToken(idToken, nonce, issuer),
-    );
+    await delegate.exchangeCode(code,
+        idTokenCheck: (idToken) => _validateIdToken(idToken, nonce, issuer));
   }
 
   /// Validates the claims of the id_token of a code exchange (OpenID Connect
@@ -161,24 +145,20 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     final claims = _decodeIdToken(idToken);
     if (nonce != null && claims['nonce'] != nonce) {
       throw OAuth2TokenException(
-        'The id_token nonce does not match the authorization request',
-      );
+          'The id_token nonce does not match the authorization request');
     }
     final iss = claims['iss'];
     if (issuer == null || iss is! String || iss != issuer) {
       throw OAuth2TokenException(
-        'The id_token issuer does not match the discovered issuer',
-      );
+          'The id_token issuer does not match the discovered issuer');
     }
     final aud = claims['aud'];
     final audienceMatches = aud is String
         ? aud == _clientId
-        : aud is List &&
-              aud.any((entry) => entry is String && entry == _clientId);
+        : aud is List && aud.any((entry) => entry is String && entry == _clientId);
     if (!audienceMatches) {
       throw OAuth2TokenException(
-        'The id_token audience does not contain the client id',
-      );
+          'The id_token audience does not contain the client id');
     }
     final exp = claims['exp'];
     if (exp is! num) {
@@ -198,8 +178,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     }
     try {
       final decoded = jsonDecode(
-        utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))),
-      );
+          utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
       if (decoded is Map<String, dynamic>) {
         return decoded;
       }
@@ -212,9 +191,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   /// A fresh nonce: 32 random bytes as unpadded base64url, 43 characters.
   static String _newNonce() {
     final random = Random.secure();
-    final bytes = Uint8List.fromList(
-      List<int>.generate(32, (_) => random.nextInt(256)),
-    );
+    final bytes =
+        Uint8List.fromList(List<int>.generate(32, (_) => random.nextInt(256)));
     return base64Url.encode(bytes).replaceAll('=', '');
   }
 
@@ -230,20 +208,17 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     /* The delegate is resolved by a network discovery call, so there is no
      * synchronous way to get a token; fail instead of sending an empty map. */
     throw StateError(
-      'OAuth2 authenticators require async token exchange; use authHeadersAsync() instead.',
-    );
+        'OAuth2 authenticators require async token exchange; use authHeadersAsync() instead.');
   }
 
   /// Asynchronously retrieves auth headers with a valid access token.
   @override
-  Future<Map<String, String>> authHeadersAsync({
-    CancellationToken? cancellationToken,
-  }) async {
+  Future<Map<String, String>> authHeadersAsync(
+      {CancellationToken? cancellationToken}) async {
     /* The discovery request is shared by every caller, so a cancelled call
      * stops waiting for it without stopping it for the others. */
-    final delegate = await raceCancellation(_resolveDelegate(), [
-      cancellationToken,
-    ]);
+    final delegate =
+        await raceCancellation(_resolveDelegate(), [cancellationToken]);
     return delegate.authHeadersAsync(cancellationToken: cancellationToken);
   }
 
@@ -268,6 +243,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   }
 
   Future<OAuth2AuthorizationCodeAuthenticator> _discover() async {
+
     final client = _apiClient;
     if (client == null) {
       throw StateError(
@@ -307,9 +283,7 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
       );
     }
     if (decoded is! Map<String, dynamic>) {
-      throw SerializationException(
-        'OIDC discovery document is not a JSON object',
-      );
+      throw SerializationException('OIDC discovery document is not a JSON object');
     }
     final authorizationEndpoint = decoded['authorization_endpoint'];
     final tokenEndpoint = decoded['token_endpoint'];
@@ -338,10 +312,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
     const wellKnown = '/.well-known/openid-configuration';
     final issuer = decoded['issuer'];
     if (issuer is String && _openIdConnectUrl.endsWith(wellKnown)) {
-      final expected = _openIdConnectUrl.substring(
-        0,
-        _openIdConnectUrl.length - wellKnown.length,
-      );
+      final expected = _openIdConnectUrl
+          .substring(0, _openIdConnectUrl.length - wellKnown.length);
       if (_stripTrailingSlash(issuer) != _stripTrailingSlash(expected)) {
         throw SerializationException(
           'OIDC discovery document issuer does not match the discovery URL',
@@ -363,9 +335,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
       );
     }
 
-    final expiry = _clock.now().add(
-      Duration(seconds: _parseMaxAge(response.headers)),
-    );
+    final expiry = _clock.now()
+        .add(Duration(seconds: _parseMaxAge(response.headers)));
     _discoveredIssuer = issuer is String ? issuer : null;
 
     /* A re-fetched document that names the same endpoints keeps the existing
@@ -426,9 +397,8 @@ class OpenIdConnectAuthenticator extends BaseAuthenticator
   /// contain a `max-age` directive, and clamps a parsed value to one year.
   static int _parseMaxAge(ResponseHeaders headers) {
     final cacheControl = headers.value('cache-control');
-    final match = cacheControl == null
-        ? null
-        : _maxAgePattern.firstMatch(cacheControl);
+    final match =
+        cacheControl == null ? null : _maxAgePattern.firstMatch(cacheControl);
     if (match == null) {
       return _defaultDiscoveryMaxAgeSeconds;
     }

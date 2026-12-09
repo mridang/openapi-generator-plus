@@ -824,8 +824,6 @@ class PetApi :
             // value must fail closed here to prevent request-header injection,
             // rather than being interpolated raw into the Cookie header.
             val cookieName = "api_key"
-
-            @Suppress("ktlint:standard:max-line-length")
             val cookieValue = ValueSerializer.serializeStyled("api_key", options!!.apiKey, "cookie", "String", null, "form", true) as String
             require(isValidCookieName(cookieName)) {
                 "Cookie name '$cookieName' contains characters forbidden by RFC 6265"
@@ -1367,7 +1365,6 @@ class PetApi :
      * @deprecated This operation is deprecated.
      */
     @Deprecated("This operation is deprecated.")
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun getPetById(
         petId: Long,
         server: GetPetByIdServer?,
@@ -1612,7 +1609,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun getPetPassport(
         petId: Long,
         options: GetPetPassportOptions?,
@@ -1823,8 +1819,6 @@ class PetApi :
             // value must fail closed here to prevent request-header injection,
             // rather than being interpolated raw into the Cookie header.
             val cookieName = "session"
-
-            @Suppress("ktlint:standard:max-line-length")
             val cookieValue = ValueSerializer.serializeStyled("session", options.session, "cookie", "String", null, "form", true) as String
             require(isValidCookieName(cookieName)) {
                 "Cookie name '$cookieName' contains characters forbidden by RFC 6265"
@@ -3088,8 +3082,6 @@ class PetApi :
         val callTimeout: Long? = options?.timeout
         val callHeaders: Map<String, String>? = options?.headers
         val callMaxRetries: Int? = options?.maxRetries
-
-        @Suppress("ktlint:standard:max-line-length")
         val callRawQuery: String? = options?.rawQuery
         requireNotNull(petId) {
             "Missing the required parameter 'petId' when calling PetApi.recordPetCatalogEntry"
@@ -3408,7 +3400,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetAvatar(
         petId: Long,
         setPetAvatarRequest: SetPetAvatarRequest,
@@ -3473,7 +3464,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetAvatarJpeg(
         petId: Long,
         body: BodySource,
@@ -3538,7 +3528,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetAvatarPng(
         petId: Long,
         body: BodySource,
@@ -3667,7 +3656,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun setPetPreferences(
         petId: Long,
         options: SetPetPreferencesOptions,
@@ -3923,7 +3911,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun uploadPetDocument(
         petId: Long,
         options: UploadPetDocumentOptions,
@@ -4015,7 +4002,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun uploadPetDocumentOctet(
         petId: Long,
         body: BodySource,
@@ -4090,7 +4076,6 @@ class PetApi :
      * @throws ApiException if fails to make API call
      * @throws com.example.petstore.errors.NotFoundException on HTTP 404
      */
-    @Suppress("ktlint:standard:max-line-length")
     override suspend fun uploadPetScan(
         petId: Long,
         body: BodySource,

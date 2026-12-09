@@ -15,7 +15,10 @@ class Packet {
 
   final double? weightKg;
 
-  const Packet({this.kind = 'packet', this.weightKg});
+  const Packet({
+    this.kind = 'packet',
+    this.weightKg,
+  });
 
   /// Creates a [Packet] from a JSON map.
   factory Packet.fromJson(Map<String, dynamic> json) {
@@ -32,14 +35,17 @@ class Packet {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['kind'] == null) {
-      throw SerializationException("Missing required field 'kind' for Packet");
+      throw SerializationException(
+          "Missing required field 'kind' for Packet");
     }
     try {
-      return Packet(
-        kind: json['kind'] as String,
+    return Packet(
 
-        weightKg: readDoubleOrNull(json['weightKg']),
-      );
+      kind: json['kind'] as String,
+
+      weightKg: readDoubleOrNull(json['weightKg']),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Packet: $e', e);
     }
@@ -52,7 +58,9 @@ class Packet {
     json['kind'] = kind;
 
     if (weightKg != null) {
+
       json['weightKg'] = weightKg;
+
     }
     return json;
   }
@@ -62,7 +70,10 @@ class Packet {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Packet copyWith({String? kind, Object? weightKg = copyUnset}) {
+  Packet copyWith({
+    String? kind,
+    Object? weightKg = copyUnset,
+  }) {
     return Packet(
       kind: kind ?? this.kind,
       weightKg: copyField<double>(weightKg, this.weightKg),
@@ -76,7 +87,9 @@ class Packet {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is Packet && kind == other.kind && weightKg == other.weightKg;
+    return other is Packet &&
+        kind == other.kind &&
+        weightKg == other.weightKg;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

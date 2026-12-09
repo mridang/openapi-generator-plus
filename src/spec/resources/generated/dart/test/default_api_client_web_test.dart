@@ -23,28 +23,18 @@ const String mockUrl = String.fromEnvironment('CHASM_HTTP_URL');
 
 void main() {
   group('DefaultApiClient on the web', () {
-    test(
-      'the web client sends a configured default header to the mock server',
-      () async {
-        final transport = TransportOptionsBuilder()
-            .defaultHeader('X-Custom', 'custom-value')
-            .build();
-        final client = DefaultApiClient(transportOptions: transport);
-        try {
-          final resp = await client.sendRequest(
-            'GET',
-            '$mockUrl/test/echo',
-            {},
-            null,
-          );
-          expect(resp.statusCode, equals(200));
-          final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
-          final headers = parsed['headers'] as Map<String, dynamic>;
-          expect(headers['x-custom'], equals('custom-value'));
-        } finally {
-          client.close();
-        }
-      },
-    );
+    test('the web client sends a configured default header to the mock server', () async {
+      final transport = TransportOptionsBuilder().defaultHeader('X-Custom', 'custom-value').build();
+      final client = DefaultApiClient(transportOptions: transport);
+      try {
+        final resp = await client.sendRequest('GET', '$mockUrl/test/echo', {}, null);
+        expect(resp.statusCode, equals(200));
+        final parsed = jsonDecode(resp.body) as Map<String, dynamic>;
+        final headers = parsed['headers'] as Map<String, dynamic>;
+        expect(headers['x-custom'], equals('custom-value'));
+      } finally {
+        client.close();
+      }
+    });
   });
 }

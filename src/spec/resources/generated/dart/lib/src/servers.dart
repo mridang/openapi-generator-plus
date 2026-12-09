@@ -46,13 +46,11 @@ const server0 = ServerConfiguration(
 /// A line that closes */ early, and one that holds """ triple quotes.
 const server1 = ServerConfiguration(
   urlTemplate: 'https://{environment}.example.com/api/{version}',
-  description:
-      'Main API server with variables\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds """ triple quotes.',
+  description: 'Main API server with variables\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds """ triple quotes.',
   variables: {
     'environment': ServerVariable(
       defaultValue: 'api',
-      description:
-          'API environment\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds """ triple quotes.',
+      description: 'API environment\n# A line that starts with a hash mark, which a comment reads as a marker.\nA line that closes */ early, and one that holds """ triple quotes.',
       enumValues: ['api', 'staging', 'sandbox'],
     ),
     'version': ServerVariable(
@@ -84,7 +82,11 @@ const server2 = ServerConfiguration(
 ///
 /// The servers and this list are compile-time constants, so none of them can
 /// be modified by a caller.
-const allServers = <ServerConfiguration>[server0, server1, server2];
+const allServers = <ServerConfiguration>[
+  server0,
+  server1,
+  server2,
+];
 
 /// The server the specification gives the name [name] (OpenAPI 3.2 `name`).
 ///

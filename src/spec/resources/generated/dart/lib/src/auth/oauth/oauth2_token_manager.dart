@@ -142,13 +142,8 @@ class OAuth2TokenManager {
       }
     }
 
-    final refresh = _doRefresh(
-      tokenUrl,
-      params,
-      extraHeaders,
-      refreshUrl ?? tokenUrl,
-      cancellationToken,
-    );
+    final refresh = _doRefresh(tokenUrl, params, extraHeaders,
+        refreshUrl ?? tokenUrl, cancellationToken);
     _inflightRefresh = refresh;
     try {
       return await refresh;
@@ -181,11 +176,7 @@ class OAuth2TokenManager {
       }
       try {
         await _fetchToken(
-          refreshUrl,
-          refreshParams,
-          extraHeaders,
-          cancellationToken,
-        );
+            refreshUrl, refreshParams, extraHeaders, cancellationToken);
         if (_accessToken.isNotEmpty) {
           return _accessToken;
         }
@@ -201,8 +192,7 @@ class OAuth2TokenManager {
 
     if (params['grant_type'] == 'refresh_token' && _refreshToken.isEmpty) {
       throw StateError(
-        'No refresh token is held; exchange an authorization code again.',
-      );
+          'No refresh token is held; exchange an authorization code again.');
     }
     await _fetchToken(tokenUrl, params, extraHeaders, cancellationToken);
     return _accessToken;
@@ -294,12 +284,8 @@ class OAuth2TokenManager {
     Map<String, String> extraHeaders = const {},
     CancellationToken? cancellationToken,
   ]) async {
-    final response = await _postForm(
-      tokenUrl,
-      params,
-      extraHeaders,
-      cancellationToken,
-    );
+    final response =
+        await _postForm(tokenUrl, params, extraHeaders, cancellationToken);
     _applyTokenResponse(response.body);
   }
 
@@ -321,10 +307,8 @@ class OAuth2TokenManager {
     }
 
     final body = _canonicalEntries(params)
-        .map(
-          (e) =>
-              '${encodeRfc3986QueryComponent(e.key, spaceToPlus: true)}=${encodeRfc3986QueryComponent(e.value, spaceToPlus: true)}',
-        )
+        .map((e) =>
+            '${encodeRfc3986QueryComponent(e.key, spaceToPlus: true)}=${encodeRfc3986QueryComponent(e.value, spaceToPlus: true)}')
         .join('&');
 
     final bodyBytes = Uint8List.fromList(utf8.encode(body));
@@ -417,8 +401,7 @@ class OAuth2TokenManager {
       final expiresIn = _parseExpiresIn(parsed['expires_in']);
       if (expiresIn > 0) {
         _tokenExpiry = _clock.now().add(
-          Duration(seconds: expiresIn) - _marginFor(expiresIn),
-        );
+            Duration(seconds: expiresIn) - _marginFor(expiresIn));
       } else {
         _tokenExpiry = _clock.now();
       }
@@ -445,8 +428,7 @@ class OAuth2TokenManager {
   ];
 
   static List<MapEntry<String, String>> _canonicalEntries(
-    Map<String, String> params,
-  ) {
+      Map<String, String> params) {
     int rank(String key) {
       final index = _leadingParams.indexOf(key);
       return index >= 0 ? index : _leadingParams.length;

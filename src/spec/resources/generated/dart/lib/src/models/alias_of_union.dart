@@ -13,12 +13,18 @@ import '../object_serializer.dart';
 class AliasOfUnion {
   final String? text;
 
-  const AliasOfUnion({this.text});
+  const AliasOfUnion({
+    this.text,
+  });
 
   /// Creates a [AliasOfUnion] from a JSON map.
   factory AliasOfUnion.fromJson(Map<String, dynamic> json) {
     try {
-      return AliasOfUnion(text: json['text'] as String?);
+    return AliasOfUnion(
+
+      text: json['text'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for AliasOfUnion: $e', e);
     }
@@ -28,7 +34,9 @@ class AliasOfUnion {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (text != null) {
+
       json['text'] = text;
+
     }
     return json;
   }
@@ -38,8 +46,12 @@ class AliasOfUnion {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  AliasOfUnion copyWith({Object? text = copyUnset}) {
-    return AliasOfUnion(text: copyField<String>(text, this.text));
+  AliasOfUnion copyWith({
+    Object? text = copyUnset,
+  }) {
+    return AliasOfUnion(
+      text: copyField<String>(text, this.text),
+    );
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -49,7 +61,8 @@ class AliasOfUnion {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is AliasOfUnion && text == other.text;
+    return other is AliasOfUnion &&
+        text == other.text;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

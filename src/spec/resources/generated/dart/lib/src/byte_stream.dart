@@ -35,7 +35,7 @@ final class ByteStream extends Stream<List<int>> {
     required this.statusCode,
     required this.headers,
     required Stream<List<int>> source,
-  }) : _source = source {
+  })  : _source = source {
     _controller = StreamController<List<int>>(
       onListen: _start,
       onPause: () => _subscription?.pause(),

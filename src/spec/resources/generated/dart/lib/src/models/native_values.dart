@@ -61,48 +61,30 @@ class NativeValues {
   /// Creates a [NativeValues] from a JSON map.
   factory NativeValues.fromJson(Map<String, dynamic> json) {
     try {
-      return NativeValues(
-        address4: json['address4'] != null
-            ? parseIpv4Address(json['address4'] as String)
-            : null,
+    return NativeValues(
 
-        address6: json['address6'] != null
-            ? parseIpv6Address(json['address6'] as String)
-            : null,
+      address4: json['address4'] != null ? parseIpv4Address(json['address4'] as String) : null,
 
-        addresses: json['addresses'] != null
-            ? deserializeArray(
-                json['addresses'] as List,
-                (e) => parseIpv6Address(e as String),
-              )
-            : null,
+      address6: json['address6'] != null ? parseIpv6Address(json['address6'] as String) : null,
 
-        homepage: json['homepage'] != null
-            ? parseUri(json['homepage'] as String)
-            : null,
+      addresses: json['addresses'] != null ? deserializeArray(json['addresses'] as List, (e) => parseIpv6Address(e as String)) : null,
 
-        amount: readDecimalOrNull(json, 'amount'),
+      homepage: json['homepage'] != null ? parseUri(json['homepage'] as String) : null,
 
-        amounts: json['amounts'] != null
-            ? deserializeArray(
-                json['amounts'] as List,
-                (Object? e) => readDecimalValue(e),
-              )
-            : null,
-        ledger: parseDecimalStringOrNull(json['ledger']),
+      amount: readDecimalOrNull(json, 'amount'),
 
-        wait: json['wait'] != null
-            ? parseProtobufDuration(json['wait'] as String)
-            : null,
+      amounts: json['amounts'] != null ? deserializeArray(json['amounts'] as List, (Object? e) => readDecimalValue(e)) : null,
+      ledger: parseDecimalStringOrNull(json['ledger']),
 
-        since: json['since'] != null
-            ? DateTime.parse(json['since'] as String)
-            : null,
+      wait: json['wait'] != null ? parseProtobufDuration(json['wait'] as String) : null,
 
-        host: json['host'] as String?,
+      since: json['since'] != null ? DateTime.parse(json['since'] as String) : null,
 
-        contact: json['contact'] as String?,
-      );
+      host: json['host'] as String?,
+
+      contact: json['contact'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for NativeValues: $e', e);
     }
@@ -112,37 +94,56 @@ class NativeValues {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (address4 != null) {
+
       json['address4'] = address4;
+
     }
     if (address6 != null) {
+
       json['address6'] = address6;
+
     }
     if (addresses != null) {
+
       json['addresses'] = wireListOrNull(addresses, addresses);
+
     }
     if (homepage != null) {
+
       json['homepage'] = homepage;
+
     }
     if (amount != null) {
+
       json['amount'] = amount;
+
     }
     if (amounts != null) {
+
       json['amounts'] = wireListOrNull(amounts, amounts);
+
     }
     if (ledger != null) {
       json['ledger'] = ledger == null ? null : decimalText(ledger!);
+
     }
     if (wait != null) {
       json['wait'] = formatProtobufDuration(wait!);
+
     }
     if (since != null) {
       json['since'] = since!.toIso8601String().substring(0, 10);
+
     }
     if (host != null) {
+
       json['host'] = host;
+
     }
     if (contact != null) {
+
       json['contact'] = contact;
+
     }
     return json;
   }
@@ -207,25 +208,12 @@ class NativeValues {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    address4,
-    address6,
-    const DeepCollectionEquality().hash(addresses),
-    homepage,
-    amount,
-    const DeepCollectionEquality().hash(amounts),
-    ledger,
-    wait,
-    since,
-    host,
-    contact,
-  ]);
+  int get hashCode => Object.hashAll([address4, address6, const DeepCollectionEquality().hash(addresses), homepage, amount, const DeepCollectionEquality().hash(amounts), ledger, wait, since, host, contact]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'NativeValues(address4: $address4, address6: $address6, addresses: $addresses, homepage: $homepage, amount: $amount, amounts: $amounts, ledger: $ledger, wait: $wait, since: $since, host: $host, contact: $contact)';
+  String toString() => 'NativeValues(address4: $address4, address6: $address6, addresses: $addresses, homepage: $homepage, amount: $amount, amounts: $amounts, ledger: $ledger, wait: $wait, since: $since, host: $host, contact: $contact)';
 }

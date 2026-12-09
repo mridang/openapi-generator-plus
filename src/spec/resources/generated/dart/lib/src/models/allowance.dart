@@ -19,12 +19,11 @@ import 'reference.dart';
 enum AllowanceGradeEnum {
   /// Represents the value 1.
   number1(1),
-
   /// Represents the value 2.
   number2(2),
-
   /// Represents the value 3.
-  number3(3);
+  number3(3),
+  ;
 
   final int value;
   const AllowanceGradeEnum(this.value);
@@ -33,8 +32,7 @@ enum AllowanceGradeEnum {
   static AllowanceGradeEnum fromJson(int value) {
     return AllowanceGradeEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AllowanceGradeEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown AllowanceGradeEnum value: $value'),
     );
   }
 
@@ -47,13 +45,12 @@ enum AllowanceGradeEnum {
 /// Typed enum for Allowance.offset.
 enum AllowanceOffsetEnum {
   /// Represents the value -1.
-  numberminus1(-1),
-
+  numberminus_1(-1),
   /// Represents the value 0.
   number0(0),
-
   /// Represents the value 1.
-  number1(1);
+  number1(1),
+  ;
 
   final int value;
   const AllowanceOffsetEnum(this.value);
@@ -62,8 +59,7 @@ enum AllowanceOffsetEnum {
   static AllowanceOffsetEnum fromJson(int value) {
     return AllowanceOffsetEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AllowanceOffsetEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown AllowanceOffsetEnum value: $value'),
     );
   }
 
@@ -76,13 +72,12 @@ enum AllowanceOffsetEnum {
 /// Typed enum for Allowance.weight.
 enum AllowanceWeightEnum {
   /// Represents the value 0.5.
-  number0dot5(0.5),
-
+  number0_dot_5(0.5),
   /// Represents the value 1.0.
-  number1dot0(1.0),
-
+  number1_dot_0(1.0),
   /// Represents the value 2.5.
-  number2dot5(2.5);
+  number2_dot_5(2.5),
+  ;
 
   final double value;
   const AllowanceWeightEnum(this.value);
@@ -91,8 +86,7 @@ enum AllowanceWeightEnum {
   static AllowanceWeightEnum fromJson(double value) {
     return AllowanceWeightEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AllowanceWeightEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown AllowanceWeightEnum value: $value'),
     );
   }
 
@@ -105,7 +99,8 @@ enum AllowanceWeightEnum {
 /// Typed enum for Allowance.confirmed.
 enum AllowanceConfirmedEnum {
   /// Represents the value true.
-  true_(true);
+  true_(true),
+  ;
 
   final bool value;
   const AllowanceConfirmedEnum(this.value);
@@ -114,8 +109,7 @@ enum AllowanceConfirmedEnum {
   static AllowanceConfirmedEnum fromJson(bool value) {
     return AllowanceConfirmedEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AllowanceConfirmedEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown AllowanceConfirmedEnum value: $value'),
     );
   }
 
@@ -172,7 +166,7 @@ class Allowance {
      * default — i.e. the exact identifier the typed enum declares above — so
      * a non-lowercase wire value (e.g. `IN_STOCK`) still references a real
      * variant rather than a re-camelcased copy of the literal. */
-    this.weight = AllowanceWeightEnum.number1dot0,
+    this.weight = AllowanceWeightEnum.number1_dot_0,
     /* Cross-cutting `optional-enum-default-omitted`: an OPTIONAL enum field
      * with a schema `default` is initialised to that default variant so a
      * default-constructed model serialises the default on the wire (parity
@@ -196,85 +190,36 @@ class Allowance {
   /// Creates a [Allowance] from a JSON map.
   factory Allowance.fromJson(Map<String, dynamic> json) {
     try {
-      return Allowance(
-        label: json['label'] as String?,
+    return Allowance(
 
-        count: readInt32OrNull(json['count']),
+      label: json['label'] as String?,
 
-        ratio: readDoubleOrNull(json['ratio']),
+      count: readInt32OrNull(json['count']),
 
-        grade: json['grade'] != null
-            ? AllowanceGradeEnum.fromJson(json['grade'] as int)
-            : null,
-        offset: json['offset'] != null
-            ? AllowanceOffsetEnum.fromJson(json['offset'] as int)
-            : null,
-        /* Cross-cutting `default-applies-only-when-absent`: apply the enum
+      ratio: readDoubleOrNull(json['ratio']),
+
+      grade: json['grade'] != null ? AllowanceGradeEnum.fromJson(json['grade'] as int) : null,
+      offset: json['offset'] != null ? AllowanceOffsetEnum.fromJson(json['offset'] as int) : null,
+      /* Cross-cutting `default-applies-only-when-absent`: apply the enum
          default solely when the key is OMITTED; an explicit `null` is
          preserved as null per the JSON-Schema contract. */
-        weight: json.containsKey('weight')
-            ? (json['weight'] != null
-                  ? AllowanceWeightEnum.fromJson(json['weight'] as double)
-                  : null)
-            : AllowanceWeightEnum.number1dot0,
-        /* Cross-cutting `default-applies-only-when-absent`: apply the enum
+      weight: json.containsKey('weight') ? (json['weight'] != null ? AllowanceWeightEnum.fromJson(json['weight'] as double) : null) : AllowanceWeightEnum.number1_dot_0,
+      /* Cross-cutting `default-applies-only-when-absent`: apply the enum
          default solely when the key is OMITTED; an explicit `null` is
          preserved as null per the JSON-Schema contract. */
-        confirmed: json.containsKey('confirmed')
-            ? (json['confirmed'] != null
-                  ? AllowanceConfirmedEnum.fromJson(json['confirmed'] as bool)
-                  : null)
-            : AllowanceConfirmedEnum.true_,
+      confirmed: json.containsKey('confirmed') ? (json['confirmed'] != null ? AllowanceConfirmedEnum.fromJson(json['confirmed'] as bool) : null) : AllowanceConfirmedEnum.true_,
 
-        step: readInt32OrNull(json['step']),
+      step: readInt32OrNull(json['step']),
 
-        codes: json['codes'] != null
-            ? deserializeArray(
-                json['codes'] as List,
-                (Object? e) => e as String,
-              )
-            : null,
-        limits: (json['limits'] as Map<String, dynamic>?)?.cast<String, int>(),
-        tier: json['tier'] != null
-            ? AllowanceTier.fromJson(json['tier'] as Map<String, dynamic>)
-            : null,
-        parts: json['parts'] != null
-            ? deserializeArray(
-                json['parts'] as List,
-                (Object? e) =>
-                    AllowanceTier.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        rows: json['rows'] != null
-            ? deserializeArray(
-                json['rows'] as List,
-                (Object? e) => deserializeArray(
-                  e,
-                  (Object? e) =>
-                      AllowanceTier.fromJson(e as Map<String, dynamic>),
-                ),
-              )
-            : null,
-        byGroup: json['byGroup'] != null
-            ? deserializeMap(
-                json['byGroup'] as Map<String, dynamic>,
-                (Object? e) => deserializeArray(
-                  e,
-                  (Object? e) =>
-                      AllowanceTier.fromJson(e as Map<String, dynamic>),
-                ),
-              )
-            : null,
-        reference: json['reference'] != null
-            ? Reference.fromJson(json['reference'])
-            : null,
-        referencesByName: json['referencesByName'] != null
-            ? deserializeMap(
-                json['referencesByName'] as Map<String, dynamic>,
-                (Object? e) => Reference.fromJson(e),
-              )
-            : null,
-      );
+      codes: json['codes'] != null ? deserializeArray(json['codes'] as List, (Object? e) => e as String) : null,
+      limits: (json['limits'] as Map<String, dynamic>?)?.cast<String, int>(),
+      tier: json['tier'] != null ? AllowanceTier.fromJson(json['tier'] as Map<String, dynamic>) : null,
+      parts: json['parts'] != null ? deserializeArray(json['parts'] as List, (Object? e) => AllowanceTier.fromJson(e as Map<String, dynamic>)) : null,
+      rows: json['rows'] != null ? deserializeArray(json['rows'] as List, (Object? e) => deserializeArray(e, (Object? e) => AllowanceTier.fromJson(e as Map<String, dynamic>))) : null,
+      byGroup: json['byGroup'] != null ? deserializeMap(json['byGroup'] as Map<String, dynamic>, (Object? e) => deserializeArray(e, (Object? e) => AllowanceTier.fromJson(e as Map<String, dynamic>))) : null,
+      reference: json['reference'] != null ? Reference.fromJson(json['reference']) : null,
+      referencesByName: json['referencesByName'] != null ? deserializeMap(json['referencesByName'] as Map<String, dynamic>, (Object? e) => Reference.fromJson(e)) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Allowance: $e', e);
     }
@@ -284,13 +229,19 @@ class Allowance {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (label != null) {
+
       json['label'] = label;
+
     }
     if (count != null) {
+
       json['count'] = count;
+
     }
     if (ratio != null) {
+
       json['ratio'] = ratio;
+
     }
     if (grade != null) {
       json['grade'] = grade?.toJson();
@@ -305,13 +256,19 @@ class Allowance {
       json['confirmed'] = confirmed?.toJson();
     }
     if (step != null) {
+
       json['step'] = step;
+
     }
     if (codes != null) {
+
       json['codes'] = wireListOrNull(codes, codes);
+
     }
     if (limits != null) {
+
       json['limits'] = limits;
+
     }
     if (tier != null) {
       json['tier'] = tier?.toJson();
@@ -323,13 +280,17 @@ class Allowance {
       json['rows'] = wireJson(rows);
     }
     if (byGroup != null) {
+
       json['byGroup'] = byGroup;
+
     }
     if (reference != null) {
       json['reference'] = reference?.toJson();
     }
     if (referencesByName != null) {
+
       json['referencesByName'] = referencesByName;
+
     }
     return json;
   }
@@ -371,15 +332,9 @@ class Allowance {
       tier: copyField<AllowanceTier>(tier, this.tier),
       parts: copyField<List<AllowanceTier>>(parts, this.parts),
       rows: copyField<List<List<AllowanceTier>>>(rows, this.rows),
-      byGroup: copyField<Map<String, List<AllowanceTier>>>(
-        byGroup,
-        this.byGroup,
-      ),
+      byGroup: copyField<Map<String, List<AllowanceTier>>>(byGroup, this.byGroup),
       reference: copyField<Reference>(reference, this.reference),
-      referencesByName: copyField<Map<String, Reference>>(
-        referencesByName,
-        this.referencesByName,
-      ),
+      referencesByName: copyField<Map<String, Reference>>(referencesByName, this.referencesByName),
     );
   }
 
@@ -406,10 +361,7 @@ class Allowance {
         const DeepCollectionEquality().equals(rows, other.rows) &&
         const DeepCollectionEquality().equals(byGroup, other.byGroup) &&
         reference == other.reference &&
-        const DeepCollectionEquality().equals(
-          referencesByName,
-          other.referencesByName,
-        );
+        const DeepCollectionEquality().equals(referencesByName, other.referencesByName);
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length
@@ -418,30 +370,12 @@ class Allowance {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    label,
-    count,
-    ratio,
-    grade,
-    offset,
-    weight,
-    confirmed,
-    step,
-    const DeepCollectionEquality().hash(codes),
-    const DeepCollectionEquality().hash(limits),
-    tier,
-    const DeepCollectionEquality().hash(parts),
-    const DeepCollectionEquality().hash(rows),
-    const DeepCollectionEquality().hash(byGroup),
-    reference,
-    const DeepCollectionEquality().hash(referencesByName),
-  ]);
+  int get hashCode => Object.hashAll([label, count, ratio, grade, offset, weight, confirmed, step, const DeepCollectionEquality().hash(codes), const DeepCollectionEquality().hash(limits), tier, const DeepCollectionEquality().hash(parts), const DeepCollectionEquality().hash(rows), const DeepCollectionEquality().hash(byGroup), reference, const DeepCollectionEquality().hash(referencesByName)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, offset: $offset, weight: $weight, confirmed: $confirmed, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName)';
+  String toString() => 'Allowance(label: $label, count: $count, ratio: $ratio, grade: $grade, offset: $offset, weight: $weight, confirmed: $confirmed, step: $step, codes: $codes, limits: $limits, tier: $tier, parts: $parts, rows: $rows, byGroup: $byGroup, reference: $reference, referencesByName: $referencesByName)';
 }

@@ -17,7 +17,10 @@ class Ledger {
 
   final List<int>? entryIds;
 
-  const Ledger({required this.entryId, this.entryIds});
+  const Ledger({
+    required this.entryId,
+    this.entryIds,
+  });
 
   /// Creates a [Ledger] from a JSON map.
   factory Ledger.fromJson(Map<String, dynamic> json) {
@@ -28,20 +31,15 @@ class Ledger {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['entryId'] == null) {
       throw SerializationException(
-        "Missing required field 'entryId' for Ledger",
-      );
+          "Missing required field 'entryId' for Ledger");
     }
     try {
-      return Ledger(
-        entryId: readInt64(json['entryId']),
+    return Ledger(
 
-        entryIds: json['entryIds'] != null
-            ? deserializeArray(
-                json['entryIds'] as List,
-                (Object? e) => readInt64(e),
-              )
-            : null,
-      );
+      entryId: readInt64(json['entryId']),
+
+      entryIds: json['entryIds'] != null ? deserializeArray(json['entryIds'] as List, (Object? e) => readInt64(e)) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Ledger: $e', e);
     }
@@ -54,7 +52,9 @@ class Ledger {
     json['entryId'] = entryId;
 
     if (entryIds != null) {
+
       json['entryIds'] = wireListOrNull(entryIds, entryIds);
+
     }
     return json;
   }
@@ -64,7 +64,10 @@ class Ledger {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  Ledger copyWith({int? entryId, Object? entryIds = copyUnset}) {
+  Ledger copyWith({
+    int? entryId,
+    Object? entryIds = copyUnset,
+  }) {
     return Ledger(
       entryId: entryId ?? this.entryId,
       entryIds: copyField<List<int>>(entryIds, this.entryIds),
@@ -89,8 +92,7 @@ class Ledger {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode =>
-      Object.hashAll([entryId, const DeepCollectionEquality().hash(entryIds)]);
+  int get hashCode => Object.hashAll([entryId, const DeepCollectionEquality().hash(entryIds)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.

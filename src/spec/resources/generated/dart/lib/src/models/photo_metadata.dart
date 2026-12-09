@@ -31,21 +31,16 @@ class PhotoMetadata {
   /// Creates a [PhotoMetadata] from a JSON map.
   factory PhotoMetadata.fromJson(Map<String, dynamic> json) {
     try {
-      return PhotoMetadata(
-        caption: json['caption'] as String?,
+    return PhotoMetadata(
 
-        isPrimary: json['isPrimary'] as bool?,
+      caption: json['caption'] as String?,
 
-        takenAt: json['takenAt'] != null
-            ? parseDateTime(json['takenAt'] as String)
-            : null,
+      isPrimary: json['isPrimary'] as bool?,
 
-        location: json['location'] != null
-            ? PhotoMetadataLocation.fromJson(
-                json['location'] as Map<String, dynamic>,
-              )
-            : null,
-      );
+      takenAt: json['takenAt'] != null ? parseDateTime(json['takenAt'] as String) : null,
+
+      location: json['location'] != null ? PhotoMetadataLocation.fromJson(json['location'] as Map<String, dynamic>) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for PhotoMetadata: $e', e);
     }
@@ -55,13 +50,18 @@ class PhotoMetadata {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (caption != null) {
+
       json['caption'] = caption;
+
     }
     if (isPrimary != null) {
+
       json['isPrimary'] = isPrimary;
+
     }
     if (takenAt != null) {
       json['takenAt'] = formatDateTimeOffset(takenAt!);
+
     }
     if (location != null) {
       json['location'] = location?.toJson();
@@ -115,6 +115,5 @@ class PhotoMetadata {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'PhotoMetadata(caption: $caption, isPrimary: $isPrimary, takenAt: $takenAt, location: $location)';
+  String toString() => 'PhotoMetadata(caption: $caption, isPrimary: $isPrimary, takenAt: $takenAt, location: $location)';
 }

@@ -17,7 +17,11 @@ class Medication {
 
   final String? notes;
 
-  const Medication({required this.drugName, this.dosage, this.notes});
+  const Medication({
+    required this.drugName,
+    this.dosage,
+    this.notes,
+  });
 
   /// Creates a [Medication] from a JSON map.
   factory Medication.fromJson(Map<String, dynamic> json) {
@@ -28,17 +32,18 @@ class Medication {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['drugName'] == null) {
       throw SerializationException(
-        "Missing required field 'drugName' for Medication",
-      );
+          "Missing required field 'drugName' for Medication");
     }
     try {
-      return Medication(
-        drugName: json['drugName'] as String,
+    return Medication(
 
-        dosage: json['dosage'] as String?,
+      drugName: json['drugName'] as String,
 
-        notes: json['notes'] as String?,
-      );
+      dosage: json['dosage'] as String?,
+
+      notes: json['notes'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Medication: $e', e);
     }
@@ -51,10 +56,14 @@ class Medication {
     json['drugName'] = drugName;
 
     if (dosage != null) {
+
       json['dosage'] = dosage;
+
     }
     if (notes != null) {
+
       json['notes'] = notes;
+
     }
     return json;
   }
@@ -102,6 +111,5 @@ class Medication {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Medication(drugName: $drugName, dosage: $dosage, notes: $notes)';
+  String toString() => 'Medication(drugName: $drugName, dosage: $dosage, notes: $notes)';
 }

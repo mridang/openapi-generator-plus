@@ -18,7 +18,10 @@ abstract class Vehicle {
 
   final String plate;
 
-  const Vehicle({required this.vehicleType, required this.plate});
+  const Vehicle({
+    required this.vehicleType,
+    required this.plate,
+  });
 
   /// Decodes the subtype that the discriminator value names. A payload without the
   /// discriminator, or with a value no mapping lists, is a [SerializationException].
@@ -26,8 +29,7 @@ abstract class Vehicle {
     final disc = json['vehicleType'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'vehicleType' in payload for Vehicle",
-      );
+          "Missing discriminator property 'vehicleType' in payload for Vehicle");
     }
     switch (disc) {
       case 'car':
@@ -36,11 +38,9 @@ abstract class Vehicle {
         return Truck.fromJson(json);
       default:
         throw SerializationException(
-          "Discriminator value '$disc' on 'vehicleType' is not listed in the schema mapping for Vehicle",
-        );
+            "Discriminator value '$disc' on 'vehicleType' is not listed in the schema mapping for Vehicle");
     }
   }
-
   /// Converts this [Vehicle] to a JSON map.
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};

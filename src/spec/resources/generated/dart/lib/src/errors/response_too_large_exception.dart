@@ -26,9 +26,9 @@ class ResponseTooLargeException extends ApiException {
     super.requestMethod,
     super.requestPath,
   }) : super(
-         message: 'Response body exceeds the limit of $limit bytes',
-         responseBody: '',
-       );
+          message: 'Response body exceeds the limit of $limit bytes',
+          responseBody: '',
+        );
 
   /// Repeating the request returns the same oversized body, so it is never
   /// retryable.

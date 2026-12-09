@@ -15,16 +15,16 @@ import 'phase2.dart';
 class PhaseHolder {
   final Phase2? phase;
 
-  const PhaseHolder({this.phase});
+  const PhaseHolder({
+    this.phase,
+  });
 
   /// Creates a [PhaseHolder] from a JSON map.
   factory PhaseHolder.fromJson(Map<String, dynamic> json) {
     try {
-      return PhaseHolder(
-        phase: json['phase'] != null
-            ? Phase2.fromJson(json['phase'] as String)
-            : null,
-      );
+    return PhaseHolder(
+      phase: json['phase'] != null ? Phase2.fromJson(json['phase'] as String) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for PhaseHolder: $e', e);
     }
@@ -44,8 +44,12 @@ class PhaseHolder {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  PhaseHolder copyWith({Object? phase = copyUnset}) {
-    return PhaseHolder(phase: copyField<Phase2>(phase, this.phase));
+  PhaseHolder copyWith({
+    Object? phase = copyUnset,
+  }) {
+    return PhaseHolder(
+      phase: copyField<Phase2>(phase, this.phase),
+    );
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -55,7 +59,8 @@ class PhaseHolder {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is PhaseHolder && phase == other.phase;
+    return other is PhaseHolder &&
+        phase == other.phase;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

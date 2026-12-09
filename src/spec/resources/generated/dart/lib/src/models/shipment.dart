@@ -17,7 +17,11 @@ class Shipment {
 
   final String? postcode;
 
-  const Shipment({required this.kind, this.customsCode, this.postcode});
+  const Shipment({
+    required this.kind,
+    this.customsCode,
+    this.postcode,
+  });
 
   /// Creates a [Shipment] from a JSON map.
   factory Shipment.fromJson(Map<String, dynamic> json) {
@@ -28,17 +32,18 @@ class Shipment {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['kind'] == null) {
       throw SerializationException(
-        "Missing required field 'kind' for Shipment",
-      );
+          "Missing required field 'kind' for Shipment");
     }
     try {
-      return Shipment(
-        kind: json['kind'] as String,
+    return Shipment(
 
-        customsCode: json['customsCode'] as String?,
+      kind: json['kind'] as String,
 
-        postcode: json['postcode'] as String?,
-      );
+      customsCode: json['customsCode'] as String?,
+
+      postcode: json['postcode'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Shipment: $e', e);
     }
@@ -51,10 +56,14 @@ class Shipment {
     json['kind'] = kind;
 
     if (customsCode != null) {
+
       json['customsCode'] = customsCode;
+
     }
     if (postcode != null) {
+
       json['postcode'] = postcode;
+
     }
     return json;
   }
@@ -102,6 +111,5 @@ class Shipment {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Shipment(kind: $kind, customsCode: $customsCode, postcode: $postcode)';
+  String toString() => 'Shipment(kind: $kind, customsCode: $customsCode, postcode: $postcode)';
 }

@@ -15,21 +15,23 @@ class PhotoMetadataLocation {
 
   final double? lng;
 
-  const PhotoMetadataLocation({this.lat, this.lng});
+  const PhotoMetadataLocation({
+    this.lat,
+    this.lng,
+  });
 
   /// Creates a [PhotoMetadataLocation] from a JSON map.
   factory PhotoMetadataLocation.fromJson(Map<String, dynamic> json) {
     try {
-      return PhotoMetadataLocation(
-        lat: readDoubleOrNull(json['lat']),
+    return PhotoMetadataLocation(
 
-        lng: readDoubleOrNull(json['lng']),
-      );
+      lat: readDoubleOrNull(json['lat']),
+
+      lng: readDoubleOrNull(json['lng']),
+
+    );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for PhotoMetadataLocation: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for PhotoMetadataLocation: $e', e);
     }
   }
 
@@ -37,10 +39,14 @@ class PhotoMetadataLocation {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (lat != null) {
+
       json['lat'] = lat;
+
     }
     if (lng != null) {
+
       json['lng'] = lng;
+
     }
     return json;
   }

@@ -10,19 +10,12 @@
 import 'oauth2_device_authorization_authenticator.dart';
 
 /// Authenticator for the `deviceAuth` security scheme.
-class DeviceAuthDeviceAuthorizationAuthenticator
-    extends OAuth2DeviceAuthorizationAuthenticator {
+class DeviceAuthDeviceAuthorizationAuthenticator extends OAuth2DeviceAuthorizationAuthenticator {
   /// Creates an authenticator for the `deviceAuth` security scheme.
   DeviceAuthDeviceAuthorizationAuthenticator({
-    required super.host,
-    super.clientId,
-    super.environment,
+    required String host, String? clientId, Map<String, String>? environment,
   }) : super(
-         deviceAuthorizationUrl: 'https://auth.example.com/oauth/device',
-         tokenUrl: 'https://auth.example.com/oauth/token',
-         scopes: ['pets:read', 'pets:write'],
-         refreshUrl: null,
-         clientIdVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID',
+         host: host, clientId: clientId, deviceAuthorizationUrl: 'https://auth.example.com/oauth/device', tokenUrl: 'https://auth.example.com/oauth/token', scopes: ['pets:read', 'pets:write'], refreshUrl: null, environment: environment,
+         clientIdVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_DEVICE_AUTH_CLIENT_ID',
        );
 }

@@ -10,10 +10,7 @@
 /// Selects `Accept` and `Content-Type` headers for API requests based on the
 /// MIME types declared in the OpenAPI specification.
 class HeaderSelector {
-  static final _jsonMIMEPattern = RegExp(
-    r'^application/(json|[\w!#$&.+\-^_]+\+json)\s*(;|$)',
-    caseSensitive: false,
-  );
+  static final _jsonMIMEPattern = RegExp(r'^application/(json|[\w!#$&.+\-^_]+\+json)\s*(;|$)', caseSensitive: false);
 
   /// Select headers for an API request.
   ///
@@ -36,9 +33,8 @@ class HeaderSelector {
     }
 
     if (!isMultipart) {
-      headers['Content-Type'] = contentType == null || contentType.isEmpty
-          ? 'application/json'
-          : contentType;
+      headers['Content-Type'] =
+          contentType == null || contentType.isEmpty ? 'application/json' : contentType;
     }
 
     return headers;

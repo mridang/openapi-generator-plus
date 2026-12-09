@@ -13,19 +13,11 @@ import 'openid_connect_authenticator.dart';
 class SsoAuthAuthenticator extends OpenIdConnectAuthenticator {
   /// Creates an authenticator for the `ssoAuth` security scheme.
   SsoAuthAuthenticator({
-    required super.host,
-    super.clientId,
-    super.clientSecret,
-    super.redirectUri,
-    super.environment,
+    required String host, String? clientId, String? clientSecret, String? redirectUri, Map<String, String>? environment,
   }) : super(
-         openIdConnectUrl:
-             'https://auth.example.com/.well-known/openid-configuration',
-         scopes: [],
+         host: host, openIdConnectUrl: 'https://auth.example.com/.well-known/openid-configuration', clientId: clientId, clientSecret: clientSecret, redirectUri: redirectUri, scopes: [], environment: environment,
          clientIdVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_ID',
-         clientSecretVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET',
-         redirectUriVariable:
-             'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI',
+         clientSecretVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_CLIENT_SECRET',
+         redirectUriVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_SSO_AUTH_REDIRECT_URI',
        );
 }

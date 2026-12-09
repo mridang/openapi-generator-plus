@@ -41,21 +41,17 @@ class Reading {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['level'] == null) {
       throw SerializationException(
-        "Missing required field 'level' for Reading",
-      );
+          "Missing required field 'level' for Reading");
     }
     try {
-      return Reading(
-        level: ReadingLevel.fromJson(json['level']),
-        shape: json['shape'] != null
-            ? ReadingShape.fromJson(json['shape'])
-            : null,
-        inlineLevel: json['inlineLevel'] != null
-            ? ReadingInlineLevel.fromJson(json['inlineLevel'])
-            : null,
+    return Reading(
+      level: ReadingLevel.fromJson(json['level']),
+      shape: json['shape'] != null ? ReadingShape.fromJson(json['shape']) : null,
+      inlineLevel: json['inlineLevel'] != null ? ReadingInlineLevel.fromJson(json['inlineLevel']) : null,
 
-        nothing: json['nothing'] as Object?,
-      );
+      nothing: json['nothing'] as Object?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Reading: $e', e);
     }
@@ -72,7 +68,9 @@ class Reading {
       json['inlineLevel'] = inlineLevel?.toJson();
     }
     if (nothing != null) {
+
       json['nothing'] = nothing;
+
     }
     return json;
   }
@@ -116,18 +114,12 @@ class Reading {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    level,
-    shape,
-    inlineLevel,
-    const DeepCollectionEquality().hash(nothing),
-  ]);
+  int get hashCode => Object.hashAll([level, shape, inlineLevel, const DeepCollectionEquality().hash(nothing)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Reading(level: $level, shape: $shape, inlineLevel: $inlineLevel, nothing: $nothing)';
+  String toString() => 'Reading(level: $level, shape: $shape, inlineLevel: $inlineLevel, nothing: $nothing)';
 }

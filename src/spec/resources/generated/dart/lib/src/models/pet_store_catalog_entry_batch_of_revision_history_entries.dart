@@ -15,34 +15,20 @@ import 'pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_ite
 
 /// PetStoreCatalogEntryBatchOfRevisionHistoryEntries is a model class generated from the OpenAPI schema.
 class PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
-  final List<
-    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-  >?
-  entries;
+  final List<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>? entries;
 
-  const PetStoreCatalogEntryBatchOfRevisionHistoryEntries({this.entries});
+  const PetStoreCatalogEntryBatchOfRevisionHistoryEntries({
+    this.entries,
+  });
 
   /// Creates a [PetStoreCatalogEntryBatchOfRevisionHistoryEntries] from a JSON map.
-  factory PetStoreCatalogEntryBatchOfRevisionHistoryEntries.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PetStoreCatalogEntryBatchOfRevisionHistoryEntries.fromJson(Map<String, dynamic> json) {
     try {
-      return PetStoreCatalogEntryBatchOfRevisionHistoryEntries(
-        entries: json['entries'] != null
-            ? deserializeArray(
-                json['entries'] as List,
-                (Object? e) =>
-                    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.fromJson(
-                      e as Map<String, dynamic>,
-                    ),
-              )
-            : null,
-      );
+    return PetStoreCatalogEntryBatchOfRevisionHistoryEntries(
+      entries: json['entries'] != null ? deserializeArray(json['entries'] as List, (Object? e) => PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields.fromJson(e as Map<String, dynamic>)) : null,
+    );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for PetStoreCatalogEntryBatchOfRevisionHistoryEntries: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for PetStoreCatalogEntryBatchOfRevisionHistoryEntries: $e', e);
     }
   }
 
@@ -50,10 +36,7 @@ class PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (entries != null) {
-      json['entries'] = wireListOrNull(
-        entries,
-        entries?.map((e) => e.toJson()),
-      );
+      json['entries'] = wireListOrNull(entries, entries?.map((e) => e.toJson()));
     }
     return json;
   }
@@ -67,12 +50,7 @@ class PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
     Object? entries = copyUnset,
   }) {
     return PetStoreCatalogEntryBatchOfRevisionHistoryEntries(
-      entries:
-          copyField<
-            List<
-              PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-            >
-          >(entries, this.entries),
+      entries: copyField<List<PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields>>(entries, this.entries),
     );
   }
 
@@ -93,14 +71,12 @@ class PetStoreCatalogEntryBatchOfRevisionHistoryEntries {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode =>
-      Object.hashAll([const DeepCollectionEquality().hash(entries)]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(entries)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'PetStoreCatalogEntryBatchOfRevisionHistoryEntries(entries: $entries)';
+  String toString() => 'PetStoreCatalogEntryBatchOfRevisionHistoryEntries(entries: $entries)';
 }

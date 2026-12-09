@@ -44,8 +44,8 @@ final class JsonLinesStream<T> extends Stream<T> {
     this._method,
     this._path, [
     bool recordSeparated = false,
-  ]) : _lines = LineReader(_source, maxLineBytes),
-       _recordSeparated = recordSeparated;
+  ])  : _lines = LineReader(_source, maxLineBytes),
+        _recordSeparated = recordSeparated;
 
   final ByteStream _source;
   final LineReader _lines;
@@ -177,10 +177,10 @@ final class JsonLinesStream<T> extends Stream<T> {
   }
 
   SerializationException _missingSeparator() => _failure(
-    'Record 1 of the JSON sequence response does not start with the record '
-    'separator (RS, 0x1E)',
-    null,
-  );
+        'Record 1 of the JSON sequence response does not start with the record '
+        'separator (RS, 0x1E)',
+        null,
+      );
 
   Stream<T> _lineItems() async* {
     try {

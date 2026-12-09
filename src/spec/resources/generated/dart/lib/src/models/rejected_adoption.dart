@@ -39,8 +39,7 @@ class RejectedAdoption {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['outcome'] == null) {
       throw SerializationException(
-        "Missing required field 'outcome' for RejectedAdoption",
-      );
+          "Missing required field 'outcome' for RejectedAdoption");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -49,8 +48,7 @@ class RejectedAdoption {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['adoptionId'] == null) {
       throw SerializationException(
-        "Missing required field 'adoptionId' for RejectedAdoption",
-      );
+          "Missing required field 'adoptionId' for RejectedAdoption");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -59,17 +57,18 @@ class RejectedAdoption {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['reason'] == null) {
       throw SerializationException(
-        "Missing required field 'reason' for RejectedAdoption",
-      );
+          "Missing required field 'reason' for RejectedAdoption");
     }
     try {
-      return RejectedAdoption(
-        outcome: json['outcome'] as String,
+    return RejectedAdoption(
 
-        adoptionId: UuidValue.fromString(json['adoptionId'] as String),
+      outcome: json['outcome'] as String,
 
-        reason: json['reason'] as String,
-      );
+      adoptionId: UuidValue.fromString(json['adoptionId'] as String),
+
+      reason: json['reason'] as String,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for RejectedAdoption: $e', e);
     }
@@ -131,6 +130,5 @@ class RejectedAdoption {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'RejectedAdoption(outcome: $outcome, adoptionId: $adoptionId, reason: $reason)';
+  String toString() => 'RejectedAdoption(outcome: $outcome, adoptionId: $adoptionId, reason: $reason)';
 }

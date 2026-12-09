@@ -39,8 +39,7 @@ class ApprovedAdoption {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['outcome'] == null) {
       throw SerializationException(
-        "Missing required field 'outcome' for ApprovedAdoption",
-      );
+          "Missing required field 'outcome' for ApprovedAdoption");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -49,8 +48,7 @@ class ApprovedAdoption {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['adoptionId'] == null) {
       throw SerializationException(
-        "Missing required field 'adoptionId' for ApprovedAdoption",
-      );
+          "Missing required field 'adoptionId' for ApprovedAdoption");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -59,17 +57,18 @@ class ApprovedAdoption {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['approvedAt'] == null) {
       throw SerializationException(
-        "Missing required field 'approvedAt' for ApprovedAdoption",
-      );
+          "Missing required field 'approvedAt' for ApprovedAdoption");
     }
     try {
-      return ApprovedAdoption(
-        outcome: json['outcome'] as String,
+    return ApprovedAdoption(
 
-        adoptionId: UuidValue.fromString(json['adoptionId'] as String),
+      outcome: json['outcome'] as String,
 
-        approvedAt: parseDateTime(json['approvedAt'] as String),
-      );
+      adoptionId: UuidValue.fromString(json['adoptionId'] as String),
+
+      approvedAt: parseDateTime(json['approvedAt'] as String),
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for ApprovedAdoption: $e', e);
     }
@@ -131,6 +130,5 @@ class ApprovedAdoption {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'ApprovedAdoption(outcome: $outcome, adoptionId: $adoptionId, approvedAt: $approvedAt)';
+  String toString() => 'ApprovedAdoption(outcome: $outcome, adoptionId: $adoptionId, approvedAt: $approvedAt)';
 }

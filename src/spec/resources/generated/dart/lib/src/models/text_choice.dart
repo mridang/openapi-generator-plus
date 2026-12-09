@@ -13,12 +13,18 @@ import '../object_serializer.dart';
 class TextChoice {
   final String? text;
 
-  const TextChoice({this.text});
+  const TextChoice({
+    this.text,
+  });
 
   /// Creates a [TextChoice] from a JSON map.
   factory TextChoice.fromJson(Map<String, dynamic> json) {
     try {
-      return TextChoice(text: json['text'] as String?);
+    return TextChoice(
+
+      text: json['text'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for TextChoice: $e', e);
     }
@@ -28,7 +34,9 @@ class TextChoice {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (text != null) {
+
       json['text'] = text;
+
     }
     return json;
   }
@@ -38,8 +46,12 @@ class TextChoice {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  TextChoice copyWith({Object? text = copyUnset}) {
-    return TextChoice(text: copyField<String>(text, this.text));
+  TextChoice copyWith({
+    Object? text = copyUnset,
+  }) {
+    return TextChoice(
+      text: copyField<String>(text, this.text),
+    );
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -49,7 +61,8 @@ class TextChoice {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is TextChoice && text == other.text;
+    return other is TextChoice &&
+        text == other.text;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

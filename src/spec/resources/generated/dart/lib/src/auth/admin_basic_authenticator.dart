@@ -15,12 +15,9 @@ import 'basic_authenticator.dart';
 class AdminBasicAuthenticator extends BasicAuthenticator {
   /// Creates an authenticator for the `adminBasic` security scheme.
   AdminBasicAuthenticator({
-    required super.host,
-    super.username,
-    super.password,
-    super.credentialsProvider,
-    super.environment,
+    required String host, String? username, String? password, (String username, String password) Function()? credentialsProvider, Map<String, String>? environment,
   }) : super(
+         host: host, username: username, password: password, credentialsProvider: credentialsProvider, environment: environment,
          usernameVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_USERNAME',
          passwordVariable: 'SWAGGER_PETSTORE_OPEN_API_3_0_ADMIN_BASIC_PASSWORD',
        );

@@ -61,17 +61,19 @@ class Reference {
   /// variant, or a `Map<String, dynamic>` for an object variant.
   factory Reference.fromJson(Object? json) {
     try {
-      return Reference(json as int);
+      return Reference(
+        json as int,
+      );
     } catch (_) {}
     try {
-      return Reference(json as String);
+      return Reference(
+        json as String,
+      );
     } catch (_) {}
     /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
        matched the wire shape. Throw a SerializationException rather than
        returning a silently-empty union that drops the payload. */
-    throw SerializationException(
-      'Data does not match any oneOf schemas for Reference',
-    );
+    throw SerializationException('Data does not match any oneOf schemas for Reference');
   }
 
   /// Re-encodes a decoded value to its JSON wire form. Byte values are

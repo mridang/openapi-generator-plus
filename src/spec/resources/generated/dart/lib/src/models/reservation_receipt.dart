@@ -36,8 +36,7 @@ class ReservationReceipt {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['receiptCode'] == null) {
       throw SerializationException(
-        "Missing required field 'receiptCode' for ReservationReceipt",
-      );
+          "Missing required field 'receiptCode' for ReservationReceipt");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -46,24 +45,19 @@ class ReservationReceipt {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['expiresAt'] == null) {
       throw SerializationException(
-        "Missing required field 'expiresAt' for ReservationReceipt",
-      );
+          "Missing required field 'expiresAt' for ReservationReceipt");
     }
     try {
-      return ReservationReceipt(
-        receiptCode: json['receiptCode'] as String,
+    return ReservationReceipt(
 
-        expiresAt: parseDateTime(json['expiresAt'] as String),
+      receiptCode: json['receiptCode'] as String,
 
-        treatment: json['treatment'] != null
-            ? TreatmentChoice.fromJson(json['treatment'])
-            : null,
-      );
+      expiresAt: parseDateTime(json['expiresAt'] as String),
+
+      treatment: json['treatment'] != null ? TreatmentChoice.fromJson(json['treatment']) : null,
+    );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for ReservationReceipt: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for ReservationReceipt: $e', e);
     }
   }
 
@@ -124,6 +118,5 @@ class ReservationReceipt {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'ReservationReceipt(receiptCode: $receiptCode, expiresAt: $expiresAt, treatment: $treatment)';
+  String toString() => 'ReservationReceipt(receiptCode: $receiptCode, expiresAt: $expiresAt, treatment: $treatment)';
 }

@@ -181,15 +181,14 @@ class TransportOptions {
     required this.maxResponseBytes,
     required Map<String, ContentDecoder> contentDecoders,
     required this.cancellationToken,
-  }) : _defaultHeaders = Map.unmodifiable(defaultHeaders),
-       contentDecoders = Map.unmodifiable(contentDecoders);
+  })  : _defaultHeaders = Map.unmodifiable(defaultHeaders),
+        contentDecoders = Map.unmodifiable(contentDecoders);
 
   /// Transport-level default headers included in every request.
   ///
   /// Returns a copy of the headers, so modifying it does not affect these
   /// options.
-  Map<String, String> get defaultHeaders =>
-      Map<String, String>.from(_defaultHeaders);
+  Map<String, String> get defaultHeaders => Map<String, String>.from(_defaultHeaders);
 
   /// Shows every setting, with the proxy password and credential headers masked.
   @override
@@ -304,8 +303,7 @@ class TransportOptionsBuilder {
   TransportOptionsBuilder timeout(int? val) {
     if (val != null && val <= 0) {
       throw ArgumentError(
-        'Invalid timeout: must be a positive number of milliseconds (got $val)',
-      );
+          'Invalid timeout: must be a positive number of milliseconds (got $val)');
     }
     _timeout = val;
     return this;
@@ -320,8 +318,7 @@ class TransportOptionsBuilder {
   TransportOptionsBuilder idleTimeout(int? val) {
     if (val != null && val < 0) {
       throw ArgumentError(
-        'Invalid idleTimeout: must not be negative (got $val)',
-      );
+          'Invalid idleTimeout: must not be negative (got $val)');
     }
     _idleTimeout = val == null || val == 0 ? null : val;
     return this;
@@ -342,8 +339,7 @@ class TransportOptionsBuilder {
   TransportOptionsBuilder maxRedirects(int? val) {
     if (val != null && val < 0) {
       throw ArgumentError(
-        'Invalid maxRedirects: must not be negative (got $val)',
-      );
+          'Invalid maxRedirects: must not be negative (got $val)');
     }
     _maxRedirects = val;
     return this;
@@ -396,8 +392,7 @@ class TransportOptionsBuilder {
   TransportOptionsBuilder maxRetries(int val) {
     if (val < 0) {
       throw ArgumentError(
-        'Invalid maxRetries: must be zero or a positive number (got $val)',
-      );
+          'Invalid maxRetries: must be zero or a positive number (got $val)');
     }
     _maxRetries = val;
     return this;
@@ -422,8 +417,7 @@ class TransportOptionsBuilder {
   TransportOptionsBuilder maxResponseBytes(int? val) {
     if (val != null && val <= 0) {
       throw ArgumentError(
-        'Invalid maxResponseBytes: must be a positive number of bytes (got $val)',
-      );
+          'Invalid maxResponseBytes: must be a positive number of bytes (got $val)');
     }
     _maxResponseBytes = val;
     return this;
@@ -436,14 +430,11 @@ class TransportOptionsBuilder {
   /// decoder. Throws [ArgumentError] if [encoding] is not an HTTP token or is
   /// `identity`.
   TransportOptionsBuilder contentDecoder(
-    String encoding,
-    ContentDecoder decoder,
-  ) {
+      String encoding, ContentDecoder decoder) {
     if (!RegExp(r"^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$").hasMatch(encoding) ||
         encoding.toLowerCase() == 'identity') {
       throw ArgumentError(
-        "Invalid content decoder name: must be an HTTP token other than identity (got '$encoding')",
-      );
+          "Invalid content decoder name: must be an HTTP token other than identity (got '$encoding')");
     }
     _contentDecoders[encoding.toLowerCase()] = decoder;
     return this;
@@ -478,9 +469,7 @@ class TransportOptionsBuilder {
         throw ArgumentError('Invalid proxy URL');
       }
       if (parsed.scheme != 'http' && parsed.scheme != 'https') {
-        throw ArgumentError(
-          'Invalid proxy URL (must use http or https scheme)',
-        );
+        throw ArgumentError('Invalid proxy URL (must use http or https scheme)');
       }
       if (parsed.host.isEmpty) {
         throw ArgumentError('Invalid proxy URL (missing host)');

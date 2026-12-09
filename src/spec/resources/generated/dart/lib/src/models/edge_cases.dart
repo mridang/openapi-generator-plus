@@ -21,12 +21,11 @@ import 'separator.dart';
 enum EdgeCasesPhaseEnum {
   /// Represents the value 'In-Stock'.
   instock('In-Stock'),
-
   /// Represents the value 'on-hold'.
   onhold('on-hold'),
-
   /// Represents the value 'OUT_OF_STOCK'.
-  outofstock('OUT_OF_STOCK');
+  outofstock('OUT_OF_STOCK'),
+  ;
 
   final String value;
   const EdgeCasesPhaseEnum(this.value);
@@ -35,8 +34,7 @@ enum EdgeCasesPhaseEnum {
   static EdgeCasesPhaseEnum fromJson(String value) {
     return EdgeCasesPhaseEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown EdgeCasesPhaseEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown EdgeCasesPhaseEnum value: $value'),
     );
   }
 
@@ -116,60 +114,48 @@ class EdgeCases {
   /// Creates a [EdgeCases] from a JSON map.
   factory EdgeCases.fromJson(Map<String, dynamic> json) {
     try {
-      return EdgeCases(
-        freeFormAny: json['freeFormAny'] as Object?,
+    return EdgeCases(
 
-        favoriteColor: json['favoriteColor'] != null
-            ? Color.fromJson(json['favoriteColor'] as String)
-            : null,
+      freeFormAny: json['freeFormAny'] as Object?,
 
-        permissionsNote: json['permissionsNote'] as String?,
+      favoriteColor: json['favoriteColor'] != null ? Color.fromJson(json['favoriteColor'] as String) : null,
 
-        and: json['and'] as bool?,
+      permissionsNote: json['permissionsNote'] as String?,
 
-        or: json['or'] as bool?,
+      and: json['and'] as bool?,
 
-        not: json['not'] as bool?,
+      or: json['or'] as bool?,
 
-        class_: json['class'] as String?,
+      not: json['not'] as bool?,
 
-        return_: json['return'] as String?,
+      class_: json['class'] as String?,
 
-        retryAfter: json['retryAfter'] != null
-            ? parseProtobufDuration(json['retryAfter'] as String)
-            : null,
+      return_: json['return'] as String?,
 
-        expiresAt: json['expiresAt'] != null
-            ? parseDateTime(json['expiresAt'] as String)
-            : null,
+      retryAfter: json['retryAfter'] != null ? parseProtobufDuration(json['retryAfter'] as String) : null,
 
-        n2fa: json['2fa'] as bool?,
+      expiresAt: json['expiresAt'] != null ? parseDateTime(json['expiresAt'] as String) : null,
 
-        separator: json['separator'] != null
-            ? Separator.fromJson(json['separator'] as String)
-            : null,
+      n2fa: json['2fa'] as bool?,
 
-        null_: json['null'] as String?,
+      separator: json['separator'] != null ? Separator.fromJson(json['separator'] as String) : null,
 
-        true_: json['true'] as bool?,
+      null_: json['null'] as String?,
 
-        false_: json['false'] as bool?,
+      true_: json['true'] as bool?,
 
-        lastError: json['lastError'] != null
-            ? ModelError.fromJson(json['lastError'] as Map<String, dynamic>)
-            : null,
-        outcome: json['outcome'] != null
-            ? Result.fromJson(json['outcome'] as Map<String, dynamic>)
-            : null,
+      false_: json['false'] as bool?,
 
-        cutoff: json['cutoff'] as String?,
+      lastError: json['lastError'] != null ? ModelError.fromJson(json['lastError'] as Map<String, dynamic>) : null,
+      outcome: json['outcome'] != null ? Result.fromJson(json['outcome'] as Map<String, dynamic>) : null,
 
-        phase: json['phase'] != null
-            ? EdgeCasesPhaseEnum.fromJson(json['phase'] as String)
-            : null,
+      cutoff: json['cutoff'] as String?,
 
-        slug: json['slug'] as String?,
-      );
+      phase: json['phase'] != null ? EdgeCasesPhaseEnum.fromJson(json['phase'] as String) : null,
+
+      slug: json['slug'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for EdgeCases: $e', e);
     }
@@ -179,49 +165,73 @@ class EdgeCases {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (freeFormAny != null) {
+
       json['freeFormAny'] = freeFormAny;
+
     }
     if (favoriteColor != null) {
       json['favoriteColor'] = favoriteColor?.toJson();
     }
     if (permissionsNote != null) {
+
       json['permissionsNote'] = permissionsNote;
+
     }
     if (and != null) {
+
       json['and'] = and;
+
     }
     if (or != null) {
+
       json['or'] = or;
+
     }
     if (not != null) {
+
       json['not'] = not;
+
     }
     if (class_ != null) {
+
       json['class'] = class_;
+
     }
     if (return_ != null) {
+
       json['return'] = return_;
+
     }
     if (retryAfter != null) {
       json['retryAfter'] = formatProtobufDuration(retryAfter!);
+
     }
     if (expiresAt != null) {
       json['expiresAt'] = formatDateTimeOffset(expiresAt!);
+
     }
     if (n2fa != null) {
+
       json['2fa'] = n2fa;
+
     }
     if (separator != null) {
       json['separator'] = separator?.toJson();
     }
     if (null_ != null) {
+
       json['null'] = null_;
+
     }
     if (true_ != null) {
+
       json['true'] = true_;
+
     }
     if (false_ != null) {
+
       json['false'] = false_;
+
     }
     if (lastError != null) {
       json['lastError'] = lastError?.toJson();
@@ -230,13 +240,17 @@ class EdgeCases {
       json['outcome'] = outcome?.toJson();
     }
     if (cutoff != null) {
+
       json['cutoff'] = cutoff;
+
     }
     if (phase != null) {
       json['phase'] = phase?.toJson();
     }
     if (slug != null) {
+
       json['slug'] = slug;
+
     }
     return json;
   }
@@ -328,34 +342,12 @@ class EdgeCases {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    const DeepCollectionEquality().hash(freeFormAny),
-    favoriteColor,
-    permissionsNote,
-    and,
-    or,
-    not,
-    class_,
-    return_,
-    retryAfter,
-    expiresAt,
-    n2fa,
-    separator,
-    null_,
-    true_,
-    false_,
-    lastError,
-    outcome,
-    cutoff,
-    phase,
-    slug,
-  ]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(freeFormAny), favoriteColor, permissionsNote, and, or, not, class_, return_, retryAfter, expiresAt, n2fa, separator, null_, true_, false_, lastError, outcome, cutoff, phase, slug]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'EdgeCases(freeFormAny: $freeFormAny, favoriteColor: $favoriteColor, permissionsNote: $permissionsNote, and: $and, or: $or, not: $not, class_: $class_, return_: $return_, retryAfter: $retryAfter, expiresAt: $expiresAt, n2fa: $n2fa, separator: $separator, null_: $null_, true_: $true_, false_: $false_, lastError: $lastError, outcome: $outcome, cutoff: $cutoff, phase: $phase, slug: $slug)';
+  String toString() => 'EdgeCases(freeFormAny: $freeFormAny, favoriteColor: $favoriteColor, permissionsNote: $permissionsNote, and: $and, or: $or, not: $not, class_: $class_, return_: $return_, retryAfter: $retryAfter, expiresAt: $expiresAt, n2fa: $n2fa, separator: $separator, null_: $null_, true_: $true_, false_: $false_, lastError: $lastError, outcome: $outcome, cutoff: $cutoff, phase: $phase, slug: $slug)';
 }

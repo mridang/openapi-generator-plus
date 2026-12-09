@@ -21,27 +21,22 @@ class PetMatchPage {
 
   final String? nextCursor;
 
-  const PetMatchPage({this.pets, this.owners, this.nextCursor});
+  const PetMatchPage({
+    this.pets,
+    this.owners,
+    this.nextCursor,
+  });
 
   /// Creates a [PetMatchPage] from a JSON map.
   factory PetMatchPage.fromJson(Map<String, dynamic> json) {
     try {
-      return PetMatchPage(
-        pets: json['pets'] != null
-            ? deserializeArray(
-                json['pets'] as List,
-                (Object? e) => Pet.fromJson(e as Map<String, dynamic>),
-              )
-            : null,
-        owners: json['owners'] != null
-            ? deserializeArray(
-                json['owners'] as List,
-                (Object? e) => e as String,
-              )
-            : null,
+    return PetMatchPage(
+      pets: json['pets'] != null ? deserializeArray(json['pets'] as List, (Object? e) => Pet.fromJson(e as Map<String, dynamic>)) : null,
+      owners: json['owners'] != null ? deserializeArray(json['owners'] as List, (Object? e) => e as String) : null,
 
-        nextCursor: json['next_cursor'] as String?,
-      );
+      nextCursor: json['next_cursor'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for PetMatchPage: $e', e);
     }
@@ -54,10 +49,14 @@ class PetMatchPage {
       json['pets'] = wireListOrNull(pets, pets?.map((e) => e.toJson()));
     }
     if (owners != null) {
+
       json['owners'] = wireListOrNull(owners, owners);
+
     }
     if (nextCursor != null) {
+
       json['next_cursor'] = nextCursor;
+
     }
     return json;
   }
@@ -98,17 +97,12 @@ class PetMatchPage {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    const DeepCollectionEquality().hash(pets),
-    const DeepCollectionEquality().hash(owners),
-    nextCursor,
-  ]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(pets), const DeepCollectionEquality().hash(owners), nextCursor]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'PetMatchPage(pets: $pets, owners: $owners, nextCursor: $nextCursor)';
+  String toString() => 'PetMatchPage(pets: $pets, owners: $owners, nextCursor: $nextCursor)';
 }

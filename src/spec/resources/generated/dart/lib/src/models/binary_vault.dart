@@ -25,25 +25,20 @@ class BinaryVault {
   /// A map of byte arrays; equality compares each value's contents.
   final Map<String, Uint8List>? labels;
 
-  const BinaryVault({this.seal, this.shards, this.labels});
+  const BinaryVault({
+    this.seal,
+    this.shards,
+    this.labels,
+  });
 
   /// Creates a [BinaryVault] from a JSON map.
   factory BinaryVault.fromJson(Map<String, dynamic> json) {
     try {
-      return BinaryVault(
-        seal: json['seal'] != null
-            ? decodeBase64(json['seal'] as String)
-            : null,
-        shards: json['shards'] != null
-            ? deserializeArray(
-                json['shards'] as List,
-                (Object? e) => decodeBase64(e as String),
-              )
-            : null,
-        labels: (json['labels'] as Map<String, dynamic>?)?.map(
-          (k, v) => MapEntry(k, decodeBase64(v as String)),
-        ),
-      );
+    return BinaryVault(
+      seal: json['seal'] != null ? decodeBase64(json['seal'] as String) : null,
+      shards: json['shards'] != null ? deserializeArray(json['shards'] as List, (Object? e) => decodeBase64(e as String)) : null,
+      labels: (json['labels'] as Map<String, dynamic>?)?.map((k, v) => MapEntry(k, decodeBase64(v as String))),
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for BinaryVault: $e', e);
     }
@@ -60,6 +55,7 @@ class BinaryVault {
     }
     if (labels != null) {
       json['labels'] = labels?.map((k, v) => MapEntry(k, base64Encode(v)));
+
     }
     return json;
   }
@@ -100,17 +96,12 @@ class BinaryVault {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    const DeepCollectionEquality().hash(seal),
-    const DeepCollectionEquality().hash(shards),
-    const DeepCollectionEquality().hash(labels),
-  ]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(seal), const DeepCollectionEquality().hash(shards), const DeepCollectionEquality().hash(labels)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'BinaryVault(seal: $seal, shards: $shards, labels: $labels)';
+  String toString() => 'BinaryVault(seal: $seal, shards: $shards, labels: $labels)';
 }

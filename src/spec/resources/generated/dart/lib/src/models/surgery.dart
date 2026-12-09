@@ -32,17 +32,18 @@ class Surgery {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['procedureName'] == null) {
       throw SerializationException(
-        "Missing required field 'procedureName' for Surgery",
-      );
+          "Missing required field 'procedureName' for Surgery");
     }
     try {
-      return Surgery(
-        procedureName: json['procedureName'] as String,
+    return Surgery(
 
-        durationMinutes: readInt32OrNull(json['durationMinutes']),
+      procedureName: json['procedureName'] as String,
 
-        notes: json['notes'] as String?,
-      );
+      durationMinutes: readInt32OrNull(json['durationMinutes']),
+
+      notes: json['notes'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Surgery: $e', e);
     }
@@ -55,10 +56,14 @@ class Surgery {
     json['procedureName'] = procedureName;
 
     if (durationMinutes != null) {
+
       json['durationMinutes'] = durationMinutes;
+
     }
     if (notes != null) {
+
       json['notes'] = notes;
+
     }
     return json;
   }
@@ -106,6 +111,5 @@ class Surgery {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Surgery(procedureName: $procedureName, durationMinutes: $durationMinutes, notes: $notes)';
+  String toString() => 'Surgery(procedureName: $procedureName, durationMinutes: $durationMinutes, notes: $notes)';
 }

@@ -70,15 +70,12 @@ class PetFood {
   /// Creates a [PetFood] from a JSON value.
   factory PetFood.fromJson(Object? json) {
     if (json is! Map<String, dynamic>) {
-      throw SerializationException(
-        'Data does not match any oneOf schemas for PetFood',
-      );
+      throw SerializationException('Data does not match any oneOf schemas for PetFood');
     }
     final disc = json['foodType'];
     if (disc == null) {
       throw SerializationException(
-        "Missing discriminator property 'foodType' in payload for PetFood",
-      );
+          "Missing discriminator property 'foodType' in payload for PetFood");
     }
     switch (disc) {
       case 'dry':
@@ -91,8 +88,7 @@ class PetFood {
            callers can distinguish wire-shape failures from generic
            argument errors. */
         throw SerializationException(
-          'Unknown discriminator value for PetFood: $disc',
-        );
+            'Unknown discriminator value for PetFood: $disc');
     }
   }
 

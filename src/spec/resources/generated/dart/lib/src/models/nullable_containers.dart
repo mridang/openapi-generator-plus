@@ -34,8 +34,7 @@ class NullableContainers {
        explicit null is a legal value and is kept. */
     if (!json.containsKey('labels')) {
       throw SerializationException(
-        "Missing required field 'labels' for NullableContainers",
-      );
+          "Missing required field 'labels' for NullableContainers");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -44,26 +43,17 @@ class NullableContainers {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['counters'] == null) {
       throw SerializationException(
-        "Missing required field 'counters' for NullableContainers",
-      );
+          "Missing required field 'counters' for NullableContainers");
     }
     try {
-      return NullableContainers(
-        labels: (json['labels'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
-        tags: json['tags'] != null
-            ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
-            : null,
-        aliases: (json['aliases'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
-        counters: (json['counters'] as Map<String, dynamic>)
-            .cast<String, int>(),
-      );
+    return NullableContainers(
+      labels: (json['labels'] as Map<String, dynamic>?)?.cast<String, String>(),
+      tags: json['tags'] != null ? deserializeArray(json['tags'] as List, (Object? e) => e as String) : null,
+      aliases: (json['aliases'] as Map<String, dynamic>?)?.cast<String, String>(),
+      counters: (json['counters'] as Map<String, dynamic>).cast<String, int>(),
+    );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for NullableContainers: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for NullableContainers: $e', e);
     }
   }
 
@@ -74,13 +64,19 @@ class NullableContainers {
       json['labels'] = null;
     }
     if (labels != null) {
+
       json['labels'] = labels;
+
     }
     if (tags != null) {
+
       json['tags'] = wireListOrNull(tags, tags);
+
     }
     if (aliases != null) {
+
       json['aliases'] = aliases;
+
     }
 
     json['counters'] = counters;
@@ -127,18 +123,12 @@ class NullableContainers {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    const DeepCollectionEquality().hash(labels),
-    const DeepCollectionEquality().hash(tags),
-    const DeepCollectionEquality().hash(aliases),
-    const DeepCollectionEquality().hash(counters),
-  ]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(labels), const DeepCollectionEquality().hash(tags), const DeepCollectionEquality().hash(aliases), const DeepCollectionEquality().hash(counters)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'NullableContainers(labels: $labels, tags: $tags, aliases: $aliases, counters: $counters)';
+  String toString() => 'NullableContainers(labels: $labels, tags: $tags, aliases: $aliases, counters: $counters)';
 }

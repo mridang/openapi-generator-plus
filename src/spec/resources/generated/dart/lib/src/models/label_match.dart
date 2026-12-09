@@ -13,7 +13,9 @@ import '../object_serializer.dart';
 class LabelMatch {
   final String label;
 
-  const LabelMatch({required this.label});
+  const LabelMatch({
+    required this.label,
+  });
 
   /// Creates a [LabelMatch] from a JSON map.
   factory LabelMatch.fromJson(Map<String, dynamic> json) {
@@ -24,11 +26,14 @@ class LabelMatch {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['label'] == null) {
       throw SerializationException(
-        "Missing required field 'label' for LabelMatch",
-      );
+          "Missing required field 'label' for LabelMatch");
     }
     try {
-      return LabelMatch(label: json['label'] as String);
+    return LabelMatch(
+
+      label: json['label'] as String,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for LabelMatch: $e', e);
     }
@@ -48,8 +53,12 @@ class LabelMatch {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  LabelMatch copyWith({String? label}) {
-    return LabelMatch(label: label ?? this.label);
+  LabelMatch copyWith({
+    String? label,
+  }) {
+    return LabelMatch(
+      label: label ?? this.label,
+    );
   }
 
   /// Value-equality based on all declared fields. List, Map and Uint8List
@@ -59,7 +68,8 @@ class LabelMatch {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is LabelMatch && label == other.label;
+    return other is LabelMatch &&
+        label == other.label;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

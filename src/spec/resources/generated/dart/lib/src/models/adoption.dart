@@ -16,12 +16,11 @@ import 'coverage.dart';
 enum AdoptionStatusEnum {
   /// Represents the value 'pending'.
   pending('pending'),
-
   /// Represents the value 'approved'.
   approved('approved'),
-
   /// Represents the value 'rejected'.
-  rejected('rejected');
+  rejected('rejected'),
+  ;
 
   final String value;
   const AdoptionStatusEnum(this.value);
@@ -30,8 +29,7 @@ enum AdoptionStatusEnum {
   static AdoptionStatusEnum fromJson(String value) {
     return AdoptionStatusEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AdoptionStatusEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown AdoptionStatusEnum value: $value'),
     );
   }
 
@@ -45,9 +43,9 @@ enum AdoptionStatusEnum {
 enum AdoptionClassEnum {
   /// Represents the value 'economy'.
   economy('economy'),
-
   /// Represents the value 'business'.
-  business('business');
+  business('business'),
+  ;
 
   final String value;
   const AdoptionClassEnum(this.value);
@@ -56,8 +54,7 @@ enum AdoptionClassEnum {
   static AdoptionClassEnum fromJson(String value) {
     return AdoptionClassEnum.values.firstWhere(
       (e) => e.value == value,
-      orElse: () =>
-          throw ArgumentError('Unknown AdoptionClassEnum value: $value'),
+      orElse: () => throw ArgumentError('Unknown AdoptionClassEnum value: $value'),
     );
   }
 
@@ -109,7 +106,8 @@ class Adoption {
        raise the SDK's own SerializationException (not an incidental cast/TypeError)
        so callers see a uniform, catchable wire-shape failure. */
     if (json['id'] == null) {
-      throw SerializationException("Missing required field 'id' for Adoption");
+      throw SerializationException(
+          "Missing required field 'id' for Adoption");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -118,8 +116,7 @@ class Adoption {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['petId'] == null) {
       throw SerializationException(
-        "Missing required field 'petId' for Adoption",
-      );
+          "Missing required field 'petId' for Adoption");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -128,8 +125,7 @@ class Adoption {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['adoptedAt'] == null) {
       throw SerializationException(
-        "Missing required field 'adoptedAt' for Adoption",
-      );
+          "Missing required field 'adoptedAt' for Adoption");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -138,8 +134,7 @@ class Adoption {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['homeVisit'] == null) {
       throw SerializationException(
-        "Missing required field 'homeVisit' for Adoption",
-      );
+          "Missing required field 'homeVisit' for Adoption");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -148,43 +143,34 @@ class Adoption {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['status'] == null) {
       throw SerializationException(
-        "Missing required field 'status' for Adoption",
-      );
+          "Missing required field 'status' for Adoption");
     }
     try {
-      return Adoption(
-        id: UuidValue.fromString(json['id'] as String),
+    return Adoption(
+      id: UuidValue.fromString(json['id'] as String),
 
-        petId: readInt64(json['petId']),
+      petId: readInt64(json['petId']),
 
-        adoptedAt: parseDateTime(json['adoptedAt'] as String),
+      adoptedAt: parseDateTime(json['adoptedAt'] as String),
 
-        homeVisit: json['homeVisit'] as bool,
+      homeVisit: json['homeVisit'] as bool,
 
-        status: json['status'] != null
-            ? AdoptionStatusEnum.fromJson(json['status'] as String)
-            : throw ArgumentError('Missing required enum field status'),
+      status: json['status'] != null ? AdoptionStatusEnum.fromJson(json['status'] as String) : throw ArgumentError('Missing required enum field status'),
 
-        /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
+      /* Cross-cutting `default-applies-only-when-absent`: a schema `default`
          fills in only when the key is OMITTED from the payload. An explicit
          JSON `null` is a provided value and is preserved as null (not replaced
          by the default), matching the JSON-Schema contract. */
-        feeUsd: json.containsKey('feeUsd')
-            ? readDoubleOrNull(json['feeUsd'])
-            : 0.5,
+      feeUsd: json.containsKey('feeUsd') ? readDoubleOrNull(json['feeUsd']) : 0.5,
 
-        coverage: json['coverage'] != null
-            ? Coverage.fromJson(json['coverage'] as String)
-            : null,
+      coverage: json['coverage'] != null ? Coverage.fromJson(json['coverage'] as String) : null,
 
-        object: json['object'] as String?,
+      object: json['object'] as String?,
 
-        type: json['type'] as String?,
+      type: json['type'] as String?,
 
-        class_: json['class'] != null
-            ? AdoptionClassEnum.fromJson(json['class'] as String)
-            : null,
-      );
+      class_: json['class'] != null ? AdoptionClassEnum.fromJson(json['class'] as String) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for Adoption: $e', e);
     }
@@ -203,16 +189,22 @@ class Adoption {
 
     json['status'] = status.toJson();
     if (feeUsd != null) {
+
       json['feeUsd'] = feeUsd;
+
     }
     if (coverage != null) {
       json['coverage'] = coverage?.toJson();
     }
     if (object != null) {
+
       json['object'] = object;
+
     }
     if (type != null) {
+
       json['type'] = type;
+
     }
     if (class_ != null) {
       json['class'] = class_?.toJson();
@@ -277,24 +269,12 @@ class Adoption {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    id,
-    petId,
-    adoptedAt,
-    homeVisit,
-    status,
-    feeUsd,
-    coverage,
-    object,
-    type,
-    class_,
-  ]);
+  int get hashCode => Object.hashAll([id, petId, adoptedAt, homeVisit, status, feeUsd, coverage, object, type, class_]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'Adoption(id: $id, petId: $petId, adoptedAt: $adoptedAt, homeVisit: $homeVisit, status: $status, feeUsd: $feeUsd, coverage: $coverage, object: $object, type: $type, class_: $class_)';
+  String toString() => 'Adoption(id: $id, petId: $petId, adoptedAt: $adoptedAt, homeVisit: $homeVisit, status: $status, feeUsd: $feeUsd, coverage: $coverage, object: $object, type: $type, class_: $class_)';
 }

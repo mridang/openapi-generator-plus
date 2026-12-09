@@ -55,12 +55,10 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
     this._lastEventId,
     this._clock,
     this._jitter,
-  ) : _maxReconnects = singleUseBody
-          ? 0
-          : (given.maxReconnects ?? (hasBody ? 0 : 5)),
-      _reconnectDelay = given.reconnectDelay ?? 1000,
-      _maxEventBytes = given.maxEventBytes ?? 1024 * 1024,
-      _current = first {
+  )   : _maxReconnects = singleUseBody ? 0 : (given.maxReconnects ?? (hasBody ? 0 : 5)),
+        _reconnectDelay = given.reconnectDelay ?? 1000,
+        _maxEventBytes = given.maxEventBytes ?? 1024 * 1024,
+        _current = first {
     _parser = SseParser(first, _maxEventBytes, _lastEventId);
   }
 
@@ -308,23 +306,20 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
           throw cause;
         }
         throw StreamException(
-          message:
-              'The event stream ended and was not re-established after '
+          message: 'The event stream ended and was not re-established after '
               '$_maxReconnects reconnects',
           requestMethod: _method,
           requestPath: _path,
         );
       }
       _consecutive++;
-      await _pause(
-        reconnectWaitMillis(
-          _consecutive,
-          _reconnectDelay,
-          _serverRetry,
-          _retryAfterMillis(cause, _clock.now()),
-          _jitter ? Random().nextDouble() : 0,
-        ),
-      );
+      await _pause(reconnectWaitMillis(
+        _consecutive,
+        _reconnectDelay,
+        _serverRetry,
+        _retryAfterMillis(cause, _clock.now()),
+        _jitter ? Random().nextDouble() : 0,
+      ));
       if (_closed) {
         return false;
       }
@@ -387,11 +382,9 @@ final class SseStream<T> extends Stream<ServerSentEvent<T>> {
     }
     final waiting = Completer<void>();
     _waiting = waiting;
-    unawaited(
-      _clock.sleep(Duration(milliseconds: millis)).then((_) {
-        if (!waiting.isCompleted) waiting.complete();
-      }),
-    );
+    unawaited(_clock.sleep(Duration(milliseconds: millis)).then((_) {
+      if (!waiting.isCompleted) waiting.complete();
+    }));
     return waiting.future.whenComplete(() {
       _waiting = null;
     });

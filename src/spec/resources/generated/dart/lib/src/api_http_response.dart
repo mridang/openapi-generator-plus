@@ -21,7 +21,8 @@ final class ResponseHeaders {
   /// Keeps [lines], each header name mapped to its values in the order
   /// received. Names are stored lower-cased, and lines under two spellings of
   /// one name are kept together.
-  ResponseHeaders(Map<String, List<String>> lines) : _lines = _normalise(lines);
+  ResponseHeaders(Map<String, List<String>> lines)
+      : _lines = _normalise(lines);
 
   /// Headers that each carry one line, for a caller that has no repeated lines.
   factory ResponseHeaders.fromMap(Map<String, String> headers) =>

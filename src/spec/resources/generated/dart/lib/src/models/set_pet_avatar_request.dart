@@ -22,7 +22,10 @@ class SetPetAvatarRequest {
   /// Example: `image/jpeg`
   final String mimeType;
 
-  const SetPetAvatarRequest({required this.data, required this.mimeType});
+  const SetPetAvatarRequest({
+    required this.data,
+    required this.mimeType,
+  });
 
   /// Creates a [SetPetAvatarRequest] from a JSON map.
   factory SetPetAvatarRequest.fromJson(Map<String, dynamic> json) {
@@ -33,8 +36,7 @@ class SetPetAvatarRequest {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['data'] == null) {
       throw SerializationException(
-        "Missing required field 'data' for SetPetAvatarRequest",
-      );
+          "Missing required field 'data' for SetPetAvatarRequest");
     }
     /* DIVERGENCE #10 — a REQUIRED, non-nullable field must be present and
        non-null on the wire. An absent key reads as null in Dart, so this
@@ -43,20 +45,17 @@ class SetPetAvatarRequest {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['mimeType'] == null) {
       throw SerializationException(
-        "Missing required field 'mimeType' for SetPetAvatarRequest",
-      );
+          "Missing required field 'mimeType' for SetPetAvatarRequest");
     }
     try {
-      return SetPetAvatarRequest(
-        data: decodeBase64(json['data'] as String),
+    return SetPetAvatarRequest(
+      data: decodeBase64(json['data'] as String),
 
-        mimeType: json['mimeType'] as String,
-      );
+      mimeType: json['mimeType'] as String,
+
+    );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for SetPetAvatarRequest: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for SetPetAvatarRequest: $e', e);
     }
   }
 
@@ -75,7 +74,10 @@ class SetPetAvatarRequest {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  SetPetAvatarRequest copyWith({Uint8List? data, String? mimeType}) {
+  SetPetAvatarRequest copyWith({
+    Uint8List? data,
+    String? mimeType,
+  }) {
     return SetPetAvatarRequest(
       data: data ?? this.data,
       mimeType: mimeType ?? this.mimeType,
@@ -100,8 +102,7 @@ class SetPetAvatarRequest {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode =>
-      Object.hashAll([const DeepCollectionEquality().hash(data), mimeType]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(data), mimeType]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.

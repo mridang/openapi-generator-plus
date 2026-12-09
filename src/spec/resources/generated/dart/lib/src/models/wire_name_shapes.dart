@@ -24,20 +24,27 @@ class WireNameShapes {
   /// Example: `^\[a-zA-Z-._%+-\]+`
   final String? code;
 
-  const WireNameShapes({this.parent, this.type, this.ab, this.code});
+  const WireNameShapes({
+    this.parent,
+    this.type,
+    this.ab,
+    this.code,
+  });
 
   /// Creates a [WireNameShapes] from a JSON map.
   factory WireNameShapes.fromJson(Map<String, dynamic> json) {
     try {
-      return WireNameShapes(
-        parent: json['\$parent'] as String?,
+    return WireNameShapes(
 
-        type: json['@type'] as String?,
+      parent: json['\$parent'] as String?,
 
-        ab: json['a.b'] as String?,
+      type: json['@type'] as String?,
 
-        code: json['code'] as String?,
-      );
+      ab: json['a.b'] as String?,
+
+      code: json['code'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for WireNameShapes: $e', e);
     }
@@ -47,16 +54,24 @@ class WireNameShapes {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (parent != null) {
+
       json['\$parent'] = parent;
+
     }
     if (type != null) {
+
       json['@type'] = type;
+
     }
     if (ab != null) {
+
       json['a.b'] = ab;
+
     }
     if (code != null) {
+
       json['code'] = code;
+
     }
     return json;
   }
@@ -107,6 +122,5 @@ class WireNameShapes {
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'WireNameShapes(parent: $parent, type: $type, ab: $ab, code: $code)';
+  String toString() => 'WireNameShapes(parent: $parent, type: $type, ab: $ab, code: $code)';
 }

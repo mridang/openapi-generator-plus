@@ -19,7 +19,10 @@ class AttachPetFilesRequest {
 
   final String? caption;
 
-  const AttachPetFilesRequest({required this.file, this.caption});
+  const AttachPetFilesRequest({
+    required this.file,
+    this.caption,
+  });
 
   /// Creates a [AttachPetFilesRequest] from a JSON map.
   factory AttachPetFilesRequest.fromJson(Map<String, dynamic> json) {
@@ -30,20 +33,18 @@ class AttachPetFilesRequest {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['file'] == null) {
       throw SerializationException(
-        "Missing required field 'file' for AttachPetFilesRequest",
-      );
+          "Missing required field 'file' for AttachPetFilesRequest");
     }
     try {
-      return AttachPetFilesRequest(
-        file: json['file'] as Uint8List,
+    return AttachPetFilesRequest(
 
-        caption: json['caption'] as String?,
-      );
+      file: json['file'] as Uint8List,
+
+      caption: json['caption'] as String?,
+
+    );
     } on TypeError catch (e) {
-      throw SerializationException(
-        'Invalid value for AttachPetFilesRequest: $e',
-        e,
-      );
+      throw SerializationException('Invalid value for AttachPetFilesRequest: $e', e);
     }
   }
 
@@ -54,7 +55,9 @@ class AttachPetFilesRequest {
     json['file'] = file;
 
     if (caption != null) {
+
       json['caption'] = caption;
+
     }
     return json;
   }
@@ -92,8 +95,7 @@ class AttachPetFilesRequest {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode =>
-      Object.hashAll([const DeepCollectionEquality().hash(file), caption]);
+  int get hashCode => Object.hashAll([const DeepCollectionEquality().hash(file), caption]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.

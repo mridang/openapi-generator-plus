@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import '../../cancellation_token.dart';
+import '../../object_serializer.dart';
 
 /// Options for the listPetsAfter operation.
 class ListPetsAfterOptions {
@@ -49,12 +52,12 @@ class ListPetsAfterOptions {
   /// each page with
   /// its own cursor.
   ListPetsAfterOptions withCursor(String cursor) => ListPetsAfterOptions(
-    startingAfter: cursor,
-    limit: limit,
-    timeout: timeout,
-    headers: headers,
-    maxRetries: maxRetries,
-    rawQuery: rawQuery,
-    cancellationToken: cancellationToken,
-  );
+        startingAfter: cursor,
+        limit: limit,
+        timeout: timeout,
+        headers: headers,
+        maxRetries: maxRetries,
+        rawQuery: rawQuery,
+        cancellationToken: cancellationToken,
+      );
 }

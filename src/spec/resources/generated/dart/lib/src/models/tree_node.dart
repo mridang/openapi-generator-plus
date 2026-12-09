@@ -15,7 +15,10 @@ class TreeNode {
 
   final TreeNode? child;
 
-  const TreeNode({required this.value, this.child});
+  const TreeNode({
+    required this.value,
+    this.child,
+  });
 
   /// Creates a [TreeNode] from a JSON map.
   factory TreeNode.fromJson(Map<String, dynamic> json) {
@@ -26,17 +29,15 @@ class TreeNode {
        so callers see a uniform, catchable wire-shape failure. */
     if (json['value'] == null) {
       throw SerializationException(
-        "Missing required field 'value' for TreeNode",
-      );
+          "Missing required field 'value' for TreeNode");
     }
     try {
-      return TreeNode(
-        value: json['value'] as String,
+    return TreeNode(
 
-        child: json['child'] != null
-            ? TreeNode.fromJson(json['child'] as Map<String, dynamic>)
-            : null,
-      );
+      value: json['value'] as String,
+
+      child: json['child'] != null ? TreeNode.fromJson(json['child'] as Map<String, dynamic>) : null,
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for TreeNode: $e', e);
     }
@@ -59,7 +60,10 @@ class TreeNode {
   /// The model is immutable: a field that is left out keeps its current value
   /// and this instance never changes. A nullable field is set to `null` by
   /// passing `null` explicitly.
-  TreeNode copyWith({String? value, Object? child = copyUnset}) {
+  TreeNode copyWith({
+    String? value,
+    Object? child = copyUnset,
+  }) {
     return TreeNode(
       value: value ?? this.value,
       child: copyField<TreeNode>(child, this.child),
@@ -73,7 +77,9 @@ class TreeNode {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is TreeNode && value == other.value && child == other.child;
+    return other is TreeNode &&
+        value == other.value &&
+        child == other.child;
   }
 
   /// hashCode emits Object.hashAll which accepts an arbitrary-length

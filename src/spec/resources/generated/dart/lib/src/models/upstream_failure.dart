@@ -15,16 +15,21 @@ class UpstreamFailure {
 
   final String? message;
 
-  const UpstreamFailure({this.code, this.message});
+  const UpstreamFailure({
+    this.code,
+    this.message,
+  });
 
   /// Creates a [UpstreamFailure] from a JSON map.
   factory UpstreamFailure.fromJson(Map<String, dynamic> json) {
     try {
-      return UpstreamFailure(
-        code: readInt32OrNull(json['code']),
+    return UpstreamFailure(
 
-        message: json['message'] as String?,
-      );
+      code: readInt32OrNull(json['code']),
+
+      message: json['message'] as String?,
+
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for UpstreamFailure: $e', e);
     }
@@ -34,10 +39,14 @@ class UpstreamFailure {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (code != null) {
+
       json['code'] = code;
+
     }
     if (message != null) {
+
       json['message'] = message;
+
     }
     return json;
   }

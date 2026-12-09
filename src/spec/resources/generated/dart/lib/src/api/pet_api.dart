@@ -9,12 +9,17 @@
 
 import 'dart:typed_data';
 
+import '../api_client.dart';
 import '../api_result.dart';
 import '../auth/authenticator.dart';
 import '../body_source.dart';
 import '../byte_stream.dart';
+import '../json_lines_stream.dart';
 import '../paginator.dart';
+import '../sse_stream.dart';
+import '../stream_options.dart';
 import 'base_api.dart';
+import '../configuration.dart';
 import '../object_serializer.dart';
 import '../value_serializer.dart';
 import '../errors/api_exception.dart';
@@ -35,9 +40,12 @@ import '../models/pet_passport.dart';
 import '../models/pet_store_catalog_entry_revision_history_snapshot_audit_trail_record_item_descriptor_with_extended_metadata_fields.dart';
 import '../models/pet_treatment.dart';
 import '../models/photo.dart';
+import '../models/photo_metadata.dart';
 import '../models/post_note_request.dart';
 import '../models/set_pet_avatar_request.dart';
 import '../models/set_pet_avatar_thumbnail_request.dart';
+import '../models/swatch.dart';
+import '../models/tag.dart';
 import 'options/add_pet_options.dart';
 import 'options/add_pet_label_options.dart';
 import 'options/add_pet_label_form_options.dart';
@@ -98,6 +106,7 @@ abstract class GetExternalPetInfoServer {
 
 /// Server variant for GetExternalPetInfoServer.
 class GetExternalPetInfoServerServer0 extends GetExternalPetInfoServer {
+
   GetExternalPetInfoServerServer0();
 
   @override
@@ -117,7 +126,8 @@ abstract class GetMultiServerPetInfoServer {
 enum GetMultiServerPetInfoServerRegionalRegion {
   US('us'),
   EU('eu'),
-  AP('ap');
+  AP('ap'),
+  ;
 
   final String value;
   const GetMultiServerPetInfoServerRegionalRegion(this.value);
@@ -126,7 +136,8 @@ enum GetMultiServerPetInfoServerRegionalRegion {
 /// Valid values for the region server variable in GetMultiServerPetInfoServer.
 enum GetMultiServerPetInfoServerMirrorRegion {
   US('us'),
-  EU('eu');
+  EU('eu'),
+  ;
 
   final String value;
   const GetMultiServerPetInfoServerMirrorRegion(this.value);
@@ -135,7 +146,8 @@ enum GetMultiServerPetInfoServerMirrorRegion {
 /// Valid values for the channel server variable in GetMultiServerPetInfoServer.
 enum GetMultiServerPetInfoServerChannel {
   A_B('a&b'),
-  IT_S('it\'s');
+  IT_S('it\'s'),
+  ;
 
   final String value;
   const GetMultiServerPetInfoServerChannel(this.value);
@@ -143,6 +155,7 @@ enum GetMultiServerPetInfoServerChannel {
 
 /// Primary
 class GetMultiServerPetInfoServerPrimary extends GetMultiServerPetInfoServer {
+
   GetMultiServerPetInfoServerPrimary();
 
   @override
@@ -161,12 +174,7 @@ class GetMultiServerPetInfoServerRegional extends GetMultiServerPetInfoServer {
   @override
   String getUrl() {
     var url = 'https://{region}.example.com/v1';
-    url = url.replaceAll(
-      '{'
-      'region'
-      '}',
-      region.value,
-    );
+    url = url.replaceAll('{' + 'region' + '}', region.value);
     return url;
   }
 }
@@ -181,18 +189,8 @@ class GetMultiServerPetInfoServerMirror extends GetMultiServerPetInfoServer {
   @override
   String getUrl() {
     var url = 'https://{region}.mirror.example.com/{channel}/v1';
-    url = url.replaceAll(
-      '{'
-      'region'
-      '}',
-      region.value,
-    );
-    url = url.replaceAll(
-      '{'
-      'channel'
-      '}',
-      channel.value,
-    );
+    url = url.replaceAll('{' + 'region' + '}', region.value);
+    url = url.replaceAll('{' + 'channel' + '}', channel.value);
     return url;
   }
 }
@@ -204,8 +202,8 @@ abstract class GetPetByIdServer {
 }
 
 /// CDN-backed read endpoint for pet details
-class GetPetByIdServerCDNBackedReadEndpointForPetDetails
-    extends GetPetByIdServer {
+class GetPetByIdServerCDNBackedReadEndpointForPetDetails extends GetPetByIdServer {
+
   GetPetByIdServerCDNBackedReadEndpointForPetDetails();
 
   @override
@@ -224,7 +222,8 @@ abstract class GetStagingPetInfoServer {
 /// Valid values for the environment server variable in GetStagingPetInfoServer.
 enum GetStagingPetInfoServerEnvironment {
   STAGING('staging'),
-  SANDBOX('sandbox');
+  SANDBOX('sandbox'),
+  ;
 
   final String value;
   const GetStagingPetInfoServerEnvironment(this.value);
@@ -233,7 +232,8 @@ enum GetStagingPetInfoServerEnvironment {
 /// Valid values for the version server variable in GetStagingPetInfoServer.
 enum GetStagingPetInfoServerVersion {
   V2('v2'),
-  V3('v3');
+  V3('v3'),
+  ;
 
   final String value;
   const GetStagingPetInfoServerVersion(this.value);
@@ -249,18 +249,8 @@ class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer {
   @override
   String getUrl() {
     var url = 'https://{environment}.example.com/api/{version}';
-    url = url.replaceAll(
-      '{'
-      'environment'
-      '}',
-      environment.value,
-    );
-    url = url.replaceAll(
-      '{'
-      'version'
-      '}',
-      version.value,
-    );
+    url = url.replaceAll('{' + 'environment' + '}', environment.value);
+    url = url.replaceAll('{' + 'version' + '}', version.value);
     return url;
   }
 }
@@ -270,7 +260,7 @@ class GetStagingPetInfoServerStagingServer extends GetStagingPetInfoServer {
 /// (globs like /pets/* and /pets/**/ and an id of #{petId})
 /// # A line that starts with a hash mark, which a comment reads as a marker.
 /// A line that closes */ early, and one that holds """ triple quotes.
-///
+/// 
 /// See <https://example.com/docs/pets> Find out more about pets (it's */ here)
 /// on two lines
 /// The contract of [PetApi]: every operation of the Pet API group and its
@@ -280,209 +270,85 @@ abstract interface class PetApiInterface {
   Future<Pet> addPet(Pet pet, AddPetOptions? options);
 
   Future<ApiResult<Pet>> addPetWithHttpInfo(Pet pet, AddPetOptions? options);
-  Future<void> addPetLabel(
-    int petId,
-    PetLabel petLabel,
-    AddPetLabelOptions? options,
-  );
+  Future<void> addPetLabel(int petId, PetLabel petLabel, AddPetLabelOptions? options);
 
-  Future<ApiResult<void>> addPetLabelWithHttpInfo(
-    int petId,
-    PetLabel petLabel,
-    AddPetLabelOptions? options,
-  );
+  Future<ApiResult<void>> addPetLabelWithHttpInfo(int petId, PetLabel petLabel, AddPetLabelOptions? options);
   Future<void> addPetLabelForm(int petId, AddPetLabelFormOptions options);
 
-  Future<ApiResult<void>> addPetLabelFormWithHttpInfo(
-    int petId,
-    AddPetLabelFormOptions options,
-  );
+  Future<ApiResult<void>> addPetLabelFormWithHttpInfo(int petId, AddPetLabelFormOptions options);
   Future<List<Photo>> addPetPhotos(int petId, AddPetPhotosOptions options);
 
-  Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(
-    int petId,
-    AddPetPhotosOptions options,
-  );
-  Future<PetTreatment> addPetTreatment(
-    int petId,
-    PetTreatment petTreatment,
-    AddPetTreatmentOptions? options,
-  );
+  Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(int petId, AddPetPhotosOptions options);
+  Future<PetTreatment> addPetTreatment(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options);
 
-  Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(
-    int petId,
-    PetTreatment petTreatment,
-    AddPetTreatmentOptions? options,
-  );
+  Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options);
   Future<void> appendPetNote(int petId, AppendPetNoteOptions? options);
 
-  Future<ApiResult<void>> appendPetNoteWithHttpInfo(
-    int petId,
-    AppendPetNoteOptions? options,
-  );
+  Future<ApiResult<void>> appendPetNoteWithHttpInfo(int petId, AppendPetNoteOptions? options);
   Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options);
 
-  Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(
-    int petId,
-    AttachPetFilesOptions options,
-  );
-  Future<Adoption> createAdoption(
-    Adoption adoption,
-    CreateAdoptionOptions? options,
-  );
+  Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(int petId, AttachPetFilesOptions options);
+  Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options);
 
-  Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
-    Adoption adoption,
-    CreateAdoptionOptions? options,
-  );
+  Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options);
   Future<void> deletePet(int petId, DeletePetOptions? options);
 
-  Future<ApiResult<void>> deletePetWithHttpInfo(
-    int petId,
-    DeletePetOptions? options,
-  );
-  Future<ByteStream> downloadPetDocument(
-    int petId,
-    int documentId,
-    DownloadPetDocumentOptions? options,
-  );
+  Future<ApiResult<void>> deletePetWithHttpInfo(int petId, DeletePetOptions? options);
+  Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options);
 
-  Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(
-    int petId,
-    int documentId,
-    DownloadPetDocumentOptions? options,
-  );
-  Future<List<Pet>> findPetsBornOn(
-    DateTime bornOn,
-    FindPetsBornOnOptions? options,
-  );
+  Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(int petId, int documentId, DownloadPetDocumentOptions? options);
+  Future<List<Pet>> findPetsBornOn(DateTime bornOn, FindPetsBornOnOptions? options);
 
-  Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(
-    DateTime bornOn,
-    FindPetsBornOnOptions? options,
-  );
+  Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(DateTime bornOn, FindPetsBornOnOptions? options);
   @Deprecated('This operation is deprecated.')
   Future<List<Pet>> findPetsByStatus(FindPetsByStatusOptions? options);
 
   @Deprecated('This operation is deprecated.')
-  Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
-    FindPetsByStatusOptions? options,
-  );
-  Future<Pet> getExternalPetInfo(
-    int petId,
-    GetExternalPetInfoServer? server,
-    GetExternalPetInfoOptions? options,
-  );
+  Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(FindPetsByStatusOptions? options);
+  Future<Pet> getExternalPetInfo(int petId, GetExternalPetInfoServer? server, GetExternalPetInfoOptions? options);
 
-  Future<ApiResult<Pet>> getExternalPetInfoWithHttpInfo(
-    int petId,
-    GetExternalPetInfoServer? server,
-    GetExternalPetInfoOptions? options,
-  );
-  Future<Pet> getMultiServerPetInfo(
-    int petId,
-    GetMultiServerPetInfoServer? server,
-    GetMultiServerPetInfoOptions? options,
-  );
+  Future<ApiResult<Pet>> getExternalPetInfoWithHttpInfo(int petId, GetExternalPetInfoServer? server, GetExternalPetInfoOptions? options);
+  Future<Pet> getMultiServerPetInfo(int petId, GetMultiServerPetInfoServer? server, GetMultiServerPetInfoOptions? options);
 
-  Future<ApiResult<Pet>> getMultiServerPetInfoWithHttpInfo(
-    int petId,
-    GetMultiServerPetInfoServer? server,
-    GetMultiServerPetInfoOptions? options,
-  );
+  Future<ApiResult<Pet>> getMultiServerPetInfoWithHttpInfo(int petId, GetMultiServerPetInfoServer? server, GetMultiServerPetInfoOptions? options);
   Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options);
 
-  Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(
-    int petId,
-    GetPetAvatarOptions? options,
-  );
-  Future<Uint8List> getPetAvatarThumbnail(
-    int petId,
-    GetPetAvatarThumbnailOptions? options,
-  );
+  Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(int petId, GetPetAvatarOptions? options);
+  Future<Uint8List> getPetAvatarThumbnail(int petId, GetPetAvatarThumbnailOptions? options);
 
-  Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(
-    int petId,
-    GetPetAvatarThumbnailOptions? options,
-  );
+  Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(int petId, GetPetAvatarThumbnailOptions? options);
   @Deprecated('This operation is deprecated.')
-  Future<Pet> getPetById(
-    int petId,
-    GetPetByIdServer? server,
-    GetPetByIdOptions? options,
-  );
+  Future<Pet> getPetById(int petId, GetPetByIdServer? server, GetPetByIdOptions? options);
 
   @Deprecated('This operation is deprecated.')
-  Future<ApiResult<Pet>> getPetByIdWithHttpInfo(
-    int petId,
-    GetPetByIdServer? server,
-    GetPetByIdOptions? options,
-  );
+  Future<ApiResult<Pet>> getPetByIdWithHttpInfo(int petId, GetPetByIdServer? server, GetPetByIdOptions? options);
   Future<Pet> getPetByName(String name, GetPetByNameOptions options);
 
-  Future<ApiResult<Pet>> getPetByNameWithHttpInfo(
-    String name,
-    GetPetByNameOptions options,
-  );
+  Future<ApiResult<Pet>> getPetByNameWithHttpInfo(String name, GetPetByNameOptions options);
   Future<Pet> getPetByNote(GetPetByNoteOptions options);
 
   Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(GetPetByNoteOptions options);
   Future<PetPassport> getPetPassport(int petId, GetPetPassportOptions? options);
 
-  Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(
-    int petId,
-    GetPetPassportOptions? options,
-  );
-  Future<ByteStream> getPetPhoto(
-    int petId,
-    int photoId,
-    GetPetPhotoOptions? options,
-  );
+  Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(int petId, GetPetPassportOptions? options);
+  Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options);
 
-  Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(
-    int petId,
-    int photoId,
-    GetPetPhotoOptions? options,
-  );
-  Future<String> getPetSummary(
-    int petId,
-    DateTime asOf,
-    GetPetSummaryOptions options,
-  );
+  Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(int petId, int photoId, GetPetPhotoOptions? options);
+  Future<String> getPetSummary(int petId, DateTime asOf, GetPetSummaryOptions options);
 
-  Future<ApiResult<String>> getPetSummaryWithHttpInfo(
-    int petId,
-    DateTime asOf,
-    GetPetSummaryOptions options,
-  );
+  Future<ApiResult<String>> getPetSummaryWithHttpInfo(int petId, DateTime asOf, GetPetSummaryOptions options);
   Future<Pet> getPetTag(int petId, String tagName, GetPetTagOptions? options);
 
-  Future<ApiResult<Pet>> getPetTagWithHttpInfo(
-    int petId,
-    String tagName,
-    GetPetTagOptions? options,
-  );
-  Future<Pet> getStagingPetInfo(
-    int petId,
-    GetStagingPetInfoServer? server,
-    GetStagingPetInfoOptions? options,
-  );
+  Future<ApiResult<Pet>> getPetTagWithHttpInfo(int petId, String tagName, GetPetTagOptions? options);
+  Future<Pet> getStagingPetInfo(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options);
 
-  Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(
-    int petId,
-    GetStagingPetInfoServer? server,
-    GetStagingPetInfoOptions? options,
-  );
+  Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options);
   Future<PetArchivePage> listPetArchive(ListPetArchiveOptions? options);
 
-  Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(
-    ListPetArchiveOptions? options,
-  );
+  Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(ListPetArchiveOptions? options);
   Future<PetCatalogPage> listPetCatalog(ListPetCatalogOptions? options);
 
-  Future<ApiResult<PetCatalogPage>> listPetCatalogWithHttpInfo(
-    ListPetCatalogOptions? options,
-  );
+  Future<ApiResult<PetCatalogPage>> listPetCatalogWithHttpInfo(ListPetCatalogOptions? options);
 
   /// Lists the pet catalog one page at a time with a next-cursor token
   ///
@@ -495,9 +361,7 @@ abstract interface class PetApiInterface {
   Paginator<Pet, String> listPetCatalogPages(ListPetCatalogOptions? options);
   Future<PetEventPage> listPetEvents(ListPetEventsOptions? options);
 
-  Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(
-    ListPetEventsOptions? options,
-  );
+  Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(ListPetEventsOptions? options);
 
   /// Lists pet events; only the generator option says it is paged
   ///
@@ -510,9 +374,7 @@ abstract interface class PetApiInterface {
   Paginator<String, String> listPetEventsPages(ListPetEventsOptions? options);
   Future<List<Pet>> listPetFeed(ListPetFeedOptions? options);
 
-  Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(
-    ListPetFeedOptions? options,
-  );
+  Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(ListPetFeedOptions? options);
 
   /// Lists the pet feed one page at a time with a Link header
   ///
@@ -525,14 +387,10 @@ abstract interface class PetApiInterface {
   Paginator<Pet, void> listPetFeedPages(ListPetFeedOptions? options);
   Future<PetMatchPage> listPetMatches(ListPetMatchesOptions? options);
 
-  Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(
-    ListPetMatchesOptions? options,
-  );
+  Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(ListPetMatchesOptions? options);
   Future<PetNextUrlPage> listPetNextUrl(ListPetNextUrlOptions? options);
 
-  Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(
-    ListPetNextUrlOptions? options,
-  );
+  Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(ListPetNextUrlOptions? options);
 
   /// Lists pets with the URL of the next page in the body
   ///
@@ -545,9 +403,7 @@ abstract interface class PetApiInterface {
   Paginator<Pet, void> listPetNextUrlPages(ListPetNextUrlOptions? options);
   Future<PetNotePage> listPetNotes(ListPetNotesOptions? options);
 
-  Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(
-    ListPetNotesOptions? options,
-  );
+  Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(ListPetNotesOptions? options);
 
   /// Lists pet notes; the names are not a known cursor, a vendor hint says it is paged
   ///
@@ -560,9 +416,7 @@ abstract interface class PetApiInterface {
   Paginator<String, String> listPetNotesPages(ListPetNotesOptions? options);
   Future<PetOffsetPage> listPetOffsets(ListPetOffsetsOptions? options);
 
-  Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(
-    ListPetOffsetsOptions? options,
-  );
+  Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(ListPetOffsetsOptions? options);
 
   /// Lists pets by offset and limit; the list ends on an empty page
   ///
@@ -574,13 +428,9 @@ abstract interface class PetApiInterface {
   /// empty page or when its `has_more` is false.
   /// `options` options for query, header, form, and cookie parameters
   Paginator<Pet, int> listPetOffsetsPages(ListPetOffsetsOptions? options);
-  Future<PetPageNumberPage> listPetPageNumbers(
-    ListPetPageNumbersOptions? options,
-  );
+  Future<PetPageNumberPage> listPetPageNumbers(ListPetPageNumbersOptions? options);
 
-  Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(
-    ListPetPageNumbersOptions? options,
-  );
+  Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(ListPetPageNumbersOptions? options);
 
   /// Lists pets one numbered page at a time; the list ends on an empty page
   ///
@@ -591,14 +441,10 @@ abstract interface class PetApiInterface {
   /// request, and each page after one is requested with the next page number. The list ends on an empty
   /// page or when its `has_more` is false.
   /// `options` options for query, header, form, and cookie parameters
-  Paginator<Pet, int> listPetPageNumbersPages(
-    ListPetPageNumbersOptions? options,
-  );
+  Paginator<Pet, int> listPetPageNumbersPages(ListPetPageNumbersOptions? options);
   Future<PetAfterPage> listPetsAfter(ListPetsAfterOptions? options);
 
-  Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(
-    ListPetsAfterOptions? options,
-  );
+  Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(ListPetsAfterOptions? options);
 
   /// Lists pets after the id of the last one; the has_more flag says when the list ends
   ///
@@ -610,65 +456,27 @@ abstract interface class PetApiInterface {
   /// and the list ends when its `has_more` is false.
   /// `options` options for query, header, form, and cookie parameters
   Paginator<Pet, String> listPetsAfterPages(ListPetsAfterOptions? options);
-  Future<void> postNote(
-    PostNoteRequest postNoteRequest,
-    PostNoteOptions? options,
-  );
+  Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? options);
 
-  Future<ApiResult<void>> postNoteWithHttpInfo(
-    PostNoteRequest postNoteRequest,
-    PostNoteOptions? options,
-  );
-  Future<void> postNoteXml(
-    PostNoteRequest postNoteRequest,
-    PostNoteXmlOptions? options,
-  );
+  Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteOptions? options);
+  Future<void> postNoteXml(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options);
 
-  Future<ApiResult<void>> postNoteXmlWithHttpInfo(
-    PostNoteRequest postNoteRequest,
-    PostNoteXmlOptions? options,
-  );
+  Future<ApiResult<void>> postNoteXmlWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options);
   Future<Pet> readPetAsMachine(int petId, ReadPetAsMachineOptions? options);
 
-  Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
-    int petId,
-    ReadPetAsMachineOptions? options,
-  );
-  Future<void> recordPetCatalogEntry(
-    int petId,
-    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-    RecordPetCatalogEntryOptions? options,
-  );
+  Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(int petId, ReadPetAsMachineOptions? options);
+  Future<void> recordPetCatalogEntry(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options);
 
-  Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(
-    int petId,
-    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-    RecordPetCatalogEntryOptions? options,
-  );
+  Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options);
   Future<void> registerPetWebhook(int petId, RegisterPetWebhookOptions options);
 
-  Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
-    int petId,
-    RegisterPetWebhookOptions options,
-  );
-  Future<void> schedulePetReminder(
-    int petId,
-    PetLabel? petLabel,
-    SchedulePetReminderOptions options,
-  );
+  Future<ApiResult<void>> registerPetWebhookWithHttpInfo(int petId, RegisterPetWebhookOptions options);
+  Future<void> schedulePetReminder(int petId, PetLabel? petLabel, SchedulePetReminderOptions options);
 
-  Future<ApiResult<void>> schedulePetReminderWithHttpInfo(
-    int petId,
-    PetLabel? petLabel,
-    SchedulePetReminderOptions options,
-  );
+  Future<ApiResult<void>> schedulePetReminderWithHttpInfo(int petId, PetLabel? petLabel, SchedulePetReminderOptions options);
   Future<PetNotePage> searchPetsByOwner(SearchPetsByOwnerOptions options);
 
-  Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(
-    SearchPetsByOwnerOptions options,
-  );
+  Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options);
 
   /// Searches pets by owner; a required query sits beside optional array filters, and the list is paged
   ///
@@ -678,120 +486,51 @@ abstract interface class PetApiInterface {
   /// The value of the `cursor` option is where the list starts, and the
   /// page after each one is requested with the `following` it returned.
   /// `options` options for query, header, form, and cookie parameters
-  Paginator<String, String> searchPetsByOwnerPages(
-    SearchPetsByOwnerOptions options,
-  );
-  Future<void> setPetAvatar(
-    int petId,
-    SetPetAvatarRequest setPetAvatarRequest,
-    SetPetAvatarOptions? options,
-  );
+  Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options);
+  Future<void> setPetAvatar(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options);
 
-  Future<ApiResult<void>> setPetAvatarWithHttpInfo(
-    int petId,
-    SetPetAvatarRequest setPetAvatarRequest,
-    SetPetAvatarOptions? options,
-  );
-  Future<void> setPetAvatarJpeg(
-    int petId,
-    BodySource body,
-    SetPetAvatarJpegOptions? options,
-  );
+  Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options);
+  Future<void> setPetAvatarJpeg(int petId, BodySource body, SetPetAvatarJpegOptions? options);
 
-  Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(
-    int petId,
-    BodySource body,
-    SetPetAvatarJpegOptions? options,
-  );
-  Future<void> setPetAvatarPng(
-    int petId,
-    BodySource body,
-    SetPetAvatarPngOptions? options,
-  );
+  Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(int petId, BodySource body, SetPetAvatarJpegOptions? options);
+  Future<void> setPetAvatarPng(int petId, BodySource body, SetPetAvatarPngOptions? options);
 
-  Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(
-    int petId,
-    BodySource body,
-    SetPetAvatarPngOptions? options,
-  );
-  Future<void> setPetAvatarThumbnail(
-    int petId,
-    SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
-    SetPetAvatarThumbnailOptions? options,
-  );
+  Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySource body, SetPetAvatarPngOptions? options);
+  Future<void> setPetAvatarThumbnail(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options);
 
-  Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(
-    int petId,
-    SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
-    SetPetAvatarThumbnailOptions? options,
-  );
-  Future<ApiResponse> setPetPreferences(
-    int petId,
-    SetPetPreferencesOptions options,
-  );
+  Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options);
+  Future<ApiResponse> setPetPreferences(int petId, SetPetPreferencesOptions options);
 
-  Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(
-    int petId,
-    SetPetPreferencesOptions options,
-  );
+  Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(int petId, SetPetPreferencesOptions options);
   Future<Pet> updatePet(int petId, Pet pet, UpdatePetOptions? options);
 
-  Future<ApiResult<Pet>> updatePetWithHttpInfo(
-    int petId,
-    Pet pet,
-    UpdatePetOptions? options,
-  );
-  Future<ApiResponse> uploadPetCertificate(
-    int petId,
-    UploadPetCertificateOptions options,
-  );
+  Future<ApiResult<Pet>> updatePetWithHttpInfo(int petId, Pet pet, UpdatePetOptions? options);
+  Future<ApiResponse> uploadPetCertificate(int petId, UploadPetCertificateOptions options);
 
-  Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(
-    int petId,
-    UploadPetCertificateOptions options,
-  );
-  Future<ApiResponse> uploadPetDocument(
-    int petId,
-    UploadPetDocumentOptions options,
-  );
+  Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(int petId, UploadPetCertificateOptions options);
+  Future<ApiResponse> uploadPetDocument(int petId, UploadPetDocumentOptions options);
 
-  Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
-    int petId,
-    UploadPetDocumentOptions options,
-  );
-  Future<ApiResponse> uploadPetDocumentOctet(
-    int petId,
-    BodySource body,
-    UploadPetDocumentOctetOptions? options,
-  );
+  Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, UploadPetDocumentOptions options);
+  Future<ApiResponse> uploadPetDocumentOctet(int petId, BodySource body, UploadPetDocumentOctetOptions? options);
 
-  Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(
-    int petId,
-    BodySource body,
-    UploadPetDocumentOctetOptions? options,
-  );
-  Future<ByteStream> uploadPetScan(
-    int petId,
-    BodySource body,
-    UploadPetScanOptions? options, [
-    String? requestContentType,
-  ]);
+  Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(int petId, BodySource body, UploadPetDocumentOctetOptions? options);
+  Future<ByteStream> uploadPetScan(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType]);
 
-  Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(
-    int petId,
-    BodySource body,
-    UploadPetScanOptions? options, [
-    String? requestContentType,
-  ]);
+  Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType]);
 }
 
 class PetApi extends BaseApi implements PetApiInterface {
   PetApi({
-    super.apiClient,
-    super.config,
-    super.authenticator,
-    super.schemeAuthenticators,
-  });
+    ApiClient? apiClient,
+    Configuration? config,
+    Authenticator? authenticator,
+    Map<String, Authenticator>? schemeAuthenticators,
+  }) : super(
+         apiClient: apiClient,
+         config: config,
+         authenticator: authenticator,
+         schemeAuthenticators: schemeAuthenticators,
+       );
 
   /// Add a new pet to the store
   /// `pet` Create a new pet in the store
@@ -820,14 +559,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the addPet operation and returns the full API result.
   /// Throws `BadRequestException` on HTTP 400.
   @override
-  Future<ApiResult<Pet>> addPetWithHttpInfo(
-    Pet pet,
-    AddPetOptions? options,
-  ) async {
-    final Authenticator? auth = schemeAuthenticator(const [
-      'petStoreBearer',
-      'apiKeyHeader',
-    ]);
+  Future<ApiResult<Pet>> addPetWithHttpInfo(Pet pet, AddPetOptions? options) async {
+    final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer', 'apiKeyHeader']);
 
     var path = '/pet';
 
@@ -835,7 +568,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = pet;
+    final Object? requestBody = pet;
 
     return invokeApiForResult<Pet>(
       method: 'POST',
@@ -857,6 +590,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+
     );
   }
 
@@ -865,22 +599,15 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<void> addPetLabel(
-    int petId,
-    PetLabel petLabel,
-    AddPetLabelOptions? options,
-  ) async {
+  Future<void> addPetLabel(int petId, PetLabel petLabel, AddPetLabelOptions? options) async {
     await addPetLabelWithHttpInfo(petId, petLabel, options);
   }
 
   /// Performs the addPetLabel operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<void>> addPetLabelWithHttpInfo(
-    int petId,
-    PetLabel petLabel,
-    AddPetLabelOptions? options,
-  ) async {
+  Future<ApiResult<void>> addPetLabelWithHttpInfo(int petId, PetLabel petLabel, AddPetLabelOptions? options) async {
+
     var path = '/pet/{petId}/label';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -889,26 +616,13 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = petLabel;
+    final Object? requestBody = petLabel;
 
     return invokeApiForResult<void>(
       method: 'POST',
@@ -937,26 +651,19 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options for query, header, form, and cookie parameters
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<void> addPetLabelForm(
-    int petId,
-    AddPetLabelFormOptions options,
-  ) async {
+  Future<void> addPetLabelForm(int petId, AddPetLabelFormOptions options) async {
     await addPetLabelFormWithHttpInfo(petId, options);
   }
 
   /// Performs the addPetLabelForm operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<void>> addPetLabelFormWithHttpInfo(
-    int petId,
-    AddPetLabelFormOptions options,
-  ) async {
+  Future<ApiResult<void>> addPetLabelFormWithHttpInfo(int petId, AddPetLabelFormOptions options) async {
+
     ArgumentError.checkNotNull(options.label, 'label');
 
     if (options.label == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'label' when calling PetApi.addPetLabelForm",
-      );
+      throw ArgumentError("Missing the required parameter 'label' when calling PetApi.addPetLabelForm");
     }
 
     var path = '/pet/{petId}/label';
@@ -967,20 +674,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -1002,7 +696,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * Content-Type or part headers is wrapped by encodedPart. */
     final formBody = <String, Object?>{};
     formBody['label'] = options.label;
-    final Object requestBody = formBody;
+    final Object? requestBody = formBody;
 
     return invokeApiForResult<void>(
       method: 'POST',
@@ -1030,10 +724,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options for query, header, form, and cookie parameters
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<List<Photo>> addPetPhotos(
-    int petId,
-    AddPetPhotosOptions options,
-  ) async {
+  Future<List<Photo>> addPetPhotos(int petId, AddPetPhotosOptions options) async {
     final result = await addPetPhotosWithHttpInfo(petId, options);
     final data = result.data;
     if (data == null) {
@@ -1055,10 +746,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the addPetPhotos operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(
-    int petId,
-    AddPetPhotosOptions options,
-  ) async {
+  Future<ApiResult<List<Photo>>> addPetPhotosWithHttpInfo(int petId, AddPetPhotosOptions options) async {
+
     ArgumentError.checkNotNull(options.files, 'files');
 
     ArgumentError.checkNotNull(options.metadata, 'metadata');
@@ -1071,20 +760,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -1106,12 +782,8 @@ class PetApi extends BaseApi implements PetApiInterface {
      * Content-Type or part headers is wrapped by encodedPart. */
     final formBody = <String, Object?>{};
     formBody['files'] = options.files;
-    formBody['metadata'] = encodedPart(
-      options.metadata,
-      r'application/json',
-      const <String, String>{},
-    );
-    final Object requestBody = formBody;
+    formBody['metadata'] = encodedPart(options.metadata, r'application/json', const <String, String>{  });
+    final Object? requestBody = formBody;
 
     return invokeApiForResult<List<Photo>>(
       method: 'POST',
@@ -1132,24 +804,16 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
 
-      deserialize: (body) =>
-          deserializeList(body, Photo.fromJson) as List<Photo>,
+      deserialize: (body) => deserializeList(body, Photo.fromJson) as List<Photo>,
+
     );
   }
 
   /// Record a treatment for a pet
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
-  Future<PetTreatment> addPetTreatment(
-    int petId,
-    PetTreatment petTreatment,
-    AddPetTreatmentOptions? options,
-  ) async {
-    final result = await addPetTreatmentWithHttpInfo(
-      petId,
-      petTreatment,
-      options,
-    );
+  Future<PetTreatment> addPetTreatment(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options) async {
+    final result = await addPetTreatmentWithHttpInfo(petId, petTreatment, options);
     final data = result.data;
     if (data == null) {
       /* Cross-cutting `convenience-empty-body-handling`: a body-returning
@@ -1159,8 +823,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for addPetTreatment but received none',
+        message: 'Expected a response body for addPetTreatment but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -1170,15 +833,8 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the addPetTreatment operation and returns the full API result.
   @override
-  Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(
-    int petId,
-    PetTreatment petTreatment,
-    AddPetTreatmentOptions? options,
-  ) async {
-    final Authenticator? auth = schemeAuthenticator(const [
-      'petStoreBasic',
-      'petStoreBearer',
-    ]);
+  Future<ApiResult<PetTreatment>> addPetTreatmentWithHttpInfo(int petId, PetTreatment petTreatment, AddPetTreatmentOptions? options) async {
+    final Authenticator? auth = schemeAuthenticator(const ['petStoreBasic', 'petStoreBearer']);
 
     var path = '/pet/{petId}/treatment';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
@@ -1188,26 +844,13 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = petTreatment;
+    final Object? requestBody = petTreatment;
 
     return invokeApiForResult<PetTreatment>(
       method: 'POST',
@@ -1228,8 +871,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetTreatment.fromJson) as PetTreatment,
+      deserialize: (body) => deserialize(body, PetTreatment.fromJson) as PetTreatment,
+
     );
   }
 
@@ -1242,10 +885,8 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the appendPetNote operation and returns the full API result.
   @override
-  Future<ApiResult<void>> appendPetNoteWithHttpInfo(
-    int petId,
-    AppendPetNoteOptions? options,
-  ) async {
+  Future<ApiResult<void>> appendPetNoteWithHttpInfo(int petId, AppendPetNoteOptions? options) async {
+
     var path = '/pet/{petId}/notes/append';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1254,20 +895,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -1294,7 +922,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     if (options != null && options.pinned != null) {
       formBody['pinned'] = options.pinned;
     }
-    final Object requestBody = formBody;
+    final Object? requestBody = formBody;
 
     return invokeApiForResult<void>(
       method: 'POST',
@@ -1321,10 +949,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Declares multipart/mixed so a declared multipart subtype other than form-data must reach the transport.
   /// `options` options for query, header, form, and cookie parameters
   @override
-  Future<ApiResponse> attachPetFiles(
-    int petId,
-    AttachPetFilesOptions options,
-  ) async {
+  Future<ApiResponse> attachPetFiles(int petId, AttachPetFilesOptions options) async {
     final result = await attachPetFilesWithHttpInfo(petId, options);
     final data = result.data;
     if (data == null) {
@@ -1335,8 +960,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for attachPetFiles but received none',
+        message: 'Expected a response body for attachPetFiles but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -1346,10 +970,8 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the attachPetFiles operation and returns the full API result.
   @override
-  Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(
-    int petId,
-    AttachPetFilesOptions options,
-  ) async {
+  Future<ApiResult<ApiResponse>> attachPetFilesWithHttpInfo(int petId, AttachPetFilesOptions options) async {
+
     ArgumentError.checkNotNull(options.file, 'file');
 
     var path = '/pet/{petId}/attachments';
@@ -1360,20 +982,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -1396,13 +1005,9 @@ class PetApi extends BaseApi implements PetApiInterface {
     final formBody = <String, Object?>{};
     formBody['file'] = options.file;
     if (options.caption != null) {
-      formBody['caption'] = encodedPart(
-        options.caption,
-        r'text/markdown',
-        const <String, String>{r'X-Caption-Format': r'commonmark'},
-      );
+      formBody['caption'] = encodedPart(options.caption, r'text/markdown', const <String, String>{ r'X-Caption-Format': r'commonmark' });
     }
-    final Object requestBody = formBody;
+    final Object? requestBody = formBody;
 
     return invokeApiForResult<ApiResponse>(
       method: 'POST',
@@ -1423,8 +1028,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+      deserialize: (body) => deserialize(body, ApiResponse.fromJson) as ApiResponse,
+
     );
   }
 
@@ -1432,10 +1037,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Requires the OAuth scopes `adoptions:write` of `adoptionAuth`.
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
-  Future<Adoption> createAdoption(
-    Adoption adoption,
-    CreateAdoptionOptions? options,
-  ) async {
+  Future<Adoption> createAdoption(Adoption adoption, CreateAdoptionOptions? options) async {
     final result = await createAdoptionWithHttpInfo(adoption, options);
     final data = result.data;
     if (data == null) {
@@ -1446,8 +1048,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for createAdoption but received none',
+        message: 'Expected a response body for createAdoption but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -1457,10 +1058,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the createAdoption operation and returns the full API result.
   @override
-  Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(
-    Adoption adoption,
-    CreateAdoptionOptions? options,
-  ) async {
+  Future<ApiResult<Adoption>> createAdoptionWithHttpInfo(Adoption adoption, CreateAdoptionOptions? options) async {
     final Authenticator? auth = schemeAuthenticator(const ['adoptionAuth']);
 
     var path = '/adoptions';
@@ -1469,7 +1067,7 @@ class PetApi extends BaseApi implements PetApiInterface {
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = adoption;
+    final Object? requestBody = adoption;
 
     return invokeApiForResult<Adoption>(
       method: 'POST',
@@ -1491,6 +1089,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Adoption.fromJson) as Adoption,
+
     );
   }
 
@@ -1508,14 +1107,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the deletePet operation and returns the full API result.
   /// Throws `BadRequestException` on HTTP 400.
   @override
-  Future<ApiResult<void>> deletePetWithHttpInfo(
-    int petId,
-    DeletePetOptions? options,
-  ) async {
-    final Authenticator? auth = schemeAuthenticator(const [
-      'machineAuth',
-      'adminBasic',
-    ]);
+  Future<ApiResult<void>> deletePetWithHttpInfo(int petId, DeletePetOptions? options) async {
+    final Authenticator? auth = schemeAuthenticator(const ['machineAuth', 'adminBasic']);
 
     var path = '/pet/{petId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
@@ -1525,20 +1118,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -1552,13 +1132,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        closed with the same ArgumentError so header injection is impossible;
        a single styled string becomes exactly `name=value`. */
     if (options != null && options.apiKey != null) {
-      cookieParts.add(
-        cookiePairs(
-          'api_key',
-          '${serializeStyled('api_key', options.apiKey, 'cookie', 'String', '', 'form', true)}',
-          false,
-        ),
-      );
+      cookieParts.add(cookiePairs('api_key', '${serializeStyled('api_key', options.apiKey,'cookie', 'String', '', 'form', true)}', false));
     }
     if (cookieParts.isNotEmpty) {
       headerParams['Cookie'] = cookieParts.join('; ');
@@ -1594,16 +1168,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ByteStream> downloadPetDocument(
-    int petId,
-    int documentId,
-    DownloadPetDocumentOptions? options,
-  ) async {
-    final result = await downloadPetDocumentWithHttpInfo(
-      petId,
-      documentId,
-      options,
-    );
+  Future<ByteStream> downloadPetDocument(int petId, int documentId, DownloadPetDocumentOptions? options) async {
+    final result = await downloadPetDocumentWithHttpInfo(petId, documentId, options);
     final data = result.data;
     if (data == null) {
       /* Cross-cutting `convenience-empty-body-handling`: a body-returning
@@ -1613,8 +1179,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for downloadPetDocument but received none',
+        message: 'Expected a response body for downloadPetDocument but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -1627,11 +1192,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(
-    int petId,
-    int documentId,
-    DownloadPetDocumentOptions? options,
-  ) async {
+  Future<ApiResult<ByteStream>> downloadPetDocumentWithHttpInfo(int petId, int documentId, DownloadPetDocumentOptions? options) async {
+
     var path = '/pet/{petId}/documents/{documentId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1640,20 +1202,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
      * the result in a second encoder would encode it twice (a space would
@@ -1661,20 +1210,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'documentId'
-      '}',
-      serializeStyled(
-        'documentId',
-        documentId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'documentId' + '}', serializeStyled('documentId', documentId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -1706,10 +1242,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `bornOn` Date of birth to match
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
-  Future<List<Pet>> findPetsBornOn(
-    DateTime bornOn,
-    FindPetsBornOnOptions? options,
-  ) async {
+  Future<List<Pet>> findPetsBornOn(DateTime bornOn, FindPetsBornOnOptions? options) async {
     final result = await findPetsBornOnWithHttpInfo(bornOn, options);
     final data = result.data;
     if (data == null) {
@@ -1720,8 +1253,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for findPetsBornOn but received none',
+        message: 'Expected a response body for findPetsBornOn but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -1731,10 +1263,8 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the findPetsBornOn operation and returns the full API result.
   @override
-  Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(
-    DateTime bornOn,
-    FindPetsBornOnOptions? options,
-  ) async {
+  Future<ApiResult<List<Pet>>> findPetsBornOnWithHttpInfo(DateTime bornOn, FindPetsBornOnOptions? options) async {
+
     var path = '/pet/born-on/{bornOn}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1743,20 +1273,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'bornOn'
-      '}',
-      serializeStyled(
-        'bornOn',
-        stringifyDate(bornOn),
-        'path',
-        'DateTime',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'bornOn' + '}', serializeStyled('bornOn', stringifyDate(bornOn), 'path','DateTime', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -1784,6 +1301,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
+
     );
   }
 
@@ -1818,8 +1336,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for findPetsByStatus but received none',
+        message: 'Expected a response body for findPetsByStatus but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -1831,69 +1348,34 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Throws `BadRequestException` on HTTP 400.
   @Deprecated('This operation is deprecated.')
   @override
-  Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(
-    FindPetsByStatusOptions? options,
-  ) async {
+  Future<ApiResult<List<Pet>>> findPetsByStatusWithHttpInfo(FindPetsByStatusOptions? options) async {
+
     var path = '/pet/findByStatus';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.status != null) {
-      queryParams['status'] = maybeAllowReserved(
-        serializeStyled(
-          'status',
-          options.status,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+      queryParams['status'] = maybeAllowReserved(serializeStyled('status', options.status,'query', 'String', '', 'form', true), false);
     }
     if (options != null && options.filter != null) {
-      serializeDeepObject('filter', parameterObject(options.filter)).forEach((
-        k,
-        v,
-      ) {
+      serializeDeepObject('filter', parameterObject(options.filter)).forEach((k, v) {
         queryParams[k] = v;
       });
+
     }
     if (options != null && options.bornAfter != null) {
-      queryParams['bornAfter'] = maybeAllowReserved(
-        serializeStyled(
-          'bornAfter',
-          (options.bornAfter == null
-              ? null
-              : stringifyDate(options.bornAfter!)),
-          'query',
-          'DateTime',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['bornAfter'] = maybeAllowReserved(serializeStyled('bornAfter', (options.bornAfter == null ? null : stringifyDate(options.bornAfter!)),'query', 'DateTime', '', 'form', true), false);
+
     }
     if (options != null && options.n2ndPage != null) {
-      queryParams['2ndPage'] = maybeAllowReserved(
-        serializeStyled(
-          '2ndPage',
-          options.n2ndPage,
-          'query',
-          'int',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['2ndPage'] = maybeAllowReserved(serializeStyled('2ndPage', options.n2ndPage,'query', 'int', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
     if (options != null && options.reportDate != null) {
-      headerParams['Report-Date'] =
-          '${serializeStyled('Report-Date', (options.reportDate == null ? null : stringifyDate(options.reportDate!)), 'header', 'DateTime', '', 'simple', false)}';
+      headerParams['Report-Date'] = '${serializeStyled('Report-Date', (options.reportDate == null ? null : stringifyDate(options.reportDate!)),'header', 'DateTime', '', 'simple', false)}';
     }
 
     final Object? requestBody = null;
@@ -1918,17 +1400,14 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
+
     );
   }
 
   /// Get external pet info
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
-  Future<Pet> getExternalPetInfo(
-    int petId,
-    GetExternalPetInfoServer? server,
-    GetExternalPetInfoOptions? options,
-  ) async {
+  Future<Pet> getExternalPetInfo(int petId, GetExternalPetInfoServer? server, GetExternalPetInfoOptions? options) async {
     final result = await getExternalPetInfoWithHttpInfo(petId, server, options);
     final data = result.data;
     if (data == null) {
@@ -1939,8 +1418,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for getExternalPetInfo but received none',
+        message: 'Expected a response body for getExternalPetInfo but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -1950,11 +1428,8 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the getExternalPetInfo operation and returns the full API result.
   @override
-  Future<ApiResult<Pet>> getExternalPetInfoWithHttpInfo(
-    int petId,
-    GetExternalPetInfoServer? server,
-    GetExternalPetInfoOptions? options,
-  ) async {
+  Future<ApiResult<Pet>> getExternalPetInfoWithHttpInfo(int petId, GetExternalPetInfoServer? server, GetExternalPetInfoOptions? options) async {
+
     var path = '/pet/{petId}/external';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -1963,20 +1438,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
     if (server != null) {
       final serverUrl = server.getUrl();
       if (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) {
@@ -2010,22 +1472,15 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+
     );
   }
 
   /// Get multi-server pet info
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
-  Future<Pet> getMultiServerPetInfo(
-    int petId,
-    GetMultiServerPetInfoServer? server,
-    GetMultiServerPetInfoOptions? options,
-  ) async {
-    final result = await getMultiServerPetInfoWithHttpInfo(
-      petId,
-      server,
-      options,
-    );
+  Future<Pet> getMultiServerPetInfo(int petId, GetMultiServerPetInfoServer? server, GetMultiServerPetInfoOptions? options) async {
+    final result = await getMultiServerPetInfoWithHttpInfo(petId, server, options);
     final data = result.data;
     if (data == null) {
       /* Cross-cutting `convenience-empty-body-handling`: a body-returning
@@ -2035,8 +1490,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for getMultiServerPetInfo but received none',
+        message: 'Expected a response body for getMultiServerPetInfo but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -2046,11 +1500,8 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the getMultiServerPetInfo operation and returns the full API result.
   @override
-  Future<ApiResult<Pet>> getMultiServerPetInfoWithHttpInfo(
-    int petId,
-    GetMultiServerPetInfoServer? server,
-    GetMultiServerPetInfoOptions? options,
-  ) async {
+  Future<ApiResult<Pet>> getMultiServerPetInfoWithHttpInfo(int petId, GetMultiServerPetInfoServer? server, GetMultiServerPetInfoOptions? options) async {
+
     var path = '/pet/{petId}/multi';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2059,20 +1510,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
     if (server != null) {
       final serverUrl = server.getUrl();
       if (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) {
@@ -2106,6 +1544,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+
     );
   }
 
@@ -2116,10 +1555,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ByteStream> getPetAvatar(
-    int petId,
-    GetPetAvatarOptions? options,
-  ) async {
+  Future<ByteStream> getPetAvatar(int petId, GetPetAvatarOptions? options) async {
     final result = await getPetAvatarWithHttpInfo(petId, options);
     final data = result.data;
     if (data == null) {
@@ -2143,10 +1579,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(
-    int petId,
-    GetPetAvatarOptions? options,
-  ) async {
+  Future<ApiResult<ByteStream>> getPetAvatarWithHttpInfo(int petId, GetPetAvatarOptions? options) async {
+
     var path = '/pet/{petId}/avatar';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2155,20 +1589,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -2201,10 +1622,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<Uint8List> getPetAvatarThumbnail(
-    int petId,
-    GetPetAvatarThumbnailOptions? options,
-  ) async {
+  Future<Uint8List> getPetAvatarThumbnail(int petId, GetPetAvatarThumbnailOptions? options) async {
     final result = await getPetAvatarThumbnailWithHttpInfo(petId, options);
     final data = result.data;
     if (data == null) {
@@ -2215,8 +1633,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for getPetAvatarThumbnail but received none',
+        message: 'Expected a response body for getPetAvatarThumbnail but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -2227,10 +1644,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the getPetAvatarThumbnail operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(
-    int petId,
-    GetPetAvatarThumbnailOptions? options,
-  ) async {
+  Future<ApiResult<Uint8List>> getPetAvatarThumbnailWithHttpInfo(int petId, GetPetAvatarThumbnailOptions? options) async {
+
     var path = '/pet/{petId}/avatar/thumbnail';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2239,20 +1654,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -2300,11 +1702,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Throws `NotFoundException` on HTTP 404.
   @Deprecated('This operation is deprecated.')
   @override
-  Future<Pet> getPetById(
-    int petId,
-    GetPetByIdServer? server,
-    GetPetByIdOptions? options,
-  ) async {
+  Future<Pet> getPetById(int petId, GetPetByIdServer? server, GetPetByIdOptions? options) async {
     final result = await getPetByIdWithHttpInfo(petId, server, options);
     final data = result.data;
     if (data == null) {
@@ -2328,11 +1726,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Throws `NotFoundException` on HTTP 404.
   @Deprecated('This operation is deprecated.')
   @override
-  Future<ApiResult<Pet>> getPetByIdWithHttpInfo(
-    int petId,
-    GetPetByIdServer? server,
-    GetPetByIdOptions? options,
-  ) async {
+  Future<ApiResult<Pet>> getPetByIdWithHttpInfo(int petId, GetPetByIdServer? server, GetPetByIdOptions? options) async {
+
     var path = '/pet/{petId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2341,20 +1736,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
     if (server != null) {
       final serverUrl = server.getUrl();
       if (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) {
@@ -2388,6 +1770,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+
     );
   }
 
@@ -2415,30 +1798,22 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the getPetByName operation and returns the full API result.
   @override
-  Future<ApiResult<Pet>> getPetByNameWithHttpInfo(
-    String name,
-    GetPetByNameOptions options,
-  ) async {
+  Future<ApiResult<Pet>> getPetByNameWithHttpInfo(String name, GetPetByNameOptions options) async {
+
     if (name == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'name' when calling PetApi.getPetByName",
-      );
+      throw ArgumentError("Missing the required parameter 'name' when calling PetApi.getPetByName");
     }
 
     ArgumentError.checkNotNull(options.category, 'category');
 
     if (options.category == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'category' when calling PetApi.getPetByName",
-      );
+      throw ArgumentError("Missing the required parameter 'category' when calling PetApi.getPetByName");
     }
 
     ArgumentError.checkNotNull(options.xCorrelationId, 'xCorrelationId');
 
     if (options.xCorrelationId == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName",
-      );
+      throw ArgumentError("Missing the required parameter 'xCorrelationId' when calling PetApi.getPetByName");
     }
 
     var path = '/pet/byName/{name}';
@@ -2449,39 +1824,14 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'name'
-      '}',
-      serializeStyled(
-        'name',
-        name,
-        'path',
-        'String',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'name' + '}', serializeStyled('name', name, 'path','String', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
-    queryParams['category'] = maybeAllowReserved(
-      serializeStyled(
-        'category',
-        options.category,
-        'query',
-        'String',
-        '',
-        'form',
-        true,
-      ),
-      false,
-    );
+    queryParams['category'] = maybeAllowReserved(serializeStyled('category', options.category,'query', 'String', '', 'form', true), false);
 
     final headerParams = <String, String>{};
-    headerParams['X-Correlation-Id'] =
-        '${serializeStyled('X-Correlation-Id', options.xCorrelationId, 'header', 'String', '', 'simple', false)}';
+    headerParams['X-Correlation-Id'] = '${serializeStyled('X-Correlation-Id', options.xCorrelationId,'header', 'String', '', 'simple', false)}';
 
     final Object? requestBody = null;
 
@@ -2505,6 +1855,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+
     );
   }
 
@@ -2532,13 +1883,10 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the getPetByNote operation and returns the full API result.
   @override
-  Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(
-    GetPetByNoteOptions options,
-  ) async {
+  Future<ApiResult<Pet>> getPetByNoteWithHttpInfo(GetPetByNoteOptions options) async {
+
     if (options.note == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'note' when calling PetApi.getPetByNote",
-      );
+      throw ArgumentError("Missing the required parameter 'note' when calling PetApi.getPetByNote");
     }
 
     var path = '/pet/byNote';
@@ -2547,26 +1895,12 @@ class PetApi extends BaseApi implements PetApiInterface {
     if (options.note == null) {
       queryParams['note'] = '';
     } else {
-      queryParams['note'] = maybeAllowReserved(
-        serializeStyled(
-          'note',
-          options.note,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+      queryParams['note'] = maybeAllowReserved(serializeStyled('note', options.note,'query', 'String', '', 'form', true), false);
     }
     if (options.rank == null) {
       queryParams['rank'] = '';
     } else {
-      queryParams['rank'] = maybeAllowReserved(
-        serializeStyled('rank', options.rank, 'query', 'int', '', 'form', true),
-        false,
-      );
+      queryParams['rank'] = maybeAllowReserved(serializeStyled('rank', options.rank,'query', 'int', '', 'form', true), false);
     }
 
     final headerParams = <String, String>{};
@@ -2593,6 +1927,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+
     );
   }
 
@@ -2601,10 +1936,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<PetPassport> getPetPassport(
-    int petId,
-    GetPetPassportOptions? options,
-  ) async {
+  Future<PetPassport> getPetPassport(int petId, GetPetPassportOptions? options) async {
     final result = await getPetPassportWithHttpInfo(petId, options);
     final data = result.data;
     if (data == null) {
@@ -2615,8 +1947,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for getPetPassport but received none',
+        message: 'Expected a response body for getPetPassport but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -2627,10 +1958,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the getPetPassport operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(
-    int petId,
-    GetPetPassportOptions? options,
-  ) async {
+  Future<ApiResult<PetPassport>> getPetPassportWithHttpInfo(int petId, GetPetPassportOptions? options) async {
+
     var path = '/pet/{petId}/passport';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2639,20 +1968,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -2679,8 +1995,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetPassport.fromJson) as PetPassport,
+      deserialize: (body) => deserialize(body, PetPassport.fromJson) as PetPassport,
+
     );
   }
 
@@ -2691,11 +2007,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ByteStream> getPetPhoto(
-    int petId,
-    int photoId,
-    GetPetPhotoOptions? options,
-  ) async {
+  Future<ByteStream> getPetPhoto(int petId, int photoId, GetPetPhotoOptions? options) async {
     final result = await getPetPhotoWithHttpInfo(petId, photoId, options);
     final data = result.data;
     if (data == null) {
@@ -2719,11 +2031,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(
-    int petId,
-    int photoId,
-    GetPetPhotoOptions? options,
-  ) async {
+  Future<ApiResult<ByteStream>> getPetPhotoWithHttpInfo(int petId, int photoId, GetPetPhotoOptions? options) async {
+
     var path = '/pet/{petId}/photos/{photoId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -2732,20 +2041,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
      * the result in a second encoder would encode it twice (a space would
@@ -2753,20 +2049,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'photoId'
-      '}',
-      serializeStyled(
-        'photoId',
-        photoId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'photoId' + '}', serializeStyled('photoId', photoId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -2807,11 +2090,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// ```
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<String> getPetSummary(
-    int petId,
-    DateTime asOf,
-    GetPetSummaryOptions options,
-  ) async {
+  Future<String> getPetSummary(int petId, DateTime asOf, GetPetSummaryOptions options) async {
     final result = await getPetSummaryWithHttpInfo(petId, asOf, options);
     final data = result.data;
     if (data == null) {
@@ -2833,17 +2112,12 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the getPetSummary operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<String>> getPetSummaryWithHttpInfo(
-    int petId,
-    DateTime asOf,
-    GetPetSummaryOptions options,
-  ) async {
+  Future<ApiResult<String>> getPetSummaryWithHttpInfo(int petId, DateTime asOf, GetPetSummaryOptions options) async {
+
     ArgumentError.checkNotNull(options.session, 'session');
 
     if (options.session == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'session' when calling PetApi.getPetSummary",
-      );
+      throw ArgumentError("Missing the required parameter 'session' when calling PetApi.getPetSummary");
     }
 
     var path = '/pet/{petId}/summary/{asOf}';
@@ -2854,20 +2128,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
      * the result in a second encoder would encode it twice (a space would
@@ -2875,35 +2136,13 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'asOf'
-      '}',
-      serializeStyled(
-        'asOf',
-        stringifyDate(asOf),
-        'path',
-        'DateTime',
-        '',
-        'matrix',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'asOf' + '}', serializeStyled('asOf', stringifyDate(asOf), 'path','DateTime', '', 'matrix', false).toString());
 
     final queryParams = <String, Object?>{};
     if (options.days != null) {
-      queryParams['days'] = maybeAllowReserved(
-        serializeStyled(
-          'days',
-          stringifyDates(options.days),
-          'query',
-          'List<DateTime>',
-          'multi',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['days'] = maybeAllowReserved(serializeStyled('days', stringifyDates(options.days),'query', 'List<DateTime>', 'multi', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -2915,13 +2154,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        every assembled value the same way the auth-cookie path does and fails
        closed with the same ArgumentError so header injection is impossible;
        a single styled string becomes exactly `name=value`. */
-    cookieParts.add(
-      cookiePairs(
-        'session',
-        '${serializeStyled('session', options.session, 'cookie', 'String', '', 'form', true)}',
-        false,
-      ),
-    );
+    cookieParts.add(cookiePairs('session', '${serializeStyled('session', options.session,'cookie', 'String', '', 'form', true)}', false));
     if (cookieParts.isNotEmpty) {
       headerParams['Cookie'] = cookieParts.join('; ');
     }
@@ -2956,11 +2189,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `fingerprint` Opaque bytes, base64 on the wire (OAS format byte)
   /// `options` options for query, header, form, and cookie parameters
   @override
-  Future<Pet> getPetTag(
-    int petId,
-    String tagName,
-    GetPetTagOptions? options,
-  ) async {
+  Future<Pet> getPetTag(int petId, String tagName, GetPetTagOptions? options) async {
     final result = await getPetTagWithHttpInfo(petId, tagName, options);
     final data = result.data;
     if (data == null) {
@@ -2981,15 +2210,10 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the getPetTag operation and returns the full API result.
   @override
-  Future<ApiResult<Pet>> getPetTagWithHttpInfo(
-    int petId,
-    String tagName,
-    GetPetTagOptions? options,
-  ) async {
+  Future<ApiResult<Pet>> getPetTagWithHttpInfo(int petId, String tagName, GetPetTagOptions? options) async {
+
     if (tagName == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'tagName' when calling PetApi.getPetTag",
-      );
+      throw ArgumentError("Missing the required parameter 'tagName' when calling PetApi.getPetTag");
     }
 
     var path = '/pet/{petId}/tag/{tagName}';
@@ -3000,20 +2224,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'matrix',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'matrix', false).toString());
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
      * the result in a second encoder would encode it twice (a space would
@@ -3021,137 +2232,55 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'tagName'
-      '}',
-      serializeStyled(
-        'tagName',
-        tagName,
-        'path',
-        'String',
-        '',
-        'label',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'tagName' + '}', serializeStyled('tagName', tagName, 'path','String', '', 'label', false).toString());
 
     final queryParams = <String, Object?>{};
     if (options != null && options.colors != null) {
-      queryParams['colors'] = maybeAllowReserved(
-        serializeStyled(
-          'colors',
-          options.colors,
-          'query',
-          'List<String>',
-          'pipes',
-          'pipeDelimited',
-          false,
-        ),
-        false,
-      );
+
+      queryParams['colors'] = maybeAllowReserved(serializeStyled('colors', options.colors,'query', 'List<String>', 'pipes', 'pipeDelimited', false), false);
+
     }
     if (options != null && options.sizes != null) {
-      queryParams['sizes'] = maybeAllowReserved(
-        serializeStyled(
-          'sizes',
-          options.sizes,
-          'query',
-          'List<String>',
-          'ssv',
-          'spaceDelimited',
-          false,
-        ),
-        false,
-      );
+
+      queryParams['sizes'] = maybeAllowReserved(serializeStyled('sizes', options.sizes,'query', 'List<String>', 'ssv', 'spaceDelimited', false), false);
+
     }
     if (options != null && options.filter != null) {
-      queryParams['filter'] = maybeAllowReserved(
-        serializeStyled(
-          'filter',
-          options.filter,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+      queryParams['filter'] = maybeAllowReserved(serializeStyled('filter', options.filter,'query', 'String', '', 'form', true), false);
     }
     if (options != null && options.revision != null) {
-      queryParams['revision'] = maybeAllowReserved(
-        serializeStyled(
-          'revision',
-          options.revision,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        true,
-      );
+
+      queryParams['revision'] = maybeAllowReserved(serializeStyled('revision', options.revision,'query', 'String', '', 'form', true), true);
+
     }
     if (options != null && options.criteria != null) {
-      queryParams['criteria'] = maybeAllowReserved(
-        serializeStyled(
-          'criteria',
-          options.criteria,
-          'query',
-          'PetCriteria',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['criteria'] = maybeAllowReserved(serializeStyled('criteria', options.criteria,'query', 'PetCriteria', '', 'form', true), false);
+
     }
     if (options != null && options.criteriaCsv != null) {
-      queryParams['criteriaCsv'] = maybeAllowReserved(
-        serializeStyled(
-          'criteriaCsv',
-          options.criteriaCsv,
-          'query',
-          'PetCriteria',
-          '',
-          'form',
-          false,
-        ),
-        false,
-      );
+
+      queryParams['criteriaCsv'] = maybeAllowReserved(serializeStyled('criteriaCsv', options.criteriaCsv,'query', 'PetCriteria', '', 'form', false), false);
+
     }
     if (options != null && options.criteriaDeep != null) {
-      serializeDeepObject(
-        'criteriaDeep',
-        parameterObject(options.criteriaDeep),
-      ).forEach((k, v) {
+      serializeDeepObject('criteriaDeep', parameterObject(options.criteriaDeep)).forEach((k, v) {
         queryParams[k] = v;
       });
+
     }
     if (options != null && options.fingerprint != null) {
-      queryParams['fingerprint'] = maybeAllowReserved(
-        serializeStyled(
-          'fingerprint',
-          options.fingerprint,
-          'query',
-          'Uint8List',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['fingerprint'] = maybeAllowReserved(serializeStyled('fingerprint', options.fingerprint,'query', 'Uint8List', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
     if (options != null && options.xCriteria != null) {
-      headerParams['X-Criteria'] =
-          '${serializeStyled('X-Criteria', options.xCriteria, 'header', 'PetCriteria', '', 'simple', false)}';
+      headerParams['X-Criteria'] = '${serializeStyled('X-Criteria', options.xCriteria,'header', 'PetCriteria', '', 'simple', false)}';
     }
     if (options != null && options.xFingerprint != null) {
-      headerParams['X-Fingerprint'] =
-          '${serializeStyled('X-Fingerprint', options.xFingerprint, 'header', 'Uint8List', '', 'simple', false)}';
+      headerParams['X-Fingerprint'] = '${serializeStyled('X-Fingerprint', options.xFingerprint,'header', 'Uint8List', '', 'simple', false)}';
     }
 
     final Object? requestBody = null;
@@ -3176,17 +2305,14 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+
     );
   }
 
   /// Get staging pet info
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
-  Future<Pet> getStagingPetInfo(
-    int petId,
-    GetStagingPetInfoServer? server,
-    GetStagingPetInfoOptions? options,
-  ) async {
+  Future<Pet> getStagingPetInfo(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options) async {
     final result = await getStagingPetInfoWithHttpInfo(petId, server, options);
     final data = result.data;
     if (data == null) {
@@ -3197,8 +2323,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for getStagingPetInfo but received none',
+        message: 'Expected a response body for getStagingPetInfo but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -3208,11 +2333,8 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the getStagingPetInfo operation and returns the full API result.
   @override
-  Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(
-    int petId,
-    GetStagingPetInfoServer? server,
-    GetStagingPetInfoOptions? options,
-  ) async {
+  Future<ApiResult<Pet>> getStagingPetInfoWithHttpInfo(int petId, GetStagingPetInfoServer? server, GetStagingPetInfoOptions? options) async {
+
     var path = '/pet/{petId}/staging';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -3221,20 +2343,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
     if (server != null) {
       final serverUrl = server.getUrl();
       if (serverUrl.startsWith('http://') || serverUrl.startsWith('https://')) {
@@ -3268,6 +2377,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+
     );
   }
 
@@ -3285,8 +2395,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for listPetArchive but received none',
+        message: 'Expected a response body for listPetArchive but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -3296,27 +2405,16 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the listPetArchive operation and returns the full API result.
   @override
-  Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(
-    ListPetArchiveOptions? options,
-  ) async {
+  Future<ApiResult<PetArchivePage>> listPetArchiveWithHttpInfo(ListPetArchiveOptions? options) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/archive';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.cursor != null) {
-      queryParams['cursor'] = maybeAllowReserved(
-        serializeStyled(
-          'cursor',
-          options.cursor,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['cursor'] = maybeAllowReserved(serializeStyled('cursor', options.cursor,'query', 'String', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -3342,8 +2440,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetArchivePage.fromJson) as PetArchivePage,
+      deserialize: (body) => deserialize(body, PetArchivePage.fromJson) as PetArchivePage,
+
     );
   }
 
@@ -3364,8 +2462,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for listPetCatalog but received none',
+        message: 'Expected a response body for listPetCatalog but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -3375,55 +2472,26 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the listPetCatalog operation and returns the full API result.
   @override
-  Future<ApiResult<PetCatalogPage>> listPetCatalogWithHttpInfo(
-    ListPetCatalogOptions? options,
-  ) async {
+  Future<ApiResult<PetCatalogPage>> listPetCatalogWithHttpInfo(ListPetCatalogOptions? options) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/catalog';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.bucket != null) {
-      queryParams['bucket'] = maybeAllowReserved(
-        serializeStyled(
-          'bucket',
-          options.bucket,
-          'query',
-          'Bucket',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['bucket'] = maybeAllowReserved(serializeStyled('bucket', options.bucket,'query', 'Bucket', '', 'form', true), false);
+
     }
     if (options != null && options.limit != null) {
-      queryParams['limit'] = maybeAllowReserved(
-        serializeStyled(
-          'limit',
-          options.limit,
-          'query',
-          'int',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['limit'] = maybeAllowReserved(serializeStyled('limit', options.limit,'query', 'int', '', 'form', true), false);
+
     }
     if (options != null && options.cursor != null) {
-      queryParams['cursor'] = maybeAllowReserved(
-        serializeStyled(
-          'cursor',
-          options.cursor,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['cursor'] = maybeAllowReserved(serializeStyled('cursor', options.cursor,'query', 'String', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -3449,8 +2517,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetCatalogPage.fromJson) as PetCatalogPage,
+      deserialize: (body) => deserialize(body, PetCatalogPage.fromJson) as PetCatalogPage,
+
     );
   }
 
@@ -3467,11 +2535,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     final pageOptions = options ?? const ListPetCatalogOptions();
     return Paginator.ofCursor<Pet, String, PetCatalogPage>(
       start: pageOptions.cursor,
-      fetch: (cursor) => listPetCatalogWithHttpInfo(
-        cursor == pageOptions.cursor
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
+      fetch: (cursor) => listPetCatalogWithHttpInfo(cursor == pageOptions.cursor ? pageOptions : pageOptions.withCursor(cursor!)),
       items: (page) => page.items,
       next: (page) => page.nextCursor,
       requestPath: '/pet/catalog',
@@ -3502,27 +2566,16 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the listPetEvents operation and returns the full API result.
   @override
-  Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(
-    ListPetEventsOptions? options,
-  ) async {
+  Future<ApiResult<PetEventPage>> listPetEventsWithHttpInfo(ListPetEventsOptions? options) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/events';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.since != null) {
-      queryParams['since'] = maybeAllowReserved(
-        serializeStyled(
-          'since',
-          options.since,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['since'] = maybeAllowReserved(serializeStyled('since', options.since,'query', 'String', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -3548,8 +2601,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetEventPage.fromJson) as PetEventPage,
+      deserialize: (body) => deserialize(body, PetEventPage.fromJson) as PetEventPage,
+
     );
   }
 
@@ -3566,11 +2619,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     final pageOptions = options ?? const ListPetEventsOptions();
     return Paginator.ofCursor<String, String, PetEventPage>(
       start: pageOptions.since,
-      fetch: (cursor) => listPetEventsWithHttpInfo(
-        cursor == pageOptions.since
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
+      fetch: (cursor) => listPetEventsWithHttpInfo(cursor == pageOptions.since ? pageOptions : pageOptions.withCursor(cursor!)),
       items: (page) => page.events,
       next: (page) => page.upto,
       requestPath: '/pet/events',
@@ -3602,35 +2651,21 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the listPetFeed operation and returns the full API result.
   @override
-  Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(
-    ListPetFeedOptions? options,
-  ) async {
+  Future<ApiResult<List<Pet>>> listPetFeedWithHttpInfo(ListPetFeedOptions? options) async {
     return _listPetFeedPage(options, null);
   }
 
   /* One page of the list: the first when pageUrl is null, else the URL the Link header or the body named. */
-  Future<ApiResult<List<Pet>>> _listPetFeedPage(
-    ListPetFeedOptions? options,
-    String? pageUrl,
-  ) async {
+  Future<ApiResult<List<Pet>>> _listPetFeedPage(ListPetFeedOptions? options, String? pageUrl) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/feed';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.limit != null) {
-      queryParams['limit'] = maybeAllowReserved(
-        serializeStyled(
-          'limit',
-          options.limit,
-          'query',
-          'int',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['limit'] = maybeAllowReserved(serializeStyled('limit', options.limit,'query', 'int', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -3661,6 +2696,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserializeList(body, Pet.fromJson) as List<Pet>,
+
     );
   }
 
@@ -3697,8 +2733,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for listPetMatches but received none',
+        message: 'Expected a response body for listPetMatches but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -3708,27 +2743,16 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the listPetMatches operation and returns the full API result.
   @override
-  Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(
-    ListPetMatchesOptions? options,
-  ) async {
+  Future<ApiResult<PetMatchPage>> listPetMatchesWithHttpInfo(ListPetMatchesOptions? options) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/matches';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.cursor != null) {
-      queryParams['cursor'] = maybeAllowReserved(
-        serializeStyled(
-          'cursor',
-          options.cursor,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['cursor'] = maybeAllowReserved(serializeStyled('cursor', options.cursor,'query', 'String', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -3754,8 +2778,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetMatchPage.fromJson) as PetMatchPage,
+      deserialize: (body) => deserialize(body, PetMatchPage.fromJson) as PetMatchPage,
+
     );
   }
 
@@ -3774,8 +2798,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for listPetNextUrl but received none',
+        message: 'Expected a response body for listPetNextUrl but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -3785,35 +2808,21 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the listPetNextUrl operation and returns the full API result.
   @override
-  Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(
-    ListPetNextUrlOptions? options,
-  ) async {
+  Future<ApiResult<PetNextUrlPage>> listPetNextUrlWithHttpInfo(ListPetNextUrlOptions? options) async {
     return _listPetNextUrlPage(options, null);
   }
 
   /* One page of the list: the first when pageUrl is null, else the URL the Link header or the body named. */
-  Future<ApiResult<PetNextUrlPage>> _listPetNextUrlPage(
-    ListPetNextUrlOptions? options,
-    String? pageUrl,
-  ) async {
+  Future<ApiResult<PetNextUrlPage>> _listPetNextUrlPage(ListPetNextUrlOptions? options, String? pageUrl) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/next';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.limit != null) {
-      queryParams['limit'] = maybeAllowReserved(
-        serializeStyled(
-          'limit',
-          options.limit,
-          'query',
-          'int',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['limit'] = maybeAllowReserved(serializeStyled('limit', options.limit,'query', 'int', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -3843,8 +2852,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: pageUrl != null ? null : options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetNextUrlPage.fromJson) as PetNextUrlPage,
+      deserialize: (body) => deserialize(body, PetNextUrlPage.fromJson) as PetNextUrlPage,
+
     );
   }
 
@@ -3892,27 +2901,16 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the listPetNotes operation and returns the full API result.
   @override
-  Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(
-    ListPetNotesOptions? options,
-  ) async {
+  Future<ApiResult<PetNotePage>> listPetNotesWithHttpInfo(ListPetNotesOptions? options) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/notes';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.pos != null) {
-      queryParams['pos'] = maybeAllowReserved(
-        serializeStyled(
-          'pos',
-          options.pos,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['pos'] = maybeAllowReserved(serializeStyled('pos', options.pos,'query', 'String', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -3938,8 +2936,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetNotePage.fromJson) as PetNotePage,
+      deserialize: (body) => deserialize(body, PetNotePage.fromJson) as PetNotePage,
+
     );
   }
 
@@ -3956,11 +2954,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     final pageOptions = options ?? const ListPetNotesOptions();
     return Paginator.ofCursor<String, String, PetNotePage>(
       start: pageOptions.pos,
-      fetch: (cursor) => listPetNotesWithHttpInfo(
-        cursor == pageOptions.pos
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
+      fetch: (cursor) => listPetNotesWithHttpInfo(cursor == pageOptions.pos ? pageOptions : pageOptions.withCursor(cursor!)),
       items: (page) => page.rows,
       next: (page) => page.following,
       requestPath: '/pet/notes',
@@ -3983,8 +2977,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for listPetOffsets but received none',
+        message: 'Expected a response body for listPetOffsets but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -3994,41 +2987,21 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the listPetOffsets operation and returns the full API result.
   @override
-  Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(
-    ListPetOffsetsOptions? options,
-  ) async {
+  Future<ApiResult<PetOffsetPage>> listPetOffsetsWithHttpInfo(ListPetOffsetsOptions? options) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/offsets';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.offset != null) {
-      queryParams['offset'] = maybeAllowReserved(
-        serializeStyled(
-          'offset',
-          options.offset,
-          'query',
-          'int',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['offset'] = maybeAllowReserved(serializeStyled('offset', options.offset,'query', 'int', '', 'form', true), false);
+
     }
     if (options != null && options.limit != null) {
-      queryParams['limit'] = maybeAllowReserved(
-        serializeStyled(
-          'limit',
-          options.limit,
-          'query',
-          'int',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['limit'] = maybeAllowReserved(serializeStyled('limit', options.limit,'query', 'int', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -4054,8 +3027,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetOffsetPage.fromJson) as PetOffsetPage,
+      deserialize: (body) => deserialize(body, PetOffsetPage.fromJson) as PetOffsetPage,
+
     );
   }
 
@@ -4073,11 +3046,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     final pageOptions = options ?? const ListPetOffsetsOptions();
     return Paginator.ofOffset<Pet, PetOffsetPage>(
       start: pageOptions.offset,
-      fetch: (cursor) => listPetOffsetsWithHttpInfo(
-        cursor == pageOptions.offset
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
+      fetch: (cursor) => listPetOffsetsWithHttpInfo(cursor == pageOptions.offset ? pageOptions : pageOptions.withCursor(cursor!)),
       items: (page) => page.items,
       hasMore: (page) => page.hasMore,
       requestPath: '/pet/offsets',
@@ -4089,9 +3058,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `perPage` The number of pets on a page
   /// `options` options for query, header, form, and cookie parameters
   @override
-  Future<PetPageNumberPage> listPetPageNumbers(
-    ListPetPageNumbersOptions? options,
-  ) async {
+  Future<PetPageNumberPage> listPetPageNumbers(ListPetPageNumbersOptions? options) async {
     final result = await listPetPageNumbersWithHttpInfo(options);
     final data = result.data;
     if (data == null) {
@@ -4102,8 +3069,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for listPetPageNumbers but received none',
+        message: 'Expected a response body for listPetPageNumbers but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -4113,33 +3079,21 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the listPetPageNumbers operation and returns the full API result.
   @override
-  Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(
-    ListPetPageNumbersOptions? options,
-  ) async {
+  Future<ApiResult<PetPageNumberPage>> listPetPageNumbersWithHttpInfo(ListPetPageNumbersOptions? options) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/pages';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.page != null) {
-      queryParams['page'] = maybeAllowReserved(
-        serializeStyled('page', options.page, 'query', 'int', '', 'form', true),
-        false,
-      );
+
+      queryParams['page'] = maybeAllowReserved(serializeStyled('page', options.page,'query', 'int', '', 'form', true), false);
+
     }
     if (options != null && options.perPage != null) {
-      queryParams['per_page'] = maybeAllowReserved(
-        serializeStyled(
-          'per_page',
-          options.perPage,
-          'query',
-          'int',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['per_page'] = maybeAllowReserved(serializeStyled('per_page', options.perPage,'query', 'int', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -4165,8 +3119,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetPageNumberPage.fromJson) as PetPageNumberPage,
+      deserialize: (body) => deserialize(body, PetPageNumberPage.fromJson) as PetPageNumberPage,
+
     );
   }
 
@@ -4180,17 +3134,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// page or when its `has_more` is false.
   /// `options` options for query, header, form, and cookie parameters
   @override
-  Paginator<Pet, int> listPetPageNumbersPages(
-    ListPetPageNumbersOptions? options,
-  ) {
+  Paginator<Pet, int> listPetPageNumbersPages(ListPetPageNumbersOptions? options) {
     final pageOptions = options ?? const ListPetPageNumbersOptions();
     return Paginator.ofPage<Pet, PetPageNumberPage>(
       start: pageOptions.page,
-      fetch: (cursor) => listPetPageNumbersWithHttpInfo(
-        cursor == pageOptions.page
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
+      fetch: (cursor) => listPetPageNumbersWithHttpInfo(cursor == pageOptions.page ? pageOptions : pageOptions.withCursor(cursor!)),
       items: (page) => page.items,
       hasMore: (page) => page.hasMore,
       requestPath: '/pet/pages',
@@ -4223,41 +3171,21 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the listPetsAfter operation and returns the full API result.
   @override
-  Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(
-    ListPetsAfterOptions? options,
-  ) async {
+  Future<ApiResult<PetAfterPage>> listPetsAfterWithHttpInfo(ListPetsAfterOptions? options) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     var path = '/pet/after';
 
     final queryParams = <String, Object?>{};
     if (options != null && options.startingAfter != null) {
-      queryParams['starting_after'] = maybeAllowReserved(
-        serializeStyled(
-          'starting_after',
-          options.startingAfter,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['starting_after'] = maybeAllowReserved(serializeStyled('starting_after', options.startingAfter,'query', 'String', '', 'form', true), false);
+
     }
     if (options != null && options.limit != null) {
-      queryParams['limit'] = maybeAllowReserved(
-        serializeStyled(
-          'limit',
-          options.limit,
-          'query',
-          'int',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['limit'] = maybeAllowReserved(serializeStyled('limit', options.limit,'query', 'int', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -4283,8 +3211,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetAfterPage.fromJson) as PetAfterPage,
+      deserialize: (body) => deserialize(body, PetAfterPage.fromJson) as PetAfterPage,
+
     );
   }
 
@@ -4302,11 +3230,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     final pageOptions = options ?? const ListPetsAfterOptions();
     return Paginator.ofCursor<Pet, String, PetAfterPage>(
       start: pageOptions.startingAfter,
-      fetch: (cursor) => listPetsAfterWithHttpInfo(
-        cursor == pageOptions.startingAfter
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
+      fetch: (cursor) => listPetsAfterWithHttpInfo(cursor == pageOptions.startingAfter ? pageOptions : pageOptions.withCursor(cursor!)),
       items: (page) => page.data,
       next: (page) => page.lastId,
       hasMore: (page) => page.hasMore,
@@ -4317,26 +3241,21 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Post a note in either JSON or XML
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
-  Future<void> postNote(
-    PostNoteRequest postNoteRequest,
-    PostNoteOptions? options,
-  ) async {
+  Future<void> postNote(PostNoteRequest postNoteRequest, PostNoteOptions? options) async {
     await postNoteWithHttpInfo(postNoteRequest, options);
   }
 
   /// Performs the postNote operation and returns the full API result.
   @override
-  Future<ApiResult<void>> postNoteWithHttpInfo(
-    PostNoteRequest postNoteRequest,
-    PostNoteOptions? options,
-  ) async {
+  Future<ApiResult<void>> postNoteWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteOptions? options) async {
+
     var path = '/notes';
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = postNoteRequest;
+    final Object? requestBody = postNoteRequest;
 
     return invokeApiForResult<void>(
       method: 'POST',
@@ -4362,26 +3281,21 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Post a note in either JSON or XML
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
-  Future<void> postNoteXml(
-    PostNoteRequest postNoteRequest,
-    PostNoteXmlOptions? options,
-  ) async {
+  Future<void> postNoteXml(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options) async {
     await postNoteXmlWithHttpInfo(postNoteRequest, options);
   }
 
   /// Performs the postNoteXml operation and returns the full API result.
   @override
-  Future<ApiResult<void>> postNoteXmlWithHttpInfo(
-    PostNoteRequest postNoteRequest,
-    PostNoteXmlOptions? options,
-  ) async {
+  Future<ApiResult<void>> postNoteXmlWithHttpInfo(PostNoteRequest postNoteRequest, PostNoteXmlOptions? options) async {
+
     var path = '/notes';
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = postNoteRequest;
+    final Object? requestBody = postNoteRequest;
 
     return invokeApiForResult<void>(
       method: 'POST',
@@ -4410,10 +3324,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<Pet> readPetAsMachine(
-    int petId,
-    ReadPetAsMachineOptions? options,
-  ) async {
+  Future<Pet> readPetAsMachine(int petId, ReadPetAsMachineOptions? options) async {
     final result = await readPetAsMachineWithHttpInfo(petId, options);
     final data = result.data;
     if (data == null) {
@@ -4424,8 +3335,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for readPetAsMachine but received none',
+        message: 'Expected a response body for readPetAsMachine but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -4436,10 +3346,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the readPetAsMachine operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(
-    int petId,
-    ReadPetAsMachineOptions? options,
-  ) async {
+  Future<ApiResult<Pet>> readPetAsMachineWithHttpInfo(int petId, ReadPetAsMachineOptions? options) async {
     final Authenticator? auth = schemeAuthenticator(const ['machineAuth']);
 
     var path = '/pet/{petId}/machine-read';
@@ -4450,20 +3357,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -4491,33 +3385,21 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+
     );
   }
 
   /// Records a catalog entry whose model name is long enough to exceed 140 columns when fully qualified
   /// `options` options carrying the per-call timeout, headers and retry budget
   @override
-  Future<void> recordPetCatalogEntry(
-    int petId,
-    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-    RecordPetCatalogEntryOptions? options,
-  ) async {
-    await recordPetCatalogEntryWithHttpInfo(
-      petId,
-      petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-      options,
-    );
+  Future<void> recordPetCatalogEntry(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options) async {
+    await recordPetCatalogEntryWithHttpInfo(petId, petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, options);
   }
 
   /// Performs the recordPetCatalogEntry operation and returns the full API result.
   @override
-  Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(
-    int petId,
-    PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields
-    petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields,
-    RecordPetCatalogEntryOptions? options,
-  ) async {
+  Future<ApiResult<void>> recordPetCatalogEntryWithHttpInfo(int petId, PetStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields, RecordPetCatalogEntryOptions? options) async {
+
     var path = '/pet/{petId}/catalog-entries';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -4526,27 +3408,13 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody =
-        petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
+    final Object? requestBody = petStoreCatalogEntryRevisionHistorySnapshotAuditTrailRecordItemDescriptorWithExtendedMetadataFields;
 
     return invokeApiForResult<void>(
       method: 'POST',
@@ -4572,33 +3440,24 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Registers a callback for a pet, with a uri query parameter and a required uri form field
   /// `options` options for query, header, form, and cookie parameters
   @override
-  Future<void> registerPetWebhook(
-    int petId,
-    RegisterPetWebhookOptions options,
-  ) async {
+  Future<void> registerPetWebhook(int petId, RegisterPetWebhookOptions options) async {
     await registerPetWebhookWithHttpInfo(petId, options);
   }
 
   /// Performs the registerPetWebhook operation and returns the full API result.
   @override
-  Future<ApiResult<void>> registerPetWebhookWithHttpInfo(
-    int petId,
-    RegisterPetWebhookOptions options,
-  ) async {
+  Future<ApiResult<void>> registerPetWebhookWithHttpInfo(int petId, RegisterPetWebhookOptions options) async {
+
     ArgumentError.checkNotNull(options.callbackUri, 'callbackUri');
 
     if (options.callbackUri == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook",
-      );
+      throw ArgumentError("Missing the required parameter 'callbackUri' when calling PetApi.registerPetWebhook");
     }
 
     ArgumentError.checkNotNull(options.url, 'url');
 
     if (options.url == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'url' when calling PetApi.registerPetWebhook",
-      );
+      throw ArgumentError("Missing the required parameter 'url' when calling PetApi.registerPetWebhook");
     }
 
     var path = '/pet/{petId}/webhooks';
@@ -4609,49 +3468,16 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
-    queryParams['callbackUri'] = maybeAllowReserved(
-      serializeStyled(
-        'callbackUri',
-        options.callbackUri,
-        'query',
-        'String',
-        '',
-        'form',
-        true,
-      ),
-      false,
-    );
+    queryParams['callbackUri'] = maybeAllowReserved(serializeStyled('callbackUri', options.callbackUri,'query', 'String', '', 'form', true), false);
 
     if (options.filter != null) {
-      queryParams['filter'] = maybeAllowReserved(
-        serializeStyled(
-          'filter',
-          options.filter,
-          'query',
-          'Object',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['filter'] = maybeAllowReserved(serializeStyled('filter', options.filter,'query', 'Object', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -4672,7 +3498,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * Content-Type or part headers is wrapped by encodedPart. */
     final formBody = <String, Object?>{};
     formBody['Url'] = options.url;
-    final Object requestBody = formBody;
+    final Object? requestBody = formBody;
 
     return invokeApiForResult<void>(
       method: 'POST',
@@ -4699,28 +3525,19 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options for query, header, form, and cookie parameters
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<void> schedulePetReminder(
-    int petId,
-    PetLabel? petLabel,
-    SchedulePetReminderOptions options,
-  ) async {
+  Future<void> schedulePetReminder(int petId, PetLabel? petLabel, SchedulePetReminderOptions options) async {
     await schedulePetReminderWithHttpInfo(petId, petLabel, options);
   }
 
   /// Performs the schedulePetReminder operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<void>> schedulePetReminderWithHttpInfo(
-    int petId,
-    PetLabel? petLabel,
-    SchedulePetReminderOptions options,
-  ) async {
+  Future<ApiResult<void>> schedulePetReminderWithHttpInfo(int petId, PetLabel? petLabel, SchedulePetReminderOptions options) async {
+
     ArgumentError.checkNotNull(options.channel, 'channel');
 
     if (options.channel == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'channel' when calling PetApi.schedulePetReminder",
-      );
+      throw ArgumentError("Missing the required parameter 'channel' when calling PetApi.schedulePetReminder");
     }
 
     var path = '/pet/{petId}/reminder';
@@ -4731,49 +3548,16 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
     if (options.snoozeMinutes != null) {
-      queryParams['snoozeMinutes'] = maybeAllowReserved(
-        serializeStyled(
-          'snoozeMinutes',
-          options.snoozeMinutes,
-          'query',
-          'int',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['snoozeMinutes'] = maybeAllowReserved(serializeStyled('snoozeMinutes', options.snoozeMinutes,'query', 'int', '', 'form', true), false);
+
     }
 
-    queryParams['channel'] = maybeAllowReserved(
-      serializeStyled(
-        'channel',
-        options.channel,
-        'query',
-        'String',
-        '',
-        'form',
-        true,
-      ),
-      false,
-    );
+    queryParams['channel'] = maybeAllowReserved(serializeStyled('channel', options.channel,'query', 'String', '', 'form', true), false);
 
     final headerParams = <String, String>{};
 
@@ -4807,24 +3591,22 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `owners` Tag objects the pets must match.
   /// `options` options for query, header, form, and cookie parameters
   /// ### `owner` — Example
-  ///
+  /// 
   /// ```json
   /// Ada
   /// ```
   /// ### `tags` — Example
-  ///
+  /// 
   /// ```json
   /// ["red","blue"]
   /// ```
   /// ### `ids` — Example
-  ///
+  /// 
   /// ```json
   /// [1,2,3]
   /// ```
   @override
-  Future<PetNotePage> searchPetsByOwner(
-    SearchPetsByOwnerOptions options,
-  ) async {
+  Future<PetNotePage> searchPetsByOwner(SearchPetsByOwnerOptions options) async {
     final result = await searchPetsByOwnerWithHttpInfo(options);
     final data = result.data;
     if (data == null) {
@@ -4835,8 +3617,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for searchPetsByOwner but received none',
+        message: 'Expected a response body for searchPetsByOwner but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -4846,91 +3627,40 @@ class PetApi extends BaseApi implements PetApiInterface {
 
   /// Performs the searchPetsByOwner operation and returns the full API result.
   @override
-  Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(
-    SearchPetsByOwnerOptions options,
-  ) async {
+  Future<ApiResult<PetNotePage>> searchPetsByOwnerWithHttpInfo(SearchPetsByOwnerOptions options) async {
     final Authenticator? auth = schemeAuthenticator(const ['petStoreBearer']);
 
     ArgumentError.checkNotNull(options.owner, 'owner');
 
     if (options.owner == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner",
-      );
+      throw ArgumentError("Missing the required parameter 'owner' when calling PetApi.searchPetsByOwner");
     }
 
     var path = '/pet/search';
 
     final queryParams = <String, Object?>{};
 
-    queryParams['owner'] = maybeAllowReserved(
-      serializeStyled(
-        'owner',
-        options.owner,
-        'query',
-        'String',
-        '',
-        'form',
-        true,
-      ),
-      false,
-    );
+    queryParams['owner'] = maybeAllowReserved(serializeStyled('owner', options.owner,'query', 'String', '', 'form', true), false);
 
     if (options.tags != null) {
-      queryParams['tags'] = maybeAllowReserved(
-        serializeStyled(
-          'tags',
-          options.tags,
-          'query',
-          'List<String>',
-          'multi',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['tags'] = maybeAllowReserved(serializeStyled('tags', options.tags,'query', 'List<String>', 'multi', 'form', true), false);
+
     }
     if (options.ids != null) {
-      queryParams['ids'] = maybeAllowReserved(
-        serializeStyled(
-          'ids',
-          options.ids,
-          'query',
-          'List<int>',
-          'multi',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['ids'] = maybeAllowReserved(serializeStyled('ids', options.ids,'query', 'List<int>', 'multi', 'form', true), false);
+
     }
     if (options.owners != null) {
-      queryParams['owners'] = maybeAllowReserved(
-        serializeStyled(
-          'owners',
-          options.owners,
-          'query',
-          'List<Tag>',
-          'multi',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['owners'] = maybeAllowReserved(serializeStyled('owners', options.owners,'query', 'List<Tag>', 'multi', 'form', true), false);
+
     }
     if (options.cursor != null) {
-      queryParams['cursor'] = maybeAllowReserved(
-        serializeStyled(
-          'cursor',
-          options.cursor,
-          'query',
-          'String',
-          '',
-          'form',
-          true,
-        ),
-        false,
-      );
+
+      queryParams['cursor'] = maybeAllowReserved(serializeStyled('cursor', options.cursor,'query', 'String', '', 'form', true), false);
+
     }
 
     final headerParams = <String, String>{};
@@ -4956,8 +3686,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, PetNotePage.fromJson) as PetNotePage,
+      deserialize: (body) => deserialize(body, PetNotePage.fromJson) as PetNotePage,
+
     );
   }
 
@@ -4970,17 +3700,11 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// page after each one is requested with the `following` it returned.
   /// `options` options for query, header, form, and cookie parameters
   @override
-  Paginator<String, String> searchPetsByOwnerPages(
-    SearchPetsByOwnerOptions options,
-  ) {
+  Paginator<String, String> searchPetsByOwnerPages(SearchPetsByOwnerOptions options) {
     final pageOptions = options;
     return Paginator.ofCursor<String, String, PetNotePage>(
       start: pageOptions.cursor,
-      fetch: (cursor) => searchPetsByOwnerWithHttpInfo(
-        cursor == pageOptions.cursor
-            ? pageOptions
-            : pageOptions.withCursor(cursor!),
-      ),
+      fetch: (cursor) => searchPetsByOwnerWithHttpInfo(cursor == pageOptions.cursor ? pageOptions : pageOptions.withCursor(cursor!)),
       items: (page) => page.rows,
       next: (page) => page.following,
       requestPath: '/pet/search',
@@ -4992,22 +3716,15 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<void> setPetAvatar(
-    int petId,
-    SetPetAvatarRequest setPetAvatarRequest,
-    SetPetAvatarOptions? options,
-  ) async {
+  Future<void> setPetAvatar(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options) async {
     await setPetAvatarWithHttpInfo(petId, setPetAvatarRequest, options);
   }
 
   /// Performs the setPetAvatar operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<void>> setPetAvatarWithHttpInfo(
-    int petId,
-    SetPetAvatarRequest setPetAvatarRequest,
-    SetPetAvatarOptions? options,
-  ) async {
+  Future<ApiResult<void>> setPetAvatarWithHttpInfo(int petId, SetPetAvatarRequest setPetAvatarRequest, SetPetAvatarOptions? options) async {
+
     var path = '/pet/{petId}/avatar';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5016,26 +3733,13 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = setPetAvatarRequest;
+    final Object? requestBody = setPetAvatarRequest;
 
     return invokeApiForResult<void>(
       method: 'PUT',
@@ -5063,22 +3767,15 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<void> setPetAvatarJpeg(
-    int petId,
-    BodySource body,
-    SetPetAvatarJpegOptions? options,
-  ) async {
+  Future<void> setPetAvatarJpeg(int petId, BodySource body, SetPetAvatarJpegOptions? options) async {
     await setPetAvatarJpegWithHttpInfo(petId, body, options);
   }
 
   /// Performs the setPetAvatarJpeg operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(
-    int petId,
-    BodySource body,
-    SetPetAvatarJpegOptions? options,
-  ) async {
+  Future<ApiResult<void>> setPetAvatarJpegWithHttpInfo(int petId, BodySource body, SetPetAvatarJpegOptions? options) async {
+
     var path = '/pet/{petId}/avatar';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5087,26 +3784,13 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = body;
+    final Object? requestBody = body;
 
     return invokeApiForResult<void>(
       method: 'PUT',
@@ -5135,22 +3819,15 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<void> setPetAvatarPng(
-    int petId,
-    BodySource body,
-    SetPetAvatarPngOptions? options,
-  ) async {
+  Future<void> setPetAvatarPng(int petId, BodySource body, SetPetAvatarPngOptions? options) async {
     await setPetAvatarPngWithHttpInfo(petId, body, options);
   }
 
   /// Performs the setPetAvatarPng operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(
-    int petId,
-    BodySource body,
-    SetPetAvatarPngOptions? options,
-  ) async {
+  Future<ApiResult<void>> setPetAvatarPngWithHttpInfo(int petId, BodySource body, SetPetAvatarPngOptions? options) async {
+
     var path = '/pet/{petId}/avatar';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5159,26 +3836,13 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = body;
+    final Object? requestBody = body;
 
     return invokeApiForResult<void>(
       method: 'PUT',
@@ -5207,26 +3871,15 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<void> setPetAvatarThumbnail(
-    int petId,
-    SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
-    SetPetAvatarThumbnailOptions? options,
-  ) async {
-    await setPetAvatarThumbnailWithHttpInfo(
-      petId,
-      setPetAvatarThumbnailRequest,
-      options,
-    );
+  Future<void> setPetAvatarThumbnail(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options) async {
+    await setPetAvatarThumbnailWithHttpInfo(petId, setPetAvatarThumbnailRequest, options);
   }
 
   /// Performs the setPetAvatarThumbnail operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(
-    int petId,
-    SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest,
-    SetPetAvatarThumbnailOptions? options,
-  ) async {
+  Future<ApiResult<void>> setPetAvatarThumbnailWithHttpInfo(int petId, SetPetAvatarThumbnailRequest setPetAvatarThumbnailRequest, SetPetAvatarThumbnailOptions? options) async {
+
     var path = '/pet/{petId}/avatar/thumbnail';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5235,26 +3888,13 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = setPetAvatarThumbnailRequest;
+    final Object? requestBody = setPetAvatarThumbnailRequest;
 
     return invokeApiForResult<void>(
       method: 'PUT',
@@ -5282,10 +3922,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options for query, header, form, and cookie parameters
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResponse> setPetPreferences(
-    int petId,
-    SetPetPreferencesOptions options,
-  ) async {
+  Future<ApiResponse> setPetPreferences(int petId, SetPetPreferencesOptions options) async {
     final result = await setPetPreferencesWithHttpInfo(petId, options);
     final data = result.data;
     if (data == null) {
@@ -5296,8 +3933,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for setPetPreferences but received none',
+        message: 'Expected a response body for setPetPreferences but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -5308,16 +3944,12 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the setPetPreferences operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(
-    int petId,
-    SetPetPreferencesOptions options,
-  ) async {
+  Future<ApiResult<ApiResponse>> setPetPreferencesWithHttpInfo(int petId, SetPetPreferencesOptions options) async {
+
     ArgumentError.checkNotNull(options.nickname, 'nickname');
 
     if (options.nickname == '') {
-      throw ArgumentError(
-        "Missing the required parameter 'nickname' when calling PetApi.setPetPreferences",
-      );
+      throw ArgumentError("Missing the required parameter 'nickname' when calling PetApi.setPetPreferences");
     }
 
     var path = '/pet/{petId}/preferences';
@@ -5328,20 +3960,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -5391,20 +4010,9 @@ class PetApi extends BaseApi implements PetApiInterface {
       formBody['route'] = maybeAllowReserved(options.route, true);
     }
     if (options.aliases != null) {
-      formBody['aliases'] = maybeAllowReserved(
-        serializeStyled(
-          'aliases',
-          options.aliases,
-          'query',
-          'List<String>',
-          '',
-          'pipeDelimited',
-          false,
-        ),
-        false,
-      );
+      formBody['aliases'] = maybeAllowReserved(serializeStyled('aliases', options.aliases, 'query', 'List<String>', '', 'pipeDelimited', false), false);
     }
-    final Object requestBody = formBody;
+    final Object? requestBody = formBody;
 
     return invokeApiForResult<ApiResponse>(
       method: 'POST',
@@ -5425,8 +4033,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+      deserialize: (body) => deserialize(body, ApiResponse.fromJson) as ApiResponse,
+
     );
   }
 
@@ -5460,11 +4068,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Throws `BadRequestException` on HTTP 400.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<Pet>> updatePetWithHttpInfo(
-    int petId,
-    Pet pet,
-    UpdatePetOptions? options,
-  ) async {
+  Future<ApiResult<Pet>> updatePetWithHttpInfo(int petId, Pet pet, UpdatePetOptions? options) async {
+
     var path = '/pet/{petId}';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5473,26 +4078,13 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = pet;
+    final Object? requestBody = pet;
 
     return invokeApiForResult<Pet>(
       method: 'PUT',
@@ -5514,6 +4106,7 @@ class PetApi extends BaseApi implements PetApiInterface {
       cancellationToken: options?.cancellationToken,
 
       deserialize: (body) => deserialize(body, Pet.fromJson) as Pet,
+
     );
   }
 
@@ -5522,10 +4115,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options for query, header, form, and cookie parameters
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResponse> uploadPetCertificate(
-    int petId,
-    UploadPetCertificateOptions options,
-  ) async {
+  Future<ApiResponse> uploadPetCertificate(int petId, UploadPetCertificateOptions options) async {
     final result = await uploadPetCertificateWithHttpInfo(petId, options);
     final data = result.data;
     if (data == null) {
@@ -5536,8 +4126,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for uploadPetCertificate but received none',
+        message: 'Expected a response body for uploadPetCertificate but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -5548,10 +4137,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the uploadPetCertificate operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(
-    int petId,
-    UploadPetCertificateOptions options,
-  ) async {
+  Future<ApiResult<ApiResponse>> uploadPetCertificateWithHttpInfo(int petId, UploadPetCertificateOptions options) async {
+
     ArgumentError.checkNotNull(options.file, 'file');
 
     var path = '/pet/{petId}/certificate';
@@ -5562,20 +4149,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -5597,7 +4171,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * Content-Type or part headers is wrapped by encodedPart. */
     final formBody = <String, Object?>{};
     formBody['file'] = options.file;
-    final Object requestBody = formBody;
+    final Object? requestBody = formBody;
 
     return invokeApiForResult<ApiResponse>(
       method: 'POST',
@@ -5618,8 +4192,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+      deserialize: (body) => deserialize(body, ApiResponse.fromJson) as ApiResponse,
+
     );
   }
 
@@ -5628,10 +4202,7 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options for query, header, form, and cookie parameters
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResponse> uploadPetDocument(
-    int petId,
-    UploadPetDocumentOptions options,
-  ) async {
+  Future<ApiResponse> uploadPetDocument(int petId, UploadPetDocumentOptions options) async {
     final result = await uploadPetDocumentWithHttpInfo(petId, options);
     final data = result.data;
     if (data == null) {
@@ -5642,8 +4213,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for uploadPetDocument but received none',
+        message: 'Expected a response body for uploadPetDocument but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -5654,10 +4224,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the uploadPetDocument operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(
-    int petId,
-    UploadPetDocumentOptions options,
-  ) async {
+  Future<ApiResult<ApiResponse>> uploadPetDocumentWithHttpInfo(int petId, UploadPetDocumentOptions options) async {
+
     ArgumentError.checkNotNull(options.file, 'file');
 
     var path = '/pet/{petId}/documents';
@@ -5668,20 +4236,7 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
@@ -5721,7 +4276,7 @@ class PetApi extends BaseApi implements PetApiInterface {
     if (options.swatch != null) {
       formBody['swatch'] = options.swatch;
     }
-    final Object requestBody = formBody;
+    final Object? requestBody = formBody;
 
     return invokeApiForResult<ApiResponse>(
       method: 'POST',
@@ -5742,8 +4297,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options.rawQuery,
       cancellationToken: options.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+      deserialize: (body) => deserialize(body, ApiResponse.fromJson) as ApiResponse,
+
     );
   }
 
@@ -5752,16 +4307,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// `options` options carrying the per-call timeout, headers and retry budget
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResponse> uploadPetDocumentOctet(
-    int petId,
-    BodySource body,
-    UploadPetDocumentOctetOptions? options,
-  ) async {
-    final result = await uploadPetDocumentOctetWithHttpInfo(
-      petId,
-      body,
-      options,
-    );
+  Future<ApiResponse> uploadPetDocumentOctet(int petId, BodySource body, UploadPetDocumentOctetOptions? options) async {
+    final result = await uploadPetDocumentOctetWithHttpInfo(petId, body, options);
     final data = result.data;
     if (data == null) {
       /* Cross-cutting `convenience-empty-body-handling`: a body-returning
@@ -5771,8 +4318,7 @@ class PetApi extends BaseApi implements PetApiInterface {
        * callers can catch the empty-body condition the same way across SDKs. */
       throw ApiException(
         statusCode: result.statusCode,
-        message:
-            'Expected a response body for uploadPetDocumentOctet but received none',
+        message: 'Expected a response body for uploadPetDocumentOctet but received none',
         responseBody: result.rawBody,
         responseHeaders: result.headers,
       );
@@ -5783,11 +4329,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// Performs the uploadPetDocumentOctet operation and returns the full API result.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(
-    int petId,
-    BodySource body,
-    UploadPetDocumentOctetOptions? options,
-  ) async {
+  Future<ApiResult<ApiResponse>> uploadPetDocumentOctetWithHttpInfo(int petId, BodySource body, UploadPetDocumentOctetOptions? options) async {
+
     var path = '/pet/{petId}/documents';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5796,26 +4339,13 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = body;
+    final Object? requestBody = body;
 
     return invokeApiForResult<ApiResponse>(
       method: 'POST',
@@ -5837,8 +4367,8 @@ class PetApi extends BaseApi implements PetApiInterface {
       rawQuery: options?.rawQuery,
       cancellationToken: options?.cancellationToken,
 
-      deserialize: (body) =>
-          deserialize(body, ApiResponse.fromJson) as ApiResponse,
+      deserialize: (body) => deserialize(body, ApiResponse.fromJson) as ApiResponse,
+
     );
   }
 
@@ -5849,18 +4379,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ByteStream> uploadPetScan(
-    int petId,
-    BodySource body,
-    UploadPetScanOptions? options, [
-    String? requestContentType,
-  ]) async {
-    final result = await uploadPetScanWithHttpInfo(
-      petId,
-      body,
-      options,
-      requestContentType,
-    );
+  Future<ByteStream> uploadPetScan(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType]) async {
+    final result = await uploadPetScanWithHttpInfo(petId, body, options, requestContentType);
     final data = result.data;
     if (data == null) {
       /* Cross-cutting `convenience-empty-body-handling`: a body-returning
@@ -5883,12 +4403,8 @@ class PetApi extends BaseApi implements PetApiInterface {
   /// consumed, so close it when you stop early.
   /// Throws `NotFoundException` on HTTP 404.
   @override
-  Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(
-    int petId,
-    BodySource body,
-    UploadPetScanOptions? options, [
-    String? requestContentType,
-  ]) async {
+  Future<ApiResult<ByteStream>> uploadPetScanWithHttpInfo(int petId, BodySource body, UploadPetScanOptions? options, [String? requestContentType]) async {
+
     var path = '/pet/{petId}/scan';
     /* Cross-cutting `path-double-encoding`: serializeStyled already
      * percent-encodes each path segment via encodePathSegment, so wrapping
@@ -5897,52 +4413,32 @@ class PetApi extends BaseApi implements PetApiInterface {
      * value directly — it is encoded exactly once. A `format: date`
      * parameter is a `DateTime`, which stringifyDate renders as YYYY-MM-DD
      * before it flows through serializeStyled. */
-    path = path.replaceAll(
-      '{'
-      'petId'
-      '}',
-      serializeStyled(
-        'petId',
-        petId,
-        'path',
-        'int',
-        '',
-        'simple',
-        false,
-      ).toString(),
-    );
+    path = path.replaceAll('{' + 'petId' + '}', serializeStyled('petId', petId, 'path','int', '', 'simple', false).toString());
 
     final queryParams = <String, Object?>{};
 
     final headerParams = <String, String>{};
 
-    final Object requestBody = body;
+    final Object? requestBody = body;
     /* Reject an unrecognised requestContentType client-side so a typo never
      * rides the wire as an undeclared Content-Type (matching java/elixir and
      * the other SDKs); null defaults to the first declared type below. */
     const declaredConsumes = ['image/*'];
     /* D216: a concrete type inside a declared media range is accepted; a
      * range itself is never sent as a Content-Type. */
-    final chosen = (requestContentType ?? '')
-        .split(';')
-        .first
-        .trim()
-        .toLowerCase();
-    final chosenConcrete =
-        '/'.allMatches(chosen).length == 1 &&
+    final chosen = (requestContentType ?? '').split(';').first.trim().toLowerCase();
+    final chosenConcrete = '/'.allMatches(chosen).length == 1 &&
         !chosen.startsWith('/') &&
         !chosen.endsWith('/') &&
         !chosen.contains('*') &&
         !chosen.contains(' ');
-    final inDeclaredRange =
-        chosenConcrete && const <String>['image/'].any(chosen.startsWith);
+    final inDeclaredRange = chosenConcrete &&
+        const <String>['image/'].any(chosen.startsWith);
     if (requestContentType != null &&
         (requestContentType.contains('*') ||
-            (!declaredConsumes.contains(requestContentType) &&
-                !inDeclaredRange))) {
+            (!declaredConsumes.contains(requestContentType) && !inDeclaredRange))) {
       throw ArgumentError(
-        "Unsupported request content-type '$requestContentType' for uploadPetScan; declared types are $declaredConsumes",
-      );
+          "Unsupported request content-type '$requestContentType' for uploadPetScan; declared types are $declaredConsumes");
     }
 
     return invokeApiForStream(

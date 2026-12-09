@@ -40,23 +40,21 @@ class AllowanceTier {
   /// Creates a [AllowanceTier] from a JSON map.
   factory AllowanceTier.fromJson(Map<String, dynamic> json) {
     try {
-      return AllowanceTier(
-        level: readInt32OrNull(json['level']),
+    return AllowanceTier(
 
-        name: json['name'] as String?,
+      level: readInt32OrNull(json['level']),
 
-        meta: json['meta'] as Object?,
+      name: json['name'] as String?,
 
-        serial: readInt64OrNull(json['serial']),
+      meta: json['meta'] as Object?,
 
-        note: json['note'] as String?,
+      serial: readInt64OrNull(json['serial']),
 
-        tags: json['tags'] != null
-            ? deserializeArray(json['tags'] as List, (Object? e) => e as String)
-            : null,
-        extras: (json['extras'] as Map<String, dynamic>?)
-            ?.cast<String, String>(),
-      );
+      note: json['note'] as String?,
+
+      tags: json['tags'] != null ? deserializeArray(json['tags'] as List, (Object? e) => e as String) : null,
+      extras: (json['extras'] as Map<String, dynamic>?)?.cast<String, String>(),
+    );
     } on TypeError catch (e) {
       throw SerializationException('Invalid value for AllowanceTier: $e', e);
     }
@@ -66,25 +64,39 @@ class AllowanceTier {
   Map<String, dynamic> toJson() {
     final json = <String, dynamic>{};
     if (level != null) {
+
       json['level'] = level;
+
     }
     if (name != null) {
+
       json['name'] = name;
+
     }
     if (meta != null) {
+
       json['meta'] = meta;
+
     }
     if (serial != null) {
+
       json['serial'] = serial;
+
     }
     if (note != null) {
+
       json['note'] = note;
+
     }
     if (tags != null) {
+
       json['tags'] = wireListOrNull(tags, tags);
+
     }
     if (extras != null) {
+
       json['extras'] = extras;
+
     }
     return json;
   }
@@ -137,21 +149,12 @@ class AllowanceTier {
   /// and byte fields are hashed structurally via `DeepCollectionEquality.hash`
   /// so equal instances hash equally.
   @override
-  int get hashCode => Object.hashAll([
-    level,
-    name,
-    const DeepCollectionEquality().hash(meta),
-    serial,
-    note,
-    const DeepCollectionEquality().hash(tags),
-    const DeepCollectionEquality().hash(extras),
-  ]);
+  int get hashCode => Object.hashAll([level, name, const DeepCollectionEquality().hash(meta), serial, note, const DeepCollectionEquality().hash(tags), const DeepCollectionEquality().hash(extras)]);
 
   /// Dumps every field; lists, maps
   /// and byte data render element-wise through Dart's own container output.
   /// A `format: password` property prints as `***`; the value on the wire is
   /// unchanged.
   @override
-  String toString() =>
-      'AllowanceTier(level: $level, name: $name, meta: $meta, serial: $serial, note: $note, tags: $tags, extras: $extras)';
+  String toString() => 'AllowanceTier(level: $level, name: $name, meta: $meta, serial: $serial, note: $note, tags: $tags, extras: $extras)';
 }
