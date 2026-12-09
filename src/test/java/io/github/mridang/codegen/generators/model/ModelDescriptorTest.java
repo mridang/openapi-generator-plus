@@ -123,7 +123,7 @@ class ModelDescriptorTest {
 
     @Test
     void theDartVocabularyDefaultsToNoRule() {
-        assertFalse(java().inlineEnumsNamedByModel());
+        assertFalse(java().inlineEnumsNamedByOwner());
         assertTrue(java().primitiveUnionMembers());
         assertTrue(java().unreservedFields().isEmpty());
         assertFalse(java().alwaysQualifyBuiltins());

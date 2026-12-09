@@ -331,4 +331,80 @@ class ModelResolverTest {
                 f.type());
         assertNull(ModelResolver.typeOf(new Schema<Object>()));
     }
+
+    /* The parser writes a $ref with a sibling description as an allOf of that one reference. */
+    @Test
+    @SuppressWarnings("rawtypes")
+    void anAllOfOfOneReferenceIsThatReference() {
+        Map<String, Schema<?>> c = components();
+        c.put("Color", enumOf("red", "green"));
+        Schema<Object> wrapped = new Schema<>();
+        wrapped.setAllOf(java.util.Collections.<Schema>singletonList(ref("Color")));
+        wrapped.setDescription("The colour.");
+        c.put("Pet", object(props("color", wrapped), "color"));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(2, g.models().size());
+        assertEquals(new TypeNode.Ref(ModelId.of("Color")), field(objectAt(g, "Pet"), "color").type());
+    }
+
+    /* A union of one schema and the null type is that schema, nullable. */
+    @Test
+    void aUnionOfOneSchemaAndNullIsThatSchemaAndNullable() {
+        Map<String, Schema<?>> c = components();
+        c.put("Dog", object(props("name", string(null))));
+        Schema<?> nullType = primitive("null", null);
+        c.put("Pet", object(props("friend", oneOf(null, ref("Dog"), nullType)), "friend"));
+        ModelGraph g = ModelResolver.resolve(c);
+        assertEquals(2, g.models().size());
+        Model.Field friend = field(objectAt(g, "Pet"), "friend");
+        assertEquals(new TypeNode.Ref(ModelId.of("Dog")), friend.type());
+        assertEquals(Presence.REQUIRED_NULLABLE, friend.presence());
+    }
+
+    /* A reference to a schema that admits null makes the field nullable. */
+    @Test
+    void aReferenceToANullableSchemaIsNullable() {
+        Map<String, Schema<?>> c = components();
+        c.put("Dog", nullable(object(props("name", string(null)))));
+        c.put("Pet", object(props("friend", ref("Dog")), "friend"));
+        assertEquals(Presence.REQUIRED_NULLABLE, field(objectAt(ModelResolver.resolve(c), "Pet"), "friend").presence());
+    }
+
+    /* A null among the values of an enum makes it nullable and is no member. */
+    @Test
+    void aNullEnumValueIsNoMember() {
+        Schema<Object> level = new Schema<>();
+        level.setType("string");
+        level.setEnum(Arrays.<Object>asList("low", "high", null));
+        Map<String, Schema<?>> c = components();
+        c.put("Level", level);
+        EnumModel e = assertInstanceOf(EnumModel.class, ModelResolver.resolve(c).models().get(ModelId.of("Level")));
+        assertEquals(2, e.members().size());
+    }
+
+    /* An object that declares no property and no value schema is any object; a value schema types it. */
+    @Test
+    void anObjectWithoutPropertiesOrValueSchemaIsFreeForm() {
+        Schema<Object> bare = new Schema<>();
+        bare.setType("object");
+        Schema<Object> anyValues = new Schema<>();
+        anyValues.setType("object");
+        anyValues.setAdditionalProperties(new Schema<Object>());
+        Map<String, Schema<?>> c = components();
+        c.put("Holder", object(props("bare", bare, "typed", anyValues, "strings", map(string(null)))));
+        ObjectModel holder = objectAt(ModelResolver.resolve(c), "Holder");
+        assertTrue(((TypeNode.MapOf) field(holder, "bare").type()).freeForm());
+        assertFalse(((TypeNode.MapOf) field(holder, "typed").type()).freeForm());
+        assertFalse(((TypeNode.MapOf) field(holder, "strings").type()).freeForm());
+    }
+
+    /* A number whose format names neither a width nor decimal is an unformatted number. */
+    @Test
+    void aNumberWithoutAnExactFormatIsUnformatted() {
+        assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER, ModelResolver.scalarOf(primitive("number", null)).origin());
+        assertEquals(TypeNode.Origin.UNFORMATTED_NUMBER,
+                ModelResolver.scalarOf(primitive("number", "unixtime")).origin());
+        assertEquals(TypeNode.Origin.DECLARED, ModelResolver.scalarOf(primitive("number", "decimal")).origin());
+        assertEquals(TypeNode.Origin.DECLARED, ModelResolver.scalarOf(primitive("number", "double")).origin());
+    }
 }

@@ -52,7 +52,16 @@ public final class NamePipeline {
         String cleaned = typeLike ? sanitizeTypeName(raw, descriptor) : raw;
         String cased = kind == CasingKind.FIELD ? caseField(cleaned, descriptor)
                 : descriptor.casing(kind).apply(cleaned);
-        String name = finish(cased, descriptor, canonicalKey, descriptor.reserved(kind), descriptor.escapes(kind));
+        Set<String> reserved = descriptor.reserved(kind);
+        if (kind == CasingKind.FIELD && !(descriptor.unreservedFields().isEmpty()
+                && descriptor.reservedMembers().isEmpty())) {
+            // A field may keep a word that is reserved only elsewhere, and may not take a name a member
+            // of the model body already declares.
+            reserved = new HashSet<>(reserved);
+            reserved.removeAll(descriptor.unreservedFields());
+            reserved.addAll(descriptor.reservedMembers());
+        }
+        String name = finish(cased, descriptor, canonicalKey, reserved, descriptor.escapes(kind));
         return typeLike ? freeForbiddenTypeName(name, descriptor) : name;
     }
 

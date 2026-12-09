@@ -51,6 +51,8 @@ public final class DartModelDescriptor {
             .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/dart.txt"))
             .escape(EscapeRule.SUFFIX, "_")
             .digitPrefix("n")
+            // An inline schema is named after its owner and property: Owner#field is OwnerField.
+            .typeNameSanitizer("#", "_")
             // Neither is a reserved word for a variable: type is contextual only after extension, and
             // Function is case-sensitive, so a property named type stays type.
             .unreservedFields(Set.of("type", "function"))
@@ -81,6 +83,8 @@ public final class DartModelDescriptor {
             .scalar(ScalarKind.FLOAT32, "double")
             .scalar(ScalarKind.FLOAT64, "double")
             .scalar(ScalarKind.DECIMAL, "Decimal")
+            // A number with no format is a native double; only format: decimal is exact.
+            .scalar(ScalarKind.NUMBER, "double")
             .scalar(ScalarKind.DATE, "DateTime")
             .scalar(ScalarKind.DATE_TIME, "DateTime")
             .scalar(ScalarKind.UUID, "UuidValue")
@@ -106,6 +110,10 @@ public final class DartModelDescriptor {
             // A uniqueItems parameter or response stays a List; only a model property is a Set.
             .setsOnlyInModels(true)
             .map("Map<String, {0}>")
+            // An object that declares no property and no value schema is any JSON object, an Object.
+            .freeFormObject("Object")
+            // An untyped value may be null, so it is written Object?.
+            .anyAdmitsNull(true)
             .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
             .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))

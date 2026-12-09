@@ -355,6 +355,9 @@ public final class ModelDescriptor {
     private final Map<TypeNode.ScalarKind, String> scalars;
     @Nullable
     private final String unformattedInteger;
+    @Nullable
+    private final String freeFormObject;
+    private final boolean anyAdmitsNull;
     private final String listPattern;
     private final String mapPattern;
     @Nullable
@@ -464,6 +467,8 @@ public final class ModelDescriptor {
         this.followsReferencedDefaults = b.followsReferencedDefaults;
         this.scalars = Collections.unmodifiableMap(new EnumMap<>(b.scalars));
         this.unformattedInteger = b.unformattedInteger;
+        this.freeFormObject = b.freeFormObject;
+        this.anyAdmitsNull = b.anyAdmitsNull;
         this.listPattern = b.listPattern;
         this.mapPattern = b.mapPattern;
         this.setPattern = b.setPattern;
@@ -822,6 +827,20 @@ public final class ModelDescriptor {
     @Nullable
     public String equalityPattern(EqualityRole role) {
         return equalityPatterns.get(role);
+    }
+
+    /**
+     * The text of an object that declares no property and no value schema, or null when it is a map
+     * of any value like every other object.
+     */
+    @Nullable
+    public String freeFormObject() {
+        return freeFormObject;
+    }
+
+    /** True when a field of any type may be null whatever its schema says (an {@code Object?}). */
+    public boolean anyAdmitsNull() {
+        return anyAdmitsNull;
     }
 
     /** The text of an unformatted integer, or null when the language does not split it (#270). */
@@ -1234,6 +1253,9 @@ public final class ModelDescriptor {
         private final Map<TypeNode.ScalarKind, String> scalars = new EnumMap<>(TypeNode.ScalarKind.class);
         @Nullable
         private String unformattedInteger;
+        @Nullable
+        private String freeFormObject;
+        private boolean anyAdmitsNull;
         private String listPattern = "";
         private String mapPattern = "";
         @Nullable
@@ -1509,6 +1531,18 @@ public final class ModelDescriptor {
 
         public Builder scalar(TypeNode.ScalarKind kind, String text) {
             scalars.put(kind, text);
+            return this;
+        }
+
+        /** Makes a field of any type nullable whatever its schema says. */
+        public Builder anyAdmitsNull(boolean admits) {
+            this.anyAdmitsNull = admits;
+            return this;
+        }
+
+        /** Spells an object that declares no property and no value schema (any JSON object). */
+        public Builder freeFormObject(String text) {
+            this.freeFormObject = text;
             return this;
         }
 

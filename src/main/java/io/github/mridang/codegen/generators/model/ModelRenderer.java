@@ -102,6 +102,20 @@ public final class ModelRenderer {
                 decisions.hashable(id), imports(printed), fields, members, variants);
     }
 
+    /**
+     * The presence of a field as the language writes it: a value of any type admits null when the
+     * descriptor says so, whatever the schema says.
+     */
+    private Presence presenceOf(Model.Field f) {
+        Presence declared = f.presence();
+        if (descriptor.anyAdmitsNull() && f.type() instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) f.type()).kind() == TypeNode.ScalarKind.ANY) {
+            return declared == Presence.REQUIRED || declared == Presence.REQUIRED_NULLABLE
+                    ? Presence.REQUIRED_NULLABLE : Presence.OPTIONAL_NULLABLE;
+        }
+        return declared;
+    }
+
     private DecidedModel.Field field(ModelId owner, int index, Model.Field f, Set<String> printed) {
         String type = fieldType(owner, index, f);
         printed.add(type);
@@ -111,7 +125,7 @@ public final class ModelRenderer {
             def = literal(typed);
             printed.add(literalPattern(typed.kind()));
         }
-        FieldCell cell = descriptor.fieldCell(f.presence());
+        FieldCell cell = descriptor.fieldCell(presenceOf(f));
         String name = decisions.fieldName(owner, index);
         return new DecidedModel.Field(name, f.wireName(), type,
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
@@ -262,9 +276,9 @@ public final class ModelRenderer {
         String base = boxedText(typeText(f.type()), boxed, owner + " field " + index);
         boolean container = f.type() instanceof TypeNode.ListOf || f.type() instanceof TypeNode.MapOf;
         if (container && descriptor.nilableContainers()) {
-            return descriptor.ifNilableContainer(f.presence()).replace(HOLE, base);
+            return descriptor.ifNilableContainer(presenceOf(f)).replace(HOLE, base);
         }
-        FieldCell cell = descriptor.fieldCell(f.presence());
+        FieldCell cell = descriptor.fieldCell(presenceOf(f));
         if (boxed && cell.ifIndirect() == IfIndirect.SKIP) {
             return base;
         }
@@ -279,13 +293,21 @@ public final class ModelRenderer {
             if (s.origin() == TypeNode.Origin.UNFORMATTED_INTEGER && unformatted != null) {
                 return unformatted;
             }
+            if (s.origin() == TypeNode.Origin.UNFORMATTED_NUMBER
+                    && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)) {
+                return descriptor.scalarText(TypeNode.ScalarKind.NUMBER);
+            }
             return descriptor.scalarText(s.kind());
         }
         if (t instanceof TypeNode.ListOf) {
             return descriptor.listPattern().replace(HOLE, typeText(((TypeNode.ListOf) t).item()));
         }
         if (t instanceof TypeNode.MapOf) {
-            return descriptor.mapPattern().replace(HOLE, typeText(((TypeNode.MapOf) t).value()));
+            TypeNode.MapOf map = (TypeNode.MapOf) t;
+            if (map.freeForm() && descriptor.freeFormObject() != null) {
+                return descriptor.freeFormObject();
+            }
+            return descriptor.mapPattern().replace(HOLE, typeText(map.value()));
         }
         return decisions.typeName(((TypeNode.Ref) t).target());
     }
@@ -319,6 +341,13 @@ public final class ModelRenderer {
      * differently ({@code 1.5f}) takes the {@code FLOAT32} kind.
      */
     private Literal typedLiteral(TypeNode type, Literal lit) {
+        if (lit.kind() == Literal.Kind.DECIMAL && type instanceof TypeNode.Scalar
+                && ((TypeNode.Scalar) type).origin() == TypeNode.Origin.UNFORMATTED_NUMBER
+                && descriptor.declaresScalar(TypeNode.ScalarKind.NUMBER)
+                && descriptor.scalarText(TypeNode.ScalarKind.NUMBER)
+                        .equals(descriptor.scalarText(TypeNode.ScalarKind.FLOAT64))) {
+            return Literal.of(Literal.Kind.FLOAT64, lit.value());
+        }
         if (lit.kind() == Literal.Kind.FLOAT64 && type instanceof TypeNode.Scalar
                 && ((TypeNode.Scalar) type).kind() == TypeNode.ScalarKind.FLOAT32
                 && descriptor.literal(Literal.Kind.FLOAT32) != null) {

@@ -55,8 +55,71 @@ public final class ModelResolver {
             return false;
         }
         return isEnum(s)
-                || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf()) || nonEmpty(s.getAllOf())
+                || isUnion(s) || nonEmpty(s.getAllOf())
                 || (s.getProperties() != null && !s.getProperties().isEmpty());
+    }
+
+    /** True for a schema that is the null type, the one alternative that is no variant of a union. */
+    static boolean isNullType(Schema<?> s) {
+        if ("null".equals(s.getType())) {
+            return true;
+        }
+        return s.getTypes() != null && !s.getTypes().isEmpty() && s.getTypes().stream().allMatch("null"::equals);
+    }
+
+    /** The oneOf or anyOf alternatives of a schema without the null ones; empty when it has none. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static List<Schema<?>> alternatives(Schema<?> s) {
+        List<Schema> all = nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf();
+        List<Schema<?>> out = new ArrayList<>();
+        if (all != null) {
+            for (Schema a : all) {
+                if (!isNullType(a)) {
+                    out.add(a);
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
+     * True for a union of schemas. A union of one schema and the null type is that schema, nullable,
+     * and no union of its own.
+     */
+    static boolean isUnion(Schema<?> s) {
+        int alts = alternatives(s).size();
+        return alts > 1 || (alts == 1 && !hasNullAlternative(s.getOneOf()) && !hasNullAlternative(s.getAnyOf()));
+    }
+
+    /**
+     * Whether a field's schema admits null: it says so, its type list names null, one of its
+     * alternatives is the null type, or the schema it references does.
+     */
+    private boolean admitsNull(Schema<?> s) {
+        Schema<?> cur = s;
+        for (int i = 0; i < MAX_DEPTH && cur != null; i++) {
+            if (Boolean.TRUE.equals(cur.getNullable())
+                    || (cur.getTypes() != null && cur.getTypes().contains("null"))
+                    || hasNullAlternative(cur.getOneOf()) || hasNullAlternative(cur.getAnyOf())
+                    || (nonEmpty(cur.getEnum()) && cur.getEnum().contains(null))) {
+                return true;
+            }
+            Schema<?> next = cur.get$ref() != null ? followRefs(cur) : onlyRef(cur);
+            cur = next == null || isSameSchema(next, cur) ? null : next;
+        }
+        return false;
+    }
+
+    private static boolean hasNullAlternative(@Nullable List<Schema> list) {
+        if (list == null) {
+            return false;
+        }
+        for (Schema a : list) {
+            if (isNullType(a)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean nonEmpty(List<?> list) {
@@ -99,7 +162,7 @@ public final class ModelResolver {
         if (nonEmpty(s.getEnum())) {
             return buildEnum(id, s);
         }
-        if (nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf())) {
+        if (isUnion(s)) {
             return buildUnion(id, s);
         }
         Map<String, Schema<?>> props = new LinkedHashMap<>();
@@ -115,14 +178,16 @@ public final class ModelResolver {
     private Model buildEnum(ModelId id, Schema<?> s) {
         List<Model.Member> members = new ArrayList<>();
         for (Object v : s.getEnum()) {
-            members.add(new Model.Member(String.valueOf(v)));
+            if (v != null) {
+                members.add(new Model.Member(String.valueOf(v)));
+            }
         }
         Literal def = enumDefault(id.key(), s, s.getDefault());
         return new EnumModel(id, s.getDescription(), members, def);
     }
 
     private Model buildUnion(ModelId id, Schema<?> s) {
-        List<Schema> alternatives = nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf();
+        List<Schema<?>> alternatives = alternatives(s);
         String discriminator = discriminatorOf(s);
         Map<String, String> valueByRef = new HashMap<>();
         if (s.getDiscriminator() != null && s.getDiscriminator().getMapping() != null) {
@@ -180,7 +245,7 @@ public final class ModelResolver {
 
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = Boolean.TRUE.equals(ps.getNullable());
+        boolean nullable = admitsNull(ps);
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
@@ -216,6 +281,10 @@ public final class ModelResolver {
             diagnostics.add(holder.key() + "." + location + " nests too deeply; treated as any");
             return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
         }
+        final Schema<?> wrapped = onlyRef(s);
+        if (s.get$ref() == null && wrapped != null) {
+            return resolveType(holder, location, wrapped, depth + 1);
+        }
         if (s.get$ref() != null) {
             String ref = refName(s.get$ref());
             return ref == null ? TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER)
@@ -247,9 +316,32 @@ public final class ModelResolver {
             TypeNode value = ap instanceof Schema
                     ? resolveType(holder, location + "Value", (Schema<?>) ap, depth + 1)
                     : TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
-            return new TypeNode.MapOf(value);
+            boolean freeForm = ap == null && (s.getProperties() == null || s.getProperties().isEmpty());
+            return freeForm ? TypeNode.MapOf.freeForm(value) : new TypeNode.MapOf(value);
         }
         return scalarOf(s);
+    }
+
+    /**
+     * The one schema a schema wraps, or null. The parser writes a {@code $ref} with a sibling
+     * keyword (a description, a default) as an {@code allOf} of that one reference, and a nullable
+     * schema as a union of one schema and the null type; neither adds a property, so the schema is the
+     * wrapped one and no model of its own.
+     */
+    @Nullable
+    private static Schema<?> onlyRef(Schema<?> s) {
+        List<Schema<?>> alts = alternatives(s);
+        if (alts.size() == 1 && !isUnion(s) && (s.getAllOf() == null || s.getAllOf().isEmpty()) && !isEnum(s)
+                && s.getType() == null && (s.getProperties() == null || s.getProperties().isEmpty())) {
+            return alts.get(0);
+        }
+        if (s.getAllOf() == null || s.getAllOf().size() != 1 || s.getAllOf().get(0).get$ref() == null
+                || nonEmpty(s.getOneOf()) || nonEmpty(s.getAnyOf()) || isEnum(s) || s.getType() != null
+                || (s.getProperties() != null && !s.getProperties().isEmpty())
+                || s.getAdditionalProperties() instanceof Schema) {
+            return null;
+        }
+        return s.getAllOf().get(0);
     }
 
     /** Maps a primitive schema to its scalar, with the integer origin of the normalizer (#270). */
@@ -271,7 +363,8 @@ public final class ModelResolver {
                 return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER,
                         declared64 ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
             case "number":
-                return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
+                return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER,
+                        isExactNumberFormat(format) ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_NUMBER);
             case "boolean":
                 return scalar(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
             default:
@@ -309,6 +402,11 @@ public final class ModelResolver {
             return TypeNode.ScalarKind.BYTES;
         }
         return TypeNode.ScalarKind.STRING;
+    }
+
+    /** True for a number format that names a width or exactness: {@code float}, {@code double}, {@code decimal}. */
+    private static boolean isExactNumberFormat(@Nullable String format) {
+        return "float".equals(format) || "double".equals(format) || "decimal".equals(format);
     }
 
     /**
@@ -390,6 +488,9 @@ public final class ModelResolver {
         List<Model.Member> members = new ArrayList<>();
         boolean found = false;
         for (Object v : s.getEnum()) {
+            if (v == null) {
+                continue;
+            }
             members.add(new Model.Member(String.valueOf(v)));
             found |= String.valueOf(v).equals(String.valueOf(value));
         }
@@ -418,7 +519,15 @@ public final class ModelResolver {
     @Nullable
     private Schema<?> followRefs(Schema<?> s) {
         Schema<?> cur = s;
-        for (int i = 0; i < MAX_DEPTH && cur.get$ref() != null; i++) {
+        for (int i = 0; i < MAX_DEPTH; i++) {
+            final Schema<?> wrapped = cur.get$ref() == null ? onlyRef(cur) : null;
+            if (wrapped != null) {
+                cur = wrapped;
+                continue;
+            }
+            if (cur.get$ref() == null) {
+                return cur;
+            }
             String ref = refName(cur.get$ref());
             Schema<?> next = ref == null ? null : components.get(ref);
             if (next == null) {

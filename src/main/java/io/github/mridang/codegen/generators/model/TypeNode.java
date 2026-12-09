@@ -75,10 +75,18 @@ public abstract class TypeNode {
         }
     }
 
-    /** Where a scalar came from: a declared type, or an integer the normalizer widened (#270). */
+    /**
+     * Where a scalar came from: a declared type, an integer the normalizer widened (#270), or a
+     * number declared with no format.
+     */
     public enum Origin {
         DECLARED,
-        UNFORMATTED_INTEGER
+        UNFORMATTED_INTEGER,
+        /**
+         * A {@code DECIMAL} number declared with no format, which a language may spell apart from
+         * {@code format: decimal}.
+         */
+        UNFORMATTED_NUMBER
     }
 
     /** How a scalar appears on the wire. */
@@ -103,6 +111,10 @@ public abstract class TypeNode {
             if (origin == Origin.UNFORMATTED_INTEGER && kind != ScalarKind.INT64) {
                 throw new IllegalArgumentException(
                         "an unformatted integer is only an INT64 scalar, not " + kind);
+            }
+            if (origin == Origin.UNFORMATTED_NUMBER && kind != ScalarKind.DECIMAL) {
+                throw new IllegalArgumentException(
+                        "an unformatted number is only a DECIMAL scalar, not " + kind);
             }
         }
 
@@ -209,18 +221,34 @@ public abstract class TypeNode {
     /** A map from strings to values. A free-form object is a map, not a reference to a model. */
     public static final class MapOf extends TypeNode {
         private final TypeNode value;
+        private final boolean freeForm;
 
         public MapOf(TypeNode value) {
+            this(value, false);
+        }
+
+        private MapOf(TypeNode value, boolean freeForm) {
             this.value = Objects.requireNonNull(value, "value");
+            this.freeForm = freeForm;
+        }
+
+        /** An object that declares no property and no value schema: any JSON object. */
+        public static MapOf freeForm(TypeNode value) {
+            return new MapOf(value, true);
         }
 
         public TypeNode value() {
             return value;
         }
 
+        /** True for an object that declares no property and no value schema. */
+        public boolean freeForm() {
+            return freeForm;
+        }
+
         @Override
         public boolean equals(Object o) {
-            return o instanceof MapOf && ((MapOf) o).value.equals(value);
+            return o instanceof MapOf && ((MapOf) o).value.equals(value) && ((MapOf) o).freeForm == freeForm;
         }
 
         @Override
