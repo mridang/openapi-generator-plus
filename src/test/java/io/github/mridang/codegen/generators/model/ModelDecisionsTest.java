@@ -4,6 +4,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.go;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWithoutCapabilities;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf;
@@ -43,6 +44,17 @@ class ModelDecisionsTest {
         c.put("pet_store", object(props("id", string(null))));
         ModelDecisions d = ModelDecisions.decide(resolved(c), java());
         assertEquals("PetStore", d.typeName(ModelId.of("pet_store")));
+    }
+
+    @Test
+    void aTypeNamedLikeACoreTypeTakesTheClashPrefix() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Error", object(props("id", string(null))));
+        c.put("Pet", object(props("id", string(null))));
+        ModelDescriptor d = javaBuilder().typeClashes("Model", java.util.Set.of("Error")).build();
+        ModelDecisions decisions = ModelDecisions.decide(resolved(c), d);
+        assertEquals("ModelError", decisions.typeName(ModelId.of("Error")));
+        assertEquals("Pet", decisions.typeName(ModelId.of("Pet")));
     }
 
     @Test

@@ -136,6 +136,17 @@ public final class ModelDescriptor {
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
+    private final Set<String> reservedMembers;
+    private final Set<String> unreservedFields;
+    private final boolean memberMayShareTypeName;
+    private final boolean alwaysQualifyBuiltins;
+    private final String typeClashPrefix;
+    private final Set<String> typeClashes;
+    private final Set<String> enumMemberClashes;
+    private final String enumMemberClashSuffix;
+    private final Set<String> reservedEnumMembers;
+    @Nullable
+    private final String numericMemberPrefix;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -164,6 +175,16 @@ public final class ModelDescriptor {
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
+        this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
+        this.unreservedFields = Collections.unmodifiableSet(new HashSet<>(b.unreservedFields));
+        this.memberMayShareTypeName = b.memberMayShareTypeName;
+        this.alwaysQualifyBuiltins = b.alwaysQualifyBuiltins;
+        this.typeClashPrefix = b.typeClashPrefix;
+        this.typeClashes = Collections.unmodifiableSet(new HashSet<>(b.typeClashes));
+        this.enumMemberClashes = Collections.unmodifiableSet(new HashSet<>(b.enumMemberClashes));
+        this.enumMemberClashSuffix = b.enumMemberClashSuffix;
+        this.reservedEnumMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedEnumMembers));
+        this.numericMemberPrefix = b.numericMemberPrefix;
     }
 
     public String language() {
@@ -286,6 +307,63 @@ public final class ModelDescriptor {
         return unionForm;
     }
 
+    /**
+     * The member names a model's own body declares (a method, an annotation, a built-in type it
+     * names), so a field of the same name takes the next numeric suffix.
+     */
+    public Set<String> reservedMembers() {
+        return reservedMembers;
+    }
+
+    /** Reserved words a field may still take unescaped, because the language allows them there. */
+    public Set<String> unreservedFields() {
+        return unreservedFields;
+    }
+
+    /** False when a member may not carry the name of its enclosing type, so it takes a suffix. */
+    public boolean memberMayShareTypeName() {
+        return memberMayShareTypeName;
+    }
+
+    /** True when a shadowed built-in is always written qualified, not only when a model shadows it. */
+    public boolean alwaysQualifyBuiltins() {
+        return alwaysQualifyBuiltins;
+    }
+
+    /** The prefix a model takes when its name is one of {@link #typeClashes()}. */
+    public String typeClashPrefix() {
+        return typeClashPrefix;
+    }
+
+    /** The core type names a model may not take, so it takes {@link #typeClashPrefix()}. */
+    public Set<String> typeClashes() {
+        return typeClashes;
+    }
+
+    /** Enum member names every enum inherits, so a member of that name takes a suffix. */
+    public Set<String> enumMemberClashes() {
+        return enumMemberClashes;
+    }
+
+    /** The suffix a member named like an inherited enum member takes. */
+    public String enumMemberClashSuffix() {
+        return enumMemberClashSuffix;
+    }
+
+    /** Names the generated enum declares itself, so a member of that name takes the next number. */
+    public Set<String> reservedEnumMembers() {
+        return reservedEnumMembers;
+    }
+
+    /**
+     * The prefix of a numeric enum member, written before the lowercased value, or null for the
+     * shared upper-case spelling ({@code NUMBER_1}).
+     */
+    @Nullable
+    public String numericMemberPrefix() {
+        return numericMemberPrefix;
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -321,6 +399,17 @@ public final class ModelDescriptor {
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
+        private final Set<String> reservedMembers = new HashSet<>();
+        private final Set<String> unreservedFields = new HashSet<>();
+        private boolean memberMayShareTypeName = true;
+        private boolean alwaysQualifyBuiltins;
+        private String typeClashPrefix = "";
+        private final Set<String> typeClashes = new HashSet<>();
+        private final Set<String> enumMemberClashes = new HashSet<>();
+        private String enumMemberClashSuffix = "";
+        private final Set<String> reservedEnumMembers = new HashSet<>();
+        @Nullable
+        private String numericMemberPrefix;
 
         private Builder(String language) {
             this.language = language;
@@ -428,6 +517,48 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder reservedMembers(Set<String> names) {
+            reservedMembers.addAll(names);
+            return this;
+        }
+
+        public Builder unreservedFields(Set<String> names) {
+            unreservedFields.addAll(names);
+            return this;
+        }
+
+        public Builder memberMayShareTypeName(boolean may) {
+            this.memberMayShareTypeName = may;
+            return this;
+        }
+
+        public Builder alwaysQualifyBuiltins(boolean always) {
+            this.alwaysQualifyBuiltins = always;
+            return this;
+        }
+
+        public Builder typeClashes(String prefix, Set<String> names) {
+            this.typeClashPrefix = prefix;
+            typeClashes.addAll(names);
+            return this;
+        }
+
+        public Builder enumMemberClashes(Set<String> names, String suffix) {
+            enumMemberClashes.addAll(names);
+            this.enumMemberClashSuffix = suffix;
+            return this;
+        }
+
+        public Builder reservedEnumMembers(Set<String> names) {
+            reservedEnumMembers.addAll(names);
+            return this;
+        }
+
+        public Builder numericMemberPrefix(String prefix) {
+            this.numericMemberPrefix = prefix;
+            return this;
+        }
+
         /** Checks completeness (I14) and returns the descriptor. */
         public ModelDescriptor build() {
             requireText(language, "language");
@@ -463,6 +594,12 @@ public final class ModelDescriptor {
             }
             for (Map.Entry<Literal.Kind, String> e : literals.entrySet()) {
                 requireHole(e.getValue(), "literal " + e.getKey());
+            }
+            if (!typeClashes.isEmpty()) {
+                requireText(typeClashPrefix, "typeClashPrefix");
+            }
+            if (!enumMemberClashes.isEmpty()) {
+                requireText(enumMemberClashSuffix, "enumMemberClashSuffix");
             }
             if (!file.contains("{Name}")) {
                 throw new IllegalStateException(language + ": file pattern must contain {Name}");

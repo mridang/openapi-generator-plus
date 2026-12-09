@@ -5,6 +5,8 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.goBuild
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -61,6 +63,28 @@ class ModelDescriptorTest {
     @Test
     void aMaxLengthBelowSixteenIsRejected() {
         assertRejected(javaBuilder().maxLength(15), "maxLength");
+    }
+
+    @Test
+    void typeClashesWithoutAPrefixAreRejected() {
+        assertRejected(javaBuilder().typeClashes("", Set.of("Error")), "typeClashPrefix");
+    }
+
+    @Test
+    void enumMemberClashesWithoutASuffixAreRejected() {
+        assertRejected(javaBuilder().enumMemberClashes(Set.of("index"), ""), "enumMemberClashSuffix");
+    }
+
+    @Test
+    void theNamingDataDefaultsToNoRule() {
+        assertTrue(java().reservedMembers().isEmpty());
+        assertTrue(java().unreservedFields().isEmpty());
+        assertTrue(java().memberMayShareTypeName());
+        assertFalse(java().alwaysQualifyBuiltins());
+        assertTrue(java().typeClashes().isEmpty());
+        assertTrue(java().enumMemberClashes().isEmpty());
+        assertTrue(java().reservedEnumMembers().isEmpty());
+        assertNull(java().numericMemberPrefix());
     }
 
     @Test

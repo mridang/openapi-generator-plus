@@ -9,6 +9,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.security.SecurityScheme;
@@ -60,42 +61,10 @@ import org.slf4j.LoggerFactory;
 @SuppressWarnings("unused")
 public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFileEmitter {
 
-    /**
-     * The names a model's own body refers to that a member of the same spelling would hide. Members
-     * are camel-cased, so only the lowercase built-in types can collide with one: a member {@code int}
-     * hides the type in the next {@code int? int;} reference. {@code override} is the annotation
-     * name, which a member of that name would hide too. Such a property takes a numeric suffix.
-     */
+    /** Dart's model naming, casing, layout and type text, as data for the shared model generator. */
     @Override
-    protected Set<String> reservedMemberNames() {
-        return Set.of("int", "double", "num", "bool", "dynamic", "override");
-    }
-
-    /**
-     * The built-in type the SDK's own templates name that a model of the same name would shadow
-     * (issue #300). Dart's {@code File} is always written as {@code io.File}: the SDK imports
-     * {@code dart:io} with the prefix {@code io} in every file that uses it, so a prefixed name is
-     * the only spelling that cannot be shadowed, and it is used in every SDK file alike.
-     */
-    @Override
-    protected Map<String, String> shadowableBuiltinTypes() {
-        return Map.of("File", "io.File");
-    }
-
-    /** Dart always prints {@code io.File}: the prefixed {@code dart:io} import is the only spelling. */
-    @Override
-    protected boolean alwaysQualifyBuiltinTypes() {
-        return true;
-    }
-
-    /**
-     * The Dart analyzer rejects a member named like its enclosing class (MEMBER_WITH_CLASS_NAME, issue
-     * #308), so a property {@code AccessToken} in the class {@code AccessToken} is renamed
-     * {@code AccessTokenValue} and keeps its wire name.
-     */
-    @Override
-    protected boolean memberMayShareTypeName() {
-        return false;
+    protected ModelDescriptor modelDescriptor() {
+        return DartModelDescriptor.DESCRIPTOR;
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterDartCodegen.class);
@@ -201,7 +170,7 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                                 "UuidValue",
                                 "Decimal"));
 
-        reservedWords = loadReservedWords("/reserved-words/dart.txt");
+        reservedWords = new HashSet<>(DartModelDescriptor.DESCRIPTOR.reserved());
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
@@ -225,56 +194,17 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
         return "dart-plus";
     }
 
-    /**
-     * Core types the generated sources use unqualified. A schema named like one would shadow it
-     * in every file that imports the models (D45, F173). {@code Decimal} is the one from
-     * {@code package:decimal} that the models use for {@code format: decimal}.
-     */
-    private static final Set<String> CORE_TYPE_CLASHES =
-            Set.of(
-                    "String", "int", "double", "num", "bool", "List", "Map", "Set", "Object",
-                    "Null", "Future", "Stream", "Type", "Function", "Duration", "DateTime", "Uri",
-                    "Error", "Exception", "Iterable", "Decimal");
-
-    /**
-     * Prefixes a schema named like a {@code dart:core} type with {@code Model} (D45, F173), so
-     * {@code Error} becomes {@code ModelError} instead of shadowing {@code Error}.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        return CORE_TYPE_CLASHES.contains(modelName) ? "Model" + modelName : modelName;
-    }
-
-    /**
-     * Applies {@link #toModelName} to a reference to such a schema. The base class returns the raw
-     * schema name for a {@code $ref}, so without this a property typed {@code Error} would name
-     * {@code dart:core}'s {@code Error} while the model file declares {@code ModelError}.
-     */
+    /** A number written as a decimal is the exact Decimal, the same as the string form (#157). */
     @Override
     @SuppressWarnings("rawtypes")
     public String getSchemaType(Schema schema) {
         final String type = super.getSchemaType(schema);
-        /* A number written as a decimal is the exact Decimal, the same as the string form. */
         if (("double".equals(type) || "number".equals(type))
                 && schema.get$ref() == null
                 && "decimal".equals(schema.getFormat())) {
             return "Decimal";
         }
-        if (schema.get$ref() != null && CORE_TYPE_CLASHES.contains(type)
-                && type.equals(simpleRefName(schema.get$ref()))) {
-            return "Model" + type;
-        }
         return type;
-    }
-
-    /**
-     * The component a {@code $ref} names, without its path. A reference to a component whose
-     * schema is a plain scalar resolves to that scalar, so only a reference that names a core
-     * type itself is prefixed; a string alias such as {@code SnowflakeType} stays {@code String}.
-     */
-    static String simpleRefName(final String ref) {
-        return ref.substring(ref.lastIndexOf('/') + 1);
     }
 
     /**
@@ -335,31 +265,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
                 || (variant.isMap && "Map<String, Object>".equals(variant.dataType));
     }
 
-    /**
-     * Escapes a reserved word by appending an underscore suffix
-     * instead of prepending one. In Dart, names starting with
-     * underscore are library-private, so we avoid the prefix.
-     */
-    @Override
-    public String escapeReservedWord(String name) {
-        return name + "_";
-    }
-
-    /**
-     * Keeps {@code type} and {@code function} as plain variable names. The
-     * reserved-word list is matched case-insensitively and carries {@code type}
-     * and {@code Function}, but neither is a Dart reserved word for a variable:
-     * {@code type} is a contextual word only after {@code extension}, and
-     * {@code Function} is case-sensitive, so a property named {@code type}
-     * stays {@code type} instead of becoming {@code type_}.
-     */
-    @Override
-    protected boolean shouldEscapeReservedVarName(String name) {
-        return !"type".equals(name)
-                && !"function".equals(name)
-                && super.shouldEscapeReservedVarName(name);
-    }
-
     /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
@@ -389,48 +294,8 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.CAMEL_CASE;
-    }
-
-    /**
-     * Names the members of a numeric enum in lowerCamelCase, the casing
-     * Dart gives every other enum member. The shared NUMBER_1 spelling
-     * fails the analyzer's constant_identifier_names.
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        if (isNumericEnumDatatype(datatype) && name.startsWith("NUMBER_")) {
-            return "number" + name.substring("NUMBER_".length()).toLowerCase(Locale.ROOT);
-        }
-        /* A constant named like an inherited member is a duplicate member (the analyzer rejects index). */
-        if (DART_ENUM_MEMBERS.contains(name)) {
-            return name + "2";
-        }
-        return name;
-    }
-
-    /** The members every Dart enum inherits from Enum and Object (Dart analyzer: a duplicate member). */
-    private static final Set<String> DART_ENUM_MEMBERS =
-            Set.of("index", "name", "values", "hashCode", "runtimeType", "toString");
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getFilenameCasing() {
-        return NamingConvention.SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
@@ -834,15 +699,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             supportingFiles.add(
                     new SupportingFile("test/" + template + ".mustache", "test", file + ".dart"));
         }
-    }
-
-    /**
-     * Returns the output directory for model source files.
-     * Dart models go in lib/src/models/.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, "lib", "src", "models").toString();
     }
 
     /**
@@ -2954,12 +2810,6 @@ public class BetterDartCodegen extends AbstractBetterCodegen implements BarrelFi
             }
         }
         return sb.toString();
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getReservedEnumMemberNames() {
-        return Set.of("value");
     }
 
     /**

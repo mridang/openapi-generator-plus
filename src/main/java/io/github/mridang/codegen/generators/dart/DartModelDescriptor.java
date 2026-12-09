@@ -1,0 +1,102 @@
+package io.github.mridang.codegen.generators.dart;
+
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.model.Presence;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import java.util.Set;
+
+/**
+ * How Dart models look, as data for the shared model generator. Nothing here is code: each value
+ * is the Dart spelling of one row of the shared descriptor schema. The values are the ones the Dart
+ * generator printed before it was migrated, and the snapshot of every benchmark spec proves they
+ * give the same bytes.
+ */
+public final class DartModelDescriptor {
+
+    /**
+     * Core types the generated sources use unqualified. A schema named like one would shadow it in
+     * every file that imports the models (D45, F173), so its model takes the prefix {@code Model}:
+     * {@code Error} becomes {@code ModelError}. {@code Decimal} is the one from
+     * {@code package:decimal} that the models use for {@code format: decimal}.
+     */
+    static final Set<String> CORE_TYPE_CLASHES = Set.of(
+            "String", "int", "double", "num", "bool", "List", "Map", "Set", "Object",
+            "Null", "Future", "Stream", "Type", "Function", "Duration", "DateTime", "Uri",
+            "Error", "Exception", "Iterable", "Decimal");
+
+    /** The descriptor of the Dart generator. */
+    public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("dart")
+            .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
+            .casing(CasingKind.FIELD, NamingConvention.CAMEL_CASE)
+            .casing(CasingKind.ENUM_MEMBER, NamingConvention.CAMEL_CASE)
+            .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
+            // A leading underscore makes a Dart name library-private, so a reserved word takes a suffix.
+            .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/dart.txt"))
+            .escape(EscapeRule.SUFFIX, "_")
+            .digitPrefix("n")
+            // Neither is a reserved word for a variable: type is contextual only after extension, and
+            // Function is case-sensitive, so a property named type stays type.
+            .unreservedFields(Set.of("type", "function"))
+            // Members are camel-cased, so only the lowercase built-in types can collide with one: a
+            // member int hides the type in the next int? int; reference. override is the annotation.
+            .reservedMembers(Set.of("int", "double", "num", "bool", "dynamic", "override"))
+            // The analyzer rejects a member named like its class (MEMBER_WITH_CLASS_NAME, #308).
+            .memberMayShareTypeName(false)
+            // dart:io is imported with the prefix io in every file that uses it (#300), so File is
+            // always written io.File, the only spelling a model named File cannot shadow.
+            .shadowedBuiltin("File", "io.File")
+            .alwaysQualifyBuiltins(true)
+            .typeClashes("Model", CORE_TYPE_CLASHES)
+            // The members every Dart enum inherits from Enum and Object; a constant of the same name is a
+            // duplicate member (the analyzer rejects index).
+            .enumMemberClashes(Set.of("index", "name", "values", "hashCode", "runtimeType", "toString"), "2")
+            // The enum template declares a value field.
+            .reservedEnumMembers(Set.of("value"))
+            // A numeric member is lowerCamelCase like every Dart enum member; NUMBER_1 fails the
+            // analyzer's constant_identifier_names.
+            .numericMemberPrefix("number")
+            .scalar(ScalarKind.STRING, "String")
+            .scalar(ScalarKind.BOOL, "bool")
+            .scalar(ScalarKind.INT32, "int")
+            .scalar(ScalarKind.INT64, "int")
+            .scalar(ScalarKind.FLOAT32, "double")
+            .scalar(ScalarKind.FLOAT64, "double")
+            .scalar(ScalarKind.DECIMAL, "Decimal")
+            .scalar(ScalarKind.DATE, "DateTime")
+            .scalar(ScalarKind.DATE_TIME, "DateTime")
+            .scalar(ScalarKind.UUID, "UuidValue")
+            .scalar(ScalarKind.URI, "String")
+            .scalar(ScalarKind.BYTES, "Uint8List")
+            .scalar(ScalarKind.ANY, "Object")
+            .scalar(ScalarKind.NULL, "Null")
+            .list("List<{0}>")
+            .map("Map<String, {0}>")
+            .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
+            .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
+            .fieldCell(Presence.OPTIONAL, new FieldCell("{0}?", "", IfIndirect.SKIP))
+            .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("{0}?", "", IfIndirect.SKIP))
+            .literal(Literal.Kind.STRING, "'{0}'")
+            .literal(Literal.Kind.BOOL, "{0}")
+            .literal(Literal.Kind.INT32, "{0}")
+            .literal(Literal.Kind.INT64, "{0}")
+            .literal(Literal.Kind.FLOAT64, "{0}")
+            .literal(Literal.Kind.DECIMAL, "Decimal.parse('{0}')")
+            .layout("lib/src/models", "{Name}.dart")
+            .importFor("Uint8List", "dart:typed_data")
+            .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)
+            .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
+                    ModelDescriptor.UnionForm.SEALED_INTERFACE)
+            .build();
+
+    private DartModelDescriptor() {
+    }
+}

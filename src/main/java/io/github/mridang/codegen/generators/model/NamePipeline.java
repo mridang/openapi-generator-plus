@@ -117,7 +117,8 @@ public final class NamePipeline {
         return ignoreCase ? name.toLowerCase(Locale.ROOT) : name;
     }
 
-    private static String escape(String name, ModelDescriptor descriptor) {
+    /** Applies the descriptor's reserved-word escape rule to {@code name} (step 5 of the pipeline). */
+    public static String escape(String name, ModelDescriptor descriptor) {
         switch (descriptor.escape()) {
             case PREFIX:
                 return descriptor.escapeText() + name;

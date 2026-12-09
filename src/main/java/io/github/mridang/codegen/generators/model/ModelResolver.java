@@ -298,6 +298,11 @@ public final class ModelResolver {
         if ("binary".equals(format) || "byte".equals(format)) {
             return TypeNode.ScalarKind.BYTES;
         }
+        // A decimal written as a JSON string is the exact decimal of its language (#157); its wire
+        // stays JSON_STRING, which the scalar carries.
+        if ("decimal".equals(format)) {
+            return TypeNode.ScalarKind.DECIMAL;
+        }
         return TypeNode.ScalarKind.STRING;
     }
 

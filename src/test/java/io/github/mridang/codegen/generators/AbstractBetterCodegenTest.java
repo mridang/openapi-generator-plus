@@ -4243,4 +4243,50 @@ class AbstractBetterCodegenTest {
             ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
                 .getAdditionalProperties()).get$ref());
     }
+    /**
+     * A migrated language overrides none of the naming hooks: each reads the language's model
+     * descriptor, so Dart's member, built-in and casing rules reach the generator from its data.
+     */
+    @Test
+    void theNamingHooksOfAMigratedLanguageReadItsDescriptor() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        assertAll(
+                () -> assertFalse(dart.memberMayShareTypeName()),
+                () -> assertEquals(Map.of("File", "io.File"), dart.shadowableBuiltinTypes()),
+                () -> assertTrue(dart.alwaysQualifyBuiltinTypes()),
+                () -> assertEquals(Set.of("int", "double", "num", "bool", "dynamic", "override"),
+                        dart.reservedMemberNames()),
+                () -> assertEquals(Set.of("value"), dart.getReservedEnumMemberNames()),
+                () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getVarCasing()),
+                () -> assertEquals(NamingConvention.CAMEL_CASE, dart.getEnumCasing()),
+                () -> assertEquals(NamingConvention.SNAKE_CASE, dart.getFilenameCasing()),
+                () -> assertEquals("class_", dart.escapeReservedWord("class")),
+                () -> assertFalse(dart.shouldEscapeReservedVarName("type")),
+                () -> assertTrue(dart.shouldEscapeReservedVarName("class")));
+    }
+
+    /** The descriptor's type clashes prefix a model and a reference to it, and its enum rules apply. */
+    @Test
+    void aMigratedLanguageNamesModelsAndMembersFromItsDescriptor() {
+        final BetterDartCodegen dart = new BetterDartCodegen();
+        assertAll(
+                () -> assertEquals("ModelError", dart.toModelName("Error")),
+                () -> assertEquals("Category", dart.toModelName("Category")),
+                () -> assertEquals("ModelDateTime",
+                        dart.getSchemaType(new Schema<>().$ref("#/components/schemas/DateTime"))),
+                () -> assertEquals("number1", dart.toEnumVarName("1", "int")),
+                () -> assertEquals("numberminus_1", dart.toEnumVarName("-1", "int")),
+                () -> assertEquals("index2", dart.toEnumVarName("index", "String")),
+                () -> assertEquals("create", dart.toEnumVarName("create", "String")));
+    }
+
+    /** A language that declares no descriptor keeps the shared defaults of every naming hook. */
+    @Test
+    void aLanguageWithoutADescriptorKeepsTheSharedNaming() {
+        final BetterJavaCodegen java = new BetterJavaCodegen();
+        assertAll(
+                () -> assertNull(java.modelDescriptor()),
+                () -> assertEquals(Set.of(), java.getReservedEnumMemberNames()),
+                () -> assertTrue(java.memberMayShareTypeName()));
+    }
 }

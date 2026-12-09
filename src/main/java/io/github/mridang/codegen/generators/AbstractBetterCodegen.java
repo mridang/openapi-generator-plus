@@ -4,6 +4,9 @@ import com.google.common.collect.ImmutableMap;
 import com.samskivert.mustache.Mustache;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import javax.annotation.Nullable;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.responses.ApiResponse;
@@ -506,11 +509,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The language's model descriptor, the data the shared model generator decides its models from,
+     * or {@code null} while the language is not migrated to it. A migrated language declares its
+     * model naming, casing and layout here instead of overriding the hooks that read it.
+     *
+     * @return the descriptor, or {@code null} for a language not yet migrated
+     */
+    @Nullable protected ModelDescriptor modelDescriptor() {
+        return null;
+    }
+
+    /** The descriptor of a migrated language; fails for a language that declares none. */
+    private ModelDescriptor requireModelDescriptor() {
+        return Objects.requireNonNull(modelDescriptor(),
+                () -> getClass().getSimpleName() + " declares neither a model descriptor nor this hook");
+    }
+
+    /**
      * Returns the naming convention for variable and property
      * names in this language (e.g. CAMEL_CASE for Java,
-     * SNAKE_CASE for Python).
+     * SNAKE_CASE for Python). A migrated language takes it from
+     * its descriptor.
      */
-    protected abstract NamingConvention getVarCasing();
+    protected NamingConvention getVarCasing() {
+        return requireModelDescriptor().casing(CasingKind.FIELD);
+    }
 
     /**
      * Returns the naming convention for operation ID method
@@ -522,9 +545,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     /**
      * Returns the naming convention for enum constant names
      * in this language (e.g. UPPER_SNAKE_CASE for Java,
-     * PASCAL_CASE for C#).
+     * PASCAL_CASE for C#). A migrated language takes it from its
+     * descriptor.
      */
-    protected abstract NamingConvention getEnumCasing();
+    protected NamingConvention getEnumCasing() {
+        return requireModelDescriptor().casing(CasingKind.ENUM_MEMBER);
+    }
 
     /**
      * Returns the Docker image used to run the code formatter
@@ -546,7 +572,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * like Python (SNAKE_CASE) or TypeScript (KEBAB_CASE).
      */
     @Nullable protected NamingConvention getFilenameCasing() {
-        return null;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? null : descriptor.casing(CasingKind.FILE);
     }
 
     /**
@@ -2345,7 +2372,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * here makes those genuine keywords actually get escaped while collapsing
      * redundant case-variant duplicates.
      */
-    protected static Set<String> loadReservedWords(String resourcePath) {
+    public static Set<String> loadReservedWords(String resourcePath) {
         try (InputStream is = AbstractBetterCodegen.class.getResourceAsStream(resourcePath);
                 BufferedReader reader =
                         new BufferedReader(
@@ -2382,7 +2409,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String escapeReservedWord(String name) {
-        return "_" + name;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? "_" + name : NamePipeline.escape(name, descriptor);
     }
 
     /**
@@ -2433,6 +2461,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     @Override
     public String getSchemaType(Schema schema) {
+        final String type = mappedSchemaType(schema);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && schema != null && schema.get$ref() != null
+                && descriptor.typeClashes().contains(type)
+                && type.equals(schema.get$ref().substring(schema.get$ref().lastIndexOf('/') + 1))) {
+            // A reference to a component named like a core type that maps to that type itself
+            // (a component DateTime, say): the model is declared with the clash prefix, so is this.
+            return descriptor.typeClashPrefix() + type;
+        }
+        return type;
+    }
+
+    /** The schema type through the type mapping, or the model name of a reference. */
+    @SuppressWarnings("rawtypes")
+    private String mappedSchemaType(Schema schema) {
         final String type = super.getSchemaType(schema);
         if (typeMapping.containsKey(type)) {
             return typeMapping.get(type);
@@ -2457,6 +2500,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String modelFileFolder() {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            return Path.of(outputFolder, descriptor.dir()).toString();
+        }
         return Path.of(outputFolder, getSourceFolder(),
                 modelPackage.replace('.', '/')).toString();
     }
@@ -4661,7 +4708,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public String toModelName(String name) {
         final String unique = uniqueModelNames.get(name);
-        return unique != null ? unique : baseModelName(name);
+        return withTypeClashPrefix(unique != null ? unique : baseModelName(name));
+    }
+
+    /**
+     * Prefixes a model name that equals a core type the descriptor lists (Dart's {@code Error}
+     * becomes {@code ModelError}, D45). A language without a descriptor keeps the name.
+     */
+    private String withTypeClashPrefix(String modelName) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.typeClashes().contains(modelName)
+                ? descriptor.typeClashPrefix() + modelName
+                : modelName;
     }
 
     /**
@@ -4814,7 +4872,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * field of the same name would collide with.
      */
     protected Set<String> reservedMemberNames() {
-        return Set.of();
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? Set.of() : descriptor.reservedMembers();
     }
 
     /** Resolves the identifiers of one model's properties, unique without regard to case. */
@@ -5376,11 +5435,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toEnumVarName(String value, String datatype) {
+        final String name = sharedEnumVarName(value, datatype);
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null) {
+            return name;
+        }
+        final String numericPrefix = descriptor.numericMemberPrefix();
+        if (numericPrefix != null && isNumericEnumDatatype(datatype) && name.startsWith(NUMERIC_MEMBER_PREFIX)) {
+            return numericPrefix + name.substring(NUMERIC_MEMBER_PREFIX.length()).toLowerCase(Locale.ROOT);
+        }
+        if (descriptor.enumMemberClashes().contains(name)) {
+            return name + descriptor.enumMemberClashSuffix();
+        }
+        return name;
+    }
+
+    /** The shared spelling of a numeric enum member before the value ({@code NUMBER_1}). */
+    private static final String NUMERIC_MEMBER_PREFIX = "NUMBER_";
+
+    /** The enum member name before the descriptor's numeric prefix and inherited-member suffix. */
+    private String sharedEnumVarName(String value, String datatype) {
         if (value.isEmpty()) {
             return getEmptyEnumVarName();
         }
         if (isNumericEnumDatatype(datatype)) {
-            return "NUMBER_"
+            return NUMERIC_MEMBER_PREFIX
                     + value.replaceAll("-", "MINUS_")
                             .replaceAll("\\+", "PLUS_")
                             .replaceAll("\\.", "_DOT_");
@@ -5495,7 +5574,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * a name.
      */
     protected Set<String> getReservedEnumMemberNames() {
-        return Collections.emptySet();
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? Collections.emptySet() : descriptor.reservedEnumMembers();
     }
 
     private void renameReservedEnumMembers(List<Map<String, Object>> enumVars) {
@@ -5952,7 +6032,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the built-in simple name to its qualified spelling
      */
     protected Map<String, String> shadowableBuiltinTypes() {
-        return Map.of();
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? Map.of() : descriptor.shadowedBuiltins();
     }
 
     /**
@@ -5964,7 +6045,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return {@code true} to print the qualified spelling unconditionally
      */
     protected boolean alwaysQualifyBuiltinTypes() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.alwaysQualifyBuiltins();
     }
 
     /**
@@ -6072,6 +6154,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return whether to apply reserved-word escaping
      */
     protected boolean shouldEscapeReservedVarName(String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.unreservedFields().contains(name)) {
+            return false;
+        }
         return isReservedWord(name) || inheritedMemberNames().contains(name);
     }
 
@@ -6103,7 +6189,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return {@code true} when a property may share the name of its model, the default
      */
     protected boolean memberMayShareTypeName() {
-        return true;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null || descriptor.memberMayShareTypeName();
     }
 
     /**

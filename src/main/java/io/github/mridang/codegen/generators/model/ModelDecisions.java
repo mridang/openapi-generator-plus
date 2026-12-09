@@ -48,8 +48,8 @@ public final class ModelDecisions {
         Map<String, String> fileCandidates = new HashMap<>();
         for (ModelId id : graph.models().keySet()) {
             String raw = id.key().replace('.', '_');
-            typeCandidates.put(id.key(), NamePipeline.apply(raw, descriptor.casing(CasingKind.TYPE),
-                    descriptor, id.key()));
+            typeCandidates.put(id.key(), withTypeClashPrefix(NamePipeline.apply(raw,
+                    descriptor.casing(CasingKind.TYPE), descriptor, id.key()), descriptor));
             fileCandidates.put(id.key(), NamePipeline.apply(raw, descriptor.casing(CasingKind.FILE),
                     descriptor, id.key()));
         }
@@ -103,6 +103,11 @@ public final class ModelDecisions {
         return new ModelDecisions(typeNames, fileNames, fieldNames, memberNames, variantNames,
                 Collections.unmodifiableSet(equatable), Collections.unmodifiableSet(hashable),
                 Collections.unmodifiableSet(boxed));
+    }
+
+    /** A type name equal to a core type the descriptor lists takes the descriptor's prefix. */
+    private static String withTypeClashPrefix(String name, ModelDescriptor descriptor) {
+        return descriptor.typeClashes().contains(name) ? descriptor.typeClashPrefix() + name : name;
     }
 
     private static String indexKey(ModelId id, int index) {

@@ -41,12 +41,6 @@ import org.openapitools.codegen.CodegenProperty;
 class BetterDartCodegenTest {
 
   @Test
-  @DisplayName("a property may not share the name of its model (#308)")
-  void memberMayNotShareItsTypeName() {
-    assertThat(new BetterDartCodegen().memberMayShareTypeName()).isFalse();
-  }
-
-  @Test
   void escapesQuoteDollarAndBackslashInAnApiKeyName() {
     assertThat(BetterDartCodegen.escapeDartString("X-Api'Key$ident\\x"))
         .isEqualTo("X-Api\\'Key\\$ident\\\\x");
@@ -1121,13 +1115,6 @@ class BetterDartCodegenTest {
         Files.readString(Path.of("src/spec/resources/generated/dart/lib/src/models/stock_item.dart"));
     assertThat(model).contains("as String)");
     assertThat(model).doesNotContain("as )");
-  }
-
-  @Test
-  void fileIsAlwaysThePrefixedDartIoFile() {
-    BetterDartCodegen codegen = new BetterDartCodegen();
-    assertEquals(Map.of("File", "io.File"), codegen.shadowableBuiltinTypes());
-    assertTrue(codegen.alwaysQualifyBuiltinTypes());
   }
 
     @Test
