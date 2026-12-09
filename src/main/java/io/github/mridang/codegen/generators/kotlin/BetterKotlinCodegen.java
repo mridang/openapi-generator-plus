@@ -3,6 +3,8 @@ package io.github.mridang.codegen.generators.kotlin;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.DecidedModel;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
@@ -49,17 +51,12 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterKotlinCodegen.class);
 
-    private static final Set<String> NUMERIC_DATA_TYPES =
-            Set.of("Int", "Long", "Double", "Float", "Short", "BigDecimal");
-
     protected String sourceFolder = Path.of("src", "main", "kotlin").toString();
     protected String invokerPackage = "org.openapitools";
 
     /**
-     * Initializes all Kotlin-specific type mappings, import
-     * mappings, language primitives, and template file
-     * registrations. Uses standard Kotlin types and
-     * kotlinx.serialization annotations for model schemas.
+     * Registers the Kotlin templates and options. The type and import mappings, the primitives and
+     * the reserved words come from {@link KotlinModelDescriptor}.
      */
     public BetterKotlinCodegen() {
         outputFolder = "generated-code/kotlin";
@@ -68,72 +65,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         modelTemplateFiles.put("models/model.mustache", ".kt");
         apiTemplateFiles.put("api/api.mustache", ".kt");
         apiTemplateFiles.put("api/api_interface.mustache", "Interface.kt");
-
-        typeMapping.put("array", "List");
-        typeMapping.put("map", "Map");
-        typeMapping.put("set", "Set");
-        typeMapping.put("boolean", "Boolean");
-        typeMapping.put("string", "String");
-        typeMapping.put("int", "Int");
-        typeMapping.put("integer", "Int");
-        typeMapping.put("long", "Long");
-        typeMapping.put("short", "Short");
-        typeMapping.put("float", "Float");
-        typeMapping.put("double", "Double");
-        typeMapping.put("number", "BigDecimal");
-        typeMapping.put("decimal", "BigDecimal");
-        typeMapping.put("char", "String");
-        typeMapping.put("object", "Any");
-        typeMapping.put("AnyType", "Any");
-        typeMapping.put("binary", "ByteArray");
-        typeMapping.put("ByteArray", "ByteArray");
-        typeMapping.put("byte", "ByteArray");
-        typeMapping.put("file", "ByteArray");
-        typeMapping.put("File", "ByteArray");
-        typeMapping.put("date", "LocalDate");
-        typeMapping.put("DateTime", "OffsetDateTime");
-        typeMapping.put("date-time", "OffsetDateTime");
-        typeMapping.put("time", "LocalTime");
-        typeMapping.put("duration", "Duration");
-        typeMapping.put("UUID", "Uuid");
-        typeMapping.put("URI", "URI");
-        typeMapping.put("BigDecimal", "BigDecimal");
-
-        importMapping.put("List", "kotlin.collections.List");
-        importMapping.put("Set", "kotlin.collections.Set");
-        importMapping.put("Map", "kotlin.collections.Map");
-        importMapping.put("HashMap", "kotlin.collections.HashMap");
-        importMapping.put("ArrayList", "kotlin.collections.ArrayList");
-        importMapping.put("LinkedHashSet", "kotlin.collections.LinkedHashSet");
-        importMapping.put("LocalDate", "java.time.LocalDate");
-        importMapping.put("OffsetDateTime", "java.time.OffsetDateTime");
-        importMapping.put("LocalTime", "java.time.LocalTime");
-        importMapping.put("Duration", "java.time.Duration");
-        importMapping.put("BigDecimal", "java.math.BigDecimal");
-        importMapping.put("Uuid", "kotlin.uuid.Uuid");
-        importMapping.put("URI", "java.net.URI");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "Int",
-                                "Long",
-                                "Float",
-                                "Double",
-                                "Boolean",
-                                "String",
-                                "Any",
-                                "ByteArray",
-                                "Short",
-                                "Byte",
-                                "Char",
-                                "Unit", "BodySource"));
-
-        instantiationTypes.put("array", "ArrayList");
-        instantiationTypes.put("set", "LinkedHashSet");
-        instantiationTypes.put("map", "HashMap");
-
-        reservedWords = loadReservedWords("/reserved-words/kotlin.txt");
 
         cliOptions.add(CliOption.newString(CodegenConstants.SOURCE_FOLDER,
                 CodegenConstants.SOURCE_FOLDER_DESC));
@@ -221,30 +152,14 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.CAMEL_CASE;
+    protected ModelDescriptor modelDescriptor() {
+        return KotlinModelDescriptor.DESCRIPTOR;
     }
 
     /** {@inheritDoc} */
     @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.CAMEL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.UPPER_SNAKE_CASE;
-    }
-
-    /**
-     * An enum entry named after a Kotlin keyword ({@code try} is {@code TRY}) takes the shared
-     * leading underscore, which ktlint rejects; {@code TRY} is a legal Kotlin identifier.
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        return name.startsWith("_") && name.length() > 1 ? name.substring(1) : name;
     }
 
     /**
@@ -540,66 +455,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * A schema named like a built-in type ({@code String}, {@code Any},
-     * {@code Int}) would shadow it across the whole models package, so it is
-     * generated with a {@code Model} prefix.
-     */
-    @Override
-    protected String getModelNameCollisionPrefix() {
-        return "Model";
-    }
-
-    /**
-     * Kotlin standard-library types that a schema name must not shadow in the
-     * models package, where fields use them unqualified (a model named
-     * {@code List} would turn every {@code List<T>} field into the model).
-     */
-    private static final Set<String> KOTLIN_BUILT_IN_TYPES =
-            Set.of(
-                    "Error",
-                    "Exception",
-                    "Throwable",
-                    "Result",
-                    "Nothing",
-                    "Number",
-                    "Array",
-                    "List",
-                    "Map",
-                    "Set",
-                    "Pair",
-                    "Triple",
-                    "Comparable");
-
-    /**
-     * A schema named after a standard-library type ({@code Error},
-     * {@code Result}, {@code List}, ...) takes the {@code Model} prefix, like
-     * the primitive names; the wire name is unchanged (F173).
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        return KOTLIN_BUILT_IN_TYPES.contains(modelName) ? "Model" + modelName : modelName;
-    }
-
-    /**
-     * Applies {@link #toModelName} to a reference to a schema named like a
-     * standard-library type. The base class returns the raw schema name for a
-     * {@code $ref}, so without this a property typed {@code Result} would
-     * resolve to {@code kotlin.Result} while the model file declares
-     * {@code ModelResult}. Only references are rewritten: the mapped
-     * {@code List}, {@code Map} and {@code Set} types keep their names.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        if (schema != null && schema.get$ref() != null && KOTLIN_BUILT_IN_TYPES.contains(type)) {
-            return toModelName(type);
-        }
-        return type;
-    }
-
-    /**
      * The names the generated operations add to their own signature or declare as
      * locals, so a path or body parameter that carries one is suffixed instead of
      * redeclaring it (F1055).
@@ -626,63 +481,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String getUniqueItemsSetType() {
-        return "LinkedHashSet<";
-    }
-
-    /**
-     * Preserves all-uppercase identifiers (e.g. {@code MAX_RETRIES},
-     * {@code HTTP_METHOD}) as-is instead of camelCasing them.
-     */
-    @Override
-    protected UppercaseIdentifierStrategy getUppercaseIdentifierStrategy() {
-        return UppercaseIdentifierStrategy.PRESERVE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return NUMERIC_DATA_TYPES;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return isLong ? "Long" : "Int";
-            case NUMBER:
-                return "Double";
-            case BOOLEAN:
-                return "Boolean";
-            case STRING:
-            default:
-                return "String";
-        }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s<%2$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s<%2$s, %3$s>";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getSourceFolder() {
         return "src/main/kotlin";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
     }
 
     /**
@@ -1111,41 +911,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "." + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "java.time.LocalDate.parse(\"" + date + "\")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "java.time.OffsetDateTime.parse(\"" + dateTime + "\")";
-    }
-
-    /** Calls the model's constructor with a named argument per property the default sets. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            arguments.add(field.varName + " = " + field.literal);
-        }
-        return modelType + "(" + String.join(", ", arguments) + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     @SuppressWarnings("rawtypes")
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
@@ -1162,34 +927,9 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return factory + String.join(", ", elements) + ")";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + " to " + entry.getValue());
-        }
-        return "mapOf(" + String.join(", ", pairs) + ")";
-    }
-
     /** Appends {@code .0} to an integral numeric literal. */
     private static String withDecimalPoint(String raw) {
         return raw.contains(".") || raw.contains("e") || raw.contains("E") ? raw : raw + ".0";
-    }
-
-    /**
-     * Keeps the enum-reference default value (e.g.
-     * {@code StatusEnum.PLACED}) as produced by
-     * {@code updateCodegenPropertyEnum}, rather than converting it
-     * to a string literal as the base-class implementation would.
-     */
-    @Override
-    protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
-        // no-op: StatusEnum.PLACED is the correct Kotlin form
     }
 
     /** {@inheritDoc} */
@@ -1202,24 +942,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     protected String toAuthFilename(String stem) {
         return pascalAuthFilename(stem, ".kt");
-    }
-
-    /**
-     * An enum-typed discriminator default is the enum entry with the mapping's wire value, because a
-     * string does not satisfy the enum type (initializer type mismatch in Kotlin).
-     */
-    @Nullable
-    @Override
-    protected String discriminatorDefaultFor(final CodegenProperty prop, final String literal) {
-        if (!prop.isEnum && !prop.isEnumRef) {
-            return literal;
-        }
-        final String member = enumMemberForQuotedLiteral(prop, literal);
-        if (member == null) {
-            return null;
-        }
-        final String enumType = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
-        return enumType + "." + member;
     }
 
     /** Kotlin hard keywords, which a client argument named after a scheme must back-quote. */
@@ -1746,13 +1468,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         super.postProcessModelProperty(model, property);
         keepStringForUriSubformats(property, "String");
 
-        // OpenAPI Generator 7.12 has no isDuration flag on CodegenProperty, so
-        // surface format:duration to the model template under a plain flag. The
-        // template uses it to apply @Contextual, routing the java.time.Duration
-        // property through the protobuf-JSON DurationSerializer registered in the
-        // SerializersModule.
-        property.vendorExtensions.put("isDuration", "duration".equals(property.dataFormat));
-        property.vendorExtensions.put("isLocalTime", "LocalTime".equals(property.dataType));
         if (property.isContainer && property.dataType != null) {
             property.dataType = annotateContextualElements(property.dataType);
         }
@@ -1796,23 +1511,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     prop.vendorExtensions.put("wrapType", prop.dataType != null && prop.dataType.length() > 100);
                 }
             }
-            boolean hasContentEqualsField = false;
             for (final CodegenProperty prop : model.vars) {
-                if (markEquality(prop)) {
-                    hasContentEqualsField = true;
-                }
-                if (markPasswordRedaction(prop)) {
-                    hasContentEqualsField = true;
-                }
-            }
-            // A model with an additionalProperties overflow bucket also needs the
-            // hand-written equals/hashCode: the bucket is a @Transient property in
-            // the class body (not the primary constructor), so the synthesized
-            // data-class equals/hashCode silently exclude it — two instances with
-            // different extra keys would otherwise compare equal. Emitting the
-            // override lets the template fold the bucket into the comparison.
-            if (hasContentEqualsField || model.isAdditionalPropertiesTrue) {
-                modelMap.put("hasContentEqualsField", true);
+                markPasswordRedaction(prop);
             }
         }
         dropSamePackageImports(result);
@@ -2183,158 +1883,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return super.postProcessSupportingFileData(objs);
     }
 
-    /** The java.time classes the JDK marks value-based, by simple name. */
-    private static final java.util.Set<String> VALUE_BASED_TIME_TYPES =
-            java.util.Set.of(
-                    "Duration",
-                    "Instant",
-                    "LocalDate",
-                    "LocalDateTime",
-                    "LocalTime",
-                    "OffsetDateTime",
-                    "OffsetTime",
-                    "ZonedDateTime");
-
-    /**
-     * The Kotlin expression that compares two values of a nested byte-array type, such as
-     * {@code Map<String, List<ByteArray>>}, level by level: lists by size and element, maps by keys
-     * and value, byte arrays by content. {@code d} numbers the lambda variables of each level.
-     */
-    static String deepByteArrayEquals(final String type, final String a, final String b, final int d) {
-        final String t = type.trim();
-        if (t.equals("ByteArray")) {
-            return a + ".contentEquals(" + b + ")";
-        }
-        if (t.startsWith("List<") && t.endsWith(">")) {
-            final String x = "x" + d;
-            final String y = "y" + d;
-            return a + ".size == " + b + ".size && " + a + ".zip(" + b + ").all { (" + x + ", " + y
-                    + ") -> " + deepByteArrayEquals(t.substring(5, t.length() - 1), x, y, d + 1) + " }";
-        }
-        if (t.startsWith("Map<") && t.endsWith(">")) {
-            final String inner = t.substring(4, t.length() - 1);
-            final String value = inner.substring(topLevelComma(inner) + 1).trim();
-            final String k = "k" + d;
-            final String v = "v" + d;
-            return a + ".keys == " + b + ".keys && " + a + ".all { (" + k + ", " + v + ") -> "
-                    + deepByteArrayEquals(value, v, b + "[" + k + "]!!", d + 1) + " }";
-        }
-        return a + " == " + b;
-    }
-
-    /**
-     * The Kotlin expression that hashes one value of a nested byte-array type in the order
-     * {@link #deepByteArrayEquals} compares it. A map contributes an order-independent sum of its
-     * entries, which matches its key-based equality.
-     */
-    static String deepByteArrayHash(final String type, final String v, final int d) {
-        final String t = type.trim();
-        if (t.equals("ByteArray")) {
-            return v + ".contentHashCode()";
-        }
-        if (t.startsWith("List<") && t.endsWith(">")) {
-            final String acc = "acc" + d;
-            final String e = "e" + d;
-            return v + ".fold(0) { " + acc + ", " + e + " -> 31 * " + acc + " + "
-                    + deepByteArrayHash(t.substring(5, t.length() - 1), e, d + 1) + " }";
-        }
-        if (t.startsWith("Map<") && t.endsWith(">")) {
-            final String inner = t.substring(4, t.length() - 1);
-            final String value = inner.substring(topLevelComma(inner) + 1).trim();
-            final String k = "k" + d;
-            final String vv = "v" + d;
-            return v + ".entries.fold(0) { acc" + d + ", (" + k + ", " + vv + ") -> acc" + d
-                    + " + (31 * " + k + ".hashCode() + " + deepByteArrayHash(value, vv, d + 1) + ") }";
-        }
-        return v + ".hashCode()";
-    }
-
-    /** The index of the comma that separates a map's key type from its value type, outside brackets. */
-    private static int topLevelComma(final String inner) {
-        int depth = 0;
-        for (int i = 0; i < inner.length(); i++) {
-            final char c = inner.charAt(i);
-            if (c == '<') {
-                depth++;
-            } else if (c == '>') {
-                depth--;
-            } else if (c == ',' && depth == 0) {
-                return i;
-            }
-        }
-        return inner.length();
-    }
-
-    /**
-     * Records the per-property equality strategy on {@code prop} and reports
-     * whether the property forces hand-written {@code equals}/{@code hashCode}.
-     *
-     * @param prop the property to classify
-     * @return true when the property needs content-based comparison
-     */
-    static boolean markEquality(CodegenProperty prop) {
-        final String dataType = prop.dataType == null ? "" : prop.dataType;
-        final boolean byteArray = "ByteArray".equals(dataType);
-        final boolean array = dataType.startsWith("Array<");
-        final boolean listByteArray = dataType.matches("List<ByteArray>");
-        // A MAP whose values are byte arrays needs the same treatment as a
-        // list of them. Kotlin's Map.equals compares values with ==, which
-        // for ByteArray is identity, so two maps holding equal bytes under
-        // equal keys would compare unequal. Compare per key instead.
-        final boolean mapByteArray = dataType.matches("Map<[^,<>]+, ByteArray>");
-        // Any other shape that holds byte arrays (a list of maps, a map of lists, a list of
-        // lists) is compared and hashed by a recursive expression built from its type.
-        final boolean deepByteArray =
-                !byteArray && !array && !listByteArray && !mapByteArray && dataType.contains("ByteArray");
-        prop.vendorExtensions.put("eqByteArray", byteArray || array);
-        prop.vendorExtensions.put("eqListByteArray", listByteArray);
-        prop.vendorExtensions.put("eqDeepByteArray", deepByteArray);
-        if (deepByteArray) {
-            prop.vendorExtensions.put(
-                    "eqDeepEquals", deepByteArrayEquals(dataType, prop.name, "other." + prop.name, 1));
-            prop.vendorExtensions.put("eqDeepHash", deepByteArrayHash(dataType, prop.name, 1));
-            prop.vendorExtensions.put("eqDeepHashIt", deepByteArrayHash(dataType, "it", 1));
-        }
-        prop.vendorExtensions.put("eqMapByteArray", mapByteArray);
-        // BigDecimal.equals/hashCode depend on the scale (1.5 != 1.50), unlike
-        // the decimal types of the other SDKs: compare by numeric value. A numeric
-        // enum keeps BigDecimal as its dataType but is declared with its enum class,
-        // so it is compared as an enum (the enum class has no stripTrailingZeros).
-        final boolean decimal = "BigDecimal".equals(dataType) && !prop.isEnum;
-        prop.vendorExtensions.put("eqDecimal", decimal);
-        // The same holds for the elements of a list, set or map of decimals: they are
-        // compared by numeric value, so [1.5] equals [1.50] (F455).
-        final String bare = dataType.endsWith("?") ? dataType.substring(0, dataType.length() - 1) : dataType;
-        // The same exclusion applies to the items of a container: a list of numeric enums is a List of an enum.
-        final boolean enumItems = (prop.items != null && prop.items.isEnum)
-                || (prop.additionalProperties != null && prop.additionalProperties.isEnum);
-        final boolean decimalList = "List<BigDecimal>".equals(bare) && !enumItems;
-        final boolean decimalSet =
-                ("Set<BigDecimal>".equals(bare) || "LinkedHashSet<BigDecimal>".equals(bare)) && !enumItems;
-        final boolean decimalMap = "Map<String, BigDecimal>".equals(bare) && !enumItems;
-        prop.vendorExtensions.put("eqDecimalList", decimalList);
-        prop.vendorExtensions.put("eqDecimalSet", decimalSet);
-        prop.vendorExtensions.put("eqDecimalMap", decimalMap);
-        prop.vendorExtensions.put("eqDecimalContainer", decimalList || decimalSet || decimalMap);
-        prop.vendorExtensions.put("eqDecimalNullable", !prop.required || prop.isNullable);
-        // java.time types are value-based: Kotlin 2.2 warns that `==` on a nullable one is an
-        // identity-sensitive operation, so a nullable field is compared with an explicit null
-        // check and equals() instead (#124).
-        final String simple = bare.startsWith("java.time.") ? bare.substring("java.time.".length()) : bare;
-        prop.vendorExtensions.put(
-                "eqValueBased",
-                VALUE_BASED_TIME_TYPES.contains(simple) && (!prop.required || prop.isNullable));
-        return byteArray
-                || array
-                || listByteArray
-                || mapByteArray
-                || deepByteArray
-                || decimal
-                || decimalList
-                || decimalSet
-                || decimalMap;
-    }
-
     /**
      * Turns an {@code allOf} family with a discriminator into a sealed
      * interface plus data-class subtypes.
@@ -2391,24 +1939,42 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
                     }
                 }
                 final List<CodegenProperty> flattened = new ArrayList<>(model.allVars);
-                boolean hasContentEqualsField = false;
                 for (final CodegenProperty prop : flattened) {
                     postProcessModelProperty(model, prop);
                     prop.vendorExtensions.put("overridesBase", declared.contains(prop.name));
-                    if (markEquality(prop)) {
-                        hasContentEqualsField = true;
-                    }
-                    if (markPasswordRedaction(prop)) {
-                        hasContentEqualsField = true;
-                    }
+                    markPasswordRedaction(prop);
                 }
                 model.vars = flattened;
-                if (hasContentEqualsField) {
-                    modelMap.put("hasContentEqualsField", true);
-                }
+            }
+        }
+        for (final ModelsMap models : result.values()) {
+            for (final ModelMap modelMap : models.getModels()) {
+                markWrittenEquality(modelMap);
             }
         }
         return result;
+    }
+
+    /**
+     * Sets {@code hasContentEqualsField} on a model that needs the written {@code equals},
+     * {@code hashCode} and {@code toString}: a field whose decided equality is not the data class's
+     * own (the shared generator decides it from the field's type), a password the {@code toString}
+     * redacts, or an additionalProperties bucket, which is a {@code @Transient} body property the
+     * synthesized equality leaves out.
+     *
+     * @param modelMap the model to mark
+     */
+    private static void markWrittenEquality(final ModelMap modelMap) {
+        final CodegenModel model = modelMap.getModel();
+        boolean written = model.isAdditionalPropertiesTrue;
+        for (final CodegenProperty prop : model.vars) {
+            final Object decided = prop.vendorExtensions.get("decided");
+            written |= prop.isPassword
+                    || (decided instanceof DecidedModel.Field && ((DecidedModel.Field) decided).equality().custom());
+        }
+        if (written) {
+            modelMap.put("hasContentEqualsField", true);
+        }
     }
 
     /**
@@ -2418,14 +1984,11 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
      * carries such a property always gets the explicit override.
      *
      * @param prop the property to inspect
-     * @return {@code true} when the property is a password
      */
-    private static boolean markPasswordRedaction(final CodegenProperty prop) {
+    private static void markPasswordRedaction(final CodegenProperty prop) {
         if (prop.isPassword) {
             prop.vendorExtensions.put("redactInToString", true);
-            return true;
         }
-        return false;
     }
 
     /**

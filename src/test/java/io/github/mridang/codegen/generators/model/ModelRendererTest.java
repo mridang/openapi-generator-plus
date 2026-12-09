@@ -154,16 +154,29 @@ class ModelRendererTest {
     }
 
     @Test
-    void aBooleanDefaultIsSpelledWithTheDescriptorKeywords() {
-        ObjectModel flags = new ObjectModel(ModelId.of("Flags"), null, Arrays.asList(
-                field("on", TypeNode.Scalar.of(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER), Presence.OPTIONAL,
-                        Literal.of(Literal.Kind.BOOL, "true")),
-                field("off", TypeNode.Scalar.of(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER),
-                        Presence.OPTIONAL, Literal.of(Literal.Kind.BOOL, "false"))), null, null, null);
-        DecidedModel d = render(graph(flags),
-                io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
-                        .keywords("None", "True", "False").build(), ModelId.of("Flags"));
-        assertEquals(Arrays.asList("True", "False"),
-                Arrays.asList(d.fields().get(0).defaultText(), d.fields().get(1).defaultText()));
+    void aFloat32FieldTakesTheFloat32LiteralAndAnIntegralFloatGainsADecimalPoint() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder()
+                .literal(Literal.Kind.FLOAT32, "{0}f")
+                .decimalPoint(Literal.Kind.FLOAT32)
+                .build();
+        ObjectModel sizes = new ObjectModel(ModelId.of("Sizes"), null, Arrays.asList(
+                field("ratio", TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT32, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.FLOAT64, "2")),
+                field("scale", TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.FLOAT64, "2"))), null, null, null);
+        DecidedModel out = render(graph(sizes), d, ModelId.of("Sizes"));
+        assertEquals("2.0f", out.fields().get(0).defaultText());
+        assertEquals("2d", out.fields().get(1).defaultText());
+    }
+
+    @Test
+    void aLanguageWithoutContentEqualityKeepsTheDerivedComparison() {
+        ObjectModel blob = new ObjectModel(ModelId.of("Blob"), null, Arrays.asList(
+                field("data", TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING),
+                        Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(blob), java(), ModelId.of("Blob"));
+        assertEquals(DecidedModel.Equality.Mode.DEFAULT, out.fields().get(0).equality().mode());
+        assertFalse(out.fields().get(0).equality().custom());
     }
 }

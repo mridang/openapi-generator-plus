@@ -14,6 +14,8 @@ public final class Literal {
         BOOL,
         INT32,
         INT64,
+        /** A single-precision float; a field of that scalar retypes a FLOAT64 default to it. */
+        FLOAT32,
         FLOAT64,
         DECIMAL,
         /** A date default, its value the ISO-8601 date. */
@@ -43,6 +45,8 @@ public final class Literal {
             case STRING:
             case DATE:
             case DATE_TIME:
+            case TIME:
+            case DURATION:
             case UUID:
             case URI:
             case BYTES:
@@ -72,6 +76,7 @@ public final class Literal {
                 return INTEGER.matcher(text).matches() && fitsInt(text);
             case INT64:
                 return INTEGER.matcher(text).matches();
+            case FLOAT32:
             case FLOAT64:
             case DECIMAL:
                 return isDecimal(text);
