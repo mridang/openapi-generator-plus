@@ -8,6 +8,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ModelFormatRule;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import java.util.Set;
@@ -154,6 +155,22 @@ public final class PythonModelDescriptor {
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
             .defaultForm(DefaultForm.UNION, "{0}({1})")
             .defaultForm(DefaultForm.SEPARATOR, ", ")
+            // A variant of a discriminated union defaults its tag to its own mapping value, so a
+            // caller passing only the other fields does not fail on the missing tag.
+            .discriminatorOnVariant(true)
+            // Model-only types. A string with format decimal is DecimalStr, which reads only a
+            // string and writes plain notation. format: byte (and contentEncoding: base64) carries
+            // base64 on the wire: the package's Base64Bytes decodes and encodes it, where plain bytes
+            // would keep the base64 text. A date-time field is the OffsetDateTime alias, which pins
+            // the .SSS+00:00 wire form the other SDKs write (AwareDatetime writes Z and a variable
+            // fraction). A time field is TimeOfDay, an RFC 3339 partial-time. A password is the
+            // PasswordStr alias, a SecretStr that writes the real value on the wire. Operations
+            // keep the type key's text.
+            .modelFormat("decimal", ModelFormatRule.WHOLE_TYPE, "Decimal", "DecimalStr")
+            .modelFormat("byte", ModelFormatRule.TOKEN, "bytes", "Base64Bytes")
+            .modelFormat("date-time", ModelFormatRule.TOKEN, "AwareDatetime", "OffsetDateTime")
+            .modelFormat("time", ModelFormatRule.TOKEN, "datetime.time", "TimeOfDay")
+            .modelFormat("password", ModelFormatRule.FORMAT, "StrictStr", "PasswordStr")
             .layout("{base}/models", "{Name}.py")
             .modelImport("from {package}.{file} import {Name}")
             .importFor("date", "from datetime import date")

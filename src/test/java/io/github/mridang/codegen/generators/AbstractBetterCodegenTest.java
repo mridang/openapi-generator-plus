@@ -4380,4 +4380,79 @@ class AbstractBetterCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "1", false));
     assertEquals("True", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.BOOLEAN, "true", false));
   }
+
+    /** Builds a Python model holding one property and runs the model property post-processing. */
+    private static CodegenProperty pythonModelProperty(final Schema<?> schema) {
+        final io.swagger.v3.oas.models.media.ObjectSchema holder = new io.swagger.v3.oas.models.media.ObjectSchema();
+        holder.addProperty("value", schema);
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        python.setOpenAPI(new OpenAPI().components(new Components()));
+        final CodegenModel model = python.fromModel("Holder", holder);
+        final CodegenProperty property = model.vars.get(0);
+        python.postProcessModelProperty(model, property);
+        return property;
+    }
+
+    @Test
+    @DisplayName("a descriptor model format gives a model field and its list items the model-only type")
+    void aDescriptorModelFormatTypesAFieldAndItsItems() {
+        final ArraySchema stamps = new ArraySchema().items(new StringSchema().format("date-time"));
+        assertEquals(List.of("OffsetDateTime", "List[OffsetDateTime]", "List[Base64Bytes]", "TimeOfDay"), List.of(
+            pythonModelProperty(new StringSchema().format("date-time")).dataType,
+            pythonModelProperty(stamps).dataType,
+            pythonModelProperty(new ArraySchema().items(new StringSchema().format("byte"))).dataType,
+            pythonModelProperty(new StringSchema().format("time")).dataType));
+    }
+
+    @Test
+    @DisplayName("a whole-type model format replaces only a field whose type is exactly its text")
+    void aWholeTypeModelFormatReplacesOnlyAnExactType() {
+        assertEquals(List.of("PasswordStr", "DecimalStr", "List[Decimal]"), List.of(
+            pythonModelProperty(new StringSchema().format("password")).dataType,
+            pythonModelProperty(new StringSchema().format("decimal")).dataType,
+            pythonModelProperty(new ArraySchema().items(new StringSchema().format("decimal"))).dataType));
+    }
+
+    @Test
+    @DisplayName("a uri-reference field of a descriptor language is the descriptor's string type")
+    void aUriReferenceFieldIsTheDescriptorStringType() {
+        assertEquals(List.of("StrictStr", "UrlStr"), List.of(
+            pythonModelProperty(new StringSchema().format("uri-reference")).dataType,
+            pythonModelProperty(new StringSchema().format("uri")).dataType));
+    }
+
+    @Test
+    @DisplayName("a descriptor language that puts the tag on each variant sets the discriminator default")
+    void aDescriptorLanguageSetsTheDiscriminatorDefaultOnVariants() {
+        assertTrue(new BetterPythonCodegen().setsDiscriminatorDefaultOnChildren());
+    }
+
+    @Test
+    @DisplayName("a descriptor language lists a union's variants in the order the oneOf declares them")
+    void aDescriptorLanguageListsUnionVariantsInDeclaredOrder() {
+        final String spec = String.join("\n",
+            "openapi: 3.0.3",
+            "info: {title: t, version: '1'}",
+            "paths: {}",
+            "components:",
+            "  schemas:",
+            "    Zebra: {type: object, properties: {stripes: {type: integer}}}",
+            "    Ant: {type: object, properties: {legs: {type: integer}}}",
+            "    Animal:",
+            "      oneOf:",
+            "        - $ref: '#/components/schemas/Zebra'",
+            "        - $ref: '#/components/schemas/Ant'");
+        final OpenAPI openAPI = new OpenAPIV3Parser().readContents(spec, null, null).getOpenAPI();
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        python.setOpenAPI(openAPI);
+        final Schema<?> union = Objects.requireNonNull(openAPI.getComponents().getSchemas().get("Animal"));
+        final CodegenModel animal = python.fromModel("Animal", union);
+        final org.openapitools.codegen.model.ModelsMap models = new org.openapitools.codegen.model.ModelsMap();
+        final org.openapitools.codegen.model.ModelMap entry = new org.openapitools.codegen.model.ModelMap();
+        entry.setModel(animal);
+        models.setModels(List.of(entry));
+        models.setImports(new ArrayList<>());
+        python.postProcessModels(models);
+        assertEquals(List.of("Zebra", "Ant"), new ArrayList<>(animal.oneOf));
+    }
 }

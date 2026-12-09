@@ -1611,156 +1611,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         if (writesNull(property)) {
             model.vendorExtensions.put("hasRequiredNullable", true);
         }
-
-        // Item 1 — uri subformat guard. The typeMapping rewrites `URI` to
-        // `HttpUrl`; revert to `str` for non-absolute subformats. Use the
-        // strict primitive so that the lax-coercion guarantee is preserved.
-        keepStringForUriSubformats(property, "StrictStr");
-
-        // A `type: string` with `format: decimal` is a Decimal that travels as a
-        // JSON string; DecimalStr reads only a string and writes plain notation.
-        if ("Decimal".equals(property.dataType)) {
-            property.dataType = "DecimalStr";
-            property.datatypeWithEnum = "DecimalStr";
-        }
-
-        // `format: byte` (and the OAS 3.1 `contentEncoding: base64` form, which
-        // ContentEncodingRule normalizes onto `format: byte`) carries base64 on
-        // the wire. The typeMapping resolves both `byte` and `binary` to plain
-        // `bytes`, but plain `bytes` skips base64 transcoding: it stores the
-        // literal base64 ASCII on validate and raises on dump for real binary.
-        // Promote the base64 variant to the `<pkg>._types` `Base64Bytes` alias
-        // so it decodes/encodes correctly on the JSON round-trip. Raw
-        // `format: binary` keeps plain `bytes` (raw body, never JSON base64).
-        promoteBase64Bytes(property);
-
-        // Item 5 — date-time model-body parity. The typeMapping resolves
-        // `format: date-time` to pydantic's bare `AwareDatetime`, which keeps
-        // the naive-datetime rejection but serializes via model_dump_json with a
-        // trailing `Z` and a variable-width fraction (`...45Z`, `...05.123000Z`).
-        // The other 11 SDKs pin EXACTLY `.SSS+00:00` (fixed 3-digit fraction,
-        // numeric offset, never `Z`). Rewrite date-time MODEL fields to the
-        // `<pkg>._types` `OffsetDateTime` alias, which wraps AwareDatetime with a
-        // json-only PlainSerializer emitting `isoformat(timespec='milliseconds')`
-        // so the body path matches the stringify/_sanitize paths that already
-        // pin that form. Parameters and operation return-type strings are
-        // untouched (they still carry `AwareDatetime`, which the ObjectSerializer
-        // name-keyed stringify/_deserialize fallback already handles correctly).
-        promoteOffsetDateTime(property);
-        promoteTimeOfDay(property);
-
-        final String fmt = property.dataFormat;
-        if (fmt == null) {
-            return;
-        }
-        switch (fmt) {
-            case "password":
-                property.dataType = "PasswordStr";
-                property.datatypeWithEnum = "PasswordStr";
-                break;
-            default:
-                break;
-        }
-    }
-
-    /**
-     * Rewrites {@code bytes} to pydantic's {@code Base64Bytes} for properties
-     * whose OAS {@code format} is {@code byte} (base64-on-the-wire), handling
-     * both scalar fields ({@code data: bytes}) and array items
-     * ({@code scans: List[bytes]}). The {@code format: binary} variant is left
-     * as plain {@code bytes} — it is a raw octet body, not a JSON base64 string.
-     *
-     * @param property the model property to inspect and possibly rewrite
-     */
-    private static void promoteBase64Bytes(CodegenProperty property) {
-        final boolean scalarIsByte = "byte".equals(property.dataFormat);
-        final boolean itemsAreByte =
-                property.items != null && "byte".equals(property.items.dataFormat);
-        if (!scalarIsByte && !itemsAreByte) {
-            return;
-        }
-        if (property.dataType != null) {
-            // Replaces the `bytes` token in `bytes`, `List[bytes]`,
-            // `Optional[bytes]`, `List[Optional[bytes]]`, etc. The word
-            // boundary keeps `bytes` from matching inside other identifiers.
-            property.dataType =
-                    property.dataType.replaceAll("\\bbytes\\b", "Base64Bytes");
-        }
-        if (property.datatypeWithEnum != null) {
-            property.datatypeWithEnum =
-                    property.datatypeWithEnum.replaceAll("\\bbytes\\b", "Base64Bytes");
-        }
-        if (itemsAreByte && property.items.dataType != null) {
-            property.items.dataType =
-                    property.items.dataType.replaceAll("\\bbytes\\b", "Base64Bytes");
-        }
-    }
-
-    /**
-     * Rewrites a {@code format: date-time} model field's {@code AwareDatetime}
-     * token to the {@code <pkg>._types} {@code OffsetDateTime} alias, for both
-     * scalar fields ({@code created_at: AwareDatetime}) and array items
-     * ({@code samples: List[AwareDatetime]}). {@code OffsetDateTime} keeps
-     * AwareDatetime's naive-datetime rejection and adds a JSON-only serializer
-     * that pins the {@code .SSS+00:00} wire form on the model_dump_json body
-     * path. Applied only to model properties, so parameter and operation
-     * return-type strings keep carrying {@code AwareDatetime}.
-     *
-     * @param property the model property to inspect and possibly rewrite
-     */
-    private static void promoteOffsetDateTime(CodegenProperty property) {
-        final boolean scalarIsDateTime = "date-time".equals(property.dataFormat);
-        final boolean itemsAreDateTime =
-                property.items != null && "date-time".equals(property.items.dataFormat);
-        if (!scalarIsDateTime && !itemsAreDateTime) {
-            return;
-        }
-        if (property.dataType != null) {
-            // Replaces the `AwareDatetime` token in `AwareDatetime`,
-            // `List[AwareDatetime]`, `Optional[AwareDatetime]`, etc. The word
-            // boundary keeps it from matching inside other identifiers.
-            property.dataType =
-                    property.dataType.replaceAll("\\bAwareDatetime\\b", "OffsetDateTime");
-        }
-        if (property.datatypeWithEnum != null) {
-            property.datatypeWithEnum =
-                    property.datatypeWithEnum.replaceAll(
-                            "\\bAwareDatetime\\b", "OffsetDateTime");
-        }
-        if (itemsAreDateTime && property.items.dataType != null) {
-            property.items.dataType =
-                    property.items.dataType.replaceAll(
-                            "\\bAwareDatetime\\b", "OffsetDateTime");
-        }
-    }
-
-
-    /**
-     * Rewrites a {@code format: time} model field's {@code datetime.time} token
-     * to the {@code <pkg>._types} {@code TimeOfDay} alias, whose JSON serializer
-     * writes an RFC 3339 partial-time ({@code HH:MM:SS}, plus {@code .SSS} only
-     * when the millisecond part is non-zero). Applied only to model properties.
-     *
-     * @param property the model property to inspect and possibly rewrite
-     */
-    private static void promoteTimeOfDay(CodegenProperty property) {
-        final boolean scalarIsTime = "time".equals(property.dataFormat);
-        final boolean itemsAreTime =
-                property.items != null && "time".equals(property.items.dataFormat);
-        if (!scalarIsTime && !itemsAreTime) {
-            return;
-        }
-        if (property.dataType != null) {
-            property.dataType = property.dataType.replaceAll("\\bdatetime\\.time\\b", "TimeOfDay");
-        }
-        if (property.datatypeWithEnum != null) {
-            property.datatypeWithEnum =
-                    property.datatypeWithEnum.replaceAll("\\bdatetime\\.time\\b", "TimeOfDay");
-        }
-        if (itemsAreTime && property.items.dataType != null) {
-            property.items.dataType =
-                    property.items.dataType.replaceAll("\\bdatetime\\.time\\b", "TimeOfDay");
-        }
     }
 
     /** {@inheritDoc} */
@@ -1806,6 +1656,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * discriminator that string is a str and mypy rejects it, so the default is the enum member
      * whose wire value matches. A value no member carries gives no default: the enum cannot hold
      * it, and the field stays required.
+     *
+     * <p>Kept in the language class, not moved to the shared model generator: its member match
+     * unquotes only a double-quoted value, and a Python string member is single-quoted, so a
+     * string enum discriminator never gets a default today. The shared lookup matches it, which
+     * changes the svix output; that is a defect fix for step 7 of the shared design, not migration.
      */
     @Nullable
     @Override
@@ -1929,17 +1784,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             return Set.of(model.parent);
         }
         return Set.of();
-    }
-
-    /**
-     * Enables Gap K so polymorphic subtype Pydantic models auto-emit
-     * the discriminator field with a {@code default='...'} on Field().
-     * Without this, callers passing only the non-tag fields hit a
-     * Pydantic ValidationError on the missing required tag.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
     }
 
     /** {@inheritDoc} */
@@ -2205,46 +2049,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             params.add(param);
         }
         return params;
-    }
-
-    /**
-     * Puts the oneOf and anyOf variant names of each model back into the order
-     * the spec declares them. The parent keeps them in a sorted set, but the
-     * runtime tries the variants in the order of the {@code one_of_schemas} and
-     * {@code any_of_schemas} tuples, so a payload that fits several variants
-     * must resolve to the first declared one, as in the other SDKs.
-     */
-    @Override
-    public ModelsMap postProcessModels(ModelsMap objs) {
-        final ModelsMap result = super.postProcessModels(objs);
-        for (final ModelMap modelMap : result.getModels()) {
-            final CodegenModel model = modelMap.getModel();
-            if (model == null || model.getComposedSchemas() == null) {
-                continue;
-            }
-            if (model.oneOf != null) {
-                model.oneOf = inDeclaredOrder(model.oneOf, model.getComposedSchemas().getOneOf());
-            }
-            if (model.anyOf != null) {
-                model.anyOf = inDeclaredOrder(model.anyOf, model.getComposedSchemas().getAnyOf());
-            }
-        }
-        return result;
-    }
-
-    private static Set<String> inDeclaredOrder(
-            Set<String> names, @Nullable List<CodegenProperty> declared) {
-        if (declared == null || names.isEmpty()) {
-            return names;
-        }
-        final Set<String> ordered = new java.util.LinkedHashSet<>();
-        for (final CodegenProperty variant : declared) {
-            if (names.contains(variant.dataType)) {
-                ordered.add(variant.dataType);
-            }
-        }
-        ordered.addAll(names);
-        return ordered;
     }
 
     /**

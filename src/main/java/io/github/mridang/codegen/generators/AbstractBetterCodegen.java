@@ -3847,6 +3847,49 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public ModelsMap postProcessModels(ModelsMap objs) {
+        final ModelsMap result = postProcessModelsOfAllLanguages(objs);
+        if (modelDescriptor != null) {
+            for (final ModelMap modelMap : result.getModels()) {
+                orderVariantsAsDeclared(modelMap.getModel());
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Puts a union's variants in the order its {@code oneOf} or {@code anyOf} declares them (a
+     * variant the composed schemas do not list keeps its place after them), so the order a template
+     * prints is the declared one and not the order openapi-generator's set happens to have.
+     */
+    private static void orderVariantsAsDeclared(@Nullable final CodegenModel model) {
+        if (model == null || model.getComposedSchemas() == null) {
+            return;
+        }
+        if (model.oneOf != null) {
+            model.oneOf = inDeclaredOrder(model.oneOf, model.getComposedSchemas().getOneOf());
+        }
+        if (model.anyOf != null) {
+            model.anyOf = inDeclaredOrder(model.anyOf, model.getComposedSchemas().getAnyOf());
+        }
+    }
+
+    private static Set<String> inDeclaredOrder(
+            final Set<String> names, @Nullable final List<CodegenProperty> declared) {
+        if (declared == null || names.isEmpty()) {
+            return names;
+        }
+        final Set<String> ordered = new java.util.LinkedHashSet<>();
+        for (final CodegenProperty variant : declared) {
+            if (names.contains(variant.dataType)) {
+                ordered.add(variant.dataType);
+            }
+        }
+        ordered.addAll(names);
+        return ordered;
+    }
+
+    /** The model post-processing every language shares, before the descriptor's variant order. */
+    private ModelsMap postProcessModelsOfAllLanguages(ModelsMap objs) {
         final ModelsMap result = postProcessModelsEnum(super.postProcessModels(objs));
         for (final ModelMap modelMap : result.getModels()) {
             final CodegenModel model = modelMap.getModel();
@@ -4706,8 +4749,62 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         markNativeFormats(property);
 
         final ModelDescriptor descriptor = modelDescriptor;
-        if (descriptor != null && property.isEnum) {
-            property.vendorExtensions.put("enumBaseClause", inlineEnumClause(descriptor, property));
+        if (descriptor != null) {
+            if (property.isEnum) {
+                property.vendorExtensions.put("enumBaseClause", inlineEnumClause(descriptor, property));
+            }
+            keepStringForUriSubformats(property, descriptor.scalarText(TypeNode.ScalarKind.STRING));
+            applyModelFormats(descriptor, property);
+        }
+    }
+
+    /**
+     * Spells a model field of a format the descriptor gives a model-only type with that type, by the
+     * format's rule, in declared order.
+     */
+    private static void applyModelFormats(final ModelDescriptor descriptor, final CodegenProperty property) {
+        for (final String format : descriptor.modelFormats()) {
+            final String source = descriptor.modelFormatSource(format);
+            final String target = descriptor.modelFormatType(format);
+            switch (descriptor.modelFormatRule(format)) {
+                case WHOLE_TYPE:
+                    if (source.equals(property.dataType)) {
+                        property.dataType = target;
+                        property.datatypeWithEnum = target;
+                    }
+                    break;
+                case FORMAT:
+                    if (format.equals(property.dataFormat)) {
+                        property.dataType = target;
+                        property.datatypeWithEnum = target;
+                    }
+                    break;
+                case TOKEN:
+                default:
+                    replaceFormatToken(property, format, source, target);
+                    break;
+            }
+        }
+    }
+
+    /** The {@code TOKEN} rule of {@link #applyModelFormats}: a word replaced in the field and its items. */
+    private static void replaceFormatToken(
+            final CodegenProperty property, final String format, final String source, final String target) {
+        final boolean scalar = format.equals(property.dataFormat);
+        final boolean items = property.items != null && format.equals(property.items.dataFormat);
+        if (!scalar && !items) {
+            return;
+        }
+        final String word = "\\b" + java.util.regex.Pattern.quote(source) + "\\b";
+        final String text = java.util.regex.Matcher.quoteReplacement(target);
+        if (property.dataType != null) {
+            property.dataType = property.dataType.replaceAll(word, text);
+        }
+        if (property.datatypeWithEnum != null) {
+            property.datatypeWithEnum = property.datatypeWithEnum.replaceAll(word, text);
+        }
+        if (items && property.items.dataType != null) {
+            property.items.dataType = property.items.dataType.replaceAll(word, text);
         }
     }
 
@@ -12749,7 +12846,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * is {@code false}.
      */
     protected boolean setsDiscriminatorDefaultOnChildren() {
-        return false;
+        return modelDescriptor != null && modelDescriptor.discriminatorOnVariant();
     }
 
     /**

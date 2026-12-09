@@ -111,6 +111,19 @@ public final class ModelDescriptor {
         SEPARATOR
     }
 
+    /** How a model-only format type replaces the type an operation prints. */
+    public enum ModelFormatRule {
+        /**
+         * A field whose format, or whose list items' format, is the format has the operation's
+         * text replaced as a word by the model text, in the field type and in the items type.
+         */
+        TOKEN,
+        /** A field whose type is exactly the operation's text has the model text as its type. */
+        WHOLE_TYPE,
+        /** A field of the format has the model text as its type, whatever its type was. */
+        FORMAT
+    }
+
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
     public static final class FieldCell {
         private final String type;
@@ -180,6 +193,10 @@ public final class ModelDescriptor {
     private final String enumClauseWithoutRawType;
     private final boolean inlineEnumsNamedByOwner;
     private final Map<DefaultForm, String> defaultForms;
+    private final boolean discriminatorOnVariant;
+    private final Map<String, String> modelFormatSources;
+    private final Map<String, String> modelFormatTypes;
+    private final Map<String, ModelFormatRule> modelFormatRules;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -224,6 +241,10 @@ public final class ModelDescriptor {
         this.enumClauseWithoutRawType = b.enumClauseWithoutRawType;
         this.inlineEnumsNamedByOwner = b.inlineEnumsNamedByOwner;
         this.defaultForms = Collections.unmodifiableMap(new EnumMap<>(b.defaultForms));
+        this.discriminatorOnVariant = b.discriminatorOnVariant;
+        this.modelFormatSources = Collections.unmodifiableMap(new LinkedHashMap<>(b.modelFormatSources));
+        this.modelFormatTypes = Collections.unmodifiableMap(new LinkedHashMap<>(b.modelFormatTypes));
+        this.modelFormatRules = Collections.unmodifiableMap(new HashMap<>(b.modelFormatRules));
     }
 
     public String language() {
@@ -456,6 +477,37 @@ public final class ModelDescriptor {
         return defaultForms.get(form);
     }
 
+    /**
+     * True when each variant of a discriminated union carries the discriminator as a field whose
+     * default is its own mapping value, so a caller need not set the tag.
+     */
+    public boolean discriminatorOnVariant() {
+        return discriminatorOnVariant;
+    }
+
+    /**
+     * The formats a model field spells with a model-only type, in declared order: a field of the
+     * format prints the model text where an operation prints the type key's text.
+     */
+    public Set<String> modelFormats() {
+        return modelFormatTypes.keySet();
+    }
+
+    /** The type text an operation prints for a model format, which a model field replaces. */
+    public String modelFormatSource(String format) {
+        return Objects.requireNonNull(modelFormatSources.get(format), "no model format " + format);
+    }
+
+    /** The type text a model field of a model format prints. */
+    public String modelFormatType(String format) {
+        return Objects.requireNonNull(modelFormatTypes.get(format), "no model format " + format);
+    }
+
+    /** How a model format replaces the operation's text. */
+    public ModelFormatRule modelFormatRule(String format) {
+        return Objects.requireNonNull(modelFormatRules.get(format), "no model format " + format);
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -507,6 +559,10 @@ public final class ModelDescriptor {
         private String enumClauseWithoutRawType = "";
         private boolean inlineEnumsNamedByOwner;
         private final Map<DefaultForm, String> defaultForms = new EnumMap<>(DefaultForm.class);
+        private boolean discriminatorOnVariant;
+        private final Map<String, String> modelFormatSources = new LinkedHashMap<>();
+        private final Map<String, String> modelFormatTypes = new LinkedHashMap<>();
+        private final Map<String, ModelFormatRule> modelFormatRules = new HashMap<>();
 
         private Builder(String language) {
             this.language = language;
@@ -692,6 +748,23 @@ public final class ModelDescriptor {
         /** Declares the pattern of one default form. */
         public Builder defaultForm(DefaultForm form, String pattern) {
             defaultForms.put(form, pattern);
+            return this;
+        }
+
+        /** Declares that each variant of a discriminated union carries its own tag as a default. */
+        public Builder discriminatorOnVariant(boolean onVariant) {
+            this.discriminatorOnVariant = onVariant;
+            return this;
+        }
+
+        /**
+         * Declares a model-only type of a format: a model field of {@code format} prints {@code
+         * modelText} in place of the {@code operationText} an operation prints, as {@code rule} says.
+         */
+        public Builder modelFormat(String format, ModelFormatRule rule, String operationText, String modelText) {
+            modelFormatSources.put(format, operationText);
+            modelFormatTypes.put(format, modelText);
+            modelFormatRules.put(format, rule);
             return this;
         }
 

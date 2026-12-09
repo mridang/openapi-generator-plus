@@ -166,4 +166,23 @@ class ModelDescriptorTest {
                 .defaultForm(ModelDescriptor.DefaultForm.SEPARATOR, ", ").build();
         assertEquals("set()", d.defaultForm(ModelDescriptor.DefaultForm.EMPTY_SET));
     }
+
+    @Test
+    void aVariantCarriesNoTagUnlessDeclared() {
+        assertEquals(List.of(false, true), List.of(java().discriminatorOnVariant(),
+                javaBuilder().discriminatorOnVariant(true).build().discriminatorOnVariant()));
+    }
+
+    @Test
+    void aModelFormatKeepsItsTextsItsRuleAndItsDeclaredOrder() {
+        ModelDescriptor d = javaBuilder()
+                .modelFormat("date-time", ModelDescriptor.ModelFormatRule.TOKEN, "OffsetDateTime", "Instant")
+                .modelFormat("password", ModelDescriptor.ModelFormatRule.FORMAT, "String", "Secret")
+                .build();
+        assertEquals(List.of("date-time", "password"), new java.util.ArrayList<>(d.modelFormats()));
+        assertEquals(List.of("OffsetDateTime", "Instant", "Secret"), List.of(d.modelFormatSource("date-time"),
+                d.modelFormatType("date-time"), d.modelFormatType("password")));
+        assertEquals(List.of(ModelDescriptor.ModelFormatRule.TOKEN, ModelDescriptor.ModelFormatRule.FORMAT),
+                List.of(d.modelFormatRule("date-time"), d.modelFormatRule("password")));
+    }
 }
