@@ -1,5 +1,6 @@
 package io.github.mridang.codegen.generators.model;
 
+import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
 import javax.annotation.Nullable;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
@@ -31,6 +32,7 @@ public final class ModelResolver {
     private final Map<ModelId, Model> models = new TreeMap<>();
     private final Map<String, TypeNode> aliases = new HashMap<>();
     private final Set<String> building = new HashSet<>();
+    private final Set<ModelId> inlineIds = new HashSet<>();
     private final List<String> diagnostics = new ArrayList<>();
 
     private ModelResolver(Map<String, Schema<?>> components) {
@@ -68,6 +70,9 @@ public final class ModelResolver {
         }
         if (isModel(s)) {
             ModelId id = ModelId.of(name);
+            if (inlineIds.contains(id)) {
+                throw collision(id);
+            }
             if (!models.containsKey(id) && building.add(name)) {
                 Model built = buildModel(id, s);
                 building.remove(name);
@@ -111,7 +116,7 @@ public final class ModelResolver {
         for (Object v : s.getEnum()) {
             members.add(new Model.Member(String.valueOf(v)));
         }
-        Literal def = enumDefault(id, s, s.getDefault());
+        Literal def = enumDefault(id.key(), s, s.getDefault());
         return new EnumModel(id, s.getDescription(), members, def);
     }
 
@@ -189,6 +194,16 @@ public final class ModelResolver {
         return null;
     }
 
+    /**
+     * A component key and an inline path share one namespace, so a model id that two schemas claim
+     * cannot be resolved to either one. The generation fails and names the id, rather than reusing
+     * whichever model was built first.
+     */
+    private static IllegalStateException collision(ModelId id) {
+        return new IllegalStateException("model id " + id + " is both a component and an inline schema;"
+                + " rename one of them");
+    }
+
     /** Resolves the type of one schema at a location of its holder. */
     private TypeNode resolveType(ModelId holder, String location, Schema<?> s, int depth) {
         if (depth > MAX_DEPTH) {
@@ -208,9 +223,10 @@ public final class ModelResolver {
         }
         if (isModel(s)) {
             ModelId id = ModelId.inline(holder, location);
-            if (!models.containsKey(id)) {
-                models.put(id, buildModel(id, s));
+            if (models.containsKey(id) || building.contains(id.key()) || !inlineIds.add(id)) {
+                throw collision(id);
             }
+            models.put(id, buildModel(id, s));
             return new TypeNode.Ref(id);
         }
         if ("object".equals(s.getType())) {
@@ -234,8 +250,11 @@ public final class ModelResolver {
                 if ("int32".equals(format)) {
                     return scalar(TypeNode.ScalarKind.INT32, TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
                 }
+                // The normalizer gives an unformatted integer the int64 format, so the format cannot tell the
+                // two apart; the rule's own record can (#270).
                 return scalar(TypeNode.ScalarKind.INT64, TypeNode.Wire.JSON_NUMBER,
-                        "int64".equals(format) ? TypeNode.Origin.DECLARED : TypeNode.Origin.UNFORMATTED_INTEGER);
+                        NormalizeIntegerWidthRule.isUnformattedInteger(s)
+                                ? TypeNode.Origin.UNFORMATTED_INTEGER : TypeNode.Origin.DECLARED);
             case "number":
                 return scalar(numberKind(format), TypeNode.Wire.JSON_NUMBER, TypeNode.Origin.DECLARED);
             case "boolean":
@@ -287,13 +306,14 @@ public final class ModelResolver {
         }
         Schema<?> target = followRefs(ps);
         String where = owner.key() + "." + field;
+        // An enum is a model, so it is checked before the model guard: its members are the legal defaults.
+        if (target != null && isEnum(target)) {
+            return enumDefault(where, target, value);
+        }
         if (target == null || isModel(target) || "array".equals(target.getType())
                 || "object".equals(target.getType())) {
             diagnostics.add(where + " has a default on a model or container; the default is dropped");
             return null;
-        }
-        if (nonEmpty(target.getEnum())) {
-            return enumDefault(owner, target, value);
         }
         Literal.Kind kind = Literal.forScalar(scalarOf(target).kind()).orElse(null);
         if (kind == null || !typeMatches(kind, value) || !Literal.fits(kind, String.valueOf(value))) {
@@ -303,8 +323,13 @@ public final class ModelResolver {
         return Literal.of(kind, String.valueOf(value));
     }
 
+    /** True for a schema that is an enum: it lists values and is not an array of them. */
+    private static boolean isEnum(Schema<?> s) {
+        return nonEmpty(s.getEnum()) && !"array".equals(s.getType());
+    }
+
     @Nullable
-    private Literal enumDefault(ModelId owner, Schema<?> s, @Nullable Object value) {
+    private Literal enumDefault(String where, Schema<?> s, @Nullable Object value) {
         if (value == null) {
             return null;
         }
@@ -315,7 +340,7 @@ public final class ModelResolver {
             found |= String.valueOf(v).equals(String.valueOf(value));
         }
         if (!found) {
-            diagnostics.add(owner.key() + " has a default that is not a member of its enum; the default is dropped");
+            diagnostics.add(where + " has a default that is not a member of its enum; the default is dropped");
             return null;
         }
         return Literal.of(EnumModel.rawKindOf(members), String.valueOf(value));

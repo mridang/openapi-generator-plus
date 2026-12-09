@@ -91,6 +91,26 @@ class ModelInvariantsTest {
     }
 
     @Test
+    void i6ReportsACycleThroughAUnionThatIsNotBoxed() {
+        ObjectModel a = object("A", Collections.singletonList(
+                field("u", new TypeNode.Ref(ModelId.of("U")), Presence.REQUIRED)));
+        UnionModel u = new UnionModel(ModelId.of("U"), null, Collections.singletonList(
+                new Model.Variant("A", null, new TypeNode.Ref(ModelId.of("A")))), null);
+        ModelGraph g = ModelGraph.of(Arrays.asList(a, u), Collections.emptyList());
+        assertViolation(ModelInvariants.violations(g, ModelDecisions.decide(g, java()), go()), "I6");
+    }
+
+    @Test
+    void i7ReportsAParentCycle() {
+        ObjectModel a = new ObjectModel(ModelId.of("A"), null, Collections.<Model.Field>emptyList(), null,
+                ModelId.of("B"), "kind");
+        ObjectModel b = new ObjectModel(ModelId.of("B"), null, Collections.<Model.Field>emptyList(), null,
+                ModelId.of("A"), "kind");
+        ModelGraph g = ModelGraph.of(Arrays.asList(a, b), Collections.emptyList());
+        assertViolation(violations(g, java()), "I7 A inherits through a cycle");
+    }
+
+    @Test
     void i7ReportsAParentWithoutADiscriminator() {
         ObjectModel base = object("Base", Collections.<Model.Field>emptyList());
         ObjectModel child = new ObjectModel(ModelId.of("Child"), null, Collections.<Model.Field>emptyList(), null,

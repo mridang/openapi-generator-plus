@@ -169,6 +169,9 @@ public final class ModelInvariants {
         if (!(parent instanceof ObjectModel) || ((ObjectModel) parent).discriminator() == null) {
             out.add("I7 " + m.id() + " inherits from " + m.parent() + ", which is not an object with a discriminator");
         }
+        if (inheritanceCycles(graph, m)) {
+            out.add("I7 " + m.id() + " inherits through a cycle of parents");
+        }
         for (Model candidate : graph.models().values()) {
             if (candidate instanceof UnionModel) {
                 for (Model.Variant v : ((UnionModel) candidate).variants()) {
@@ -244,29 +247,61 @@ public final class ModelInvariants {
         }
     }
 
-    /** I6: a recursive direct edge is boxed exactly when the language boxes it. */
+    /**
+     * I6: a recursive direct edge is boxed exactly when the language boxes it. The edges are the
+     * object fields and the union variants that are direct references, so a cycle through a union
+     * (object to union to object) is checked the same way as a cycle of fields.
+     */
     private static void checkBoxing(ModelGraph graph, ModelDecisions decisions, ModelDescriptor d, List<String> out) {
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-            if (!(e.getValue() instanceof ObjectModel)) {
-                continue;
-            }
-            List<Model.Field> fields = ((ObjectModel) e.getValue()).fields();
-            for (int i = 0; i < fields.size(); i++) {
-                if (!(fields.get(i).type() instanceof TypeNode.Ref)) {
-                    continue;
+            ModelId owner = e.getKey();
+            if (e.getValue() instanceof ObjectModel) {
+                List<Model.Field> fields = ((ObjectModel) e.getValue()).fields();
+                for (int i = 0; i < fields.size(); i++) {
+                    if (fields.get(i).type() instanceof TypeNode.Ref) {
+                        ModelId target = ((TypeNode.Ref) fields.get(i).type()).target();
+                        checkEdge(graph, d, owner + "." + fields.get(i).wireName(), target, owner,
+                                decisions.boxed(owner, i), out);
+                    }
                 }
-                ModelId target = ((TypeNode.Ref) fields.get(i).type()).target();
-                boolean recursive = reachesDirectly(graph, target, e.getKey());
-                boolean boxed = decisions.boxed(e.getKey(), i);
-                if (boxed && d.boxing() != Boxing.INDIRECTION) {
-                    out.add("I6 " + e.getKey() + " boxes a field the language does not box");
-                } else if (recursive && d.boxing() == Boxing.INDIRECTION && !boxed) {
-                    out.add("I6 " + e.getKey() + "." + fields.get(i).wireName() + " is recursive and not boxed");
+            } else if (e.getValue() instanceof UnionModel) {
+                List<Model.Variant> variants = ((UnionModel) e.getValue()).variants();
+                for (int i = 0; i < variants.size(); i++) {
+                    if (variants.get(i).type() instanceof TypeNode.Ref) {
+                        ModelId target = ((TypeNode.Ref) variants.get(i).type()).target();
+                        checkEdge(graph, d, owner + " variant " + variants.get(i).wireName(), target, owner,
+                                decisions.boxedVariant(owner, i), out);
+                    }
                 }
             }
         }
     }
 
+    private static void checkEdge(ModelGraph graph, ModelDescriptor d, String where, ModelId target,
+            ModelId owner, boolean boxed, List<String> out) {
+        boolean recursive = reachesDirectly(graph, target, owner);
+        if (boxed && d.boxing() != Boxing.INDIRECTION) {
+            out.add("I6 " + where + " is boxed and the language does not box it");
+        } else if (recursive && d.boxing() == Boxing.INDIRECTION && !boxed) {
+            out.add("I6 " + where + " is recursive and not boxed");
+        }
+    }
+
+    /** True when following the parents from {@code m} comes back to {@code m} (I7). */
+    private static boolean inheritanceCycles(ModelGraph graph, ObjectModel m) {
+        Set<ModelId> seen = new HashSet<>();
+        ModelId cur = m.parent();
+        while (cur != null && seen.add(cur)) {
+            if (cur.equals(m.id())) {
+                return true;
+            }
+            Model next = graph.models().get(cur);
+            cur = next instanceof ObjectModel ? ((ObjectModel) next).parent() : null;
+        }
+        return false;
+    }
+
+    /** True when a model is reached from {@code from} through direct references (object fields and union variants). */
     private static boolean reachesDirectly(ModelGraph graph, ModelId from, ModelId to) {
         Set<ModelId> seen = new HashSet<>();
         List<ModelId> stack = new ArrayList<>();
@@ -276,16 +311,27 @@ public final class ModelInvariants {
             if (cur.equals(to)) {
                 return true;
             }
-            if (!seen.add(cur) || !(graph.models().get(cur) instanceof ObjectModel)) {
+            if (!seen.add(cur)) {
                 continue;
             }
-            for (Model.Field f : ((ObjectModel) graph.models().get(cur)).fields()) {
-                if (f.type() instanceof TypeNode.Ref) {
-                    stack.add(((TypeNode.Ref) f.type()).target());
+            Model m = graph.models().get(cur);
+            if (m instanceof ObjectModel) {
+                for (Model.Field f : ((ObjectModel) m).fields()) {
+                    addDirect(f.type(), stack);
+                }
+            } else if (m instanceof UnionModel) {
+                for (Model.Variant v : ((UnionModel) m).variants()) {
+                    addDirect(v.type(), stack);
                 }
             }
         }
         return false;
+    }
+
+    private static void addDirect(TypeNode t, List<ModelId> stack) {
+        if (t instanceof TypeNode.Ref) {
+            stack.add(((TypeNode.Ref) t).target());
+        }
     }
 
     private static List<TypeNode> typesOf(Model m) {

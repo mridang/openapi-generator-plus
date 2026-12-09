@@ -15,14 +15,19 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
+import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.parser.OpenAPIV3Parser;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 
 @SuppressWarnings("NullAway")
 class ModelResolverTest {
@@ -159,12 +164,61 @@ class ModelResolverTest {
     }
 
     @Test
-    void integerWithoutFormatIsAnUnformattedInteger() {
+    void integerWithoutFormatIsDeclaredUntilTheNormalizerWidensIt() {
         Map<String, Schema<?>> c = components();
         c.put("Pet", object(props("count", primitive("integer", null))));
         TypeNode.Scalar count = assertInstanceOf(TypeNode.Scalar.class, field(objectAt(ModelResolver.resolve(c), "Pet"), "count").type());
-        assertEquals(TypeNode.Origin.UNFORMATTED_INTEGER, count.origin());
-        assertEquals(TypeNode.ScalarKind.INT64, count.kind());
+        assertEquals(TypeNode.Origin.DECLARED, count.origin());
+    }
+
+    @Test
+    void integerWidenedByTheNormalizerIsAnUnformattedInteger() {
+        OpenAPI api = new OpenAPIV3Parser().readContents("openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths: {}\n"
+                + "components:\n  schemas:\n    Pet:\n      type: object\n      properties:\n"
+                + "        count: {type: integer}\n        declared: {type: integer, format: int64}\n",
+                null, null).getOpenAPI();
+        new NormalizeIntegerWidthRule().apply(api, Map.of(), LoggerFactory.getLogger(ModelResolverTest.class));
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        api.getComponents().getSchemas().forEach((name, schema) -> c.put(name, schema));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(TypeNode.Origin.UNFORMATTED_INTEGER,
+                ((TypeNode.Scalar) field(pet, "count").type()).origin());
+        assertEquals(TypeNode.Origin.DECLARED, ((TypeNode.Scalar) field(pet, "declared").type()).origin());
+    }
+
+    @Test
+    void inlineEnumFieldDefaultIsKeptAsAMember() {
+        Schema<?> status = withDefault(enumOf("active", "closed"), "active");
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("status", status)));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(Literal.of(Literal.Kind.STRING, "active"), field(pet, "status").defaultValue());
+    }
+
+    @Test
+    void referencedEnumFieldDefaultIsKeptAsAMember() {
+        Map<String, Schema<?>> c = components();
+        c.put("Status", enumOf("active", "closed"));
+        c.put("Pet", object(props("status", withDefault(ref("Status"), "closed"))));
+        ObjectModel pet = objectAt(ModelResolver.resolve(c), "Pet");
+        assertEquals(Literal.of(Literal.Kind.STRING, "closed"), field(pet, "status").defaultValue());
+    }
+
+    @Test
+    void aComponentAndAnInlineSchemaWithOneIdFailTheResolution() {
+        Map<String, Schema<?>> c = components();
+        c.put("Pet", object(props("photos", object(props("url", string(null))))));
+        c.put("Pet.photos", object(props("id", string(null))));
+        assertThrows(IllegalStateException.class, () -> ModelResolver.resolve(c));
+    }
+
+    @Test
+    void aComponentReferencedBeforeTheInlineSchemaWithItsIdFailsTheResolution() {
+        Map<String, Schema<?>> c = components();
+        c.put("A", object(props("f", ref("Pet.photos"))));
+        c.put("Pet.photos", object(props("id", string(null))));
+        c.put("Pet", object(props("photos", object(props("url", string(null))))));
+        assertThrows(IllegalStateException.class, () -> ModelResolver.resolve(c));
     }
 
     @Test

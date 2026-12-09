@@ -4,7 +4,10 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -73,21 +76,41 @@ public final class NamePipeline {
         Map<String, String> out = new TreeMap<>();
         Set<String> used = new HashSet<>();
         for (Map.Entry<String, String> e : new TreeMap<>(candidates).entrySet()) {
-            String base = e.getValue();
-            String name = base;
-            int next = 1;
-            while (!used.add(comparable(name, ignoreCase))) {
-                next++;
-                String suffix = Integer.toString(next);
-                String stem = base;
-                if (stem.length() + suffix.length() > descriptor.maxLength()) {
-                    stem = stem.substring(0, descriptor.maxLength() - suffix.length());
-                }
-                name = stem + suffix;
-            }
-            out.put(e.getKey(), name);
+            out.put(e.getKey(), claim(e.getValue(), used, descriptor, ignoreCase));
         }
         return out;
+    }
+
+    /**
+     * Resolves step 7 over one scope whose declared order is given by the list itself, not by any
+     * string key: a declared field, member or variant at index {@code i} is visited at position
+     * {@code i}, so the first declared one keeps its name at eleven or more siblings too.
+     *
+     * @param bases the base name of each node, in declared order
+     * @return the final name of each node, in the same order
+     */
+    public static List<String> resolveInOrder(List<String> bases, ModelDescriptor descriptor, boolean ignoreCase) {
+        List<String> out = new ArrayList<>(bases.size());
+        Set<String> used = new HashSet<>();
+        for (String base : bases) {
+            out.add(claim(base, used, descriptor, ignoreCase));
+        }
+        return Collections.unmodifiableList(out);
+    }
+
+    private static String claim(String base, Set<String> used, ModelDescriptor descriptor, boolean ignoreCase) {
+        String name = base;
+        int next = 1;
+        while (!used.add(comparable(name, ignoreCase))) {
+            next++;
+            String suffix = Integer.toString(next);
+            String stem = base;
+            if (stem.length() + suffix.length() > descriptor.maxLength()) {
+                stem = stem.substring(0, descriptor.maxLength() - suffix.length());
+            }
+            name = stem + suffix;
+        }
+        return name;
     }
 
     private static String comparable(String name, boolean ignoreCase) {

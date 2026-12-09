@@ -3,6 +3,7 @@ package io.github.mridang.codegen.generators.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,12 @@ class TypeNodeTest {
         TypeNode widened = TypeNode.Scalar.of(TypeNode.ScalarKind.INT64, TypeNode.Origin.UNFORMATTED_INTEGER,
                 TypeNode.Wire.JSON_NUMBER);
         assertNotEquals(declared, widened);
+    }
+
+    @Test
+    void anUnformattedIntegerIsOnlyAnInt64() {
+        assertThrows(IllegalArgumentException.class, () -> TypeNode.Scalar.of(TypeNode.ScalarKind.STRING,
+                TypeNode.Origin.UNFORMATTED_INTEGER, TypeNode.Wire.JSON_STRING));
     }
 
     @Test

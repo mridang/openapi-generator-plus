@@ -6,6 +6,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.go;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWithoutCapabilities;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.primitive;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.ref;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.string;
@@ -14,7 +15,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.swagger.v3.oas.models.media.Schema;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -84,6 +88,40 @@ class ModelDecisionsTest {
         c.put("Pet", object(props("owner", ref("Owner"))));
         ModelDecisions d = ModelDecisions.decide(resolved(c), go());
         assertFalse(d.boxed(ModelId.of("Pet"), 0));
+    }
+
+    @Test
+    void fieldCollisionsKeepTheDeclaredOrderPastTheTenthField() {
+        String[] wires = {"a", "A", "_a", "a_", "A_", "_A", "a-", "A-", "-a", "a.", "A.", ".a"};
+        Map<String, Schema<?>> pet = new LinkedHashMap<>();
+        for (String wire : wires) {
+            pet.put(wire, string(null));
+        }
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(pet));
+        ModelDescriptor java = java();
+        List<String> bases = new ArrayList<>();
+        for (String wire : wires) {
+            bases.add(NamePipeline.apply(wire, java.casing(ModelDescriptor.CasingKind.FIELD), java, "Pet." + wire));
+        }
+        assertTrue(new HashSet<>(bases).size() < wires.length, "the fixture must collide");
+        List<String> expected = NamePipeline.resolveInOrder(bases, java, false);
+        ModelDecisions d = ModelDecisions.decide(resolved(c), java);
+        for (int i = 0; i < wires.length; i++) {
+            assertEquals(expected.get(i), d.fieldName(ModelId.of("Pet"), i), "field " + i);
+        }
+    }
+
+    @Test
+    void aCycleThroughAUnionIsBoxedOnTheFieldAndTheVariant() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("A", object(props("u", ref("U"))));
+        c.put("B", object(props("x", string(null))));
+        c.put("U", oneOf(null, ref("A"), ref("B")));
+        ModelDecisions d = ModelDecisions.decide(resolved(c), go());
+        assertTrue(d.boxed(ModelId.of("A"), 0));
+        assertTrue(d.boxedVariant(ModelId.of("U"), 0));
+        assertFalse(d.boxedVariant(ModelId.of("U"), 1));
     }
 
     @Test

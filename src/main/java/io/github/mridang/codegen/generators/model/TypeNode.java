@@ -52,6 +52,10 @@ public abstract class TypeNode {
             this.kind = Objects.requireNonNull(kind, "kind");
             this.origin = Objects.requireNonNull(origin, "origin");
             this.wire = Objects.requireNonNull(wire, "wire");
+            if (origin == Origin.UNFORMATTED_INTEGER && kind != ScalarKind.INT64) {
+                throw new IllegalArgumentException(
+                        "an unformatted integer is only an INT64 scalar, not " + kind);
+            }
         }
 
         /** Returns a declared scalar of {@code kind} on the JSON wire as {@code wire}. */

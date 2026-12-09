@@ -7,6 +7,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.helpers.ModelFixtures;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -70,6 +71,15 @@ class NamePipelineTest {
         assertEquals("Status", resolved.get("a"));
         assertEquals("Status2", resolved.get("b"));
         assertEquals("Status3", resolved.get("c"));
+    }
+
+    @Test
+    void declaredOrderDecidesTheNumberPastTheTenthCollidingSibling() {
+        List<String> out = NamePipeline.resolveInOrder(Collections.nCopies(12, "Status"), JAVA, false);
+        assertEquals("Status", out.get(0));
+        assertEquals("Status2", out.get(1));
+        assertEquals("Status11", out.get(10));
+        assertEquals("Status12", out.get(11));
     }
 
     @Test

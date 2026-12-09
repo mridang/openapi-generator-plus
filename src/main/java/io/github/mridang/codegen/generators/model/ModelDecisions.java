@@ -71,31 +71,28 @@ public final class ModelDecisions {
             Model m = e.getValue();
             if (m instanceof ObjectModel) {
                 List<Model.Field> fields = ((ObjectModel) m).fields();
-                Map<String, String> cand = new HashMap<>();
-                for (int i = 0; i < fields.size(); i++) {
-                    String wire = fields.get(i).wireName();
-                    cand.put(indexKey(id, i), NamePipeline.apply(wire, descriptor.casing(CasingKind.FIELD),
-                            descriptor, id.key() + "." + wire));
+                List<String> bases = new ArrayList<>(fields.size());
+                for (Model.Field f : fields) {
+                    bases.add(NamePipeline.apply(f.wireName(), descriptor.casing(CasingKind.FIELD),
+                            descriptor, id.key() + "." + f.wireName()));
                 }
-                fieldNames.put(id, namesInOrder(cand, id, fields.size(), descriptor));
+                fieldNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             } else if (m instanceof EnumModel) {
                 List<Model.Member> members = ((EnumModel) m).members();
-                Map<String, String> cand = new HashMap<>();
-                for (int i = 0; i < members.size(); i++) {
-                    String wire = members.get(i).wireValue();
-                    cand.put(indexKey(id, i), NamePipeline.apply(wire,
-                            descriptor.casing(CasingKind.ENUM_MEMBER), descriptor, id.key() + "." + wire));
+                List<String> bases = new ArrayList<>(members.size());
+                for (Model.Member mem : members) {
+                    bases.add(NamePipeline.apply(mem.wireValue(), descriptor.casing(CasingKind.ENUM_MEMBER),
+                            descriptor, id.key() + "." + mem.wireValue()));
                 }
-                memberNames.put(id, namesInOrder(cand, id, members.size(), descriptor));
+                memberNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             } else if (m instanceof UnionModel) {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
-                Map<String, String> cand = new HashMap<>();
-                for (int i = 0; i < variants.size(); i++) {
-                    String wire = variants.get(i).wireName();
-                    cand.put(indexKey(id, i), NamePipeline.apply(wire, descriptor.casing(CasingKind.TYPE),
-                            descriptor, id.key() + "." + wire));
+                List<String> bases = new ArrayList<>(variants.size());
+                for (Model.Variant v : variants) {
+                    bases.add(NamePipeline.apply(v.wireName(), descriptor.casing(CasingKind.TYPE),
+                            descriptor, id.key() + "." + v.wireName()));
                 }
-                variantNames.put(id, namesInOrder(cand, id, variants.size(), descriptor));
+                variantNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             }
         }
 
@@ -112,15 +109,14 @@ public final class ModelDecisions {
         return id.key() + "#" + index;
     }
 
-    /** Resolves the collisions of one scope and returns the names in declared order. */
-    private static List<String> namesInOrder(Map<String, String> candidates, ModelId id, int count,
-            ModelDescriptor descriptor) {
-        Map<String, String> resolved = NamePipeline.resolveCollisions(candidates, descriptor, false);
-        List<String> out = new ArrayList<>(count);
-        for (int i = 0; i < count; i++) {
-            out.add(resolved.get(indexKey(id, i)));
-        }
-        return Collections.unmodifiableList(out);
+    /** The key of a boxed-edge entry for a field, kept apart from the variant entries. */
+    private static String fieldEdge(ModelId owner, int index) {
+        return "field " + indexKey(owner, index);
+    }
+
+    /** The key of a boxed-edge entry for a union variant. */
+    private static String variantEdge(ModelId owner, int index) {
+        return "variant " + indexKey(owner, index);
     }
 
     /**
@@ -181,39 +177,61 @@ public final class ModelDecisions {
     }
 
     /**
-     * The recursive edges: a field whose type is a direct reference to a model that reaches back to
-     * the owner through direct references. Containers break a cycle, so they are not edges. Each
-     * such edge is named by its owner and field index.
+     * The recursive edges: a field or a union variant whose type is a direct reference to a model
+     * that reaches back to the owner through direct references. An object field and a union variant
+     * both move the value into the cycle, so both are successors; containers break a cycle, so they
+     * are not edges. Each edge is named by its owner and index.
      */
     private static Set<String> recursiveEdges(ModelGraph graph) {
         Map<ModelId, Set<ModelId>> succ = new HashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-            Set<ModelId> out = new HashSet<>();
-            if (e.getValue() instanceof ObjectModel) {
-                for (Model.Field f : ((ObjectModel) e.getValue()).fields()) {
-                    if (f.type() instanceof TypeNode.Ref) {
-                        out.add(((TypeNode.Ref) f.type()).target());
-                    }
-                }
-            }
-            succ.put(e.getKey(), out);
+            succ.put(e.getKey(), directSuccessors(e.getValue()));
         }
         Set<String> boxed = new HashSet<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-            if (!(e.getValue() instanceof ObjectModel)) {
-                continue;
-            }
-            List<Model.Field> fields = ((ObjectModel) e.getValue()).fields();
-            for (int i = 0; i < fields.size(); i++) {
-                if (fields.get(i).type() instanceof TypeNode.Ref) {
-                    ModelId target = ((TypeNode.Ref) fields.get(i).type()).target();
-                    if (reaches(succ, target, e.getKey())) {
-                        boxed.add(indexKey(e.getKey(), i));
+            ModelId owner = e.getKey();
+            if (e.getValue() instanceof ObjectModel) {
+                List<Model.Field> fields = ((ObjectModel) e.getValue()).fields();
+                for (int i = 0; i < fields.size(); i++) {
+                    if (isEdgeInto(succ, fields.get(i).type(), owner)) {
+                        boxed.add(fieldEdge(owner, i));
+                    }
+                }
+            } else if (e.getValue() instanceof UnionModel) {
+                List<Model.Variant> variants = ((UnionModel) e.getValue()).variants();
+                for (int i = 0; i < variants.size(); i++) {
+                    if (isEdgeInto(succ, variants.get(i).type(), owner)) {
+                        boxed.add(variantEdge(owner, i));
                     }
                 }
             }
         }
         return boxed;
+    }
+
+    /** The models a model refers to directly: its field types and its variant types, not through containers. */
+    private static Set<ModelId> directSuccessors(Model m) {
+        Set<ModelId> out = new HashSet<>();
+        if (m instanceof ObjectModel) {
+            for (Model.Field f : ((ObjectModel) m).fields()) {
+                addDirect(f.type(), out);
+            }
+        } else if (m instanceof UnionModel) {
+            for (Model.Variant v : ((UnionModel) m).variants()) {
+                addDirect(v.type(), out);
+            }
+        }
+        return out;
+    }
+
+    private static void addDirect(TypeNode t, Set<ModelId> out) {
+        if (t instanceof TypeNode.Ref) {
+            out.add(((TypeNode.Ref) t).target());
+        }
+    }
+
+    private static boolean isEdgeInto(Map<ModelId, Set<ModelId>> succ, TypeNode t, ModelId owner) {
+        return t instanceof TypeNode.Ref && reaches(succ, ((TypeNode.Ref) t).target(), owner);
     }
 
     private static boolean reaches(Map<ModelId, Set<ModelId>> succ, ModelId from, ModelId to) {
@@ -273,6 +291,11 @@ public final class ModelDecisions {
 
     /** True when the field at {@code index} of {@code owner} is a recursive edge that is boxed. */
     public boolean boxed(ModelId owner, int index) {
-        return boxedEdges.contains(indexKey(owner, index));
+        return boxedEdges.contains(fieldEdge(owner, index));
+    }
+
+    /** True when the union variant at {@code index} of {@code owner} is a recursive edge that is boxed. */
+    public boolean boxedVariant(ModelId owner, int index) {
+        return boxedEdges.contains(variantEdge(owner, index));
     }
 }

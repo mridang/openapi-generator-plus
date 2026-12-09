@@ -89,7 +89,7 @@ public final class ModelRenderer {
             discriminator = u.discriminator();
             for (int i = 0; i < u.variants().size(); i++) {
                 Model.Variant v = u.variants().get(i);
-                String type = typeText(v.type());
+                String type = boxedText(typeText(v.type()), decisions.boxedVariant(id, i), id + " variant " + i);
                 printed.add(type);
                 variants.add(new DecidedModel.Variant(decisions.variantName(id, i), v.wireName(),
                         v.discriminatorValue(), type));
@@ -114,20 +114,25 @@ public final class ModelRenderer {
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc());
     }
 
+    /** Wraps a boxed recursive edge in the descriptor's boxing pattern; the language must box it. */
+    private String boxedText(String base, boolean boxed, String what) {
+        if (!boxed) {
+            return base;
+        }
+        if (descriptor.boxing() != Boxing.INDIRECTION || descriptor.boxingPattern() == null) {
+            throw new IllegalStateException(what + " is boxed, which the language does not box");
+        }
+        return descriptor.boxingPattern().replace(HOLE, base);
+    }
+
     /**
      * The printed type of a field. The boxing is applied first, so the boxed text is innermost. A
      * nilable container uses the descriptor's container pattern; otherwise the presence cell wraps
      * the text, unless the cell skips an indirection the boxing already made.
      */
     private String fieldType(ModelId owner, int index, Model.Field f) {
-        String base = typeText(f.type());
         boolean boxed = decisions.boxed(owner, index);
-        if (boxed) {
-            if (descriptor.boxing() != Boxing.INDIRECTION || descriptor.boxingPattern() == null) {
-                throw new IllegalStateException(owner + " boxes a field the language does not box");
-            }
-            base = descriptor.boxingPattern().replace(HOLE, base);
-        }
+        String base = boxedText(typeText(f.type()), boxed, owner + " field " + index);
         boolean container = f.type() instanceof TypeNode.ListOf || f.type() instanceof TypeNode.MapOf;
         if (container && descriptor.nilableContainers()) {
             return descriptor.ifNilableContainer(f.presence()).replace(HOLE, base);
