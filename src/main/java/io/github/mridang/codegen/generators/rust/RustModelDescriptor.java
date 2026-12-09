@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
@@ -120,6 +121,31 @@ public final class RustModelDescriptor {
                 .literal(Literal.Kind.FLOAT64, "{0}")
                 .literal(Literal.Kind.DECIMAL,
                         "rust_decimal::Decimal::from_str_exact(\"{0}\").expect(\"the default is an exact decimal\")")
+                .defaultPattern(DefaultForm.ENUM_MEMBER, "{type}::{member}")
+                .defaultPattern(DefaultForm.DATE,
+                        "\"{0}\".parse::<chrono::NaiveDate>().expect(\"the default is a date\")")
+                .defaultPattern(DefaultForm.DATE_TIME,
+                        "\"{0}\".parse::<crate::date_time::DateTime>().expect(\"the default is a date-time\")")
+                // A model default is built with new(required...) and one with_ call per optional field.
+                .defaultPattern(DefaultForm.MODEL, "{type}::new({0})")
+                .defaultPattern(DefaultForm.MODEL_ARGUMENT, "{0}")
+                .defaultPattern(DefaultForm.MODEL_OPTIONAL_ARGUMENT, ".with_{name}({0})")
+                .defaultPattern(DefaultForm.MAP, "std::collections::HashMap::from([{0}])")
+                .defaultPattern(DefaultForm.MAP_ENTRY, "({key}, {0})")
+                .defaultPattern(DefaultForm.LIST, "vec![{0}]")
+                .defaultPattern(DefaultForm.SET, "std::collections::HashSet::from([{0}])")
+                // The union holds one Option field per branch, named after the branch's type.
+                .defaultPattern(DefaultForm.UNION, "{type} { {branch}: Some({0}), ..Default::default() }")
+                // Inline enum elements and an enum field's default are written as the member; each
+                // child of a discriminated parent defaults its discriminator to its mapping value.
+                .defaultRules(true, true, true)
+                // An inline enum is named after its model and property (PetStatusEnum).
+                .qualifiesInlineEnums(true)
+                // The struct templates apply defaultValue only to optional fields, so a defaulted
+                // discriminator is optional and new() does not take it.
+                .demotesDiscriminator(true)
+                // The discriminator field is a String, so its default is the wire literal.
+                .discriminatorAsWireLiteral(true)
                 .layout("src/models", "{Name}.rs")
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)
                 .forms(ModelDescriptor.ObjectForm.STRUCT, ModelDescriptor.EnumForm.NATIVE_ENUM,

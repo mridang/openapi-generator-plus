@@ -104,6 +104,8 @@ class ModelDescriptorTest {
         assertEquals(null, java().escapeFallback());
         assertTrue(java().escapeFallbackWords().isEmpty());
         assertTrue(!java().casesNumericMembers());
+        assertTrue(!java().qualifiesInlineEnums() && !java().demotesDiscriminator()
+                && !java().discriminatorAsWireLiteral());
     }
 
     @Test

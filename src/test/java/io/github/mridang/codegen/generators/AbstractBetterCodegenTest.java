@@ -4274,4 +4274,53 @@ class AbstractBetterCodegenTest {
                         "Vec<i32>".replaceFirst(rust.getArrayContainerPattern(), rust.getUniqueItemsSetType())),
                 () -> assertEquals("crate::json_value::JsonValue", rust.getMapDefaultValueType()));
     }
+
+    @Test
+    void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+        final BetterRustCodegen codegen = new BetterRustCodegen();
+        assertEquals("ReadingLevel { string: Some(\"high\".to_string()), ..Default::default() }",
+                codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\".to_string()"));
+        assertEquals("ReadingLevel { i64: Some(7), ..Default::default() }",
+                codegen.formatUnionDefault("ReadingLevel", 1, "i64", "7"));
+    }
+
+    @Test
+    void aUnionDefaultOfABranchTheLanguageCannotWriteIsDropped() {
+        assertNull(new BetterRustCodegen().formatUnionDefault("ReadingLevel", 0, "Vec<String>", "vec![]"));
+    }
+
+    @Test
+    void theDescriptorSpellsContainerDateAndModelDefaults() {
+        final BetterRustCodegen rust = new BetterRustCodegen();
+        final io.swagger.v3.oas.models.media.Schema<Object> list = new io.swagger.v3.oas.models.media.Schema<>();
+        final io.swagger.v3.oas.models.media.Schema<Object> set = new io.swagger.v3.oas.models.media.Schema<>();
+        set.setUniqueItems(true);
+        assertAll(
+                () -> assertEquals("vec![1, 2]", rust.formatArrayDefault(list, "i32", List.of("1", "2"))),
+                () -> assertEquals("std::collections::HashSet::from([1, 2])",
+                        rust.formatArrayDefault(set, "i32", List.of("1", "2"))),
+                () -> assertEquals("std::collections::HashMap::from([(\"a\", 1)])",
+                        rust.formatMapDefault(list, "i32", List.of(Map.entry("\"a\"", "1")))),
+                () -> assertEquals("Status::Available", rust.formatEnumDefault("Status", "Available")),
+                () -> assertEquals(
+                        "\"2024-01-02\".parse::<chrono::NaiveDate>().expect(\"the default is a date\")",
+                        rust.formatDateDefault(java.time.LocalDate.of(2024, 1, 2))),
+                () -> assertEquals("Pet::new(1).with_type(String::from(\"dog\")).with__self(true)",
+                        rust.formatModelDefault("Pet", List.of(
+                                new AbstractBetterCodegen.ModelDefaultField("id", true, "1"),
+                                new AbstractBetterCodegen.ModelDefaultField("r#type", false, "String::from(\"dog\")"),
+                                new AbstractBetterCodegen.ModelDefaultField("_self", false, "true")))),
+                () -> assertTrue(rust.rendersInlineEnumDefaults()),
+                () -> assertTrue(rust.setsDiscriminatorDefaultOnChildren()),
+                () -> assertTrue(rust.demotesDiscriminatorFromRequiredVars()));
+    }
+
+    @Test
+    void anEnumDiscriminatorDefaultStaysTheWireLiteralWhenTheDescriptorSaysSo() {
+        final org.openapitools.codegen.CodegenProperty type = new org.openapitools.codegen.CodegenProperty();
+        type.isEnum = true;
+        type.dataType = "String";
+        assertEquals("\"dry\".to_string()",
+                new BetterRustCodegen().discriminatorDefaultFor(type, "\"dry\".to_string()"));
+    }
 }

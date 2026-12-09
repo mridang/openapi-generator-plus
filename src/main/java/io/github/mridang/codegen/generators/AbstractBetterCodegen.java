@@ -2990,6 +2990,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the type name, {@code datatypeWithEnum} unless a language names it otherwise
      */
     protected String inlineEnumType(final CodegenProperty items) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.qualifiesInlineEnums()) {
+            return currentModelClassname() + items.datatypeWithEnum;
+        }
         return items.datatypeWithEnum;
     }
 
@@ -3186,7 +3190,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
-        return null;
+        final String pattern = defaultPattern(ModelDescriptor.DefaultForm.UNION);
+        if (pattern == null || !branchType.matches("[A-Za-z][A-Za-z0-9]*")) {
+            return null;
+        }
+        return pattern.replace("{type}", unionType)
+                .replace("{branch}", branchType.toLowerCase(Locale.ROOT))
+                .replace("{0}", literal);
     }
 
     /**
@@ -3388,11 +3398,31 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (pattern == null || argument == null) {
             return null;
         }
+        final String optional = defaultPattern(ModelDescriptor.DefaultForm.MODEL_OPTIONAL_ARGUMENT);
         final List<String> arguments = new ArrayList<>();
+        final StringBuilder chained = new StringBuilder();
         for (final ModelDefaultField field : fields) {
-            arguments.add(argument.replace("{name}", field.varName).replace("{0}", field.literal));
+            if (optional != null && !field.required) {
+                chained.append(optional.replace("{name}", withoutPrefixEscape(field.varName))
+                        .replace("{0}", field.literal));
+            } else {
+                arguments.add(argument.replace("{name}", field.varName).replace("{0}", field.literal));
+            }
         }
-        return pattern.replace("{type}", modelType).replace("{0}", String.join(", ", arguments));
+        return pattern.replace("{type}", modelType).replace("{0}", String.join(", ", arguments)) + chained;
+    }
+
+    /**
+     * The name without the descriptor's prefix escape ({@code r#type} is {@code type}), for an
+     * identifier built from a field name; a name without the escape is returned as it is.
+     */
+    private String withoutPrefixEscape(final String name) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.escape() == ModelDescriptor.EscapeRule.PREFIX
+                && name.startsWith(descriptor.escapeText())) {
+            return name.substring(descriptor.escapeText().length());
+        }
+        return name;
     }
 
     /** One property of a model written inside a container default (D225). */
@@ -3425,7 +3455,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
-        return null;
+        final String set = defaultPattern(ModelDescriptor.DefaultForm.SET);
+        final String pattern = Boolean.TRUE.equals(schema.getUniqueItems()) && set != null
+                ? set : defaultPattern(ModelDescriptor.DefaultForm.LIST);
+        return pattern == null ? null : pattern.replace("{0}", String.join(", ", elements));
     }
 
     /**
@@ -12803,7 +12836,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String discriminatorDefaultFor(CodegenProperty prop, String literal) {
+        final ModelDescriptor descriptor = modelDescriptor();
         if (defaultPattern(ModelDescriptor.DefaultForm.ENUM_MEMBER) == null
+                || (descriptor != null && descriptor.discriminatorAsWireLiteral())
                 || (!prop.isEnum && !prop.isEnumRef)) {
             return literal;
         }
@@ -12897,7 +12932,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * signature.
      */
     protected boolean demotesDiscriminatorFromRequiredVars() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.demotesDiscriminator();
     }
 
     /**

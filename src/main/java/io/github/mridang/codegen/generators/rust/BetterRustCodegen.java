@@ -766,97 +766,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return property;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        if (Boolean.TRUE.equals(schema.getUniqueItems())) {
-            return "std::collections::HashSet::from([" + String.join(", ", elements) + "])";
-        }
-        return "vec![" + String.join(", ", elements) + "]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @Nullable
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        if (!branchType.matches("[A-Za-z][A-Za-z0-9]*")) {
-            return null;
-        }
-        /* The union holds one Option field per branch, named after the branch's type. */
-        return unionType + " { " + branchType.toLowerCase(java.util.Locale.ROOT) + ": Some("
-                + literal + "), ..Default::default() }";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "::" + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final org.openapitools.codegen.CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
-    }
-
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return toRustStringLiteral(date.toString())
-                + ".parse::<chrono::NaiveDate>().expect(\"the default is a date\")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return toRustStringLiteral(dateTime.toString())
-                + ".parse::<crate::date_time::DateTime>().expect(\"the default is a date-time\")";
-    }
-
-    /**
-     * Builds the model with {@code new}, which takes the required properties in order, and one
-     * {@code with_} call per optional property the default sets.
-     */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> required = new ArrayList<>();
-        final StringBuilder optional = new StringBuilder();
-        for (final ModelDefaultField field : fields) {
-            if (field.required) {
-                required.add(field.literal);
-            } else {
-                optional.append(".with_").append(field.varName.replace("r#", ""))
-                        .append('(').append(field.literal).append(')');
-            }
-        }
-        return modelType + "::new(" + String.join(", ", required) + ")" + optional;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add("(" + entry.getKey() + ", " + entry.getValue() + ")");
-        }
-        return "std::collections::HashMap::from([" + String.join(", ", pairs) + "])";
-    }
-
     /**
      * Seeds the default of a property that is a {@code $ref} carrying a sibling {@code default}
      * (D60, F866) from the shared {@code siblingDefault} data, so {@code new()}, {@code Default}
@@ -1623,18 +1532,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 }
             }
         }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumStringLiteral(String value) {
-        return "String::from(\"" + value + "\")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getNullLiteral() {
-        return "None";
     }
 
     /** {@inheritDoc} */
@@ -3004,30 +2901,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             LOGGER.warn("Failed to read {}: {}", file, e.getMessage());
             return true;
         }
-    }
-
-    /**
-     * Enables Gap K so polymorphic subtypes auto-emit their
-     * discriminator field on serialization. The Rust model template
-     * only honours {@code defaultValue} on {@code optionalVars}, so
-     * the discriminator property is demoted from required to
-     * optional with a default; serde then writes the field as
-     * {@code Some("foodType")} unconditionally from the constructor.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /**
-     * Required because the Rust struct/constructor templates only
-     * apply {@code defaultValue} inside the {@code optionalVars}
-     * iteration. Without demotion the discriminator would remain a
-     * required constructor parameter the caller had to pass.
-     */
-    @Override
-    protected boolean demotesDiscriminatorFromRequiredVars() {
-        return true;
     }
 
     /**

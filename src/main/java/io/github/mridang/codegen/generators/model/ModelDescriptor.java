@@ -58,7 +58,23 @@ public final class ModelDescriptor {
         MODEL,
         MODEL_ARGUMENT,
         MAP,
-        MAP_ENTRY
+        MAP_ENTRY,
+        /**
+         * An optional field of a model default written after the {@code MODEL} pattern instead of
+         * inside it (a Rust {@code .with_name(value)} call), {@code {name}} the field name without
+         * the prefix escape. Without it every field is a {@code MODEL_ARGUMENT}.
+         */
+        MODEL_OPTIONAL_ARGUMENT,
+        /** A list default, {@code {0}} the joined elements. */
+        LIST,
+        /** A {@code uniqueItems} array default, {@code {0}} the joined elements. */
+        SET,
+        /**
+         * A union default that holds its matched branch, {@code {type}} the union,
+         * {@code {branch}} the branch's type name in lower case, {@code {0}} the branch's literal.
+         * A branch whose type is not a plain name has no default.
+         */
+        UNION
     }
 
     /** Whether a recursive edge needs an indirection. */
@@ -147,6 +163,9 @@ public final class ModelDescriptor {
     private final String escapeFallback;
     private final Set<String> escapeFallbackWords;
     private final boolean casesNumericMembers;
+    private final boolean qualifiesInlineEnums;
+    private final boolean demotesDiscriminator;
+    private final boolean discriminatorAsWireLiteral;
     @Nullable
     private final TypeNode.ScalarKind enumIntegerRaw;
     @Nullable
@@ -195,6 +214,9 @@ public final class ModelDescriptor {
         this.escapeFallback = b.escapeFallback;
         this.escapeFallbackWords = Collections.unmodifiableSet(new HashSet<>(b.escapeFallbackWords));
         this.casesNumericMembers = b.casesNumericMembers;
+        this.qualifiesInlineEnums = b.qualifiesInlineEnums;
+        this.demotesDiscriminator = b.demotesDiscriminator;
+        this.discriminatorAsWireLiteral = b.discriminatorAsWireLiteral;
         this.enumIntegerRaw = b.enumIntegerRaw;
         this.uniqueItemsPattern = b.uniqueItemsPattern;
         this.digitPrefix = b.digitPrefix;
@@ -284,6 +306,31 @@ public final class ModelDescriptor {
      */
     public boolean casesNumericMembers() {
         return casesNumericMembers;
+    }
+
+    /**
+     * True when an inline enum is named after its model as well as its property
+     * ({@code PetStatusEnum}), so a default that names it carries the model's name.
+     */
+    public boolean qualifiesInlineEnums() {
+        return qualifiesInlineEnums;
+    }
+
+    /**
+     * True when a child's defaulted discriminator moves from the required fields to the optional
+     * ones, for a constructor that takes only the required fields and seeds the defaulted ones.
+     */
+    public boolean demotesDiscriminator() {
+        return demotesDiscriminator;
+    }
+
+    /**
+     * True when a child's discriminator default is the mapping's wire literal even when the
+     * property is an enum, because the field that holds it is a string (Rust); false writes the
+     * enum member with {@link DefaultForm#ENUM_MEMBER}.
+     */
+    public boolean discriminatorAsWireLiteral() {
+        return discriminatorAsWireLiteral;
     }
 
     /**
@@ -474,6 +521,9 @@ public final class ModelDescriptor {
         private String escapeFallback;
         private final Set<String> escapeFallbackWords = new HashSet<>();
         private boolean casesNumericMembers;
+        private boolean qualifiesInlineEnums;
+        private boolean demotesDiscriminator;
+        private boolean discriminatorAsWireLiteral;
         @Nullable
         private TypeNode.ScalarKind enumIntegerRaw;
         @Nullable
@@ -561,6 +611,24 @@ public final class ModelDescriptor {
         /** Declares the pattern of a model field that is a {@code uniqueItems} array. */
         public Builder uniqueItems(String pattern) {
             this.uniqueItemsPattern = pattern;
+            return this;
+        }
+
+        /** Declares that an inline enum is named after its model as well as its property. */
+        public Builder qualifiesInlineEnums(boolean qualified) {
+            this.qualifiesInlineEnums = qualified;
+            return this;
+        }
+
+        /** Declares that a child's defaulted discriminator is an optional field. */
+        public Builder demotesDiscriminator(boolean demoted) {
+            this.demotesDiscriminator = demoted;
+            return this;
+        }
+
+        /** Declares that a discriminator default is the wire literal, even for an enum property. */
+        public Builder discriminatorAsWireLiteral(boolean literal) {
+            this.discriminatorAsWireLiteral = literal;
             return this;
         }
 
