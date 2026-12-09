@@ -77,7 +77,10 @@ public final class ModelInvariants {
             out.add("I2 " + id + " has an empty " + kind + " name");
             return;
         }
-        if (!NAME.matcher(name).matches()) {
+        // A prefix escape is part of the identifier grammar (Rust's raw identifier r#type).
+        final String bare = d.escape() == ModelDescriptor.EscapeRule.PREFIX && name.startsWith(d.escapeText())
+                && name.length() > d.escapeText().length() ? name.substring(d.escapeText().length()) : name;
+        if (!NAME.matcher(bare).matches()) {
             out.add("I2 " + id + " has an invalid " + kind + " name " + name);
         }
         if (Character.isDigit(name.charAt(0))) {

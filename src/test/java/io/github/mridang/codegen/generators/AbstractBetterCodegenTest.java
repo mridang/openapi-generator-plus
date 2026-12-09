@@ -4243,4 +4243,11 @@ class AbstractBetterCodegenTest {
             ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
                 .getAdditionalProperties()).get$ref());
     }
+
+    @Test
+    void aNumericMemberIsCasedWordByWord() {
+        assertEquals("Number1", AbstractBetterCodegen.casedByWords("NUMBER_1"));
+        assertEquals("NumberMinus1", AbstractBetterCodegen.casedByWords("NUMBER_MINUS_1"));
+        assertEquals("Number1Dot5", AbstractBetterCodegen.casedByWords("NUMBER_1__DOT_5"));
+    }
 }

@@ -162,6 +162,29 @@ class ModelInvariantsTest {
     }
 
     @Test
+    void i2AcceptsAFieldNameWithThePrefixEscapeAndRejectsOtherPunctuation() {
+        ModelDescriptor raw = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .escape(ModelDescriptor.EscapeRule.PREFIX, "r#").build();
+        ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet", Collections.singletonList(
+                field("type", TypeNode.Scalar.of(TypeNode.ScalarKind.STRING, TypeNode.Wire.JSON_STRING), Presence.REQUIRED)))),
+                Collections.emptyList());
+        Map<ModelId, String> types = Collections.singletonMap(ModelId.of("Pet"), "Pet");
+        Map<ModelId, String> files = Collections.singletonMap(ModelId.of("Pet"), "Pet");
+        Map<ModelId, List<String>> escaped = new HashMap<>();
+        escaped.put(ModelId.of("Pet"), Collections.singletonList("r#type"));
+        ModelDecisions d = new ModelDecisions(types, files, escaped,
+                new HashMap<ModelId, List<String>>(), new HashMap<ModelId, List<String>>(),
+                new HashSet<ModelId>(), new HashSet<ModelId>(), new HashSet<String>());
+        assertEquals(Collections.emptyList(), ModelInvariants.violations(g, d, raw));
+        Map<ModelId, List<String>> invalid = new HashMap<>();
+        invalid.put(ModelId.of("Pet"), Collections.singletonList("x#type"));
+        ModelDecisions bad = new ModelDecisions(types, files, invalid,
+                new HashMap<ModelId, List<String>>(), new HashMap<ModelId, List<String>>(),
+                new HashSet<ModelId>(), new HashSet<ModelId>(), new HashSet<String>());
+        assertViolation(ModelInvariants.violations(g, bad, raw), "I2");
+    }
+
+    @Test
     void checkThrowsWithTheViolations() {
         ModelGraph g = ModelGraph.of(Collections.singletonList(object("Pet",
                 Collections.singletonList(field("owner", new TypeNode.Ref(ModelId.of("Owner")), Presence.REQUIRED)))),

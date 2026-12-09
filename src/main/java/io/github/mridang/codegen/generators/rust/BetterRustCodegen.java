@@ -10,6 +10,7 @@ import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.EnvVarNames;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.servers.Server;
@@ -78,17 +79,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     private static final java.util.regex.Pattern MODEL_IMPORT =
             java.util.regex.Pattern.compile("[A-Za-z_][A-Za-z0-9_]*");
-
-    /**
-     * Rust keywords that cannot be used as raw identifiers ({@code r#crate} etc.
-     * are rejected by the compiler), so they keep the leading-underscore escape.
-     */
-    private static final Set<String> NON_RAW_IDENTIFIER_KEYWORDS =
-            Set.of("crate", "self", "super", "Self");
-
-    /** Prelude types a generated model name must not shadow. */
-    private static final Set<String> RUST_PRELUDE_TYPES =
-            Set.of("Result", "Option", "Vec", "Box", "Some", "None", "Ok", "Err");
 
     protected String packageName = "openapi_client";
     protected String packageVersion = "1.0.0";
@@ -175,34 +165,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         typeMapping.put("UUID", "uuid::Uuid");
         typeMapping.put("URI", "String");
 
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "String",
-                                "bool",
-                                "i8",
-                                "i16",
-                                "i32",
-                                "i64",
-                                "u8",
-                                "u16",
-                                "u32",
-                                "u64",
-                                "f32",
-                                "f64",
-                                "char",
-                                "Vec",
-                                "HashMap",
-                                "uuid::Uuid",
-                                "rust_decimal::Decimal"));
-
-        /*
-         * Reserved words are the Rust strict, reserved and 2024-edition keywords from the language reference
-         * (https://doc.rust-lang.org/reference/keywords.html) in {@code reserved-words/rust.txt}, with the weak
-         * keywords ({@code macro_rules}, {@code union}) kept so field names never shadow them.
-         */
-        reservedWords = loadReservedWords("/reserved-words/rust.txt");
-
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
@@ -271,22 +233,19 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         return "tests/spec";
     }
 
-    /** {@inheritDoc} */
+    /**
+     * The Rust model descriptor: the casing, reserved words, escape, primitives and the names a
+     * model may not shadow come from it.
+     */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.SNAKE_CASE;
+    protected ModelDescriptor modelDescriptor() {
+        return RustModelDescriptor.DESCRIPTOR;
     }
 
     /** {@inheritDoc} */
     @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.PASCAL_CASE;
     }
 
     /** {@inheritDoc} */
@@ -943,20 +902,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
         property.vendorExtensions.put(
                 "requiredNullablePlain",
                 property.required && property.isNullable && !customAdapter);
-        // A property referencing a model renamed by toModelName (prelude clash)
-        // still carries the raw schema name; point it at the renamed type.
-        final String complex = property.complexType;
-        if (complex != null && RUST_PRELUDE_TYPES.contains(complex)) {
-            final String renamed = "Model" + complex;
-            final String word = "\\b" + complex + "\\b";
-            if (property.dataType != null) {
-                property.dataType = property.dataType.replaceAll(word, renamed);
-            }
-            if (property.datatypeWithEnum != null) {
-                property.datatypeWithEnum = property.datatypeWithEnum.replaceAll(word, renamed);
-            }
-            property.complexType = renamed;
-        }
     }
 
     /**
@@ -1089,29 +1034,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             final String literal = String.valueOf(wire);
             property.defaultValue = literal.matches("-?\\d+") ? literal + ".0" : literal;
         }
-    }
-
-    /**
-     * Escapes a reserved word using Rust's raw-identifier form ({@code r#type})
-     * rather than the default leading-underscore ({@code _type}). A leading
-     * underscore idiomatically signals "intentionally unused", which is
-     * misleading for a public, serialized field; {@code r#<name>} is the
-     * idiomatic way to use a keyword as an identifier. The serde {@code rename}
-     * on the field still carries the wire key, so only the Rust-side identifier
-     * changes.
-     *
-     * <p>The four keywords {@code crate}, {@code self}, {@code super} and
-     * {@code Self} cannot be raw identifiers, so they keep the leading-underscore
-     * escape.
-     */
-    @Override
-    public String escapeReservedWord(String name) {
-        // A raw identifier still has to start like an identifier, so a
-        // digit-leading name (`2fa`) takes the underscore escape as well.
-        if (NON_RAW_IDENTIFIER_KEYWORDS.contains(name) || name.matches("^\\d.*")) {
-            return "_" + name;
-        }
-        return "r#" + name;
     }
 
     /**
@@ -1854,40 +1776,6 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
                 }
             }
         }
-    }
-
-    /**
-     * A schema named after a prelude type ({@code Result}, {@code Option}, ...)
-     * would shadow it in every module that glob-imports the models, so every
-     * {@code Result<T, E>} in that module stops compiling. Such names take the
-     * {@code Model} prefix; the wire name is unchanged.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        return RUST_PRELUDE_TYPES.contains(modelName) ? "Model" + modelName : modelName;
-    }
-
-    /**
-     * A value made only of characters that sanitise away (a space, {@code @@})
-     * would otherwise yield an empty variant name, which does not compile; it
-     * takes the empty-value name instead and the usual collision suffixing
-     * keeps the variants distinct.
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        if (isNumericEnumDatatype(datatype) && name.startsWith("NUMBER_")) {
-            /* An integer member takes the casing of every other Rust variant: the shared
-             * NUMBER_1 spelling becomes Number1, and NUMBER_MINUS_1 becomes NumberMinus1. */
-            final StringBuilder camel = new StringBuilder();
-            for (final String part : Splitter.on('_').omitEmptyStrings().split(name)) {
-                camel.append(part.substring(0, 1).toUpperCase(Locale.ROOT))
-                        .append(part.substring(1).toLowerCase(Locale.ROOT));
-            }
-            return camel.toString();
-        }
-        return name.isEmpty() ? "Empty" : name;
     }
 
     /** {@inheritDoc} */
@@ -2792,7 +2680,7 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
             return null;
         }
         String renamed = type;
-        for (final String prelude : RUST_PRELUDE_TYPES) {
+        for (final String prelude : RustModelDescriptor.PRELUDE) {
             renamed = renamed.replaceAll("(?<![\\w:])" + prelude + "(?![\\w<])", "Model" + prelude);
         }
         return renamed;
@@ -3301,15 +3189,5 @@ public class BetterRustCodegen extends AbstractBetterCodegen implements BarrelFi
      */
     private static boolean isSetCookie(final String name) {
         return name.length() == "set-cookie".length() && name.regionMatches(true, 0, "set-cookie", 0, name.length());
-    }
-
-    /**
-     * A model named like a Rust primitive ({@code String}) takes the Model prefix, as the node and
-     * kotlin SDKs do: a struct named String in models::string shadowed the std type inside its own
-     * module, and its field of type String recursed into itself.
-     */
-    @Override
-    protected String getModelNameCollisionPrefix() {
-        return "Model";
     }
 }
