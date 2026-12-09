@@ -260,4 +260,18 @@ class NodeModelDescriptorTest {
         assertEquals("Temporal.Duration", NodeModelDescriptor.DESCRIPTOR.scalarText(TypeNode.ScalarKind.DURATION));
         assertFalse(NodeModelDescriptor.DESCRIPTOR.escapes(CasingKind.FIELD));
     }
+
+    @Test
+    void aReservedTypeNameTakesTheModelPrefixAndAnyOtherReservedNameTheUnderscore() {
+        assertEquals("Model", NodeModelDescriptor.DESCRIPTOR.typeEscapePrefix());
+        assertEquals("_default", io.github.mridang.codegen.generators.model.NamePipeline.escapeReserved("default",
+                NodeModelDescriptor.DESCRIPTOR));
+    }
+
+    @Test
+    void aUnionDefaultWrapsAnyBranchAndADiscriminatorDefaultStaysTheLiteral() {
+        org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.unionDefaultWrapsAll());
+        org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.discriminatorDefaultIsLiteral());
+        assertEquals("'{0}'", NodeModelDescriptor.DESCRIPTOR.defaultForm(DefaultForm.DISCRIMINATOR));
+    }
 }

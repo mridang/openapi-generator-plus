@@ -9,10 +9,10 @@
 
 import { NumberChoice } from "./number-choice.js";
 import { TextChoice } from "./text-choice.js";
-export type SlotChoiceType = NumberChoice | TextChoice;
+export type SlotChoiceType = TextChoice | NumberChoice;
 
 export class SlotChoice {
-  static readonly ONE_OF_SCHEMAS: string[] = ["NumberChoice", "TextChoice"];
+  static readonly ONE_OF_SCHEMAS: string[] = ["TextChoice", "NumberChoice"];
 
   private actualInstance: SlotChoiceType;
 
@@ -24,18 +24,6 @@ export class SlotChoice {
     return this.actualInstance;
   }
 
-  /** Whether this union holds a {@link NumberChoice}. */
-  isNumberChoice(): boolean {
-    return this.actualInstance instanceof NumberChoice;
-  }
-
-  /** The held {@link NumberChoice}, or null when this union holds another variant. */
-  asNumberChoice(): NumberChoice | null {
-    return this.actualInstance instanceof NumberChoice
-      ? this.actualInstance
-      : null;
-  }
-
   /** Whether this union holds a {@link TextChoice}. */
   isTextChoice(): boolean {
     return this.actualInstance instanceof TextChoice;
@@ -44,6 +32,18 @@ export class SlotChoice {
   /** The held {@link TextChoice}, or null when this union holds another variant. */
   asTextChoice(): TextChoice | null {
     return this.actualInstance instanceof TextChoice
+      ? this.actualInstance
+      : null;
+  }
+
+  /** Whether this union holds a {@link NumberChoice}. */
+  isNumberChoice(): boolean {
+    return this.actualInstance instanceof NumberChoice;
+  }
+
+  /** The held {@link NumberChoice}, or null when this union holds another variant. */
+  asNumberChoice(): NumberChoice | null {
+    return this.actualInstance instanceof NumberChoice
       ? this.actualInstance
       : null;
   }

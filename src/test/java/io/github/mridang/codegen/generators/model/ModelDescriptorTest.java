@@ -282,7 +282,7 @@ class ModelDescriptorTest {
         assertEquals("object", d.freeFormObject());
         assertTrue(d.typesInlineEnumArrays());
         assertEquals("uuuu-MM-dd'T'HH:mm:ss.SSSxxx", d.dateTimeWire());
-        assertEquals(null, java().freeFormObject());
+        assertEquals("Map<String, Object>", java().freeFormObject());
         assertTrue(!java().typesInlineEnumArrays());
     }
 

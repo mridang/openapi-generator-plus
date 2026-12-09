@@ -123,4 +123,12 @@ class DescriptorTypesTest {
         assertEquals(List.of(true, false), List.of(DescriptorTypes.wrapsUnionDefault(d, "String"),
                 DescriptorTypes.wrapsUnionDefault(d, "Long")));
     }
+
+    @Test
+    void aUnionDefaultThatWrapsAnyBranchWrapsATypeOfNoListedScalar() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .defaultForm(ModelDescriptor.DefaultForm.UNION, "new {0}({1})")
+                .unionDefaultWrapsAll(true).build();
+        assertTrue(DescriptorTypes.wrapsUnionDefault(d, "Pet"));
+    }
 }

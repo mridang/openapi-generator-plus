@@ -48,14 +48,28 @@ public final class NodeModelDescriptor {
             .casing(CasingKind.ENUM_MEMBER, NamingConvention.PASCAL_CASE)
             .casing(CasingKind.FILE, NamingConvention.KEBAB_CASE)
             .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/node.txt"))
-            .escape(EscapeRule.PREFIX, MODEL_PREFIX)
+            // A reserved type name takes the Model prefix; every other reserved name (a parameter, an
+            // operation) takes the underscore prefix.
+            .escape(EscapeRule.PREFIX, "_")
+            .typeEscapePrefix(MODEL_PREFIX)
             .unescaped(CasingKind.FIELD)
             .digitPrefix(MODEL_PREFIX)
+            // A schema key with a leading underscore (_Name) names the type Name.
+            .typeNameSanitizer("^_+", "")
             .shadowedBuiltin("Error", MODEL_PREFIX + "Error")
             .shadowedBuiltin("Result", MODEL_PREFIX + "Result")
             .shadowedBuiltin("Object", MODEL_PREFIX + "Object")
             .shadowedBuiltin("Date", MODEL_PREFIX + "Date")
             .shadowedBuiltin("Map", MODEL_PREFIX + "Map")
+            // A schema named like one of the SDK's own value types takes the prefix too: it would
+            // clash with the brand or runtime type the generated files import.
+            .shadowedBuiltin("Email", MODEL_PREFIX + "Email")
+            .shadowedBuiltin("UUID", MODEL_PREFIX + "UUID")
+            .shadowedBuiltin("URI", MODEL_PREFIX + "URI")
+            .shadowedBuiltin("Decimal", MODEL_PREFIX + "Decimal")
+            .shadowedBuiltin("Array", MODEL_PREFIX + "Array")
+            .shadowedBuiltin("Set", MODEL_PREFIX + "Set")
+            .shadowedBuiltin("Uint8Array", MODEL_PREFIX + "Uint8Array")
             .scalar(ScalarKind.STRING, "string")
             .scalar(ScalarKind.BOOL, "boolean")
             .scalar(ScalarKind.INT32, "number")
@@ -92,13 +106,21 @@ public final class NodeModelDescriptor {
             .literal(Literal.Kind.BOOL, "{0}")
             .literal(Literal.Kind.INT32, "{0}")
             .literal(Literal.Kind.INT64, "{0}n")
+            .literal(Literal.Kind.FLOAT32, "{0}")
             .literal(Literal.Kind.FLOAT64, "{0}")
             .literal(Literal.Kind.DECIMAL, "new Decimal('{0}')")
             // A string literal is single-quoted and kept on one line (line terminators escaped).
             .stringEscape(StringEscape.ECMASCRIPT)
             // A string enum's default names its member: a string is not assignable to the enum.
+            // A JSON null default is the null literal.
+            .defaultForm(DefaultForm.NULL, "null")
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
             .defaultForm(DefaultForm.UNION, "new {0}({1})")
+            .unionDefaultWrapsAll(true)
+            // A discriminator default is the single-quoted wire value; an enum-typed one is turned
+            // into the member of its own enum afterwards.
+            .discriminatorDefaultIsLiteral(true)
+            .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
             // A date is a plain string; a date-time is a Date parsed from RFC 3339 text with
             // milliseconds and a numeric offset.
             .defaultForm(DefaultForm.DATE, "'{0}'")
@@ -135,6 +157,9 @@ public final class NodeModelDescriptor {
             .primitives(new java.util.HashSet<>(java.util.Arrays.asList("number", "boolean", "string", "object",
                     "any", "unknown", "void", "undefined", "null", "Array", "Set", "Uint8Array", "UUID", "URI",
                     "Email", "Decimal", "bigint", "Temporal.PlainTime", "Temporal.Duration")))
+            // A numeric enum member is cased like the others: Number1, NumberMinus2.
+            .casesNumericMembers(true)
+            .emptyEnumMember("Empty")
             .layout("src/models", "{Name}.ts")
             .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
             .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)

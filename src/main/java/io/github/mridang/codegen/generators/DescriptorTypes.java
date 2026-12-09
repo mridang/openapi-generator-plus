@@ -132,6 +132,9 @@ public final class DescriptorTypes {
 
     /** True when a union default may wrap a variant of the printed type {@code branchType}. */
     public static boolean wrapsUnionDefault(ModelDescriptor d, String branchType) {
+        if (d.unionDefaultWrapsAll()) {
+            return true;
+        }
         for (ScalarKind kind : d.unionDefaultScalars()) {
             if (d.scalarText(kind).equals(branchType)) {
                 return true;

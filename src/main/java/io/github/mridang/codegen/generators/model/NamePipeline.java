@@ -41,7 +41,7 @@ public final class NamePipeline {
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
         return finish(convention.apply(raw), descriptor, canonicalKey, descriptor.reserved(), true,
-                convention == NamingConvention.KEBAB_CASE);
+                convention == NamingConvention.KEBAB_CASE, false);
     }
 
     /**
@@ -56,7 +56,7 @@ public final class NamePipeline {
         String cased = kind == CasingKind.FIELD ? caseField(cleaned, descriptor)
                 : descriptor.casing(kind).apply(cleaned);
         String name = finish(cased, descriptor, canonicalKey, descriptor.reserved(kind), descriptor.escapes(kind),
-                descriptor.casing(kind) == NamingConvention.KEBAB_CASE);
+                descriptor.casing(kind) == NamingConvention.KEBAB_CASE, typeLike);
         return typeLike ? freeForbiddenTypeName(name, descriptor) : name;
     }
 
@@ -98,7 +98,7 @@ public final class NamePipeline {
 
     /** Steps 3 to 6 on a cased name. */
     private static String finish(String cased, ModelDescriptor descriptor, String canonicalKey,
-            Set<String> reserved, boolean escapes, boolean keepsHyphen) {
+            Set<String> reserved, boolean escapes, boolean keepsHyphen, boolean typeLike) {
         String name = cased;
         // Step 3: replace each character the language cannot use; a casing's own separator stays.
         name = name.replaceAll(keepsHyphen ? INVALID_KEBAB : INVALID, "_");
@@ -114,7 +114,8 @@ public final class NamePipeline {
         if (qualified != null) {
             name = qualified;
         } else if (escapes && reserved.contains(name)) {
-            name = escapeReserved(name, descriptor);
+            name = typeLike && descriptor.typeEscapePrefix() != null
+                    ? descriptor.typeEscapePrefix() + name : escapeReserved(name, descriptor);
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
         if (name.length() > descriptor.maxLength()) {

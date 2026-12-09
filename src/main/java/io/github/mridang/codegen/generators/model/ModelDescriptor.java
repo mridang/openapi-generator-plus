@@ -293,12 +293,16 @@ public final class ModelDescriptor {
     private final Set<String> primitiveKeywords;
     private final boolean declaresTypes;
     private final Set<TypeNode.ScalarKind> unionDefaultScalars;
+    private final boolean unionDefaultWrapsAll;
+    private final boolean discriminatorDefaultIsLiteral;
     private final FieldOrder fieldOrder;
     private final boolean inlineEnumsNamedByOwner;
     private final boolean erasesContainerItems;
     private final String modelReference;
     private final EscapeRule escape;
     private final String escapeText;
+    @Nullable
+    private final String typeEscapePrefix;
     private final UppercaseNames uppercaseNames;
     private final Set<CasingKind> unescaped;
     private final String digitPrefix;
@@ -389,6 +393,8 @@ public final class ModelDescriptor {
         this.mapName = b.mapName;
         this.primitiveKeywords = Collections.unmodifiableSet(new HashSet<>(b.primitiveKeywords));
         this.declaresTypes = b.declaresTypes;
+        this.unionDefaultWrapsAll = b.unionDefaultWrapsAll;
+        this.discriminatorDefaultIsLiteral = b.discriminatorDefaultIsLiteral;
         this.unionDefaultScalars = Collections.unmodifiableSet(b.unionDefaultScalars.isEmpty()
                 ? EnumSet.noneOf(TypeNode.ScalarKind.class) : EnumSet.copyOf(b.unionDefaultScalars));
         this.fieldOrder = b.fieldOrder;
@@ -397,6 +403,7 @@ public final class ModelDescriptor {
         this.modelReference = b.modelReference;
         this.escape = b.escape;
         this.escapeText = b.escapeText;
+        this.typeEscapePrefix = b.typeEscapePrefix;
         this.uppercaseNames = b.uppercaseNames;
         this.unescaped = b.unescaped.isEmpty() ? Collections.<CasingKind>emptySet()
                 : Collections.unmodifiableSet(EnumSet.copyOf(b.unescaped));
@@ -531,6 +538,19 @@ public final class ModelDescriptor {
         return primitiveKeywords;
     }
 
+    /**
+     * True when an enum-typed discriminator keeps the quoted wire value as its default, which the
+     * enum post-processing turns into the member of the property's own enum.
+     */
+    public boolean discriminatorDefaultIsLiteral() {
+        return discriminatorDefaultIsLiteral;
+    }
+
+    /** True when a union default wraps a branch of any type with {@link DefaultForm#UNION}. */
+    public boolean unionDefaultWrapsAll() {
+        return unionDefaultWrapsAll;
+    }
+
     /** The scalar kinds whose variant default a union default may wrap with {@link DefaultForm#UNION}. */
     public Set<TypeNode.ScalarKind> unionDefaultScalars() {
         return unionDefaultScalars;
@@ -574,6 +594,15 @@ public final class ModelDescriptor {
 
     public String escapeText() {
         return escapeText;
+    }
+
+    /**
+     * The prefix a reserved type or file name takes when it differs from the escape of the other
+     * names, or null when the one escape applies to every kind.
+     */
+    @Nullable
+    public String typeEscapePrefix() {
+        return typeEscapePrefix;
     }
 
     /** How a field name written only in capitals is cased. */
@@ -1047,12 +1076,16 @@ public final class ModelDescriptor {
         private final Set<String> primitiveKeywords = new HashSet<>();
         private boolean declaresTypes;
         private final Set<TypeNode.ScalarKind> unionDefaultScalars = new HashSet<>();
+        private boolean unionDefaultWrapsAll;
+        private boolean discriminatorDefaultIsLiteral;
         private FieldOrder fieldOrder = FieldOrder.DECLARED;
         private boolean inlineEnumsNamedByOwner;
         private boolean erasesContainerItems;
         private String modelReference = "{0}";
         private EscapeRule escape = EscapeRule.SUFFIX;
         private String escapeText = "_";
+        @Nullable
+        private String typeEscapePrefix;
         private UppercaseNames uppercaseNames = UppercaseNames.APPLY_CASING;
         private final Set<CasingKind> unescaped = EnumSet.noneOf(CasingKind.class);
         private String digitPrefix = "_";
@@ -1187,6 +1220,18 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares that an enum-typed discriminator keeps the quoted wire value as its default. */
+        public Builder discriminatorDefaultIsLiteral(boolean literal) {
+            this.discriminatorDefaultIsLiteral = literal;
+            return this;
+        }
+
+        /** Declares that a union default wraps a branch of any type, not only the listed scalars. */
+        public Builder unionDefaultWrapsAll(boolean wraps) {
+            this.unionDefaultWrapsAll = wraps;
+            return this;
+        }
+
         /** Declares the scalar kinds whose variant default a union default may wrap. */
         public Builder unionDefaultScalars(Set<TypeNode.ScalarKind> kinds) {
             unionDefaultScalars.addAll(kinds);
@@ -1213,6 +1258,12 @@ public final class ModelDescriptor {
 
         public Builder uppercaseNames(UppercaseNames rule) {
             this.uppercaseNames = rule;
+            return this;
+        }
+
+        /** Gives a reserved type or file name a prefix of its own, apart from the escape of the other names. */
+        public Builder typeEscapePrefix(String prefix) {
+            this.typeEscapePrefix = prefix;
             return this;
         }
 
@@ -1588,7 +1639,7 @@ public final class ModelDescriptor {
             if (inlineEnumsNamedByOwner && !defaultForms.containsKey(DefaultForm.ENUM_MEMBER)) {
                 throw new IllegalStateException(language + ": inlineEnumsNamedByOwner needs the ENUM_MEMBER default form");
             }
-            if (!unionDefaultScalars.isEmpty() && !defaultForms.containsKey(DefaultForm.UNION)) {
+            if ((!unionDefaultScalars.isEmpty() || unionDefaultWrapsAll) && !defaultForms.containsKey(DefaultForm.UNION)) {
                 throw new IllegalStateException(language + ": unionDefaultScalars needs the UNION default form");
             }
             for (Map.Entry<Literal.Kind, String> e : literals.entrySet()) {

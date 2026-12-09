@@ -2689,15 +2689,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
                 // its text and rejects a bare number; encode writes it quoted.
                 property.vendorExtensions.put("isStringDecimal", true);
             }
-            // A numeric schema default becomes a Decimal built from its exact
-            // text, so no digit passes through a double.
-            if (property.defaultValue != null && !property.defaultValue.isEmpty()) {
-                final String text =
-                        property.defaultValue.charAt(0) == getQuoteChar()
-                                ? property.defaultValue
-                                : toStringLiteral(property.defaultValue);
-                property.defaultValue = "new Decimal(" + text + ")";
-            }
         }
     }
 

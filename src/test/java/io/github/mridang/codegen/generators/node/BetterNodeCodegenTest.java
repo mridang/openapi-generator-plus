@@ -863,6 +863,41 @@ class BetterNodeCodegenTest {
         assertFalse(model.contains("= \"null\";"));
     }
 
+    /** A decimal, a single-precision float and a union default are each written once, from the descriptor. */
+    @Test
+    void numericAndUnionDefaultsAreWrittenOnceFromTheDescriptor() throws IOException {
+        final String spec = String.join(
+                "\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths: {}",
+                "components:",
+                "  schemas:",
+                "    Settings:",
+                "      type: object",
+                "      properties:",
+                "        ratio: {type: number, default: 1.5}",
+                "        scale: {type: number, format: float, default: 0.25}",
+                "        measure:",
+                "          anyOf: [{type: string}, {type: integer}]",
+                "          default: 7",
+                "        object:",
+                "          type: string",
+                "          const: response.deleted",
+                "          default: response.deleted",
+                "");
+        final Path out = Files.createTempDirectory("node-numeric-defaults").toAbsolutePath();
+        final Path file = Files.createTempFile("node-numeric-defaults", ".yaml");
+        Files.writeString(file, spec, StandardCharsets.UTF_8);
+        ProbeGenerator.generate("node-plus", Map.of("skipFormatter", "true"), out, file.toString());
+        final String model = generatedFile(out, "src/models/settings.ts");
+        assertTrue(model.contains("Decimal = new Decimal('1.5');"));
+        assertFalse(model.contains("new Decimal(new Decimal"));
+        assertTrue(model.contains("scale?: number = 0.25;"));
+        assertTrue(model.contains("= new SettingsMeasure(7);"));
+        assertTrue(model.contains("SettingsObjectEnum.ResponseDeleted;"));
+    }
+
     /** Reaches the protected multi-flow scheme specs and rendering of the generator. */
     private static final class MultiFlowRenderer extends BetterNodeCodegen {
         java.util.List<String> renderEachFlow(String schemeId, io.swagger.v3.oas.models.security.SecurityScheme scheme) {

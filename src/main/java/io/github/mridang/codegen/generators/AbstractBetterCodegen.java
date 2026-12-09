@@ -2711,8 +2711,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String type = super.getSchemaType(schema);
         if (descriptor != null && schema != null && schema.get$ref() != null && type != null) {
             final String mapped = typeMapping.get(type);
+            // A built-in the language prints under its own name (Email, the brand type) is a primitive
+            // text too, yet a reference by that name still names the model.
             if (mapped != null && descriptor.shadowedBuiltins().containsKey(mapped)
-                    && !descriptor.primitives().contains(mapped)) {
+                    && (!descriptor.primitives().contains(mapped) || mapped.equals(type))) {
                 // A reference to a model named like a built-in the mapping spells (a schema Map is
                 // the model ModelMap) names the model, not the built-in.
                 return toModelName(mapped);
@@ -3138,7 +3140,13 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         final Schema leaf = new Schema<>();
         leaf.setType(ModelUtils.getType(resolved));
-        leaf.setFormat(resolved.getFormat());
+        final ModelDescriptor leafDescriptor = modelDescriptor();
+        // The copy is not the schema the integer rule rewrote, so an unformatted integer is told
+        // apart again here: it keeps its 32-bit literal in a language that types it apart (#270).
+        final boolean unformattedInteger = leafDescriptor != null
+                && leafDescriptor.unformattedInteger() != null
+                && NormalizeIntegerWidthRule.isUnformattedInteger(resolved);
+        leaf.setFormat(unformattedInteger ? null : resolved.getFormat());
         leaf.setDefault(value);
         return toDefaultValue(leaf);
     }
@@ -4900,7 +4908,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     && raw.charAt(0) == getQuoteChar()
                     && raw.charAt(raw.length() - 1) == getQuoteChar()) {
                 raw = raw.substring(1, raw.length() - 1);
-            } else if (raw.contains(".")) {
+            } else if (raw.contains(".") && !isWireValueOf(prop, raw)) {
                 raw = raw.substring(raw.lastIndexOf('.') + 1);
             }
             final String memberName = enumNameMapping.containsKey(raw)
@@ -4908,6 +4916,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                     : enumMemberNameForWire(prop, raw, prop.dataType);
             prop.defaultValue = formatEnumDefault(enumTypeName, memberName);
         }
+    }
+
+    /** Whether {@code wire} is the wire value of one of the property's enum members. */
+    @SuppressWarnings("unchecked")
+    private static boolean isWireValueOf(final CodegenProperty prop, final String wire) {
+        if (prop.allowableValues == null || !(prop.allowableValues.get("enumVars") instanceof List)) {
+            return false;
+        }
+        for (final Object entry : (List<Object>) prop.allowableValues.get("enumVars")) {
+            if (entry instanceof Map && wire.equals(((Map<String, Object>) entry).get("wire"))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -13278,6 +13300,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         final boolean discriminatorForm =
                 descriptor != null && descriptor.defaultForm(ModelDescriptor.DefaultForm.DISCRIMINATOR_MEMBER) != null;
+        if (descriptor != null && descriptor.discriminatorDefaultIsLiteral()) {
+            // The enum post-processing turns the literal into the member of the property's own enum.
+            return literal;
+        }
         if (descriptor == null
                 || (!discriminatorForm && descriptor.defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER) == null)
                 || (!prop.isEnum && !prop.isEnumRef)) {
@@ -13436,6 +13462,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public static boolean writesNull(final CodegenProperty prop) {
         return prop.isNullable
                 && (prop.required
+                        || Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
                         || (prop.defaultValue != null
                                 && !NO_DEFAULT_LITERALS.contains(prop.defaultValue.trim())));
     }
