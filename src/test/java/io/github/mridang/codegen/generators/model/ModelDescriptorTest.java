@@ -70,6 +70,25 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aKindWithoutItsOwnReservedWordsUsesTheSharedSet() {
+        ModelDescriptor d = javaBuilder().reserved(Set.of("class")).build();
+        assertEquals(d.reserved(), d.reserved(ModelDescriptor.CasingKind.TYPE));
+    }
+
+    @Test
+    void aKindWithItsOwnReservedWordsUsesThem() {
+        ModelDescriptor d = javaBuilder().reserved(Set.of("class", "error"))
+                .reservedFor(ModelDescriptor.CasingKind.TYPE, Set.of("class")).build();
+        assertEquals(Set.of("class"), d.reserved(ModelDescriptor.CasingKind.TYPE));
+        assertTrue(d.reserved(ModelDescriptor.CasingKind.FIELD).contains("error"));
+    }
+
+    @Test
+    void numericMembersAreUpperSnakeByDefault() {
+        assertEquals(ModelDescriptor.NumericMembers.UPPER_SNAKE, java().numericMembers());
+    }
+
+    @Test
     void everyFieldIsFinalAndOfAClosedType() {
         for (Field f : ModelDescriptor.class.getDeclaredFields()) {
             if (Modifier.isStatic(f.getModifiers())) {

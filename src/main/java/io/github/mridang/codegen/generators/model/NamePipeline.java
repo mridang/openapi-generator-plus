@@ -1,6 +1,7 @@
 package io.github.mridang.codegen.generators.model;
 
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -37,8 +38,41 @@ public final class NamePipeline {
      */
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
-        // Step 1 and 2: split into words and apply the casing of the kind.
-        String name = convention.apply(raw);
+        return finish(convention.apply(raw), descriptor, canonicalKey);
+    }
+
+    /**
+     * Returns the name of one raw key for one kind of identifier, with the descriptor's casing of
+     * that kind. A field name also follows the descriptor's rule for names written only in
+     * capitals ({@link #caseField}).
+     */
+    public static String apply(String raw, CasingKind kind, ModelDescriptor descriptor, String canonicalKey) {
+        String cased = kind == CasingKind.FIELD ? caseField(raw, descriptor)
+                : descriptor.casing(kind).apply(raw);
+        return finish(cased, descriptor, canonicalKey);
+    }
+
+    /**
+     * Applies the field casing of the descriptor, after its rule for a name written only in
+     * capitals, digits and underscores: {@code PRESERVE} keeps {@code MAX_RETRIES} as written, and
+     * {@code LOWERCASE_FIRST} lower-cases {@code HTTP_METHOD} before casing it.
+     */
+    public static String caseField(String raw, ModelDescriptor descriptor) {
+        NamingConvention casing = descriptor.casing(CasingKind.FIELD);
+        switch (descriptor.uppercaseNames()) {
+            case PRESERVE:
+                return raw.matches("^[A-Z0-9_]*$") ? raw : casing.apply(raw);
+            case LOWERCASE_FIRST:
+                return raw.matches("^[A-Z_]*$") ? casing.apply(raw.toLowerCase(Locale.ROOT)) : casing.apply(raw);
+            case APPLY_CASING:
+            default:
+                return casing.apply(raw);
+        }
+    }
+
+    /** Steps 3 to 6 on a cased name. */
+    private static String finish(String cased, ModelDescriptor descriptor, String canonicalKey) {
+        String name = cased;
         // Step 3: replace each character the language cannot use.
         name = name.replaceAll(INVALID, "_");
         if (name.isEmpty()) {
@@ -53,7 +87,7 @@ public final class NamePipeline {
         if (qualified != null) {
             name = qualified;
         } else if (descriptor.reserved().contains(name)) {
-            name = escape(name, descriptor);
+            name = escapeReserved(name, descriptor);
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
         if (name.length() > descriptor.maxLength()) {
@@ -117,16 +151,59 @@ public final class NamePipeline {
         return ignoreCase ? name.toLowerCase(Locale.ROOT) : name;
     }
 
-    private static String escape(String name, ModelDescriptor descriptor) {
+    /**
+     * Escapes a reserved word with the descriptor's rule. The caller decides that {@code name} is
+     * reserved; this only spells the escape.
+     */
+    public static String escapeReserved(String name, ModelDescriptor descriptor) {
         switch (descriptor.escape()) {
             case PREFIX:
                 return descriptor.escapeText() + name;
             case BACKTICK:
                 return "`" + name + "`";
+            case CASED_SUFFIX:
+                return casedSuffix(name, descriptor.escapeText());
             case SUFFIX:
             default:
                 return name + descriptor.escapeText();
         }
+    }
+
+    private static String casedSuffix(String name, String text) {
+        String stem = name.replaceFirst("^_+", "");
+        if (stem.isEmpty()) {
+            return "underscore" + text;
+        }
+        return stem.chars().noneMatch(Character::isLowerCase)
+                ? stem + "_" + text.toUpperCase(Locale.ROOT) : stem + text;
+    }
+
+    /**
+     * The member name of a numeric enum value: {@code NUMBER_} and the value with its sign and
+     * decimal point spelled as words ({@code -1} gives {@code NUMBER_MINUS_1}, {@code 1.5} gives
+     * {@code NUMBER_1_DOT_5}), in the descriptor's {@link ModelDescriptor.NumericMembers} form.
+     */
+    public static String numericMember(String value, ModelDescriptor descriptor) {
+        String upper = "NUMBER_" + value.replaceAll("-", "MINUS_").replaceAll("\\+", "PLUS_")
+                .replaceAll("\\.", "_DOT_");
+        return descriptor.numericMembers() == ModelDescriptor.NumericMembers.PASCAL
+                ? pascalFromUpperSnake(upper) : upper;
+    }
+
+    /**
+     * Turns an upper snake case name into PascalCase word by word: each word keeps its first
+     * character upper-cased and the rest lower-cased ({@code NUMBER_MINUS_1} gives
+     * {@code NumberMinus1}); empty words are dropped.
+     */
+    static String pascalFromUpperSnake(String name) {
+        StringBuilder out = new StringBuilder();
+        for (String part : name.split("_", -1)) {
+            if (part.isEmpty()) {
+                continue;
+            }
+            out.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1).toLowerCase(Locale.ROOT));
+        }
+        return out.toString();
     }
 
     /** Returns the first eight lowercase hex digits of the SHA-256 of the UTF-8 key. */

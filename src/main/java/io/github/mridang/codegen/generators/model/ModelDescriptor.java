@@ -30,7 +30,33 @@ public final class ModelDescriptor {
     public enum EscapeRule {
         SUFFIX,
         PREFIX,
-        BACKTICK
+        BACKTICK,
+        /**
+         * The text is a suffix spelled in the case of the name: leading underscores are dropped,
+         * a name with a lower-case letter takes the text ({@code default} gives
+         * {@code defaultValue}), a name with none takes {@code _} and the text upper-cased
+         * ({@code TRY} gives {@code TRY_VALUE}), and a name that is only underscores takes
+         * {@code underscore} and the text ({@code underscoreValue}).
+         */
+        CASED_SUFFIX
+    }
+
+    /** How an identifier written only in capitals, digits and underscores is cased. */
+    public enum UppercaseNames {
+        /** The casing of the kind applies to every name. */
+        APPLY_CASING,
+        /** A name matching {@code [A-Z0-9_]*} is kept as written (a constant-style wire name). */
+        PRESERVE,
+        /** A name matching {@code [A-Z_]*} is lower-cased before the casing applies. */
+        LOWERCASE_FIRST
+    }
+
+    /** How the member name of a numeric enum value is spelled. */
+    public enum NumericMembers {
+        /** {@code NUMBER_} and the value in capitals: {@code NUMBER_MINUS_1}, {@code NUMBER_1_DOT_5}. */
+        UPPER_SNAKE,
+        /** The same words in PascalCase: {@code NumberMinus1}, {@code Number1Dot5}. */
+        PASCAL
     }
 
     /** Whether a recursive edge needs an indirection. */
@@ -111,8 +137,11 @@ public final class ModelDescriptor {
     private final String language;
     private final Map<CasingKind, NamingConvention> casing;
     private final Set<String> reserved;
+    private final Map<CasingKind, Set<String>> reservedByKind;
+    private final NumericMembers numericMembers;
     private final EscapeRule escape;
     private final String escapeText;
+    private final UppercaseNames uppercaseNames;
     private final String digitPrefix;
     private final int maxLength;
     private final boolean caseSensitiveFiles;
@@ -141,8 +170,15 @@ public final class ModelDescriptor {
         this.language = b.language;
         this.casing = Collections.unmodifiableMap(new EnumMap<>(b.casing));
         this.reserved = Collections.unmodifiableSet(new HashSet<>(b.reserved));
+        Map<CasingKind, Set<String>> byKind = new EnumMap<>(CasingKind.class);
+        for (Map.Entry<CasingKind, Set<String>> e : b.reservedByKind.entrySet()) {
+            byKind.put(e.getKey(), Collections.unmodifiableSet(new HashSet<>(e.getValue())));
+        }
+        this.reservedByKind = Collections.unmodifiableMap(byKind);
+        this.numericMembers = b.numericMembers;
         this.escape = b.escape;
         this.escapeText = b.escapeText;
+        this.uppercaseNames = b.uppercaseNames;
         this.digitPrefix = b.digitPrefix;
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
@@ -178,12 +214,31 @@ public final class ModelDescriptor {
         return reserved;
     }
 
+    /**
+     * The words a name of {@code kind} may not take: the kind's own set when the descriptor declares
+     * one, otherwise {@link #reserved()}.
+     */
+    public Set<String> reserved(CasingKind kind) {
+        Set<String> own = reservedByKind.get(kind);
+        return own != null ? own : reserved;
+    }
+
+    /** How the member name of a numeric enum value is spelled. */
+    public NumericMembers numericMembers() {
+        return numericMembers;
+    }
+
     public EscapeRule escape() {
         return escape;
     }
 
     public String escapeText() {
         return escapeText;
+    }
+
+    /** How a field name written only in capitals is cased. */
+    public UppercaseNames uppercaseNames() {
+        return uppercaseNames;
     }
 
     public String digitPrefix() {
@@ -296,8 +351,11 @@ public final class ModelDescriptor {
         private final String language;
         private final Map<CasingKind, NamingConvention> casing = new EnumMap<>(CasingKind.class);
         private final Set<String> reserved = new HashSet<>();
+        private final Map<CasingKind, Set<String>> reservedByKind = new EnumMap<>(CasingKind.class);
+        private NumericMembers numericMembers = NumericMembers.UPPER_SNAKE;
         private EscapeRule escape = EscapeRule.SUFFIX;
         private String escapeText = "_";
+        private UppercaseNames uppercaseNames = UppercaseNames.APPLY_CASING;
         private String digitPrefix = "_";
         private int maxLength = 255;
         private boolean caseSensitiveFiles = true;
@@ -336,9 +394,25 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the reserved words of one identifier kind, in place of the shared set for that kind. */
+        public Builder reservedFor(CasingKind kind, Set<String> words) {
+            reservedByKind.put(kind, new HashSet<>(words));
+            return this;
+        }
+
+        public Builder numericMembers(NumericMembers rule) {
+            this.numericMembers = rule;
+            return this;
+        }
+
         public Builder escape(EscapeRule rule, String text) {
             this.escape = rule;
             this.escapeText = text;
+            return this;
+        }
+
+        public Builder uppercaseNames(UppercaseNames rule) {
+            this.uppercaseNames = rule;
             return this;
         }
 
