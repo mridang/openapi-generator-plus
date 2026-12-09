@@ -83,6 +83,17 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void reservedMembersAndTheDiscriminatorRuleAreNoneUnlessDeclared() {
+        assertEquals(Set.of(), java().reservedMembers());
+        assertEquals(false, java().discriminatorOnVariant());
+        assertEquals(false, java().defaultedDiscriminatorOptional());
+        ModelDescriptor d = javaBuilder().reservedMembers(Set.of("equals")).discriminator(true, false).build();
+        assertEquals(Set.of("equals"), d.reservedMembers());
+        assertTrue(d.discriminatorOnVariant());
+        assertEquals(false, d.defaultedDiscriminatorOptional());
+    }
+
+    @Test
     void aFormatWithoutTextIsRejected() {
         assertRejected(javaBuilder().format("email", ""), "format email is missing");
     }

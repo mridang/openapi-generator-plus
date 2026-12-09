@@ -723,33 +723,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return Set.of("options", "requestOptions", "server");
     }
 
-    /** {@inheritDoc} */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String mapped = enumNameMapping.get(value);
-        if (mapped != null) {
-            return mapped;
-        }
-        final String name = super.toEnumVarName(value, datatype);
-        if (!name.isEmpty()) {
-            // An integer member takes the member casing of every other enum (Number1, not
-            // NUMBER_1), as the string members do.
-            return isNumericEnumDatatype(datatype) && !value.isEmpty()
-                    ? getEnumCasing().apply(name.toLowerCase(java.util.Locale.ROOT))
-                    : name;
-        }
-        // A value that sanitises to nothing still needs a legal member name:
-        // whitespace-only becomes SPACE_<length>, anything else VALUE_<hex
-        // code points>, so " " and "@@" stay distinct, valid identifiers.
-        if (!value.isEmpty() && value.isBlank()) {
-            return "SPACE_" + value.length();
-        }
-        final StringBuilder hex = new StringBuilder("VALUE");
-        value.codePoints()
-                .forEach(cp -> hex.append('_').append(String.format(java.util.Locale.ROOT, "%04X", cp)));
-        return hex.toString();
-    }
-
     /**
      * A oneOf union's file names only its variants. Its property list can carry the variants' own
      * properties, so an import that only a variant's property needs (a tuple the variant holds) is
@@ -2760,28 +2733,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     }
 
     /**
-     * Enables Gap K so polymorphic subtypes auto-emit their
-     * discriminator field on serialization. The TS model template
-     * honours {@code defaultValue} on properties so the discriminator
-     * renders as e.g. {@code foodType!: string = 'dry';}.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /**
-     * The TS constructor block iterates {@code requiredVars} to
-     * throw on missing required fields. With the discriminator
-     * defaulted in the field initialiser, the runtime check is
-     * redundant, so demote it out of {@code requiredVars}.
-     */
-    @Override
-    protected boolean demotesDiscriminatorFromRequiredVars() {
-        return true;
-    }
-
-    /**
      * Whether a wire header name is Set-Cookie, ignoring ASCII case. Header names are ASCII, so the
      * case-insensitive region match needs no locale-sensitive case mapping.
      */
@@ -3059,27 +3010,5 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         }
         final int at = insertAt < 0 ? text.length() : insertAt;
         return text.substring(0, at) + block + "\n" + text.substring(at);
-    }
-
-    /**
-     * A class cannot declare a member named constructor (a SyntaxError), so such a property takes
-     * a suffix. The Object.prototype methods take one too: a legacy property decorator checks its
-     * target against Object, and a class with a non-function member named toString or valueOf is
-     * not assignable to it, so every decorator on the class fails with TS1240. The methods every
-     * model class declares (with, equals, __validate) clash with a field of the same name (TS2300).
-     */
-    @Override
-    protected Set<String> reservedMemberNames() {
-        return Set.of(
-                "constructor",
-                "with",
-                "equals",
-                "__validate",
-                "toString",
-                "toLocaleString",
-                "valueOf",
-                "hasOwnProperty",
-                "isPrototypeOf",
-                "propertyIsEnumerable");
     }
 }

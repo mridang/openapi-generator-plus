@@ -5046,7 +5046,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * field of the same name would collide with.
      */
     protected Set<String> reservedMemberNames() {
-        return Set.of();
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor == null ? Set.of() : descriptor.reservedMembers();
     }
 
     /** Resolves the identifiers of one model's properties, unique without regard to case. */
@@ -5623,14 +5624,20 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toEnumVarName(String value, String datatype) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && enumNameMapping.containsKey(value)) {
+            return enumNameMapping.get(value);
+        }
         if (value.isEmpty()) {
             return getEmptyEnumVarName();
         }
+        if (descriptor != null && isNumericEnumDatatype(datatype)) {
+            // A numeric member takes the member casing of every other member (Number1, NUMBER_1).
+            return descriptor.casing(ModelDescriptor.CasingKind.ENUM_MEMBER).apply(numericEnumVarName(value)
+                    .toLowerCase(Locale.ROOT));
+        }
         if (isNumericEnumDatatype(datatype)) {
-            return "NUMBER_"
-                    + value.replaceAll("-", "MINUS_")
-                            .replaceAll("\\+", "PLUS_")
-                            .replaceAll("\\.", "_DOT_");
+            return numericEnumVarName(value);
         }
         // Symbol lookup: maps "+" → "plus", etc.
         final String symbol = getSymbolName(value);
@@ -5650,6 +5657,14 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         }
         // Reserved-word escape after casing
         return isReservedWord(cleaned) ? escapeReservedWord(cleaned) : cleaned;
+    }
+
+    /** The member name of a numeric enum value: {@code NUMBER_}, with its sign and point spelled out. */
+    private static String numericEnumVarName(String value) {
+        return "NUMBER_"
+                + value.replaceAll("-", "MINUS_")
+                        .replaceAll("\\+", "PLUS_")
+                        .replaceAll("\\.", "_DOT_");
     }
 
     /**
@@ -12820,7 +12835,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * is {@code false}.
      */
     protected boolean setsDiscriminatorDefaultOnChildren() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.discriminatorOnVariant();
     }
 
     /**
@@ -12938,7 +12954,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * signature.
      */
     protected boolean demotesDiscriminatorFromRequiredVars() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.defaultedDiscriminatorOptional();
     }
 
     /**

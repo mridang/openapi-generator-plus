@@ -110,6 +110,18 @@ public final class NodeModelDescriptor {
             .defaultPattern(DefaultForm.MAP_ENTRY, "{0}: {1}")
             // No DECIMAL_ELEMENT: decimal.js has no literal of a bare number, so a decimal element
             // default would not compile (D225).
+            // A class cannot declare a member named constructor (a SyntaxError), so such a field
+            // takes a suffix. The Object.prototype methods take one too: a legacy property decorator
+            // checks its target against Object, and a class with a non-function member named
+            // toString or valueOf is not assignable to it, so every decorator on the class fails
+            // with TS1240. The methods every model class declares (with, equals, __validate) clash
+            // with a field of the same name (TS2300).
+            .reservedMembers(new java.util.HashSet<>(java.util.Arrays.asList("constructor", "with", "equals",
+                    "__validate", "toString", "toLocaleString", "valueOf", "hasOwnProperty", "isPrototypeOf",
+                    "propertyIsEnumerable")))
+            // Each subtype initialises the discriminator to its own value (`foodType: string = 'dry'`),
+            // so the constructor does not also check it as a required field.
+            .discriminator(true, true)
             .layout("src/models", "{Name}.ts")
             .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
             .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)

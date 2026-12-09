@@ -228,6 +228,27 @@ class NodeModelDescriptorTest {
     }
 
     @Test
+    void aFieldMayNotTakeTheNameOfAModelMethodOrAnObjectPrototypeMethod() {
+        assertEquals(new java.util.TreeSet<>(java.util.Arrays.asList("__validate", "constructor", "equals",
+                "hasOwnProperty", "isPrototypeOf", "propertyIsEnumerable", "toLocaleString", "toString",
+                "valueOf", "with")), new java.util.TreeSet<>(NodeModelDescriptor.DESCRIPTOR.reservedMembers()));
+    }
+
+    @Test
+    void eachVariantInitialisesItsDiscriminatorWhichIsThenNotRequired() {
+        org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.discriminatorOnVariant());
+        org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.defaultedDiscriminatorOptional());
+    }
+
+    @Test
+    void aNumericEnumMemberTakesTheMemberCasing() {
+        BetterNodeCodegen codegen = new BetterNodeCodegen();
+        assertEquals("Number1", codegen.toEnumVarName("1", "number"));
+        assertEquals("NumberMinus2", codegen.toEnumVarName("-2", "number"));
+        assertEquals("Empty", codegen.toEnumVarName("", "string"));
+    }
+
+    @Test
     void stringFormatsWithoutAScalarKindHaveTheirOwnTypes() {
         assertEquals("Email", NodeModelDescriptor.DESCRIPTOR.formats().get("email"));
         assertEquals("Temporal.PlainTime", NodeModelDescriptor.DESCRIPTOR.formats().get("time"));

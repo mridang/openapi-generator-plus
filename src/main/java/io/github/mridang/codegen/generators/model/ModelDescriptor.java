@@ -164,6 +164,9 @@ public final class ModelDescriptor {
     private final String setPattern;
     private final String mapPattern;
     private final Map<String, String> formats;
+    private final Set<String> reservedMembers;
+    private final boolean discriminatorOnVariant;
+    private final boolean defaultedDiscriminatorOptional;
     private final String freeFormObject;
     private final boolean escapesReservedFields;
     private final Boxing boxing;
@@ -200,6 +203,9 @@ public final class ModelDescriptor {
         this.setPattern = b.setPattern == null ? b.listPattern : b.setPattern;
         this.mapPattern = b.mapPattern;
         this.formats = Collections.unmodifiableMap(new HashMap<>(b.formats));
+        this.reservedMembers = Collections.unmodifiableSet(new HashSet<>(b.reservedMembers));
+        this.discriminatorOnVariant = b.discriminatorOnVariant;
+        this.defaultedDiscriminatorOptional = b.defaultedDiscriminatorOptional;
         this.freeFormObject = b.freeFormObject != null ? b.freeFormObject
                 : b.mapPattern.replace("{0}", b.scalars.get(TypeNode.ScalarKind.ANY));
         this.escapesReservedFields = b.escapesReservedFields;
@@ -287,6 +293,27 @@ public final class ModelDescriptor {
      */
     public Map<String, String> formats() {
         return formats;
+    }
+
+    /**
+     * The member names every generated model already declares (its methods, and the names its
+     * runtime base reserves), which a field may not take: such a field takes a suffix.
+     */
+    public Set<String> reservedMembers() {
+        return reservedMembers;
+    }
+
+    /** True when each variant of a discriminated union sets the discriminator field to its own value. */
+    public boolean discriminatorOnVariant() {
+        return discriminatorOnVariant;
+    }
+
+    /**
+     * True when a discriminator that a variant sets by default is not checked as a required field
+     * (the field's initialiser already sets it).
+     */
+    public boolean defaultedDiscriminatorOptional() {
+        return defaultedDiscriminatorOptional;
     }
 
     /**
@@ -410,6 +437,9 @@ public final class ModelDescriptor {
         private String setPattern;
         private String mapPattern = "";
         private final Map<String, String> formats = new HashMap<>();
+        private final Set<String> reservedMembers = new HashSet<>();
+        private boolean discriminatorOnVariant;
+        private boolean defaultedDiscriminatorOptional;
         @Nullable
         private String freeFormObject;
         private boolean escapesReservedFields = true;
@@ -500,6 +530,22 @@ public final class ModelDescriptor {
         /** Declares the type text of one OpenAPI string format the scalar kinds do not name. */
         public Builder format(String format, String text) {
             formats.put(format, text);
+            return this;
+        }
+
+        /** Declares member names every model already declares, which a field may not take. */
+        public Builder reservedMembers(Set<String> names) {
+            reservedMembers.addAll(names);
+            return this;
+        }
+
+        /**
+         * Declares how a discriminator is set: on each variant by default, and whether that default
+         * takes it off the required fields.
+         */
+        public Builder discriminator(boolean onVariant, boolean defaultedOptional) {
+            this.discriminatorOnVariant = onVariant;
+            this.defaultedDiscriminatorOptional = defaultedOptional;
             return this;
         }
 
