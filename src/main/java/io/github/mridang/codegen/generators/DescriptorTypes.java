@@ -9,6 +9,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.UnaryOperator;
+import javax.annotation.Nullable;
+import io.swagger.v3.oas.models.media.Schema;
+import org.openapitools.codegen.utils.ModelUtils;
 
 /**
  * The openapi-generator type registrations of a language that declares a {@link ModelDescriptor}:
@@ -85,5 +89,62 @@ public final class DescriptorTypes {
         }
         out.addAll(d.primitiveKeywords());
         return out;
+    }
+
+    /**
+     * The schema type of a language that declares types from its descriptor, from the type the
+     * shared mapping gave: a number with the decimal format is the decimal scalar, a composed schema
+     * keeps its type, a primitive is itself, and any other type names a model.
+     *
+     * @param schema the schema, or null
+     * @param mapped the type the shared type mapping gave, or null when it gave none
+     * @param primitives the language primitives
+     * @param toModelName the language's model name function
+     */
+    @SuppressWarnings("rawtypes")
+    public static String schemaType(@Nullable Schema schema, @Nullable String mapped, ModelDescriptor d,
+            Set<String> primitives, UnaryOperator<String> toModelName) {
+        if (mapped == null) {
+            return "UNKNOWN_OPENAPI_TYPE";
+        }
+        if (schema == null) {
+            return primitives.contains(mapped) ? mapped : toModelName.apply(mapped);
+        }
+        if ("decimal".equals(schema.getFormat()) && ModelUtils.isNumberSchema(schema)) {
+            return d.scalarText(ScalarKind.DECIMAL);
+        }
+        if (isComposed(schema) || primitives.contains(mapped)) {
+            return mapped;
+        }
+        return toModelName.apply(mapped);
+    }
+
+    @SuppressWarnings("rawtypes")
+    private static boolean isComposed(Schema schema) {
+        return (schema.getAnyOf() != null && !schema.getAnyOf().isEmpty())
+                || (schema.getOneOf() != null && !schema.getOneOf().isEmpty());
+    }
+
+    /** A reference to a model, written with the descriptor's pattern in the model package. */
+    public static String modelReference(String modelName, ModelDescriptor d, String modelPackage) {
+        return d.modelReference().replace("{package}", modelPackage).replace("{0}", modelName);
+    }
+
+    /** The numeric types: the texts of the integer and floating-point scalars. */
+    public static Set<String> numericTypes(ModelDescriptor d) {
+        Set<String> out = new HashSet<>();
+        for (ScalarKind kind : new ScalarKind[] {ScalarKind.INT32, ScalarKind.INT64, ScalarKind.FLOAT32,
+                ScalarKind.FLOAT64}) {
+            out.add(d.scalarText(kind));
+        }
+        return out;
+    }
+
+    /**
+     * A {@link String#format} template from a container pattern: the pattern's {@code {0}} becomes
+     * {@code hole} and every percent sign is doubled, so the container name is printed as declared.
+     */
+    public static String formatTemplate(String pattern, String hole) {
+        return pattern.replace("%", "%%").replace("{0}", hole);
     }
 }

@@ -129,4 +129,20 @@ class ModelDescriptorTest {
     void primitiveKeywordsAreKept() {
         assertEquals(Set.of("integer"), javaBuilder().primitiveKeywords(Set.of("integer")).build().primitiveKeywords());
     }
+
+    @Test
+    void typesAreNotDeclaredUnlessAsked() {
+        assertEquals(Arrays.asList(false, false, "{0}"),
+                Arrays.asList(java().declaresTypes(), java().erasesContainerItems(), java().modelReference()));
+    }
+
+    @Test
+    void erasedContainersNeedTheirNames() {
+        assertRejected(javaBuilder().declaresTypes(true, "{0}"), "listName");
+    }
+
+    @Test
+    void aModelReferenceWithoutAHoleIsRejected() {
+        assertRejected(javaBuilder().declaresTypes(false, "Pet"), "modelReference");
+    }
 }

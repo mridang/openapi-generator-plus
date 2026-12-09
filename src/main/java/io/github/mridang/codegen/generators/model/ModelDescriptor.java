@@ -122,6 +122,9 @@ public final class ModelDescriptor {
     private final String setName;
     private final String mapName;
     private final Set<String> primitiveKeywords;
+    private final boolean declaresTypes;
+    private final boolean erasesContainerItems;
+    private final String modelReference;
     private final EscapeRule escape;
     private final String escapeText;
     private final String digitPrefix;
@@ -165,6 +168,9 @@ public final class ModelDescriptor {
         this.setName = b.setName;
         this.mapName = b.mapName;
         this.primitiveKeywords = Collections.unmodifiableSet(new HashSet<>(b.primitiveKeywords));
+        this.declaresTypes = b.declaresTypes;
+        this.erasesContainerItems = b.erasesContainerItems;
+        this.modelReference = b.modelReference;
         this.escape = b.escape;
         this.escapeText = b.escapeText;
         this.digitPrefix = b.digitPrefix;
@@ -258,6 +264,28 @@ public final class ModelDescriptor {
      */
     public Set<String> primitiveKeywords() {
         return primitiveKeywords;
+    }
+
+    /** True when the shared code declares the language's types from this descriptor. */
+    public boolean declaresTypes() {
+        return declaresTypes;
+    }
+
+    /**
+     * True when a declared container type is the bare collection name ({@link #listName()},
+     * {@link #setName()}, {@link #mapName()}) and the item type lives only in documentation, as in a
+     * PHP property type.
+     */
+    public boolean erasesContainerItems() {
+        return erasesContainerItems;
+    }
+
+    /**
+     * The pattern a reference to a model is written with: {@code {0}} is the model name and
+     * {@code {package}} the model package. The default {@code {0}} writes the bare name.
+     */
+    public String modelReference() {
+        return modelReference;
     }
 
     public EscapeRule escape() {
@@ -387,6 +415,9 @@ public final class ModelDescriptor {
         private String setName = "";
         private String mapName = "";
         private final Set<String> primitiveKeywords = new HashSet<>();
+        private boolean declaresTypes;
+        private boolean erasesContainerItems;
+        private String modelReference = "{0}";
         private EscapeRule escape = EscapeRule.SUFFIX;
         private String escapeText = "_";
         private String digitPrefix = "_";
@@ -465,6 +496,17 @@ public final class ModelDescriptor {
         /** Declares source type names the language treats as built in. */
         public Builder primitiveKeywords(Set<String> names) {
             primitiveKeywords.addAll(names);
+            return this;
+        }
+
+        /**
+         * Declares that the shared code writes the language's type declarations from this
+         * descriptor, with {@code erasesContainerItems} and a model reference pattern.
+         */
+        public Builder declaresTypes(boolean erasesContainerItems, String modelReference) {
+            this.declaresTypes = true;
+            this.erasesContainerItems = erasesContainerItems;
+            this.modelReference = modelReference;
             return this;
         }
 
@@ -595,6 +637,12 @@ public final class ModelDescriptor {
                 for (Presence presence : Presence.values()) {
                     requireHole(ifNilableContainer.get(presence), "nilable container " + presence);
                 }
+            }
+            requireHole(modelReference, "modelReference");
+            if (erasesContainerItems) {
+                requireText(listName, "listName");
+                requireText(setName, "setName");
+                requireText(mapName, "mapName");
             }
             for (Map.Entry<Literal.Kind, String> e : literals.entrySet()) {
                 requireHole(e.getValue(), "literal " + e.getKey());
