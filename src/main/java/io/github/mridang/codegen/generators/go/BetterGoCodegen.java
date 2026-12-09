@@ -364,11 +364,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         (fragment, writer) ->
                                 writer.write(fragment.execute().replace("*/", "*\\/")));
 
-        additionalProperties.put(
-                "goVarName",
-                (Mustache.Lambda)
-                        (fragment, writer) -> writer.write(goVarName(fragment.execute())));
-
         setModelPackage("");
         setApiPackage("");
 
@@ -904,41 +899,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Names the local variable that unmarshals one oneOf branch. A predeclared identifier such as
-     * {@code string} is never used as the name, since the local would shadow the type it is
-     * declared with.
-     */
-    String goVarName(final String type) {
-        final String trimmed = type.trim();
-        final String clean = trimmed.replace("*", "");
-        int sliceDepth = 0;
-        String name = clean;
-        while (name.startsWith("[]")) {
-            name = name.substring(2);
-            sliceDepth++;
-        }
-        if (!name.isEmpty()) {
-            name = Character.toLowerCase(name.charAt(0)) + name.substring(1);
-        }
-        for (int i = 0; i < sliceDepth; i++) {
-            name += "Slice";
-        }
-        if (!name.matches("[A-Za-z_][A-Za-z0-9_]*")) {
-            // A map or other composite type (an OAS 3.1 type array of array and object) is no
-            // identifier: name it after its variant, as the constructors are.
-            final String variant = variantName(trimmed);
-            name = variant.isEmpty() ? "" : Character.toLowerCase(variant.charAt(0)) + variant.substring(1);
-        }
-        if (name.isEmpty()) {
-            name = "val";
-        }
-        if (reservedWords.contains(name)) {
-            name = name + "Value";
-        }
-        return name;
-    }
-
-    /**
      * The Go spelling of a union variant's base name (F878, #299): the shared walker numbers the
      * names that clash, so {@code string} and {@code string} become {@code String} and
      * {@code String2}.
@@ -999,24 +959,13 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                                         || schema.getTypes().contains("string"))));
     }
 
-    /** {@inheritDoc} */
+    /**
+     * The one model flag the template still reads. The imports of a model file are derived from the
+     * file, and the pointer, union and enum decisions come from the decided model.
+     */
     @Override
     protected Map<String, String> getModelContextFlags() {
-        return Map.ofEntries(
-                Map.entry("type:uuid.UUID", "hasUuidImport"),
-                Map.entry("type:netip.Addr", "hasNetipImport"),
-                Map.entry("type:civil.Date", "hasCivilImport"),
-                Map.entry("type:time.Duration", "hasDurationImport"),
-                Map.entry("type:decimal.Decimal", "hasDecimalImport"),
-                Map.entry("type:[]byte", "hasByteFields"),
-                Map.entry("oneOfAnyOf", "hasFmtImport"),
-                Map.entry("isEnum", "hasFmtImport"),
-                Map.entry("hasInlineEnum", "hasFmtImport"),
-                Map.entry("hasRequired", "hasFmtImport"),
-                Map.entry("hasTypedAdditionalProperties", "hasFmtImport"),
-                Map.entry("isUnevaluatedPropertiesFalse", "hasFmtImport"),
-                Map.entry("hasOptionalDefault", "hasOptionalDefault"),
-                Map.entry("hasPasswordProperty", "hasPasswordProperty"));
+        return Map.of("hasPasswordProperty", "hasPasswordProperty");
     }
 
     /** {@inheritDoc} */
@@ -1610,13 +1559,9 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         for (final ModelsMap modelsMap : result.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
-                markDurationFields(modelsMap, model);
-                markTupleModels(modelsMap, model);
-                if (model.vars.stream().anyMatch(v -> v.defaultValue != null
-                        && v.defaultValue.contains(TIME_DATE))) {
-                    modelsMap.put("hasDurationImport", true);
-                }
-                markDecimalFields(modelsMap, model);
+                markDurationFields(model);
+                markTupleModels(model);
+                markDecimalFields(model);
                 realiseClassicBaseAsUnion(model);
                 markDecodeFields(modelMap, model);
             }
@@ -1726,14 +1671,12 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * {@code hasDurationFields} and, for a typed additional-properties bucket of
      * durations, {@code hasDurationAdditionalProperties}. encoding/json writes a
      * {@code time.Duration} as nanoseconds, so the model template rewrites these
-     * keys to and from the protobuf-JSON string (D145). The file then imports the
-     * internal codec, flagged as {@code hasProtoDurationImport}. Enums and unions
+     * keys to and from the protobuf-JSON string (D145). Enums and unions
      * have no such fields of their own and are left unmarked.
      *
-     * @param modelsMap the file context of the model
      * @param model the model to mark
      */
-    private static void markDurationFields(final ModelsMap modelsMap, final CodegenModel model) {
+    private static void markDurationFields(final CodegenModel model) {
         if (model.isEnum
                 || (model.oneOf != null && !model.oneOf.isEmpty())
                 || (model.anyOf != null && !model.anyOf.isEmpty())) {
@@ -1748,7 +1691,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         }
         if (any) {
             model.vendorExtensions.put("hasDurationFields", true);
-            modelsMap.put("hasProtoDurationImport", true);
         }
         final Object bucket = model.vendorExtensions.get("additionalPropertiesValue");
         if (model.isAdditionalPropertiesTrue
@@ -1756,7 +1698,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 && ((CodegenProperty) bucket).dataType != null
                 && ((CodegenProperty) bucket).dataType.contains("time.Duration")) {
             model.vendorExtensions.put("hasDurationAdditionalProperties", true);
-            modelsMap.put("hasProtoDurationImport", true);
         }
     }
 
@@ -1764,15 +1705,13 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * Marks a tuple model (an {@code isTuple} object from the shared prefixItems
      * rewrite) for the Go representation. A tuple of two to eight elements becomes
      * an alias of the generic {@code tuple.TupleN} type from the public runtime
-     * package {@code pkg/tuple}, flagged {@code goTupleAlias} with {@code goTupleGeneric} and the file
-     * flag {@code hasTupleAlias}. Any other length (one element, or more than eight)
+     * package {@code pkg/tuple}, flagged {@code goTupleAlias} with {@code goTupleGeneric}. Any other length (one element, or more than eight)
      * becomes a generated struct, {@code goTupleStruct}, whose methods write and read
-     * a JSON array; that file needs {@code fmt}. The arity is {@code goTupleArity}.
+     * a JSON array; The arity is {@code goTupleArity}.
      *
-     * @param modelsMap the file context of the model
      * @param model the model to mark
      */
-    private static void markTupleModels(final ModelsMap modelsMap, final CodegenModel model) {
+    private static void markTupleModels(final CodegenModel model) {
         if (!Boolean.TRUE.equals(model.vendorExtensions.get("isTuple"))) {
             return;
         }
@@ -1781,10 +1720,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         if (arity >= 2 && arity <= 8) {
             model.vendorExtensions.put("goTupleAlias", true);
             model.vendorExtensions.put("goTupleGeneric", "Tuple" + arity);
-            modelsMap.put("hasTupleAlias", true);
         } else {
             model.vendorExtensions.put("goTupleStruct", true);
-            modelsMap.put("hasFmtImport", true);
         }
     }
 
@@ -1795,13 +1732,11 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
      * shopspring writes a decimal as a quoted string without its trailing zeros
      * and reads one from a number or a string alike, so the model template checks
      * the JSON shape of these keys on decode and writes their exact text on
-     * encode (D135). The file then imports the internal codec, flagged as
-     * {@code hasExactDecimalImport}. Enums and unions are left unmarked.
+     * encode (D135). Enums and unions are left unmarked.
      *
-     * @param modelsMap the file context of the model
      * @param model the model to mark
      */
-    private static void markDecimalFields(final ModelsMap modelsMap, final CodegenModel model) {
+    private static void markDecimalFields(final CodegenModel model) {
         if (model.isEnum
                 || (model.oneOf != null && !model.oneOf.isEmpty())
                 || (model.anyOf != null && !model.anyOf.isEmpty())) {
@@ -1818,7 +1753,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         }
         if (any) {
             model.vendorExtensions.put("hasDecimalFields", true);
-            modelsMap.put("hasExactDecimalImport", true);
         }
         if (any || Boolean.TRUE.equals(model.vendorExtensions.get("hasDurationFields"))) {
             model.vendorExtensions.put("hasRewrittenFields", true);

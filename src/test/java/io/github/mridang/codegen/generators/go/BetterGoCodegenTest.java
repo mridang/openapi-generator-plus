@@ -183,16 +183,6 @@ class BetterGoCodegenTest {
     }
   }
 
-  /* A oneOf branch that is a predeclared type is unmarshalled into a local that does not shadow it. */
-  @Test
-  void oneOfBranchVariableNeverShadowsAPredeclaredType() {
-    final BetterGoCodegen codegen = new BetterGoCodegen();
-    assertThat(codegen.goVarName("string")).isEqualTo("stringValue");
-    assertThat(codegen.goVarName("int")).isEqualTo("intValue");
-    assertThat(codegen.goVarName("[]string")).isEqualTo("stringSlice");
-    assertThat(codegen.goVarName("Pet")).isEqualTo("pet");
-  }
-
   @Test
   void treatsPredeclaredIdentifiersAddedSinceGo118AsReserved() {
     final ReservedWordProbe codegen = new ReservedWordProbe();
