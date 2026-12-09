@@ -83,6 +83,46 @@ public final class ModelDescriptor {
         TAGGED_DISPATCH
     }
 
+    /**
+     * The composite default values a language can write, each a pattern: {@code {0}} and
+     * {@code {1}} are its parts, named on each constant. A form the descriptor does not declare is a
+     * default the language does not write.
+     */
+    public enum DefaultForm {
+        /** A member of an enum: {@code {0}} the enum's type, {@code {1}} the member's name. */
+        ENUM_MEMBER,
+        /** A union built from a branch: {@code {0}} the union's type, {@code {1}} the branch literal. */
+        UNION,
+        /** A date: {@code {0}} the date as a string literal. */
+        DATE,
+        /** A date-time: {@code {0}} the date-time, in {@code dateTimeWire}, as a string literal. */
+        DATE_TIME,
+        /** A model built from some fields: {@code {0}} its type, {@code {1}} the joined fields. */
+        MODEL,
+        /** A model built with no fields: {@code {0}} its type. */
+        MODEL_EMPTY,
+        /** One field of a model default: {@code {0}} its name, {@code {1}} its literal. */
+        MODEL_FIELD,
+        /** An array: {@code {0}} the joined elements. */
+        LIST,
+        /** A {@code uniqueItems} array: {@code {0}} the joined elements. */
+        SET,
+        /** A map: {@code {0}} the joined entries. */
+        MAP,
+        /** One entry of a map: {@code {0}} its key literal, {@code {1}} its value literal. */
+        MAP_ENTRY,
+        /** A decimal element of a container: {@code {0}} its exact text. */
+        DECIMAL_ELEMENT
+    }
+
+    /** How the text of a string literal is escaped. */
+    public enum StringEscape {
+        /** A backslash and the quote are escaped. */
+        BACKSLASH,
+        /** As {@code BACKSLASH}, plus line terminators and tabs (ECMAScript, a literal on one line). */
+        ECMASCRIPT
+    }
+
     /** One presence cell: the type pattern, an optional marker printed after the name, and the rule. */
     public static final class FieldCell {
         private final String type;
@@ -132,6 +172,9 @@ public final class ModelDescriptor {
     private final Map<Presence, FieldCell> fieldCells;
     private final Map<Presence, String> ifNilableContainer;
     private final Map<Literal.Kind, String> literals;
+    private final Map<DefaultForm, String> defaults;
+    private final String dateTimeWire;
+    private final StringEscape stringEscape;
     private final String dir;
     private final String file;
     private final Map<String, String> importFor;
@@ -165,6 +208,9 @@ public final class ModelDescriptor {
         this.fieldCells = Collections.unmodifiableMap(new EnumMap<>(b.fieldCells));
         this.ifNilableContainer = Collections.unmodifiableMap(new EnumMap<>(b.ifNilableContainer));
         this.literals = Collections.unmodifiableMap(new EnumMap<>(b.literals));
+        this.defaults = Collections.unmodifiableMap(new EnumMap<>(b.defaults));
+        this.dateTimeWire = b.dateTimeWire;
+        this.stringEscape = b.stringEscape;
         this.dir = b.dir;
         this.file = b.file;
         this.importFor = Collections.unmodifiableMap(new HashMap<>(b.importFor));
@@ -286,6 +332,25 @@ public final class ModelDescriptor {
         return literals.get(kind);
     }
 
+    /** The pattern of a composite default form, or null when the language writes no such default. */
+    @Nullable
+    public String defaultPattern(DefaultForm form) {
+        return defaults.get(form);
+    }
+
+    /**
+     * The {@link java.time.format.DateTimeFormatter} pattern a date-time default is written in, or
+     * the empty string for the ISO-8601 text of {@link java.time.OffsetDateTime#toString()}.
+     */
+    public String dateTimeWire() {
+        return dateTimeWire;
+    }
+
+    /** How the text of a string literal is escaped. */
+    public StringEscape stringEscape() {
+        return stringEscape;
+    }
+
     /** The directory pattern of a model file. */
     public String dir() {
         return dir;
@@ -354,6 +419,9 @@ public final class ModelDescriptor {
         private final Map<Presence, FieldCell> fieldCells = new EnumMap<>(Presence.class);
         private final Map<Presence, String> ifNilableContainer = new EnumMap<>(Presence.class);
         private final Map<Literal.Kind, String> literals = new EnumMap<>(Literal.Kind.class);
+        private final Map<DefaultForm, String> defaults = new EnumMap<>(DefaultForm.class);
+        private String dateTimeWire = "";
+        private StringEscape stringEscape = StringEscape.BACKSLASH;
         private String dir = "";
         private String file = "{Name}";
         private final Map<String, String> importFor = new HashMap<>();
@@ -469,6 +537,24 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the pattern of one composite default form. */
+        public Builder defaultPattern(DefaultForm form, String pattern) {
+            defaults.put(form, pattern);
+            return this;
+        }
+
+        /** Declares the formatter pattern of a date-time default. */
+        public Builder dateTimeWire(String pattern) {
+            this.dateTimeWire = pattern;
+            return this;
+        }
+
+        /** Declares how the text of a string literal is escaped. */
+        public Builder stringEscape(StringEscape escape) {
+            this.stringEscape = escape;
+            return this;
+        }
+
         public Builder layout(String dir, String file) {
             this.dir = dir;
             this.file = file;
@@ -537,6 +623,9 @@ public final class ModelDescriptor {
             }
             for (Map.Entry<Literal.Kind, String> e : literals.entrySet()) {
                 requireHole(e.getValue(), "literal " + e.getKey());
+            }
+            for (Map.Entry<DefaultForm, String> e : defaults.entrySet()) {
+                requireHole(e.getValue(), "default " + e.getKey());
             }
             if (!file.contains("{Name}")) {
                 throw new IllegalStateException(language + ": file pattern must contain {Name}");

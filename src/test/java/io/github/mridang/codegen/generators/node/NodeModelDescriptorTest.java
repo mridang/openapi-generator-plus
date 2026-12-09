@@ -12,9 +12,11 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDef
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import io.github.mridang.codegen.generators.ModelDescriptorBridge;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.swagger.v3.oas.models.media.Schema;
@@ -200,6 +202,29 @@ class NodeModelDescriptorTest {
         assertEquals("Set", mapping.get("set"));
         assertEquals("{ [key: string]: unknown }", mapping.get("map"));
         assertEquals(27, mapping.size());
+    }
+
+    @Test
+    void compositeDefaultsAreTypeScriptExpressions() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = NodeModelDescriptor.DESCRIPTOR;
+        assertEquals("OrderStatusEnum.Placed", ModelDescriptorBridge.defaultOf(d, DefaultForm.ENUM_MEMBER,
+                "OrderStatusEnum", "Placed"));
+        assertEquals("new Pet({ name: 'x' })", ModelDescriptorBridge.defaultOf(d, DefaultForm.MODEL, "Pet", "name: 'x'"));
+        assertEquals("new Pet()", ModelDescriptorBridge.defaultOf(d, DefaultForm.MODEL_EMPTY, "Pet"));
+        assertEquals("[1, 2]", ModelDescriptorBridge.defaultOf(d, DefaultForm.LIST, "1, 2"));
+        assertEquals("new Set([1, 2])", ModelDescriptorBridge.defaultOf(d, DefaultForm.SET, "1, 2"));
+        assertEquals("{ a: 1 }", ModelDescriptorBridge.defaultOf(d, DefaultForm.MAP,
+                ModelDescriptorBridge.defaultOf(d, DefaultForm.MAP_ENTRY, "a", "1")));
+        assertEquals("new Shape(3)", ModelDescriptorBridge.defaultOf(d, DefaultForm.UNION, "Shape", "3"));
+        assertEquals("new Date('2024-01-02T03:04:05.000+00:00')", ModelDescriptorBridge.defaultOf(d,
+                DefaultForm.DATE_TIME, ModelDescriptorBridge.stringLiteral(d, "2024-01-02T03:04:05.000+00:00")));
+        assertEquals("uuuu-MM-dd'T'HH:mm:ss.SSSxxx", d.dateTimeWire());
+        assertEquals(null, ModelDescriptorBridge.defaultOf(d, DefaultForm.DECIMAL_ELEMENT, "1.5"));
+    }
+
+    @Test
+    void aStringLiteralIsSingleQuotedOnOneLine() {
+        assertEquals("'it\\'s\\n'", ModelDescriptorBridge.stringLiteral(NodeModelDescriptor.DESCRIPTOR, "it's\n"));
     }
 
     @Test

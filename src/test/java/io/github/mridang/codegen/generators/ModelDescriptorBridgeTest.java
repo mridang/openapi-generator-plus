@@ -68,4 +68,34 @@ class ModelDescriptorBridgeTest {
         assertEquals("Array<", ModelDescriptorBridge.prefixOf("Array<{0}>"));
         assertEquals("Set<string>", ModelDescriptorBridge.apply("Set<{0}>", "string"));
     }
+
+    @Test
+    void aStringLiteralEscapesTheBackslashAndTheQuoteOfItsPattern() {
+        assertEquals('"', ModelDescriptorBridge.quoteChar(JAVA));
+        assertEquals("\"a\\\\b\\\"c\nd\"", ModelDescriptorBridge.stringLiteral(JAVA, "a\\b\"c\nd"));
+    }
+
+    @Test
+    void anEcmascriptStringLiteralAlsoEscapesLineTerminatorsAndTabs() {
+        ModelDescriptor d = ModelFixtures.javaBuilder().literal(io.github.mridang.codegen.generators.model.Literal.Kind.STRING,
+                "'{0}'").stringEscape(ModelDescriptor.StringEscape.ECMASCRIPT).build();
+        assertEquals('\'', ModelDescriptorBridge.quoteChar(d));
+        assertEquals("'it\\'s\\n\\r\\t\\u2028\\u2029\"'",
+                ModelDescriptorBridge.stringLiteral(d, "it's\n\r\t\u2028\u2029\""));
+    }
+
+    @Test
+    void aDeclaredDefaultFormFillsItsPartsAndAnUndeclaredOneIsNull() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .defaultPattern(ModelDescriptor.DefaultForm.ENUM_MEMBER, "{0}.{1}").build();
+        assertEquals("Status.ACTIVE", ModelDescriptorBridge.defaultOf(d, ModelDescriptor.DefaultForm.ENUM_MEMBER,
+                "Status", "ACTIVE"));
+        assertEquals(null, ModelDescriptorBridge.defaultOf(d, ModelDescriptor.DefaultForm.UNION, "U", "1"));
+    }
+
+    @Test
+    void aPartIsNeverReadAsAHole() {
+        assertEquals("new A({1})", ModelDescriptorBridge.fill("new {0}({1})", "A", "{1}"));
+        assertEquals("{ a: 1 }", ModelDescriptorBridge.fill("{ {0} }", "a: 1"));
+    }
 }

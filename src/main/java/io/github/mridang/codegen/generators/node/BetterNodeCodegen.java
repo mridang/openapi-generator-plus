@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
+import io.github.mridang.codegen.generators.ModelDescriptorBridge;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
@@ -235,12 +236,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return name.isEmpty()
                 ? NamingConvention.CAMEL_CASE.apply("api")
                 : NamingConvention.CAMEL_CASE.apply(name);
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getEmptyEnumVarName() {
-        return "Empty";
     }
 
     /** {@inheritDoc} */
@@ -588,79 +583,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return Path.of(outputFolder, "src", "api").toString();
     }
 
-    /*
-     * Returns null for all schema types because TypeScript
-     * variables do not need explicit default value expressions
-     * in the generated model constructors.
-     */
-    /**
-     * Returns a quoted string literal for string enum schemas that
-     * have a declared OAS {@code default} (e.g. {@code 'placed'}).
-     * The quote character is the Node/TypeScript single-quote so
-     * the value is used as-is in the model template without further
-     * transformation. All other types return null.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
-        if (resolved.getDefault() == null) {
-            return null;
-        }
-        if (hasJsonNullDefault(resolved)) {
-            return "null";
-        }
-        final String dateDefault = toDateDefaultValue(resolved);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
-            return toContainerDefaultValue(resolved);
-        }
-        // String enum: emit the wire value; fixEnumDefaultValue rewrites it to
-        // the typed member (e.g. DefaultsModeEnum.Medium) afterwards.
-        if (ModelUtils.isStringSchema(resolved)
-                && resolved.getEnum() != null
-                && !resolved.getEnum().isEmpty()) {
-            return getQuoteChar() + resolved.getDefault().toString() + getQuoteChar();
-        }
-        // Plain (non-enum) string default → a TypeScript string literal.
-        if (ModelUtils.isStringSchema(resolved)) {
-            return toStringLiteral(resolved.getDefault().toString());
-        }
-        // Numeric/boolean defaults render verbatim as TypeScript literals.
-        if (ModelUtils.isBooleanSchema(resolved)
-                || ModelUtils.isIntegerSchema(resolved)
-                || ModelUtils.isNumberSchema(resolved)) {
-            return resolved.getDefault().toString();
-        }
-        return null;
-    }
-
-    /**
-     * Not rendered: Node's decimal.js Decimal class's decimal type has no literal of a bare number, so an element default
-     * would not compile (D225).
-     */
-    @Override
-    @Nullable
-    protected String formatDecimalDefault(final java.math.BigDecimal value) {
-        return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        return "new " + unionType + "(" + literal + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "." + member;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected boolean rendersInlineEnumDefaults() {
@@ -673,107 +595,13 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         return currentModelClassname() + items.datatypeWithEnum;
     }
 
-    /** A {@code date} is a plain string in this SDK, so its default is the text. */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return toStringLiteral(date.toString());
-    }
-
-    /**
-     * An int64 default is a bigint literal ({@code 10n}), an unformatted integer (kept a number)
-     * keeps the shared literal.
-     */
-    @Override
-    @Nullable
-    protected String formatScalarDefault(final Schema<?> resolved, final Object value) {
-        if (!ModelUtils.isLongSchema(resolved)
-                || NormalizeIntegerWidthRule.isUnformattedInteger(resolved)
-                || !(value instanceof Number)) {
-            return null;
-        }
-        try {
-            return new java.math.BigDecimal(String.valueOf(value)).toBigIntegerExact() + "n";
-        } catch (ArithmeticException e) {
-            return null;
-        }
-    }
-
-    /** A {@code Date} parsed from the RFC 3339 text. */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "new Date(" + toStringLiteral(wireDateTime(dateTime)) + ")";
-    }
-
-    /** The date-time as RFC 3339 text with milliseconds and a numeric offset. */
-    private static String wireDateTime(final java.time.OffsetDateTime dateTime) {
-        return dateTime.format(
-                java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"));
-    }
-
-    /** Builds the model through its constructor from the properties the default sets. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> entries = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            entries.add(field.varName + ": " + field.literal);
-        }
-        return entries.isEmpty()
-                ? "new " + modelType + "()"
-                : "new " + modelType + "({ " + String.join(", ", entries) + " })";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String literal = "[" + String.join(", ", elements) + "]";
-        return Boolean.TRUE.equals(schema.getUniqueItems()) ? "new Set(" + literal + ")" : literal;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + ": " + entry.getValue());
-        }
-        return "{ " + String.join(", ", pairs) + " }";
-    }
-
     /**
      * Renders {@code value} as a single-quoted TypeScript string literal
      * that evaluates to exactly that text: backslash, quote and line
      * terminators are escaped, everything else is kept verbatim.
      */
     static String toStringLiteral(String value) {
-        final StringBuilder out = new StringBuilder(value.length() + 2).append('\'');
-        for (int i = 0; i < value.length(); i++) {
-            final char c = value.charAt(i);
-            if (c == '\\') {
-                out.append("\\\\");
-            } else if (c == '\'') {
-                out.append("\\'");
-            } else if (c == '\n') {
-                out.append("\\n");
-            } else if (c == '\r') {
-                out.append("\\r");
-            } else if (c == '\t') {
-                out.append("\\t");
-            } else if (c == ' ') {
-                out.append("\\u2028");
-            } else if (c == ' ') {
-                out.append("\\u2029");
-            } else {
-                out.append(c);
-            }
-        }
-        return out.append('\'').toString();
+        return ModelDescriptorBridge.stringLiteral(NodeModelDescriptor.DESCRIPTOR, value);
     }
 
     /**
@@ -897,12 +725,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
 
     /** {@inheritDoc} */
     @Override
-    protected char getQuoteChar() {
-        return '\'';
-    }
-
-    /** {@inheritDoc} */
-    @Override
     public String toEnumVarName(String value, String datatype) {
         final String mapped = enumNameMapping.get(value);
         if (mapped != null) {
@@ -926,47 +748,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         value.codePoints()
                 .forEach(cp -> hex.append('_').append(String.format(java.util.Locale.ROOT, "%04X", cp)));
         return hex.toString();
-    }
-
-    /**
-     * For TypeScript, an enum-typed property's default value must be the
-     * enum member reference (e.g. {@code OrderStatusEnum.Placed}), not the
-     * raw string literal, because a string literal is not assignable to a
-     * string enum without an explicit cast.
-     *
-     * <p>This overrides the base class behaviour, which emits a quoted
-     * string literal suitable for most languages but invalid in TypeScript
-     * strict mode when the property has been retyped to a generated
-     * {@code enum}.
-     */
-    @Override
-    protected void fixEnumDefaultValue(
-            org.openapitools.codegen.CodegenProperty prop,
-            org.openapitools.codegen.CodegenModel model) {
-        if (prop.vendorExtensions.get("enumDefaultMember") instanceof String) {
-            // A non-string enum's member is already matched by value (AbstractBetterCodegen).
-            prop.defaultValue = model.classname + prop.enumName + "."
-                    + prop.vendorExtensions.get("enumDefaultMember");
-            return;
-        }
-        if (prop.defaultValue != null && prop.isEnum) {
-            String raw = prop.defaultValue;
-            // Base class may have already lowered the value to a quoted
-            // literal ('placed'); strip the quotes back off.
-            if (raw.length() >= 2
-                    && raw.charAt(0) == getQuoteChar()
-                    && raw.charAt(raw.length() - 1) == getQuoteChar()) {
-                raw = raw.substring(1, raw.length() - 1);
-            } else if (raw.contains(".")) {
-                raw = raw.substring(raw.lastIndexOf('.') + 1);
-            }
-            final String enumTypeName = model.classname + prop.enumName;
-            final String memberName =
-                    enumNameMapping.containsKey(raw)
-                            ? toEnumVarName(raw, prop.dataType)
-                            : enumMemberNameForWire(prop, raw, prop.dataType);
-            prop.defaultValue = enumTypeName + "." + memberName;
-        }
     }
 
     /**
@@ -2998,16 +2779,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
     @Override
     protected boolean demotesDiscriminatorFromRequiredVars() {
         return true;
-    }
-
-    /**
-     * Returns a single-quoted TypeScript string literal for the
-     * discriminator default value, matching the rest of the model
-     * template's string conventions.
-     */
-    @Override
-    protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "'" + mappingName + "'";
     }
 
     /**

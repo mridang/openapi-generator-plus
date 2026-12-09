@@ -4257,4 +4257,13 @@ class AbstractBetterCodegenTest {
     assertEquals("1.0", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(AbstractBetterCodegen.EnumValueKind.BOOLEAN, "true", false));
   }
+
+  @Test
+  void aNodeUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
+    final BetterNodeCodegen codegen = new BetterNodeCodegen();
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "new ReadingLevel(\"high\")", codegen.formatUnionDefault("ReadingLevel", 0, "string", "\"high\""));
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "new ReadingLevel(7)", codegen.formatUnionDefault("ReadingLevel", 1, "number", "7"));
+  }
 }

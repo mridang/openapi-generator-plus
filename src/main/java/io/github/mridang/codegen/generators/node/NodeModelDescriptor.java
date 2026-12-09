@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
@@ -12,6 +13,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.ObjectForm;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.StringEscape;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.UnionForm;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
@@ -88,6 +90,26 @@ public final class NodeModelDescriptor {
             .literal(Literal.Kind.INT64, "{0}n")
             .literal(Literal.Kind.FLOAT64, "{0}")
             .literal(Literal.Kind.DECIMAL, "new Decimal('{0}')")
+            // A string literal is single-quoted and kept on one line (line terminators escaped).
+            .stringEscape(StringEscape.ECMASCRIPT)
+            // A string enum's default names its member: a string is not assignable to the enum.
+            .defaultPattern(DefaultForm.ENUM_MEMBER, "{0}.{1}")
+            .defaultPattern(DefaultForm.UNION, "new {0}({1})")
+            // A date is a plain string; a date-time is a Date parsed from RFC 3339 text with
+            // milliseconds and a numeric offset.
+            .defaultPattern(DefaultForm.DATE, "{0}")
+            .defaultPattern(DefaultForm.DATE_TIME, "new Date({0})")
+            .dateTimeWire("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")
+            // A model default is built through its constructor from the fields it sets.
+            .defaultPattern(DefaultForm.MODEL, "new {0}({ {1} })")
+            .defaultPattern(DefaultForm.MODEL_EMPTY, "new {0}()")
+            .defaultPattern(DefaultForm.MODEL_FIELD, "{0}: {1}")
+            .defaultPattern(DefaultForm.LIST, "[{0}]")
+            .defaultPattern(DefaultForm.SET, "new Set([{0}])")
+            .defaultPattern(DefaultForm.MAP, "{ {0} }")
+            .defaultPattern(DefaultForm.MAP_ENTRY, "{0}: {1}")
+            // No DECIMAL_ELEMENT: decimal.js has no literal of a bare number, so a decimal element
+            // default would not compile (D225).
             .layout("src/models", "{Name}.ts")
             .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
             .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)

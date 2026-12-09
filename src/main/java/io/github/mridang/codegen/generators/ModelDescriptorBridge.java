@@ -1,6 +1,8 @@
 package io.github.mridang.codegen.generators;
 
+import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import java.util.Arrays;
 import java.util.Collections;
@@ -10,6 +12,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 /**
  * Reads a {@link ModelDescriptor} into the vocabulary of openapi-generator's model path (its type
@@ -116,5 +119,71 @@ public final class ModelDescriptorBridge {
     /** Spells a container pattern with its item. */
     public static String apply(String pattern, String item) {
         return pattern.replace(HOLE, item);
+    }
+
+    /** The quote a string literal opens with: the first character of the string literal pattern. */
+    public static char quoteChar(ModelDescriptor descriptor) {
+        String pattern = descriptor.literal(Literal.Kind.STRING);
+        if (pattern == null || pattern.startsWith(HOLE)) {
+            throw new IllegalStateException(descriptor.language() + ": no quoted string literal pattern");
+        }
+        return pattern.charAt(0);
+    }
+
+    /** A string literal of {@code text}, escaped by the descriptor's rule and quoted by its pattern. */
+    public static String stringLiteral(ModelDescriptor descriptor, String text) {
+        char quote = quoteChar(descriptor);
+        boolean ecmascript = descriptor.stringEscape() == ModelDescriptor.StringEscape.ECMASCRIPT;
+        StringBuilder out = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\\') {
+                out.append("\\\\");
+            } else if (c == quote) {
+                out.append('\\').append(c);
+            } else if (ecmascript && c == '\n') {
+                out.append("\\n");
+            } else if (ecmascript && c == '\r') {
+                out.append("\\r");
+            } else if (ecmascript && c == '\t') {
+                out.append("\\t");
+            } else if (ecmascript && c == '\u2028') {
+                out.append("\\u2028");
+            } else if (ecmascript && c == '\u2029') {
+                out.append("\\u2029");
+            } else {
+                out.append(c);
+            }
+        }
+        return fill(java.util.Objects.requireNonNull(descriptor.literal(Literal.Kind.STRING)), out.toString());
+    }
+
+    /**
+     * The default of a composite form with its parts, or null when the descriptor declares no
+     * pattern for the form (the language writes no such default).
+     */
+    @Nullable
+    public static String defaultOf(ModelDescriptor descriptor, DefaultForm form, String... parts) {
+        String pattern = descriptor.defaultPattern(form);
+        return pattern == null ? null : fill(pattern, parts);
+    }
+
+    /** Fills the holes {@code {0}}, {@code {1}}... of a pattern in one pass, so a part is never re-read. */
+    static String fill(String pattern, String... parts) {
+        StringBuilder out = new StringBuilder(pattern.length());
+        int i = 0;
+        while (i < pattern.length()) {
+            char c = pattern.charAt(i);
+            int close = pattern.indexOf('}', i);
+            if (c == '{' && close == i + 2 && Character.isDigit(pattern.charAt(i + 1))
+                    && pattern.charAt(i + 1) - '0' < parts.length) {
+                out.append(parts[pattern.charAt(i + 1) - '0']);
+                i = close + 1;
+            } else {
+                out.append(c);
+                i++;
+            }
+        }
+        return out.toString();
     }
 }

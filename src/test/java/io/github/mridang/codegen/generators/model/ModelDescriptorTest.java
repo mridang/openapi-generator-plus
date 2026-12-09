@@ -70,6 +70,19 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void aDefaultPatternWithoutTheHoleIsRejected() {
+        assertRejected(javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.LIST, "[]"),
+                "default LIST pattern must contain {0}");
+    }
+
+    @Test
+    void defaultsAreUndeclaredAndStringsEscapeOnlyTheBackslashAndQuoteUnlessDeclared() {
+        assertEquals(null, java().defaultPattern(ModelDescriptor.DefaultForm.UNION));
+        assertEquals(ModelDescriptor.StringEscape.BACKSLASH, java().stringEscape());
+        assertEquals("", java().dateTimeWire());
+    }
+
+    @Test
     void aFormatWithoutTextIsRejected() {
         assertRejected(javaBuilder().format("email", ""), "format email is missing");
     }
