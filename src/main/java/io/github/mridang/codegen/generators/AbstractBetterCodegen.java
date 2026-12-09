@@ -7719,6 +7719,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected String unionVariantBaseName(final CodegenProperty variant) {
         final String type = variant.dataType == null ? "" : variant.dataType;
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT) {
+            return descriptor.variantBaseName(type);
+        }
         final StringBuilder name = new StringBuilder();
         boolean startOfWord = true;
         for (int i = 0; i < type.length(); i++) {

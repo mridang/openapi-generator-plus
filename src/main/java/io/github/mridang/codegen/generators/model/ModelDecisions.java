@@ -18,6 +18,9 @@ import java.util.Set;
  */
 public final class ModelDecisions {
 
+    /** The base name of a variant whose type text has no letter or digit, as the codegen names it. */
+    private static final String EMPTY_VARIANT = "Value";
+
     private final Map<ModelId, String> typeNames;
     private final Map<ModelId, String> fileNames;
     private final Map<ModelId, List<String>> fieldNames;
@@ -63,6 +66,7 @@ public final class ModelDecisions {
             fileNames.put(id, resolvedFiles.get(id.key()));
         }
 
+        TypePrinter printer = new TypePrinter(graph, typeNames, descriptor);
         Map<ModelId, List<String>> fieldNames = new HashMap<>();
         Map<ModelId, List<String>> memberNames = new HashMap<>();
         Map<ModelId, List<String>> variantNames = new HashMap<>();
@@ -89,8 +93,13 @@ public final class ModelDecisions {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
                 List<String> bases = new ArrayList<>(variants.size());
                 for (Model.Variant v : variants) {
-                    bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
-                            descriptor, id.key() + "." + v.wireName()));
+                    if (descriptor.variantNaming() == ModelDescriptor.VariantNaming.TYPE_TEXT) {
+                        String base = descriptor.variantBaseName(printer.text(v.type()));
+                        bases.add(base.isEmpty() ? EMPTY_VARIANT : base);
+                    } else {
+                        bases.add(NamePipeline.apply(v.wireName(), CasingKind.TYPE,
+                                descriptor, id.key() + "." + v.wireName()));
+                    }
                 }
                 variantNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
             }
@@ -248,6 +257,11 @@ public final class ModelDecisions {
             }
         }
         return false;
+    }
+
+    /** Every model's type name, by id. */
+    Map<ModelId, String> typeNames() {
+        return Collections.unmodifiableMap(typeNames);
     }
 
     /** Returns the type name of a model. */

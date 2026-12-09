@@ -145,4 +145,21 @@ class ModelDescriptorTest {
         assertEquals("@Ctx Object", d.annotateTypeText(d.annotateTypeText("Object")));
         assertEquals("List<@Ctx LocalDate>", d.annotateTypeText(d.annotateTypeText("List<LocalDate>")));
     }
+
+    @Test
+    void aVariantNamedByItsTypeTextTakesOneCapitalisedWordPerRun() {
+        ModelDescriptor kotlin = javaBuilder()
+                .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "Of", true).build();
+        assertEquals("String", kotlin.variantBaseName("String"));
+        assertEquals("ListOfString", kotlin.variantBaseName("List<String>"));
+        assertEquals("MapOfStringAny", kotlin.variantBaseName("Map<String, Any>"));
+        assertEquals("ListOfListOfLong", kotlin.variantBaseName("List<List<Long>>"));
+        assertEquals("UUID", kotlin.variantBaseName("java.util.UUID"));
+        assertEquals("", kotlin.variantBaseName("[]"));
+        ModelDescriptor plain = javaBuilder()
+                .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "", false).build();
+        assertEquals("ListString", plain.variantBaseName("List<String>"));
+        assertEquals("JavaUtilUUID", plain.variantBaseName("java.util.UUID"));
+        assertEquals(ModelDescriptor.VariantNaming.WIRE_NAME, javaBuilder().build().variantNaming());
+    }
 }

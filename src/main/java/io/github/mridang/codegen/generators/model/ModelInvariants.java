@@ -73,6 +73,11 @@ public final class ModelInvariants {
     }
 
     private static void checkName(ModelId id, String name, String kind, ModelDescriptor d, List<String> out) {
+        checkName(id, name, kind, d, out, true);
+    }
+
+    private static void checkName(ModelId id, String name, String kind, ModelDescriptor d, List<String> out,
+            boolean declaresType) {
         if (name == null || name.isEmpty()) {
             out.add("I2 " + id + " has an empty " + kind + " name");
             return;
@@ -89,7 +94,7 @@ public final class ModelInvariants {
         if (name.length() > d.maxLength()) {
             out.add("I2 " + id + " has a " + kind + " name longer than " + d.maxLength() + ": " + name);
         }
-        if (d.shadowedBuiltins().containsKey(name)) {
+        if (declaresType && d.shadowedBuiltins().containsKey(name)) {
             out.add("I3 " + id + " uses the shadowed built-in " + name + " unqualified");
         }
     }
@@ -219,7 +224,9 @@ public final class ModelInvariants {
         for (int i = 0; i < u.variants().size(); i++) {
             Model.Variant v = u.variants().get(i);
             String name = decisions.variantName(u.id(), i);
-            checkName(u.id(), name, "variant", d, out);
+            // A variant named by its type text names an accessor, not a type, so it shadows nothing.
+            checkName(u.id(), name, "variant", d, out,
+                    d.variantNaming() == ModelDescriptor.VariantNaming.WIRE_NAME);
             if (!names.add(name)) {
                 out.add("I9 " + u.id() + " has two variants named " + name);
             }

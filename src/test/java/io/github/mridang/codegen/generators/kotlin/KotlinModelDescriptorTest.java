@@ -241,4 +241,24 @@ class KotlinModelDescriptorTest {
         assertEquals("List<@Contextual Duration>", fields.get(5).typeText());
         assertEquals("String", fields.get(6).typeText());
     }
+
+    /* The codegen names a variant from its type: a list is ListOfString, and two variants of one type
+     * are numbered from 2. The model generator reproduces it and a type name that shadows a built-in
+     * (String) is fine, since the name is an accessor's and not a type's. */
+    @Test
+    void unionVariantsAreNamedFromTheirKotlinTypeText() {
+        Map<String, Schema<?>> props = new LinkedHashMap<>();
+        props.put("a", string(null));
+        Map<String, Schema<?>> components = new LinkedHashMap<>();
+        components.put("Holder", object(props));
+        components.put("Choice", io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf(null,
+                string(null), array(string(null)), string(null), map(primitive("integer", "int32")),
+                ref("Holder")));
+        DecidedModel choice = SharedModelGenerator.generate(components, KOTLIN).models().get(ModelId.of("Choice"));
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (DecidedModel.Variant v : choice.variants()) {
+            names.add(v.name());
+        }
+        assertEquals(java.util.List.of("String", "ListOfString", "String2", "MapOfStringInt", "Holder"), names);
+    }
 }

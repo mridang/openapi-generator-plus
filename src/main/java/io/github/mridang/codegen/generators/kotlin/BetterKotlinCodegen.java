@@ -1425,23 +1425,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
         return result;
     }
 
-    /**
-     * The Kotlin spelling of a union variant's base name (F878, #299): the simple class name of
-     * the type, with {@code <} written as {@code Of} ({@code ListOfByteArray}). The shared walker
-     * numbers two variants that would share a name ({@code String}, {@code String2}).
-     */
-    @Override
-    protected String unionVariantBaseName(final CodegenProperty variant) {
-        final String simple = simpleVariantType(variant);
-        final StringBuilder name = new StringBuilder();
-        for (final String word : simple.replace("<", " Of ").split("[^A-Za-z0-9]+", -1)) {
-            if (!word.isEmpty()) {
-                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
-            }
-        }
-        return name.toString();
-    }
-
     private static String simpleVariantType(final CodegenProperty variant) {
         final String type = variant.dataType == null ? "Any" : variant.dataType;
         return type.indexOf('<') < 0 && type.indexOf('.') > 0

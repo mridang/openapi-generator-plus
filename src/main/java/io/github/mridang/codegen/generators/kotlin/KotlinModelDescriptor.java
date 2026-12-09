@@ -16,6 +16,7 @@ import io.github.mridang.codegen.generators.model.ModelDescriptor.Hashing;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.InlineEnumType;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.TypeAnnotationPlace;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.VariantNaming;
 import io.github.mridang.codegen.generators.model.Presence;
 import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import io.github.mridang.codegen.generators.model.TypeNode.Wire;
@@ -154,6 +155,7 @@ public final class KotlinModelDescriptor {
                 .fieldAnnotation(ScalarKind.DURATION, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_NUMBER, "@Contextual")
                 .inlineEnumType(InlineEnumType.RAW)
+                .variantNaming(VariantNaming.TYPE_TEXT, "Of", true)
                 .typeAnnotation("BigDecimal", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")
                 .typeAnnotation("OffsetDateTime", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")
                 .typeAnnotation("LocalDate", TypeAnnotationPlace.ELEMENT, "@Contextual {0}")

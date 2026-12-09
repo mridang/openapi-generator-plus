@@ -105,6 +105,14 @@ public final class ModelDescriptor {
         NONE
     }
 
+    /** Where the name of a union variant comes from. */
+    public enum VariantNaming {
+        /** The variant's wire name (its title or component key), or {@code Variant<n>}. */
+        WIRE_NAME,
+        /** The variant's printed type, one capitalised word per letter-or-digit run. */
+        TYPE_TEXT
+    }
+
     /** How a field type prints an enum declared inline (not a component). */
     public enum InlineEnumType {
         /** The enum's own model name. */
@@ -269,6 +277,9 @@ public final class ModelDescriptor {
     private final Map<String, String> fieldAnnotations;
     private final Map<String, String> typeAnnotations;
     private final InlineEnumType inlineEnumType;
+    private final VariantNaming variantNaming;
+    private final String variantGenericWord;
+    private final boolean variantSimpleName;
     private final Map<String, TypeAnnotationPlace> typeAnnotationPlaces;
     private final Map<String, String> stringEscapes;
     private final ObjectForm objectForm;
@@ -316,6 +327,9 @@ public final class ModelDescriptor {
         this.fieldAnnotations = Collections.unmodifiableMap(new HashMap<>(b.fieldAnnotations));
         this.typeAnnotations = Collections.unmodifiableMap(new HashMap<>(b.typeAnnotations));
         this.inlineEnumType = b.inlineEnumType;
+        this.variantNaming = b.variantNaming;
+        this.variantGenericWord = b.variantGenericWord;
+        this.variantSimpleName = b.variantSimpleName;
         this.typeAnnotationPlaces = Collections.unmodifiableMap(new HashMap<>(b.typeAnnotationPlaces));
         this.stringEscapes = Collections.unmodifiableMap(new LinkedHashMap<>(b.stringEscapes));
         this.objectForm = b.objectForm;
@@ -411,6 +425,33 @@ public final class ModelDescriptor {
     @Nullable
     public String fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
         return fieldAnnotations.get(kind + "/" + wire);
+    }
+
+    public VariantNaming variantNaming() {
+        return variantNaming;
+    }
+
+    /**
+     * The base name of a union variant named by its type text ({@link VariantNaming#TYPE_TEXT}),
+     * before a clash is numbered: a dotted type that is not generic keeps its last segment when the
+     * descriptor says so, each {@code <} becomes the descriptor's generic word ({@code Of} in
+     * {@code ListOfString}), and every run of letters and digits is a word with its first letter
+     * capitalised. Nothing is left for an empty or symbol-only type.
+     *
+     * @param typeText the printed type of the variant
+     * @return the base name, possibly empty
+     */
+    public String variantBaseName(String typeText) {
+        String simple = variantSimpleName && typeText.indexOf('<') < 0 && typeText.indexOf('.') > 0
+                ? typeText.substring(typeText.lastIndexOf('.') + 1) : typeText;
+        String spaced = variantGenericWord.isEmpty() ? simple : simple.replace("<", " " + variantGenericWord + " ");
+        StringBuilder name = new StringBuilder();
+        for (String word : spaced.split("[^A-Za-z0-9]+", -1)) {
+            if (!word.isEmpty()) {
+                name.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            }
+        }
+        return name.toString();
     }
 
     /** How a field type prints an enum declared inline. */
@@ -651,6 +692,9 @@ public final class ModelDescriptor {
         private final Map<String, String> fieldAnnotations = new HashMap<>();
         private final Map<String, String> typeAnnotations = new HashMap<>();
         private InlineEnumType inlineEnumType = InlineEnumType.MODEL;
+        private VariantNaming variantNaming = VariantNaming.WIRE_NAME;
+        private String variantGenericWord = "";
+        private boolean variantSimpleName;
         private final Map<String, TypeAnnotationPlace> typeAnnotationPlaces = new HashMap<>();
         private final Map<String, String> stringEscapes = new LinkedHashMap<>();
         private ObjectForm objectForm = ObjectForm.CLASS;
@@ -812,6 +856,17 @@ public final class ModelDescriptor {
         /** Declares the annotation line of a field whose type is a scalar of {@code kind} on {@code wire}. */
         public Builder fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire, String line) {
             fieldAnnotations.put(kind + "/" + wire, line);
+            return this;
+        }
+
+        /**
+         * Declares where union variant names come from; for {@link VariantNaming#TYPE_TEXT}, the word
+         * a {@code <} becomes and whether a dotted type keeps only its last segment.
+         */
+        public Builder variantNaming(VariantNaming naming, String genericWord, boolean simpleName) {
+            this.variantNaming = Objects.requireNonNull(naming, "naming");
+            this.variantGenericWord = Objects.requireNonNull(genericWord, "genericWord");
+            this.variantSimpleName = simpleName;
             return this;
         }
 
