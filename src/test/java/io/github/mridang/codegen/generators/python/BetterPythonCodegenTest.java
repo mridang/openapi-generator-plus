@@ -601,9 +601,12 @@ class BetterPythonCodegenTest {
     void aUuidDefaultIsQuoted(@TempDir Path tmp) throws IOException {
         final String model = pythonModel(
                 tmp,
-                "    Holder:\n      type: object\n      properties:\n"
-                        + "        id:\n          type: string\n          format: uuid\n"
-                        + "          default: 3f2504e0-4f89-11d3-9a0c-0305e82c3301\n",
+                "    Uid:\n      type: string\n      format: uuid\n"
+                        + "    Holder:\n      type: object\n      properties:\n"
+                        + "        id:\n          anyOf:\n"
+                        + "            - $ref: '#/components/schemas/Uid'\n"
+                        + "              default: 3f2504e0-4f89-11d3-9a0c-0305e82c3301\n"
+                        + "            - type: 'null'\n",
                 "holder.py");
         assertTrue(model.contains("default='3f2504e0-4f89-11d3-9a0c-0305e82c3301'"), model);
     }
