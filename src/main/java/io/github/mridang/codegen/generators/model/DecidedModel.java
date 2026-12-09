@@ -123,10 +123,12 @@ public final class DecidedModel {
         private final List<String> annotationLines;
         private final boolean redacted;
         private final boolean overridesBase;
+        private final boolean wrapType;
 
         Field(String name, String wireName, String typeText, String marker, @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
-                List<String> annotationLines, boolean redacted, boolean overridesBase) {
+                List<String> annotationLines, boolean redacted, boolean overridesBase, boolean wrapType) {
+            this.wrapType = wrapType;
             this.redacted = redacted;
             this.overridesBase = overridesBase;
             this.name = name;
@@ -144,6 +146,11 @@ public final class DecidedModel {
 
         public String name() {
             return name;
+        }
+
+        /** True when the printed type is long enough that the language writes it on its own line. */
+        public boolean wrapType() {
+            return wrapType;
         }
 
         public String wireName() {
@@ -277,12 +284,14 @@ public final class DecidedModel {
     private final List<Field> fields;
     private final List<Member> members;
     private final List<Variant> variants;
+    private final boolean inherited;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
             boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
-            List<Variant> variants) {
+            List<Variant> variants, boolean inherited) {
+        this.inherited = inherited;
         this.id = Objects.requireNonNull(id, "id");
         this.kind = kind;
         this.typeName = typeName;
@@ -332,9 +341,12 @@ public final class DecidedModel {
         return doc;
     }
 
-    /** True for an object with a discriminator and no parent: the base of a discriminated family. */
+    /**
+     * True for an object with a discriminator and no parent that another model inherits: the base of
+     * a discriminated family. A discriminated object nothing inherits is an ordinary object.
+     */
     public boolean discriminatedBase() {
-        return kind == Kind.OBJECT && discriminator != null && parent == null;
+        return kind == Kind.OBJECT && discriminator != null && parent == null && inherited;
     }
 
     /** The printed parent type, or null. */

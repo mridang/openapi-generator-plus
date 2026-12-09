@@ -1392,57 +1392,8 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
     @Override
     public ModelsMap postProcessModels(ModelsMap objs) {
         final ModelsMap result = super.postProcessModels(objs);
-        for (final ModelMap modelMap : result.getModels()) {
-            final CodegenModel model = modelMap.getModel();
-            /* A declared type longer than a line allows (a List of a long model name) is written on its own
-             * line after the colon, so the declaration never runs past the 140-column limit. */
-            for (final List<CodegenProperty> props : List.of(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
-                for (final CodegenProperty prop : props) {
-                    if (prop.vendorExtensions == null) {
-                        prop.vendorExtensions = new java.util.HashMap<>();
-                    }
-                    prop.vendorExtensions.put("wrapType", prop.dataType != null && prop.dataType.length() > 100);
-                }
-            }
-        }
         dropSamePackageImports(result);
         return result;
-    }
-
-    /**
-     * Marks each variant whose one-line {@code as<Variant>} accessor would pass the line limit
-     * ({@code accessorWraps}), from the name the shared walker gave it. ktlint cannot wrap a
-     * signature, so such an accessor is written with its return type on its own line.
-     */
-    private static void markAccessorWraps(final CodegenModel model) {
-        if (model.getComposedSchemas() == null) {
-            return;
-        }
-        for (final List<CodegenProperty> variants :
-                List.of(
-                        model.getComposedSchemas().getOneOf() == null
-                                ? List.<CodegenProperty>of()
-                                : model.getComposedSchemas().getOneOf(),
-                        model.getComposedSchemas().getAnyOf() == null
-                                ? List.<CodegenProperty>of()
-                                : model.getComposedSchemas().getAnyOf())) {
-            for (final CodegenProperty variant : variants) {
-                final String unique = String.valueOf(variant.vendorExtensions.get("variantName"));
-                final String type = variant.dataType == null ? "Any" : variant.dataType;
-                variant.vendorExtensions.put(
-                        "accessorWraps",
-                        oneLineAccessorLength(unique, type) > KTLINT_MAX_LINE_LENGTH);
-            }
-        }
-    }
-
-    /**
-     * The length of the one-line {@code as<Variant>} accessor at class-member depth, which is
-     * {@code    fun as<Name>(): <Type>? = actualInstance as? <Type>} up to its {@code =}. ktlint cannot
-     * wrap a signature, so an accessor past the limit is written with its return type on its own line.
-     */
-    static int oneLineAccessorLength(final String name, final String type) {
-        return "    fun as".length() + name.length() + "(): ".length() + type.length() + "? =".length();
     }
 
     /**
@@ -1720,71 +1671,6 @@ public class BetterKotlinCodegen extends AbstractBetterCodegen {
             }
         }
         return super.postProcessSupportingFileData(objs);
-    }
-
-    /**
-     * Lists every field of a subtype in its own constructor.
-     *
-     * <p>The shared model generator decides the inheritance ({@code decided.parent},
-     * {@code decided.discriminatedBase}, {@code decided.overridesBase}): a discriminated base is
-     * emitted as a {@code sealed interface} whose serializer picks the subtype by the discriminator
-     * value, and a subtype of such a base keeps its parent. What stays here is the property list: a
-     * subtype with a parent takes {@code allVars} as its constructor fields, because the template
-     * iterates the codegen's properties and the base fields are not among a subtype's own.
-     *
-     * @param objs every model, by schema name
-     * @return the processed models
-     */
-    @Override
-    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
-        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                markAccessorWraps(modelMap.getModel());
-            }
-        }
-        for (final ModelsMap models : result.values()) {
-            for (final ModelMap modelMap : models.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                final Object decided = model.vendorExtensions.get("decided");
-                if (!(decided instanceof DecidedModel) || ((DecidedModel) decided).parent() == null) {
-                    continue;
-                }
-                final List<CodegenProperty> flattened = new ArrayList<>(model.allVars);
-                for (final CodegenProperty prop : flattened) {
-                    postProcessModelProperty(model, prop);
-                }
-                model.vars = flattened;
-            }
-        }
-        for (final ModelsMap models : result.values()) {
-            for (final ModelMap modelMap : models.getModels()) {
-                markWrittenEquality(modelMap);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Sets {@code hasContentEqualsField} on a model that needs the written {@code equals},
-     * {@code hashCode} and {@code toString}: a field whose decided equality is not the data class's
-     * own (the shared generator decides it from the field's type), a password the {@code toString}
-     * redacts, or an additionalProperties bucket, which is a {@code @Transient} body property the
-     * synthesized equality leaves out.
-     *
-     * @param modelMap the model to mark
-     */
-    private static void markWrittenEquality(final ModelMap modelMap) {
-        final CodegenModel model = modelMap.getModel();
-        boolean written = model.isAdditionalPropertiesTrue;
-        for (final CodegenProperty prop : model.vars) {
-            final Object decided = prop.vendorExtensions.get("decided");
-            written |= prop.isPassword
-                    || (decided instanceof DecidedModel.Field && ((DecidedModel.Field) decided).equality().custom());
-        }
-        if (written) {
-            modelMap.put("hasContentEqualsField", true);
-        }
     }
 
     /**

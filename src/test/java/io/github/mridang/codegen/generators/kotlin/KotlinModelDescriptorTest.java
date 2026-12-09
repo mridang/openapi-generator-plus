@@ -190,7 +190,8 @@ class KotlinModelDescriptorTest {
     }
 
     /* kotlinx.serialization reaches java.time, Uuid, URI and BigDecimal through the contextual
-     * serializer, so such a field carries @Contextual; a decimal written as a string has its own. */
+     * serializer, so such a field carries @Contextual; a decimal written as a string has its own
+     * serializer, and a placeholder in the descriptor's line is filled from the generation context. */
     @Test
     void scalarsWithoutABuiltInSerializerAreContextual() {
         Map<String, Schema<?>> props = new LinkedHashMap<>();
@@ -207,7 +208,8 @@ class KotlinModelDescriptorTest {
         assertEquals(java.util.List.of("@Contextual"), fields.get(0).annotationLines());
         assertEquals(java.util.List.of("@Contextual"), fields.get(1).annotationLines());
         assertEquals(java.util.List.of("@Contextual"), fields.get(2).annotationLines());
-        assertTrue(fields.get(3).annotationLines().isEmpty());
+        assertEquals(java.util.List.of("@Serializable(with = {invokerPackage}.StringDecimalSerializer::class)"),
+                fields.get(3).annotationLines());
         assertTrue(fields.get(4).annotationLines().isEmpty());
         assertTrue(fields.get(5).annotationLines().isEmpty());
     }

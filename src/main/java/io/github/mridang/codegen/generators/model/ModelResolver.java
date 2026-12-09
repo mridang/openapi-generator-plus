@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import org.openapitools.codegen.utils.ModelUtils;
 
 /**
  * Reads every component schema once and builds the immutable {@link ModelGraph}. A component is a
@@ -77,11 +78,12 @@ public final class ModelResolver {
 
     /**
      * A schema that adds nothing of its own to a union it wraps in an {@code allOf} (no properties, one
-     * referenced union): the union it is, with the wrapper's discriminator and description, or null.
+     * referenced union and no discriminator of its own): the union it is, with the wrapper's description, or null.
      */
     @Nullable
     private Schema<?> unionThroughAllOf(Schema<?> s) {
-        if (!nonEmpty(s.getAllOf()) || (s.getProperties() != null && !s.getProperties().isEmpty())) {
+        if (!nonEmpty(s.getAllOf()) || s.getDiscriminator() != null
+                || (s.getProperties() != null && !s.getProperties().isEmpty())) {
             return null;
         }
         for (Schema member : s.getAllOf()) {
@@ -235,6 +237,13 @@ public final class ModelResolver {
         if (ref != null && visited.add(ref) && components.containsKey(ref)) {
             collectProperties(components.get(ref), props, required, visited, depth + 1);
         }
+        // A model that inherits a union takes the properties of its variants, as the codegen merges them.
+        List<Schema> alternatives = nonEmpty(s.getOneOf()) ? s.getOneOf() : s.getAnyOf();
+        if (depth > 0 && nonEmpty(alternatives)) {
+            for (Schema alternative : alternatives) {
+                collectUnionVariantProperties(alternative, props, required, visited, depth + 1);
+            }
+        }
         if (nonEmpty(s.getAllOf())) {
             for (Schema member : s.getAllOf()) {
                 collectProperties(member, props, required, visited, depth + 1);
@@ -252,13 +261,39 @@ public final class ModelResolver {
         }
     }
 
+    private void collectUnionVariantProperties(Schema<?> variant, Map<String, Schema<?>> props,
+            Set<String> required, Set<String> visited, int depth) {
+        Map<String, Schema<?>> own = new LinkedHashMap<>();
+        collectProperties(variant, own, required, new HashSet<String>(visited), depth);
+        for (Map.Entry<String, Schema<?>> e : own.entrySet()) {
+            props.put(e.getKey(), e.getValue());
+        }
+    }
+
     private Model.Field field(ModelId owner, String name, Schema<?> ps, boolean required) {
         TypeNode type = resolveType(owner, name, ps, 0);
-        boolean nullable = Boolean.TRUE.equals(ps.getNullable());
+        boolean nullable = isNullable(ps);
         Literal def = defaultOf(owner, name, ps);
         return new Model.Field(name, type, Presence.of(required, nullable), def,
                 Boolean.TRUE.equals(ps.getReadOnly()), Boolean.TRUE.equals(ps.getWriteOnly()),
                 ps.getDescription(), "password".equals(ps.getFormat()));
+    }
+
+    /**
+     * True when a null is a legal value of the schema: it is declared nullable, its type list holds
+     * {@code null}, it is a {@code oneOf} or {@code anyOf} with a {@code null} member, or it has no type
+     * at all (any value, null included). A reference
+     * is nullable when the schema it points to is.
+     */
+    private boolean isNullable(Schema<?> s) {
+        if (Boolean.TRUE.equals(s.getNullable()) || ModelUtils.isNullable(s) || ModelUtils.isAnyType(s)) {
+            return true;
+        }
+        if (s.get$ref() != null) {
+            Schema<?> target = followRefs(s);
+            return target != null && (Boolean.TRUE.equals(target.getNullable()) || ModelUtils.isNullable(target));
+        }
+        return false;
     }
 
     @Nullable
@@ -386,6 +421,12 @@ public final class ModelResolver {
         }
         if ("uuid".equals(format)) {
             return TypeNode.ScalarKind.UUID;
+        }
+        if ("ipv4".equals(format)) {
+            return TypeNode.ScalarKind.IPV4;
+        }
+        if ("ipv6".equals(format)) {
+            return TypeNode.ScalarKind.IPV6;
         }
         if ("uri".equals(format) || "url".equals(format)) {
             return TypeNode.ScalarKind.URI;

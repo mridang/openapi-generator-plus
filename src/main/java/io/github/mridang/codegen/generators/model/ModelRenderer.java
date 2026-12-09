@@ -29,8 +29,11 @@ public final class ModelRenderer {
     private final ModelDecisions decisions;
     private final ModelDescriptor descriptor;
     private final TypePrinter printer;
+    private final Map<String, String> context;
 
-    private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor) {
+    private ModelRenderer(ModelGraph graph, ModelDecisions decisions, ModelDescriptor descriptor,
+            Map<String, String> context) {
+        this.context = context;
         this.graph = graph;
         this.decisions = decisions;
         this.descriptor = descriptor;
@@ -40,7 +43,16 @@ public final class ModelRenderer {
     /** Renders every model of {@code graph}, in canonical id order. */
     public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
             ModelDescriptor descriptor) {
-        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor);
+        return render(graph, decisions, descriptor, Collections.<String, String>emptyMap());
+    }
+
+    /**
+     * Renders every model of {@code graph}. A name in braces in a descriptor annotation line, such as
+     * {@code {invokerPackage}}, is replaced by its value in {@code context}.
+     */
+    public static Map<ModelId, DecidedModel> render(ModelGraph graph, ModelDecisions decisions,
+            ModelDescriptor descriptor, Map<String, String> context) {
+        ModelRenderer r = new ModelRenderer(graph, decisions, descriptor, context);
         Map<ModelId, DecidedModel> out = new LinkedHashMap<>();
         for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
             out.put(e.getKey(), r.model(e.getKey(), e.getValue()));
@@ -104,7 +116,20 @@ public final class ModelRenderer {
         String fileName = decisions.fileName(id);
         return new DecidedModel(id, kind, decisions.typeName(id), fileName, path(fileName), form, m.doc(),
                 parent, discriminator, additional, defaultText, decisions.equatable(id),
-                decisions.hashable(id), imports(printed), fields, members, variants);
+                decisions.hashable(id), imports(printed), fields, members, variants, isInherited(id));
+    }
+
+    /** True when some object of the graph has {@code id} as its parent. */
+    private boolean isInherited(ModelId id) {
+        for (Model other : graph.models().values()) {
+            if (other instanceof ObjectModel) {
+                ModelId parent = ((ObjectModel) other).parent();
+                if (parent != null && parent.equals(id)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** The wire names of the fields the parent of {@code o} declares, inline enums left out. */
@@ -139,19 +164,27 @@ public final class ModelRenderer {
         return new DecidedModel.Field(name, f.wireName(), type,
                 cell.marker(), def, decisions.boxed(owner, index), f.readOnly(), f.writeOnly(), f.doc(),
                 equality(name, f), annotationLines(f.type()), f.secret() && descriptor.redactsSecrets(),
-                inherited.contains(f.wireName()));
+                inherited.contains(f.wireName()),
+                descriptor.typeWrapLength() > 0 && fieldTypeText(f.type()).length() > descriptor.typeWrapLength());
     }
 
     /** The descriptor's annotation of a field whose type is a scalar, as the field's annotation lines. */
     private List<String> annotationLines(TypeNode type) {
+        String line = null;
         if (type instanceof TypeNode.Scalar) {
             TypeNode.Scalar s = (TypeNode.Scalar) type;
-            String line = descriptor.fieldAnnotation(s.kind(), s.wire());
-            if (line != null) {
-                return Collections.singletonList(line);
-            }
+            line = descriptor.fieldAnnotation(s.kind(), s.wire());
+        } else if (type instanceof TypeNode.ListOf && !((TypeNode.ListOf) type).unique()
+                && ((TypeNode.ListOf) type).item() instanceof TypeNode.Scalar) {
+            line = descriptor.listAnnotation(((TypeNode.Scalar) ((TypeNode.ListOf) type).item()).kind());
         }
-        return Collections.emptyList();
+        if (line == null) {
+            return Collections.emptyList();
+        }
+        for (Map.Entry<String, String> e : context.entrySet()) {
+            line = line.replace("{" + e.getKey() + "}", e.getValue());
+        }
+        return Collections.singletonList(line);
     }
 
     /**

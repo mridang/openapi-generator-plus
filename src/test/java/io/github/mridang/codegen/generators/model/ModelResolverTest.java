@@ -416,12 +416,36 @@ class ModelResolverTest {
         c.put("Choice", oneOf(null, ref("Pet"), string(null)));
         Schema<?> wrapper = new Schema<>();
         wrapper.setAllOf(Arrays.asList(ref("Choice")));
-        wrapper.setDiscriminator(new Discriminator().propertyName("type"));
         c.put("Wrapper", wrapper);
         ModelGraph g = ModelResolver.resolve(c);
         UnionModel u = assertInstanceOf(UnionModel.class, g.models().get(ModelId.of("Wrapper")));
         assertEquals(2, u.variants().size());
-        assertEquals("type", u.discriminator());
+    }
+
+    @Test
+    void aDiscriminatedAllOfOverAUnionIsAnObjectWithTheVariantProperties() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> alpha = object(props("a", string(null)), "a");
+        Schema<?> beta = object(props("b", string(null)));
+        c.put("Alpha", alpha);
+        c.put("Beta", beta);
+        c.put("Choice", oneOf(null, ref("Alpha"), ref("Beta")));
+        Schema<?> wrapper = new Schema<>();
+        wrapper.setAllOf(Arrays.asList(ref("Choice")));
+        wrapper.setDiscriminator(new Discriminator().propertyName("type"));
+        c.put("Wrapper", wrapper);
+        ObjectModel w = objectAt(ModelResolver.resolve(c), "Wrapper");
+        assertEquals(Presence.REQUIRED, field(w, "a").presence());
+        assertEquals(Presence.OPTIONAL, field(w, "b").presence());
+    }
+
+    @Test
+    void aSchemaWithNoTypeAcceptsNull() {
+        Map<String, Schema<?>> c = components();
+        c.put("Holder", object(props("any", new Schema<>(), "s", string(null)), "any", "s"));
+        ObjectModel holder = objectAt(ModelResolver.resolve(c), "Holder");
+        assertEquals(Presence.REQUIRED_NULLABLE, field(holder, "any").presence());
+        assertEquals(Presence.REQUIRED, field(holder, "s").presence());
     }
 
     @Test
@@ -431,5 +455,28 @@ class ModelResolverTest {
         ObjectModel login = objectAt(ModelResolver.resolve(c), "Login");
         assertTrue(field(login, "pass").secret());
         assertFalse(field(login, "user").secret());
+    }
+
+    @Test
+    void aReferenceToANullableSchemaIsNullable() {
+        Map<String, Schema<?>> c = components();
+        Schema<?> maybe = object(props("a", string(null)));
+        maybe.setNullable(true);
+        c.put("Maybe", maybe);
+        c.put("Holder", object(props("m", ref("Maybe"), "s", string(null)), "m", "s"));
+        ObjectModel holder = objectAt(ModelResolver.resolve(c), "Holder");
+        assertEquals(Presence.REQUIRED_NULLABLE, field(holder, "m").presence());
+        assertEquals(Presence.REQUIRED, field(holder, "s").presence());
+    }
+
+    @Test
+    void anIpFormatIsItsOwnKindAndFallsBackToAString() {
+        Map<String, Schema<?>> c = components();
+        c.put("Host", object(props("v4", string("ipv4"), "v6", string("ipv6"))));
+        ObjectModel host = objectAt(ModelResolver.resolve(c), "Host");
+        assertEquals(TypeNode.ScalarKind.IPV4, ((TypeNode.Scalar) field(host, "v4").type()).kind());
+        assertEquals(TypeNode.ScalarKind.IPV6, ((TypeNode.Scalar) field(host, "v6").type()).kind());
+        assertEquals(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.IPV4.fallback());
+        assertEquals(TypeNode.ScalarKind.STRING, TypeNode.ScalarKind.IPV6.fallback());
     }
 }

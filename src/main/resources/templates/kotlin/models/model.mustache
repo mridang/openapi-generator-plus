@@ -810,8 +810,8 @@ sealed interface {{classname}} {
 {{^isEnum}}
 
   /** The `{{name}}` property. */
-  val {{name}}:{{#vendorExtensions.wrapType}}
-      {{{dataType}}}{{/vendorExtensions.wrapType}}{{^vendorExtensions.wrapType}} {{{dataType}}}{{/vendorExtensions.wrapType}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}
+  val {{name}}:{{#vendorExtensions.decided.wrapType}}
+      {{{vendorExtensions.decided.typeText}}}{{/vendorExtensions.decided.wrapType}}{{^vendorExtensions.decided.wrapType}} {{{vendorExtensions.decided.typeText}}}{{/vendorExtensions.decided.wrapType}}
 {{/isEnum}}
 {{/vars}}
 
@@ -963,28 +963,11 @@ data class {{classname}}(
   @Deprecated("This property is deprecated.")
   {{/deprecated}}
   @SerialName("{{{vendorExtensions.wireLiteral}}}")
-{{^isEnum}}{{!
-    Strict per-field serializers, keyed off the property's Kotlin type. The
-    OpenAPI integer flags overlap (an int32 sets both isInteger and isShort),
-    so the integer family is nested most-specific-first and Short/Byte only
-    fire when neither isLong nor isInteger is set, guaranteeing exactly one
-    @Serializable(with=...) per numeric/boolean property.
-}}{{#isLong}}  @Serializable(with = {{invokerPackage}}.StrictLongSerializer::class)
-{{/isLong}}{{^isLong}}{{#isInteger}}  @Serializable(with = {{invokerPackage}}.StrictIntSerializer::class)
-{{/isInteger}}{{^isInteger}}{{#isShort}}  @Serializable(with = {{invokerPackage}}.StrictShortSerializer::class)
-{{/isShort}}{{^isShort}}{{#isByte}}  @Serializable(with = {{invokerPackage}}.StrictByteSerializer::class)
-{{/isByte}}{{/isShort}}{{/isInteger}}{{/isLong}}{{#isFloat}}  @Serializable(with = {{invokerPackage}}.StrictFloatSerializer::class)
-{{/isFloat}}{{^isFloat}}{{#isDouble}}  @Serializable(with = {{invokerPackage}}.StrictDoubleSerializer::class)
-{{/isDouble}}{{/isFloat}}{{#isBoolean}}  @Serializable(with = {{invokerPackage}}.StrictBooleanSerializer::class)
-{{/isBoolean}}{{/isEnum}}{{#vendorExtensions.isDecimalString}}  @Serializable(with = {{invokerPackage}}.StringDecimalSerializer::class)
-{{/vendorExtensions.isDecimalString}}{{#vendorExtensions.isIpv4}}  @Serializable(with = {{invokerPackage}}.Ipv4StringSerializer::class)
-{{/vendorExtensions.isIpv4}}{{#vendorExtensions.isIpv6}}  @Serializable(with = {{invokerPackage}}.Ipv6StringSerializer::class)
-{{/vendorExtensions.isIpv6}}{{^uniqueItems}}{{^items.isNullable}}{{#vendorExtensions.isIpv4Items}}  @Serializable(with = {{invokerPackage}}.Ipv4StringListSerializer::class)
-{{/vendorExtensions.isIpv4Items}}{{#vendorExtensions.isIpv6Items}}  @Serializable(with = {{invokerPackage}}.Ipv6StringListSerializer::class)
-{{/vendorExtensions.isIpv6Items}}{{/items.isNullable}}{{/uniqueItems}}{{#vendorExtensions.decided.annotationLines}}  {{{.}}}
-{{/vendorExtensions.decided.annotationLines}}{{^required}}{{#vendorExtensions.writesNull}}  @{{invokerPackage}}.WritesNull
-{{/vendorExtensions.writesNull}}{{/required}}  {{#vendorExtensions.decided.overridesBase}}override {{/vendorExtensions.decided.overridesBase}}val {{name}}:{{#isEnum}} {{{datatypeWithEnum}}}{{/isEnum}}{{^isEnum}}{{#vendorExtensions.wrapType}}
-        {{{dataType}}}{{/vendorExtensions.wrapType}}{{^vendorExtensions.wrapType}} {{{dataType}}}{{/vendorExtensions.wrapType}}{{/isEnum}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}{{^required}} = {{#isContainer}}{{#vendorExtensions.containerDefault}}{{{defaultValue}}}{{/vendorExtensions.containerDefault}}{{^vendorExtensions.containerDefault}}null{{/vendorExtensions.containerDefault}}{{/isContainer}}{{^isContainer}}{{#defaultValue}}{{{.}}}{{/defaultValue}}{{^defaultValue}}{{^vendorExtensions.siblingDefaultIsEnum}}null{{/vendorExtensions.siblingDefaultIsEnum}}{{#vendorExtensions.siblingDefaultIsEnum}}{{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isContainer}}{{/required}}{{#required}}{{^isContainer}}{{#defaultValue}} = {{{.}}}{{/defaultValue}}{{^defaultValue}}{{#vendorExtensions.siblingDefaultIsEnum}} = {{{vendorExtensions.siblingDefaultEnumType}}}.{{{vendorExtensions.siblingDefaultEnumVar}}}{{/vendorExtensions.siblingDefaultIsEnum}}{{/defaultValue}}{{/isContainer}}{{/required}},
+{{#vendorExtensions.annotations}}
+  {{{.}}}
+{{/vendorExtensions.annotations}}
+  {{#vendorExtensions.decided.overridesBase}}override {{/vendorExtensions.decided.overridesBase}}val {{name}}:{{#isEnum}} {{{datatypeWithEnum}}}{{^required}}?{{/required}}{{#required}}{{#isNullable}}?{{/isNullable}}{{/required}}{{/isEnum}}{{^isEnum}}{{#vendorExtensions.decided.wrapType}}
+        {{{vendorExtensions.decided.typeText}}}{{/vendorExtensions.decided.wrapType}}{{^vendorExtensions.decided.wrapType}} {{{vendorExtensions.decided.typeText}}}{{/vendorExtensions.decided.wrapType}}{{/isEnum}}{{#vendorExtensions.initializer}} = {{{.}}}{{/vendorExtensions.initializer}},
 {{/vars}}
 {{#isAdditionalPropertiesTrue}}
   {{! The overflow bucket is a constructor parameter so that copy() carries it and

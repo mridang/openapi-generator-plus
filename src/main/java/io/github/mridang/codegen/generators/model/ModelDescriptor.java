@@ -404,6 +404,14 @@ public final class ModelDescriptor {
     private final Map<TypeNode.ScalarKind, ContentEquality> contentEquality;
     private final Map<EqualityRole, String> equalityPatterns;
     private final Map<String, String> fieldAnnotations;
+    private final Map<TypeNode.ScalarKind, String> listAnnotations;
+    @Nullable
+    private final String nullWriteAnnotation;
+    private final int typeWrapLength;
+    private final boolean flattensInheritance;
+    @Nullable
+    private final String accessorLine;
+    private final int accessorLimit;
     private final Map<String, String> typeAnnotations;
     private final InlineEnumType inlineEnumType;
     private final boolean redactsSecrets;
@@ -512,6 +520,12 @@ public final class ModelDescriptor {
         this.contentEquality = Collections.unmodifiableMap(new EnumMap<>(b.contentEquality));
         this.equalityPatterns = Collections.unmodifiableMap(new EnumMap<>(b.equalityPatterns));
         this.fieldAnnotations = Collections.unmodifiableMap(new HashMap<>(b.fieldAnnotations));
+        this.listAnnotations = Collections.unmodifiableMap(new EnumMap<>(b.listAnnotations));
+        this.nullWriteAnnotation = b.nullWriteAnnotation;
+        this.typeWrapLength = b.typeWrapLength;
+        this.flattensInheritance = b.flattensInheritance;
+        this.accessorLine = b.accessorLine;
+        this.accessorLimit = b.accessorLimit;
         this.typeAnnotations = Collections.unmodifiableMap(new HashMap<>(b.typeAnnotations));
         this.inlineEnumType = b.inlineEnumType;
         this.redactsSecrets = b.redactsSecrets;
@@ -799,6 +813,40 @@ public final class ModelDescriptor {
     @Nullable
     public String fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire) {
         return fieldAnnotations.get(kind + "/" + wire);
+    }
+
+    /**
+     * The annotation line a field whose type is a list (not a set) of scalars of {@code kind} carries,
+     * or null when it carries none.
+     */
+    @Nullable
+    public String listAnnotation(TypeNode.ScalarKind kind) {
+        return listAnnotations.get(kind);
+    }
+
+    /**
+     * The annotation line of a nullable optional field whose schema has a default, which the language
+     * must write as an explicit null (D222), or null when the language needs none.
+     */
+    @Nullable
+    public String nullWriteAnnotation() {
+        return nullWriteAnnotation;
+    }
+
+    /** True when a subtype declares every field of its parent itself, so it prints the inherited ones too. */
+    public boolean flattensInheritance() {
+        return flattensInheritance;
+    }
+
+    /** The printed type length past which a field type is written on its own line, or 0 for never. */
+    public int typeWrapLength() {
+        return typeWrapLength;
+    }
+
+    /** Whether the one-line accessor of a union variant named {@code name} of type {@code type} is too long. */
+    public boolean accessorWraps(String name, String type) {
+        return accessorLine != null && accessorLimit > 0
+                && fill(accessorLine, name, type).length() > accessorLimit;
     }
 
     /** True when the string form of a model prints a secret field ({@code format: password}) as stars. */
@@ -1351,6 +1399,14 @@ public final class ModelDescriptor {
                 new EnumMap<>(TypeNode.ScalarKind.class);
         private final Map<EqualityRole, String> equalityPatterns = new EnumMap<>(EqualityRole.class);
         private final Map<String, String> fieldAnnotations = new HashMap<>();
+        private final Map<TypeNode.ScalarKind, String> listAnnotations = new EnumMap<>(TypeNode.ScalarKind.class);
+        @Nullable
+        private String nullWriteAnnotation;
+        private int typeWrapLength;
+        private boolean flattensInheritance;
+        @Nullable
+        private String accessorLine;
+        private int accessorLimit;
         private final Map<String, String> typeAnnotations = new HashMap<>();
         private InlineEnumType inlineEnumType = InlineEnumType.MODEL;
         private boolean redactsSecrets;
@@ -1728,6 +1784,40 @@ public final class ModelDescriptor {
         /** Declares the annotation line of a field whose type is a scalar of {@code kind} on {@code wire}. */
         public Builder fieldAnnotation(TypeNode.ScalarKind kind, TypeNode.Wire wire, String line) {
             fieldAnnotations.put(kind + "/" + wire, line);
+            return this;
+        }
+
+        /** Declares the annotation line of a field whose type is a list of scalars of {@code kind}. */
+        public Builder listAnnotation(TypeNode.ScalarKind kind, String line) {
+            listAnnotations.put(kind, line);
+            return this;
+        }
+
+        /** Declares the annotation line of a nullable optional field with a default, written as a null. */
+        public Builder nullWriteAnnotation(String line) {
+            this.nullWriteAnnotation = line;
+            return this;
+        }
+
+        /** Declares that a subtype prints the fields it inherits (a data class implements an interface). */
+        public Builder flattensInheritance(boolean flattens) {
+            this.flattensInheritance = flattens;
+            return this;
+        }
+
+        /** Declares that a field type longer than {@code length} printed characters goes on its own line. */
+        public Builder typeWrapLength(int length) {
+            this.typeWrapLength = length;
+            return this;
+        }
+
+        /**
+         * Declares the one-line accessor of a union variant ({@code {0}} is the variant name, {@code {1}}
+         * its type) and the longest line the language's formatter allows; a longer accessor wraps.
+         */
+        public Builder accessorLine(String line, int limit) {
+            this.accessorLine = line;
+            this.accessorLimit = limit;
             return this;
         }
 

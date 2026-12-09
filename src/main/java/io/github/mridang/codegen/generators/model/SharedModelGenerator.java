@@ -40,10 +40,22 @@ public final class SharedModelGenerator {
      * @throws IllegalStateException when an invariant is violated; the message names the model
      */
     public static Result generate(Map<String, Schema<?>> components, ModelDescriptor descriptor) {
+        return generate(components, descriptor, Collections.<String, String>emptyMap());
+    }
+
+    /**
+     * Generates the decided models of {@code components} for {@code descriptor}; a name in braces in a
+     * descriptor annotation line is replaced by its value in {@code context} (for example the invoker
+     * package).
+     *
+     * @throws IllegalStateException when an invariant is violated; the message names the model
+     */
+    public static Result generate(Map<String, Schema<?>> components, ModelDescriptor descriptor,
+            Map<String, String> context) {
         ModelGraph graph = ModelResolver.resolve(components);
         ModelDecisions decisions = ModelDecisions.decide(graph, descriptor);
         ModelInvariants.check(graph, decisions, descriptor);
-        Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor);
+        Map<ModelId, DecidedModel> models = ModelRenderer.render(graph, decisions, descriptor, context);
         return new Result(models, graph.diagnostics());
     }
 }

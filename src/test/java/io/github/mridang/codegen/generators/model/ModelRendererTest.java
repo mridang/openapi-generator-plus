@@ -262,6 +262,7 @@ class ModelRendererTest {
         assertEquals("Animal", d.parent());
         assertTrue(d.fields().get(0).overridesBase());
         assertFalse(d.fields().get(1).overridesBase());
+        assertFalse(render(graph(animal), java(), ModelId.of("Animal")).discriminatedBase());
     }
 
     @Test

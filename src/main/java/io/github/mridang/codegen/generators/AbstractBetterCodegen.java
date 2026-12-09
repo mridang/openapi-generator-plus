@@ -13608,7 +13608,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
             components.put(e.getKey(), e.getValue());
         }
-        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(components, descriptor).models();
+        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(
+                components, descriptor, Map.of("invokerPackage", String.valueOf(additionalProperties.get("invokerPackage")))).models();
         for (final ModelsMap modelsMap : models.values()) {
             for (final ModelMap modelMap : modelsMap.getModels()) {
                 final CodegenModel model = modelMap.getModel();
@@ -13793,7 +13794,138 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
+        final ModelDescriptor modelDescriptor = modelDescriptor();
+        if (modelDescriptor != null) {
+            flattenInheritedFields(result, modelDescriptor);
+            decidePropertyPresentation(result, modelDescriptor);
+            markWrittenEquality(result);
+        }
         return result;
+    }
+
+    /**
+     * Gives a subtype every field of its parent as its own, when the language prints a subtype that
+     * way ({@link ModelDescriptor#flattensInheritance}): a model whose decided view has a parent takes
+     * its {@code allVars} as {@code vars}, each processed again as a property of that model.
+     */
+    private void flattenInheritedFields(final Map<String, ModelsMap> models, final ModelDescriptor descriptor) {
+        if (!descriptor.flattensInheritance()) {
+            return;
+        }
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final Object decided = model.vendorExtensions.get("decided");
+                if (!(decided instanceof DecidedModel) || ((DecidedModel) decided).parent() == null
+                        || model.allVars == null) {
+                    continue;
+                }
+                final List<CodegenProperty> flattened = new ArrayList<>(model.allVars);
+                for (final CodegenProperty prop : flattened) {
+                    postProcessModelProperty(model, prop);
+                }
+                model.vars = flattened;
+            }
+        }
+    }
+
+    /**
+     * Decides, once per property, what a model template prints around its type: the annotation lines
+     * ({@code vendorExtensions.annotations}: the decided field's, then the null-write annotation of a
+     * nullable optional property with a default, D222), the initializer after the name
+     * ({@code vendorExtensions.initializer}: the schema default, a sibling enum default, or the null of
+     * an optional property; absent for a required one) and, on each union variant, whether its
+     * accessor wraps ({@code accessorWraps}). Each reads the language's descriptor, never the template.
+     */
+    private void decidePropertyPresentation(final Map<String, ModelsMap> models, final ModelDescriptor descriptor) {
+        final String declaredNull = descriptor.defaultForm(ModelDescriptor.DefaultForm.NULL);
+        final String nullText = declaredNull == null ? "null" : declaredNull;
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                for (final List<CodegenProperty> props :
+                        Arrays.asList(model.vars, model.allVars, model.requiredVars, model.optionalVars)) {
+                    if (props == null) {
+                        continue;
+                    }
+                    for (final CodegenProperty prop : props) {
+                        presentProperty(descriptor, nullText, prop);
+                    }
+                }
+                if (model.getComposedSchemas() != null) {
+                    for (final List<CodegenProperty> variants : Arrays.asList(
+                            model.getComposedSchemas().getOneOf(), model.getComposedSchemas().getAnyOf())) {
+                        if (variants == null) {
+                            continue;
+                        }
+                        for (final CodegenProperty variant : variants) {
+                            final String type = variant.dataType == null
+                                    ? descriptor.scalarText(TypeNode.ScalarKind.ANY) : variant.dataType;
+                            variant.vendorExtensions.put("accessorWraps", descriptor.accessorWraps(
+                                    String.valueOf(variant.vendorExtensions.get("variantName")), type));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private void presentProperty(
+            final ModelDescriptor descriptor, final String nullText, final CodegenProperty prop) {
+        final List<String> lines = new ArrayList<>();
+        final Object decided = prop.vendorExtensions.get("decided");
+        if (decided instanceof DecidedModel.Field) {
+            lines.addAll(((DecidedModel.Field) decided).annotationLines());
+        }
+        if (!prop.required && writesNull(prop) && descriptor.nullWriteAnnotation() != null) {
+            lines.add(descriptor.nullWriteAnnotation().replace("{invokerPackage}", String.valueOf(additionalProperties.get("invokerPackage"))));
+        }
+        prop.vendorExtensions.put("annotations", lines);
+        final boolean sibling = Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"));
+        final boolean has = prop.defaultValue != null && !prop.defaultValue.isEmpty();
+        String initializer = null;
+        if (prop.isContainer) {
+            if (!prop.required) {
+                initializer = Boolean.TRUE.equals(prop.vendorExtensions.get("containerDefault")) && has
+                        ? prop.defaultValue : nullText;
+            }
+        } else if (has) {
+            initializer = prop.defaultValue;
+        } else if (sibling) {
+            initializer = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
+                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumType")),
+                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumVar")));
+        } else if (!prop.required) {
+            initializer = nullText;
+        }
+        if (initializer == null) {
+            prop.vendorExtensions.remove("initializer");
+        } else {
+            prop.vendorExtensions.put("initializer", initializer);
+        }
+    }
+
+    /**
+     * Marks a model whose template writes {@code equals}, {@code hashCode} and the string form itself
+     * ({@code hasContentEqualsField}): a field whose decided equality is not the language's own, a
+     * secret the string form hides, or an additional-properties bucket the derived equality leaves out.
+     */
+    private static void markWrittenEquality(final Map<String, ModelsMap> models) {
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                boolean written = model.isAdditionalPropertiesTrue;
+                for (final CodegenProperty prop : model.vars) {
+                    final Object decided = prop.vendorExtensions.get("decided");
+                    written |= prop.isPassword
+                            || (decided instanceof DecidedModel.Field
+                                    && ((DecidedModel.Field) decided).equality().custom());
+                }
+                if (written) {
+                    modelMap.put("hasContentEqualsField", true);
+                }
+            }
+        }
     }
 
     // =========================================================================

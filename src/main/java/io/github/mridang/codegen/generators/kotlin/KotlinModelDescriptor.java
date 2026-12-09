@@ -120,6 +120,14 @@ public final class KotlinModelDescriptor {
                 .defaultForm(DefaultForm.EMPTY_LIST, "mutableListOf()")
                 .defaultForm(DefaultForm.EMPTY_SET, "mutableSetOf()")
                 .defaultForm(DefaultForm.EMPTY_MAP, "mutableMapOf()")
+                // A string literal escapes the backslash, the quote, the template sigil and the
+                // newline, carriage return and tab.
+                .stringEscape('\\', "\\\\")
+                .stringEscape('"', "\\\"")
+                .stringEscape('$', "\\$")
+                .stringEscape('\n', "\\n")
+                .stringEscape('\r', "\\r")
+                .stringEscape('\t', "\\t")
                 // Only a string and a long branch has a typed factory; {2} is the branch's type.
                 .defaultForm(DefaultForm.UNION, "{0}.from{2}({1})")
                 .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT64))
@@ -152,6 +160,38 @@ public final class KotlinModelDescriptor {
                 .fieldAnnotation(ScalarKind.TIME, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.DURATION, Wire.JSON_STRING, "@Contextual")
                 .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_NUMBER, "@Contextual")
+                // A number, a boolean and an address are read strictly: a string where a number is
+                // expected is refused rather than coerced. A decimal on a JSON string has its own serializer.
+                .fieldAnnotation(ScalarKind.INT64, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictLongSerializer::class)")
+                .fieldAnnotation(ScalarKind.INT32, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictIntSerializer::class)")
+                .fieldAnnotation(ScalarKind.INT16, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictShortSerializer::class)")
+                .fieldAnnotation(ScalarKind.FLOAT32, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictFloatSerializer::class)")
+                .fieldAnnotation(ScalarKind.FLOAT64, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictDoubleSerializer::class)")
+                .fieldAnnotation(ScalarKind.BOOL, Wire.JSON_NUMBER,
+                        "@Serializable(with = {invokerPackage}.StrictBooleanSerializer::class)")
+                .fieldAnnotation(ScalarKind.DECIMAL, Wire.JSON_STRING,
+                        "@Serializable(with = {invokerPackage}.StringDecimalSerializer::class)")
+                .fieldAnnotation(ScalarKind.IPV4, Wire.JSON_STRING,
+                        "@Serializable(with = {invokerPackage}.Ipv4StringSerializer::class)")
+                .fieldAnnotation(ScalarKind.IPV6, Wire.JSON_STRING,
+                        "@Serializable(with = {invokerPackage}.Ipv6StringSerializer::class)")
+                .listAnnotation(ScalarKind.IPV4,
+                        "@Serializable(with = {invokerPackage}.Ipv4StringListSerializer::class)")
+                .listAnnotation(ScalarKind.IPV6,
+                        "@Serializable(with = {invokerPackage}.Ipv6StringListSerializer::class)")
+                // A nullable optional property with a default writes its null, not an absent key (D222).
+                .nullWriteAnnotation("@{invokerPackage}.WritesNull")
+                // A field type past this length goes on its own line, and a variant accessor past the
+                // formatter's line limit has its return type on its own line (ktlint cannot wrap a signature).
+                .typeWrapLength(100)
+                // A subtype is a data class that implements the base interface and declares its fields.
+                .flattensInheritance(true)
+                .accessorLine("    fun as{0}(): {1}? =", 140)
                 .inlineEnumType(InlineEnumType.RAW)
                 .redactsSecrets(true)
                 .variantNaming(VariantNaming.TYPE_TEXT, "Of", true)
