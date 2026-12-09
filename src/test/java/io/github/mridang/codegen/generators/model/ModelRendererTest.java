@@ -89,6 +89,19 @@ class ModelRendererTest {
     }
 
     @Test
+    void memberLiteralEscapesTheBackslashControlCharactersAndItsQuote() {
+        EnumModel clock = new EnumModel(ModelId.of("Clock"), null, Arrays.asList(new Model.Member("o\"clock"),
+                new Model.Member("a\\b\n")), null);
+        ModelDescriptor escaping = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS).build();
+        DecidedModel d = render(graph(clock), escaping, ModelId.of("Clock"));
+        assertEquals("\"o\\\"clock\"", d.members().get(0).literal());
+        assertEquals("\"a\\\\b\\n\"", d.members().get(1).literal());
+        ModelDescriptor raw = io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder().build();
+        assertEquals("\"a\\\\b\n\"", render(graph(clock), raw, ModelId.of("Clock")).members().get(1).literal());
+    }
+
+    @Test
     void javaUnionPrintsVariantsWithTheirDiscriminatorValues() {
         ObjectModel dog = new ObjectModel(ModelId.of("Dog"), null, Collections.<Model.Field>emptyList(), null, null, null);
         ObjectModel cat = new ObjectModel(ModelId.of("Cat"), null, Collections.<Model.Field>emptyList(), null, null, null);
@@ -178,5 +191,59 @@ class ModelRendererTest {
         DecidedModel out = render(graph(blob), java(), ModelId.of("Blob"));
         assertEquals(DecidedModel.Equality.Mode.DEFAULT, out.fields().get(0).equality().mode());
         assertFalse(out.fields().get(0).equality().custom());
+    }
+
+    @Test
+    void aBooleanDefaultIsSpelledWithTheDescriptorKeywords() {
+        ObjectModel flags = new ObjectModel(ModelId.of("Flags"), null, Arrays.asList(
+                field("on", TypeNode.Scalar.of(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER), Presence.OPTIONAL,
+                        Literal.of(Literal.Kind.BOOL, "true")),
+                field("off", TypeNode.Scalar.of(TypeNode.ScalarKind.BOOL, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.BOOL, "false"))), null, null, null);
+        DecidedModel d = render(graph(flags),
+                io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
+                        .keywords("None", "True", "False").build(), ModelId.of("Flags"));
+        assertEquals(Arrays.asList("True", "False"),
+                Arrays.asList(d.fields().get(0).defaultText(), d.fields().get(1).defaultText()));
+    }
+
+    @Test
+    void aUniqueItemsFieldTakesTheDescriptorsSetTypeAndExposesTheTypeWithoutItsPresenceWrapper() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().uniqueItemsField("Set<{0}>").build();
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("tags", new TypeNode.ListOf(STRING, true), Presence.REQUIRED, null),
+                field("labels", new TypeNode.ListOf(STRING, false), Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("Set<String>", out.fields().get(0).typeText());
+        assertEquals("Set<String>", out.fields().get(0).valueTypeText());
+        assertEquals("List<String>", out.fields().get(1).typeText());
+    }
+
+    @Test
+    void anUnformattedNumberTakesTheNumberTextWhereTheLanguageDeclaresOne() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().scalar(TypeNode.ScalarKind.NUMBER, "Double").build();
+        TypeNode bare = TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Origin.UNFORMATTED_NUMBER,
+                TypeNode.Wire.JSON_NUMBER);
+        TypeNode decimal = TypeNode.Scalar.of(TypeNode.ScalarKind.DECIMAL, TypeNode.Wire.JSON_NUMBER);
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("ratio", bare, Presence.REQUIRED, null),
+                field("fee", decimal, Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("Double", out.fields().get(0).typeText());
+        assertEquals(d.scalarText(TypeNode.ScalarKind.DECIMAL), out.fields().get(1).typeText());
+    }
+
+    @Test
+    void aFreeFormMapTakesTheDescriptorsFreeFormTypeAndAnOpenMapKeepsTheMapPattern() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder().freeFormObject("AnyCodable").build();
+        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
+                field("meta", new TypeNode.MapOf(STRING, true), Presence.REQUIRED, null),
+                field("extra", new TypeNode.MapOf(STRING, false), Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(pet), d, ModelId.of("Pet"));
+        assertEquals("AnyCodable", out.fields().get(0).typeText());
+        assertEquals("Map<String, String>", out.fields().get(1).typeText());
     }
 }

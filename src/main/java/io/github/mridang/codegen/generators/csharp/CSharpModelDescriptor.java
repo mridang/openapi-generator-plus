@@ -73,10 +73,10 @@ public final class CSharpModelDescriptor {
             .scalar(ScalarKind.IPV4, "System.Net.IPAddress")
             .scalar(ScalarKind.IPV6, "System.Net.IPAddress")
             // A container, a byte array and the any type are compared with ObjectSerializer.StructuralEquals.
-            .structuralContainers(true)
-            .contentEquality(ScalarKind.BYTES, ModelDescriptor.ContentEquality.STRUCTURAL)
-            .contentEquality(ScalarKind.ANY, ModelDescriptor.ContentEquality.STRUCTURAL)
-            .freeFormObjectIsAny(true)
+            .containersCompareByContent(true)
+            .contentEquality(ScalarKind.BYTES, ModelDescriptor.ContentEquality.COLLECTION)
+            .contentEquality(ScalarKind.ANY, ModelDescriptor.ContentEquality.COLLECTION)
+            .freeFormObject("object")
             // A prefixItems schema is a ValueTuple: (A, B), and ValueTuple<A> for one item, because
             // (A) is not a tuple in C#.
             .tuple("({0})", "ValueTuple<{0}>")
@@ -84,7 +84,7 @@ public final class CSharpModelDescriptor {
             // (System.Text.Json fills a non-nullable reference with null without complaint).
             // A union variant is named after its printed type: String, Long, ListString.
             .variantNaming(ModelDescriptor.VariantNaming.TYPE_TEXT, "", false)
-            .dropsLeadingSymbols(true)
+            .fieldNameSanitizer("^[^A-Za-z0-9_]+", "")
             // object? : the any type holds null whether or not the field is required.
             .anyIsNullable(true)
             .guardsRequiredReferences(true)
@@ -168,7 +168,6 @@ public final class CSharpModelDescriptor {
             .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
                     ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.DECIMAL))
             .stringEscape(ModelDescriptor.StringEscape.CONTROL_CHARACTERS)
-            .uriReferenceIsString(true)
             .defaultSeparator(", ")
             .modelFieldSeparator(", ")
             .inlineEnumDefaults(true)

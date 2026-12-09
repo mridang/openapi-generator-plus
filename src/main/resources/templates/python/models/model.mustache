@@ -9,7 +9,7 @@ from enum import Enum
 {{! An integer-backed enum mixes in `int` (not `str`) so its members compare
     and serialize as JSON numbers; pydantic/json then emit `1` rather than the
     quoted `"1"` that `str, Enum` would produce. String enums keep `str`. }}
-class {{classname}}({{^vendorExtensions.enumIsBoolean}}{{{vendorExtensions.enumRawType}}}, {{/vendorExtensions.enumIsBoolean}}Enum):
+class {{classname}}({{{vendorExtensions.enumBaseClause}}}):
     """
     {{#description}}{{#lambda.pyDocstring}}{{{description}}}{{/lambda.pyDocstring}}{{/description}}{{^description}}{{{classname}}}{{/description}}
     """
@@ -435,7 +435,7 @@ if TYPE_CHECKING:
 {{#vendorExtensions.enumClass}}
 
 
-class {{classname}}{{enumName}}({{#vendorExtensions.enumBase}}{{{.}}}, {{/vendorExtensions.enumBase}}Enum):
+class {{classname}}{{enumName}}({{{vendorExtensions.enumBaseClause}}}):
     """{{classname}} - {{{vendorExtensions.wireLiteralDouble}}}"""
 
     {{#allowableValues}}

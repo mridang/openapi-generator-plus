@@ -1,6 +1,8 @@
 package io.github.mridang.codegen.generators.ruby;
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.EnumValueKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -41,6 +43,26 @@ class BetterRubyCodegenTest {
     }
 
     @Test
+    void aKeywordThatIsALegalReaderStaysPlainAsAPropertyName() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        assertEquals("and", codegen.toVarName("and"));
+        assertEquals("return", codegen.toVarName("return"));
+        assertEquals("_class", codegen.toVarName("class"));
+    }
+
+    @Test
+    void aBooleanEnumConstantTakesATrailingUnderscore() {
+        final BetterRubyCodegen codegen = new BetterRubyCodegen();
+        assertEquals("TRUE_", codegen.toEnumVarName("true", "String"));
+        assertEquals("FALSE_", codegen.toEnumVarName("false", "String"));
+    }
+
+    @Test
+    void aModelFileIsTheSnakeCaseOfItsClassName() {
+        assertEquals("pet_status", new BetterRubyCodegen().toModelFilename("PetStatus"));
+    }
+
+    @Test
     void anEnumOfAnEscapedPropertyIsNamedFromItsWireNameSoItIsAValidConstant() {
         final BetterRubyCodegen codegen = new BetterRubyCodegen();
         final org.openapitools.codegen.CodegenProperty prop =
@@ -48,6 +70,24 @@ class BetterRubyCodegenTest {
         prop.name = "_method";
         prop.baseName = "method";
         assertEquals("MethodEnum", codegen.toEnumName(prop));
+    }
+
+    @Test
+    void anEnumOfAnEscapedInheritedMemberIsNamedInPascalCase() {
+        final org.openapitools.codegen.CodegenProperty prop =
+                new org.openapitools.codegen.CodegenProperty();
+        prop.name = "_to_h";
+        prop.baseName = "to_h";
+        assertEquals("ToHEnum", new BetterRubyCodegen().toEnumName(prop));
+    }
+
+    @Test
+    void anEnumOfAFieldThatStartsWithAnUnderscoreIsAConstant() {
+        final org.openapitools.codegen.CodegenProperty prop =
+                new org.openapitools.codegen.CodegenProperty();
+        prop.name = "__refvalue";
+        prop.baseName = "__refvalue";
+        assertEquals("RefvalueEnum", new BetterRubyCodegen().toEnumName(prop));
     }
 
     @Test
@@ -390,11 +430,10 @@ class BetterRubyCodegenTest {
 
   @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterRubyCodegen codegen = new BetterRubyCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "'high'", codegen.formatUnionDefault("ReadingLevel", 0, "String", "'high'"));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "7", codegen.formatUnionDefault("ReadingLevel", 1, "Integer", "7"));
+    final String union = java.util.Objects.requireNonNull(
+        RubyModelDescriptor.DESCRIPTOR.defaultForm(ModelDescriptor.DefaultForm.UNION));
+    org.junit.jupiter.api.Assertions.assertEquals("'high'", union.replace("{1}", "'high'"));
+    org.junit.jupiter.api.Assertions.assertEquals("7", union.replace("{1}", "7"));
   }
 
   @Test
@@ -627,7 +666,7 @@ class BetterRubyCodegenTest {
         final ImportDeriver deriver =
                 new ImportDeriver(
                         Map.of(),
-                        codegen.libraryTypeImports(),
+                        RubyModelDescriptor.DESCRIPTOR.importFor(),
                         codegen.neverDropImports(),
                         Objects.requireNonNull(codegen.importDelimiters(path)));
         return codegen.rewriteImportBlock(path, text, deriver.derive(text));
@@ -637,11 +676,12 @@ class BetterRubyCodegenTest {
   @DisplayName("each resolved enum kind maps to this language's raw type and literal")
   void enumKindsMapToRawTypesAndLiterals() {
     final BetterRubyCodegen codegen = new BetterRubyCodegen();
-    assertEquals("Integer", codegen.enumRawType(EnumValueKind.INTEGER, false));
-    assertEquals("Integer", codegen.enumRawType(EnumValueKind.INTEGER, true));
-    assertEquals("Float", codegen.enumRawType(EnumValueKind.NUMBER, false));
-    assertEquals("bool", codegen.enumRawType(EnumValueKind.BOOLEAN, false));
-    assertEquals("String", codegen.enumRawType(EnumValueKind.STRING, false));
+    final ModelDescriptor ruby = RubyModelDescriptor.DESCRIPTOR;
+    assertEquals("Integer", ruby.scalarText(ScalarKind.INT32));
+    assertEquals("Integer", ruby.scalarText(ScalarKind.INT64));
+    assertEquals("Float", ruby.scalarText(ScalarKind.FLOAT64));
+    assertEquals("bool", ruby.enumRawType(io.github.mridang.codegen.generators.model.Literal.Kind.BOOL));
+    assertEquals("String", ruby.scalarText(ScalarKind.STRING));
     assertEquals("-1", codegen.formatEnumLiteral(EnumValueKind.INTEGER, "-1", false));
     assertEquals("1.0", codegen.formatEnumLiteral(EnumValueKind.NUMBER, "1", false));
     assertEquals("true", codegen.formatEnumLiteral(EnumValueKind.BOOLEAN, "true", false));
@@ -716,4 +756,13 @@ class BetterRubyCodegenTest {
         new BetterRubyCodegen().fromModel("Guard", schema);
     assertEquals("_raise", model.vars.get(0).name);
   }
+
+    @Test
+    void anEnumDefaultThatIsAQuotedLiteralWithADotKeepsItsWholeValue() {
+        final org.openapitools.codegen.CodegenProperty prop = new org.openapitools.codegen.CodegenProperty();
+        prop.isEnum = true;
+        prop.defaultValue = "'chatkit.thread_item'";
+        new BetterRubyCodegen().fixEnumDefaultValue(prop, new org.openapitools.codegen.CodegenModel());
+        org.junit.jupiter.api.Assertions.assertEquals("'chatkit.thread_item'", prop.defaultValue);
+    }
 }

@@ -36,9 +36,8 @@ final class TypePrinter {
         }
         if (t instanceof TypeNode.MapOf) {
             TypeNode value = ((TypeNode.MapOf) t).value();
-            if (descriptor.freeFormObjectIsAny() && ((TypeNode.MapOf) t).freeForm() && value instanceof TypeNode.Scalar
-                    && ((TypeNode.Scalar) value).kind() == TypeNode.ScalarKind.ANY) {
-                return descriptor.scalarText(TypeNode.ScalarKind.ANY);
+            if (((TypeNode.MapOf) t).freeForm() && descriptor.declaredFreeFormObject() != null) {
+                return descriptor.declaredFreeFormObject();
             }
             return descriptor.mapPattern().replace(HOLE, text(value));
         }

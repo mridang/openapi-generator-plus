@@ -6,6 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.file.Path;
@@ -140,80 +141,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         modelPackage = "";
         apiPackage = "";
 
-        typeMapping.put("string", "string");
-        typeMapping.put("boolean", "bool");
-        typeMapping.put("int", "int32");
-        typeMapping.put("integer", "int32");
-        typeMapping.put("long", "int64");
-        typeMapping.put("short", "int32");
-        typeMapping.put("float", "float32");
-        typeMapping.put("double", "float64");
-        typeMapping.put("number", "float64");
-        // format:decimal maps to decimal.Decimal from github.com/shopspring/decimal,
-        // an arbitrary-precision decimal (#157, D135). A number-shaped decimal is
-        // read from the digits of the JSON number and written back as a bare
-        // number in plain notation; a string-shaped one travels as a JSON string.
-        // getSchemaType maps a `type: number, format: decimal` the same way.
-        typeMapping.put("decimal", "decimal.Decimal");
-        // format:date maps to civil.Date from cloud.google.com/go/civil, a
-        // calendar date whose text form is YYYY-MM-DD. Parsing rejects a value
-        // that is not a real date (2024-02-30), so no caller can send one.
-        typeMapping.put("date", "civil.Date");
-        // format:date-time maps to the generated models.DateTime, a time.Time
-        // whose JSON and parameter form is the canonical wire string
-        // (YYYY-MM-DDTHH:MM:SS.mmm+HH:MM: numeric offset, never "Z", and a
-        // fixed three-digit millisecond fraction). time.Time itself
-        // JSON-encodes as RFC 3339 with "Z" and a variable-width fraction.
-        typeMapping.put("DateTime", "DateTime");
-        // 4.8: format:time maps to string: Go's stdlib has no civil-time
-        // type, and cloud.google.com/go/civil would drag in a 100MB+ dep tree
-        // just for a struct. The generated iso8601.go ships FormatTimeOfDay /
-        // ParseTimeOfDay for callers who want a time.Time.
-        //
-        // format:duration maps to the standard library's time.Duration (D145).
-        // encoding/json writes a time.Duration as int64 nanoseconds, so the
-        // models and the serializer rewrite it to and from the protobuf-JSON
-        // google.protobuf.Duration string ("3600s") through the generated
-        // internal protoduration package.
-        typeMapping.put("time", "string");
-        typeMapping.put("duration", "time.Duration");
-        typeMapping.put("ipv4", "netip.Addr");
-        typeMapping.put("ipv6", "netip.Addr");
-        typeMapping.put("array", "[]");
-        typeMapping.put("List", "[]");
-        typeMapping.put("map", "map");
-        typeMapping.put("object", "any");
-        typeMapping.put("AnyType", "any");
-        typeMapping.put("file", "io.Reader");
-        typeMapping.put("binary", "[]byte");
-        typeMapping.put("ByteArray", "[]byte");
-        typeMapping.put("UUID", "uuid.UUID");
-        typeMapping.put("URI", "string");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "string",
-                                "bool",
-                                "int32",
-                                "int64",
-                                "float32",
-                                "float64",
-                                "byte",
-                                "any",
-                                "error",
-                                "uuid.UUID",
-                                "civil.Date",
-                                "netip.Addr",
-                                "time.Duration",
-                                "decimal.Decimal"));
-
-        /*
-         * Reserved words are the Go keywords (https://go.dev/ref/spec#Keywords) and the predeclared
-         * identifiers (https://go.dev/ref/spec#Predeclared_identifiers) in {@code reserved-words/go.txt}.
-         */
-        reservedWords = loadReservedWords("/reserved-words/go.txt");
-
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
@@ -228,6 +155,15 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 "Documentation URL, written to the README (optional)."));
         cliOptions.add(CliOption.newString(OPTION_ISSUE_TRACKER_URL,
                 "Issue tracker URL, written to the README (optional)."));
+    }
+
+    /**
+     * Go's model name casing, reserved words, reserved-word escape and enum member forms are
+     * declared in its descriptor and applied by the shared layer.
+     */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return GoModelDescriptor.DESCRIPTOR;
     }
 
     /**
@@ -285,19 +221,7 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
-        return NamingConvention.PASCAL_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
         return NamingConvention.PASCAL_CASE;
     }
 
@@ -337,59 +261,10 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         };
     }
 
-    /**
-     * Preserves all-uppercase identifiers like HTTP, URL, ID
-     * as Go convention keeps uppercase abbreviations intact.
-     */
-    @Override
-    protected UppercaseIdentifierStrategy getUppercaseIdentifierStrategy() {
-        return UppercaseIdentifierStrategy.PRESERVE;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected String getOperationIdReservedPrefix() {
         return "call_";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("int32", "int64", "float32", "float64");
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return isLong ? "int64" : "int";
-            case NUMBER:
-                return "float64";
-            case BOOLEAN:
-                return "bool";
-            case STRING:
-            default:
-                return "string";
-        }
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getNullLiteral() {
-        return "nil";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "[]%2$s";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "map[%2$s]%3$s";
     }
 
     /** {@inheritDoc} */
@@ -408,24 +283,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     @Override
     protected String getSourceFolder() {
         return "pkg";
-    }
-
-    /**
-     * Returns {@code string} as the map key type because Go
-     * maps use string keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "string";
-    }
-
-    /**
-     * Returns {@code any} as the default map value
-     * type for Go's universal empty interface alias.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "any";
     }
 
     /**
@@ -901,24 +758,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 + unionType + "(" + literal + ")";
     }
 
-    /** The constant of the enum member, as a scalar enum default is written. */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
-    }
-
     /**
      * An array of an inline enum is a slice of the typed enum the model declares, {@code []Model
      * Enum}, as an array of a referenced enum is.
@@ -1065,42 +904,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Gives an enum value that sanitises to nothing (such as a single space)
-     * the empty-value name, so its constant never equals the enum type name.
-     */
-    @Override
-    public String toEnumVarName(String value, String datatype) {
-        final String name = super.toEnumVarName(value, datatype);
-        if (name == null || name.replace("_", "").isEmpty()) {
-            return super.toEnumVarName("", datatype);
-        }
-        if (name.startsWith("NUMBER_")) {
-            return pascalFromUpperSnake(name);
-        }
-        return name;
-    }
-
-    /**
-     * Turns the shared integer-enum member name ({@code NUMBER_1},
-     * {@code NUMBER_MINUS_1}) into the PascalCase Go uses for every other enum
-     * member ({@code Number1}, {@code NumberMinus1}) (F308).
-     *
-     * @param name the upper snake case name
-     * @return the PascalCase name
-     */
-    static String pascalFromUpperSnake(final String name) {
-        final StringBuilder out = new StringBuilder();
-        for (final String part : Splitter.on('_').split(name)) {
-            if (part.isEmpty()) {
-                continue;
-            }
-            out.append(Character.toUpperCase(part.charAt(0)))
-                    .append(part.substring(1).toLowerCase(Locale.ROOT));
-        }
-        return out.toString();
-    }
-
-    /**
      * Names the local variable that unmarshals one oneOf branch. A predeclared identifier such as
      * {@code string} is never used as the name, since the local would shadow the type it is
      * declared with.
@@ -1183,43 +986,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Keeps a schema named {@code Error} as {@code Error}. The shared
-     * reserved-word guard turns {@code error} into {@code ModelError}, but the
-     * Go predeclared identifier is lowercase, so the exported {@code Error}
-     * type cannot shadow it. A schema literally named {@code ModelError} is
-     * left as is.
-     */
-    @Override
-    public String toModelName(String name) {
-        final String modelName = super.toModelName(name);
-        if ("ModelError".equals(modelName)
-                && "Error".equals(NamingConvention.PASCAL_CASE.apply(sanitizeName(name)))) {
-            return "Error";
-        }
-        return modelName;
-    }
-
-    /**
-     * Maps a {@code type: number, format: decimal} schema to {@code decimal.Decimal},
-     * the type the string form already gets through the {@code decimal} mapping.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        /* A number written as a decimal is the same exact decimal.Decimal as the string form. */
-        if ("float64".equals(type) && schema != null && isDecimalFormat(schema)) {
-            return "decimal.Decimal";
-        }
-        return type;
-    }
-
-    /**
      * Whether a schema is a {@code format: decimal} number or string, the
      * exact-decimal format that maps to {@code decimal.Decimal} (D135).
-     *
-     * @param schema the schema to check
-     * @return true for {@code format: decimal}
      */
     @SuppressWarnings("rawtypes")
     private static boolean isDecimalFormat(final Schema schema) {
@@ -1229,25 +997,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         || (schema.getTypes() != null
                                 && (schema.getTypes().contains("number")
                                         || schema.getTypes().contains("string"))));
-    }
-
-    /**
-     * Resolves a reference to a component schema through {@link #toModelName}
-     * so a reference uses the same name its type is declared with. A model
-     * keeps its own name (Error stays Error: it does not clash with the
-     * predeclared lowercase error); toModelName only guards go keywords.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getTypeDeclaration(Schema schema) {
-        final String type = super.getTypeDeclaration(schema);
-        if (schema != null && schema.get$ref() != null) {
-            final String simple = ModelUtils.getSimpleRef(schema.get$ref());
-            if (type.equals(simple)) {
-                return toModelName(simple);
-            }
-        }
-        return type;
     }
 
     /** {@inheritDoc} */

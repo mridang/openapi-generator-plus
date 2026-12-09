@@ -85,7 +85,9 @@ public final class DescriptorTypes {
     public static Set<String> primitives(ModelDescriptor d) {
         Set<String> out = new HashSet<>(typeMapping(d).values());
         for (ScalarKind kind : ScalarKind.values()) {
-            out.add(d.scalarText(kind));
+            if (!kind.optional() || d.declaresScalar(kind)) {
+                out.add(d.scalarText(kind));
+            }
         }
         out.addAll(d.primitiveKeywords());
         return out;
@@ -130,8 +132,14 @@ public final class DescriptorTypes {
         return d.modelReference().replace("{package}", modelPackage).replace("{0}", modelName);
     }
 
-    /** True when a union default may wrap a variant of the printed type {@code branchType}. */
+    /**
+     * True when a union default may wrap a variant of the printed type {@code branchType}: any
+     * variant when the descriptor names no scalars, else only the named scalars.
+     */
     public static boolean wrapsUnionDefault(ModelDescriptor d, String branchType) {
+        if (d.unionDefaultScalars().isEmpty()) {
+            return true;
+        }
         for (ScalarKind kind : d.unionDefaultScalars()) {
             if (d.scalarText(kind).equals(branchType)) {
                 return true;

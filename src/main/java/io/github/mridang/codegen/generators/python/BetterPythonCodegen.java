@@ -2,6 +2,7 @@ package io.github.mridang.codegen.generators.python;
 
 
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
@@ -69,31 +70,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** Generic names an options annotation may use, imported from typing. */
     private static final Set<String> TYPING_NAMES = Set.of("List", "Dict", "Set", "Optional", "Any", "Union");
 
-    /**
-     * The typing names the generated modules import. A model of the same name would be defined
-     * beside that import (set.py: class Set next to from typing import Set), so it takes the
-     * Model suffix like the other SDK-owned names.
-     */
-    @Override
-    protected Set<String> sdkOwnTypeNames() {
-        // Decimal is the stdlib class the models import (decimal.py would define a class beside it).
-        final Set<String> names = new HashSet<>(TYPING_NAMES);
-        names.add("Decimal");
-        return names;
-    }
-
-    /**
-     * The names a model's class body would shadow: a field named like one of these, such as
-     * {@code int} or {@code date}, binds the name in the class scope, so the annotation that comes
-     * after it ({@code Optional[int]}) fails to type-check. Such a field takes a numeric suffix.
-     */
-    @Override
-    protected Set<String> reservedMemberNames() {
-        return Set.of(
-                "int", "float", "str", "bool", "bytes", "list", "dict", "date", "datetime",
-                "Decimal", "UUID", "Any", "Optional", "List", "Dict", "Union", "Set");
-    }
-
     /** Maps Python built-in datatype names to their required import statement. */
     private static final Map<String, String> TYPE_IMPORTS;
 
@@ -132,6 +108,12 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** The typed response-header classes written so far (D168), exported by the options barrel. */
     private final Set<String> responseHeadersClasses = new TreeSet<>();
 
+    /** The Python model descriptor: names, scalar and format types, primitives, containers and literals are data. */
+    @Override
+    protected ModelDescriptor modelDescriptor() {
+        return PythonModelDescriptor.DESCRIPTOR;
+    }
+
     /**
      * Initializes the Python codegen with type mappings,
      * language primitives, and reserved words. Clears
@@ -144,123 +126,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
         modelTemplateFiles.put("models/model.mustache", ".py");
         apiTemplateFiles.put("api/api.mustache", ".py");
-
-        // Item 8: pydantic 2 strict primitives — kills lax JSON coercion
-        typeMapping.put("integer", "StrictInt");
-        typeMapping.put("long", "StrictInt");
-        // `format: float`/`double` → LaxFloat, a StrictFloat that additionally
-        // accepts an integral JSON number (`5` for a double). JSON has one
-        // number type, so a server may legitimately emit `5` for a double
-        // field; bare StrictFloat rejects it because the parsed Python value
-        // is an `int`. LaxFloat widens only that lossless `int -> float` case
-        // and keeps the rest of StrictFloat's strictness (rejects str/bool).
-        typeMapping.put("float", "LaxFloat");
-        typeMapping.put("double", "LaxFloat");
-        // A bare `type: number` (no `format`) is a decimal-precision surface
-        // per the typed-everywhere policy: decimal.Decimal in Python (matching
-        // BigDecimal in Java/Kotlin and decimal.js Decimal in Node). `format:
-        // float`/`format: double` keep StrictFloat above for IEEE-754 fields.
-        // JsonNumber is the branded Decimal alias from `<pkg>._types`: it
-        // decodes to a full-precision Decimal but serializes UNQUOTED (a JSON
-        // number, `1.5` not `"1.5"`) via a json-only PlainSerializer, because
-        // the OpenAPI `type: number` is a JSON number on the wire. A plain
-        // `Decimal` would emit a quoted string, violating the spec and
-        // diverging from the SDKs that put a bare number on the wire.
-        typeMapping.put("number", "JsonNumber");
-        typeMapping.put("boolean", "StrictBool");
-        typeMapping.put("string", "StrictStr");
-        typeMapping.put("byte", "bytes");
-        typeMapping.put("binary", "bytes");
-        typeMapping.put("ByteArray", "bytes");
-        typeMapping.put("date", "date");
-        // Item 5: format: date-time → AwareDatetime (rejects naive datetimes)
-        typeMapping.put("DateTime", "AwareDatetime");
-        typeMapping.put("time", "datetime.time");
-        // format: duration → a pydantic Annotated alias (datetime.timedelta +
-        // Before/PlainSerializer) so model_dump_json emits the protobuf-JSON
-        // form "3600s" instead of pydantic's default ISO-8601 "PT1H". The
-        // alias and its helpers live in the dependency-free `_duration` module.
-        typeMapping.put("duration", "ProtobufDuration");
-        typeMapping.put("UUID", "uuid.UUID");
-        // Item 1: format: uri → UrlStr, a `str` whose AfterValidator asserts
-        // the value is an absolute RFC 3986 URI (any scheme) but returns it verbatim.
-        // pydantic.HttpUrl validates AND normalizes (lowercases host, strips a
-        // default port, appends a trailing slash), which makes the JSON
-        // round-trip lossy — `https://example.com` would re-encode as
-        // `https://example.com/`. UrlStr keeps the wire value byte-identical
-        // while still rejecting non-URLs. (uri-reference/uri-template are
-        // downgraded to StrictStr in postProcessModelProperty.)
-        typeMapping.put("URI", "UrlStr");
-        typeMapping.put("object", "object");
-        typeMapping.put("AnyType", "object");
-        typeMapping.put("array", "List");
-        typeMapping.put("set", "Set");
-        typeMapping.put("map", "Dict");
-        typeMapping.put("file", "bytes");
-        typeMapping.put("File", "bytes");
-        typeMapping.put("decimal", "Decimal");
-        // Native address types: ipaddress.IPv4Address / IPv6Address wrapped in
-        // the `<pkg>._types` Annotated aliases that gate the text strictly.
-        typeMapping.put("ipv4", "Ipv4Address");
-        typeMapping.put("ipv6", "Ipv6Address");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "int", "float", "bool", "str", "bytes", "object",
-                                "date", "datetime", "datetime.time", "datetime.timedelta",
-                                // ProtobufDuration is the Annotated alias for
-                                // format: duration; treated as a primitive so the
-                                // generic-import machinery doesn't try to emit
-                                // `from <pkg>.models.ProtobufDuration import ...`.
-                                // Its real import comes from getPropertyTypeImportMap.
-                                "ProtobufDuration",
-                                // LaxFloat (format: float/double) and UrlStr
-                                // (format: uri) are package-qualified Annotated
-                                // aliases living in `<pkg>._types`; treat them
-                                // as primitives so the generic-import machinery
-                                // does not try to emit a `<pkg>.models.X` import.
-                                // Their real imports come from
-                                // getPropertyTypeImportMap. JsonNumber (bare
-                                // type: number) is likewise an `<pkg>._types`
-                                // alias and belongs in this group.
-                                "LaxFloat", "UrlStr", "JsonNumber",
-                                "Ipv4Address", "Ipv6Address", "DecimalStr",
-                                // OffsetDateTime (format: date-time) is the
-                                // `<pkg>._types` Annotated alias that wraps
-                                // AwareDatetime with a json-only PlainSerializer
-                                // pinning `.SSS+00:00`; treat it as a primitive
-                                // so the generic-import machinery does not emit
-                                // `<pkg>.models.OffsetDateTime`. Its real import
-                                // comes from getPropertyTypeImportMap.
-                                "OffsetDateTime",
-                                // TimeOfDay (format: time) is the `<pkg>._types`
-                                // alias over datetime.time that writes an RFC 3339
-                                // partial-time; its import comes from
-                                // getPropertyTypeImportMap.
-                                "TimeOfDay",
-                                // PasswordStr (format: password) is the
-                                // `<pkg>._types` SecretStr alias that writes the
-                                // real value on the JSON wire; its import comes
-                                // from getPropertyTypeImportMap.
-                                "PasswordStr",
-                                "uuid.UUID", "List", "Dict", "Set",
-                                "Tuple", "Optional",
-                                // Pydantic 2 native types treated as primitives so the
-                                // generic-import machinery does not try to emit
-                                // `from petstore_client.models.HttpUrl import HttpUrl`.
-                                "HttpUrl", "SecretStr", "AwareDatetime",
-                                "Base64Bytes",
-                                "StrictInt", "StrictStr", "StrictBool", "StrictFloat",
-                                "Decimal", "JsonNumber"));
-
-        /*
-         * Reserved words are the Python 3 keywords ({@code keyword.kwlist},
-         * https://docs.python.org/3/reference/lexical_analysis.html#keywords) in {@code reserved-words/python.txt}.
-         * The lowercase {@code true}, {@code false} and {@code none} entries exist because the lookup lowercases
-         * its candidate, so {@code True}, {@code False} and {@code None} are escaped as well.
-         */
-        reservedWords = loadReservedWords("/reserved-words/python.txt");
 
         // Only carry an extras bag (`additional_properties` + capture
         // validator) on models whose schema *explicitly* declares
@@ -318,38 +183,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return "python-plus";
     }
 
-    /**
-     * Escapes a reserved word with a <em>trailing</em> underscore (PEP 8
-     * convention: {@code class_}, {@code and_}), overriding the base
-     * generator's leading-underscore scheme. A leading underscore makes the
-     * attribute private as far as pydantic v2 is concerned — it refuses to
-     * register a model field whose name starts with {@code _}, so a property
-     * literally named {@code and}/{@code or}/{@code not} would crash at import
-     * time. The wire name is preserved separately via the field's
-     * {@code alias}, so only the Python attribute name changes.
-     */
-    @Override
-    public String escapeReservedWord(String name) {
-        return name + "_";
-    }
-
-    /**
-     * The pydantic {@code BaseModel} members a model inherits (its deprecated v1-style classmethods
-     * and methods), plus {@code object}, which the generated class body uses as a type: a field
-     * named {@code object} is read as that type by every annotation after it, which mypy reports as
-     * "not valid as a type". A field named {@code schema} or {@code json} shadows the inherited
-     * method and mypy reports an incompatible assignment, so the property is escaped and its alias
-     * keeps the wire name.
-     */
-    private static final Set<String> BASE_MODEL_MEMBER_NAMES = Set.of(
-            "construct", "copy", "dict", "from_orm", "json", "object", "parse_file", "parse_obj",
-            "parse_raw", "schema", "schema_json", "update_forward_refs", "validate");
-
-    @Override
-    protected Set<String> inheritedMemberNames() {
-        return BASE_MODEL_MEMBER_NAMES;
-    }
-
     /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
@@ -376,20 +209,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.UPPER_SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
@@ -424,24 +245,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             "ruff check --select F401,F811 --fix --exit-zero --quiet .",
             "ruff format ."
         };
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getFilenameCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "set[";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^[Ll]ist\\[";
     }
 
     /**
@@ -1296,16 +1099,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     /**
-     * Returns the output directory for model source files by
-     * combining the output folder and the model package
-     * converted to a directory path.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, modelPackage.replace('.', '/')).toString();
-    }
-
-    /**
      * Returns the output directory for API source files by
      * combining the output folder and the API package
      * converted to a directory path.
@@ -1317,77 +1110,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s[%2$s]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s[%2$s, %3$s]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getNullLiteral() {
-        return "None";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getTrueLiteral() {
-        return "True";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getFalseLiteral() {
-        return "False";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getSourceFolder() {
         return "";
-    }
-
-    /**
-     * Returns {@code str} as the map key type because Python
-     * dictionaries use string keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "str";
-    }
-
-    /**
-     * Overrides the base class because Python's universal base
-     * type is {@code object}, not {@code Object}. Cannot be
-     * standardized because the capitalization differs from the
-     * Java-style default.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "object";
-    }
-
-    /**
-     * Overrides the base class because Python needs
-     * {@code from X.Y import Z} syntax for model imports.
-     * Cannot be standardized because no other language uses
-     * this import form.
-     */
-    @Override
-    public String toModelImport(String name) {
-        if (name.startsWith("import") || name.startsWith("from")) {
-            return name;
-        }
-        return "from "
-                + modelPackage()
-                + "."
-                + toModelFilename(name)
-                + " import "
-                + name;
     }
 
     // =========================================================================
@@ -1825,40 +1549,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return null;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        return unionType + "(" + literal + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "." + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /**
-     * A decimal element is built from its exact text, as a scalar decimal default is, so the
-     * list holds Decimal values and not floats.
-     */
-    @Override
-    protected String formatDecimalDefault(final java.math.BigDecimal value) {
-        return "Decimal(\"" + value.toPlainString() + "\")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
-    }
-
     /**
      * An enum property is emitted as its own enum class ({@code enumClass}). An array whose
      * elements are an inline enum is typed as a list of that enum, {@code List[<Model><Name>Enum]},
@@ -1869,7 +1559,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             return;
         }
         property.vendorExtensions.put("enumClass", true);
-        property.vendorExtensions.put("enumBase", enumBase(property));
         model.hasEnums = true;
         final CodegenProperty items = property.items;
         if (!property.isContainer || items == null || items.allowableValues == null
@@ -1887,126 +1576,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
                 model.classname + property.enumName,
                 t -> (unique ? "Set[" : "List[") + t + "]",
                 t -> "List[" + t + "]");
-    }
-
-    /**
-     * The base class of an inline enum class: {@code int} when the members are integers, so they
-     * compare and serialize as JSON numbers, {@code str} otherwise. An array of an inline enum takes
-     * its base from the items, since the array property itself is a container.
-     */
-    @Nullable
-    private static String enumBase(final CodegenProperty property) {
-        final CodegenProperty source =
-                property.isContainer && property.items != null ? property.items : property;
-        final Object kind = source.vendorExtensions.get("enumValueKind");
-        if (kind instanceof String) {
-            switch (EnumValueKind.valueOf((String) kind)) {
-                case INTEGER:
-                    return "int";
-                case NUMBER:
-                    return "float";
-                case BOOLEAN:
-                    return null;
-                case STRING:
-                default:
-                    return "str";
-            }
-        }
-        return source.isInteger || source.isLong ? "int" : "str";
-    }
-
-    /** Parses the date from its text; the model module imports {@code datetime} for it. */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "datetime.date.fromisoformat(\"" + date + "\")";
-    }
-
-    /** Parses the aware date-time from its text with its offset. */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "datetime.datetime.fromisoformat(\"" + wireDateTime(dateTime) + "\")";
-    }
-
-    /** The date-time as RFC 3339 text with milliseconds and a numeric offset. */
-    private static String wireDateTime(final java.time.OffsetDateTime dateTime) {
-        return dateTime.format(
-                java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"));
-    }
-
-    /** Builds the model with keyword arguments named after its fields. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            arguments.add(field.varName + "=" + field.literal);
-        }
-        return modelType + "(" + String.join(", ", arguments) + ")";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        if (Boolean.TRUE.equals(schema.getUniqueItems())) {
-            return elements.isEmpty() ? "set()" : "{" + String.join(", ", elements) + "}";
-        }
-        return "[" + String.join(", ", elements) + "]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + ": " + entry.getValue());
-        }
-        return "{" + String.join(", ", pairs) + "}";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        // LaxFloat is the `format: float`/`double` mapping (a StrictFloat that
-        // also accepts an integral JSON number); it is numeric like StrictFloat.
-        return Set.of(
-                "int", "float", "StrictInt", "StrictFloat", "LaxFloat", "Decimal",
-                "JsonNumber");
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>A boolean enum has no raw type: Python cannot subclass {@code bool}, so its class is a plain
-     * {@code Enum}.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "int";
-            case NUMBER:
-                return "float";
-            case BOOLEAN:
-                return "";
-            case STRING:
-            default:
-                return "str";
-        }
-    }
-
-    /** {@inheritDoc} Python spells the boolean members {@code True} and {@code False}. */
-    @Override
-    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
-        if (kind == EnumValueKind.BOOLEAN) {
-            return Boolean.parseBoolean(value.trim()) ? "True" : "False";
-        }
-        return super.formatEnumLiteral(kind, value);
     }
 
     /**
@@ -2045,156 +1614,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         // so the model template adds a serializer for it.
         if (writesNull(property)) {
             model.vendorExtensions.put("hasRequiredNullable", true);
-        }
-
-        // Item 1 — uri subformat guard. The typeMapping rewrites `URI` to
-        // `HttpUrl`; revert to `str` for non-absolute subformats. Use the
-        // strict primitive so that the lax-coercion guarantee is preserved.
-        keepStringForUriSubformats(property, "StrictStr");
-
-        // A `type: string` with `format: decimal` is a Decimal that travels as a
-        // JSON string; DecimalStr reads only a string and writes plain notation.
-        if ("Decimal".equals(property.dataType)) {
-            property.dataType = "DecimalStr";
-            property.datatypeWithEnum = "DecimalStr";
-        }
-
-        // `format: byte` (and the OAS 3.1 `contentEncoding: base64` form, which
-        // ContentEncodingRule normalizes onto `format: byte`) carries base64 on
-        // the wire. The typeMapping resolves both `byte` and `binary` to plain
-        // `bytes`, but plain `bytes` skips base64 transcoding: it stores the
-        // literal base64 ASCII on validate and raises on dump for real binary.
-        // Promote the base64 variant to the `<pkg>._types` `Base64Bytes` alias
-        // so it decodes/encodes correctly on the JSON round-trip. Raw
-        // `format: binary` keeps plain `bytes` (raw body, never JSON base64).
-        promoteBase64Bytes(property);
-
-        // Item 5 — date-time model-body parity. The typeMapping resolves
-        // `format: date-time` to pydantic's bare `AwareDatetime`, which keeps
-        // the naive-datetime rejection but serializes via model_dump_json with a
-        // trailing `Z` and a variable-width fraction (`...45Z`, `...05.123000Z`).
-        // The other 11 SDKs pin EXACTLY `.SSS+00:00` (fixed 3-digit fraction,
-        // numeric offset, never `Z`). Rewrite date-time MODEL fields to the
-        // `<pkg>._types` `OffsetDateTime` alias, which wraps AwareDatetime with a
-        // json-only PlainSerializer emitting `isoformat(timespec='milliseconds')`
-        // so the body path matches the stringify/_sanitize paths that already
-        // pin that form. Parameters and operation return-type strings are
-        // untouched (they still carry `AwareDatetime`, which the ObjectSerializer
-        // name-keyed stringify/_deserialize fallback already handles correctly).
-        promoteOffsetDateTime(property);
-        promoteTimeOfDay(property);
-
-        final String fmt = property.dataFormat;
-        if (fmt == null) {
-            return;
-        }
-        switch (fmt) {
-            case "password":
-                property.dataType = "PasswordStr";
-                property.datatypeWithEnum = "PasswordStr";
-                break;
-            default:
-                break;
-        }
-    }
-
-    /**
-     * Rewrites {@code bytes} to pydantic's {@code Base64Bytes} for properties
-     * whose OAS {@code format} is {@code byte} (base64-on-the-wire), handling
-     * both scalar fields ({@code data: bytes}) and array items
-     * ({@code scans: List[bytes]}). The {@code format: binary} variant is left
-     * as plain {@code bytes} — it is a raw octet body, not a JSON base64 string.
-     *
-     * @param property the model property to inspect and possibly rewrite
-     */
-    private static void promoteBase64Bytes(CodegenProperty property) {
-        final boolean scalarIsByte = "byte".equals(property.dataFormat);
-        final boolean itemsAreByte =
-                property.items != null && "byte".equals(property.items.dataFormat);
-        if (!scalarIsByte && !itemsAreByte) {
-            return;
-        }
-        if (property.dataType != null) {
-            // Replaces the `bytes` token in `bytes`, `List[bytes]`,
-            // `Optional[bytes]`, `List[Optional[bytes]]`, etc. The word
-            // boundary keeps `bytes` from matching inside other identifiers.
-            property.dataType =
-                    property.dataType.replaceAll("\\bbytes\\b", "Base64Bytes");
-        }
-        if (property.datatypeWithEnum != null) {
-            property.datatypeWithEnum =
-                    property.datatypeWithEnum.replaceAll("\\bbytes\\b", "Base64Bytes");
-        }
-        if (itemsAreByte && property.items.dataType != null) {
-            property.items.dataType =
-                    property.items.dataType.replaceAll("\\bbytes\\b", "Base64Bytes");
-        }
-    }
-
-    /**
-     * Rewrites a {@code format: date-time} model field's {@code AwareDatetime}
-     * token to the {@code <pkg>._types} {@code OffsetDateTime} alias, for both
-     * scalar fields ({@code created_at: AwareDatetime}) and array items
-     * ({@code samples: List[AwareDatetime]}). {@code OffsetDateTime} keeps
-     * AwareDatetime's naive-datetime rejection and adds a JSON-only serializer
-     * that pins the {@code .SSS+00:00} wire form on the model_dump_json body
-     * path. Applied only to model properties, so parameter and operation
-     * return-type strings keep carrying {@code AwareDatetime}.
-     *
-     * @param property the model property to inspect and possibly rewrite
-     */
-    private static void promoteOffsetDateTime(CodegenProperty property) {
-        final boolean scalarIsDateTime = "date-time".equals(property.dataFormat);
-        final boolean itemsAreDateTime =
-                property.items != null && "date-time".equals(property.items.dataFormat);
-        if (!scalarIsDateTime && !itemsAreDateTime) {
-            return;
-        }
-        if (property.dataType != null) {
-            // Replaces the `AwareDatetime` token in `AwareDatetime`,
-            // `List[AwareDatetime]`, `Optional[AwareDatetime]`, etc. The word
-            // boundary keeps it from matching inside other identifiers.
-            property.dataType =
-                    property.dataType.replaceAll("\\bAwareDatetime\\b", "OffsetDateTime");
-        }
-        if (property.datatypeWithEnum != null) {
-            property.datatypeWithEnum =
-                    property.datatypeWithEnum.replaceAll(
-                            "\\bAwareDatetime\\b", "OffsetDateTime");
-        }
-        if (itemsAreDateTime && property.items.dataType != null) {
-            property.items.dataType =
-                    property.items.dataType.replaceAll(
-                            "\\bAwareDatetime\\b", "OffsetDateTime");
-        }
-    }
-
-
-    /**
-     * Rewrites a {@code format: time} model field's {@code datetime.time} token
-     * to the {@code <pkg>._types} {@code TimeOfDay} alias, whose JSON serializer
-     * writes an RFC 3339 partial-time ({@code HH:MM:SS}, plus {@code .SSS} only
-     * when the millisecond part is non-zero). Applied only to model properties.
-     *
-     * @param property the model property to inspect and possibly rewrite
-     */
-    private static void promoteTimeOfDay(CodegenProperty property) {
-        final boolean scalarIsTime = "time".equals(property.dataFormat);
-        final boolean itemsAreTime =
-                property.items != null && "time".equals(property.items.dataFormat);
-        if (!scalarIsTime && !itemsAreTime) {
-            return;
-        }
-        if (property.dataType != null) {
-            property.dataType = property.dataType.replaceAll("\\bdatetime\\.time\\b", "TimeOfDay");
-        }
-        if (property.datatypeWithEnum != null) {
-            property.datatypeWithEnum =
-                    property.datatypeWithEnum.replaceAll("\\bdatetime\\.time\\b", "TimeOfDay");
-        }
-        if (itemsAreTime && property.items.dataType != null) {
-            property.items.dataType =
-                    property.items.dataType.replaceAll("\\bdatetime\\.time\\b", "TimeOfDay");
         }
     }
 
@@ -2241,6 +1660,11 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
      * discriminator that string is a str and mypy rejects it, so the default is the enum member
      * whose wire value matches. A value no member carries gives no default: the enum cannot hold
      * it, and the field stays required.
+     *
+     * <p>Kept in the language class, not moved to the shared model generator: its member match
+     * unquotes only a double-quoted value, and a Python string member is single-quoted, so a
+     * string enum discriminator never gets a default today. The shared lookup matches it, which
+     * changes the svix output; that is a defect fix for step 7 of the shared design, not migration.
      */
     @Nullable
     @Override
@@ -2255,6 +1679,16 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         }
         final String enumClass = prop.datatypeWithEnum != null ? prop.datatypeWithEnum : prop.dataType;
         return enumClass + "." + member;
+    }
+
+    /**
+     * The discriminator default of one child model: Python keeps its own member lookup above, not
+     * the shared lookup for languages that name an inline enum after its owner.
+     */
+    @Nullable
+    @Override
+    protected String discriminatorDefaultFor(CodegenModel child, CodegenProperty prop, String literal) {
+        return discriminatorDefaultFor(prop, literal);
     }
 
     /**
@@ -2366,54 +1800,10 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return Set.of();
     }
 
-    /**
-     * Enables Gap K so polymorphic subtype Pydantic models auto-emit
-     * the discriminator field with a {@code default='...'} on Field().
-     * Without this, callers passing only the non-tag fields hit a
-     * Pydantic ValidationError on the missing required tag.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
     /** {@inheritDoc} */
     @Override
     protected Map<String, String> getPropertyTypeImportMap() {
-        // ProtobufDuration's import is package-qualified, so it cannot live in
-        // the static TYPE_IMPORTS map (packageName is only known per-run).
-        // Augment the static map with it here so every `format: duration` model
-        // field gets `from <pkg>._duration import ProtobufDuration` emitted.
-        final Map<String, String> map = new HashMap<>(TYPE_IMPORTS);
-        map.put(
-                "ProtobufDuration",
-                "from " + packageName + "._duration import ProtobufDuration");
-        // LaxFloat (format: float/double) and UrlStr (format: uri) are
-        // package-qualified Annotated aliases in `<pkg>._types`, so their
-        // imports likewise depend on the per-run packageName and cannot live in
-        // the static TYPE_IMPORTS map.
-        map.put("LaxFloat", "from " + packageName + "._types import LaxFloat");
-        map.put("UrlStr", "from " + packageName + "._types import UrlStr");
-        map.put("Ipv4Address", "from " + packageName + "._types import Ipv4Address");
-        map.put("Ipv6Address", "from " + packageName + "._types import Ipv6Address");
-        map.put("DecimalStr", "from " + packageName + "._types import DecimalStr");
-        // JsonNumber (bare `type: number`) is the branded Decimal alias that
-        // serializes UNQUOTED; its import is likewise per-run package-qualified.
-        map.put("JsonNumber", "from " + packageName + "._types import JsonNumber");
-        // OffsetDateTime (format: date-time) is the `<pkg>._types` Annotated
-        // alias that wraps AwareDatetime with a json-only PlainSerializer pinning
-        // the `.SSS+00:00` wire form; its import is per-run package-qualified too.
-        map.put(
-                "OffsetDateTime",
-                "from " + packageName + "._types import OffsetDateTime");
-        // Base64Bytes (format: byte) is the `<pkg>._types` alias that keeps raw
-        // bytes in memory and base64 only on the wire; it replaces pydantic's.
-        map.put("Base64Bytes", "from " + packageName + "._types import Base64Bytes");
-        map.put("TimeOfDay", "from " + packageName + "._types import TimeOfDay");
-        // PasswordStr (format: password) is the `<pkg>._types` SecretStr alias
-        // whose JSON serializer writes the real value instead of the mask.
-        map.put("PasswordStr", "from " + packageName + "._types import PasswordStr");
-        return map;
+        return PythonModelDescriptor.DESCRIPTOR.importsFor(packageName);
     }
 
     /** {@inheritDoc} */
@@ -2673,46 +2063,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             params.add(param);
         }
         return params;
-    }
-
-    /**
-     * Puts the oneOf and anyOf variant names of each model back into the order
-     * the spec declares them. The parent keeps them in a sorted set, but the
-     * runtime tries the variants in the order of the {@code one_of_schemas} and
-     * {@code any_of_schemas} tuples, so a payload that fits several variants
-     * must resolve to the first declared one, as in the other SDKs.
-     */
-    @Override
-    public ModelsMap postProcessModels(ModelsMap objs) {
-        final ModelsMap result = super.postProcessModels(objs);
-        for (final ModelMap modelMap : result.getModels()) {
-            final CodegenModel model = modelMap.getModel();
-            if (model == null || model.getComposedSchemas() == null) {
-                continue;
-            }
-            if (model.oneOf != null) {
-                model.oneOf = inDeclaredOrder(model.oneOf, model.getComposedSchemas().getOneOf());
-            }
-            if (model.anyOf != null) {
-                model.anyOf = inDeclaredOrder(model.anyOf, model.getComposedSchemas().getAnyOf());
-            }
-        }
-        return result;
-    }
-
-    private static Set<String> inDeclaredOrder(
-            Set<String> names, @Nullable List<CodegenProperty> declared) {
-        if (declared == null || names.isEmpty()) {
-            return names;
-        }
-        final Set<String> ordered = new java.util.LinkedHashSet<>();
-        for (final CodegenProperty variant : declared) {
-            if (names.contains(variant.dataType)) {
-                ordered.add(variant.dataType);
-            }
-        }
-        ordered.addAll(names);
-        return ordered;
     }
 
     /**

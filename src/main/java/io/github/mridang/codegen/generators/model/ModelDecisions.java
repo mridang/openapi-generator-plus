@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import javax.annotation.Nullable;
 
 /**
  * Every fact that depends on the whole graph, computed once: the type, file, field, member and
@@ -55,33 +56,41 @@ public final class ModelDecisions {
         this.nested = nested;
     }
 
-    /** Decides every graph-wide fact of {@code graph} for {@code descriptor}. */
+    /** Decides every graph-wide fact of {@code graph} for {@code descriptor} with the default input. */
     public static ModelDecisions decide(ModelGraph graph, ModelDescriptor descriptor) {
-        Map<String, String> typeCandidates = new HashMap<>();
+        return decide(graph, descriptor, PipelineInput.DEFAULT);
+    }
+
+    /** Decides every graph-wide fact of {@code graph} for {@code descriptor} and one run's input. */
+    public static ModelDecisions decide(ModelGraph graph, ModelDescriptor descriptor, PipelineInput input) {
+        List<String> typeBases = new ArrayList<>();
+        List<ModelId> typeOrder = new ArrayList<>();
         Map<String, String> fileCandidates = new HashMap<>();
-        for (ModelId id : graph.models().keySet()) {
-            String raw = id.key().replace('.', '_');
-            typeCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.TYPE,
-                    descriptor, id.key()));
-            fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
-                    descriptor, id.key()));
-        }
         // An inline enum is a type nested in its owner (its name is relative to the owner), so it is
         // outside the global scope and unique only among the enums of its owner.
         Set<ModelId> nested = new HashSet<>();
         Map<String, List<ModelId>> nestedByOwner = new LinkedHashMap<>();
         if (descriptor.inlineEnumName() != null) {
-            for (Map.Entry<ModelId, Model> e : graph.models().entrySet()) {
-                int cut = e.getKey().key().lastIndexOf('#');
-                if (cut > 0 && e.getValue() instanceof EnumModel) {
-                    nested.add(e.getKey());
-                    nestedByOwner.computeIfAbsent(e.getKey().key().substring(0, cut), k -> new ArrayList<>())
-                            .add(e.getKey());
-                    typeCandidates.remove(e.getKey().key());
+            for (ModelId id : graph.declaredOrder()) {
+                int cut = id.key().lastIndexOf('#');
+                if (cut > 0 && graph.models().get(id) instanceof EnumModel) {
+                    nested.add(id);
+                    nestedByOwner.computeIfAbsent(id.key().substring(0, cut), k -> new ArrayList<>()).add(id);
                 }
             }
         }
-        Map<String, String> resolvedTypes = NamePipeline.resolveCollisions(typeCandidates, descriptor, false);
+        for (ModelId id : graph.declaredOrder()) {
+            if (nested.contains(id)) {
+                continue;
+            }
+            typeOrder.add(id);
+            typeBases.add(NamePipeline.typeName(rawTypeName(id, graph.models().get(id), descriptor), descriptor, input));
+        }
+        List<String> uniqueTypes = NamePipeline.uniqueTypes(typeBases);
+        Map<String, String> resolvedTypes = new HashMap<>();
+        for (int i = 0; i < uniqueTypes.size(); i++) {
+            resolvedTypes.put(typeOrder.get(i).key(), uniqueTypes.get(i));
+        }
         for (List<ModelId> group : nestedByOwner.values()) {
             List<String> bases = new ArrayList<>(group.size());
             for (ModelId id : group) {
@@ -91,6 +100,11 @@ public final class ModelDecisions {
             for (int i = 0; i < group.size(); i++) {
                 resolvedTypes.put(group.get(i).key(), unique.get(i));
             }
+        }
+        for (ModelId id : graph.models().keySet()) {
+            String raw = rawTypeName(id, graph.models().get(id), descriptor);
+            fileCandidates.put(id.key(), NamePipeline.apply(raw, CasingKind.FILE,
+                    descriptor, id.key()));
         }
         Map<String, String> resolvedFiles = NamePipeline.resolveCollisions(fileCandidates, descriptor,
                 !descriptor.caseSensitiveFiles());
@@ -112,30 +126,29 @@ public final class ModelDecisions {
                 List<Model.Field> fields = ((ObjectModel) m).fields();
                 List<String> bases = new ArrayList<>(fields.size());
                 for (Model.Field f : fields) {
-                    bases.add(NamePipeline.apply(f.wireName(), CasingKind.FIELD, descriptor,
-                            id.key() + "." + f.wireName()));
+                    bases.add(NamePipeline.fieldName(f.wireName(), descriptor, input));
                 }
-                List<String> resolved = NamePipeline.resolveInOrder(bases, descriptor, false);
                 if (!descriptor.memberMayShareTypeName()) {
                     // A member named like its enclosing type is refused (CS0542): it takes the suffix Value.
                     String typeName = typeNames.get(id);
-                    List<String> renamed = new ArrayList<>(resolved);
-                    for (int i = 0; i < renamed.size(); i++) {
-                        if (renamed.get(i).equals(typeName)) {
-                            renamed.set(i, typeName + "Value");
+                    for (int i = 0; i < bases.size(); i++) {
+                        if (bases.get(i).equals(typeName)) {
+                            bases.set(i, typeName + "Value");
                         }
                     }
-                    resolved = NamePipeline.resolveInOrder(renamed, descriptor, false);
                 }
-                fieldNames.put(id, resolved);
+                List<String> composed = new ArrayList<>();
+                for (String name : ((ObjectModel) m).composedNames()) {
+                    composed.add(NamePipeline.fieldName(name, descriptor, input));
+                }
+                List<Boolean> inherited = new ArrayList<>(fields.size());
+                for (Model.Field f : fields) {
+                    inherited.add(((ObjectModel) m).inheritedWires().contains(f.wireName()));
+                }
+                fieldNames.put(id, NamePipeline.resolveFields(bases, inherited, composed, descriptor));
             } else if (m instanceof EnumModel) {
-                List<Model.Member> members = ((EnumModel) m).members();
-                List<String> bases = new ArrayList<>(members.size());
-                for (Model.Member mem : members) {
-                    bases.add(NamePipeline.apply(mem.wireValue(), CasingKind.ENUM_MEMBER,
-                            descriptor, id.key() + "." + mem.wireValue()));
-                }
-                memberNames.put(id, NamePipeline.resolveInOrder(bases, descriptor, false));
+                EnumModel en = (EnumModel) m;
+                memberNames.put(id, NamePipeline.enumMembers(en.members(), en.numeric(), descriptor, input));
             } else if (m instanceof UnionModel) {
                 List<Model.Variant> variants = ((UnionModel) m).variants();
                 List<String> bases = new ArrayList<>(variants.size());
@@ -179,6 +192,29 @@ public final class ModelDecisions {
     /** True when the model is an inline enum nested in its owner, named relative to it. */
     public boolean nested(ModelId id) {
         return nested.contains(id);
+    }
+
+    /**
+     * The name a model's type is cased from. An inline enum of a language that suffixes them is its
+     * owner's name, its field's name and the suffix, the name a list field's item enum shares with
+     * the list; any other model is its key.
+     */
+    private static String rawTypeName(ModelId id, @Nullable Model model, ModelDescriptor descriptor) {
+        String key = id.key();
+        int hash = key.indexOf('#');
+        if (hash > 0 && model instanceof EnumModel && descriptor.inlineEnumTypeSuffix() != null) {
+            String location = key.substring(hash + 1);
+            while (location.endsWith("Item") && location.length() > 4) {
+                location = location.substring(0, location.length() - 4);
+            }
+            return capitalize(key.substring(0, hash).replace('.', '_')) + capitalize(location)
+                    + descriptor.inlineEnumTypeSuffix();
+        }
+        return key.replace('.', '_');
+    }
+
+    private static String capitalize(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     private static String indexKey(ModelId id, int index) {

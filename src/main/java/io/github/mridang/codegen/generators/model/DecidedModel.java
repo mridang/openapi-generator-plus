@@ -41,9 +41,7 @@ public final class DecidedModel {
             /** A {@code NUMERIC} scalar, compared by value. */
             NUMERIC,
             /** A {@code VALUE_BASED} scalar that may be null, compared with {@code equals}. */
-            VALUE_BASED,
-            /** A field the language compares with its structural-equality helper. */
-            STRUCTURAL
+            VALUE_BASED
         }
 
         static final Equality DEFAULT = new Equality(Mode.DEFAULT, "", "", "");
@@ -93,10 +91,6 @@ public final class DecidedModel {
             return mode == Mode.VALUE_BASED;
         }
 
-        public boolean structural() {
-            return mode == Mode.STRUCTURAL;
-        }
-
         /** The {@code DEEP} comparison of the field with the other instance's field, or empty. */
         public String deepEquals() {
             return deepEquals;
@@ -118,6 +112,7 @@ public final class DecidedModel {
         private final String name;
         private final String wireName;
         private final String typeText;
+        private final String valueTypeText;
         private final String marker;
         @Nullable
         private final String defaultText;
@@ -137,13 +132,15 @@ public final class DecidedModel {
         @Nullable
         private final ModelId enumModel;
 
-        Field(String name, String wireName, String typeText, String marker, @Nullable String defaultText,
+        Field(String name, String wireName, String typeText, String valueTypeText, String marker,
+                @Nullable String defaultText,
                 boolean boxed, boolean readOnly, boolean writeOnly, String doc, Equality equality,
                 List<String> annotationLines, boolean required, boolean nullable, boolean absentable,
                 boolean obsolete, boolean guarded, boolean deprecated, @Nullable ModelId enumModel) {
             this.name = name;
             this.wireName = wireName;
             this.typeText = typeText;
+            this.valueTypeText = valueTypeText;
             this.marker = marker;
             this.defaultText = defaultText;
             this.boxed = boxed;
@@ -167,14 +164,14 @@ public final class DecidedModel {
          * carries the deprecation marker.
          */
         public Field withDefault(String text) {
-            return new Field(name, wireName, typeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
+            return new Field(name, wireName, typeText, valueTypeText, marker, text, boxed, readOnly, writeOnly, doc, equality,
                     annotationLines, required, nullable, true, deprecated, false, deprecated, enumModel)
                     .inheritedIf(inherited);
         }
 
         /** This field marked as one the model takes from its parent. */
         public Field withInherited() {
-            return new Field(name, wireName, typeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
+            return new Field(name, wireName, typeText, valueTypeText, marker, defaultText, boxed, readOnly, writeOnly, doc,
                     equality, annotationLines, required, nullable, absentable, obsolete, guarded, deprecated,
                     enumModel).inheritedIf(true);
         }
@@ -238,6 +235,11 @@ public final class DecidedModel {
             return typeText;
         }
 
+        /** The printed type without the presence wrapper: what the field holds when it is set. */
+        public String valueTypeText() {
+            return valueTypeText;
+        }
+
         public String marker() {
             return marker;
         }
@@ -278,10 +280,19 @@ public final class DecidedModel {
     public static final class Member {
         private final String name;
         private final String literal;
+        @Nullable
+        private final String doc;
 
-        Member(String name, String literal) {
+        Member(String name, String literal, @Nullable String doc) {
             this.name = name;
             this.literal = literal;
+            this.doc = doc;
+        }
+
+        /** The author's description of the member, or null. */
+        @Nullable
+        public String doc() {
+            return doc;
         }
 
         public String name() {
@@ -348,12 +359,14 @@ public final class DecidedModel {
     private final List<Field> fields;
     private final List<Member> members;
     private final List<Variant> variants;
+    @Nullable
+    private final String rawType;
 
     DecidedModel(ModelId id, Kind kind, String typeName, String fileName, String path, String form,
             String doc, @Nullable String parent, @Nullable String discriminator,
             @Nullable String additionalPropertiesType, @Nullable String defaultText, boolean equatable,
             boolean hashable, Set<String> imports, List<Field> fields, List<Member> members,
-            List<Variant> variants) {
+            List<Variant> variants, @Nullable String rawType) {
         this.id = Objects.requireNonNull(id, "id");
         this.kind = kind;
         this.typeName = typeName;
@@ -371,6 +384,16 @@ public final class DecidedModel {
         this.fields = Collections.unmodifiableList(fields);
         this.members = Collections.unmodifiableList(members);
         this.variants = Collections.unmodifiableList(variants);
+        this.rawType = rawType;
+    }
+
+    /**
+     * The type text of an enum's wire values ({@code String}, {@code Integer}, {@code bool}), read
+     * from the descriptor's enum raw vocabulary; null for an object or a union.
+     */
+    @Nullable
+    public String rawType() {
+        return rawType;
     }
 
     public ModelId id() {
@@ -448,7 +471,7 @@ public final class DecidedModel {
     public DecidedModel withFields(List<Field> replaced) {
         return new DecidedModel(id, kind, typeName, fileName, path, form, doc, parent, discriminator,
                 additionalPropertiesType, defaultText, equatable, hashable, imports, new java.util.ArrayList<>(replaced),
-                members, variants);
+                members, variants, rawType);
     }
 
     /** True when a field the model declares itself has its null refused at decode (see {@link Field#guarded()}). */

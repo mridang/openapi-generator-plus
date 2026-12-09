@@ -167,9 +167,8 @@ class CSharpModelDescriptorTest {
     }
 
     @Test
-    void stringDefaultsEscapeControlCharactersAndUriReferencesStayStrings() {
+    void stringDefaultsEscapeControlCharacters() {
         assertEquals("a\\tb\\u0001", CSHARP.escapeString("a\tb\u0001"));
-        org.junit.jupiter.api.Assertions.assertTrue(CSHARP.uriReferenceIsString());
     }
 
     private static Map<String, Schema<?>> shapes() {
@@ -223,7 +222,7 @@ class CSharpModelDescriptorTest {
         for (DecidedModel.Field f : render(shapes()).get("Shapes").fields()) {
             modes.put(f.name(), f.equality().mode());
         }
-        DecidedModel.Equality.Mode structural = DecidedModel.Equality.Mode.STRUCTURAL;
+        DecidedModel.Equality.Mode structural = DecidedModel.Equality.Mode.CONTENT;
         DecidedModel.Equality.Mode plain = DecidedModel.Equality.Mode.DEFAULT;
         assertEquals(List.of(structural, structural, structural, plain, plain, plain, structural, structural, plain,
                 structural, plain, plain, structural), new ArrayList<>(modes.values()));
@@ -288,8 +287,8 @@ class CSharpModelDescriptorTest {
     void aTupleIsAValueTupleAndAFreeFormObjectIsComparedByContent() {
         assertEquals(List.of("(string, int)", "object"),
                 List.of(field("Pair").typeText(), field("Meta").typeText()));
-        org.junit.jupiter.api.Assertions.assertTrue(field("Meta").equality().structural());
-        org.junit.jupiter.api.Assertions.assertTrue(field("Tags").equality().structural());
-        org.junit.jupiter.api.Assertions.assertFalse(field("Name").equality().structural());
+        org.junit.jupiter.api.Assertions.assertTrue(field("Meta").equality().content());
+        org.junit.jupiter.api.Assertions.assertTrue(field("Tags").equality().content());
+        org.junit.jupiter.api.Assertions.assertFalse(field("Name").equality().content());
     }
 }

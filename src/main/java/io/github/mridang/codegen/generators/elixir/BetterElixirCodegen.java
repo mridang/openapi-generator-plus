@@ -6,6 +6,7 @@ import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.ImportDeriver;
 import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.swagger.v3.oas.models.media.Schema;
 import java.nio.charset.StandardCharsets;
@@ -58,22 +59,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BetterElixirCodegen.class);
-
-    /**
-     * Types a {@code type: number} with {@code format: decimal} as the exact
-     * {@code Decimal.t()} (D135); the shared mapping gives every other number
-     * {@code float()}, and the base generator does not resolve that format to
-     * {@code decimal} for a number.
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        if ("float()".equals(type) && schema != null && "decimal".equals(schema.getFormat())) {
-            return "Decimal.t()";
-        }
-        return type;
-    }
 
     /** {@inheritDoc} */
     @Override
@@ -341,6 +326,7 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             }
         }
         putGroupOperations(objs, "PetApi", "petGroup");
+        objs.putAll(constraintHelperUse(objs.get("constraintModels")));
         return super.postProcessSupportingFileData(objs);
     }
 
@@ -384,74 +370,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
         modelPackage = "models";
         apiPackage = "api";
-
-        typeMapping.put("string", "String.t()");
-        typeMapping.put("boolean", "boolean()");
-        typeMapping.put("int", "integer()");
-        typeMapping.put("integer", "integer()");
-        typeMapping.put("long", "integer()");
-        typeMapping.put("short", "integer()");
-        typeMapping.put("float", "float()");
-        typeMapping.put("double", "float()");
-        typeMapping.put("number", "float()");
-        // format: decimal (number or string shaped) is the exact `Decimal.t()` of the
-        // hex `decimal` package (#157). ObjectSerializer reads its digits from the
-        // JSON text without passing through a float.
-        typeMapping.put("decimal", "Decimal.t()");
-        // Elixir's built-in Date/DateTime types preserve calendar
-        // semantics that String.t() loses. ObjectSerializer can
-        // pipe ISO-8601 wire strings through Date.from_iso8601!/1
-        // and DateTime.from_iso8601/1 on decode.
-        typeMapping.put("date", "Date.t()");
-        typeMapping.put("DateTime", "DateTime.t()");
-        // 4.8: format:time -> Elixir stdlib Time.t() (ISO-8601 HH:MM:SS[.fff]).
-        // format:duration -> Elixir 1.17+ stdlib Duration.t(), carried on the
-        // wire as google.protobuf.Duration protobuf-JSON ("<seconds>s", e.g.
-        // "3600s", "1.5s"). Both are round-tripped through ObjectSerializer's
-        // dedicated convert_to_type clauses. mix.exs targets ~> 1.18, so
-        // Duration is always available; the older 1.16/Timex.Duration
-        // fallback isn't shipped here because the supported floor is 1.18.
-        typeMapping.put("time", "Time.t()");
-        typeMapping.put("duration", "Duration.t()");
-        // Native IP address types: the Erlang `:inet` tuples. ObjectSerializer
-        // reads them strictly and writes the canonical RFC 5952 text.
-        typeMapping.put("ipv4", ":inet.ip4_address()");
-        typeMapping.put("ipv6", ":inet.ip6_address()");
-        typeMapping.put("array", "list");
-        typeMapping.put("List", "list");
-        typeMapping.put("set", "MapSet.t()");
-        typeMapping.put("map", "map()");
-        typeMapping.put("object", "map()");
-        typeMapping.put("AnyType", "any()");
-        typeMapping.put("file", "binary()");
-        typeMapping.put("binary", "binary()");
-        typeMapping.put("ByteArray", "binary()");
-        typeMapping.put("UUID", "String.t()");
-        typeMapping.put("URI", "String.t()");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "String.t()",
-                                "boolean()",
-                                "integer()",
-                                "float()",
-                                "binary()",
-                                "map()",
-                                "any()",
-                                "atom()",
-                                "list",
-                                "nil",
-                                // 4.8: stdlib types -- treat as primitives so
-                                // the codegen doesn't try to emit a model for
-                                // them or wrap them in Module.t() etc.
-                                "Time.t()",
-                                "Duration.t()",
-                                "Decimal.t()",
-                                ":inet.ip4_address()",
-                                ":inet.ip6_address()"));
-
-        reservedWords = loadReservedWords("/reserved-words/elixir.txt");
 
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
@@ -506,46 +424,14 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /**
-     * Marks a model that has a {@code format: password} property, so the model
-     * template derives an {@code Inspect} that leaves those fields out and the
-     * plaintext never reaches {@code inspect/1} or a log line (F867).
-     *
-     * @param model    the model being processed
-     * @param property the property just processed
-     */
-    @Override
-    public void postProcessModelProperty(
-            final CodegenModel model, final CodegenProperty property) {
-        super.postProcessModelProperty(model, property);
-        if (property.isPassword) {
-            model.vendorExtensions.put("x-has-password-field", true);
-        }
-        forEachPropertyCopy(model, property, copy -> {
-            if (copy.isEnum && copy.isArray) {
-                /* The template cannot repeat a bracket, so the codegen writes one for each array level
-                 * of an array of arrays of an inline enum, in the typespec and in the sentinel. */
-                final int levels = arrayLevels(copy);
-                copy.vendorExtensions.put("enumArrayOpen", "[".repeat(levels));
-                copy.vendorExtensions.put("enumArrayClose", "]".repeat(levels));
-            }
-        });
+    protected ModelDescriptor modelDescriptor() {
+        return ElixirModelDescriptor.DESCRIPTOR;
     }
 
     /**
@@ -556,12 +442,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     @Override
     protected List<String[]> getEnumStringEscapes() {
         return List.<String[]>of(new String[] {"#\\{", "\\\\#{"});
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getFilenameCasing() {
-        return NamingConvention.SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
@@ -699,94 +579,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
 
     private static final String CREDO_MAX_LINE_LENGTH_DISABLE =
             "# credo:disable-for-next-line Credo.Check.Readability.MaxLineLength";
-
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        return Set.of("integer()", "float()");
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>The Elixir typespec of the wire value that {@code value/1} returns.
-     */
-    @Override
-    protected String enumRawType(final EnumValueKind kind, final boolean isLong) {
-        switch (kind) {
-            case INTEGER:
-                return "integer()";
-            case NUMBER:
-                return "float()";
-            case BOOLEAN:
-                return "boolean()";
-            case STRING:
-            default:
-                return "String.t()";
-        }
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * <p>From Erlang/OTP 27 the pattern {@code 0.0} matches only {@code +0.0}, and the compiler warns
-     * about it, which fails {@code --warnings-as-errors}. The zero member of a number enum is therefore
-     * written {@code +0.0}: the same value in {@code value/1} and in the {@code from_value/1} clause.
-     */
-    @Override
-    public String formatEnumLiteral(final EnumValueKind kind, final String value) {
-        final String literal = super.formatEnumLiteral(kind, value);
-        return kind == EnumValueKind.NUMBER && "0.0".equals(literal) ? "+0.0" : literal;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayTypeTemplate() {
-        return "[%2$s]";
-    }
-
-    /**
-     * Elixir uses {@code MapSet.t(Type)} for unique-item collections
-     * (the idiomatic Elixir set type).
-     */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "MapSet.t($1)";
-    }
-
-    /**
-     * Matches Elixir's bracket-wrapped type syntax {@code [Type]},
-     * capturing the inner type for replacement by
-     * {@link #getUniqueItemsSetType()}.
-     */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^\\[(.+)\\]$";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%%{%2$s => %3$s}";
-    }
-
-    /**
-     * Returns {@code String.t()} as the map key type because Elixir
-     * maps use string keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "String.t()";
-    }
-
-    /**
-     * Returns {@code any()} as the default map value type
-     * for Elixir's dynamic type.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "any()";
-    }
 
     /**
      * Resolves user-supplied options and registers all supporting
@@ -1086,27 +878,12 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Returns the output directory for model source files.
-     * Elixir models go in lib/{package_name}/models/.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, "lib", packageName, "models").toString();
-    }
-
-    /**
      * Returns the output directory for API source files.
      * Elixir APIs go in lib/{package_name}/api/.
      */
     @Override
     public String apiFileFolder() {
         return Path.of(outputFolder, "lib", packageName, "api").toString();
-    }
-
-    /** Elixir declares each enum member as an atom named by its lowercase identifier. */
-    @Override
-    protected String enumMemberIdentifierKey() {
-        return "nameLowercase";
     }
 
     /**
@@ -1170,33 +947,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return null;
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        /* A single matched branch is the bare variant, with no wrapper. */
-        return literal;
-    }
-
-    /** The enum module's atom: the member name lower-cased, as a sibling enum default is. */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        final String atom = member.toLowerCase(Locale.ROOT);
-        return atom.matches("[a-z_][a-zA-Z0-9_]*") ? ":" + atom : ":\"" + atom + "\"";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "~D[" + date + "]";
-    }
-
     /**
      * Writes the value the decoder builds: the wall-clock time at the wire offset, in
      * {@code Etc/UTC} with the offset kept on the struct, at millisecond precision.
@@ -1228,55 +978,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
             pairs.add(field.varName + ": " + field.literal);
         }
         return "%" + moduleName + ".Models." + modelType + "{" + String.join(", ", pairs) + "}";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String list = "[" + String.join(", ", elements) + "]";
-        return Boolean.TRUE.equals(schema.getUniqueItems()) ? "MapSet.new(" + list + ")" : list;
-    }
-
-    /** Writes a map default with string keys, as a decoded map has (D225). */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + " => " + entry.getValue());
-        }
-        return "%{" + String.join(", ", pairs) + "}";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean sortVarsByDefaultValue() {
-        return true;
-    }
-
-    /**
-     * Keeps every defaulted property last in each struct. {@code defstruct} takes its plain
-     * atoms first and its {@code key: default} pairs last, and a property whose {@code $ref}
-     * carries a sibling default (F866) is written as a pair although its own
-     * {@code defaultValue} is empty, so the shared sort on {@code defaultValue} cannot see it.
-     * Runs after the shared pass, which re-sorts discriminator children, so the order is final.
-     */
-    @Override
-    public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
-        final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                modelMap.getModel().vars.sort(
-                        Comparator.comparing(p -> hasStructDefault(p) ? 1 : 0));
-            }
-        }
-        additionalProperties.putAll(constraintHelperUse(additionalProperties.get("constraintModels")));
-        return result;
     }
 
     /**
@@ -1326,32 +1027,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         flags.put("elixirConstraintHasMinSize", minSize);
         flags.put("elixirConstraintHasMaxSize", maxSize);
         return flags;
-    }
-
-    /** Whether the property is written as a {@code key: default} pair in {@code defstruct}. */
-    static boolean hasStructDefault(CodegenProperty property) {
-        return property.defaultValue != null
-                || Boolean.TRUE.equals(property.vendorExtensions.get("siblingDefaultIsEnum"));
-    }
-
-    /**
-     * Enables Gap K (auto-inject discriminator on serialise) for
-     * Elixir. The Elixir {@code defstruct} template emits keyword
-     * entries from {@code defaultValue}, so subtype structs gain
-     * {@code defstruct [:weight_kg, food_type: "dry"]} and the
-     * {@code ObjectSerializer} carries the discriminator value
-     * automatically.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getNullLiteral() {
-        return "nil";
     }
 
     /** {@inheritDoc} */
@@ -1984,12 +1659,6 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return toModuleTypespec(t, moduleName);
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getReservedEnumMemberNames() {
-        return Set.of("all_values", "ALL_VALUES");
-    }
-
     /** One {@code alias} line of a module body, at the two-space indent a generated module uses. */
     private static final Pattern ALIAS_LINE = Pattern.compile("  alias ([A-Z][A-Za-z0-9_.]*)");
 
@@ -2102,14 +1771,4 @@ public class BetterElixirCodegen extends AbstractBetterCodegen {
         return -1;
     }
 
-    /**
-     * An enum of a property with a leading underscore ({@code __refvalue}) would be the module
-     * {@code __refvalueEnum}. An Elixir alias starts with an upper-case letter, so the name is the
-     * property's PascalCase form instead ({@code RefvalueEnum}).
-     */
-    @Override
-    public String toEnumName(CodegenProperty property) {
-        final String name = super.toEnumName(property);
-        return name.startsWith("_") ? property.nameInPascalCase + "Enum" : name;
-    }
 }

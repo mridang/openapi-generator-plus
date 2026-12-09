@@ -4,6 +4,7 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.array;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.enumOf;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.go;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.java;
+import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.javaWithoutCapabilities;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.object;
 import static io.github.mridang.codegen.generators.helpers.ModelFixtures.oneOf;
@@ -20,6 +21,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("NullAway")
@@ -46,13 +48,45 @@ class ModelDecisionsTest {
     }
 
     @Test
-    void collidingTypeNamesGetTheNextNumberInCanonicalOrder() {
+    void aTypeNamedLikeACoreTypeTakesTheClashPrefix() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Error", object(props("id", string(null))));
+        c.put("Pet", object(props("id", string(null))));
+        ModelDescriptor d = javaBuilder().shadowedBuiltin("Error", "ModelError").build();
+        ModelDecisions decisions = ModelDecisions.decide(resolved(c), d);
+        assertEquals("ModelError", decisions.typeName(ModelId.of("Error")));
+        assertEquals("Pet", decisions.typeName(ModelId.of("Pet")));
+    }
+
+    @Test
+    void collidingTypeNamesGetTheNextNumberInDeclaredOrder() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("pet_store", object(props("id", string(null))));
         c.put("PetStore", object(props("id", string(null))));
-        ModelDecisions d = ModelDecisions.decide(resolved(c), java());
-        assertEquals("PetStore", d.typeName(ModelId.of("PetStore")));
-        assertEquals("PetStore2", d.typeName(ModelId.of("pet_store")));
+        ModelDecisions d = ModelDecisions.decide(ModelResolver.resolve(c), java());
+        assertEquals("PetStore", d.typeName(ModelId.of("pet_store")));
+        assertEquals("PetStore2", d.typeName(ModelId.of("PetStore")));
+    }
+
+    @Test
+    void typeNamesThatDifferOnlyInCaseAreNumbered() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("status", object(props("id", string(null))));
+        c.put("STATUS", object(props("id", string(null))));
+        c.put("Status", object(props("id", string(null))));
+        ModelDecisions d = ModelDecisions.decide(ModelResolver.resolve(c), java());
+        assertEquals("Status", d.typeName(ModelId.of("status")));
+        assertEquals("STATUS2", d.typeName(ModelId.of("STATUS")));
+        assertEquals("Status3", d.typeName(ModelId.of("Status")));
+    }
+
+    @Test
+    void typeNamedLikeARuntimeTypeOfTheRunTakesTheClashSuffix() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Configuration", object(props("id", string(null))));
+        PipelineInput input = new PipelineInput(s -> s, Map.of(), Set.of("Configuration"));
+        ModelDecisions d = ModelDecisions.decide(ModelResolver.resolve(c), java(), input);
+        assertEquals("ConfigurationModel", d.typeName(ModelId.of("Configuration")));
     }
 
     @Test
@@ -62,6 +96,30 @@ class ModelDecisionsTest {
         ModelDecisions d = ModelDecisions.decide(resolved(c), java());
         assertEquals("firstName", d.fieldName(ModelId.of("Pet"), 0));
         assertEquals("class_", d.fieldName(ModelId.of("Pet"), 1));
+    }
+
+    @Test
+    void fieldNamesThatDifferOnlyInCaseAreNumberedInDeclaredOrder() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("name", string(null), "Name", string(null))));
+        ModelDecisions d = ModelDecisions.decide(resolved(c), java());
+        assertEquals("name", d.fieldName(ModelId.of("Pet"), 0));
+        assertEquals("name2", d.fieldName(ModelId.of("Pet"), 1));
+    }
+
+    @Test
+    void aFieldInheritedFromARefMemberIsNumberedAgainstTheAllOfNames() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Key", object(props("object", string(null), "all_of_0", string(null))));
+        Schema<Object> child = new Schema<>();
+        child.setAllOf(java.util.Arrays.asList(io.github.mridang.codegen.generators.helpers.ModelFixtures.ref("Key"),
+                object(props("key", string(null), "value", string(null)))));
+        c.put("KeyCreated", child);
+        ModelDecisions d = ModelDecisions.decide(resolved(c), java());
+        assertEquals("object2", d.fieldName(ModelId.of("KeyCreated"), 0));
+        assertEquals("allOf02", d.fieldName(ModelId.of("KeyCreated"), 1));
+        assertEquals("key", d.fieldName(ModelId.of("KeyCreated"), 2));
+        assertEquals("object", d.fieldName(ModelId.of("Key"), 0));
     }
 
     @Test
@@ -100,15 +158,18 @@ class ModelDecisionsTest {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Pet", object(pet));
         ModelDescriptor java = java();
-        List<String> bases = new ArrayList<>();
-        for (String wire : wires) {
-            bases.add(NamePipeline.apply(wire, java.casing(ModelDescriptor.CasingKind.FIELD), java, "Pet." + wire));
-        }
-        assertTrue(new HashSet<>(bases).size() < wires.length, "the fixture must collide");
-        List<String> expected = NamePipeline.resolveInOrder(bases, java, false);
-        ModelDecisions d = ModelDecisions.decide(resolved(c), java);
-        for (int i = 0; i < wires.length; i++) {
-            assertEquals(expected.get(i), d.fieldName(ModelId.of("Pet"), i), "field " + i);
+        for (PipelineInput input : new PipelineInput[] {PipelineInput.DEFAULT,
+                new PipelineInput(w -> w.replaceAll("\\W", ""), Map.of(), Set.of())}) {
+            List<String> bases = new ArrayList<>();
+            for (String wire : wires) {
+                bases.add(NamePipeline.fieldName(wire, java, input));
+            }
+            assertTrue(new HashSet<>(bases).size() < wires.length, "the fixture must collide");
+            List<String> expected = NamePipeline.resolveInOrder(bases, java, true);
+            ModelDecisions d = ModelDecisions.decide(resolved(c), java, input);
+            for (int i = 0; i < wires.length; i++) {
+                assertEquals(expected.get(i), d.fieldName(ModelId.of("Pet"), i), "field " + i);
+            }
         }
     }
 
@@ -178,5 +239,17 @@ class ModelDecisionsTest {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Pet", object(props("age", primitive("integer", "int32"))));
         assertFalse(ModelDecisions.decide(resolved(c), go()).hashable(ModelId.of("Pet")));
+    }
+
+    @Test
+    void anInlineEnumIsNamedForItsOwnerItsFieldAndTheSuffixWhereTheLanguageSuffixesThem() {
+        Map<String, Schema<?>> c = new LinkedHashMap<>();
+        c.put("Pet", object(props("status", enumOf("on", "off"), "modes", array(enumOf("a", "b")))));
+        ModelGraph g = ModelResolver.resolve(c);
+        ModelDecisions suffixed = ModelDecisions.decide(g, io.github.mridang.codegen.generators.helpers.ModelFixtures
+                .javaBuilder().inlineEnumTypeSuffix("Enum").build());
+        assertEquals("PetStatusEnum", suffixed.typeName(ModelId.of("Pet#status")));
+        assertEquals("PetModesEnum", suffixed.typeName(ModelId.of("Pet#modesItem")));
+        assertEquals("PetStatus", ModelDecisions.decide(g, java()).typeName(ModelId.of("Pet#status")));
     }
 }

@@ -642,7 +642,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || {{^vars}}true{{/vars}}{{#vars}}{{#vendorExtensions.decided}}{{#equality.structural}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/equality.structural}}{{^equality.structural}}EqualityComparer<{{{typeText}}}>.Default.Equals(this.{{name}}, other.{{name}}){{/equality.structural}}{{/vendorExtensions.decided}}{{^-last}}
+                || {{^vars}}true{{/vars}}{{#vars}}{{#vendorExtensions.decided}}{{#equality.content}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/equality.content}}{{^equality.content}}EqualityComparer<{{{typeText}}}>.Default.Equals(this.{{name}}, other.{{name}}){{/equality.content}}{{/vendorExtensions.decided}}{{^-last}}
                     && {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}
                     && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/isAdditionalPropertiesTrue}});
     }
@@ -651,7 +651,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     {
         HashCode hash = default;
         {{#vars}}
-        {{#vendorExtensions.decided}}{{#equality.structural}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/equality.structural}}{{^equality.structural}}hash.Add(this.{{name}});{{/equality.structural}}{{/vendorExtensions.decided}}
+        {{#vendorExtensions.decided}}{{#equality.content}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/equality.content}}{{^equality.content}}hash.Add(this.{{name}});{{/equality.content}}{{/vendorExtensions.decided}}
         {{/vars}}
         {{#isAdditionalPropertiesTrue}}
         hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
@@ -819,7 +819,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || {{^vars}}true{{/vars}}{{#vars}}{{#vendorExtensions.decided}}{{#equality.structural}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/equality.structural}}{{^equality.structural}}EqualityComparer<{{{typeText}}}>.Default.Equals(this.{{name}}, other.{{name}}){{/equality.structural}}{{/vendorExtensions.decided}}{{^-last}}
+                || {{^vars}}true{{/vars}}{{#vars}}{{#vendorExtensions.decided}}{{#equality.content}}global::{{packageName}}.ObjectSerializer.StructuralEquals(this.{{name}}, other.{{name}}){{/equality.content}}{{^equality.content}}EqualityComparer<{{{typeText}}}>.Default.Equals(this.{{name}}, other.{{name}}){{/equality.content}}{{/vendorExtensions.decided}}{{^-last}}
                     && {{/-last}}{{/vars}}{{#isAdditionalPropertiesTrue}}
                     && global::{{packageName}}.ObjectSerializer.StructuralEquals(this.AdditionalProperties, other.AdditionalProperties){{/isAdditionalPropertiesTrue}});
     }
@@ -828,7 +828,7 @@ public {{#vendorExtensions.x-allof-base}}abstract {{/vendorExtensions.x-allof-ba
     {
         HashCode hash = default;
         {{#vars}}
-        {{#vendorExtensions.decided}}{{#equality.structural}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/equality.structural}}{{^equality.structural}}hash.Add(this.{{name}});{{/equality.structural}}{{/vendorExtensions.decided}}
+        {{#vendorExtensions.decided}}{{#equality.content}}hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.{{name}}));{{/equality.content}}{{^equality.content}}hash.Add(this.{{name}});{{/equality.content}}{{/vendorExtensions.decided}}
         {{/vars}}
         {{#isAdditionalPropertiesTrue}}
         hash.Add(global::{{packageName}}.ObjectSerializer.StructuralHashCode(this.AdditionalProperties));
