@@ -142,6 +142,20 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void unionAndBoxingRulesAreOffUnlessDeclared() {
+        assertFalse(java().boxesUnionVariants());
+        assertFalse(java().parentAsUnion());
+        assertEquals("", java().variantListSuffix());
+        assertEquals("", java().variantMapSuffix());
+        ModelDescriptor d = javaBuilder().boxesUnionVariants(true).parentAsUnion(true)
+                .variantContainerSuffixes("List", "Map").build();
+        assertTrue(d.boxesUnionVariants());
+        assertTrue(d.parentAsUnion());
+        assertEquals("List", d.variantListSuffix());
+        assertEquals("Map", d.variantMapSuffix());
+    }
+
+    @Test
     void theDefaultRulesAreOffUnlessDeclared() {
         assertFalse(java().literalDefaults());
         assertFalse(java().rawEnumDefaults());

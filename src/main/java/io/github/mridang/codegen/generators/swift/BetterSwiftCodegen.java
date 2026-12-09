@@ -676,40 +676,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Flags a property whose type can transitively reach its enclosing model —
-     * a direct self-reference (a tree node whose {@code child} is another node)
-     * or mutual recursion (Department -> Employee -> Department). A Swift struct
-     * is a value type, so such a stored property would have infinite size and
-     * fail to compile; opting in to the shared cycle-detection pass marks the
-     * recursive members so the model template stores them {@code @Indirect}
-     * (see Indirect.swift). An array or dictionary of the type is already
-     * heap-indirected and is not flagged.
-     */
-    @Override
-    protected boolean indirectsRecursiveProperties() {
-        return true;
-    }
-
-    /**
-     * A union is an enum that holds its variants by value, so a cycle that passes through a union needs the
-     * indirection on the cycle's property too (the enum and the struct it holds would otherwise have no size).
-     */
-    @Override
-    protected boolean recursesThroughUnionVariants() {
-        return true;
-    }
-
-    /**
-     * Flags a recursive model property so the model template stores it behind an
-     * {@code @Indirect} reference. Read in the template as
-     * {@code vendorExtensions.isSelfRecursive}. Idempotent.
-     */
-    @Override
-    protected void markRecursiveProperty(org.openapitools.codegen.CodegenProperty property) {
-        property.vendorExtensions.put("isSelfRecursive", true);
-    }
-
-    /**
      * The ObjectSerializer codec suffix of a format the model reads and writes
      * as text (D145, D215): {@code Duration}, {@code Date} or {@code Time}, or
      * the empty string for any other format.
@@ -1491,14 +1457,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
     public Map<String, ModelsMap> postProcessAllModels(final Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
         markTupleProperties(result);
-        for (final ModelsMap modelsMap : result.values()) {
-            for (final ModelMap modelMap : modelsMap.getModels()) {
-                final CodegenModel model = modelMap.getModel();
-                if (Boolean.TRUE.equals(model.vendorExtensions.get("x-allof-base"))) {
-                    realiseClassicBaseAsUnion(model);
-                }
-            }
-        }
         return result;
     }
 
@@ -1555,34 +1513,6 @@ public class BetterSwiftCodegen extends AbstractBetterCodegen {
                 }
             }
         }
-    }
-
-    /**
-     * The Swift spelling of a union variant's base name (#299): the variant type with every
-     * non-letter and non-digit dropped and each word capitalised, so {@code Reservation} stays
-     * {@code Reservation}, {@code [Data]} becomes {@code DataList} and {@code [String: Int]}
-     * ends in {@code Map}. The shared walker numbers a name that a second variant would share.
-     */
-    @Override
-    protected String unionVariantBaseName(final CodegenProperty variant) {
-        final StringBuilder name = new StringBuilder();
-        boolean startOfWord = true;
-        final String type = String.valueOf(variant.dataType);
-        for (int i = 0; i < type.length(); i++) {
-            final char c = type.charAt(i);
-            if (Character.isLetterOrDigit(c)) {
-                name.append(startOfWord ? Character.toUpperCase(c) : c);
-                startOfWord = false;
-            } else {
-                startOfWord = true;
-            }
-        }
-        if (type.startsWith("[") && type.contains(":")) {
-            name.append("Map");
-        } else if (type.startsWith("[")) {
-            name.append("List");
-        }
-        return name.toString();
     }
 
     private static String formatSwiftScopes(@Nullable Map<String, String> scopes) {

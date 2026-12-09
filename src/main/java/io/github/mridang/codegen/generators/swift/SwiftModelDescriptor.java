@@ -145,6 +145,16 @@ public final class SwiftModelDescriptor {
                 .rawEnumDefaults(true)
                 .defaultRules(true, true, false)
                 .layout("Sources/{package}/Models", "{Name}.swift")
+                // A struct is a value type, so a recursive stored property is held @Indirect
+                // (Indirect.swift); a union holds its variants by value, so a cycle through one is
+                // boxed too. An array or dictionary of the type is already heap-indirected.
+                .boxing(ModelDescriptor.Boxing.INDIRECTION, "Indirect<{0}>")
+                .boxesUnionVariants(true)
+                // A struct cannot be subclassed, so a discriminated allOf base is the union of its
+                // mapped subtypes and decodes to the one its discriminator names (S4, #104).
+                .parentAsUnion(true)
+                // A container variant is named for its kind: [Data] is DataList (#299, F878).
+                .variantContainerSuffixes("List", "Map")
                 .capabilities(Equality.DERIVE, Hashing.DERIVE)
                 .forms(ModelDescriptor.ObjectForm.STRUCT, ModelDescriptor.EnumForm.NATIVE_ENUM,
                         ModelDescriptor.UnionForm.ENUM_WITH_PAYLOAD)

@@ -190,6 +190,10 @@ public final class ModelDescriptor {
     private final Map<String, String> qualifiedBuiltins;
     private final Set<String> suffixedTypeNames;
     private final boolean fieldMayShareTypeName;
+    private final boolean boxesUnionVariants;
+    private final boolean parentAsUnion;
+    private final String variantListSuffix;
+    private final String variantMapSuffix;
     private final boolean literalDefaults;
     private final boolean rawEnumDefaults;
     private final boolean requiredArgumentsFirst;
@@ -245,6 +249,10 @@ public final class ModelDescriptor {
         this.qualifiedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.qualifiedBuiltins));
         this.suffixedTypeNames = Collections.unmodifiableSet(new HashSet<>(b.suffixedTypeNames));
         this.fieldMayShareTypeName = b.fieldMayShareTypeName;
+        this.boxesUnionVariants = b.boxesUnionVariants;
+        this.parentAsUnion = b.parentAsUnion;
+        this.variantListSuffix = b.variantListSuffix;
+        this.variantMapSuffix = b.variantMapSuffix;
         this.literalDefaults = b.literalDefaults;
         this.rawEnumDefaults = b.rawEnumDefaults;
         this.requiredArgumentsFirst = b.requiredArgumentsFirst;
@@ -476,6 +484,32 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when a union holds its variants by value, so a cycle through a union is boxed on its
+     * field too (the enum and the struct it holds would otherwise have no size).
+     */
+    public boolean boxesUnionVariants() {
+        return boxesUnionVariants;
+    }
+
+    /**
+     * True when a discriminated {@code allOf} base is a union of its mapped subtypes, because the
+     * language's objects cannot be subclassed (S4).
+     */
+    public boolean parentAsUnion() {
+        return parentAsUnion;
+    }
+
+    /** The suffix of a union variant's name when the variant is a list; empty for none. */
+    public String variantListSuffix() {
+        return variantListSuffix;
+    }
+
+    /** The suffix of a union variant's name when the variant is a map; empty for none. */
+    public String variantMapSuffix() {
+        return variantMapSuffix;
+    }
+
+    /**
      * True when a scalar default is the descriptor's literal of its kind: a string literal of the
      * escaped value, a number or boolean as written, a date in the date forms, a container in the
      * container forms and a string default of a referenced enum in {@code ENUM_RAW_VALUE}.
@@ -588,6 +622,10 @@ public final class ModelDescriptor {
         private final Map<String, String> qualifiedBuiltins = new HashMap<>();
         private final Set<String> suffixedTypeNames = new HashSet<>();
         private boolean fieldMayShareTypeName = true;
+        private boolean boxesUnionVariants;
+        private boolean parentAsUnion;
+        private String variantListSuffix = "";
+        private String variantMapSuffix = "";
         private boolean literalDefaults;
         private boolean rawEnumDefaults;
         private boolean requiredArgumentsFirst;
@@ -779,6 +817,23 @@ public final class ModelDescriptor {
 
         public Builder fieldMayShareTypeName(boolean may) {
             this.fieldMayShareTypeName = may;
+            return this;
+        }
+
+        public Builder boxesUnionVariants(boolean boxes) {
+            this.boxesUnionVariants = boxes;
+            return this;
+        }
+
+        public Builder parentAsUnion(boolean union) {
+            this.parentAsUnion = union;
+            return this;
+        }
+
+        /** Declares the suffix a list variant and a map variant add to their union variant name. */
+        public Builder variantContainerSuffixes(String list, String map) {
+            this.variantListSuffix = list;
+            this.variantMapSuffix = map;
             return this;
         }
 

@@ -7792,7 +7792,24 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 startOfWord = true;
             }
         }
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null) {
+            // A container variant names its kind, read from the declared text of its type, so
+            // [Data] is DataList and [String: Int] StringIntMap. A type that holds a map anywhere
+            // takes the map suffix, so a list of maps is a ...Map variant, as the SDKs name it.
+            if (type.contains(patternPrefix(descriptor.mapPattern()))) {
+                name.append(descriptor.variantMapSuffix());
+            } else if (type.startsWith(patternPrefix(descriptor.listPattern()))) {
+                name.append(descriptor.variantListSuffix());
+            }
+        }
         return name.toString();
+    }
+
+    /** The text of a container pattern before its element hole, such as {@code [} for {@code [{0}]}. */
+    private static String patternPrefix(final String pattern) {
+        final int hole = pattern.indexOf("{0}");
+        return hole < 0 ? pattern : pattern.substring(0, hole);
     }
 
     /**
@@ -13219,6 +13236,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final List<CodegenModel> constraintModels = ConstraintChecks.mark(result, openAPI);
         additionalProperties.put("constraintModels", constraintModels);
         additionalProperties.put("hasConstraintModels", !constraintModels.isEmpty());
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.parentAsUnion()) {
+            for (final ModelsMap modelsMap : result.values()) {
+                for (final ModelMap modelMap : modelsMap.getModels()) {
+                    final CodegenModel model = modelMap.getModel();
+                    if (Boolean.TRUE.equals(model.vendorExtensions.get("x-allof-base"))) {
+                        realiseClassicBaseAsUnion(model);
+                    }
+                }
+            }
+        }
         return result;
     }
 
@@ -13605,7 +13633,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * type has infinite size and fails to compile. Default {@code false}.
      */
     protected boolean indirectsRecursiveProperties() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION;
     }
 
     /**
@@ -13616,7 +13645,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@link #indirectsRecursiveProperties()} is {@code true}. Default no-op.
      */
     protected void markRecursiveProperty(CodegenProperty prop) {
-        // no-op; value-type languages override.
+        // A language with a descriptor that boxes recursive edges stores the property behind its
+        // indirection, which the template reads as isSelfRecursive; others override.
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.boxing() == ModelDescriptor.Boxing.INDIRECTION) {
+            prop.vendorExtensions.put("isSelfRecursive", true);
+        }
     }
 
     /**
@@ -13698,7 +13732,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * {@code false}.
      */
     protected boolean recursesThroughUnionVariants() {
-        return false;
+        final ModelDescriptor descriptor = modelDescriptor();
+        return descriptor != null && descriptor.boxesUnionVariants();
     }
 
     private static Set<String> unionVariantsOf(final @Nullable Set<String> variants) {

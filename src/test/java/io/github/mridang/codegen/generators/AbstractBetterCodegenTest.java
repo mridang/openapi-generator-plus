@@ -4295,6 +4295,17 @@ class AbstractBetterCodegenTest {
     }
 
     @Test
+    void swiftBoxesRecursivePropertiesAndUnionCyclesAndMakesAParentAUnion() {
+        final BetterSwiftCodegen codegen = new BetterSwiftCodegen();
+        assertTrue(codegen.indirectsRecursiveProperties());
+        assertTrue(codegen.recursesThroughUnionVariants());
+        final org.openapitools.codegen.CodegenProperty property = new org.openapitools.codegen.CodegenProperty();
+        codegen.markRecursiveProperty(property);
+        assertEquals(true, property.vendorExtensions.get("isSelfRecursive"));
+        assertFalse(new BetterJavaCodegen().indirectsRecursiveProperties());
+    }
+
+    @Test
     void swiftModelDefaultTakesTheRequiredArgumentsFirst() {
         final List<AbstractBetterCodegen.ModelDefaultField> fields = List.of(
                 new AbstractBetterCodegen.ModelDefaultField("nick", false, "\"x\""),

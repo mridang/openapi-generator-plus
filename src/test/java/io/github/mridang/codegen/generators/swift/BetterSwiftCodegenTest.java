@@ -203,6 +203,7 @@ class BetterSwiftCodegenTest {
     void unionVariantsAreNamedAfterTheirType() {
         assertEquals(List.of("Reservation", "Data", "DataList"), variantNames("Reservation", "Data", "[Data]"));
         assertEquals(List.of("StringList", "StringIntMap"), variantNames("[String]", "[String: Int]"));
+        assertEquals(List.of("StringIntMap"), variantNames("[[String: Int]]"));
     }
 
     @Test
