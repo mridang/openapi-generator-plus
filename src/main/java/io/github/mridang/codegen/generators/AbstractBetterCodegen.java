@@ -3073,6 +3073,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             if (uri != null) {
                 return uri;
             }
+            // A format the language types apart from its string (a UUID, a duration, a byte array) cannot
+            // hold a string literal, so the default is left out rather than written as code that does not compile.
+            if (unaliased.getFormat() != null
+                    && !descriptor.scalarText(TypeNode.ScalarKind.STRING).equals(getSchemaType(unaliased))) {
+                return null;
+            }
             final String quoted = descriptor.literal(Literal.Kind.STRING);
             // A language with no control pattern escapes the controls through its own string escape.
             return quoted != null && !descriptor.hasControlStringPattern()
@@ -4106,6 +4112,21 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         return super.getTypeDeclaration(schema);
     }
 
+    private static final int MAX_ALIAS_HOPS = 32;
+
+    /**
+     * True for a schema that only wraps one reference, an {@code allOf} of a single {@code $ref}
+     * with no properties of its own (a reference that carries its own title or description is
+     * rewritten into this shape), so it stands for what the reference names.
+     */
+    @SuppressWarnings("rawtypes")
+    private static boolean isSingleReferenceWrapper(final Schema schema) {
+        return schema.getAllOf() != null && schema.getAllOf().size() == 1
+                && ((Schema) schema.getAllOf().get(0)).get$ref() != null
+                && schema.getProperties() == null && schema.getOneOf() == null && schema.getAnyOf() == null
+                && schema.getEnum() == null && schema.getDiscriminator() == null;
+    }
+
     /**
      * What a {@code $ref} stands for when it names no class: a scalar alias (a named string or
      * integer with a format or pattern, RC-14) is the scalar it aliases, and a free-form object (RC-1)
@@ -4121,8 +4142,17 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         if (openAPI == null) {
             return null;
         }
-        final Schema target = ModelUtils.getReferencedSchema(openAPI, ref);
-        if (target == null || target.get$ref() != null) {
+        Schema target = ModelUtils.getReferencedSchema(openAPI, ref);
+        for (int hop = 0; hop < MAX_ALIAS_HOPS && target != null; hop++) {
+            if (target.get$ref() != null) {
+                target = ModelUtils.getReferencedSchema(openAPI, target);
+            } else if (isSingleReferenceWrapper(target)) {
+                target = ModelUtils.getReferencedSchema(openAPI, (Schema) target.getAllOf().get(0));
+            } else {
+                break;
+            }
+        }
+        if (target == null || target.get$ref() != null || isSingleReferenceWrapper(target)) {
             return null;
         }
         if (ModelUtils.isFreeFormObject(target, openAPI) && target.getEnum() == null) {
@@ -4134,11 +4164,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 && target.getAllOf() == null && target.getOneOf() == null && target.getAnyOf() == null
                 && target.getEnum() == null && target.getItems() == null
                 && !ModelUtils.isMapSchema(target) && !ModelUtils.isArraySchema(target)
-                && target.getType() != null && !"object".equals(target.getType())
-                && !"array".equals(target.getType());
+                && ModelUtils.getType(target) != null && !"object".equals(ModelUtils.getType(target))
+                && !"array".equals(ModelUtils.getType(target));
         if (scalar) {
             final Schema copy = new Schema();
-            copy.setType(target.getType());
+            copy.setType(ModelUtils.getType(target));
             copy.setFormat(target.getFormat());
             return copy;
         }
@@ -5878,6 +5908,23 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
                 unique, org.openapitools.codegen.utils.CamelizeOption.LOWERCASE_FIRST_LETTER);
         copy.nameInPascalCase = org.openapitools.codegen.utils.StringUtils.camelize(unique);
         return copy;
+    }
+
+    /**
+     * The parent class keeps one built property per (wire name, schema, required) and hands the same
+     * object to every model that declares an equal property. Its identifier was settled inside the
+     * first model, so a later model whose other properties collide with it differently would reuse a
+     * name that is wrong there, and would not register it. A model's own property is therefore built
+     * fresh each time.
+     */
+    private void forgetCachedProperties() {
+        try {
+            final java.lang.reflect.Field cache = DefaultCodegen.class.getDeclaredField("schemaCodegenPropertyCache");
+            cache.setAccessible(true);
+            ((Map<?, ?>) cache.get(this)).clear();
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            // A parent class without the cache needs no clearing.
+        }
     }
 
     /** The variable name of {@code name} before any collision within its model is resolved. */
@@ -11241,6 +11288,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         // Only the outermost call names the model's property; an array's item or a nested
         // inline schema is built inside it and names something else.
         final boolean outermost = propertyDepth == 0;
+        if (outermost) {
+            forgetCachedProperties();
+        }
         propertyDepth++;
         namingProperty = outermost;
         if (outermost) {
