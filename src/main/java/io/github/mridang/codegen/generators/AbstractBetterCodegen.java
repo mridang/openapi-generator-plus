@@ -330,6 +330,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * generation timestamp to keep output deterministic. A language that declares a
      * {@link #modelDescriptor()} gets its reserved words from it, so it declares them as data only.
      */
+    @SuppressFBWarnings(
+            value = {"CT_CONSTRUCTOR_THROW", "MC_OVERRIDABLE_METHOD_CALL_IN_CONSTRUCTOR"},
+            justification = "The descriptor hook returns constant data and the constructor cannot be finalised early")
     protected AbstractBetterCodegen() {
         super();
         typeMapping.clear();
@@ -906,7 +909,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final ModelDescriptor descriptor = modelDescriptor();
         final String literal = descriptor == null ? null : descriptor.literal(Literal.Kind.STRING);
         // The quote is the character that opens the descriptor's string literal pattern.
-        return literal != null && literal.indexOf("{0}") > 0 ? literal.charAt(literal.indexOf("{0}") - 1) : '"';
+        if (literal == null) {
+            return '"';
+        }
+        final int hole = literal.indexOf("{0}");
+        return hole < 1 ? '"' : literal.charAt(hole - 1);
     }
 
     /**
@@ -6211,6 +6218,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @param value the wire value as text
      * @return the literal a template prints
      */
+    @SuppressFBWarnings(value = "IMPROPER_UNICODE",
+            justification = "Lower-casing an ASCII boolean literal with the root locale")
     public String formatEnumLiteral(final EnumValueKind kind, final String value) {
         switch (kind) {
             case INTEGER:
