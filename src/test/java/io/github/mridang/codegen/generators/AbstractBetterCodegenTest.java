@@ -4667,6 +4667,74 @@ class AbstractBetterCodegenTest {
         assertEquals("defaultValue", new BetterJavaCodegen().escapeReservedWord("default"));
     }
 
+    /** Builds the models of an inline document, in declared order, on a fresh codegen of the language. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static Map<String, CodegenModel> allModelsOf(final String language, final String... schemaLines) {
+        final io.swagger.v3.oas.models.OpenAPI api = parseYaml(String.join("\n",
+                "openapi: 3.1.0",
+                "info: {title: t, version: '1'}",
+                "paths: {}",
+                "components:",
+                "  schemas:",
+                String.join("\n", schemaLines)));
+        final AbstractBetterCodegen codegen = codegen(language);
+        codegen.setOpenAPI(api);
+        codegen.processOpenAPI(api);
+        final Map<String, CodegenModel> models = new java.util.LinkedHashMap<>();
+        for (final Map.Entry<String, Schema> e : api.getComponents().getSchemas().entrySet()) {
+            models.put(e.getKey(), codegen.fromModel(e.getKey(), e.getValue()));
+        }
+        return models;
+    }
+
+    /** The properties of one model of an inline document, built after the models declared before it. */
+    private static List<CodegenProperty> modelsOf(final String language, final String model, final String... schemaLines) {
+        return Objects.requireNonNull(allModelsOf(language, schemaLines).get(model)).vars;
+    }
+
+    @Test
+    void aPropertyKeepsItsOwnModelsNameWhenAnEarlierModelHasAnEqualProperty() {
+        final List<CodegenProperty> vars = modelsOf("java", "Cased",
+                "    Inner:",
+                "      type: object",
+                "      properties:",
+                "        name: {type: string}",
+                "    Cased:",
+                "      type: object",
+                "      properties:",
+                "        name: {type: string}",
+                "        Name: {type: string}");
+        assertEquals(List.of("name", "name2"),
+                vars.stream().map(v -> v.name).collect(Collectors.toList()));
+    }
+
+    @Test
+    void aReferenceToAWrappedScalarAliasIsTheScalarItAliases() {
+        final List<CodegenProperty> vars = modelsOf("java", "Holder",
+                "    Id: {type: string, format: uuid}",
+                "    Alias:",
+                "      title: T",
+                "      allOf: [{$ref: '#/components/schemas/Id'}]",
+                "    Holder:",
+                "      type: object",
+                "      properties:",
+                "        a: {$ref: '#/components/schemas/Alias'}");
+        assertEquals("UUID", vars.get(0).dataType);
+    }
+
+    @Test
+    void aStringDefaultOfAFormatTheLanguageTypesApartIsLeftOut() {
+        final List<CodegenProperty> vars = modelsOf("java", "Holder",
+                "    Holder:",
+                "      type: object",
+                "      properties:",
+                "        id: {type: string, format: uuid, default: '00000000-0000-0000-0000-000000000000'}",
+                "        text: {type: string, default: abc}");
+        assertAll(
+                () -> assertNull(vars.get(0).defaultValue),
+                () -> assertEquals("\"abc\"", vars.get(1).defaultValue));
+    }
+
     @Test
     @SuppressWarnings({"rawtypes", "unchecked"})
     void aDescriptorLanguageWritesScalarDefaultsThroughItsLiteralPatterns() {
