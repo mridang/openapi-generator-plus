@@ -147,4 +147,15 @@ class ModelDescriptorTest {
                 .enumRawText(TypeNode.ScalarKind.BOOL));
         assertEquals(null, java().unformattedNumber());
     }
+
+    @Test
+    void aWholeDefaultNeedsNoHoleAndADateTimeMayWriteTheRfc3339Hole() {
+        ModelDescriptor d = javaBuilder()
+                .defaultPattern(ModelDescriptor.DefaultForm.EMPTY_MAP, "{}")
+                .defaultPattern(ModelDescriptor.DefaultForm.NULL, "nil")
+                .defaultPattern(ModelDescriptor.DefaultForm.DATE_TIME, "Time.iso8601('{1}')")
+                .build();
+        assertEquals("nil", d.defaultPattern(ModelDescriptor.DefaultForm.NULL));
+        assertRejected(javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.ARRAY, "[]"), "default ARRAY");
+    }
 }

@@ -6,6 +6,7 @@ import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
@@ -138,6 +139,27 @@ public final class RubyModelDescriptor {
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}")
+                .defaultPattern(DefaultForm.ENUM_MEMBER, "{type}::{member}")
+                // A date and a date-time are the values ObjectSerializer decodes, frozen.
+                .defaultPattern(DefaultForm.DATE, "Date.iso8601('{0}').freeze")
+                .defaultPattern(DefaultForm.DATE_TIME, "Time.iso8601('{1}').freeze")
+                .defaultPattern(DefaultForm.MODEL, "{type}.new({0})")
+                .defaultPattern(DefaultForm.MODEL_ARGUMENT, "{name}: {0}")
+                // dry-types shares a default value between instances, so a container default is
+                // frozen (D225), and a map's keys are strings, as a decoded map has.
+                .defaultPattern(DefaultForm.ARRAY, "[{0}].freeze")
+                .defaultPattern(DefaultForm.SET, "Set[{0}].freeze")
+                .defaultPattern(DefaultForm.MAP, "{ {0} }.freeze")
+                .defaultPattern(DefaultForm.MAP_ENTRY, "{key} => {0}")
+                .defaultPattern(DefaultForm.EMPTY_MAP, "{}.freeze")
+                // A single matched branch is the bare variant, with no wrapper.
+                .defaultPattern(DefaultForm.UNION, "{0}")
+                // An inline enum is a class the model declares.
+                .defaultPattern(DefaultForm.INLINE_ENUM_TYPE, "{model}::{0}")
+                .defaultPattern(DefaultForm.NULL, "nil")
+                // Inline enum elements are written as members, each child of a discriminated parent
+                // defaults its discriminator, and an enum-typed discriminator keeps the string.
+                .defaultRules(true, true, false)
                 .layout("lib/{module}/models", "{Name}.rb")
                 .importFor("BigDecimal", "bigdecimal")
                 .importFor("IPAddr", "ipaddr")

@@ -13,6 +13,7 @@ import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.AllCapsRule;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
@@ -145,5 +146,15 @@ class RubyModelDescriptorTest {
         Schema<?> s = array(items);
         s.setUniqueItems(true);
         return s;
+    }
+
+    @Test
+    void defaultsAreWrittenAsFrozenRubyExpressions() {
+        assertEquals("Date.iso8601('{0}').freeze", RUBY.defaultPattern(DefaultForm.DATE));
+        assertEquals("Time.iso8601('{1}').freeze", RUBY.defaultPattern(DefaultForm.DATE_TIME));
+        assertEquals("Set[{0}].freeze", RUBY.defaultPattern(DefaultForm.SET));
+        assertEquals("{}.freeze", RUBY.defaultPattern(DefaultForm.EMPTY_MAP));
+        assertEquals("{type}::{member}", RUBY.defaultPattern(DefaultForm.ENUM_MEMBER));
+        assertEquals("nil", RUBY.defaultPattern(DefaultForm.NULL));
     }
 }

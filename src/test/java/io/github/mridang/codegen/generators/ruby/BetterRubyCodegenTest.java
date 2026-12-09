@@ -412,11 +412,10 @@ class BetterRubyCodegenTest {
 
   @Test
   void aUnionDefaultIsWrappedByTheUnionsOwnConstructor() {
-    final BetterRubyCodegen codegen = new BetterRubyCodegen();
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "'high'", codegen.formatUnionDefault("ReadingLevel", 0, "String", "'high'"));
-    org.junit.jupiter.api.Assertions.assertEquals(
-        "7", codegen.formatUnionDefault("ReadingLevel", 1, "Integer", "7"));
+    final String union = java.util.Objects.requireNonNull(
+        RubyModelDescriptor.DESCRIPTOR.defaultPattern(ModelDescriptor.DefaultForm.UNION));
+    org.junit.jupiter.api.Assertions.assertEquals("'high'", union.replace("{0}", "'high'"));
+    org.junit.jupiter.api.Assertions.assertEquals("7", union.replace("{0}", "7"));
   }
 
   @Test

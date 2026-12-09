@@ -1156,55 +1156,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
     }
 
     /**
-     * Returns the Ruby default value literal for the given
-     * schema. Numeric and boolean defaults use their string
-     * representation; string defaults are wrapped in single
-     * quotes. All other types return null to omit the default.
-     */
-    @Nullable
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String toDefaultValue(Schema schema) {
-        final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
-        final String dateDefault = toDateDefaultValue(resolved);
-        if (dateDefault != null) {
-            return dateDefault;
-        }
-        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
-            return toContainerDefaultValue(resolved);
-        }
-        if (ModelUtils.isIntegerSchema(resolved)
-                || ModelUtils.isNumberSchema(resolved)
-                || ModelUtils.isBooleanSchema(resolved)) {
-            if (resolved.getDefault() != null) {
-                final String literal = resolved.getDefault().toString();
-                // Ruby style groups five or more integer digits with '_'
-                // (9_000_000_000); the value is unchanged.
-                return literal.matches("-?\\d{5,}") ? groupThousands(literal) : literal;
-            }
-        } else if (ModelUtils.isStringSchema(resolved)) {
-            if (resolved.getDefault() != null) {
-                return toRubyStringLiteral(String.valueOf(resolved.getDefault()));
-            }
-        }
-        return null;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatUnionDefault(
-            final String unionType, final int branch, final String branchType, final String literal) {
-        /* A single matched branch is the bare variant, with no wrapper. */
-        return literal;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + "::" + member;
-    }
-
-    /**
      * An array of an inline enum is typed as an array of the enum class the model declares
      * ({@code Array<Model::ModelEnum>}), and the enum class is emitted inside the model.
      */
@@ -1254,76 +1205,6 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
         return enumClass != null ? String.valueOf(enumClass) : toRbsType(dataType);
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + "::" + items.datatypeWithEnum;
-    }
-
-    /** A {@code Date}, as {@code ObjectSerializer} decodes a {@code date}. */
-    @Override
-    protected String formatDateDefault(final java.time.LocalDate date) {
-        return "Date.iso8601('" + date + "').freeze";
-    }
-
-    /** A {@code Time}, as {@code ObjectSerializer} decodes a {@code date-time}. */
-    @Override
-    protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
-        return "Time.iso8601('" + wireDateTime(dateTime) + "').freeze";
-    }
-
-    /** The date-time as RFC 3339 text with milliseconds and a numeric offset. */
-    private static String wireDateTime(final java.time.OffsetDateTime dateTime) {
-        return dateTime.format(
-                java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx"));
-    }
-
-    /** Builds the struct with keyword arguments named after its attributes. */
-    @Override
-    protected String formatModelDefault(
-            final String modelType, final List<ModelDefaultField> fields) {
-        final List<String> arguments = new ArrayList<>();
-        for (final ModelDefaultField field : fields) {
-            arguments.add(field.varName + ": " + field.literal);
-        }
-        return modelType + ".new(" + String.join(", ", arguments) + ")";
-    }
-
-    /**
-     * Writes an array default as a frozen literal: dry-types shares a default value between
-     * instances, so it must not be mutable (D225).
-     */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatArrayDefault(
-            final Schema schema, final String itemType, final List<String> elements) {
-        final String open = Boolean.TRUE.equals(schema.getUniqueItems()) ? "Set[" : "[";
-        return open + String.join(", ", elements) + "].freeze";
-    }
-
-    /** Writes a map default as a frozen hash with string keys, as a decoded map has (D225). */
-    @Override
-    @SuppressWarnings("rawtypes")
-    protected String formatMapDefault(
-            final Schema schema,
-            final String valueType,
-            final List<Map.Entry<String, String>> entries) {
-        final List<String> pairs = new ArrayList<>();
-        for (final Map.Entry<String, String> entry : entries) {
-            pairs.add(entry.getKey() + " => " + entry.getValue());
-        }
-        if (pairs.isEmpty()) {
-            return "{}.freeze";
-        }
-        return "{ " + String.join(", ", pairs) + " }.freeze";
-    }
-
     /** The empty container defaults (D225), which Steep cannot type without an annotation. */
     private static final Set<String> EMPTY_CONTAINER_DEFAULTS = Set.of("[].freeze", "{}.freeze");
 
@@ -1348,6 +1229,18 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
             property.defaultValue = local + ".freeze";
         }
         return property;
+    }
+
+    /** Ruby style groups five or more integer digits with '_' (9_000_000_000); the value is unchanged. */
+    @Override
+    protected String formatNumberLiteral(final String text) {
+        return text.matches("-?\\d{5,}") ? groupThousands(text) : text;
+    }
+
+    /** A string default is the Ruby literal that keeps its value, single-quoted where it can be. */
+    @Override
+    protected String formatStringLiteral(final String text) {
+        return toRubyStringLiteral(text);
     }
 
     /**
@@ -2350,37 +2243,8 @@ public class BetterRubyCodegen extends AbstractBetterCodegen implements WithType
 
     /** {@inheritDoc} */
     @Override
-    protected String getNullLiteral() {
-        return "nil";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getSourceFolder() {
         return "lib";
-    }
-
-    /**
-     * Enables Gap K so polymorphic subtypes auto-emit their
-     * discriminator field on serialization. The Ruby model template
-     * (Dry::Struct) honours {@code defaultValue} on required
-     * attributes via {@code Types::Required.default(value)} so the
-     * discriminator renders as a required attribute with a default,
-     * eliminating the need for the caller to set it.
-     */
-    @Override
-    protected boolean setsDiscriminatorDefaultOnChildren() {
-        return true;
-    }
-
-    /**
-     * Returns a single-quoted Ruby string literal for the
-     * discriminator default value, matching the rest of the Ruby
-     * codegen's string conventions (cf. {@link #fixEnumDefaultValue}).
-     */
-    @Override
-    protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "'" + mappingName + "'";
     }
 
     /** Requires every model and enum file carries whatever it uses, so the import deriver never drops them. */

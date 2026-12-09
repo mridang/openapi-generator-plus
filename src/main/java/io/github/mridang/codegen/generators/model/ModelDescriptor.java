@@ -49,7 +49,13 @@ public final class ModelDescriptor {
      * {@code {member}}; {@code MODEL_ARGUMENT} has {@code {name}} and {@code {0}};
      * {@code MAP_ENTRY} has {@code {key}} and {@code {0}}; {@code MODEL} has {@code {type}} and
      * {@code {0}}, the joined arguments; the others have {@code {0}}, the value or the joined
-     * entries.
+     * entries. {@code DATE_TIME} may write {@code {1}} instead, the instant as RFC 3339 text with
+     * milliseconds and a numeric offset. {@code ARRAY} and {@code SET} (a {@code uniqueItems}
+     * array, written as {@code ARRAY} when absent) have {@code {0}}, the joined elements;
+     * {@code EMPTY_MAP} is the whole text of a map default with no entry; {@code UNION} has
+     * {@code {0}}, the matched branch's literal, with {@code {type}}, {@code {branch}} and
+     * {@code {branchType}}; {@code INLINE_ENUM_TYPE} has {@code {model}} and {@code {0}}, the
+     * enum's own name; {@code NULL} is the whole null literal.
      */
     public enum DefaultForm {
         ENUM_MEMBER,
@@ -58,8 +64,18 @@ public final class ModelDescriptor {
         MODEL,
         MODEL_ARGUMENT,
         MAP,
-        MAP_ENTRY
+        MAP_ENTRY,
+        ARRAY,
+        SET,
+        EMPTY_MAP,
+        UNION,
+        INLINE_ENUM_TYPE,
+        NULL
     }
+
+    /** The default forms whose pattern is a whole text, with no value hole. */
+    private static final Set<DefaultForm> WHOLE_DEFAULTS =
+            EnumSet.of(DefaultForm.ENUM_MEMBER, DefaultForm.EMPTY_MAP, DefaultForm.NULL);
 
     /** Whether a recursive edge needs an indirection. */
     public enum Boxing {
@@ -734,7 +750,8 @@ public final class ModelDescriptor {
                 requireHole(e.getValue(), "literal " + e.getKey());
             }
             for (Map.Entry<DefaultForm, String> e : defaultPatterns.entrySet()) {
-                if (e.getKey() != DefaultForm.ENUM_MEMBER) {
+                boolean rfc3339 = e.getKey() == DefaultForm.DATE_TIME && e.getValue().contains("{1}");
+                if (!WHOLE_DEFAULTS.contains(e.getKey()) && !rfc3339) {
                     requireHole(e.getValue(), "default " + e.getKey());
                 }
             }

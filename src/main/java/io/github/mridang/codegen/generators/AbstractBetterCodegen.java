@@ -88,6 +88,7 @@ import org.openapitools.codegen.utils.ModelUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
+import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.NamePipeline;
 import io.github.mridang.codegen.generators.model.TypeNode;
@@ -2626,11 +2627,68 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             return null;
         }
         final Schema resolved = ModelUtils.getReferencedSchema(this.openAPI, schema);
+        if (modelDescriptor() != null) {
+            return descriptorDefaultValue(resolved);
+        }
         if (ModelUtils.isBooleanSchema(resolved) && resolved.getDefault() != null) {
             return Boolean.parseBoolean(resolved.getDefault().toString())
                     ? getTrueLiteral() : getFalseLiteral();
         }
         return null;
+    }
+
+    /**
+     * The default of a language with a model descriptor: a date through its default pattern, a
+     * container through {@link #toContainerDefaultValue}, a number or boolean as its text through
+     * {@link #formatNumberLiteral}, and a string through {@link #formatStringLiteral}.
+     */
+    @Nullable
+    @SuppressWarnings("rawtypes")
+    private String descriptorDefaultValue(final Schema resolved) {
+        final String dateDefault = toDateDefaultValue(resolved);
+        if (dateDefault != null) {
+            return dateDefault;
+        }
+        if (ModelUtils.isArraySchema(resolved) || ModelUtils.isMapSchema(resolved)) {
+            return toContainerDefaultValue(resolved);
+        }
+        if (resolved.getDefault() == null) {
+            return null;
+        }
+        if (ModelUtils.isIntegerSchema(resolved) || ModelUtils.isNumberSchema(resolved)
+                || ModelUtils.isBooleanSchema(resolved)) {
+            return formatNumberLiteral(resolved.getDefault().toString());
+        }
+        if (ModelUtils.isStringSchema(resolved)) {
+            return formatStringLiteral(String.valueOf(resolved.getDefault()));
+        }
+        return null;
+    }
+
+    /**
+     * Spells a number or boolean default of a language with a model descriptor. The default is
+     * the text as it is; a language whose style groups digits overrides it.
+     *
+     * @param text the value's text
+     * @return the literal
+     */
+    protected String formatNumberLiteral(final String text) {
+        return text;
+    }
+
+    /**
+     * Spells a string default of a language with a model descriptor: the descriptor's string
+     * literal pattern with backslashes and double quotes escaped. A language whose string syntax
+     * needs more (a choice of quote, interpolation) overrides it.
+     *
+     * @param text the string's value
+     * @return the literal
+     */
+    protected String formatStringLiteral(final String text) {
+        final ModelDescriptor descriptor = Objects.requireNonNull(modelDescriptor(), "descriptor");
+        final String pattern = descriptor.literal(Literal.Kind.STRING);
+        final String escaped = text.replace("\\", "\\\\").replace("\"", "\\\"");
+        return pattern == null ? "\"" + escaped + "\"" : pattern.replace("{0}", escaped);
     }
 
     /**
@@ -2974,7 +3032,11 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * @return the type name, {@code datatypeWithEnum} unless a language names it otherwise
      */
     protected String inlineEnumType(final CodegenProperty items) {
-        return items.datatypeWithEnum;
+        final String pattern = defaultPattern(ModelDescriptor.DefaultForm.INLINE_ENUM_TYPE);
+        if (pattern == null) {
+            return items.datatypeWithEnum;
+        }
+        return pattern.replace("{model}", currentModelClassname()).replace("{0}", items.datatypeWithEnum);
     }
 
     /**
@@ -3170,7 +3232,12 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatUnionDefault(
             final String unionType, final int branch, final String branchType, final String literal) {
-        return null;
+        final String pattern = defaultPattern(ModelDescriptor.DefaultForm.UNION);
+        if (pattern == null) {
+            return null;
+        }
+        return pattern.replace("{type}", unionType).replace("{branchType}", branchType)
+                .replace("{branch}", String.valueOf(branch)).replace("{0}", literal);
     }
 
     /**
@@ -3352,7 +3419,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Nullable
     protected String formatDateTimeDefault(final java.time.OffsetDateTime dateTime) {
         final String pattern = defaultPattern(ModelDescriptor.DefaultForm.DATE_TIME);
-        return pattern == null ? null : pattern.replace("{0}", dateTime.toString());
+        return pattern == null ? null : pattern.replace("{0}", dateTime.toString())
+                .replace("{1}", dateTime.format(
+                        java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")));
     }
 
     /**
@@ -3409,7 +3478,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @SuppressWarnings("rawtypes")
     protected String formatArrayDefault(
             final Schema schema, final String itemType, final List<String> elements) {
-        return null;
+        final String set = Boolean.TRUE.equals(schema.getUniqueItems())
+                ? defaultPattern(ModelDescriptor.DefaultForm.SET) : null;
+        final String pattern = set != null ? set : defaultPattern(ModelDescriptor.DefaultForm.ARRAY);
+        return pattern == null ? null : pattern.replace("{0}", String.join(", ", elements));
     }
 
     /**
@@ -3431,6 +3503,10 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
         final String entry = defaultPattern(ModelDescriptor.DefaultForm.MAP_ENTRY);
         if (pattern == null || entry == null) {
             return null;
+        }
+        final String empty = defaultPattern(ModelDescriptor.DefaultForm.EMPTY_MAP);
+        if (entries.isEmpty() && empty != null) {
+            return empty;
         }
         final List<String> pairs = new ArrayList<>();
         for (final Map.Entry<String, String> each : entries) {
@@ -6049,7 +6125,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * Python/Rust → {@code "None"}) override.
      */
     protected String getNullLiteral() {
-        return "null";
+        final String pattern = defaultPattern(ModelDescriptor.DefaultForm.NULL);
+        return pattern == null ? "null" : pattern;
     }
 
     /**
@@ -12767,7 +12844,9 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      * similar languages.
      */
     protected String formatDiscriminatorDefaultValue(String mappingName) {
-        return "\"" + mappingName + "\"";
+        final ModelDescriptor descriptor = modelDescriptor();
+        final String pattern = descriptor == null ? null : descriptor.literal(Literal.Kind.STRING);
+        return pattern == null ? "\"" + mappingName + "\"" : pattern.replace("{0}", mappingName);
     }
 
     /**
@@ -12782,8 +12861,8 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Nullable
     protected String discriminatorDefaultFor(CodegenProperty prop, String literal) {
-        if (defaultPattern(ModelDescriptor.DefaultForm.ENUM_MEMBER) == null
-                || (!prop.isEnum && !prop.isEnumRef)) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || !descriptor.enumDefaultIsMember() || (!prop.isEnum && !prop.isEnumRef)) {
             return literal;
         }
         // An enum-typed discriminator defaults to the member with the mapping's wire value, because
