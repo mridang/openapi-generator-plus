@@ -94,6 +94,8 @@ public final class GoModelDescriptor {
                 .scalar(ScalarKind.BYTES, "[]byte")
                 .scalar(ScalarKind.ANY, "any")
                 .scalar(ScalarKind.NULL, "any")
+                // A free-form object is the empty interface, not a map: a field of it holds any JSON value.
+                .freeFormObject("any")
                 .extraType("binary", "[]byte")
                 .extraType("ipv4", "netip.Addr")
                 .extraType("ipv6", "netip.Addr")
