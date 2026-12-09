@@ -4243,4 +4243,14 @@ class AbstractBetterCodegenTest {
             ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
                 .getAdditionalProperties()).get$ref());
     }
+
+    @Test
+    void anEscapedFieldNameIsUnescapedForEveryWordItsKindReserves() {
+        final io.github.mridang.codegen.generators.model.ModelDescriptor ruby =
+                io.github.mridang.codegen.generators.ruby.RubyModelDescriptor.DESCRIPTOR;
+        assertEquals("class", AbstractBetterCodegen.unescapedFieldName("_class", ruby));
+        assertEquals("to_h", AbstractBetterCodegen.unescapedFieldName("_to_h", ruby));
+        assertEquals(null, AbstractBetterCodegen.unescapedFieldName("_links", ruby));
+        assertEquals(null, AbstractBetterCodegen.unescapedFieldName("name", ruby));
+    }
 }

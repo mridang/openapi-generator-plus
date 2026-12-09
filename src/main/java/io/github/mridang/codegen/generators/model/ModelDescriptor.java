@@ -160,6 +160,7 @@ public final class ModelDescriptor {
     private final Set<CasingKind> unescaped;
     private final AllCapsRule allCapsFields;
     private final String digitPrefix;
+    private final String invalidTypeStart;
     private final int maxLength;
     private final boolean caseSensitiveFiles;
     private final Map<String, String> shadowedBuiltins;
@@ -208,6 +209,7 @@ public final class ModelDescriptor {
         this.unescaped = Collections.unmodifiableSet(EnumSet.copyOf(b.unescaped));
         this.allCapsFields = b.allCapsFields;
         this.digitPrefix = b.digitPrefix;
+        this.invalidTypeStart = b.invalidTypeStart;
         this.maxLength = b.maxLength;
         this.caseSensitiveFiles = b.caseSensitiveFiles;
         this.shadowedBuiltins = Collections.unmodifiableMap(new HashMap<>(b.shadowedBuiltins));
@@ -307,6 +309,14 @@ public final class ModelDescriptor {
 
     public String digitPrefix() {
         return digitPrefix;
+    }
+
+    /**
+     * A start a field name may have that a type name may not (a Ruby constant cannot start with
+     * {@code _}), or the empty string. A type named from such a field is cased as a type.
+     */
+    public String invalidTypeStart() {
+        return invalidTypeStart;
     }
 
     public int maxLength() {
@@ -487,6 +497,7 @@ public final class ModelDescriptor {
         private final Set<CasingKind> unescaped = EnumSet.noneOf(CasingKind.class);
         private AllCapsRule allCapsFields = AllCapsRule.APPLY_CASING;
         private String digitPrefix = "_";
+        private String invalidTypeStart = "";
         private int maxLength = 255;
         private boolean caseSensitiveFiles = true;
         private final Map<String, String> shadowedBuiltins = new HashMap<>();
@@ -571,6 +582,11 @@ public final class ModelDescriptor {
 
         public Builder allCapsFields(AllCapsRule rule) {
             this.allCapsFields = rule;
+            return this;
+        }
+
+        public Builder invalidTypeStart(String start) {
+            this.invalidTypeStart = Objects.requireNonNull(start, "start");
             return this;
         }
 

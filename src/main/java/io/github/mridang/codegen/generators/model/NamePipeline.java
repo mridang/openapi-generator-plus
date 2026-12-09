@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import javax.annotation.Nullable;
 
 /**
  * The only place a name is made. {@link #apply} runs the seven steps of the shared design on one
@@ -37,11 +38,11 @@ public final class NamePipeline {
      */
     public static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
             String canonicalKey) {
-        return apply(raw, convention, descriptor, canonicalKey, true);
+        return apply(raw, convention, descriptor, canonicalKey, true, null);
     }
 
     private static String apply(String raw, NamingConvention convention, ModelDescriptor descriptor,
-            String canonicalKey, boolean escapes) {
+            String canonicalKey, boolean escapes, @Nullable ModelDescriptor.CasingKind kind) {
         // Step 1 and 2: split into words and apply the casing of the kind.
         String name = convention.apply(raw);
         // Step 3: replace each character the language cannot use.
@@ -57,6 +58,10 @@ public final class NamePipeline {
         String qualified = descriptor.shadowedBuiltins().get(name);
         if (qualified != null) {
             name = qualified;
+        } else if (escapes && kind != null) {
+            // The kind's own reserved words and escape (a field that may not shadow an inherited
+            // member), falling back to the language-wide ones.
+            name = escapeReserved(name, kind, descriptor);
         } else if (escapes && descriptor.reserved().contains(name)) {
             name = escape(name, descriptor);
         }
@@ -74,7 +79,7 @@ public final class NamePipeline {
      */
     public static String apply(String raw, ModelDescriptor.CasingKind kind, ModelDescriptor descriptor,
             String canonicalKey) {
-        return apply(raw, descriptor.casing(kind), descriptor, canonicalKey, descriptor.escapes(kind));
+        return apply(raw, descriptor.casing(kind), descriptor, canonicalKey, descriptor.escapes(kind), kind);
     }
 
     /**

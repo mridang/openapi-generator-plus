@@ -119,4 +119,14 @@ class NamePipelineTest {
         assertEquals("class_", NamePipeline.escapeReserved("class", ModelDescriptor.CasingKind.FIELD, JAVA));
         assertEquals("name", NamePipeline.escapeReserved("name", ModelDescriptor.CasingKind.FIELD, JAVA));
     }
+
+    @Test
+    void aKindWithItsOwnReservedWordsEscapesWithItsOwnRule() {
+        ModelDescriptor d = ModelFixtures.javaBuilder()
+                .reservedFor(ModelDescriptor.CasingKind.FIELD, java.util.Set.of("send"),
+                        ModelDescriptor.EscapeRule.PREFIX, "_")
+                .build();
+        assertEquals("_send", NamePipeline.apply("send", ModelDescriptor.CasingKind.FIELD, d, "Pet.send"));
+        assertEquals("class", NamePipeline.apply("class", ModelDescriptor.CasingKind.FIELD, d, "Pet.class"));
+    }
 }

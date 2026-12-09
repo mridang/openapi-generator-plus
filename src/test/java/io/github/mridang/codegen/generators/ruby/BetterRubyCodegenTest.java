@@ -73,6 +73,24 @@ class BetterRubyCodegenTest {
     }
 
     @Test
+    void anEnumOfAnEscapedInheritedMemberIsNamedInPascalCase() {
+        final org.openapitools.codegen.CodegenProperty prop =
+                new org.openapitools.codegen.CodegenProperty();
+        prop.name = "_to_h";
+        prop.baseName = "to_h";
+        assertEquals("ToHEnum", new BetterRubyCodegen().toEnumName(prop));
+    }
+
+    @Test
+    void anEnumOfAFieldThatStartsWithAnUnderscoreIsAConstant() {
+        final org.openapitools.codegen.CodegenProperty prop =
+                new org.openapitools.codegen.CodegenProperty();
+        prop.name = "__refvalue";
+        prop.baseName = "__refvalue";
+        assertEquals("RefvalueEnum", new BetterRubyCodegen().toEnumName(prop));
+    }
+
+    @Test
     void quoteInAnApiKeyNameIsEscaped() {
         assertEquals("'X-Api\\'Key'", BetterRubyCodegen.toRubyStringLiteral("X-Api'Key"));
     }

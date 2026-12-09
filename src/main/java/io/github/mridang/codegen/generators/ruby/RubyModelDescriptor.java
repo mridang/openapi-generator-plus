@@ -92,6 +92,9 @@ public final class RubyModelDescriptor {
                 // A field written in capitals only (MAX_RETRIES) is lowercased before snake casing.
                 .allCapsFields(AllCapsRule.LOWERCASE_FIRST)
                 .digitPrefix("n")
+                // A constant starts with an upper-case letter, so an enum class is never named
+                // from a field that starts with an underscore (_method, __refvalue) as it is.
+                .invalidTypeStart("_")
                 .caseSensitiveFiles(true)
                 .scalar(ScalarKind.STRING, "String")
                 .scalar(ScalarKind.BOOL, "Boolean")
@@ -139,6 +142,8 @@ public final class RubyModelDescriptor {
                 .literal(Literal.Kind.BOOL, "{0}")
                 .literal(Literal.Kind.INT32, "{0}")
                 .literal(Literal.Kind.INT64, "{0}")
+                .literal(Literal.Kind.FLOAT64, "{0}")
+                .literal(Literal.Kind.DECIMAL, "{0}")
                 .defaultPattern(DefaultForm.ENUM_MEMBER, "{type}::{member}")
                 // A date and a date-time are the values ObjectSerializer decodes, frozen.
                 .defaultPattern(DefaultForm.DATE, "Date.iso8601('{0}').freeze")

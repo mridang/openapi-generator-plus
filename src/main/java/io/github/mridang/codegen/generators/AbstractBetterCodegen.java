@@ -88,9 +88,12 @@ import org.openapitools.codegen.utils.ModelUtils;
 
 import io.github.mridang.codegen.OpenApi32ParserExtension;
 import io.github.mridang.codegen.SpecWarnings;
+import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.NamePipeline;
+import io.github.mridang.codegen.generators.model.SharedModelGenerator;
 import io.github.mridang.codegen.generators.model.TypeNode;
 import io.github.mridang.codegen.rules.ApplyReferenceOverridesRule;
 import io.github.mridang.codegen.rules.ContentEncodingRule;
@@ -2491,7 +2494,47 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     @Override
     public String toEnumName(CodegenProperty property) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && property.name != null) {
+            final String bare = unescapedFieldName(property.name, descriptor);
+            if (bare != null) {
+                return descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(bare) + "Enum";
+            }
+            final String start = descriptor.invalidTypeStart();
+            if (!start.isEmpty() && property.name.startsWith(start)) {
+                // A type name cannot start as this field does (a Ruby constant cannot start with an
+                // underscore), so the enum class is the field name in the type casing.
+                return descriptor.casing(ModelDescriptor.CasingKind.TYPE).apply(property.name) + "Enum";
+            }
+        }
         return unescapedReservedWord(property.name) + "Enum";
+    }
+
+    /**
+     * The field name a descriptor's field escape was put on, or null when {@code name} is not an
+     * escaped field name. It covers every word the field kind reserves, so an inherited member
+     * ({@code _method}) is unescaped as a keyword ({@code _class}) is.
+     */
+    @Nullable
+    static String unescapedFieldName(final String name, final ModelDescriptor descriptor) {
+        final ModelDescriptor.CasingKind field = ModelDescriptor.CasingKind.FIELD;
+        final String text = descriptor.escapeText(field);
+        final String bare;
+        switch (descriptor.escape(field)) {
+            case PREFIX:
+                bare = name.startsWith(text) ? name.substring(text.length()) : null;
+                break;
+            case SUFFIX:
+                bare = name.endsWith(text) ? name.substring(0, name.length() - text.length()) : null;
+                break;
+            case BACKTICK:
+            default:
+                bare = name.length() > 2 && name.startsWith("`") && name.endsWith("`")
+                        ? name.substring(1, name.length() - 1) : null;
+                break;
+        }
+        return bare != null && !bare.isEmpty()
+                && NamePipeline.escapeReserved(bare, field, descriptor).equals(name) ? bare : null;
     }
 
     /** The property name with the reserved-word escape taken off; other names are returned as they are. */
@@ -13003,6 +13046,39 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * Runs the shared model pipeline (resolve, decide, check, render) over the document's
+     * component schemas for a language with a model descriptor, and attaches each model's decided
+     * view to its codegen model as {@code vendorExtensions.decided}, the one way a decided value
+     * reaches a model template. A language without a descriptor is not touched. An invariant
+     * violation fails the generation and names the model.
+     *
+     * @param models every model of the generation, by name
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private void attachDecidedModels(final Map<String, ModelsMap> models) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor == null || openAPI == null || openAPI.getComponents() == null
+                || openAPI.getComponents().getSchemas() == null) {
+            return;
+        }
+        final Map<String, Schema<?>> components = new LinkedHashMap<>();
+        for (final Map.Entry<String, Schema> e : openAPI.getComponents().getSchemas().entrySet()) {
+            components.put(e.getKey(), e.getValue());
+        }
+        final Map<ModelId, DecidedModel> decided = SharedModelGenerator.generate(components, descriptor).models();
+        for (final ModelsMap modelsMap : models.values()) {
+            for (final ModelMap modelMap : modelsMap.getModels()) {
+                final CodegenModel model = modelMap.getModel();
+                final DecidedModel view = model == null || model.name == null || model.name.isEmpty()
+                        ? null : decided.get(ModelId.of(model.name));
+                if (view != null) {
+                    model.vendorExtensions.put("decided", view);
+                }
+            }
+        }
+    }
+
+    /**
      * Wires discriminator-to-subtype parent links (Gap 20), builds
      * fully-qualified model imports (Gap 24), removes the
      * discriminator property from child struct field lists (Gap 25),
@@ -13012,6 +13088,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     @Override
     public Map<String, ModelsMap> postProcessAllModels(Map<String, ModelsMap> objs) {
         final Map<String, ModelsMap> result = super.postProcessAllModels(objs);
+        attachDecidedModels(result);
         // Names every union variant before any template renders (#299), so the templates read
         // vendorExtensions.variantName and no language names a variant on its own.
         for (final ModelsMap modelsMap : result.values()) {

@@ -158,4 +158,10 @@ class ModelDescriptorTest {
         assertEquals("nil", d.defaultPattern(ModelDescriptor.DefaultForm.NULL));
         assertRejected(javaBuilder().defaultPattern(ModelDescriptor.DefaultForm.ARRAY, "[]"), "default ARRAY");
     }
+
+    @Test
+    void everyFieldStartIsAValidTypeStartUnlessDeclared() {
+        assertEquals("", java().invalidTypeStart());
+        assertEquals("_", javaBuilder().invalidTypeStart("_").build().invalidTypeStart());
+    }
 }
