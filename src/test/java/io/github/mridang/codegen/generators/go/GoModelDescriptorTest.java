@@ -48,8 +48,8 @@ class GoModelDescriptorTest {
 
     @Test
     void anIntegerEnumMemberIsPascalCase() {
-        assertEquals("NumberMinus1", NamePipeline.numericMember("-1", GO));
-        assertEquals("Number1Dot5", NamePipeline.numericMember("1.5", GO));
+        assertEquals("NumberMinus1", new BetterGoCodegen().toEnumVarName("-1", "int32"));
+        assertEquals("Number1Dot5", new BetterGoCodegen().toEnumVarName("1.5", "float64"));
     }
 
     @Test

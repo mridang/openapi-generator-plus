@@ -454,15 +454,6 @@ public final class ModelDescriptor {
         return Objects.requireNonNull(casing.get(kind), "no casing for " + kind);
     }
 
-    public boolean declaresReserved(CasingKind kind) {
-        return reservedByKind.containsKey(kind);
-    }
-
-    public Set<String> reserved(CasingKind kind) {
-        Set<String> own = reservedByKind.get(kind);
-        return own != null ? own : reserved;
-    }
-
     public Set<String> reserved() {
         return reserved;
     }
@@ -1075,12 +1066,6 @@ public final class ModelDescriptor {
 
         public Builder casing(CasingKind kind, NamingConvention convention) {
             casing.put(kind, convention);
-            return this;
-        }
-
-        /** Declares the reserved words of one identifier kind, in place of the shared set for that kind. */
-        public Builder reservedFor(CasingKind kind, Set<String> words) {
-            reservedByKind.put(kind, new HashSet<>(words));
             return this;
         }
 

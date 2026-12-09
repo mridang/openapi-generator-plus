@@ -6,6 +6,7 @@ import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Boxing;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
@@ -82,9 +83,29 @@ public final class GoModelDescriptor {
                 .scalar(ScalarKind.DATE_TIME, "DateTime")
                 .scalar(ScalarKind.UUID, "uuid.UUID")
                 .scalar(ScalarKind.URI, "string")
+                // A time of day is a string: the standard library has no civil-time type, and the
+                // generated iso8601.go ships FormatTimeOfDay and ParseTimeOfDay (4.8).
+                .scalar(ScalarKind.TIME, "string")
+                // encoding/json writes a time.Duration as nanoseconds, so the models rewrite it to
+                // and from the protobuf-JSON string through the generated protoduration package (D145).
+                .scalar(ScalarKind.DURATION, "time.Duration")
+                // An uploaded body is a reader; a format: byte or binary field is a byte slice.
+                .scalar(ScalarKind.BINARY, "io.Reader")
                 .scalar(ScalarKind.BYTES, "[]byte")
                 .scalar(ScalarKind.ANY, "any")
                 .scalar(ScalarKind.NULL, "any")
+                .extraType("binary", "[]byte")
+                .extraType("ipv4", "netip.Addr")
+                .extraType("ipv6", "netip.Addr")
+                .extraType("array", "[]")
+                .extraType("List", "[]")
+                .extraType("map", "map")
+                .primitiveKeywords(Set.of("byte", "error"))
+                .declaresTypes(false, "{0}")
+                // A scalar enum default is the typed constant: the enum's type name then the member.
+                .defaultForm(DefaultForm.ENUM_MEMBER, "{0}{1}")
+                .inlineEnumsNamedByOwner(true)
+                .inlineEnumDefaults(true)
                 .list("[]{0}")
                 .map("map[string]{0}")
                 .boxing(Boxing.INDIRECTION, "*{0}")

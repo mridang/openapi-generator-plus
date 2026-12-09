@@ -141,74 +141,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
         modelPackage = "";
         apiPackage = "";
 
-        typeMapping.put("string", "string");
-        typeMapping.put("boolean", "bool");
-        typeMapping.put("int", "int32");
-        typeMapping.put("integer", "int32");
-        typeMapping.put("long", "int64");
-        typeMapping.put("short", "int32");
-        typeMapping.put("float", "float32");
-        typeMapping.put("double", "float64");
-        typeMapping.put("number", "float64");
-        // format:decimal maps to decimal.Decimal from github.com/shopspring/decimal,
-        // an arbitrary-precision decimal (#157, D135). A number-shaped decimal is
-        // read from the digits of the JSON number and written back as a bare
-        // number in plain notation; a string-shaped one travels as a JSON string.
-        // getSchemaType maps a `type: number, format: decimal` the same way.
-        typeMapping.put("decimal", "decimal.Decimal");
-        // format:date maps to civil.Date from cloud.google.com/go/civil, a
-        // calendar date whose text form is YYYY-MM-DD. Parsing rejects a value
-        // that is not a real date (2024-02-30), so no caller can send one.
-        typeMapping.put("date", "civil.Date");
-        // format:date-time maps to the generated models.DateTime, a time.Time
-        // whose JSON and parameter form is the canonical wire string
-        // (YYYY-MM-DDTHH:MM:SS.mmm+HH:MM: numeric offset, never "Z", and a
-        // fixed three-digit millisecond fraction). time.Time itself
-        // JSON-encodes as RFC 3339 with "Z" and a variable-width fraction.
-        typeMapping.put("DateTime", "DateTime");
-        // 4.8: format:time maps to string: Go's stdlib has no civil-time
-        // type, and cloud.google.com/go/civil would drag in a 100MB+ dep tree
-        // just for a struct. The generated iso8601.go ships FormatTimeOfDay /
-        // ParseTimeOfDay for callers who want a time.Time.
-        //
-        // format:duration maps to the standard library's time.Duration (D145).
-        // encoding/json writes a time.Duration as int64 nanoseconds, so the
-        // models and the serializer rewrite it to and from the protobuf-JSON
-        // google.protobuf.Duration string ("3600s") through the generated
-        // internal protoduration package.
-        typeMapping.put("time", "string");
-        typeMapping.put("duration", "time.Duration");
-        typeMapping.put("ipv4", "netip.Addr");
-        typeMapping.put("ipv6", "netip.Addr");
-        typeMapping.put("array", "[]");
-        typeMapping.put("List", "[]");
-        typeMapping.put("map", "map");
-        typeMapping.put("object", "any");
-        typeMapping.put("AnyType", "any");
-        typeMapping.put("file", "io.Reader");
-        typeMapping.put("binary", "[]byte");
-        typeMapping.put("ByteArray", "[]byte");
-        typeMapping.put("UUID", "uuid.UUID");
-        typeMapping.put("URI", "string");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "string",
-                                "bool",
-                                "int32",
-                                "int64",
-                                "float32",
-                                "float64",
-                                "byte",
-                                "any",
-                                "error",
-                                "uuid.UUID",
-                                "civil.Date",
-                                "netip.Addr",
-                                "time.Duration",
-                                "decimal.Decimal"));
-
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_NAME,
                 CodegenConstants.PACKAGE_NAME_DESC));
         cliOptions.add(CliOption.newString(CodegenConstants.PACKAGE_VERSION,
@@ -884,24 +816,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                 + unionType + "(" + literal + ")";
     }
 
-    /** The constant of the enum member, as a scalar enum default is written. */
-    @Override
-    protected String formatEnumDefault(final String enumType, final String member) {
-        return enumType + member;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected boolean rendersInlineEnumDefaults() {
-        return true;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String inlineEnumType(final CodegenProperty items) {
-        return currentModelClassname() + items.datatypeWithEnum;
-    }
-
     /**
      * An array of an inline enum is a slice of the typed enum the model declares, {@code []Model
      * Enum}, as an array of a referenced enum is.
@@ -1130,26 +1044,8 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
     }
 
     /**
-     * Maps a {@code type: number, format: decimal} schema to {@code decimal.Decimal},
-     * the type the string form already gets through the {@code decimal} mapping.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getSchemaType(Schema schema) {
-        final String type = super.getSchemaType(schema);
-        /* A number written as a decimal is the same exact decimal.Decimal as the string form. */
-        if ("float64".equals(type) && schema != null && isDecimalFormat(schema)) {
-            return "decimal.Decimal";
-        }
-        return type;
-    }
-
-    /**
      * Whether a schema is a {@code format: decimal} number or string, the
      * exact-decimal format that maps to {@code decimal.Decimal} (D135).
-     *
-     * @param schema the schema to check
-     * @return true for {@code format: decimal}
      */
     @SuppressWarnings("rawtypes")
     private static boolean isDecimalFormat(final Schema schema) {
@@ -1159,25 +1055,6 @@ public class BetterGoCodegen extends AbstractBetterCodegen {
                         || (schema.getTypes() != null
                                 && (schema.getTypes().contains("number")
                                         || schema.getTypes().contains("string"))));
-    }
-
-    /**
-     * Resolves a reference to a component schema through {@link #toModelName}
-     * so a reference uses the same name its type is declared with. A model
-     * keeps its own name (Error stays Error: it does not clash with the
-     * predeclared lowercase error); toModelName only guards go keywords.
-     */
-    @SuppressWarnings("rawtypes")
-    @Override
-    public String getTypeDeclaration(Schema schema) {
-        final String type = super.getTypeDeclaration(schema);
-        if (schema != null && schema.get$ref() != null) {
-            final String simple = ModelUtils.getSimpleRef(schema.get$ref());
-            if (type.equals(simple)) {
-                return toModelName(simple);
-            }
-        }
-        return type;
     }
 
     /** {@inheritDoc} */
