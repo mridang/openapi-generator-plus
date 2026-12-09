@@ -80,4 +80,61 @@ class ModelDescriptorTest {
             assertTrue(closed, f.getName() + " has an open type " + f.getType());
         }
     }
+
+    @Test
+    void aDescriptorWithoutASetPatternSpellsAUniqueListAsAList() {
+        assertEquals("List<{0}>", java().setPattern());
+    }
+
+    @Test
+    void aDeclaredSetPatternIsKept() {
+        assertEquals("Set<{0}>", javaBuilder().set("Set<{0}>").build().setPattern());
+    }
+
+    @Test
+    void aSetPatternWithoutTheItemHoleIsRejected() {
+        assertRejected(javaBuilder().set("Set"), "set pattern must contain {0}");
+    }
+
+    @Test
+    void theKeywordsDefaultToTheCFamilySpelling() {
+        assertEquals(List.of("null", "true", "false"),
+                List.of(java().nullLiteral(), java().trueLiteral(), java().falseLiteral()));
+    }
+
+    @Test
+    void anEmptyKeywordIsRejected() {
+        assertRejected(javaBuilder().keywords("", "true", "false"), "nullLiteral");
+    }
+
+    @Test
+    void aModelImportWithoutTheNameIsRejected() {
+        assertRejected(javaBuilder().modelImport("import {package}"), "model import pattern");
+    }
+
+    @Test
+    void importsForReplacesTheBasePlaceholder() {
+        ModelDescriptor d = javaBuilder().importFor("Clock", "{base}.time.Clock").build();
+        assertEquals("shop.time.Clock", d.importsFor("shop").get("Clock"));
+    }
+
+    @Test
+    void typeMappingsKeepTheirDeclaredOrder() {
+        ModelDescriptor d = javaBuilder().typeMapping("string", "String").typeMapping("integer", "Integer").build();
+        assertEquals(List.of("string", "integer"), new java.util.ArrayList<>(d.typeMappings().keySet()));
+    }
+
+    @Test
+    void theNameSetsAreKeptAsDeclared() {
+        ModelDescriptor d = javaBuilder()
+                .inheritedMembers(Set.of("hashCode"))
+                .classScopeNames(Set.of("String"))
+                .ownTypeNames(Set.of("ApiClient"))
+                .primitives(Set.of("String"))
+                .numericTypes(Set.of("Integer"))
+                .build();
+        assertEquals(List.of(Set.of("hashCode"), Set.of("String"), Set.of("ApiClient"), Set.of("String"),
+                Set.of("Integer")), List.of(d.inheritedMembers(), d.classScopeNames(), d.ownTypeNames(),
+                d.primitives(), d.numericTypes()));
+    }
 }

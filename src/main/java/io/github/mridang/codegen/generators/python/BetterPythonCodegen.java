@@ -69,31 +69,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** Generic names an options annotation may use, imported from typing. */
     private static final Set<String> TYPING_NAMES = Set.of("List", "Dict", "Set", "Optional", "Any", "Union");
 
-    /**
-     * The typing names the generated modules import. A model of the same name would be defined
-     * beside that import (set.py: class Set next to from typing import Set), so it takes the
-     * Model suffix like the other SDK-owned names.
-     */
-    @Override
-    protected Set<String> sdkOwnTypeNames() {
-        // Decimal is the stdlib class the models import (decimal.py would define a class beside it).
-        final Set<String> names = new HashSet<>(TYPING_NAMES);
-        names.add("Decimal");
-        return names;
-    }
-
-    /**
-     * The names a model's class body would shadow: a field named like one of these, such as
-     * {@code int} or {@code date}, binds the name in the class scope, so the annotation that comes
-     * after it ({@code Optional[int]}) fails to type-check. Such a field takes a numeric suffix.
-     */
-    @Override
-    protected Set<String> reservedMemberNames() {
-        return Set.of(
-                "int", "float", "str", "bool", "bytes", "list", "dict", "date", "datetime",
-                "Decimal", "UUID", "Any", "Optional", "List", "Dict", "Union", "Set");
-    }
-
     /** Maps Python built-in datatype names to their required import statement. */
     private static final Map<String, String> TYPE_IMPORTS;
 
@@ -145,122 +120,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         modelTemplateFiles.put("models/model.mustache", ".py");
         apiTemplateFiles.put("api/api.mustache", ".py");
 
-        // Item 8: pydantic 2 strict primitives — kills lax JSON coercion
-        typeMapping.put("integer", "StrictInt");
-        typeMapping.put("long", "StrictInt");
-        // `format: float`/`double` → LaxFloat, a StrictFloat that additionally
-        // accepts an integral JSON number (`5` for a double). JSON has one
-        // number type, so a server may legitimately emit `5` for a double
-        // field; bare StrictFloat rejects it because the parsed Python value
-        // is an `int`. LaxFloat widens only that lossless `int -> float` case
-        // and keeps the rest of StrictFloat's strictness (rejects str/bool).
-        typeMapping.put("float", "LaxFloat");
-        typeMapping.put("double", "LaxFloat");
-        // A bare `type: number` (no `format`) is a decimal-precision surface
-        // per the typed-everywhere policy: decimal.Decimal in Python (matching
-        // BigDecimal in Java/Kotlin and decimal.js Decimal in Node). `format:
-        // float`/`format: double` keep StrictFloat above for IEEE-754 fields.
-        // JsonNumber is the branded Decimal alias from `<pkg>._types`: it
-        // decodes to a full-precision Decimal but serializes UNQUOTED (a JSON
-        // number, `1.5` not `"1.5"`) via a json-only PlainSerializer, because
-        // the OpenAPI `type: number` is a JSON number on the wire. A plain
-        // `Decimal` would emit a quoted string, violating the spec and
-        // diverging from the SDKs that put a bare number on the wire.
-        typeMapping.put("number", "JsonNumber");
-        typeMapping.put("boolean", "StrictBool");
-        typeMapping.put("string", "StrictStr");
-        typeMapping.put("byte", "bytes");
-        typeMapping.put("binary", "bytes");
-        typeMapping.put("ByteArray", "bytes");
-        typeMapping.put("date", "date");
-        // Item 5: format: date-time → AwareDatetime (rejects naive datetimes)
-        typeMapping.put("DateTime", "AwareDatetime");
-        typeMapping.put("time", "datetime.time");
-        // format: duration → a pydantic Annotated alias (datetime.timedelta +
-        // Before/PlainSerializer) so model_dump_json emits the protobuf-JSON
-        // form "3600s" instead of pydantic's default ISO-8601 "PT1H". The
-        // alias and its helpers live in the dependency-free `_duration` module.
-        typeMapping.put("duration", "ProtobufDuration");
-        typeMapping.put("UUID", "uuid.UUID");
-        // Item 1: format: uri → UrlStr, a `str` whose AfterValidator asserts
-        // the value is an absolute RFC 3986 URI (any scheme) but returns it verbatim.
-        // pydantic.HttpUrl validates AND normalizes (lowercases host, strips a
-        // default port, appends a trailing slash), which makes the JSON
-        // round-trip lossy — `https://example.com` would re-encode as
-        // `https://example.com/`. UrlStr keeps the wire value byte-identical
-        // while still rejecting non-URLs. (uri-reference/uri-template are
-        // downgraded to StrictStr in postProcessModelProperty.)
-        typeMapping.put("URI", "UrlStr");
-        typeMapping.put("object", "object");
-        typeMapping.put("AnyType", "object");
-        typeMapping.put("array", "List");
-        typeMapping.put("set", "Set");
-        typeMapping.put("map", "Dict");
-        typeMapping.put("file", "bytes");
-        typeMapping.put("File", "bytes");
-        typeMapping.put("decimal", "Decimal");
-        // Native address types: ipaddress.IPv4Address / IPv6Address wrapped in
-        // the `<pkg>._types` Annotated aliases that gate the text strictly.
-        typeMapping.put("ipv4", "Ipv4Address");
-        typeMapping.put("ipv6", "Ipv6Address");
-
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "int", "float", "bool", "str", "bytes", "object",
-                                "date", "datetime", "datetime.time", "datetime.timedelta",
-                                // ProtobufDuration is the Annotated alias for
-                                // format: duration; treated as a primitive so the
-                                // generic-import machinery doesn't try to emit
-                                // `from <pkg>.models.ProtobufDuration import ...`.
-                                // Its real import comes from getPropertyTypeImportMap.
-                                "ProtobufDuration",
-                                // LaxFloat (format: float/double) and UrlStr
-                                // (format: uri) are package-qualified Annotated
-                                // aliases living in `<pkg>._types`; treat them
-                                // as primitives so the generic-import machinery
-                                // does not try to emit a `<pkg>.models.X` import.
-                                // Their real imports come from
-                                // getPropertyTypeImportMap. JsonNumber (bare
-                                // type: number) is likewise an `<pkg>._types`
-                                // alias and belongs in this group.
-                                "LaxFloat", "UrlStr", "JsonNumber",
-                                "Ipv4Address", "Ipv6Address", "DecimalStr",
-                                // OffsetDateTime (format: date-time) is the
-                                // `<pkg>._types` Annotated alias that wraps
-                                // AwareDatetime with a json-only PlainSerializer
-                                // pinning `.SSS+00:00`; treat it as a primitive
-                                // so the generic-import machinery does not emit
-                                // `<pkg>.models.OffsetDateTime`. Its real import
-                                // comes from getPropertyTypeImportMap.
-                                "OffsetDateTime",
-                                // TimeOfDay (format: time) is the `<pkg>._types`
-                                // alias over datetime.time that writes an RFC 3339
-                                // partial-time; its import comes from
-                                // getPropertyTypeImportMap.
-                                "TimeOfDay",
-                                // PasswordStr (format: password) is the
-                                // `<pkg>._types` SecretStr alias that writes the
-                                // real value on the JSON wire; its import comes
-                                // from getPropertyTypeImportMap.
-                                "PasswordStr",
-                                "uuid.UUID", "List", "Dict", "Set",
-                                "Tuple", "Optional",
-                                // Pydantic 2 native types treated as primitives so the
-                                // generic-import machinery does not try to emit
-                                // `from petstore_client.models.HttpUrl import HttpUrl`.
-                                "HttpUrl", "SecretStr", "AwareDatetime",
-                                "Base64Bytes",
-                                "StrictInt", "StrictStr", "StrictBool", "StrictFloat",
-                                "Decimal", "JsonNumber"));
-
-        /*
-         * Reserved words are the Python 3 keywords ({@code keyword.kwlist},
-         * https://docs.python.org/3/reference/lexical_analysis.html#keywords) in {@code reserved-words/python.txt}.
-         * The lowercase {@code true}, {@code false} and {@code none} entries exist because the lookup lowercases
-         * its candidate, so {@code True}, {@code False} and {@code None} are escaped as well.
-         */
-        reservedWords = loadReservedWords("/reserved-words/python.txt");
+        // Names, scalar and format types, primitives, containers and literals are data.
+        useModelDescriptor(PythonModelDescriptor.DESCRIPTOR);
 
         // Only carry an extras bag (`additional_properties` + capture
         // validator) on models whose schema *explicitly* declares
@@ -318,38 +179,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return "python-plus";
     }
 
-    /**
-     * Escapes a reserved word with a <em>trailing</em> underscore (PEP 8
-     * convention: {@code class_}, {@code and_}), overriding the base
-     * generator's leading-underscore scheme. A leading underscore makes the
-     * attribute private as far as pydantic v2 is concerned — it refuses to
-     * register a model field whose name starts with {@code _}, so a property
-     * literally named {@code and}/{@code or}/{@code not} would crash at import
-     * time. The wire name is preserved separately via the field's
-     * {@code alias}, so only the Python attribute name changes.
-     */
-    @Override
-    public String escapeReservedWord(String name) {
-        return name + "_";
-    }
-
-    /**
-     * The pydantic {@code BaseModel} members a model inherits (its deprecated v1-style classmethods
-     * and methods), plus {@code object}, which the generated class body uses as a type: a field
-     * named {@code object} is read as that type by every annotation after it, which mypy reports as
-     * "not valid as a type". A field named {@code schema} or {@code json} shadows the inherited
-     * method and mypy reports an incompatible assignment, so the property is escaped and its alias
-     * keeps the wire name.
-     */
-    private static final Set<String> BASE_MODEL_MEMBER_NAMES = Set.of(
-            "construct", "copy", "dict", "from_orm", "json", "object", "parse_file", "parse_obj",
-            "parse_raw", "schema", "schema_json", "update_forward_refs", "validate");
-
-    @Override
-    protected Set<String> inheritedMemberNames() {
-        return BASE_MODEL_MEMBER_NAMES;
-    }
-
     /** Returns a short description shown in the help output. */
     @Override
     public String getHelp() {
@@ -376,20 +205,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected NamingConvention getVarCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected NamingConvention getOperationIdCasing() {
         return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getEnumCasing() {
-        return NamingConvention.UPPER_SNAKE_CASE;
     }
 
     /** {@inheritDoc} */
@@ -424,24 +241,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
             "ruff check --select F401,F811 --fix --exit-zero --quiet .",
             "ruff format ."
         };
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected NamingConvention getFilenameCasing() {
-        return NamingConvention.SNAKE_CASE;
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getUniqueItemsSetType() {
-        return "set[";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getArrayContainerPattern() {
-        return "^[Ll]ist\\[";
     }
 
     /**
@@ -1296,16 +1095,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     }
 
     /**
-     * Returns the output directory for model source files by
-     * combining the output folder and the model package
-     * converted to a directory path.
-     */
-    @Override
-    public String modelFileFolder() {
-        return Path.of(outputFolder, modelPackage.replace('.', '/')).toString();
-    }
-
-    /**
      * Returns the output directory for API source files by
      * combining the output folder and the API package
      * converted to a directory path.
@@ -1317,77 +1106,8 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
 
     /** {@inheritDoc} */
     @Override
-    protected String getArrayTypeTemplate() {
-        return "%1$s[%2$s]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getMapTypeTemplate() {
-        return "%1$s[%2$s, %3$s]";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getNullLiteral() {
-        return "None";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getTrueLiteral() {
-        return "True";
-    }
-
-    /** {@inheritDoc} */
-    @Override
-    protected String getFalseLiteral() {
-        return "False";
-    }
-
-    /** {@inheritDoc} */
-    @Override
     protected String getSourceFolder() {
         return "";
-    }
-
-    /**
-     * Returns {@code str} as the map key type because Python
-     * dictionaries use string keys for JSON-derived schemas.
-     */
-    @Override
-    protected String getMapKeyType() {
-        return "str";
-    }
-
-    /**
-     * Overrides the base class because Python's universal base
-     * type is {@code object}, not {@code Object}. Cannot be
-     * standardized because the capitalization differs from the
-     * Java-style default.
-     */
-    @Override
-    protected String getMapDefaultValueType() {
-        return "object";
-    }
-
-    /**
-     * Overrides the base class because Python needs
-     * {@code from X.Y import Z} syntax for model imports.
-     * Cannot be standardized because no other language uses
-     * this import form.
-     */
-    @Override
-    public String toModelImport(String name) {
-        if (name.startsWith("import") || name.startsWith("from")) {
-            return name;
-        }
-        return "from "
-                + modelPackage()
-                + "."
-                + toModelFilename(name)
-                + " import "
-                + name;
     }
 
     // =========================================================================
@@ -1969,16 +1689,6 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
         return "{" + String.join(", ", pairs) + "}";
     }
 
-    /** {@inheritDoc} */
-    @Override
-    protected Set<String> getNumericDataTypes() {
-        // LaxFloat is the `format: float`/`double` mapping (a StrictFloat that
-        // also accepts an integral JSON number); it is numeric like StrictFloat.
-        return Set.of(
-                "int", "float", "StrictInt", "StrictFloat", "LaxFloat", "Decimal",
-                "JsonNumber");
-    }
-
     /**
      * {@inheritDoc}
      *
@@ -2380,40 +2090,7 @@ public class BetterPythonCodegen extends AbstractBetterCodegen implements Barrel
     /** {@inheritDoc} */
     @Override
     protected Map<String, String> getPropertyTypeImportMap() {
-        // ProtobufDuration's import is package-qualified, so it cannot live in
-        // the static TYPE_IMPORTS map (packageName is only known per-run).
-        // Augment the static map with it here so every `format: duration` model
-        // field gets `from <pkg>._duration import ProtobufDuration` emitted.
-        final Map<String, String> map = new HashMap<>(TYPE_IMPORTS);
-        map.put(
-                "ProtobufDuration",
-                "from " + packageName + "._duration import ProtobufDuration");
-        // LaxFloat (format: float/double) and UrlStr (format: uri) are
-        // package-qualified Annotated aliases in `<pkg>._types`, so their
-        // imports likewise depend on the per-run packageName and cannot live in
-        // the static TYPE_IMPORTS map.
-        map.put("LaxFloat", "from " + packageName + "._types import LaxFloat");
-        map.put("UrlStr", "from " + packageName + "._types import UrlStr");
-        map.put("Ipv4Address", "from " + packageName + "._types import Ipv4Address");
-        map.put("Ipv6Address", "from " + packageName + "._types import Ipv6Address");
-        map.put("DecimalStr", "from " + packageName + "._types import DecimalStr");
-        // JsonNumber (bare `type: number`) is the branded Decimal alias that
-        // serializes UNQUOTED; its import is likewise per-run package-qualified.
-        map.put("JsonNumber", "from " + packageName + "._types import JsonNumber");
-        // OffsetDateTime (format: date-time) is the `<pkg>._types` Annotated
-        // alias that wraps AwareDatetime with a json-only PlainSerializer pinning
-        // the `.SSS+00:00` wire form; its import is per-run package-qualified too.
-        map.put(
-                "OffsetDateTime",
-                "from " + packageName + "._types import OffsetDateTime");
-        // Base64Bytes (format: byte) is the `<pkg>._types` alias that keeps raw
-        // bytes in memory and base64 only on the wire; it replaces pydantic's.
-        map.put("Base64Bytes", "from " + packageName + "._types import Base64Bytes");
-        map.put("TimeOfDay", "from " + packageName + "._types import TimeOfDay");
-        // PasswordStr (format: password) is the `<pkg>._types` SecretStr alias
-        // whose JSON serializer writes the real value instead of the mask.
-        map.put("PasswordStr", "from " + packageName + "._types import PasswordStr");
-        return map;
+        return PythonModelDescriptor.DESCRIPTOR.importsFor(packageName);
     }
 
     /** {@inheritDoc} */

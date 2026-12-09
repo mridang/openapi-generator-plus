@@ -4243,4 +4243,69 @@ class AbstractBetterCodegenTest {
             ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
                 .getAdditionalProperties()).get$ref());
     }
+
+    @Test
+    @DisplayName("a language with a model descriptor escapes a reserved word with the descriptor's rule")
+    void aDescriptorLanguageEscapesAReservedWordWithTheDescriptorRule() {
+        assertEquals("class_", new BetterPythonCodegen().escapeReservedWord("class"));
+    }
+
+    @Test
+    @DisplayName("a language with a model descriptor spells a list with the descriptor's list pattern")
+    void aDescriptorLanguageSpellsAListWithTheListPattern() {
+        assertEquals("List[StrictStr]",
+            new BetterPythonCodegen().getTypeDeclaration(new ArraySchema().items(new StringSchema())));
+    }
+
+    @Test
+    @DisplayName("a language with a model descriptor spells a unique-items array with the set pattern")
+    void aDescriptorLanguageSpellsAUniqueItemsArrayWithTheSetPattern() {
+        final ArraySchema tags = new ArraySchema().items(new StringSchema());
+        tags.setUniqueItems(true);
+        assertEquals("Set[StrictStr]", new BetterPythonCodegen().getTypeDeclaration(tags));
+    }
+
+    @Test
+    @DisplayName("a language with a model descriptor spells a map with the descriptor's map pattern")
+    void aDescriptorLanguageSpellsAMapWithTheMapPattern() {
+        final Schema<?> counts = new io.swagger.v3.oas.models.media.MapSchema();
+        counts.setAdditionalProperties(new IntegerSchema());
+        assertEquals("Dict[str, StrictInt]", new BetterPythonCodegen().getTypeDeclaration(counts));
+    }
+
+    @Test
+    @DisplayName("a free-form map of a language with a model descriptor holds the descriptor's any type")
+    void aDescriptorLanguageSpellsAFreeFormMapWithTheAnyType() {
+        final Schema<?> extras = new io.swagger.v3.oas.models.media.MapSchema();
+        extras.setAdditionalProperties(true);
+        assertEquals("Dict[str, object]", new BetterPythonCodegen().getTypeDeclaration(extras));
+    }
+
+    @Test
+    @DisplayName("a language with a model descriptor prints the descriptor's null, true and false literals")
+    void aDescriptorLanguagePrintsTheDescriptorKeywords() {
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        assertEquals(List.of("None", "True", "False"),
+            List.of(python.getNullLiteral(), python.getTrueLiteral(), python.getFalseLiteral()));
+    }
+
+    @Test
+    @DisplayName("a language with a model descriptor imports a model with the descriptor's import pattern")
+    void aDescriptorLanguageImportsAModelWithTheImportPattern() {
+        final BetterPythonCodegen python = new BetterPythonCodegen();
+        python.setModelPackage("shop.models");
+        assertEquals("from shop.models.pet_owner import PetOwner", python.toModelImport("PetOwner"));
+    }
+
+    @Test
+    @DisplayName("an import statement passed as a model import is kept as it is")
+    void anImportStatementIsKeptAsAModelImport() {
+        assertEquals("import datetime", new BetterPythonCodegen().toModelImport("import datetime"));
+    }
+
+    @Test
+    @DisplayName("a model named like a type the descriptor's SDK declares takes the clash suffix")
+    void aModelNamedLikeADescriptorOwnTypeTakesTheSuffix() {
+        assertEquals("SetModel", new BetterPythonCodegen().toModelName("Set"));
+    }
 }

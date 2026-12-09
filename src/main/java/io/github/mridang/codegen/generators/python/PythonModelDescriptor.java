@@ -1,0 +1,167 @@
+package io.github.mridang.codegen.generators.python;
+
+import io.github.mridang.codegen.generators.AbstractBetterCodegen;
+import io.github.mridang.codegen.generators.NamingConvention;
+import io.github.mridang.codegen.generators.model.Literal;
+import io.github.mridang.codegen.generators.model.ModelDescriptor;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.FieldCell;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.IfIndirect;
+import io.github.mridang.codegen.generators.model.Presence;
+import io.github.mridang.codegen.generators.model.TypeNode.ScalarKind;
+import java.util.Set;
+
+/**
+ * How Python models look, as data: the shared model generator reads every model decision of the
+ * Python generator from {@link #DESCRIPTOR}. Nothing here is code; each value is the text or the
+ * name the generated pydantic module prints.
+ */
+public final class PythonModelDescriptor {
+
+    /** The package-private types module every {@code <pkg>._types} alias is imported from. */
+    private static final String TYPES_MODULE = "from {base}._types import ";
+
+    /**
+     * The Python descriptor.
+     *
+     * <p>Names: fields and files are snake_case, enum members UPPER_SNAKE_CASE. A reserved word takes
+     * a <em>trailing</em> underscore (PEP 8: {@code class_}); a leading one would make the attribute
+     * private to pydantic v2, which refuses to register it. The reserved words are the Python 3
+     * keywords ({@code keyword.kwlist}) in {@code reserved-words/python.txt}; they are lowercased, and
+     * the lookup lowercases its candidate, so {@code True}, {@code False} and {@code None} are escaped.
+     *
+     * <p>Types: the pydantic 2 strict primitives, so no lax JSON coercion. {@code format: float} and
+     * {@code double} are {@code LaxFloat}, a StrictFloat that also accepts an integral JSON number. A
+     * bare {@code type: number} is {@code JsonNumber}, a Decimal that is written unquoted. {@code
+     * format: date-time} is {@code AwareDatetime}, which rejects naive date-times. {@code format:
+     * duration} is the {@code ProtobufDuration} alias that writes {@code 3600s}. {@code format: uri}
+     * is {@code UrlStr}, a {@code str} checked as an absolute URI and kept verbatim (pydantic's
+     * HttpUrl normalises it, so a round trip would not be byte-identical). The address formats are
+     * the {@code <pkg>._types} aliases over {@code ipaddress}.
+     */
+    public static final ModelDescriptor DESCRIPTOR = ModelDescriptor.builder("python")
+            .casing(CasingKind.TYPE, NamingConvention.PASCAL_CASE)
+            .casing(CasingKind.FIELD, NamingConvention.SNAKE_CASE)
+            .casing(CasingKind.ENUM_MEMBER, NamingConvention.UPPER_SNAKE_CASE)
+            .casing(CasingKind.FILE, NamingConvention.SNAKE_CASE)
+            .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/python.txt"))
+            .escape(ModelDescriptor.EscapeRule.SUFFIX, "_")
+            .digitPrefix("n")
+            // The pydantic BaseModel members a model inherits (its deprecated v1-style classmethods and
+            // methods), plus object, which the class body uses as a type: a field named schema or json
+            // shadows the inherited method, and mypy reports an incompatible assignment.
+            .inheritedMembers(Set.of(
+                    "construct", "copy", "dict", "from_orm", "json", "object", "parse_file", "parse_obj",
+                    "parse_raw", "schema", "schema_json", "update_forward_refs", "validate"))
+            // A field named like one of these binds the name in the class scope, so the annotation
+            // after it (Optional[int]) fails to type-check; such a field takes a numeric suffix.
+            .classScopeNames(Set.of(
+                    "int", "float", "str", "bool", "bytes", "list", "dict", "date", "datetime",
+                    "Decimal", "UUID", "Any", "Optional", "List", "Dict", "Union", "Set"))
+            // The typing names the modules import, and the stdlib Decimal: a model of one of these
+            // names would be defined beside that import (set.py: class Set next to from typing import
+            // Set), so it takes the Model suffix like the other SDK-owned names.
+            .ownTypeNames(Set.of("List", "Dict", "Set", "Optional", "Any", "Union", "Decimal"))
+            .typeMapping("integer", "StrictInt")
+            .typeMapping("long", "StrictInt")
+            .typeMapping("float", "LaxFloat")
+            .typeMapping("double", "LaxFloat")
+            .typeMapping("number", "JsonNumber")
+            .typeMapping("boolean", "StrictBool")
+            .typeMapping("string", "StrictStr")
+            .typeMapping("byte", "bytes")
+            .typeMapping("binary", "bytes")
+            .typeMapping("ByteArray", "bytes")
+            .typeMapping("date", "date")
+            .typeMapping("DateTime", "AwareDatetime")
+            .typeMapping("time", "datetime.time")
+            .typeMapping("duration", "ProtobufDuration")
+            .typeMapping("UUID", "uuid.UUID")
+            .typeMapping("URI", "UrlStr")
+            .typeMapping("object", "object")
+            .typeMapping("AnyType", "object")
+            .typeMapping("array", "List")
+            .typeMapping("set", "Set")
+            .typeMapping("map", "Dict")
+            .typeMapping("file", "bytes")
+            .typeMapping("File", "bytes")
+            .typeMapping("decimal", "Decimal")
+            .typeMapping("ipv4", "Ipv4Address")
+            .typeMapping("ipv6", "Ipv6Address")
+            // The language's own type names, never a generated model, so no model import is written
+            // for them. The <pkg>._types and <pkg>._duration aliases are here too; their imports come
+            // from importFor.
+            .primitives(Set.of(
+                    "int", "float", "bool", "str", "bytes", "object",
+                    "date", "datetime", "datetime.time", "datetime.timedelta",
+                    "ProtobufDuration", "LaxFloat", "UrlStr", "JsonNumber",
+                    "Ipv4Address", "Ipv6Address", "DecimalStr", "OffsetDateTime", "TimeOfDay",
+                    "PasswordStr", "uuid.UUID", "List", "Dict", "Set", "Tuple", "Optional",
+                    "HttpUrl", "SecretStr", "AwareDatetime", "Base64Bytes",
+                    "StrictInt", "StrictStr", "StrictBool", "StrictFloat", "Decimal"))
+            .numericTypes(Set.of("int", "float", "StrictInt", "StrictFloat", "LaxFloat", "Decimal", "JsonNumber"))
+            .scalar(ScalarKind.STRING, "StrictStr")
+            .scalar(ScalarKind.BOOL, "StrictBool")
+            .scalar(ScalarKind.INT32, "StrictInt")
+            .scalar(ScalarKind.INT64, "StrictInt")
+            .scalar(ScalarKind.FLOAT32, "LaxFloat")
+            .scalar(ScalarKind.FLOAT64, "LaxFloat")
+            .scalar(ScalarKind.DECIMAL, "DecimalStr")
+            .scalar(ScalarKind.DATE, "date")
+            .scalar(ScalarKind.DATE_TIME, "OffsetDateTime")
+            .scalar(ScalarKind.UUID, "uuid.UUID")
+            .scalar(ScalarKind.URI, "UrlStr")
+            .scalar(ScalarKind.BYTES, "bytes")
+            .scalar(ScalarKind.ANY, "object")
+            .scalar(ScalarKind.NULL, "None")
+            .list("List[{0}]")
+            .set("Set[{0}]")
+            .map("Dict[str, {0}]")
+            .fieldCell(Presence.REQUIRED, new FieldCell("{0}", "", IfIndirect.SKIP))
+            .fieldCell(Presence.REQUIRED_NULLABLE, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
+            .fieldCell(Presence.OPTIONAL, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
+            .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
+            .keywords("None", "True", "False")
+            .literal(Literal.Kind.STRING, "\"{0}\"")
+            .literal(Literal.Kind.BOOL, "{0}")
+            .literal(Literal.Kind.INT32, "{0}")
+            .literal(Literal.Kind.INT64, "{0}")
+            .literal(Literal.Kind.FLOAT64, "{0}")
+            .literal(Literal.Kind.DECIMAL, "Decimal(\"{0}\")")
+            .layout("{base}/models", "{Name}.py")
+            .modelImport("from {package}.{file} import {Name}")
+            .importFor("date", "from datetime import date")
+            // Emitted module-qualified (datetime.time, datetime.timedelta), so the module itself is
+            // imported: a from-import would bind the bare name and leave datetime.time unresolved.
+            .importFor("datetime.time", "import datetime")
+            .importFor("datetime.timedelta", "import datetime")
+            .importFor("Decimal", "from decimal import Decimal")
+            .importFor("uuid.UUID", "import uuid")
+            .importFor("HttpUrl", "from pydantic import HttpUrl")
+            .importFor("SecretStr", "from pydantic import SecretStr")
+            .importFor("AwareDatetime", "from pydantic import AwareDatetime")
+            .importFor("StrictInt", "from pydantic import StrictInt")
+            .importFor("StrictStr", "from pydantic import StrictStr")
+            .importFor("StrictBool", "from pydantic import StrictBool")
+            .importFor("StrictFloat", "from pydantic import StrictFloat")
+            .importFor("ProtobufDuration", "from {base}._duration import ProtobufDuration")
+            .importFor("LaxFloat", TYPES_MODULE + "LaxFloat")
+            .importFor("UrlStr", TYPES_MODULE + "UrlStr")
+            .importFor("Ipv4Address", TYPES_MODULE + "Ipv4Address")
+            .importFor("Ipv6Address", TYPES_MODULE + "Ipv6Address")
+            .importFor("DecimalStr", TYPES_MODULE + "DecimalStr")
+            .importFor("JsonNumber", TYPES_MODULE + "JsonNumber")
+            .importFor("OffsetDateTime", TYPES_MODULE + "OffsetDateTime")
+            // The package's Base64Bytes keeps raw bytes in memory and base64 only on the wire;
+            // pydantic's own rejects raw bytes on construction.
+            .importFor("Base64Bytes", TYPES_MODULE + "Base64Bytes")
+            .importFor("TimeOfDay", TYPES_MODULE + "TimeOfDay")
+            .importFor("PasswordStr", TYPES_MODULE + "PasswordStr")
+            .capabilities(ModelDescriptor.Equality.DERIVE, ModelDescriptor.Hashing.HASH_METHOD)
+            .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
+                    ModelDescriptor.UnionForm.UNION_TYPE)
+            .build();
+
+    private PythonModelDescriptor() {
+    }
+}

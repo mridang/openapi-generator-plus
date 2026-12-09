@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -136,6 +137,17 @@ public final class ModelDescriptor {
     private final ObjectForm objectForm;
     private final EnumForm enumForm;
     private final UnionForm unionForm;
+    private final Set<String> inheritedMembers;
+    private final Set<String> classScopeNames;
+    private final Set<String> ownTypeNames;
+    private final Map<String, String> typeMappings;
+    private final Set<String> primitives;
+    private final Set<String> numericTypes;
+    private final String setPattern;
+    private final String nullLiteral;
+    private final String trueLiteral;
+    private final String falseLiteral;
+    private final String modelImport;
 
     private ModelDescriptor(Builder b) {
         this.language = b.language;
@@ -164,6 +176,17 @@ public final class ModelDescriptor {
         this.objectForm = b.objectForm;
         this.enumForm = b.enumForm;
         this.unionForm = b.unionForm;
+        this.inheritedMembers = Collections.unmodifiableSet(new HashSet<>(b.inheritedMembers));
+        this.classScopeNames = Collections.unmodifiableSet(new HashSet<>(b.classScopeNames));
+        this.ownTypeNames = Collections.unmodifiableSet(new HashSet<>(b.ownTypeNames));
+        this.typeMappings = Collections.unmodifiableMap(new LinkedHashMap<>(b.typeMappings));
+        this.primitives = Collections.unmodifiableSet(new HashSet<>(b.primitives));
+        this.numericTypes = Collections.unmodifiableSet(new HashSet<>(b.numericTypes));
+        this.setPattern = b.setPattern;
+        this.nullLiteral = b.nullLiteral;
+        this.trueLiteral = b.trueLiteral;
+        this.falseLiteral = b.falseLiteral;
+        this.modelImport = b.modelImport;
     }
 
     public String language() {
@@ -286,6 +309,87 @@ public final class ModelDescriptor {
         return unionForm;
     }
 
+    /**
+     * The members a model inherits from the language's base type, plus any name its class body uses
+     * as a type: a field of one of these names is escaped like a reserved word, and its wire name is
+     * kept by the field's own mapping.
+     */
+    public Set<String> inheritedMembers() {
+        return inheritedMembers;
+    }
+
+    /**
+     * The names a model's class scope binds for its annotations (a field named {@code int} would hide
+     * the type of every annotation after it): a field of one of these names takes a numeric suffix.
+     */
+    public Set<String> classScopeNames() {
+        return classScopeNames;
+    }
+
+    /** The type names the language's SDK declares itself; a model of one of these names takes a suffix. */
+    public Set<String> ownTypeNames() {
+        return ownTypeNames;
+    }
+
+    /**
+     * The type text of each openapi-generator type key (a type such as {@code string} or a format
+     * such as {@code date-time}), in declared order. It is finer than the scalar kinds: it is the text
+     * an operation and a model property print for the key, before any model-only refinement.
+     */
+    public Map<String, String> typeMappings() {
+        return typeMappings;
+    }
+
+    /** The type names that are the language's own and never a generated model. */
+    public Set<String> primitives() {
+        return primitives;
+    }
+
+    /** The type names that hold a number, so an enum of one of them prints bare literals. */
+    public Set<String> numericTypes() {
+        return numericTypes;
+    }
+
+    /** The pattern of a {@code uniqueItems} list, or the list pattern when the language declares none. */
+    public String setPattern() {
+        return setPattern.isEmpty() ? listPattern : setPattern;
+    }
+
+    /** The null literal. */
+    public String nullLiteral() {
+        return nullLiteral;
+    }
+
+    /** The true literal. */
+    public String trueLiteral() {
+        return trueLiteral;
+    }
+
+    /** The false literal. */
+    public String falseLiteral() {
+        return falseLiteral;
+    }
+
+    /**
+     * The statement that imports a model into another file, with {@code {package}}, {@code {file}}
+     * and {@code {Name}} as placeholders, or the empty string when the language imports by name.
+     */
+    public String modelImport() {
+        return modelImport;
+    }
+
+    /**
+     * The imports of {@link #importFor()} with the layout placeholder {@code {base}} replaced by the
+     * base package of one generation.
+     */
+    public Map<String, String> importsFor(String base) {
+        Map<String, String> out = new HashMap<>();
+        for (Map.Entry<String, String> e : importFor.entrySet()) {
+            out.put(e.getKey(), e.getValue().replace("{base}", base));
+        }
+        return out;
+    }
+
     /** Returns a builder for a descriptor of {@code language}. */
     public static Builder builder(String language) {
         return new Builder(language);
@@ -321,6 +425,17 @@ public final class ModelDescriptor {
         private ObjectForm objectForm = ObjectForm.CLASS;
         private EnumForm enumForm = EnumForm.NATIVE_ENUM;
         private UnionForm unionForm = UnionForm.SEALED_INTERFACE;
+        private final Set<String> inheritedMembers = new HashSet<>();
+        private final Set<String> classScopeNames = new HashSet<>();
+        private final Set<String> ownTypeNames = new HashSet<>();
+        private final Map<String, String> typeMappings = new LinkedHashMap<>();
+        private final Set<String> primitives = new HashSet<>();
+        private final Set<String> numericTypes = new HashSet<>();
+        private String setPattern = "";
+        private String nullLiteral = "null";
+        private String trueLiteral = "true";
+        private String falseLiteral = "false";
+        private String modelImport = "";
 
         private Builder(String language) {
             this.language = language;
@@ -428,6 +543,62 @@ public final class ModelDescriptor {
             return this;
         }
 
+        /** Declares the members a model inherits; a field of one of these names is escaped. */
+        public Builder inheritedMembers(Set<String> names) {
+            inheritedMembers.addAll(names);
+            return this;
+        }
+
+        /** Declares the names a model's class scope binds; a field of one of these names takes a suffix. */
+        public Builder classScopeNames(Set<String> names) {
+            classScopeNames.addAll(names);
+            return this;
+        }
+
+        /** Declares the type names the SDK declares itself; a model of one of these names takes a suffix. */
+        public Builder ownTypeNames(Set<String> names) {
+            ownTypeNames.addAll(names);
+            return this;
+        }
+
+        /** Declares the type text of one openapi-generator type key; later keys keep their order. */
+        public Builder typeMapping(String key, String text) {
+            typeMappings.put(key, text);
+            return this;
+        }
+
+        /** Declares the type names that are the language's own and never a model. */
+        public Builder primitives(Set<String> names) {
+            primitives.addAll(names);
+            return this;
+        }
+
+        /** Declares the type names that hold a number. */
+        public Builder numericTypes(Set<String> names) {
+            numericTypes.addAll(names);
+            return this;
+        }
+
+        /** Declares the pattern of a {@code uniqueItems} list. */
+        public Builder set(String pattern) {
+            this.setPattern = pattern;
+            return this;
+        }
+
+        /** Declares the null, true and false literals. */
+        public Builder keywords(String nullText, String trueText, String falseText) {
+            this.nullLiteral = nullText;
+            this.trueLiteral = trueText;
+            this.falseLiteral = falseText;
+            return this;
+        }
+
+        /** Declares the statement that imports a model ({@code {package}}, {@code {file}}, {@code {Name}}). */
+        public Builder modelImport(String pattern) {
+            this.modelImport = pattern;
+            return this;
+        }
+
         /** Checks completeness (I14) and returns the descriptor. */
         public ModelDescriptor build() {
             requireText(language, "language");
@@ -446,6 +617,15 @@ public final class ModelDescriptor {
             }
             requireHole(listPattern, "list");
             requireHole(mapPattern, "map");
+            if (!setPattern.isEmpty()) {
+                requireHole(setPattern, "set");
+            }
+            requireText(nullLiteral, "nullLiteral");
+            requireText(trueLiteral, "trueLiteral");
+            requireText(falseLiteral, "falseLiteral");
+            if (!modelImport.isEmpty() && !modelImport.contains("{Name}")) {
+                throw new IllegalStateException(language + ": model import pattern must contain {Name}");
+            }
             if (boxing == Boxing.INDIRECTION) {
                 requireHole(boxingPattern, "boxing");
             }

@@ -173,7 +173,12 @@ public final class ModelRenderer {
     }
 
     private String literal(Literal lit) {
-        String value = lit.kind() == Literal.Kind.STRING ? escape(lit.value()) : lit.value();
+        String value = lit.value();
+        if (lit.kind() == Literal.Kind.STRING) {
+            value = escape(value);
+        } else if (lit.kind() == Literal.Kind.BOOL) {
+            value = Boolean.parseBoolean(value) ? descriptor.trueLiteral() : descriptor.falseLiteral();
+        }
         return literalPattern(lit.kind()).replace(HOLE, value);
     }
 

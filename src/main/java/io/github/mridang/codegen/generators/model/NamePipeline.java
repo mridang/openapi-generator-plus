@@ -53,7 +53,7 @@ public final class NamePipeline {
         if (qualified != null) {
             name = qualified;
         } else if (descriptor.reserved().contains(name)) {
-            name = escape(name, descriptor);
+            name = escapeReserved(name, descriptor);
         }
         // Step 6: a name longer than maxLength keeps a prefix and a stable hash of its key.
         if (name.length() > descriptor.maxLength()) {
@@ -117,7 +117,8 @@ public final class NamePipeline {
         return ignoreCase ? name.toLowerCase(Locale.ROOT) : name;
     }
 
-    private static String escape(String name, ModelDescriptor descriptor) {
+    /** Escapes a reserved word with the descriptor's escape rule (step 5). */
+    public static String escapeReserved(String name, ModelDescriptor descriptor) {
         switch (descriptor.escape()) {
             case PREFIX:
                 return descriptor.escapeText() + name;

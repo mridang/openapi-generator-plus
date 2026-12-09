@@ -95,4 +95,15 @@ class NamePipelineTest {
         assertEquals(Collections.singletonMap("a", "Pet"),
                 NamePipeline.resolveCollisions(Collections.singletonMap("a", "Pet"), JAVA, false));
     }
+
+    @Test
+    void escapeReservedAppliesThePrefixRule() {
+        ModelDescriptor prefixed = ModelFixtures.javaBuilder().escape(ModelDescriptor.EscapeRule.PREFIX, "r#").build();
+        assertEquals("r#type", NamePipeline.escapeReserved("type", prefixed));
+    }
+
+    @Test
+    void escapeReservedAppliesTheSuffixRule() {
+        assertEquals("class_", NamePipeline.escapeReserved("class", JAVA));
+    }
 }
