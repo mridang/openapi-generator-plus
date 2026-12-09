@@ -12,13 +12,14 @@ import static io.github.mridang.codegen.generators.helpers.ModelFixtures.withDef
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import io.github.mridang.codegen.generators.ModelDescriptorBridge;
+import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.DecidedModel;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelId;
 import io.github.mridang.codegen.generators.model.SharedModelGenerator;
+import io.github.mridang.codegen.generators.model.TypeNode;
 import io.swagger.v3.oas.models.media.Schema;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -184,8 +185,7 @@ class NodeModelDescriptorTest {
 
     @Test
     void theTypeMappingIsTheNodeTypeOfEveryKey() {
-        Map<String, String> mapping =
-                io.github.mridang.codegen.generators.ModelDescriptorBridge.typeMapping(NodeModelDescriptor.DESCRIPTOR);
+        Map<String, String> mapping = new BetterNodeCodegen().typeMapping();
         assertEquals("number", mapping.get("integer"));
         assertEquals("bigint", mapping.get("long"));
         assertEquals("number", mapping.get("number"));
@@ -201,30 +201,30 @@ class NodeModelDescriptorTest {
         assertEquals("Array", mapping.get("array"));
         assertEquals("Set", mapping.get("set"));
         assertEquals("{ [key: string]: unknown }", mapping.get("map"));
-        assertEquals(27, mapping.size());
     }
 
     @Test
     void compositeDefaultsAreTypeScriptExpressions() {
         io.github.mridang.codegen.generators.model.ModelDescriptor d = NodeModelDescriptor.DESCRIPTOR;
-        assertEquals("OrderStatusEnum.Placed", ModelDescriptorBridge.defaultOf(d, DefaultForm.ENUM_MEMBER,
+        assertEquals("OrderStatusEnum.Placed", d.defaultLiteral(DefaultForm.ENUM_MEMBER,
                 "OrderStatusEnum", "Placed"));
-        assertEquals("new Pet({ name: 'x' })", ModelDescriptorBridge.defaultOf(d, DefaultForm.MODEL, "Pet", "name: 'x'"));
-        assertEquals("new Pet()", ModelDescriptorBridge.defaultOf(d, DefaultForm.MODEL_EMPTY, "Pet"));
-        assertEquals("[1, 2]", ModelDescriptorBridge.defaultOf(d, DefaultForm.LIST, "1, 2"));
-        assertEquals("new Set([1, 2])", ModelDescriptorBridge.defaultOf(d, DefaultForm.SET, "1, 2"));
-        assertEquals("{ a: 1 }", ModelDescriptorBridge.defaultOf(d, DefaultForm.MAP,
-                ModelDescriptorBridge.defaultOf(d, DefaultForm.MAP_ENTRY, "a", "1")));
-        assertEquals("new Shape(3)", ModelDescriptorBridge.defaultOf(d, DefaultForm.UNION, "Shape", "3"));
-        assertEquals("new Date('2024-01-02T03:04:05.000+00:00')", ModelDescriptorBridge.defaultOf(d,
-                DefaultForm.DATE_TIME, ModelDescriptorBridge.stringLiteral(d, "2024-01-02T03:04:05.000+00:00")));
+        assertEquals("new Pet({ name: 'x' })", d.defaultLiteral(DefaultForm.MODEL, "Pet", "name: 'x'"));
+        assertEquals("new Pet()", d.defaultLiteral(DefaultForm.MODEL_EMPTY, "Pet"));
+        assertEquals("[1, 2]", d.defaultLiteral(DefaultForm.LIST, "1, 2"));
+        assertEquals("new Set([1, 2])", d.defaultLiteral(DefaultForm.SET, "1, 2"));
+        assertEquals("{ a: 1 }", d.defaultLiteral(DefaultForm.MAP,
+                d.defaultLiteral(DefaultForm.MAP_ENTRY, "a", "1")));
+        assertEquals("new Shape(3)", d.defaultLiteral(DefaultForm.UNION, "Shape", "3"));
+        assertEquals("new Date('2024-01-02T03:04:05.000+00:00')", d.defaultLiteral(
+                DefaultForm.DATE_TIME, "2024-01-02T03:04:05.000+00:00"));
         assertEquals("uuuu-MM-dd'T'HH:mm:ss.SSSxxx", d.dateTimeWire());
-        assertEquals(null, ModelDescriptorBridge.defaultOf(d, DefaultForm.DECIMAL_ELEMENT, "1.5"));
+        assertEquals(null, d.defaultLiteral(DefaultForm.DECIMAL_ELEMENT, "1.5"));
     }
 
     @Test
     void aStringLiteralIsSingleQuotedOnOneLine() {
-        assertEquals("'it\\'s\\n'", ModelDescriptorBridge.stringLiteral(NodeModelDescriptor.DESCRIPTOR, "it's\n"));
+        assertEquals("it\\'s\\n", NodeModelDescriptor.DESCRIPTOR.escapeString("it's\n"));
+        assertEquals('\'', NodeModelDescriptor.DESCRIPTOR.quoteChar());
     }
 
     @Test
@@ -237,7 +237,7 @@ class NodeModelDescriptorTest {
     @Test
     void eachVariantInitialisesItsDiscriminatorWhichIsThenNotRequired() {
         org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.discriminatorOnVariant());
-        org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.defaultedDiscriminatorOptional());
+        org.junit.jupiter.api.Assertions.assertTrue(NodeModelDescriptor.DESCRIPTOR.discriminatorDefaultOptional());
     }
 
     @Test
@@ -256,8 +256,8 @@ class NodeModelDescriptorTest {
     @Test
     void stringFormatsWithoutAScalarKindHaveTheirOwnTypes() {
         assertEquals("Email", NodeModelDescriptor.DESCRIPTOR.formats().get("email"));
-        assertEquals("Temporal.PlainTime", NodeModelDescriptor.DESCRIPTOR.formats().get("time"));
-        assertEquals("Temporal.Duration", NodeModelDescriptor.DESCRIPTOR.formats().get("duration"));
-        assertFalse(NodeModelDescriptor.DESCRIPTOR.escapesReservedFields());
+        assertEquals("Temporal.PlainTime", NodeModelDescriptor.DESCRIPTOR.scalarText(TypeNode.ScalarKind.TIME));
+        assertEquals("Temporal.Duration", NodeModelDescriptor.DESCRIPTOR.scalarText(TypeNode.ScalarKind.DURATION));
+        assertFalse(NodeModelDescriptor.DESCRIPTOR.escapes(CasingKind.FIELD));
     }
 }

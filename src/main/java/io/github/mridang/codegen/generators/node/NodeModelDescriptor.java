@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.Container;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EnumForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
@@ -48,7 +49,7 @@ public final class NodeModelDescriptor {
             .casing(CasingKind.FILE, NamingConvention.KEBAB_CASE)
             .reserved(AbstractBetterCodegen.loadReservedWords("/reserved-words/node.txt"))
             .escape(EscapeRule.PREFIX, MODEL_PREFIX)
-            .escapesReservedFields(false)
+            .unescaped(CasingKind.FIELD)
             .digitPrefix(MODEL_PREFIX)
             .shadowedBuiltin("Error", MODEL_PREFIX + "Error")
             .shadowedBuiltin("Result", MODEL_PREFIX + "Result")
@@ -75,8 +76,11 @@ public final class NodeModelDescriptor {
             // A free-form object (no properties, no typed additional properties) is `object`.
             .freeFormObject("object")
             .format("email", "Email")
-            .format("time", "Temporal.PlainTime")
-            .format("duration", "Temporal.Duration")
+            .scalar(ScalarKind.TIME, "Temporal.PlainTime")
+            .scalar(ScalarKind.DURATION, "Temporal.Duration")
+            .container(Container.LIST, "Array", null)
+            .container(Container.SET, "Set", null)
+            .container(Container.MAP, "{ [key: string]: unknown }", null)
             .list("Array<{0}>")
             .set("Set<{0}>")
             .map("{ [key: string]: {0} }")
@@ -93,21 +97,22 @@ public final class NodeModelDescriptor {
             // A string literal is single-quoted and kept on one line (line terminators escaped).
             .stringEscape(StringEscape.ECMASCRIPT)
             // A string enum's default names its member: a string is not assignable to the enum.
-            .defaultPattern(DefaultForm.ENUM_MEMBER, "{0}.{1}")
-            .defaultPattern(DefaultForm.UNION, "new {0}({1})")
+            .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
+            .defaultForm(DefaultForm.UNION, "new {0}({1})")
             // A date is a plain string; a date-time is a Date parsed from RFC 3339 text with
             // milliseconds and a numeric offset.
-            .defaultPattern(DefaultForm.DATE, "{0}")
-            .defaultPattern(DefaultForm.DATE_TIME, "new Date({0})")
+            .defaultForm(DefaultForm.DATE, "'{0}'")
+            .defaultForm(DefaultForm.DATE_TIME, "new Date('{0}')")
             .dateTimeWire("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")
             // A model default is built through its constructor from the fields it sets.
-            .defaultPattern(DefaultForm.MODEL, "new {0}({ {1} })")
-            .defaultPattern(DefaultForm.MODEL_EMPTY, "new {0}()")
-            .defaultPattern(DefaultForm.MODEL_FIELD, "{0}: {1}")
-            .defaultPattern(DefaultForm.LIST, "[{0}]")
-            .defaultPattern(DefaultForm.SET, "new Set([{0}])")
-            .defaultPattern(DefaultForm.MAP, "{ {0} }")
-            .defaultPattern(DefaultForm.MAP_ENTRY, "{0}: {1}")
+            .defaultForm(DefaultForm.MODEL, "new {0}({ {1} })")
+            .defaultForm(DefaultForm.MODEL_EMPTY, "new {0}()")
+            .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
+            .modelFieldSeparator(", ")
+            .defaultForm(DefaultForm.LIST, "[{0}]")
+            .defaultForm(DefaultForm.SET, "new Set([{0}])")
+            .defaultForm(DefaultForm.MAP, "{ {0} }")
+            .defaultForm(DefaultForm.MAP_ENTRY, "{0}: {1}")
             // No DECIMAL_ELEMENT: decimal.js has no literal of a bare number, so a decimal element
             // default would not compile (D225).
             // A class cannot declare a member named constructor (a SyntaxError), so such a field
@@ -124,6 +129,12 @@ public final class NodeModelDescriptor {
             .discriminator(true, true)
             // An array of an inline enum is typed Array<OwnerEnum>, the enum the model exports.
             .typesInlineEnumArrays(true)
+            .inlineEnumDefaults(true)
+            // Words the model-import filter must not treat as model classes. Temporal.* types come
+            // from `temporal-polyfill`, not from generated models.
+            .primitives(new java.util.HashSet<>(java.util.Arrays.asList("number", "boolean", "string", "object",
+                    "any", "unknown", "void", "undefined", "null", "Array", "Set", "Uint8Array", "UUID", "URI",
+                    "Email", "Decimal", "bigint", "Temporal.PlainTime", "Temporal.Duration")))
             .layout("src/models", "{Name}.ts")
             .capabilities(Equality.EQUALS_METHOD, Hashing.NONE)
             .forms(ObjectForm.CLASS, EnumForm.UNION_OF_LITERALS, UnionForm.UNION_TYPE)

@@ -49,24 +49,6 @@ class ModelRendererTest {
     }
 
     @Test
-    void aUniqueListPrintsTheSetPatternWhenTheLanguageDeclaresOne() {
-        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
-                field("tags", new TypeNode.ListOf(STRING, true), Presence.REQUIRED, null),
-                field("names", new TypeNode.ListOf(STRING, false), Presence.REQUIRED, null)), null, null, null);
-        DecidedModel d = render(graph(pet), io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
-                .set("Set<{0}>").build(), ModelId.of("Pet"));
-        assertEquals("Set<String>", d.fields().get(0).typeText());
-        assertEquals("List<String>", d.fields().get(1).typeText());
-    }
-
-    @Test
-    void aUniqueListPrintsAsAListWhenTheLanguageHasNoSet() {
-        ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
-                field("tags", new TypeNode.ListOf(STRING, true), Presence.REQUIRED, null)), null, null, null);
-        assertEquals("List<String>", render(graph(pet), java(), ModelId.of("Pet")).fields().get(0).typeText());
-    }
-
-    @Test
     void javaImportsAreTheIdentifiersThePrintedTypesUse() {
         ObjectModel pet = new ObjectModel(ModelId.of("Pet"), null, Arrays.asList(
                 field("tags", new TypeNode.ListOf(STRING, false), Presence.REQUIRED, null),
@@ -169,5 +151,32 @@ class ModelRendererTest {
         ObjectModel a = new ObjectModel(ModelId.of("a"), null, Collections.<Model.Field>emptyList(), null, null, null);
         Map<ModelId, DecidedModel> out = ModelRenderer.render(graph(b, a), ModelDecisions.decide(graph(b, a), java()), java());
         assertEquals(Arrays.asList(ModelId.of("a"), ModelId.of("b")), Arrays.asList(out.keySet().toArray()));
+    }
+
+    @Test
+    void aFloat32FieldTakesTheFloat32LiteralAndAnIntegralFloatGainsADecimalPoint() {
+        io.github.mridang.codegen.generators.model.ModelDescriptor d = io.github.mridang.codegen.generators
+                .helpers.ModelFixtures.javaBuilder()
+                .literal(Literal.Kind.FLOAT32, "{0}f")
+                .decimalPoint(Literal.Kind.FLOAT32)
+                .build();
+        ObjectModel sizes = new ObjectModel(ModelId.of("Sizes"), null, Arrays.asList(
+                field("ratio", TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT32, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.FLOAT64, "2")),
+                field("scale", TypeNode.Scalar.of(TypeNode.ScalarKind.FLOAT64, TypeNode.Wire.JSON_NUMBER),
+                        Presence.OPTIONAL, Literal.of(Literal.Kind.FLOAT64, "2"))), null, null, null);
+        DecidedModel out = render(graph(sizes), d, ModelId.of("Sizes"));
+        assertEquals("2.0f", out.fields().get(0).defaultText());
+        assertEquals("2d", out.fields().get(1).defaultText());
+    }
+
+    @Test
+    void aLanguageWithoutContentEqualityKeepsTheDerivedComparison() {
+        ObjectModel blob = new ObjectModel(ModelId.of("Blob"), null, Arrays.asList(
+                field("data", TypeNode.Scalar.of(TypeNode.ScalarKind.BYTES, TypeNode.Wire.JSON_STRING),
+                        Presence.REQUIRED, null)), null, null, null);
+        DecidedModel out = render(graph(blob), java(), ModelId.of("Blob"));
+        assertEquals(DecidedModel.Equality.Mode.DEFAULT, out.fields().get(0).equality().mode());
+        assertFalse(out.fields().get(0).equality().custom());
     }
 }

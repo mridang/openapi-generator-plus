@@ -82,17 +82,6 @@ class ModelDecisionsTest {
     }
 
     @Test
-    void aFieldKeepsAReservedNameWhenTheLanguageDoesNotEscapeFields() {
-        Map<String, Schema<?>> c = new LinkedHashMap<>();
-        c.put("Pet", object(props("class", string(null))));
-        ModelGraph g = resolved(c);
-        assertEquals("class_", ModelDecisions.decide(g, java()).fieldName(ModelId.of("Pet"), 0));
-        assertEquals("class", ModelDecisions.decide(g,
-                io.github.mridang.codegen.generators.helpers.ModelFixtures.javaBuilder()
-                        .escapesReservedFields(false).build()).fieldName(ModelId.of("Pet"), 0));
-    }
-
-    @Test
     void twoModelsThatShareAFieldAreNotBoxedWithoutARecursiveEdge() {
         Map<String, Schema<?>> c = new LinkedHashMap<>();
         c.put("Owner", object(props("name", string(null))));

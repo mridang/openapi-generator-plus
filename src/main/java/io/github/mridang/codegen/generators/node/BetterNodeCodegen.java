@@ -5,7 +5,6 @@ import io.github.mridang.codegen.generators.AbstractBetterCodegen;
 import io.github.mridang.codegen.generators.AbstractBetterCodegen.SchemeAuthSpec;
 import io.github.mridang.codegen.generators.BarrelFileEmitter;
 import io.github.mridang.codegen.generators.ImportDeriver;
-import io.github.mridang.codegen.generators.ModelDescriptorBridge;
 import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.rules.NormalizeIntegerWidthRule;
@@ -121,16 +120,6 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
         modelTemplateFiles.put("models/model.mustache", ".ts");
         apiTemplateFiles.put("api/apis.mustache", ".ts");
 
-        languageSpecificPrimitives =
-                new HashSet<>(
-                        Arrays.asList(
-                                "number", "boolean", "string", "object", "any", "unknown",
-                                "void", "undefined", "null", "Array", "Set",
-                                "Uint8Array", "UUID", "URI", "Email", "Decimal", "bigint",
-                                // 4.8 — Temporal.* types come from `temporal-polyfill`,
-                                // not from generated models, so the model-import filter
-                                // must not treat them as model classes.
-                                "Temporal.PlainTime", "Temporal.Duration"));
 
         additionalProperties.put(CodegenConstants.MODEL_PROPERTY_NAMING, "original");
         additionalProperties.put("importFileExtension", ".js");
@@ -589,7 +578,9 @@ public class BetterNodeCodegen extends AbstractBetterCodegen implements BarrelFi
      * terminators are escaped, everything else is kept verbatim.
      */
     static String toStringLiteral(String value) {
-        return ModelDescriptorBridge.stringLiteral(NodeModelDescriptor.DESCRIPTOR, value);
+        return Objects.requireNonNull(NodeModelDescriptor.DESCRIPTOR
+                .literal(io.github.mridang.codegen.generators.model.Literal.Kind.STRING))
+                .replace("{0}", NodeModelDescriptor.DESCRIPTOR.escapeString(value));
     }
 
     /**
