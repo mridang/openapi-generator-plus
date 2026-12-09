@@ -105,18 +105,17 @@ class TreatmentRecord {
   /// Creates a [TreatmentRecord] from a JSON value, retaining every variant
   /// that decodes so a payload satisfying several variants keeps all data.
   factory TreatmentRecord.fromJson(Object? json) {
-    if (json is! Map<String, dynamic>) {
-      throw SerializationException(
-        'Data does not match any oneOf schemas for TreatmentRecord',
-      );
-    }
     final decoded = <Object?>[];
-    try {
-      decoded.add(Surgery.fromJson(json));
-    } catch (_) {}
-    try {
-      decoded.add(Medication.fromJson(json));
-    } catch (_) {}
+    if (json is Map<String, dynamic>) {
+      try {
+        decoded.add(Surgery.fromJson(json));
+      } catch (_) {}
+    }
+    if (json is Map<String, dynamic>) {
+      try {
+        decoded.add(Medication.fromJson(json));
+      } catch (_) {}
+    }
     if (decoded.isEmpty) {
       /* Cross-cutting `oneof-nondiscriminator-no-match-silent`: no variant
          matched the wire shape — surface a SerializationException rather than

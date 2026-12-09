@@ -26,7 +26,7 @@ from petstore_client.models.reserve_stock_response import ReserveStockResponse
 from petstore_client.models.stock_item import StockItem
 from petstore_client.models.swatch import Swatch
 from petstore_client.models.tree_node import TreeNode
-from petstore_client._types import DecimalStr
+from petstore_client._types import JsonNumber
 from petstore_client.json_lines_stream import JsonLinesStream
 from petstore_client.sse_stream import SseStream
 from petstore_client.stream_options import StreamOptions
@@ -279,14 +279,14 @@ class StoreApiProtocol(Protocol):
     async def get_native_amount(
         self,
         options: Optional[GetNativeAmountOptions] = None,
-    ) -> DecimalStr:
+    ) -> JsonNumber:
         """The ``get_native_amount`` operation."""
         ...
 
     async def get_native_amount_with_http_info(
         self,
         options: Optional[GetNativeAmountOptions] = None,
-    ) -> "ApiResult[DecimalStr]":
+    ) -> "ApiResult[JsonNumber]":
         """The ``get_native_amount`` operation with its status code, headers and body."""
         ...
 
@@ -425,14 +425,14 @@ class StoreApiProtocol(Protocol):
     async def list_native_amounts(
         self,
         options: Optional[ListNativeAmountsOptions] = None,
-    ) -> List[DecimalStr]:
+    ) -> List[JsonNumber]:
         """The ``list_native_amounts`` operation."""
         ...
 
     async def list_native_amounts_with_http_info(
         self,
         options: Optional[ListNativeAmountsOptions] = None,
-    ) -> "ApiResult[List[DecimalStr]]":
+    ) -> "ApiResult[List[JsonNumber]]":
         """The ``list_native_amounts`` operation with its status code, headers and body."""
         ...
 
@@ -1343,10 +1343,10 @@ class StoreApi(BaseApi):
     async def get_native_amount(
         self,
         options: Optional[GetNativeAmountOptions] = None,
-    ) -> DecimalStr:
+    ) -> JsonNumber:
         """Reads one exact decimal as the whole response body.
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :return: DecimalStr
+        :return: JsonNumber
         :raises ApiException: if fails to make API call
         """
         result = await self.get_native_amount_with_http_info(
@@ -1369,7 +1369,7 @@ class StoreApi(BaseApi):
     async def get_native_amount_with_http_info(
         self,
         options: Optional[GetNativeAmountOptions] = None,
-    ) -> "ApiResult[DecimalStr]":
+    ) -> "ApiResult[JsonNumber]":
         """Reads one exact decimal as the whole response body. (with HTTP info)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -1387,7 +1387,7 @@ class StoreApi(BaseApi):
             body,
             ["application/json"],
             "application/json",
-            "DecimalStr",
+            "JsonNumber",
             NO_AUTH,
             operation_name="get_native_amount",
             operation_id="getNativeAmount",
@@ -1477,7 +1477,7 @@ class StoreApi(BaseApi):
                             "amount",
                             options.amount,
                             "query",
-                            "DecimalStr",
+                            "JsonNumber",
                             None,
                             "form",
                             True,
@@ -2116,10 +2116,10 @@ class StoreApi(BaseApi):
     async def list_native_amounts(
         self,
         options: Optional[ListNativeAmountsOptions] = None,
-    ) -> List[DecimalStr]:
+    ) -> List[JsonNumber]:
         """Reads a list of exact decimals as the whole response body.
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
-        :return: List[DecimalStr]
+        :return: List[JsonNumber]
         :raises ApiException: if fails to make API call
         """
         result = await self.list_native_amounts_with_http_info(
@@ -2142,7 +2142,7 @@ class StoreApi(BaseApi):
     async def list_native_amounts_with_http_info(
         self,
         options: Optional[ListNativeAmountsOptions] = None,
-    ) -> "ApiResult[List[DecimalStr]]":
+    ) -> "ApiResult[List[JsonNumber]]":
         """Reads a list of exact decimals as the whole response body. (with HTTP info)
         :param options: per-call options: the query, header, form and cookie parameters, and an optional timeout, extra headers and retry budget for this call
         :return: ApiResult containing the response data, status code, raw body, and headers
@@ -2160,7 +2160,7 @@ class StoreApi(BaseApi):
             body,
             ["application/json"],
             "application/json",
-            "List[DecimalStr]",
+            "List[JsonNumber]",
             NO_AUTH,
             operation_name="list_native_amounts",
             operation_id="listNativeAmounts",

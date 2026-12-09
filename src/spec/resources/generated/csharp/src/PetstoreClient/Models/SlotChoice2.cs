@@ -87,18 +87,18 @@ public class SlotChoice2 : IEquatable<SlotChoice2>
         return MatchedInstances.OfType<SlotChoice>().FirstOrDefault();
     }
 
-    /// <summary>Whether a retained variant is a <c><![CDATA[Dictionary<string, object>]]></c>.</summary>
+    /// <summary>Whether a retained variant is a <c>object</c>.</summary>
     /// <returns>True when one is.</returns>
-    public bool IsDictionaryStringObject()
+    public bool IsObject()
     {
-        return MatchedInstances.Any(instance => instance is Dictionary<string, object>);
+        return MatchedInstances.Any(instance => instance is object);
     }
 
-    /// <summary>The first retained variant that is a <c><![CDATA[Dictionary<string, object>]]></c>.</summary>
+    /// <summary>The first retained variant that is a <c>object</c>.</summary>
     /// <returns>The variant, or null when no retained variant is one.</returns>
-    public Dictionary<string, object>? AsDictionaryStringObject()
+    public object? AsObject()
     {
-        return MatchedInstances.OfType<Dictionary<string, object>>().FirstOrDefault();
+        return MatchedInstances.OfType<object>().FirstOrDefault();
     }
 
     private sealed class SlotChoice2Converter : JsonConverter<SlotChoice2>
@@ -120,7 +120,7 @@ public class SlotChoice2 : IEquatable<SlotChoice2>
             catch (JsonException) { }
             try
             {
-                matched.Add(JsonSerializer.Deserialize<Dictionary<string, object>>(raw, options)!);
+                matched.Add(JsonSerializer.Deserialize<object>(raw, options)!);
             }
             catch (JsonException) { }
             if (matched.Count > 0)

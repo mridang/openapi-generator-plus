@@ -34,7 +34,7 @@ public record AliasContainers
     /// serializer, so they are safe to trim.
     /// </summary>
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
-    public AliasContainers(List<Dictionary<string, object>>? bagsOrNone)
+    public AliasContainers(List<object>? bagsOrNone)
     {
         this.BagsOrNone = bagsOrNone;
     }
@@ -52,13 +52,13 @@ public record AliasContainers
     public List<Guid>? Sessions { get; init; }
 
     [JsonPropertyName("bags")]
-    public List<Dictionary<string, object>>? Bags { get; init; }
+    public List<object>? Bags { get; init; }
 
     [JsonPropertyName("bagsByName")]
-    public Dictionary<string, Dictionary<string, object>>? BagsByName { get; init; }
+    public Dictionary<string, object>? BagsByName { get; init; }
 
     [JsonPropertyName("bagsOrNone")]
-    public List<Dictionary<string, object>> BagsOrNone { get; init; } = [];
+    public List<object>? BagsOrNone { get; init; } = [];
 
     /// <summary>Value-equality based on all declared fields. Generated so
     /// model instances work correctly as HashSet/Dictionary keys and in

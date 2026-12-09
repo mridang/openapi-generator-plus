@@ -1,6 +1,5 @@
 // Swagger Petstore - OpenAPI 3.0
-// A simplified Pet Store API for integration testing. Covers pets {@literal &} owners, {@literal
-// <}admin{@literal >} notes, "quoted" text, it's $USD and #{x}.
+// A simplified Pet Store API for integration testing. Covers pets {@literal &} owners, {@literal <}admin{@literal >} notes, "quoted" text, it's $USD and #{x}.
 // # A line that starts with a hash mark, which a comment reads as a marker.
 // A line that closes *{@literal /} early, and one that holds """ triple quotes.
 //
@@ -16,102 +15,87 @@ import javax.annotation.Nullable;
 /**
  * Authenticator for the {@code apiKeyHeader} security scheme.
  *
- * <p>A credential that is {@code null} is read once, when the authenticator is built, from its
- * environment variable. A credential found nowhere raises an {@link IllegalArgumentException}.
+ * <p>A credential that is {@code null} is read once, when the authenticator is built,
+ * from its environment variable. A credential found nowhere raises an
+ * {@link IllegalArgumentException}.
  */
 public final class ApiKeyHeaderAuthenticator extends BaseAuthenticator {
-  private final ApiKeyAuthenticator delegate;
+    private final ApiKeyAuthenticator delegate;
 
-  /**
-   * Creates an authenticator for the {@code apiKeyHeader} security scheme.
-   *
-   * @param host the host credential
-   * @param apiKey the apiKey credential; when {@code null} it is read from the {@code
-   *     SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY} environment variable
-   */
-  public ApiKeyHeaderAuthenticator(String host, @Nullable String apiKey) {
-    this(host, apiKey, System.getenv());
-  }
+    /**
+     * Creates an authenticator for the {@code apiKeyHeader} security scheme.
+     *
+     * @param host the host credential
+     * @param apiKey the apiKey credential; when {@code null} it is read from the {@code SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY} environment variable
+     */
+    public ApiKeyHeaderAuthenticator(String host, @Nullable String apiKey) {
+        this(host, apiKey, System.getenv());
+    }
 
-  /**
-   * Creates an authenticator whose every credential is read from its environment variable.
-   *
-   * @param host the API base URL (never read from the environment)
-   */
-  public ApiKeyHeaderAuthenticator(String host) {
-    this(host, null, System.getenv());
-  }
+    /**
+     * Creates an authenticator whose every credential is read from its environment variable.
+     *
+     * @param host the API base URL (never read from the environment)
+     */
+    public ApiKeyHeaderAuthenticator(String host) {
+        this(host, null, System.getenv());
+    }
 
-  /* Package-private so a test can supply the environment instead of the process one. */
-  ApiKeyHeaderAuthenticator(String host, @Nullable String apiKey, Map<String, String> environment) {
-    this.delegate =
-        new ApiKeyAuthenticator(
-            host,
-            "X-API-Key",
-            resolveCredential(
-                apiKey,
-                "apiKey",
-                "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY",
-                environment),
-            ApiKeyLocation.HEADER);
-  }
+    /* Package-private so a test can supply the environment instead of the process one. */
+    ApiKeyHeaderAuthenticator(String host, @Nullable String apiKey, Map<String, String> environment) {
+        this.delegate = new ApiKeyAuthenticator(host, "X-API-Key", resolveCredential(apiKey, "apiKey", "SWAGGER_PETSTORE_OPEN_API_3_0_API_KEY_HEADER_API_KEY", environment), ApiKeyLocation.HEADER);
+    }
 
-  @Override
-  public String getHost() {
-    return delegate.getHost();
-  }
+    @Override
+    public String getHost() {
+        return delegate.getHost();
+    }
 
-  @Override
-  public Map<String, String> getAuthHeaders() {
-    return delegate.getAuthHeaders();
-  }
+    @Override
+    public Map<String, String> getAuthHeaders() {
+        return delegate.getAuthHeaders();
+    }
 
-  @Override
-  public Map<String, String> getQueryParams() {
-    return delegate.getQueryParams();
-  }
+    @Override
+    public Map<String, String> getQueryParams() {
+        return delegate.getQueryParams();
+    }
 
-  @Override
-  public Map<String, String> getCookieParams() {
-    return delegate.getCookieParams();
-  }
+    @Override
+    public Map<String, String> getCookieParams() {
+        return delegate.getCookieParams();
+    }
 
-  /**
-   * Returns the delegate's redacted representation under this wrapper's own class name, so the
-   * credential never leaks and the type stays visible.
-   *
-   * @return a redacted string representation
-   */
-  @Override
-  public String toString() {
-    String repr = delegate.toString();
-    return getClass().getSimpleName() + repr.substring(repr.indexOf('('));
-  }
+    /**
+     * Returns the delegate's redacted representation under this wrapper's own
+     * class name, so the credential never leaks and the type stays visible.
+     *
+     * @return a redacted string representation
+     */
+    @Override
+    public String toString() {
+        String repr = delegate.toString();
+        return getClass().getSimpleName() + repr.substring(repr.indexOf('('));
+    }
 
-  /* A credential comes from the caller first, then from its environment variable (empty counts as
-   * unset); an explicit empty value is refused and never replaced by the environment (auth023);
-   * a credential found nowhere is refused. */
-  private static String resolveCredential(
-      @Nullable String explicit, String field, String envName, Map<String, String> environment) {
-    if (explicit != null) {
-      if (explicit.isEmpty()) {
+    /* A credential comes from the caller first, then from its environment variable (empty counts as
+     * unset); an explicit empty value is refused and never replaced by the environment (auth023);
+     * a credential found nowhere is refused. */
+    private static String resolveCredential(
+            @Nullable String explicit, String field, String envName, Map<String, String> environment) {
+        if (explicit != null) {
+            if (explicit.isEmpty()) {
+                throw new IllegalArgumentException(
+                        "The '" + field + "' credential of the 'apiKeyHeader' security scheme must not be empty");
+            }
+            return explicit;
+        }
+        String fromEnvironment = environment.get(envName);
+        if (fromEnvironment != null && !fromEnvironment.isEmpty()) {
+            return fromEnvironment;
+        }
         throw new IllegalArgumentException(
-            "The '"
-                + field
-                + "' credential of the 'apiKeyHeader' security scheme must not be empty");
-      }
-      return explicit;
+                "The '" + field + "' credential of the 'apiKeyHeader' security scheme is required: "
+                        + "pass it or set the " + envName + " environment variable");
     }
-    String fromEnvironment = environment.get(envName);
-    if (fromEnvironment != null && !fromEnvironment.isEmpty()) {
-      return fromEnvironment;
-    }
-    throw new IllegalArgumentException(
-        "The '"
-            + field
-            + "' credential of the 'apiKeyHeader' security scheme is required: "
-            + "pass it or set the "
-            + envName
-            + " environment variable");
-  }
 }

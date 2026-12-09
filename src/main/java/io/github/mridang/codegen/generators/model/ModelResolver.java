@@ -96,6 +96,11 @@ public final class ModelResolver {
                 && s.getProperties() != null && !s.getProperties().isEmpty();
     }
 
+    /** True for a positional schema in a language that declares a tuple syntax; any other language keeps it a model. */
+    private boolean tupled(Schema<?> s) {
+        return isTuple(s) && descriptor != null && descriptor.tuplePattern() != null;
+    }
+
     /** The tuple of a positional schema: one item per property, in declared order. */
     @SuppressWarnings("rawtypes")
     private TypeNode tupleOf(ModelId holder, Schema<?> s, int depth) {
@@ -152,7 +157,7 @@ public final class ModelResolver {
             diagnostics.add("component " + name + " is not a schema; treated as any");
             return TypeNode.Scalar.of(TypeNode.ScalarKind.ANY, TypeNode.Wire.JSON_NUMBER);
         }
-        if (isTuple(s)) {
+        if (tupled(s)) {
             TypeNode known = aliases.get(name);
             if (known != null) {
                 return known;
@@ -532,7 +537,7 @@ public final class ModelResolver {
                     : resolveType(holder, location + "Item", s.getItems(), depth + 1);
             return new TypeNode.ListOf(item, Boolean.TRUE.equals(s.getUniqueItems()));
         }
-        if (isTuple(s)) {
+        if (tupled(s)) {
             return tupleOf(ModelId.inline(holder, location), s, depth);
         }
         Schema<?> wrapped = singleReference(s);
