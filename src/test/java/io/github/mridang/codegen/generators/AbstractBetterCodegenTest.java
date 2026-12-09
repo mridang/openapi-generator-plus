@@ -4243,4 +4243,90 @@ class AbstractBetterCodegenTest {
             ((io.swagger.v3.oas.models.media.Schema<?>) schemas.get("Colours")
                 .getAdditionalProperties()).get$ref());
     }
+
+    @Test
+    void aDescriptorLanguageTakesItsEnumRawTypesFromItsDescriptor() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals("integer()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, false));
+        assertEquals("integer()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.INTEGER, true));
+        assertEquals("float()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.NUMBER, false));
+        assertEquals("boolean()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.BOOLEAN, false));
+        assertEquals("String.t()", codegen.enumRawType(AbstractBetterCodegen.EnumValueKind.STRING, false));
+    }
+
+    @Test
+    void aDescriptorLanguageWritesAUnionDefaultInItsUnionForm() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals("\"high\"", codegen.formatUnionDefault("ReadingLevel", 0, "String", "\"high\""));
+        assertEquals("7", codegen.formatUnionDefault("ReadingLevel", 1, "integer", "7"));
+    }
+
+    @Test
+    void aDescriptorLanguageSpellsItsContainersFromItsPatterns() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals("[integer()]", codegen.formatArrayType("list", "integer()"));
+        assertEquals("%{String.t() => any()}",
+                codegen.formatMapType("map()", codegen.getMapKeyType(), codegen.getMapDefaultValueType()));
+        assertEquals("MapSet.t(String.t())",
+                "[String.t()]".replaceFirst(codegen.getArrayContainerPattern(), codegen.getUniqueItemsSetType()));
+    }
+
+    @Test
+    void aDescriptorLanguageCountsEveryNumericScalarAsNumeric() {
+        assertTrue(new BetterElixirCodegen().getNumericDataTypes().containsAll(Set.of("integer()", "float()")));
+    }
+
+    @Test
+    void aDescriptorLanguageTypesADecimalNumberAsItsDecimalScalar() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals("Decimal.t()",
+                codegen.getSchemaType(new io.swagger.v3.oas.models.media.NumberSchema().format("decimal")));
+        assertEquals("float()",
+                codegen.getSchemaType(new io.swagger.v3.oas.models.media.NumberSchema().format("double")));
+    }
+
+    @Test
+    void aDescriptorLanguageWritesItsDefaultsInItsDefaultForms() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals(":high", codegen.formatEnumDefault("Mode", "HIGH"));
+        assertEquals("~D[2024-01-31]", codegen.formatDateDefault(java.time.LocalDate.parse("2024-01-31")));
+        assertEquals("[1, 2]", codegen.formatArrayDefault(
+                new io.swagger.v3.oas.models.media.ArraySchema(), "integer()", List.of("1", "2")));
+        assertEquals("MapSet.new([1])", codegen.formatArrayDefault(
+                new io.swagger.v3.oas.models.media.ArraySchema().uniqueItems(true), "integer()", List.of("1")));
+        assertEquals("%{\"a\" => 1, \"b\" => 2}", codegen.formatMapDefault(
+                new io.swagger.v3.oas.models.media.MapSchema(), "integer()",
+                List.of(Map.entry("\"a\"", "1"), Map.entry("\"b\"", "2"))));
+        assertEquals("nil", codegen.getNullLiteral());
+        assertTrue(codegen.rendersInlineEnumDefaults());
+    }
+
+    @Test
+    void aDescriptorLanguageWithStructDefaultsLastSortsAndDefaultsItsDiscriminator() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertTrue(codegen.sortVarsByDefaultValue());
+        assertTrue(codegen.setsDiscriminatorDefaultOnChildren());
+        assertFalse(codegen.demotesDiscriminatorFromRequiredVars());
+    }
+
+    @Test
+    void aDescriptorLanguageTakesItsNamingFromItsDescriptor() {
+        final BetterElixirCodegen codegen = new BetterElixirCodegen();
+        assertEquals(NamingConvention.SNAKE_CASE, codegen.getVarCasing());
+        assertEquals(NamingConvention.SNAKE_CASE, codegen.getEnumCasing());
+        assertEquals(NamingConvention.SNAKE_CASE, codegen.getFilenameCasing());
+        assertEquals("_end", codegen.escapeReservedWord("end"));
+        assertEquals("nameLowercase", codegen.enumMemberIdentifierKey());
+        assertEquals(Set.of("all_values", "ALL_VALUES"), codegen.getReservedEnumMemberNames());
+        assertEquals("String.t()", codegen.typeMapping().get("string"));
+        assertEquals(":inet.ip4_address()", codegen.typeMapping().get("ipv4"));
+        assertEquals("map()", codegen.typeMapping().get("object"));
+        assertEquals("any()", codegen.typeMapping().get("AnyType"));
+        assertEquals("list", codegen.typeMapping().get("array"));
+    }
+
+    @Test
+    void aLanguageWithoutAnIpv4TextLeavesTheIpv4KeyUnmapped() {
+        assertFalse(new BetterJavaCodegen().typeMapping().containsKey("ipv4"));
+    }
 }
