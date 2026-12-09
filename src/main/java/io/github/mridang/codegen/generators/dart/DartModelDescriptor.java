@@ -5,6 +5,7 @@ import io.github.mridang.codegen.generators.NamingConvention;
 import io.github.mridang.codegen.generators.model.Literal;
 import io.github.mridang.codegen.generators.model.ModelDescriptor;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.CasingKind;
+import io.github.mridang.codegen.generators.model.ModelDescriptor.ContentEquality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.DefaultForm;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.Equality;
 import io.github.mridang.codegen.generators.model.ModelDescriptor.EscapeRule;
@@ -130,9 +131,12 @@ public final class DartModelDescriptor {
             .defaultForm(DefaultForm.MODEL_FIELD, "{0}: {1}")
             .modelFieldSeparator(", ")
             // A scalar branch is built with the union's const named constructor: Value.string('x').
-            .defaultForm(DefaultForm.UNION, "{0}.{1}({2})")
+            .defaultForm(DefaultForm.UNION, "{0}.{2}({1})")
+            .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.INT32, ScalarKind.INT64,
+                    ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.BOOL))
+            .defaultForm(DefaultForm.DISCRIMINATOR, "'{0}'")
             // An inline enum is named after its model as well as its property (#309).
-            .inlineEnumsNamedByModel(true)
+            .inlineEnumsNamedByOwner(true)
             // A subtype class defaults its discriminator: DryFood({this.foodType = 'dry', ...}).
             .defaultRules(true, true, false)
             // A scalar union variant is decoded from its JSON value (#309), so it is no model member.
@@ -141,6 +145,11 @@ public final class DartModelDescriptor {
             // The api template's imports loop needs the SDK import of Uint8List.
             .importFor("Uint8List", "dart:typed_data")
             .capabilities(Equality.EQUALS_METHOD, Hashing.HASH_METHOD)
+            // A list, a map, bytes and an untyped value compare by element through DeepCollectionEquality;
+            // Dart's own == on them is identity.
+            .containersCompareByContent(true)
+            .contentEquality(ScalarKind.BYTES, ContentEquality.COLLECTION)
+            .contentEquality(ScalarKind.ANY, ContentEquality.COLLECTION)
             .forms(ModelDescriptor.ObjectForm.CLASS, ModelDescriptor.EnumForm.NATIVE_ENUM,
                     ModelDescriptor.UnionForm.SEALED_INTERFACE);
         for (final String name : CORE_TYPE_CLASHES) {
