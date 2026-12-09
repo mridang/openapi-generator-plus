@@ -114,10 +114,12 @@ public final class PythonModelDescriptor {
             .fieldCell(Presence.OPTIONAL, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
             .fieldCell(Presence.OPTIONAL_NULLABLE, new FieldCell("Optional[{0}]", "", IfIndirect.SKIP))
             .keywords("None", "True", "False")
-            .literal(Literal.Kind.STRING, "\"{0}\"")
+            .literal(Literal.Kind.STRING, "'{0}'")
+            .stringEscape(ModelDescriptor.StringEscape.SINGLE_QUOTED)
             .literal(Literal.Kind.BOOL, "{0}")
             .literal(Literal.Kind.INT32, "{0}")
             .literal(Literal.Kind.INT64, "{0}")
+            .literal(Literal.Kind.FLOAT32, "{0}")
             .literal(Literal.Kind.FLOAT64, "{0}")
             .literal(Literal.Kind.DECIMAL, "Decimal(\"{0}\")")
             // A date or date-time default is parsed from its text; the module imports datetime for it.
@@ -142,6 +144,9 @@ public final class PythonModelDescriptor {
             .modelFieldSeparator(", ")
             .defaultForm(DefaultForm.ENUM_MEMBER, "{0}.{1}")
             .defaultForm(DefaultForm.UNION, "{0}({1})")
+            // A default of a union is wrapped in the union class whichever scalar branch it matches.
+            .unionDefaultScalars(Set.of(ScalarKind.STRING, ScalarKind.BOOL, ScalarKind.INT32, ScalarKind.INT64,
+                    ScalarKind.FLOAT32, ScalarKind.FLOAT64, ScalarKind.DECIMAL, ScalarKind.NUMBER))
             .defaultForm(DefaultForm.DATE, "datetime.date.fromisoformat(\"{0}\")")
             .defaultForm(DefaultForm.DATE_TIME, "datetime.datetime.fromisoformat(\"{0}\")")
             .dateTimeFormat("uuuu-MM-dd'T'HH:mm:ss.SSSxxx")
@@ -149,8 +154,9 @@ public final class PythonModelDescriptor {
             // caller passing only the other fields does not fail on the missing tag. An inline enum
             // is its own class, <Model><Field>Enum, and an array of it is a list of that class, so an
             // element default names a member of it.
-            .defaultRules(false, true, false)
-            .ownedInlineEnums(true)
+            .defaultRules(true, true, false)
+            .inlineEnumsNamedByOwner(true)
+            .refSiblingEnumDefaultIsMember(true)
             // Model-only types. A string with format decimal is DecimalStr, which reads only a
             // string and writes plain notation. format: byte (and contentEncoding: base64) carries
             // base64 on the wire: the package's Base64Bytes decodes and encodes it, where plain bytes

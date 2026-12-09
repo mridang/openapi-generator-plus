@@ -109,7 +109,7 @@ class PythonModelDescriptorTest {
         assertEquals("PetStatus", status.typeName());
         assertEquals("pet_status", status.fileName());
         assertEquals("IN_STOCK", status.members().get(0).name());
-        assertEquals("\"in-stock\"", status.members().get(0).literal());
+        assertEquals("'in-stock'", status.members().get(0).literal());
     }
 
     @Test

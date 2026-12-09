@@ -128,7 +128,13 @@ public final class ModelDescriptor {
          * A backslash and the double quote, newline, carriage return and tab as their two-character
          * escapes, and every other control character as a four-digit unicode escape.
          */
-        CONTROL_CHARACTERS
+        CONTROL_CHARACTERS,
+        /**
+         * A backslash and the single quote, newline, carriage return and tab as their two-character
+         * escapes, and every other control character as a four-digit unicode escape. The language
+         * writes a string between single quotes.
+         */
+        SINGLE_QUOTED
     }
 
     /** How an identifier written only in capitals, digits and underscores is cased. */
@@ -360,6 +366,7 @@ public final class ModelDescriptor {
     private final Map<Literal.Kind, String> enumRawTypes;
     private final boolean inlineEnumDefaults;
     private final boolean enumDefaultIsMember;
+    private final boolean refSiblingEnumDefaultIsMember;
     private final boolean typedEnumLiterals;
     private final Equality equality;
     private final Hashing hashing;
@@ -377,7 +384,6 @@ public final class ModelDescriptor {
     private final String modelImport;
     private final String enumClause;
     private final String enumClauseWithoutRawType;
-    private final boolean ownedInlineEnums;
     @Nullable
     private final String dateTimeFormat;
     private final Map<String, String> modelFormatSources;
@@ -461,6 +467,7 @@ public final class ModelDescriptor {
         this.enumRawTypes = Collections.unmodifiableMap(new EnumMap<>(b.enumRawTypes));
         this.inlineEnumDefaults = b.inlineEnumDefaults;
         this.enumDefaultIsMember = b.enumDefaultIsMember;
+        this.refSiblingEnumDefaultIsMember = b.refSiblingEnumDefaultIsMember;
         this.typedEnumLiterals = b.typedEnumLiterals;
         this.equality = b.equality;
         this.hashing = b.hashing;
@@ -478,7 +485,6 @@ public final class ModelDescriptor {
         this.modelImport = b.modelImport;
         this.enumClause = b.enumClause;
         this.enumClauseWithoutRawType = b.enumClauseWithoutRawType;
-        this.ownedInlineEnums = b.ownedInlineEnums;
         this.dateTimeFormat = b.dateTimeFormat;
         this.modelFormatSources = Collections.unmodifiableMap(new java.util.LinkedHashMap<>(b.modelFormatSources));
         this.modelFormatTypes = Collections.unmodifiableMap(new java.util.LinkedHashMap<>(b.modelFormatTypes));
@@ -932,6 +938,14 @@ public final class ModelDescriptor {
     }
 
     /**
+     * True when a default written beside a {@code $ref} to an enum (the reference has no default of
+     * its own) is the member of that enum the default names.
+     */
+    public boolean refSiblingEnumDefaultIsMember() {
+        return refSiblingEnumDefaultIsMember;
+    }
+
+    /**
      * True when a 64-bit integer enum member is written with the {@code INT64} literal pattern
      * ({@code 1L}); false when the member is the bare number.
      */
@@ -941,20 +955,22 @@ public final class ModelDescriptor {
 
     /** Escapes a string for a double-quoted literal by the descriptor's rule. */
     public String escapeString(String text) {
+        final boolean controls = stringEscape != StringEscape.QUOTE_AND_BACKSLASH;
+        final char quote = stringEscape == StringEscape.SINGLE_QUOTED ? '\'' : '"';
         StringBuilder out = new StringBuilder(text.length());
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
             if (c == '\\') {
                 out.append("\\\\");
-            } else if (c == '"') {
-                out.append("\\\"");
-            } else if (stringEscape == StringEscape.CONTROL_CHARACTERS && c == '\n') {
+            } else if (c == quote) {
+                out.append('\\').append(c);
+            } else if (controls && c == '\n') {
                 out.append("\\n");
-            } else if (stringEscape == StringEscape.CONTROL_CHARACTERS && c == '\r') {
+            } else if (controls && c == '\r') {
                 out.append("\\r");
-            } else if (stringEscape == StringEscape.CONTROL_CHARACTERS && c == '\t') {
+            } else if (controls && c == '\t') {
                 out.append("\\t");
-            } else if (stringEscape == StringEscape.CONTROL_CHARACTERS && (c < 0x20 || c == 0x7F)) {
+            } else if (controls && (c < 0x20 || c == 0x7F)) {
                 out.append(String.format(java.util.Locale.ROOT, "\\u%04X", (int) c));
             } else {
                 out.append(c);
@@ -1054,11 +1070,6 @@ public final class ModelDescriptor {
     @Nullable
     public String dateTimeFormat() {
         return dateTimeFormat;
-    }
-
-    /** True when an inline enum is its own top-level class named after its owner and field. */
-    public boolean ownedInlineEnums() {
-        return ownedInlineEnums;
     }
 
     /** The formats that have a model-only type, in declared order. */
@@ -1165,6 +1176,7 @@ public final class ModelDescriptor {
         private final Map<Literal.Kind, String> enumRawTypes = new EnumMap<>(Literal.Kind.class);
         private boolean inlineEnumDefaults;
         private boolean enumDefaultIsMember;
+        private boolean refSiblingEnumDefaultIsMember;
         private boolean typedEnumLiterals;
         private Equality equality = Equality.NONE;
         private Hashing hashing = Hashing.NONE;
@@ -1183,7 +1195,6 @@ public final class ModelDescriptor {
         private String modelImport = "";
         private String enumClause = "{0}";
         private String enumClauseWithoutRawType = "";
-        private boolean ownedInlineEnums;
         @Nullable
         private String dateTimeFormat;
         private final Map<String, String> modelFormatSources = new java.util.LinkedHashMap<>();
@@ -1497,6 +1508,11 @@ public final class ModelDescriptor {
             return this;
         }
 
+        public Builder refSiblingEnumDefaultIsMember(boolean value) {
+            this.refSiblingEnumDefaultIsMember = value;
+            return this;
+        }
+
         public Builder enumDefaultIsMember(boolean value) {
             this.enumDefaultIsMember = value;
             return this;
@@ -1584,11 +1600,6 @@ public final class ModelDescriptor {
 
         public Builder dateTimeFormat(String pattern) {
             this.dateTimeFormat = pattern;
-            return this;
-        }
-
-        public Builder ownedInlineEnums(boolean owned) {
-            this.ownedInlineEnums = owned;
             return this;
         }
 

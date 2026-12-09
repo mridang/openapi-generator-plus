@@ -183,6 +183,12 @@ class ModelDescriptorTest {
     }
 
     @Test
+    void theSingleQuotedEscapeEscapesTheSingleQuoteAndLeavesTheDoubleQuote() {
+        ModelDescriptor d = javaBuilder().stringEscape(ModelDescriptor.StringEscape.SINGLE_QUOTED).build();
+        assertEquals("it\\'s \"q\" \\\\ \\n", d.escapeString("it's \"q\" \\ \n"));
+    }
+
+    @Test
     void anUndeclaredDefaultFormIsAbsent() {
         org.junit.jupiter.api.Assertions.assertNull(java().defaultForm(ModelDescriptor.DefaultForm.MODEL));
     }

@@ -1264,6 +1264,25 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * The stock generator writes no file for a schema whose name is a type key (a schema named
+     * {@code DateTime}) when the mapped type (the language's date-time text) has an import mapping,
+     * for it takes the schema as a type to replace by an external one. A schema the document
+     * declares is a model of its own, so such an import mapping is dropped; the language still
+     * resolves the import of the type text through its own import table.
+     */
+    private void generateModelsNamedLikeTypeKeys(final OpenAPI openAPI) {
+        if (openAPI.getComponents() == null || openAPI.getComponents().getSchemas() == null) {
+            return;
+        }
+        for (final String name : openAPI.getComponents().getSchemas().keySet()) {
+            final String mapped = typeMapping.get(name);
+            if (mapped != null && importMapping.containsKey(mapped)) {
+                importMapping.remove(mapped);
+            }
+        }
+    }
+
+    /**
      * Processes the parsed OpenAPI document after it is loaded.
      * Detects all security scheme types, registers supporting
      * files for auth, generates per-scheme authenticator
@@ -1274,6 +1293,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     public void processOpenAPI(OpenAPI openAPI) {
         super.processOpenAPI(openAPI);
         generating = true;
+        generateModelsNamedLikeTypeKeys(openAPI);
         resolveServerUrls(openAPI);
         // Before any normalisation rule synthesises a oneOf: the warning is about
         // the spec as written, not about the unions the generator adds itself.
@@ -3284,7 +3304,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected boolean rendersInlineEnumDefaults() {
         final ModelDescriptor descriptor = modelDescriptor();
-        return descriptor != null && (descriptor.inlineEnumDefaults() || descriptor.ownedInlineEnums());
+        return descriptor != null && descriptor.inlineEnumDefaults();
     }
 
     /** A model named in a default: its reference when the descriptor declares types, else its name. */
@@ -4797,6 +4817,22 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
     }
 
     /**
+     * A language whose string type is not the generator's plain {@code String} (pydantic's
+     * {@code StrictStr}) is not recognised as a string by the upstream matcher, which then compares
+     * the raw default with the quoted enum values and finds no member. The default is quoted as an
+     * enum value is, so the member it names is found.
+     */
+    @Override
+    protected String getEnumDefaultValue(String defaultValue, String dataType) {
+        final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && dataType != null
+                && dataType.equals(descriptor.scalarText(TypeNode.ScalarKind.STRING))) {
+            return toEnumValue(defaultValue, "String");
+        }
+        return super.getEnumDefaultValue(defaultValue, dataType);
+    }
+
+    /**
      * Fixes a property's default value when the base class has set it to a
      * Java-style enum reference (e.g. {@code "StatusEnum.Placed"}). The default
      * implementation strips the prefix, lowercases the remaining value, and
@@ -4813,10 +4849,18 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
      */
     protected void fixEnumDefaultValue(CodegenProperty prop, CodegenModel model) {
         final ModelDescriptor descriptor = modelDescriptor();
+        if (descriptor != null && descriptor.refSiblingEnumDefaultIsMember() && prop.defaultValue == null
+                && Boolean.TRUE.equals(prop.vendorExtensions.get("siblingDefaultIsEnum"))
+                && prop.vendorExtensions.get("siblingDefaultEnumType") != null) {
+            prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
+                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumType")),
+                    String.valueOf(prop.vendorExtensions.get("siblingDefaultEnumVar")));
+        }
         if (descriptor != null && descriptor.inlineEnumsNamedByOwner()) {
             // The base sets an enum REFERENCE ("StatusEnum.PLACED"); an inline enum is named after
             // its owner, so the member is written as the descriptor's member of OrderStatusEnum.
-            if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")) {
+            if (prop.defaultValue != null && prop.isEnum && prop.defaultValue.contains(".")
+                    && !isQuotedLiteral(prop.defaultValue)) {
                 final String[] parts = prop.defaultValue.split("\\s*\\.\\s*", 2);
                 if (parts.length == 2) {
                     prop.defaultValue = defaultForm(ModelDescriptor.DefaultForm.ENUM_MEMBER,
@@ -5747,7 +5791,7 @@ public abstract class AbstractBetterCodegen extends DefaultCodegen {
             case NUMBER:
                 return decimalLiteral(value);
             case BOOLEAN:
-                return value.trim().toLowerCase(Locale.ROOT);
+                return Boolean.parseBoolean(value.trim()) ? getTrueLiteral() : getFalseLiteral();
             case STRING:
             default:
                 return toEnumValue(value, "String");

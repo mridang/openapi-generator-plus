@@ -38,33 +38,6 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 class BetterPythonCodegenTest {
 
     @Test
-    void aDiscriminatorDefaultOnAnEnumIsTheMemberWithThatWireValueOrNoDefault() {
-        final BetterPythonCodegen codegen = new BetterPythonCodegen();
-        final org.openapitools.codegen.CodegenProperty prop =
-                enumProperty("EpisodeObjectTypeEnum", "EPISODE", "\"episode\"");
-        assertEquals(
-                "EpisodeObjectTypeEnum.EPISODE",
-                codegen.discriminatorDefaultFor(prop, "\"episode\""));
-        assertNull(codegen.discriminatorDefaultFor(prop, "\"EpisodeObject\""));
-    }
-
-    private static org.openapitools.codegen.CodegenProperty enumProperty(
-            final String enumClass,
-            final String memberName,
-            final String memberValue) {
-        final org.openapitools.codegen.CodegenProperty prop =
-                new org.openapitools.codegen.CodegenProperty();
-        prop.isEnum = true;
-        prop.dataType = enumClass;
-        prop.datatypeWithEnum = enumClass;
-        prop.allowableValues = new java.util.HashMap<>();
-        prop.allowableValues.put(
-                "enumVars",
-                List.of(Map.of("name", memberName, "value", memberValue)));
-        return prop;
-    }
-
-    @Test
     void aPropertyNamedAsABaseModelMemberIsEscapedWithItsWireNameKept() {
         final BetterPythonCodegen codegen = new BetterPythonCodegen();
         assertEquals("schema_", codegen.toVarName("schema"));
@@ -329,6 +302,20 @@ class BetterPythonCodegenTest {
     @Test
     void everyOperationGetsAnOptionsObject() {
         assertTrue(new BetterPythonCodegen().mintsOptionsForEveryOperation());
+    }
+
+    @Test
+    void aSchemaNamedLikeATypeKeyKeepsItsModelFile() {
+        final BetterPythonCodegen codegen = new BetterPythonCodegen();
+        codegen.processOpts();
+        codegen.processOpenAPI(
+                new OpenAPI()
+                        .info(new Info().title("Acme SDK").version("1"))
+                        .components(new Components()
+                                .addSchemas("DateTime", new io.swagger.v3.oas.models.media.ObjectSchema()
+                                        .addProperty("at", new io.swagger.v3.oas.models.media.StringSchema()))));
+
+        assertFalse(codegen.importMapping().containsKey(codegen.typeMapping().get("DateTime")));
     }
 
     /* F862: the per-scheme authenticator reads the shared variable name, and the client shares its prefix. */
